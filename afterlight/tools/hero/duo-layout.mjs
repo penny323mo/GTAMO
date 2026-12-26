@@ -78,6 +78,15 @@ try{
      }
      if(mode.startsWith('guide')&&($('#map').scrollWidth>$('#map').clientWidth+1||$('#map').scrollHeight>$('#map').clientHeight+1))bad.push('map overflow')
      if(mode==='creator'&&rect('#editDock').height>innerHeight*.9&&rect('#editDock').width>innerWidth*.86)bad.push('no preview')
+     if(mode==='creator'){
+       const undo=rect('#creatorUndo'),options=rect('#editChoices')
+       if(undo.width<43.98||undo.height<43.98)bad.push('undo small')
+       if(options.height<62)bad.push('choices too short')
+       for(const item of document.querySelectorAll('#editChoices .pick')){
+         const face=item.getBoundingClientRect()
+         if(face.top<options.top-.1||face.bottom>options.bottom+.1)bad.push(item.id+' choice cut off')
+       }
+     }
      return {margins,actual:[innerWidth,innerHeight],buffer:[canvas.width,canvas.height],boxes,bad}
    },{selectors,mode,margins})
    results.push({id,mode,...state})
@@ -105,7 +114,9 @@ try{
  await sweep('pause',['#resume','#showCreator','#showPortrait','#atlas','#weather','#time','#homeStreet'])
  await tap('#resume');await tap('#openCreator')
  await p.waitForSelector('#creator:not([hidden])')
- await sweep('creator',['#creatorSave','#creatorCancel','#creatorCompare','#preview-front','#preview-side','#preview-back','#preview-zoom','#preview-run'])
+ const creatorPanels=['#creatorRandom','#creatorReset','#category-face','#category-hair','#category-body','#category-clothes',
+   '#feature-face','#feature-eyes','#feature-nose','#feature-mouth','#feature-ears']
+ await sweep('creator',['#creatorSave','#creatorCancel','#creatorCompare','#preview-front','#preview-side','#preview-back','#preview-zoom','#preview-run',...creatorPanels])
  await tap('#creatorCancel')
  await p.waitForSelector('#hud:not([hidden])');await wait()
  await tap('#heroView')
