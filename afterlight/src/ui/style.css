@@ -24,7 +24,7 @@ a{color:inherit}
 #hud button,#hud a,#pad{pointer-events:auto}
 .location,#status,#objective,#compass,#driving,#heat,#toast,#credit,#keyboard,#context,#waypoint{position:absolute}
 .location{top:var(--t);left:var(--l);display:flex;align-items:center;gap:11px}
-.location-mark{border:1px solid #ffe4ac96;display:grid;place-items:center;width:36px;height:36px;color:var(--gold);background:#172433ba;transform:rotate(45deg);border-radius:10px;margin:4px}
+.location-mark{border:1px solid #ffe4ac96;display:grid;place-items:center;width:36px;height:36px;color:var(--gold);background:#172433ba;transform:rotate(45deg);border-radius:10px;margin:8px}
 #guidePin *{pointer-events:none}
 .location-mark svg{transform:rotate(-45deg)}
 #street{display:grid;gap:2px}
@@ -33,7 +33,7 @@ a{color:inherit}
 #status{right:var(--r);top:var(--t);display:flex;align-items:center;gap:17px;letter-spacing:.04em;font:650 15px system-ui}
 #cash{color:var(--mint)}
 #menu,#touch button,#pad{border-radius:50%;border:1px solid var(--edge);background:#09172985;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:grid;place-items:center}
-#menu{width:43px;height:43px}
+#menu{width:44px;height:44px}
 #menu:hover,#menu:active,#mapButton:hover{border-color:var(--mint)}
 #objective{left:var(--l);top:calc(var(--t) + 70px);padding:10px 19px 11px 11px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 45px);background:linear-gradient(90deg,#111e30c9 65%,#111e3000);border-left:2px solid var(--gold)}
 .quest-mark,#waypoint span{border:2px solid var(--gold);width:12px;height:12px;transform:rotate(45deg);margin-left:3px;box-shadow:0 0 9px #ff925b65;background:#ffac6b56;flex-shrink:0}
@@ -100,13 +100,12 @@ footer{font:11px/1.5 system-ui;color:#a4b6c6}
  #mapButton span{font-size:8px;top:1px}
  #vitals{height:7px;width:76px}
  #status{gap:11px;font-size:12px}
- #menu{width:44px;height:44px}
  #street strong{font-size:17px}
  #street small{font-size:9px;letter-spacing:.08em}
  #street{max-width:40vw}
  #street strong,#street small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .location{gap:8px;min-height:40px}
- .location-mark{width:28px;height:28px;border-radius:7px}
+ .location-mark{width:28px;height:28px;border-radius:7px;margin:4px}
  .location-mark svg{width:18px}
  #objective{left:auto;top:calc(var(--t) + 59px);right:var(--r);gap:8px;padding:7px 8px;max-width:calc(100% - 138px);background:linear-gradient(270deg,#101c32bb,#111d30a6);border-radius:0 8px 8px 0}
  #task{font-size:12px}

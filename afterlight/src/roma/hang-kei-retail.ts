@@ -347,8 +347,9 @@ export function carpark(f:Face){
     f.part('stone',x,3.667,-.105,clear,.904,.442,hue)
     f.part('metal',x,3.624,.153,clear-.068,.708,.115,0x3d4039)
     f.part('metal',x,3.274,.153,clear-.026,.061,.235,0x8b897c)
-    f.glyph(x,3.637,.219,clear-.59,.599,
-      {zh:sideIndex?'花園車場入口':'花園車場出口',pt:sideIndex?'ENTRADA • AUTO-SILO':'SAÍDA • AUTO-SILO',ink:0xeddfbc,style:'address'})
+    // No verified traffic direction. Keep the lettering at the atlas cell's aspect on the full-width fascia.
+    f.glyph(x,3.637,.219,2.17,.599,
+      {zh:'停車場',pt:'AUTO-SILO',ink:0xeddfbc,style:'address'})
     for(let i=0;i<4;i++){
       f.part('paint',x,2.952,-1.61*i-1.02,clear,.42,.243,0x706e60)
       f.part('lantern',x,2.727,-1.61*i-.984,2.14,.047,.087,0xffe6bd,52)

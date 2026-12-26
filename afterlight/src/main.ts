@@ -2,6 +2,11 @@ import './ui/style.css'
 import './ui/portrait.css'
 import './ui/creator.css'
 import './ui/street-play.css'
+import './ui/service.css'
+import {StreetSave} from './persistence/street-save.ts'
+import {StreetSession} from './life/street-session.ts'
+import {createServiceMarker} from './ui/service-marker.ts'
+import {updateService} from './ui/service.ts'
 import {streetHUD} from './ui/street-play.ts'
 import {StreetPlay} from './life/street-play.ts'
 import {StreetFleet} from './life/player-fleet.ts'
@@ -58,7 +63,9 @@ function fail(e:unknown){
 el('retry').onclick=()=>location.reload()
 class Game {
   view:Display
-  input=new Controls(()=>{if(!this.drive)this.player.stopOnSurfaceChange()})
+  session?:StreetSession
+  serviceMarker=lab?undefined:createServiceMarker(el('routeService'))
+  input=new Controls(()=>{this.session?.cancel();if(!this.drive)this.player.stopOnSurfaceChange()})
   physics=new Physics()
   hero:Lead
   inspection?:()=>void
@@ -95,7 +102,8 @@ class Game {
   accumulator=0
   request=0
   debug=new URLSearchParams(location.search).get('diagnostics')==='1'
-  constructor(view:Display,kernel:RoadKernel,stream:Stream,data:MapData,materials:Surfaces,hero:Lead){
+  constructor(view:Display,kernel:RoadKernel,stream:Stream,data:MapData,materials:Surfaces,hero:Lead,session?:StreetSession){
+    this.session=session
     this.hero=hero
     this.fitPerson()
     this.pools=new ContactPools(view.scene)
@@ -110,6 +118,7 @@ class Game {
       },notice)
       if(data.scenery){
         this.waterfront=new Waterfront(data.scenery,kernel,materials,new Set(this.play.props.items.map(p=>p.id)))
+        this.session?.restoreOwner(this.waterfront.roma.parked)
         this.play.fleet=new StreetFleet(this.physics,this.player,hero.root,view.scene,this.cars,this.waterfront.roma.parked,()=>{
           const zone=this.zone!
           // The camera caches a spatial index by array identity.
@@ -139,7 +148,7 @@ class Game {
       this.player.place(...spawn,spawnY)
       this.input.yaw=Math.PI/2;this.input.pitch=.087
       el('time').querySelector('span')!.textContent='日間'
-      el('manual').innerHTML='左手控制方向，拖動畫面轉鏡。行近車門、物件或街坊按互動。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低物件 · M 街區導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
+      el('manual').innerHTML='左手控制方向，拖動畫面轉鏡。行近車門、物件或街坊按互動。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低 · R 維修 · M 導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
     }
     if(!lab&&data.scenery&&data.resident){
       const atlas=el('atlas')
@@ -172,7 +181,9 @@ class Game {
     }
     el('homeStreet').onclick=()=>this.home()
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.pause(true)})
-    if(start)this.travel(start)
+    const saved=!params.has('start')&&session?.stop!=='roma'?findWalk(session?.stop??null):undefined
+    const first=start??saved
+    if(first)this.travel(first)
     else this.stream.focus(...spawn)
   }
   fitPerson(){
@@ -191,14 +202,14 @@ class Game {
   openGuide(){
     if(this.paused&&el('pause').hidden||this.inspection||this.pendingWalk||!this.guide||this.guide.active)return
     if(this.drive){notice('停車落車後可以選擇起步地點');return}
-    this.play?.cancelActions()
+    this.play?.cancelActions();this.session?.cancel()
     this.input.reset();this.input.active=false
     this.paused=true;this.accumulator=0
     this.guide.open(this.player)
   }
   travel(stop:Walk){
     if(this.pendingWalk)return
-    this.play?.leave(this.drive);this.drive=undefined
+    this.play?.leave(this.drive);this.drive=undefined;this.session?.cancel()
     this.input.reset();this.input.active=false
     this.pendingWalk=stop
     this.paused=true
@@ -218,6 +229,7 @@ class Game {
       const [x,z]=destination.point
       const height=streetGround(x,z)??surface(v.district,v.altitude,x,z,0).y
       this.player.place(x,z,height)
+      this.session?.arrive(destination.id)
       this.input.yaw=this.player.yaw=destination.yaw;this.input.pitch=destination.pitch
       this.hero.reset();this.chase.reset()
       this.pendingWalk=undefined;this.guide?.finish()
@@ -239,11 +251,40 @@ class Game {
   }
   pause(value:boolean){
     if(this.inspection||this.pendingWalk||this.guide?.active)return
-    if(value&&!this.paused)this.play?.cancelActions()
+    if(value&&!this.paused){
+      this.play?.cancelActions();this.session?.cancel()
+      if(this.session)this.serviceHUD()
+    }
     this.paused=value
     el('pause').hidden=!value
     this.input.reset()
     this.last=performance.now();this.accumulator=0
+  }
+  get curbSeed(){return this.play?.fleet?.curb?.model.target.seed}
+  private serviceHUD(){
+    const s=this.session
+    if(!s)return
+    const state=s.state(this.drive,this.curbSeed)
+    updateService(state,this.drive,this.input.yaw,!!this.zone?.roma)
+    this.serviceMarker?.update(state.confirming,state)
+  }
+  private requestService(v:Motor){
+    const s=this.session
+    if(!s||!this.zone?.roma)return
+    const result=s.press(v,this.curbSeed,(x,y,z,r,motor)=>
+      !!this.zone?.roma&&this.physics.isClear(x,y,z,r)&&!!this.life?.doorFree(x,y,z,motor))
+    if(result.step==='quote'){
+      clearTimeout(noticeTimer)
+      el('toast').hidden=true
+    }else if(result.step==='towed'){
+      this.support.reset(v);this.carCamera.reset()
+      this.input.reset();this.input.yaw=v.yaw;this.input.pitch=.18
+      this.stream.focus(v.x,v.z)
+      notice(result.paid?'已拖到維修點 · MOP '+result.paid:'拖車費已付，請確認維修。')
+    }else if(result.step==='paid')notice('已修好，收費 MOP '+result.paid+'。')
+    else if(result.step==='blocked')notice('維修點有車或者行人，暫時未能拖車。')
+    else if(result.step==='decline')notice('去羅馬街維修點，對正斜口停車。')
+    this.serviceHUD()
   }
   get current(){return this.drive??this.player}
   nearestCar(){
@@ -270,9 +311,12 @@ class Game {
     const scene=this.zone!.data,ctrl=this.input
     if(lab&&ctrl.take('KeyE'))this.interact()
     if(this.play){
-      const prior=this.drive
+      const prior=this.drive,service=ctrl.take('KeyR')
       this.drive=this.play.input(ctrl,prior)
+      if(service&&prior&&prior===this.drive)this.requestService(prior)
       if(prior!==this.drive){
+        if(this.drive)this.session?.board(this.drive,this.curbSeed)
+        else this.session?.cancel()
         this.chase.reset();this.carCamera.reset()
         this.hero.reset()
         this.hud()
@@ -304,6 +348,7 @@ class Game {
       this.support.update(this.drive,scene,dt,model?.root)
     }
     this.play?.advance(dt,this.drive)
+    this.session?.tick(dt,this.drive,this.curbSeed)
     if(this.drive && Math.abs(this.drive.speed)>.5 && performance.now()-ctrl.lastLook>1450)
       ctrl.yaw+=wrap(this.drive.yaw-ctrl.yaw)*(1-Math.exp(-dt*3.7))
     this.stream.focus(a.x,a.z)
@@ -369,7 +414,7 @@ class Game {
       output.textContent=JSON.stringify({mode:'street',look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
         speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,zoneId:this.zone!.data.id,retained:!!this.zone!.resident,roma:!!this.zone!.roma,ground:p.ground,
         camera:camera.position.toArray(),safeCamera:driving?this.carCamera.safe:this.chase.safe,target:this.focus.toArray(),backend:this.view.backend,
-        life:this.life?.stats??null,streetPlay:this.play?.diagnostics(driving)??null,age:this.age,drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
+        service:this.session?.state(driving,this.curbSeed),life:this.life?.stats??null,streetPlay:this.play?.diagnostics(driving)??null,age:this.age,drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
         geo:renderer.info.memory.geometries,textures:renderer.info.memory.textures,clock:this.hour,wet:this.wet})
     }
   }
@@ -385,7 +430,7 @@ class Game {
     if(pt.textContent!==portuguese)pt.textContent=portuguese
     const time=String(Math.floor(this.hour)).padStart(2,'0')+':'+String(Math.floor(this.hour*60)%60).padStart(2,'0')
     if(el('clock').textContent!==time)el('clock').textContent=time
-    if(this.play){streetHUD(this.play.state(this.drive),this.drive);return}
+    if(this.play){streetHUD(this.play.state(this.drive),this.drive);this.serviceHUD();return}
     const metres=Math.round(Math.hypot(this.target[0]-p.x,this.target[1]-p.z))
     el('distance').textContent=metres+' m'
     radar(d,p,this.input.yaw,this.target,this.route,this.cars.map(c=>c.motor))
@@ -410,6 +455,7 @@ class Game {
     this.request=requestAnimationFrame(this.loop)
   }
   dispose(){
+    this.serviceMarker?.dispose()
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
     this.guide?.dispose();this.inspection?.();this.play?.dispose();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
     for(const c of this.cars)c.model.dispose()
@@ -426,10 +472,12 @@ async function boot(){
     el('loading').hidden=false
     el('progress').textContent=(start?.zh??'羅馬街')+'　正在載入街道…'
     const stream=new Stream(!lab)
-    const [data,kernel,materials]=await Promise.all([stream.open(),
-      fetch('./ribbon.wasm').then(r=>r.arrayBuffer()).then(makeKernel),loadSurfaces(view),Physics.init()])
+    const save=lab?undefined:new StreetSave()
+    const [data,kernel,materials,receipt]=await Promise.all([stream.open(),
+      fetch('./ribbon.wasm').then(r=>r.arrayBuffer()).then(makeKernel),loadSurfaces(view),save?.load(),Physics.init()])
     if(done){stream.dispose();materials.dispose();return}
-    game=new Game(view,kernel,stream,data,materials,hero)
+    const session=save&&receipt?new StreetSession(save,receipt.progress):undefined
+    game=new Game(view,kernel,stream,data,materials,hero,session)
   }
   function dispose(){
     if(done)return

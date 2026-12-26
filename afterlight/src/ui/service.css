@@ -1,0 +1,16 @@
+#routeService{
+  position:absolute;left:var(--l);top:calc(var(--t) + 56px);
+  display:grid;gap:4px;max-width:calc(100vw - var(--l) - var(--r) - 110px);
+  padding:7px 10px;border-radius:10px;background:#0c1b2aba;font-size:12px;
+  line-height:1.25;pointer-events:none;font-variant-numeric:tabular-nums
+}
+#routeService b{font-size:11px;color:var(--mint);font-weight:580}
+#routeService>div{display:flex;align-items:center;gap:6px}
+#repairHeading{color:var(--gold);width:15px;height:15px;flex:none}
+#serviceKey{color:var(--gold);font-weight:600}
+#localProgress{color:var(--mint);margin:0 0 4px}
+#touch #service{background:#162937eb;right:calc(var(--r) + 75px);bottom:calc(var(--b) + 132px);width:48px;height:48px;color:var(--gold)}
+#touch #service.confirm{background:var(--gold);color:var(--ink)}
+@media (pointer:coarse),(max-width:780px){
+  #serviceKey{display:none}
+}

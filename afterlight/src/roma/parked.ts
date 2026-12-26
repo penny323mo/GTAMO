@@ -1,9 +1,9 @@
 import {
- BufferGeometry,Color,DataTexture,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,MeshBasicMaterial,
+ BufferGeometry,Color,DataTexture,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,
  MeshPhysicalMaterial,MeshStandardMaterial,PlaneGeometry,Vector3,LinearFilter,NearestFilter,type Material,
 } from 'three'
 import {accessible,curbTarget,dimensions,heading,variant,type CurbTarget,type CurbRecord} from './curb-access.ts'
-import {driveModel,validPose,type CurbDrive,type CurbPose} from './curb-drive.ts'
+import {dentedPanels,driveModel,validPose,type CurbDrive,type CurbPose} from './curb-drive.ts'
 import type {Obstacle,Physics,Vec3} from '../sim/physics.ts'
 import {type Quality,Loft,hash,sectors,clamp} from './parked-geometry.ts'
 import {fourWheeler} from './parked-cars.ts'
@@ -19,6 +19,7 @@ type ParkSupport=Readonly<{y:number;pitch:number;roll:number}>
 export type Parked=Group & {
  colliders:Obstacle[]
  nearest(person:Vec3,scene:Pick<Physics,'sight'>):CurbTarget|undefined
+ restoreDamage(seed:number,damage:number):boolean
  take(seed:number):CurbDrive|undefined
  park(pose:CurbPose,support?:ParkSupport):boolean
  readonly active?:CurbDrive
@@ -94,29 +95,40 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  root.name='羅馬街 · 街邊泊車'
  root.colliders=[]
  const f=finishes(),buckets:Bucket[]=[],catalogue=new Map<string,Bucket[]>()
+ let weights:Mesh|undefined
  const batch=(label:string,geometry:BufferGeometry,material:Material,size:number,paint=false)=>{
     const mesh=new InstancedMesh(geometry,material,Math.max(size,1))
     mesh.name='roma.parked.'+label
     mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+    if(geometry.morphAttributes.position){
+      // Three sizes the texture from count on first write. Retain full
+      // capacity even if the first frame shows just one of these cars.
+      weights??=new Mesh(geometry,material)
+      mesh.setMorphAt(0,weights)
+    }
     mesh.count=0;mesh.visible=false
     if(paint){mesh.setColorAt(0,new Color());mesh.instanceColor!.setUsage(DynamicDrawUsage)}
     const b={mesh,paint}
     buckets.push(b);root.add(mesh)
     return b
  }
- const prototype=(kind:VehicleKind,variant:number,q:Quality)=>{
-   const key=kind+'.'+variant+'.'+q
+ const prototype=(kind:VehicleKind,style:number,q:Quality)=>{
+   const key=kind+'.'+style+'.'+q
    const existing=catalogue.get(key)
    if(existing)return existing
    const g=new Loft(q)
-   if(kind==='scooter')scooter(g,variant)
-   else fourWheeler(g,kind==='van',variant)
+   if(kind==='scooter')scooter(g,style)
+   else fourWheeler(g,kind==='van',style)
    holders(g,kind)
+   // Both saloons share the two lower tiers. Other batches have a fixed
+   // membership regardless of position, boarding or camera distance.
+   const size=placements.filter(p=>p.kind===kind&&(kind==='car'&&q<2||variant(p)===style)).length
    const parts=g.finish(),summary:Bucket[]=[]
    for(const k of sectors){
      const geometry=parts[k]
      if(!geometry)continue
-     const b=batch(key+'.'+k,geometry,f[k],placements.length,k==='coat')
+     if(kind==='car'&&k==='coat')dentedPanels(geometry)
+     const b=batch(key+'.'+k,geometry,f[k],size,k==='coat')
      b.mesh.castShadow=q>=1&&k!=='glass'
      b.mesh.receiveShadow=q>0
      summary.push(b)
@@ -150,6 +162,16 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  let active:ReturnType<typeof driveModel>|undefined,selected:Ride|undefined
  Object.defineProperty(root,'active',{get:()=>active})
  root.nearest=(person,scene)=>last=disposed||active?undefined:accessible(rides,person,scene)
+ root.restoreDamage=(seed,damage)=>{
+   if(disposed||active||!Number.isSafeInteger(seed)||!Number.isFinite(damage)||damage<0||damage>1)return false
+   const r=rides.find(item=>item.vehicle.seed===seed)
+   if(!r)return false
+   if(r.damage!==damage){
+     r.damage=damage
+     if(r.tier>=0)refresh()
+   }
+   return true
+ }
  root.take=seed=>{
    if(disposed||active)return
    const r=rides.find(item=>item.vehicle.seed===seed)
@@ -178,7 +200,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    r.support=support&&(support.pitch!==0||support.roll!==0||support.y!==y)?
      {pitch:support.pitch,roll:support.roll,y:support.y}:undefined
    Object.assign(p,{x,y,z,yaw,reversed:false})
-   r.damage=clamp(pose.damage??r.damage)
+   r.damage=clamp(pose.damage??active.target.damage)
    Object.assign(r.solid,{x,base:y,z,yaw,height})
    if(r.support){
      const s=r.support
@@ -203,6 +225,10 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
      for(const {mesh,paint} of r.levels[r.tier]){
        mesh.setMatrixAt(mesh.count,r.matrix)
        if(paint)mesh.setColorAt(mesh.count,r.paint)
+       if(mesh.morphTexture){
+         weights!.morphTargetInfluences![0]=r.damage
+         mesh.setMorphAt(mesh.count,weights!)
+       }
        mesh.count++
      }
      contact.setMatrixAt(contact.count++,r.contact)
@@ -213,6 +239,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
      if(!mesh.visible)continue
      mesh.instanceMatrix.needsUpdate=true
      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+     if(mesh.morphTexture)mesh.morphTexture.needsUpdate=true
      mesh.computeBoundingSphere()
    }
  }
