@@ -52,3 +52,11 @@
 {"utc":"2026-12-26T05:59:41Z","event":"spawn","worker":"sol_roma","scope":"fresh, read-only review of terrain, camera, static data, worker transitions and preview boundaries","peakConcurrent":4}
 {"utc":"2026-12-26T06:00:49Z","event":"handoff","worker":"finish_parked","scope":"five-file variety patch SHA256 6d3c513bdeb1e809bb2f8155828650ef8f5b31748f4d28c2574c2858bbf5ab8c, identical 53 vehicle obstacles"}
 {"utc":"2026-12-26T06:01:11Z","event":"followup","worker":"finish_parked","scope":"canopy depth and density at the west crossing, isolated foliage work","peakConcurrent":4}
+{"utc":"2026-12-26T06:02:49Z","event":"handoff","worker":"pwa_upgrade","scope":"isolated CI staging review. No private Pages workflow enabled."}
+{"utc":"2026-12-26T06:02:56Z","event":"followup","worker":"pwa_upgrade","scope":"Roma E browser update, saves and offline tests"}
+{"utc":"2026-12-26T06:03:57Z","event":"review","worker":"sol_roma","scope":"Roma desktop geometry, camera, transitions only. 45 tests."}
+{"utc":"2026-12-26T06:04:05Z","event":"followup","worker":"finish_furnish","scope":"street threshold interaction and outbound route tests in isolation"}
+{"utc":"2026-12-26T06:14:10Z","event":"handoff","worker":"pwa_upgrade","scope":"Roma E browser QA. Narrow landscape creator issue deferred."}
+{"utc":"2026-12-26T06:16:17Z","event":"followup","worker":"pwa_upgrade","scope":"camera projection and gameplay gait QA. Creator frozen.","peakConcurrent":4}
+{"utc":"2026-12-26T06:16:23Z","event":"followup","worker":"finish_parked","scope":"GLB limb bind and gait QA. No source edits.","peakConcurrent":4}
+{"utc":"2026-12-26T06:16:28Z","event":"followup","worker":"finish_furnish","scope":"walk, run, low speed and turn transition QA. No source edits.","peakConcurrent":4}

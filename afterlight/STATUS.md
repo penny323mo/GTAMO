@@ -82,3 +82,9 @@ Owner 要求將精力轉去真街跑步。已停止面部風格調整。修正�
 Owner 已指定 GitHub Pages 和 Vercel 兩邊改成免登入公開遊戲。原始碼與未發佈預覽繼續設為私人。公開範圍限定已核對的遊戲檔案。獨立發行 repo 為 penny323mo/GTAMO-play，與 GTAMO 原始碼 repo 分開。
 
 公開前封包檢查發現 ribbon.wasm 有編譯環境的 DWARF 路徑。新增回歸先驗出 .debug_info，再編譯時移除自訂除錯區段。保留全部 655 bytes 執行內容，與原來編譯結果的非自訂區段逐位相符。公開候選 cc3172a147e8f0793c00 共有 58 個內容檔加版本與離線程式，原有 57 份內容指紋維持不變。262/262 測試，私有路徑及憑證標記掃描沒有命中。
+
+## 2026-12-26 14:17 澳門時間
+
+兩個免登入主站 https://penny323mo.github.io/GTAMO-play/ 及 https://gtamo.vercel.app/ 已從公開網絡核驗 cc3172a147e8f0793c00。兩邊各用獨立無登入 Chromium 與 WebKit 瀏覽器，四次均比對 60 個檔案，跑步超過 10 米再斷網重開，並核對 12 張畫面檔案的雜湊。這裡只測試桌面瀏覽器，未有 iPhone 真機證據。兩個網域的 IndexedDB 各自獨立。私有 GTAMO 未開 Pages，舊 /GTAMO/ 路徑仍傳回 404，公開發行站使用 /GTAMO-play/。Vercel 預覽保護維持原狀。憑據見 evidence/verified-cc3172a147e8f0793c00.json。
+
+Owner 確認暫時凍結創角，改為優先處理玩家步行膝尖、腳跟軌跡、步態穩定及跑步轉換。暫不整合其他畫質、創角或資料轉移工作。
