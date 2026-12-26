@@ -31,8 +31,13 @@ function buildMaps() {
   };
   // Eight-by-eight pattern. Use the same dimensions for modeled sill, jamb and transom geometry.
   for(let oy=0;oy<size;oy+=unit) for(let ox=0;ox<size;ox+=unit) {
+    const office = ox >= 4*unit && ox < 6*unit;
+    const civic = ox >= 6*unit;
+    const left = office ? 2 : civic ? 3 : 9;
+    const bottom = office ? 6 : civic ? 17 : 13;
+    const top = office ? 58 : civic ? 43 : 52;
     const choice = next();
-    const occupied = choice % 13;
+    const occupied = civic ? choice % 21 : choice % 13;
     const tint = (choice >>> 3) % 29;
     const blinds = (choice >>> 9) % 27;
     const curtain = (choice >>> 14) % 11;
@@ -41,14 +46,15 @@ function buildMaps() {
     for(let y=0;y<unit;y++) for(let x=0;x<unit;x++) {
       const i = ((oy+y)*size + ox+x)*4;
       const grain = (next() % 13) - 6;
-      const edge = Math.min(x-9,54-x,y-13,52-y);
-      const seam = (x%8 === 0 || y%8 === 0) ? 12 : 0;
+      const edge = Math.min(x-left,63-left-x,y-bottom,top-y);
+      const seam = !office && (x%8 === 0 || y%8 === 0) ? 12 : 0;
       const soot = y >= 59 ? 15 : y < 5 ? 8 : 0;
       const shade = (edge < 0 && edge >= -3 ? 19 : 0) + soot + seam;
       let red=248 + grain - shade, green=248 + grain - shade, blue=242 + grain - shade;
       let relief=164 + grain - seam, rough=219, metal=4, emission=0;
       if (edge >= 0) {
-        const frame = edge <= 1 || x === 30 || x === 31 || x === 32 || y === 40 || y === 41;
+        const frame = edge <= 1 || (civic ? x%15===1 || x%15===2 || y===35 :
+          office ? x===31 || x===32 || y===17 : x===30 || x===31 || x===32 || y===40 || y===41);
         if (frame) {
           const value = (edge === 1 || y === 40 || x === 30) ? 148 : 64;
           red=value-9; green=value; blue=value+3;
@@ -56,12 +62,12 @@ function buildMaps() {
         } else {
           const recess = Math.min(1,edge/5.4);
           const reflection = Math.max(0, y-17) * 1.18;
-          const drape = x < 10+curtain || x > 54-curtain/2;
-          const pulled = blinds > 9 && y > 51 - (blinds-8);
+          const drape = !office && !civic && (x < 10+curtain || x > 54-curtain/2);
+          const pulled = blinds > 9 && y > top - (blinds-8);
           const stripe = pulled ? (y%3 ? 26 : 8) : drape ? (x%3 ? 14 : 6) : 0;
           const pane = (37 + tint + reflection + stripe + grain*0.28) * recess;
-          red=pane*0.84; green=pane*1.22; blue=pane*1.38;
-          relief=58; rough=pulled ? 114 : 61; metal=64;
+          red=pane*(office?0.79:0.84); green=pane*(civic?1.49:1.22); blue=pane*(office?1.79:1.38);
+          relief=58; rough=pulled ? 114 : office ? 45 : 61; metal=office ? 107 : 64;
           const transmission = pulled ? (y%3 ? 0.55 : 0.34) : drape ? (x%3 ? 0.5 : 0.3) : 1;
           emission=bright * transmission * (0.64 + 0.36*y/52) * recess;
         }
@@ -116,18 +122,23 @@ export class FacadeSheets {
   private readonly indices: number[] = [];
   private readonly color = new Color();
 
-  panel(f: Elevation, bottom: number, columns: number, rows: number, tint: number) {
-    const first = this.positions.length / 3;
+  panel(f: Elevation, bottom: number, columns: number, rows: number, tint: number,
+        style: 'civic'|'office'|'residential') {
     const color = this.color.setHex(tint);
-    const u0 = (f.seed >>> 4) % repeats;
-    const v0 = (f.seed >>> 9) % repeats;
-    for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]] as const) {
-      const offset = (u-0.5) * f.width;
-      this.positions.push(f.x+f.c*offset, v ? f.top : bottom, f.z-f.s*offset);
-      this.colors.push(color.r,color.g,color.b);
-      this.uv.push((u0 + u*columns)/repeats,(v0 + v*rows)/repeats);
+    const start = style === 'office' ? 4 : style === 'civic' ? 6 : 0;
+    const choices = style === 'residential' ? 4 : 2;
+    for(let col=0; col<columns; col++) {
+      const first = this.positions.length / 3;
+      const u0 = start + (((f.seed >>> 4) + col) % choices);
+      const v0 = ((f.seed >>> 9) + col*3) % repeats;
+      for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]] as const) {
+        const offset = ((col+u)/columns-0.5) * f.width;
+        this.positions.push(f.x+f.c*offset, v ? f.top : bottom, f.z-f.s*offset);
+        this.colors.push(color.r,color.g,color.b);
+        this.uv.push((u0 + u)/repeats,(v0 + v*rows)/repeats);
+      }
+      this.indices.push(first,first+1,first+2,first,first+2,first+3);
     }
-    this.indices.push(first,first+1,first+2,first,first+2,first+3);
   }
 
   mesh() {

@@ -2,7 +2,7 @@
   "$schema":"https://openapi.vercel.sh/vercel.json",
   "framework":"vite",
   "installCommand":"npm ci --ignore-scripts --no-audit --no-fund",
-  "buildCommand":"npm run ci",
+  "buildCommand":"node tools/preview-only.mjs && npm run ci",
   "outputDirectory":"dist",
   "headers":[
     {"source":"/(.*)","headers":[

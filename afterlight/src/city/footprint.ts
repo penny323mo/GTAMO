@@ -51,23 +51,41 @@ function area2(points: Point[]) {
   return sum;
 }
 
+function turn(a: Point,b: Point,p: Point) {
+  return (b[0]-a[0])*(p[1]-a[1]) - (b[1]-a[1])*(p[0]-a[0]);
+}
+function crossesItself(points: Point[]) {
+  for (let i=0;i<points.length;i++) {
+    const a=points[i]!, b=points[(i+1)%points.length]!;
+    for (let j=i+2;j<points.length;j++) {
+      if(i===0 && j===points.length-1)continue;
+      const c=points[j]!, d=points[(j+1)%points.length]!;
+      if(turn(a,b,c)*turn(a,b,d)<-1e-8 && turn(c,d,a)*turn(c,d,b)<-1e-8)return true;
+    }
+  }
+  return false;
+}
+
 function normalize(item: MappedBuilding): MappedCollider {
+  if (item.points.length>4096) throw RangeError('Split oversized building rings before rendering');
   const points: Point[] = [];
   for (const [x, z] of item.points) {
-    if (!Number.isFinite(x + z)) throw RangeError('Invalid projected footprint coordinates');
+    if (!Number.isFinite(x+z) || Math.abs(x)>1_000_000 || Math.abs(z)>1_000_000) throw RangeError('Invalid projected footprint coordinates');
     const last = points.at(-1);
     if (!last || x !== last[0] || z !== last[1]) points.push([x,z]);
   }
   if (points.length > 1 && points[0]![0] === points.at(-1)![0] && points[0]![1] === points.at(-1)![1]) points.pop();
   const area = area2(points);
-  if (points.length < 3 || Math.abs(area) < 0.001) throw RangeError('A building requires a non-degenerate ring');
+  if (points.length < 3 || Math.abs(area) < 0.001 || crossesItself(points)) throw RangeError('A building requires a non-degenerate ring');
   // Winding is clockwise in XZ. The outer normal of any edge is then (-dz, dx).
   if (area > 0) points.reverse();
   const xs = points.map(v => v[0]), zs = points.map(v => v[1]);
   const left = Math.min(...xs), right = Math.max(...xs);
   const back = Math.min(...zs), front = Math.max(...zs);
+  if (right-left > 5000 || front-back > 5000) throw RangeError('Split oversized district footprints before rendering');
   const base = item.base ?? 0;
   const levels = item.levels;
+  if (levels != null && !Number.isFinite(levels)) throw RangeError('Invalid storey count');
   const estimate = item.kind === 'roof' ? 4.2 : item.kind === 'house' ? 8.6 : 10.8 + Math.abs(item.id % 4) * 3.1;
   const height = item.height ?? (levels ? base + levels * 3.2 : base + estimate);
   const heightSource = item.height === null ? (levels ? 'levels' : 'estimated')
@@ -141,6 +159,7 @@ type Face = {
 type Parcel = {
   source: MappedBuilding; solid: MappedCollider; roof: Point[]; faces: Face[];
   shops: BuildingPlacement[]; civic:boolean; color:number;
+  deck:number; support:ReturnType<typeof roofSupport>;
 };
 
 function insideOrNear([x,z]: Point, ring: Point[], epsilon = 0) {
@@ -238,11 +257,130 @@ function at(face: Face, u: number, v: number): Point {
 const arcadeDepth = 2.75;
 const shopHeight = 4.25;
 const canTrade = new Set(['yes', 'commercial', 'residential', 'apartments', 'retail', 'office', 'hotel', 'building']);
-const civicUse = /文化|博物|教科文|陳列|學校|醫院|醫療|警察|政府|消防|學院|教堂|紀念館/;
+const civicUse = /牌坊|文化|博物|教科文|陳列|學校|醫院|醫療|警察|政府|消防|學院|教堂|紀念館/;
+
+type Notch = [Point, Point, Point, Point];
+
+/** Clip a segment against a rectangle in the local coordinates of an elevation. */
+function cutsRect(f: Face, a: Point, b: Point, l: number, r: number, back: number, front: number) {
+  const au=(a[0]-f.x)*f.c-(a[1]-f.z)*f.s, av=(a[0]-f.x)*f.s+(a[1]-f.z)*f.c;
+  const bu=(b[0]-f.x)*f.c-(b[1]-f.z)*f.s, bv=(b[0]-f.x)*f.s+(b[1]-f.z)*f.c;
+  if (Math.min(au,bu)>r || Math.max(au,bu)<l || Math.min(av,bv)>front || Math.max(av,bv)<back) return false;
+  let enter=0, exit=1;
+  if (Math.abs(bu-au)>1e-9) {
+    const u0=(l-au)/(bu-au), u1=(r-au)/(bu-au);
+    enter=Math.max(enter,Math.min(u0,u1));
+    exit=Math.min(exit,Math.max(u0,u1));
+  }
+  if (Math.abs(bv-av)>1e-9) {
+    const v0=(back-av)/(bv-av), v1=(front-av)/(bv-av);
+    enter=Math.max(enter,Math.min(v0,v1));
+    exit=Math.min(exit,Math.max(v0,v1));
+  }
+  return enter<=exit;
+}
+
+function usableCut(f: Face, l: number, r: number, ring: Point[], edge: number,
+                   previous: Notch[], neighbors: MappedCollider[]): Notch | undefined {
+  if (r-l<4) return;
+  const middle = at(f,(l+r)/2,-arcadeDepth/2);
+  if (!insideOrNear(middle,ring)) return;
+  for (let i=0; i<ring.length; i++) {
+    if (i!==edge && cutsRect(f,ring[i]!,ring[(i+1)%ring.length]!,l-0.08,r+0.08,-arcadeDepth-0.15,0.025)) return;
+  }
+  for (const cut of previous) {
+    if (insideOrNear(middle,cut)) return;
+    // At a turn leave at least a full column depth and 2 cm for its finish.
+    // Aligned shops instead share a straight party wall.
+    const dx=cut[3][0]-cut[0][0], dz=cut[3][1]-cut[0][1];
+    const aligned=Math.abs(dx*f.c-dz*f.s) > Math.hypot(dx,dz)*0.99;
+    const gap=aligned ? 0.08 : 0.54;
+    for (let i=0;i<cut.length;i++) {
+      if (cutsRect(f,cut[i]!,cut[(i+1)%cut.length]!,l-gap,r+gap,-arcadeDepth-gap,0.025)) return;
+    }
+  }
+  for (const neighbor of neighbors) {
+    if (neighbor.base>=2.1) continue;
+    const points = neighbor.points;
+    if (insideOrNear(middle,points)) return;
+    for(let i=0;i<points.length;i++) {
+      if (cutsRect(f,points[i]!,points[(i+1)%points.length]!,l-0.07,r+0.07,-arcadeDepth-0.1,1.1)) return;
+    }
+  }
+  return [at(f,l,0),at(f,l,-arcadeDepth),at(f,r,-arcadeDepth),at(f,r,0)];
+}
+
+function fitRecess(f: Face, l: number, r: number, ring: Point[], edge: number,
+                   previous: Notch[], neighbors: MappedCollider[]) {
+  // Preserve a useful bay at oblique corners by adjusting only the obstructed end.
+  for(const [leftTrim,rightTrim] of [[0,0],[0.48,0],[0,0.48],[1.08,0],[0,1.08],[0.72,0.72],[1.8,0],[0,1.8]] as const) {
+    const cut=usableCut(f,l+leftTrim,r-rightTrim,ring,edge,previous,neighbors);
+    if(cut)return {cut,l:l+leftTrim,r:r-rightTrim};
+  }
+}
+
+/** Fit the equipment group wholly inside an inscribed disc, even on a concave roof. */
+function roofSupport(roof: Point[], solid: MappedCollider) {
+  if (solid.height < 30 || solid.height-solid.base < 8 || solid.width < 6 || solid.depth < 6) return;
+  let radius2=0, x=0, z=0, yaw=0, longest=0;
+  for (let i=0;i<roof.length;i++) {
+    const [ax,az]=roof[i]!, [bx,bz]=roof[(i+1)%roof.length]!;
+    const len=(bx-ax)**2+(bz-az)**2;
+    if(len>longest) { longest=len; yaw=Math.atan2(az-bz,bx-ax); }
+  }
+  for (let j=-4;j<=4;j++) for(let i=-4;i<=4;i++) {
+    const px=solid.x + i * solid.width/9, pz=solid.z + j * solid.depth/9;
+    if(!insideOrNear([px,pz],roof))continue;
+    let nearest=Infinity;
+    for(let k=0;k<roof.length;k++) {
+      const [ax,az]=roof[k]!, [bx,bz]=roof[(k+1)%roof.length]!;
+      const dx=bx-ax,dz=bz-az;
+      const t=Math.min(1,Math.max(0,((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz||1)));
+      nearest=Math.min(nearest,(px-ax-dx*t)**2+(pz-az-dz*t)**2);
+    }
+    if (nearest>radius2 || (nearest===radius2 && Math.hypot(px-solid.x,pz-solid.z)<Math.hypot(x-solid.x,z-solid.z))) {
+      x=px; z=pz; radius2=nearest;
+    }
+  }
+  if (radius2<10.24) return;
+  return {x,z,yaw,scale:Math.min(1.42,Math.sqrt(radius2)/6.3)};
+}
+
+function roofPlant(parcel: Parcel, b: Batch) {
+  if (!parcel.support) return;
+  const {roof,support,solid,deck} = parcel;
+  const s=support.scale;
+  const top=solid.height;
+  for(let i=0;i<roof.length;i++) {
+    const [ax,az]=roof[i]!, [bx,bz]=roof[(i+1)%roof.length]!;
+    const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
+    if(len<0.08)continue;
+    b.place({x:(ax+bx)/2,z:(az+bz)/2,yaw:Math.atan2(-dz,dx)});
+    b.box(0,deck+0.372,-0.102,len+0.02,0.744,0.21,0xb0ac9f,'iron');
+  }
+  b.place(support);
+  b.box(-1.43*s,deck+0.91,0.31*s,4.26*s,1.82,4.87*s,0xc2b5a0);
+  b.box(-1.43*s,top-0.05,0.31*s,4.53*s,0.1,5.1*s,0xaaa698,'iron');
+  b.box(-1.43*s,deck+0.87,2.77*s,2.2*s,1.01,0.16*s,0x46545a,'iron');
+  for (let j=0;j<4;j++) b.box(-1.43*s,deck+0.5+j*0.215,2.882*s,2.24*s,0.064,0.085*s,0x899899,'iron');
+  const shell = [0x8babb0,0xaabdb5,0x84a1b7][Math.abs(solid.id)%3]!;
+  for (const side of [-1,1]) {
+    b.box(2.32*s,deck+0.12,1.48*s*side,2.34*s,0.24,2.4*s,0x6f7377,'iron');
+    b.box(2.32*s,deck+0.897,1.48*s*side,2.05*s,1.314,2.05*s,shell,'drum');
+    b.box(2.32*s,deck+1.58,1.48*s*side,2.11*s,0.058,2.11*s,0xb8c0be,'drum');
+    b.box(2.32*s,deck+1.648,1.48*s*side,0.58*s,0.09,0.58*s,0x5c777d,'drum');
+  }
+  for (let j=-1;j<=1;j++) {
+    b.box(j*1.95*s,deck+0.29,-3.69*s,1.69*s,0.58,1.57*s,0xd1cec1,'iron');
+    b.box(j*1.95*s,deck+0.6,-3.69*s,1.14*s,0.056,1.14*s,0x4e646a,'drum');
+  }
+}
 
 function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollider[], roads: RoadEdge[]): Parcel {
   const roof = solid.points;
-  const ring: Point[] = [], faces:Face[] = [], shops:BuildingPlacement[] = [];
+  const support=roofSupport(roof,solid);
+  const deck=solid.height-(support?1.92:0);
+  const ring: Point[] = [], faces:Face[] = [], shops:BuildingPlacement[] = [], cuts:Notch[] = [];
   const civic = !canTrade.has(source.kind ?? 'yes') || civicUse.test(source.zh ?? '');
   const allow = !civic && solid.base === 0 && solid.height >= 8.2;
   const neighbors = all.filter(other => other.id !== solid.id &&
@@ -264,7 +402,7 @@ function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollid
       const x=a[0]+c*along,z=a[1]-s*along;
       const street = facesStreet(x,z,c,s,roads);
       const seed = sample(solid.id, i, part);
-      const face: Face = {x,z,width,c,s,yaw,y:solid.base,top:solid.height,seed,street};
+      const face: Face = {x,z,width,c,s,yaw,y:solid.base,top:deck,seed,street};
       faces.push(face);
       const exposed = at(face,0,0.25);
       for (const neighbor of neighbors) {
@@ -273,28 +411,27 @@ function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollid
       }
       if (!allow || !street || face.y > 0 || width < 6.2) continue;
       // Inset both ends near corners to keep perpendicular recesses from intersecting.
-      const l = -width/2 + (part === 0 ? Math.min(width*0.22, 2.92) : 0.12);
-      const r = width/2 - (part === pieces-1 ? Math.min(width*0.22, 2.92) : 0.12);
-      if (r-l < 4) continue;
-      const back = [l,(l+r)/2,r].map(u=>at(face,u,-arcadeDepth));
-      if (back.some(q=>!insideOrNear(q,roof))) continue;
-      const outer = [l+0.25,(l+r)*0.5,r-0.25].map(u=>at(face,u,1.05));
-      if (neighbors.some(n=>n.base<2.1 && outer.some(q=>insideOrNear(q,n.points)))) continue;
+      const left = -width/2 + (part === 0 ? Math.min(width*0.22,2.92) : 0.12);
+      const right = width/2 - (part === pieces-1 ? Math.min(width*0.22,2.92) : 0.12);
+      const fit = fitRecess(face,left,right,roof,i,cuts,neighbors);
+      if (!fit) continue;
+      const {l,r,cut} = fit;
+      cuts.push(cut);
       const [ox,oz] = at(face,(l+r)/2,-4);
       const style = (['tenement','arcade','modern','tenement','pastel'] as const)[seed%5]!;
       face.shop = {x:ox,z:oz,yaw,depth:8,width:r-l,height:solid.height,seed,style};
       shops.push(face.shop);
-      ring.push(at(face,l,0), back[0]!, back[2]!, at(face,r,0));
+      ring.push(...cut);
     }
   }
   solid.points = ring;
-  return {source,solid,roof,faces,shops,civic,color};
+  return {source,solid,roof,faces,shops,civic,color,deck,support};
 }
 
 function floorGrid(parcel: Parcel, face: Face) {
   const {source,solid,shops} = parcel;
   const bottom = shops.length ? shopHeight : solid.base;
-  const height = solid.height - bottom;
+  const height = face.top - bottom;
   const raw = source.levels ? (solid.height-solid.mappedBase) / source.levels : 0;
   const average = raw > 2.45 && raw < 5.2 ? raw : parcel.civic ? 3.85 : 3.25;
   const rows = Math.max(1, Math.round(height / average));
@@ -308,7 +445,8 @@ function elevations(parcel: Parcel, envelope: Envelope, sheets: FacadeSheets) {
     if (face.width < 1.68 || face.top-bottom < 2.12 || face.y >= face.top - 0.25) {
       envelope.wall(at(face,-face.width/2,0),at(face,face.width/2,0),bottom,face.top,parcel.color);
     } else {
-      sheets.panel(face,bottom,columns,rows,parcel.color);
+      sheets.panel(face,bottom,columns,rows,parcel.color,
+        parcel.civic ? 'civic' : parcel.source.kind==='office' ? 'office' : 'residential');
     }
   }
 }
@@ -337,9 +475,9 @@ function facadeDetails(parcel: Parcel, f: Face, b: Batch, detail: Detail) {
   const tall = solid.height > 32;
   const office = source.kind === 'office';
   const w=f.width, h=f.top-bottom;
-  const rail = civic ? 0x3c6669 : office ? 0x455968 : [0x536668,0x446459,0x62615e][solid.id%3]!;
-  const trim = civic ? 0xf3dfbe : office ? 0xd3dddb : [0xece3cf,0xe5e0cf,0xe4d5c4][solid.id%3]!;
-  const accent = [0x49847c,0xa25e47,0x546c87,0x987044,0x537b85][solid.id%5]!;
+  const rail = civic ? 0x3c6669 : office ? 0x455968 : [0x536668,0x446459,0x62615e][Math.abs(solid.id)%3]!;
+  const trim = civic ? 0xf3dfbe : office ? 0xd3dddb : [0xece3cf,0xe5e0cf,0xe4d5c4][Math.abs(solid.id)%3]!;
+  const accent = [0x49847c,0xa25e47,0x546c87,0x987044,0x537b85][Math.abs(solid.id)%5]!;
   b.place(f);
   // Continuous vertical ribs contrast with residential sills or civic sun shades.
   b.box(-w/2+0.078,bottom+h/2,0.046,0.17,h,0.211,trim);
@@ -371,14 +509,17 @@ function facadeDetails(parcel: Parcel, f: Face, b: Batch, detail: Detail) {
     if (civic || office) {
       b.box(0,y+step*0.869,0.256,w,0.145,0.615,trim);
       b.box(0,y+step*0.87,0.571,w,0.091,0.045,accent,'iron');
+      if(civic) b.box(0,y+step*0.169,0.054,w,0.218,0.147,accent,'iron');
     }
     for(let col=0;col<columns;col++) {
       const x=(col+0.5-columns/2)*span;
       const n=sample(f.seed,row,col);
       const deck = !civic && !office && (n%9===0 || (row===0 && f.street && col===0));
       if(prominent) {
-        b.box(x,y+step*0.5156,0.09,span*0.79,step*0.728,0.207,trim,'reveal');
-        b.box(x,y+step*0.189,0.159,span*0.818,0.114,0.462,trim);
+        const center = civic ? 0.4766 : office ? 0.5078 : 0.5156;
+        const height = civic ? 0.509 : office ? 0.95 : 0.728;
+        b.box(x,y+step*center,0.09,span*(civic||office?0.993:0.79),step*height,0.207,trim,'reveal');
+        b.box(x,y+step*(civic?0.22:office?0.046:0.189),0.159,span*(civic||office?0.998:0.818),0.114,0.462,trim);
       }
       if (deck) {
         const width = Math.min(3.36,span*0.92);
@@ -479,6 +620,7 @@ class FootprintBlock extends Group {
   private readonly atlas: SignAtlas;
   private readonly lights: Luminaire[] = [];
   private readonly pool = new ComponentPool();
+  private permanent: PackedPart[] = [];
   private readonly cells: DetailCell[] = [];
   private lastX = Infinity;
   private lastY = Infinity;
@@ -497,6 +639,7 @@ class FootprintBlock extends Group {
     const envelope = new Envelope();
     const sheets = new FacadeSheets();
     const cells = new Map<string,DetailCell>();
+    const roofs = new Batch();
     const signs = new SignFaces(this.atlas);
     for (const parcel of parcels) {
       const {solid,roof,shops} = parcel;
@@ -518,9 +661,11 @@ class FootprintBlock extends Group {
 
       }
       elevations(parcel,envelope,sheets);
-      envelope.cap(roof, solid.height, true, 0x938f88);
+      roofPlant(parcel,roofs);
+      envelope.cap(roof, parcel.deck, true, parcel.support ? 0x72777b : 0x938f88);
       envelope.cap(solid.points, solid.base, false, 0x847567);
     }
+    this.permanent = roofs.pack();
     this.add(envelope.mesh());
     const facade = sheets.mesh();
     if (facade) {
@@ -548,7 +693,7 @@ class FootprintBlock extends Group {
       this.lastZ=camera.z;
       let dirty = false;
       for (const cell of this.cells) if (cell.select(camera)) dirty=true;
-      if (dirty) this.pool.replace(this.cells.map(cell=>cell.active()));
+      if (dirty) this.pool.replace([this.permanent,...this.cells.map(cell=>cell.active())]);
     }
     const night = Number.isFinite(night01) ? Math.min(1,Math.max(0,night01)) : 0;
     this.pool.setNight(night);
@@ -563,8 +708,9 @@ class FootprintBlock extends Group {
       if (object instanceof InstancedMesh) object.dispose();
     });
     this.pool.release();
+    this.permanent.length=0;
     this.cells.length = 0;
-    this.atlas.texture?.dispose();
+    this.atlas.dispose();
     this.lights.length = 0;
     this.clear();
   }

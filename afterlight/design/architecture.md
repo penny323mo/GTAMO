@@ -34,3 +34,46 @@
 ## 新口岸測試預算
 
 原始商舖版本在 ±220 米選取框產生 246 個估計商舖，近、遠同時繪製所有裝飾。Chrome 1100×640 定點畫面所記錄為 276,288 三角形，加入外牆材質後為 277,892。這項數字只代表上述測試場的 renderer.info，未驗證電話 FPS。下一版近中遠景需保留外輪廓、所有入口和柱位，將整個測試場五個視角各自控制在 185,000 三角形和 28 次 renderer.info.render.calls 以內。高處視角應省略身旁才可見的細部。這個模組開發預算不取代正式產品標準，iPhone 持續 30 FPS 仍要另驗。
+
+## 城市資料掃描
+
+測試在全地圖按 420 米格網，以每座建築第一頂點所屬格心查詢與主專案相同的 220 米半徑外接框。涵蓋所有原始建築 ID，按每個查詢保留其局部街道和遮擋關係。檢查輸入自交、新增自交、面積反向、地面侵入另一棟樓的商舖入口和以 0.32 米角色半徑檢驗的封閉入口。
+
+第一輪在 11,955 個獨立輪廓中找到 339 個新增自交、1 個錯誤地面輪廓、74 種入口碰撞及 77 種入口落在牆內。這些是程序化退讓錯誤。修正必須由兩側和後沿的完整幾何檢查決定可用寬度，優先保留可建造位置，無足夠空間則保留原有建築牆和實際輪廓。不得修改地圖輸入或測試門檻。
+
+## 高層及日夜補充驗收
+
+高層建築維持原始最高高度，容納退縮天台、女兒牆、機房、通風與水箱。投影範圍以內才可承托大型設施，沒有足夠空間時保留原有屋面。住宅、辦公室及公共建築使用不同開窗比例和材料反應。遠景保留建築分類、屋頂線和立面節奏。相鄰資料片可重疊期間共用輕量材質，卸載後不得釋放仍由下一片使用的 GPU 資源。
+
+## 移動視點補充預算
+
+固定鏡頭達到預算後，另把同一個 185,000 三角形及 28 次提交的上限套用至 844×390 的測試路徑，中心沿 X 軸由 0、84、0、-84 返回 0 米，每站渲染六幀。原設計在西側中心有 149 個拱門，遠近的弧面取樣相同，WebGPU 最高 189,479 個三角形。遠景應該保留相同拱頂高度、支撐及穿行空間。弦高誤差以 8 段半橢圓代替近景 16 段時小於 5 厘米。換景及移近須還原近景曲面。此門檻只驗證這批鏡頭，其他區域仍需測量。
+
+## 交付及回歸紀錄
+
+測試日期 2026-12-26。地圖版本為 2026-12-25T21:21:35Z，位置基準 113.5525348° E、22.1893276° N。地圖資料 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。這是資料快照時間。沒有把它當成相片拍攝或建築物竣工日期。
+
+- 開發階段 01–21 留有失敗及重現紀錄，22 是此次完整回歸測試。來源及測試工具摘要見 evidence/architecture/source-sha256.txt。這批程式只使用主程式原有的 Three.js、Vite、Playwright 和 Rapier。
+- 17 個測試全部通過，涵蓋凹形屋頂、不同點序和比例、傾斜街道、騎樓柱及門口、鄰近平台、日夜與資源釋放。街廓測試採用 8 幢建築物。地圖及人工建築兩套入口共用騎樓、柱位、櫥窗、招牌及陽台構件。
+- 在主程式 CityIndex 測試 228 個選取框，涵蓋 11,955/11,955 個獨立建築 ID，共 14,615 次輪廓觀察及 18,903 次估算商舖觀察，包含相鄰選取框的重複觀察。新增自交、無效地面輪廓、入口阻塞及入口位於牆內均為零。最多一框有 1,232 棟及 9,772 個物理障礙。此測試不代表任意取景的地圖邊界組合都已驗證。
+- 使用同一版本的主程式 Physics 及 Rapier，由 4 個中心分別建立 245、245、329、219 個入口。1,038 次驗證均符合膠囊可站立、向內 1.78 米視線在約 0.89 米撞牆、移動被攔截。該測試只加入樓宇障礙，沒有加入路燈與其他街道物件。
+- 固定 5 個新口岸鏡頭取 51 棟建築、44 條道路。WebGL2 提交上限實測 21 次及 159,812 個三角形。移動版 3 個桌面後端共 15 次選取和 90 次要求繪製，每站記錄末幀。Chrome WebGPU 最高 21 次、181,479 個三角形。Chrome WebGL2 及 Playwright WebKit WebGL2 最高均為 20 次及 181,478 個三角形。地圖片段重疊時使用同一招牌圖集。卸載最後一片後 renderer.info.memory 各記錄值均分別回到背景基線。短序列內未有頁面錯誤，尚未覆蓋長時間記憶體增長。
+- WebKit 的首次繪製連同等候下一幀達 965 毫秒。Chrome WebGPU 該值為 41.9 毫秒，WebGL2 為 90.6 毫秒。首次同步建造 55.5–67 毫秒，仍可能造成畫面停頓。全城抽樣另有一區在未做相機裁剪及未計陰影前已有 252,245 個三角形。全城載入時間、渲染預算、iPhone 真機 30 FPS、熱穩定、獨立審核和正式實景均待驗收。
+- 視覺對照見 [截圖索引](../evidence/architecture/captures/index.html)。截圖來自獨立測試場，包含測試路面和指定燈光。地圖場景取自已投影的外輪廓。用途、缺失高度、窗戶、招牌、門口、簷蓬和天台設施屬模擬。沒有重建現實商戶，公眾建築分類和平台判斷仍有機會錯誤。建築輪廓介面接收單一閉合外環，尚未表達獨立內洞。
+- 主程式應以 block.colliders 給 Physics.replace。每項 OBB 的 base 是世界座標底部，height 是垂直範圍。block.solids 的 points 是地面凹廊輪廓，height 是原始或推算的絕對頂高。mappedBase 保留來源高度，如按包含關係推算塔樓座落平台，base 另記實際使用值並提供 podiumId。每戶入口存於 block.shops，供角色互動使用。空白地圖和重複 dispose 均可安全處理。
+
+在已安裝主程式依賴、已配置 Playwright 瀏覽器的 afterlight 根目錄執行下列指令。瀏覽器測試產物位於 output/playwright，標籤可換成另一名稱以保留舊紀錄。
+
+```sh
+node --test tests/architecture.test.mjs
+node tools/architecture-preview.mjs review
+node tools/footprint-preview.mjs review
+node tools/footprint-budget.mjs output/playwright/footprint/review/record.json
+node tools/footprint-contact.mjs .
+node tools/footprint-audit.mjs . full
+for mode in webgpu webgl webkit
+do
+  ENGINE="$mode" RENDERER="$mode" node tools/footprint-runtime.mjs "review-$mode" .
+  node tools/footprint-stream-budget.mjs "output/playwright/footprint/review-$mode/runtime.json"
+done
+```

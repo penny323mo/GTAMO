@@ -347,3 +347,122 @@ test('mapped architecture has modeled returns, sills and projecting shade on fro
   }
   block.dispose();
 });
+
+test('two perpendicular streets cannot create overlapping shops or cut through the opposite wall of a narrow parcel', async () => {
+  const {createFootprintBlock} = await import('../src/city/footprint.ts');
+  const allRoads = [
+    {points:[[-8,16],[24,16]],width:6},
+    {points:[[-8,-8],[24,-8]],width:6},
+    {points:[[-8,-8],[-8,24]],width:6},
+    {points:[[16,-8],[16,24]],width:6},
+  ];
+  for(const depth of [3.48,9.3]) {
+    const b = createFootprintBlock([{...plot,points:[[0,0],[9.3,0],[9.3,depth],[0,depth]]}], allRoads,{x:0,z:0});
+    const ground = b.solids[0].points;
+    assert.ok(b.shops.length >= 1);
+    const twice = ground.reduce((a,[x,z],i)=>{const next=ground[(i+1)%ground.length];return a+x*next[1]-z*next[0]},0);
+    assert.ok(twice < 0);
+    for(const shop of b.shops) assert.ok(!inside(shop.x,shop.z,ground));
+    assert.ok(b.shops.length<= (depth<4 ? 1 : 2));
+    b.dispose();
+  }
+});
+
+test('rendering rejects malformed parcels and invalid map extents before allocating geometry', async () => {
+  for (const invalid of [{width:0},{width:-2},{depth:0},{height:-1},{seed:NaN},{x:NaN},{z:Infinity},{yaw:NaN}]) {
+    assert.throws(()=>createStreetBlock([{...parcel,x:0,z:0,yaw:0,...invalid}]),RangeError);
+  }
+  const {createFootprintBlock} = await import('../src/city/footprint.ts');
+  for(const bad of [
+    {...plot,points:[[0,0],[0,0],[0,0]]}, {...plot,points:[[0,0],[1,0],[NaN,2]]},
+    {...plot,height:3,base:4}, {...plot,points:[[0,0],[7,9],[0,8],[13,0]]},
+  ]) assert.throws(()=>createFootprintBlock([bad],[street]),RangeError);
+  const empty = createFootprintBlock([],[]);
+  assert.equal(empty.colliders.length,0);
+  assert.equal(empty.shops.length,0);
+  empty.update({x:0,z:0},1);
+  empty.dispose();
+});
+
+test('tall blocks preserve mapped maximum elevation and retain a stepped mechanical roof at distance', async () => {
+  const {createFootprintBlock} = await import('../src/city/footprint.ts');
+  const tower = {...plot, height:56.8, levels:16, kind:'office'};
+  const block = createFootprintBlock([tower],[],{x:8,z:6,y:145});
+  const heights = new Set();
+  for (let i=0; i<36; i++) for(let j=0; j<16; j++) {
+    const y = trace(block,[i+0.5,100,j+0.5],[0,-1,0])?.y;
+    assert.ok(y <= 56.81 && y > 53.9);
+    heights.add(Math.round(y*10)/10);
+  }
+  assert.ok(heights.size>=4,'slab, lower vents, tank and mechanical core');
+  close(Math.max(...heights),56.8,0.06);
+  assert.equal(block.solids[0].height,56.8);
+  block.dispose();
+});
+
+test('school, office and housing elevations use distinct glass and ceramic proportions rather than recolouring one layout', async () => {
+  const {createFootprintBlock} = await import('../src/city/footprint.ts');
+  const roughness = [];
+  for (const kind of ['school','office','residential']) {
+    const block = createFootprintBlock([{...plot,height:24,levels:6,kind}],[],{x:16,z:19,y:2});
+    let coverage=0,total=0;
+    block.traverseVisible(o=>{
+      if (!o.isMesh || !o.material.roughnessMap) return;
+      const tex=o.material.roughnessMap.image;
+      const uv=o.geometry.attributes.uv;
+      for(let c=0;c<uv.count;c+=4){
+        for(let y=0;y<31;y++)for(let x=0;x<19;x++){
+          const u=uv.getX(c)+(x+0.5)/19*(uv.getX(c+1)-uv.getX(c));
+          const v=uv.getY(c)+(y+0.5)/31*(uv.getY(c+2)-uv.getY(c));
+          const ix=Math.floor((u%1)*tex.width),iy=Math.floor((v%1)*tex.height);
+          if(tex.data[4*(ix+iy*tex.width)+1]<150)coverage++;
+          total++;
+        }
+      }
+    });
+    roughness.push(coverage/total);
+    block.dispose();
+  }
+  const [school,office,home] = roughness;
+  assert.ok(office > home+0.17 && Math.abs(school-home)>0.041, JSON.stringify(roughness));
+});
+
+test('distant arcade meshes retain the same span, rise and street clearance within 5 cm', async () => {
+  const {createFootprintBlock} = await import('../src/city/footprint.ts');
+  const item={id:3,height:16,points:[[0,0],[12,0],[12,15],[0,15]]};
+  const road={points:[[-9,24],[25,24]],width:8};
+  const closeView={x:6,z:17,y:1.9};
+  const b=createFootprintBlock([item],[road],closeView);
+  const posts=b.colliders.filter(c=>c.kind==='column');
+  assert.equal(posts.length,3);
+  function record(){
+    const arches=[];
+    b.traverseVisible(o=>{
+      if(o.isInstancedMesh && o.castShadow && o.geometry.type==='ExtrudeGeometry') arches.push(o);
+    });
+    assert.equal(arches.length,1);
+    const arch=arches[0];
+    const count=(arch.geometry.index?.count??arch.geometry.attributes.position.count)/3;
+    assert.equal(arch.count,2);
+    const heights=[];
+    for(let i=0;i<2;i++){
+      const a=posts[i].x,z=posts[i].z;
+      const span=posts[i+1].x-a;
+      for(let k=0;k<=16;k++){
+        const x=a+(0.1+0.8*k/16)*span;
+        const hit=trace(arch,[x,1.6,z],[0,1,0]);
+        assert.ok(hit && hit.y>2.6 && hit.y<4.1);
+        heights.push(hit.y);
+      }
+    }
+    return {heights,count};
+  }
+  const near=record();
+  b.update({x:8,y:1.9,z:165},0);
+  const far=record();
+  assert.ok(far.count < near.count);
+  for(const [n,y] of near.heights.entries())close(far.heights[n],y,0.05);
+  b.update(closeView,1);
+  assert.deepEqual(record(),near);
+  b.dispose();
+});

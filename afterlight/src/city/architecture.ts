@@ -27,14 +27,15 @@ export interface BuildingCollider {
 export type Detail = 0 | 1 | 2;
 type Viewpoint = { x: number; y?: number; z: number };
 
-type Surface = 'masonry' | 'iron' | 'glass' | 'arch' | 'fan' | 'warm' | 'cool' | 'reveal' | 'leaf';
+type Surface = 'masonry' | 'iron' | 'glass' | 'arch' | 'farArch' | 'fan' | 'warm' | 'cool' | 'reveal' | 'leaf' | 'drum';
 const finishes: Record<Surface, [roughness: number, metalness: number]> = {
-  reveal: [0.71, 0.06], leaf: [0.9, 0.01],
+  drum: [0.49,0.32], reveal: [0.71, 0.06], leaf: [0.9, 0.01],
   warm: [0.26, 0.1], cool: [0.23, 0.13],
-  masonry: [0.89, 0.025], iron: [0.41, 0.47], glass: [0.20, 0.16], arch: [0.84, 0.025], fan: [0.6, 0.28],
+  masonry: [0.89, 0.025], iron: [0.41, 0.47], glass: [0.20, 0.16], arch: [0.84, 0.025], farArch: [0.84, 0.025], fan: [0.6, 0.28],
 };
 
 function partGeometry(surface: Surface) {
+  if (surface === 'drum') return new CylinderGeometry(0.5,0.5,1,12);
   if (surface === 'leaf') return new OctahedronGeometry(0.5,0);
   if (surface === 'reveal') {
     const contour = new Shape();
@@ -52,7 +53,7 @@ function partGeometry(surface: Surface) {
     contour.holes.push(cutout);
     return new ExtrudeGeometry(contour,{depth:1,bevelEnabled:false}).translate(0,0,-0.5);
   }
-  if (surface === 'arch') {
+  if (surface === 'arch' || surface === 'farArch') {
     const outline = new Shape();
     outline.moveTo(-0.5, 0.5);
     outline.lineTo(0.5, 0.5);
@@ -61,7 +62,7 @@ function partGeometry(surface: Surface) {
     outline.absellipse(0, -0.5, 0.434, 0.75, 0, Math.PI, false, 0);
     outline.lineTo(-0.5, -0.5);
     outline.closePath();
-    return new ExtrudeGeometry(outline, {depth:1, curveSegments:8, bevelEnabled:false}).translate(0, 0, -0.5);
+    return new ExtrudeGeometry(outline, {depth:1, curveSegments:surface === 'arch' ? 8 : 4, bevelEnabled:false}).translate(0, 0, -0.5);
   }
   if (surface === 'fan') return new CylinderGeometry(0.5, 0.5, 1, 12).rotateX(Math.PI / 2);
   return new BoxGeometry();
@@ -82,7 +83,7 @@ function partMesh(surface: Surface, count: number) {
   }
   const mesh = new InstancedMesh(partGeometry(surface),material,count);
   mesh.name = surface;
-  mesh.castShadow = surface === 'masonry' || surface === 'arch';
+  mesh.castShadow = surface === 'masonry' || surface === 'arch' || surface === 'farArch';
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -497,7 +498,7 @@ export function emitArcade(p: BuildingPlacement, batch: Batch, detail: Detail, s
     batch.box(x, lower / 2, z, 0.44, lower, 0.52, palette.trim);
     if (arched && i < bays) {
       const span = (w - 0.44) / bays;
-      batch.box(x + span / 2, lower - rise / 2, front - 0.25, span, rise, 0.65, palette.trim, 'arch');
+      batch.box(x + span / 2, lower - rise / 2, front - 0.25, span, rise, 0.65, palette.trim, detail === 2 ? 'farArch' : 'arch');
       if (detail === 0) batch.box(x + span / 2, lower - 0.19, front + 0.09, 0.26, 0.52, 0.21, palette.wall);
     }
     if (detail === 0) {
@@ -573,6 +574,18 @@ class Cell {
   }
 }
 
+function validateParcel(p: BuildingPlacement) {
+  const {x,z,width,depth,height,yaw,seed,style,shop} = p;
+  if (![x,z,width,depth,height,yaw].every(Number.isFinite) || !Number.isSafeInteger(seed) ||
+      width < 2.4 || depth < 3 || height < 5.25 || width > 300 || depth > 300 || height > 600 ||
+      Math.abs(x) > 1_000_000 || Math.abs(z) > 1_000_000) throw RangeError('Invalid procedural parcel dimensions or placement');
+  if (style !== undefined && !Object.hasOwn(finishesByStyle,style)) throw RangeError('Unknown façade style');
+  if (shop && (typeof shop.zh !== 'string' || typeof shop.pt !== 'string' ||
+      !shop.zh.trim() || !shop.pt.trim() || shop.zh.length>16 || shop.pt.length>64)) {
+    throw RangeError('Invalid bilingual shop name');
+  }
+}
+
 class StreetBlock extends Group {
   readonly colliders: BuildingCollider[] = [];
   readonly shops: ShopAnchor[] = [];
@@ -581,6 +594,7 @@ class StreetBlock extends Group {
 
   constructor(items: readonly BuildingPlacement[]) {
     super();
+    items.forEach(validateParcel);
     this.atlas = new SignAtlas(items);
     for (const item of items) {
       const key = Math.floor(item.x / 64) + '/' + Math.floor(item.z / 64);
@@ -603,7 +617,7 @@ class StreetBlock extends Group {
       object.material.dispose();
       if (object instanceof InstancedMesh) object.dispose();
     });
-    this.atlas.texture?.dispose();
+    this.atlas.dispose();
     this.cells.clear();
     this.clear();
   }

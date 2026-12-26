@@ -21,6 +21,8 @@ const shopNames: ShopName[] = [
   { zh: '白沙餅店', pt: 'PADARIA AREIA BRANCA' },
   { zh: '星渡電器', pt: 'ELECTRO ESTRELA' },
   { zh: '燈河琴行', pt: 'MÚSICA DO RIO' },
+  { zh: '曉嶼果欄', pt: 'FRUTA DA ILHA' },
+  { zh: '赤灣車房', pt: 'OFICINA DA BAÍA' },
 ];
 const colors = [
   ['#073830', '#7fffe6', '#fff2c4'], ['#4b1033', '#ff6883', '#ffefcb'],
@@ -40,7 +42,8 @@ function identity(p: {shop?: ShopName; seed: number}) {
 const tileW = 512, tileH = 224;
 const font = '"PingFang TC", "Noto Sans TC", "Heiti TC", sans-serif';
 function paint(ctx: CanvasRenderingContext2D, shop: ShopName, index: number, columns: number) {
-  const [ink, edge, face] = colors[index % colors.length]!;
+  const palette = Array.from(shop.zh).reduce((n,ch)=>n+ch.charCodeAt(0),0) % colors.length;
+  const [ink, edge, face] = colors[palette]!;
   ctx.save();
   ctx.translate((index % columns) * tileW, Math.floor(index / columns) * tileH);
   ctx.fillStyle = ink;
@@ -76,15 +79,23 @@ function paint(ctx: CanvasRenderingContext2D, shop: ShopName, index: number, col
   ctx.restore();
 }
 
+// Adjacent streaming cells overlap for one frame. Keep their lettering and GPU upload stable.
+let stockAtlas: CanvasTexture | undefined;
+let stockReferences = 0;
+
 export class SignAtlas {
-  readonly texture?: CanvasTexture;
+  private image?: CanvasTexture;
+  private readonly stock: boolean;
+  get texture() { return this.image; }
   private readonly slots = new Map<string, number>();
   private readonly columns: number;
   private readonly rows: number;
 
   constructor(items: readonly {shop?: ShopName; seed: number}[]) {
+    this.stock = items.length > 0 && items.every(p=>p.shop === undefined);
     const names: ShopName[] = [];
-    for (const p of items) {
+    const catalog = this.stock ? shopNames.map((shop,seed)=>({shop,seed})) : items;
+    for (const p of catalog) {
       const key = identity(p);
       if (!this.slots.has(key)) {
         this.slots.set(key, names.length);
@@ -94,6 +105,11 @@ export class SignAtlas {
     this.columns = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(names.length / 2))));
     this.rows = Math.ceil(names.length / this.columns);
     if (names.length === 0 || typeof document === 'undefined') return;
+    if (this.stock && stockAtlas) {
+      stockReferences++;
+      this.image = stockAtlas;
+      return;
+    }
     if (this.rows * tileH > 4096) throw new RangeError('Partition shops into smaller streaming blocks.');
     const canvas = document.createElement('canvas');
     canvas.width = this.columns * tileW;
@@ -101,10 +117,24 @@ export class SignAtlas {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('A 2D context is required for local shop lettering.');
     names.forEach((name, index) => paint(ctx, name, index, this.columns));
-    const texture = this.texture = new CanvasTexture(canvas);
+    const texture = this.image = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = 4;
     texture.name = 'Original shop lettering';
+    if (this.stock) {
+      stockReferences++;
+      stockAtlas = texture;
+    }
+  }
+
+  dispose() {
+    this.slots.clear();
+    if (!this.image) return;
+    if (!this.stock || --stockReferences === 0) {
+      this.image.dispose();
+      if (this.stock) stockAtlas = undefined;
+    }
+    this.image = undefined;
   }
 
   tile(p: {shop?: ShopName; seed: number}, u: number, v: number, vertical: boolean) {

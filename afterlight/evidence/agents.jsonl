@@ -6,3 +6,5 @@
 {"utc":"2026-12-26T03:00:25Z","event":"assignment","worker":"motion","completed":["actors","vehicles","mounts"],"next":"traffic and pedestrian simulation"}
 {"utc":"2026-12-26T03:05:07Z","event":"integration","worker":"architecture","completed":["facades","footprint","LOD"],"handoff":"delivery2"}
 {"utc":"2026-12-26T03:08:56Z","event":"list_agents","running":["root","survey","motion","architecture"]}
+{"utc":"2026-12-26T03:14:26Z","event":"list_agents","running":["root","survey","motion","architecture"],"peakConcurrent":4}
+{"utc":"2026-12-26T03:17:20Z","event":"assignment","worker":"architecture","completed":["citywide ground audit","shop approach probes","WebGPU and WebGL2 streaming"],"handoff":"delivery3","next":"batched streetscape and bilingual signs"}

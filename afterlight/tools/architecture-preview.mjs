@@ -14,7 +14,7 @@ const result = await build({
   build: {write: false, minify: false, lib: {entry: resolve('tools/architecture-preview.ts'), name: 'Facades', formats:['iife']}},
 });
 const bundle = (Array.isArray(result) ? result[0] : result).output.find(x => x.type === 'chunk').code;
-const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const chrome = chromium.executablePath();
 const browser = await chromium.launch({headless: true, executablePath: existsSync(chrome) ? chrome : undefined});
 try {
   const page = await browser.newPage({viewport: {width:1100,height:640}, deviceScaleFactor:1});
