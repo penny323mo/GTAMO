@@ -1,0 +1,105 @@
+{
+  "build": "93b044860d509624a63e",
+  "privateCommit": "d43120caa7a09db2290adb486879d2bc3e24bb9b",
+  "siteCommit": "aa64be59ea9bed9603e45c51d624e1af9d46b7a9",
+  "productionId": "dpl_GsyVYGAz5Zgh9E92tYEmZKiZYSDx",
+  "physicalDevice": false,
+  "checks": [
+    {
+      "host": "pages",
+      "driver": "chromium",
+      "url": "https://penny323mo.github.io/GTAMO-play/",
+      "utc": "2026-12-26T08:46:58.704Z",
+      "matched": 60,
+      "localObjectUrls": 51,
+      "backend": "WebGPU",
+      "distance": 10.013333711773157,
+      "scenes": [
+        [
+          "spawn",
+          "a1c77d392f0f0d307bf50a1b85c9a9e47c39ac63dfe76e8d5812f718c3e31675"
+        ],
+        [
+          "run",
+          "4313b8bb9bd9770353101101861d3bb7ec04892f034594d3314b718ccb82f22c"
+        ],
+        [
+          "offline",
+          "88e7e4363c67d31c1344e274ac5fb04c11a3169d1cac965d2a4ca96c28a4a540"
+        ]
+      ]
+    },
+    {
+      "host": "pages",
+      "driver": "webkit",
+      "url": "https://penny323mo.github.io/GTAMO-play/",
+      "utc": "2026-12-26T08:47:16.194Z",
+      "matched": 60,
+      "localObjectUrls": 51,
+      "backend": "WebGPU",
+      "distance": 10.013333711773157,
+      "scenes": [
+        [
+          "spawn",
+          "c17643a2df07b15a12e3c14fb26af02e079a731d5ae2ead60e3e2ed6aabc3e10"
+        ],
+        [
+          "run",
+          "7578caf6ea942ea3205145f2af9f355d4c312afb6d955c66ec75f71657da1b79"
+        ],
+        [
+          "offline",
+          "4f72eb3a856bcce2fa9f6957ba81f33f711745e74000ae289171a5b937e127e3"
+        ]
+      ]
+    },
+    {
+      "host": "vercel",
+      "driver": "chromium",
+      "url": "https://gtamo.vercel.app/",
+      "utc": "2026-12-26T08:46:24.728Z",
+      "matched": 60,
+      "localObjectUrls": 51,
+      "backend": "WebGPU",
+      "distance": 10.013333711773157,
+      "scenes": [
+        [
+          "spawn",
+          "88e7e4363c67d31c1344e274ac5fb04c11a3169d1cac965d2a4ca96c28a4a540"
+        ],
+        [
+          "run",
+          "81ef06a128988b0416294a5c1f13edfe56b383ee8217db844526d35405959e68"
+        ],
+        [
+          "offline",
+          "1c19b6442d861f227e792e6d07441cd176c55184c94f6ce00606db296c4a044b"
+        ]
+      ]
+    },
+    {
+      "host": "vercel",
+      "driver": "webkit",
+      "url": "https://gtamo.vercel.app/",
+      "utc": "2026-12-26T08:46:42.087Z",
+      "matched": 60,
+      "localObjectUrls": 51,
+      "backend": "WebGPU",
+      "distance": 10.013333711773157,
+      "scenes": [
+        [
+          "spawn",
+          "b54e53d96bcdc0edff5a46ade1449d09952b7f7198421931178d18066c36f7c2"
+        ],
+        [
+          "run",
+          "322a3fc272a31cffeee6a2a38973024e98737d55d8e2e93f6fe31ff5424534ef"
+        ],
+        [
+          "offline",
+          "4f72eb3a856bcce2fa9f6957ba81f33f711745e74000ae289171a5b937e127e3"
+        ]
+      ]
+    }
+  ]
+}
