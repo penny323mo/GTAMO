@@ -44,31 +44,46 @@ class Labels extends Letterpress {
   }
 }
 
-/** Recolour just this building's texture in-place before the first GPU upload.
- * Re-use the original material's physical grout normal, sRGB, UV pitch and sampler.
- */
+/** Preserve the existing metric grout relief. Separate low-contrast clay colour
+ * from kiln gloss so indirect light reveals individual pieces without making
+ * distant masonry look like a grid of dark and luminous squares. */
 function saltFired(map:DataTexture){
   const {width,height,data}=map.image
-  const bytes=data as Uint8Array
+  const bytes=data as Uint8Array,finish=new Uint8Array(width*height*4)
   const pitch=width/24
-  for(let j=0;j<height;j++)for(let i=0;i<width;i++){
-    const ix=(j*width+i)*4
-    const x=Math.floor(i/pitch),y=Math.floor(j/pitch)
-    const swatch=sample(983*x+127*y+1993)
-    const warm=sample(x*281+173*y+226)
-    const edge=i%pitch===0||j%pitch===0
-    const light=bytes[ix]/244
-    const red=swatch<.086?188:swatch<.23?207:swatch<.58?226:swatch<.86?239:249
-    const green=red-(1-warm)*21+4
-    const blue=red-(1-warm)*31+warm*9
-    bytes[ix]=Math.min(255,light*(edge?245:red))
-    bytes[ix+1]=Math.min(255,light*(edge?255:green))
-    bytes[ix+2]=Math.min(255,light*(edge?255:blue))
+  for(let y=0;y<24;y++)for(let x=0;x<24;x++){
+    const swatch=sample(983*x+127*y+1993),warm=sample(x*281+173*y+226)
+    const oxide=swatch<.035?17:0
+    const red=230+19*swatch-oxide,green=red-11+14*warm,blue=red-17+23*warm
+    const glaze=151+51*sample(118*x+y*763+38)
+    for(let v=0;v<pitch;v++)for(let u=0;u<pitch;u++){
+      const ix=((y*pitch+v)*width+x*pitch+u)*4
+      const seam=Math.min(u,v,pitch-u,pitch-v)
+      const light=bytes[ix]/244
+      bytes[ix]=Math.min(255,light*(seam?red:225))
+      bytes[ix+1]=Math.min(255,light*(seam?green:237))
+      bytes[ix+2]=Math.min(255,light*(seam?blue:249))
+      // Green is the linear roughness channel used by both Three backends.
+      finish[ix+1]=seam===0?252:seam===1?222:glaze+8*sample(ix)
+      finish[ix+3]=255
+    }
   }
-  map.needsUpdate=true
+  const roughness=new DataTexture(finish,width,height)
+  roughness.name='Kao Yip · ceramic firing and grout'
+  roughness.wrapS=map.wrapS;roughness.wrapT=map.wrapT
+  roughness.minFilter=map.minFilter;roughness.magFilter=map.magFilter
+  roughness.generateMipmaps=true;roughness.anisotropy=map.anisotropy
+  map.needsUpdate=roughness.needsUpdate=true
+  return roughness
 }
 export class Campus extends Assembly {
   override readonly shopText=new Labels()
+  // Created after Assembly has inventoried the shared kit's original textures.
+  private glaze?:DataTexture
+  override dispose(){
+    this.glaze?.dispose();this.glaze=undefined
+    super.dispose()
+  }
   override finish(){
     super.finish()
     this.name='教業中學 · Rua de Roma / Av. Xian Xing Hai'
@@ -80,14 +95,17 @@ export class Campus extends Assembly {
       const material=child.material
       material.name=material.name.replace('Hang Kei','Kao Yip')
       if(child.name==='school-tile'&&material.map instanceof DataTexture){
-        saltFired(material.map)
-        material.normalScale.set(.372,.372)
+        this.glaze=saltFired(material.map)
+        material.roughnessMap=this.glaze
+        material.normalScale.set(.54,.54)
       }
       if(child.name==='school-pane'&&material.envMap instanceof DataTexture){
         oppositeBank(material.envMap)
         material.metalness=.642;material.roughness=.061
         material.color.setHex(0x9bafad)
       }
+      // The punched metal sunshades need to shadow the reveals below.
+      if(child.name==='school-metal')child.castShadow=true
       if(child.name==='school-life')material.color.setHex(0xaab6b5)
       if(child.name==='school-clear')material.color.setHex(0xb0bec0)
       if(child.name==='school-stone'){

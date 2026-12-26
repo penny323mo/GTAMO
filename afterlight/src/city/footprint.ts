@@ -66,7 +66,7 @@ function crossesItself(points: Point[]) {
   return false;
 }
 
-function normalize(item: MappedBuilding): MappedCollider {
+export function normalize(item: MappedBuilding): MappedCollider {
   if (item.points.length>4096) throw RangeError('Split oversized building rings before rendering');
   const points: Point[] = [];
   for (const [x, z] of item.points) {
@@ -100,7 +100,8 @@ function normalize(item: MappedBuilding): MappedCollider {
 }
 
 /** One indexed buffer for solid walls, soffits and triangulated roofs in a streaming block. */
-class Envelope {
+export class Envelope {
+  get count(){return this.indices.length}
   private readonly positions: number[] = [];
   private readonly colors: number[] = [];
   private readonly indices: number[] = [];
@@ -214,7 +215,7 @@ function covers(outer: MappedCollider, inner: MappedCollider) {
   });
 }
 
-function findPodiums(solids: MappedCollider[]) {
+export function findPodiums(solids: MappedCollider[]) {
   // A lower outline can represent the podium beneath several separately mapped towers.
   // Keep the supplied base alongside this inferred rendering and collision elevation.
   for (const tower of solids) {
@@ -376,18 +377,23 @@ function roofPlant(parcel: Parcel, b: Batch) {
   }
 }
 
+export function facadeStyle(source:MappedBuilding,solid:MappedCollider){
+  const civic = !canTrade.has(source.kind ?? 'yes') || civicUse.test(source.zh ?? '');
+  const color = (civic ? [0xebd5ac,0xd3d8ce,0xe5c7a6] : solid.height > 67 ? [0x8d9fa5,0xb5bfc0,0x7b929f] :
+    [0xbac7bf,0xdabd9f,0xd4cdbd,0xc7bab6,0xe0c79d,0xb1c3cb])[Math.abs(solid.id) % (civic || solid.height > 67 ? 3 : 6)]!;
+  return {civic,color};
+}
+
 function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollider[], roads: RoadEdge[]): Parcel {
   const roof = solid.points;
   const support=roofSupport(roof,solid);
   const deck=solid.height-(support?1.92:0);
   const ring: Point[] = [], faces:Face[] = [], shops:BuildingPlacement[] = [], cuts:Notch[] = [];
-  const civic = !canTrade.has(source.kind ?? 'yes') || civicUse.test(source.zh ?? '');
+  const {civic,color} = facadeStyle(source,solid);
   const allow = !civic && solid.base === 0 && solid.height >= 8.2;
   const neighbors = all.filter(other => other.id !== solid.id &&
     Math.abs(other.x-solid.x) < (solid.width+other.width)/2 + 5 &&
     Math.abs(other.z-solid.z) < (solid.depth+other.depth)/2 + 5);
-  const color = (civic ? [0xebd5ac,0xd3d8ce,0xe5c7a6] : solid.height > 67 ? [0x8d9fa5,0xb5bfc0,0x7b929f] :
-    [0xbac7bf,0xdabd9f,0xd4cdbd,0xc7bab6,0xe0c79d,0xb1c3cb])[Math.abs(solid.id) % (civic || solid.height > 67 ? 3 : 6)]!;
   for(let i=0;i<roof.length;i++){
     const a = roof[i]!, b = roof[(i+1) % roof.length]!;
     ring.push(a);

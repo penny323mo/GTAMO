@@ -25,6 +25,11 @@ function boxAC(f:Face,u:number,y:number,d:number,k:number,range:number){
   for(let i=0;i<5;i++)f.part('metal',t,y-h*.30+i*.036,line+.019,.128,.011,.016,0x625e55,close)
   for(let j=0;j<3;j++)f.part('metal',u-w*.505,y-.13+j*.10,d+depth*.44,.015,.029,depth*.67,0x817e71,close)
   f.part('pipe',u+w*.53,y-.168,d+.148,.03,.365,.03,0xbbb8a6,close)
+  if(y<13.5&&f.z> -15){
+    // Folded steel tray and raised lip, visible from the pavement below.
+    f.part('sash',u,y-h*.53+.019,d+depth*.94+.067,.065,w+.11,.019,0x8e9086,39,Math.PI*.5)
+    for(const s of [-1,1])f.part('metal',u+s*(w*.5+.045),y-h*.53+.028,d+depth*.44,.018,.082,depth+.13,0x797e76,33)
+  }
 }
 function conduit(f:Face,u:number,low:number,top:number,rank:number){
   const thickness=.077+.035*sample(rank)
@@ -61,8 +66,29 @@ function aperture(f:Face,x:number,y:number,w:number,h:number,d:number,k:number,m
   const frame=.058+(major?.032:.009)
   const z=d-.11
   f.plane('trim',x-w*.5-.011,x+w*.5+.011,y-h*.5-.01,y+h*.5+.01,z-.004,tint(edge,.60))
-  f.part(lit?'life':'pane',x,y,z+.010,w-2*frame,h-2*frame,.048,shade)
   const divider=x+(style>.65?.112:style<.25?-.052:0)*w
+  const glass=lit?'life':'pane'
+  if(major&&front){
+    // Independent upper fanlights pivot at the head. Keep the external guards clear.
+    const transom=y+h*.18,base=y-h*.5+frame,head=y+h*.5-frame
+    const cuts=[x-w*.5+frame,x-w*.268,divider,x+w*.272,x+w*.5-frame]
+    const vent=style>.325&&style<.714?(k%2?1:2):-1
+    for(let i=0;i<4;i++){
+      const u=(cuts[i]+cuts[i+1])*.5,span=cuts[i+1]-cuts[i]
+      const dye=tint(shade,.72+.45*sample(33*k+i))
+      f.part(glass,u,(base+transom)*.5,z+.010,span,transom-base,.048,dye)
+      const tilt=i===vent?.19+.14*sample(k+34):0
+      const height=(head-transom)/Math.cos(tilt),lift=height*Math.sin(tilt)
+      f.part(glass,u,(head+transom)*.5,z+.010+lift*.5,span,height,.048,tint(dye,i===vent?.68:1.07),0,0,-tilt)
+      if(tilt){
+        for(const side of [-1,1])f.part('sash',u+side*(span-.032)*.5,(head+transom)*.5,
+          z+.041+lift*.5,.035,height,.046,edge,0,0,-tilt)
+        f.part('sash',u,transom,z+.044+lift,.048,span,.054,edge,0,Math.PI*.5)
+      }
+    }
+    f.part('sash',x,base+.012,z+.051,.032,w-2*frame,.046,tint(edge,.58),36,Math.PI*.5)
+    f.part('sash',x,head-.009,z+.055,.026,w-2*frame,.063,tint(edge,.64),36,Math.PI*.5)
+  }else f.part(glass,x,y,z+.010,w-2*frame,h-2*frame,.048,shade)
   f.part('sash',divider,y,z+.047,.043,h,.051,edge,front?0:63)
   f.part('sash',x,y+h*(major?.18:.227),z+.056,.043,w,.048,edge,front?0:67,Math.PI*.5)
   if(w>2.5||major){

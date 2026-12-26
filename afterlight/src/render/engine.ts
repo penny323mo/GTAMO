@@ -17,7 +17,7 @@ export async function display(canvas:HTMLCanvasElement){
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=PCFShadowMap
   const scene=new Scene()
-  const camera=new PerspectiveCamera(60,1,.055,650)
+  const camera=new PerspectiveCamera(60,1,.055,2000)
   const resize=()=>{
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight)
     camera.aspect=w/h

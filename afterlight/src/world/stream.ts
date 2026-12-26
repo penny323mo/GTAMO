@@ -1,7 +1,8 @@
 import type {City, District, Edge, Feature, Point} from './types.ts'
 import type {Elevations} from './street.ts'
-export type MapData={resident?:View;event:'ready';network:Float32Array;circuit:Edge[];meta:City['meta'];land:Feature[]}
-export type View={event:'view';id:number;x:number;z:number;district:District;altitude:Elevations}
+import type {Coverage,Scenery} from './district.ts'
+export type MapData={resident?:View;scenery?:Scenery;event:'ready';network:Float32Array;circuit:Edge[];meta:City['meta'];land:Feature[]}
+export type View={coverage?:Coverage;event:'view';id:number;x:number;z:number;district:District;altitude:Elevations}
 type Delivery=MapData|View|{event:'route';path:Point[]|null;id:number}|{event:'failure';message:string}
 export class Stream {
   private preloadStreet:boolean

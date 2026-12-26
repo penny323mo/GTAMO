@@ -33,7 +33,7 @@ export class Avenue extends Group {
     const ground=new Faces(),water=new Faces(),parks=new Faces(),streets=new Faces(),paths=new Faces()
     water.polygon([[-20000,-20000],[-20000,20000],[20000,20000],[20000,-20000]],-1.7,10)
     for(const p of d.land)ground.polygon(p.points,-.024,2.001)
-    for(const p of d.water)water.polygon(p.points,-.025,8)
+    for(const p of d.water)water.polygon(p.points,-.016,8)
     for(const p of d.parks)parks.polygon(p.points,-.019,4)
     const crossing=new Set(d.crossings.map(p=>p.id))
     const junctions=new Map<number,number>()
@@ -63,7 +63,9 @@ export class Avenue extends Group {
   }
   private details(r:Road,crossings:Set<number>,junctions:Map<number,number>){
     const {altitude:alt,x:cx,z:cz}=this.view
-    const range=this.fullStreet?romaDistance:(x:number,z:number)=>Math.hypot(x-cx,z-cz)
+    const b=this.view.coverage
+    const range=b?(x:number,z:number)=>Math.hypot(Math.max(0,b.west-x,x-b.east),Math.max(0,b.north-z,z-b.south))
+      :this.fullStreet?romaDistance:(x:number,z:number)=>Math.hypot(x-cx,z-cz)
     const edge=r.width/2
     let travelled=0
     const furniture=r.kind!=='service' && !r.tunnel
@@ -75,7 +77,9 @@ export class Avenue extends Group {
       const at=(l:number,side:number):Point=>[a[0]+l*u-side*v,a[1]+l*v+side*u]
       const place=(l:number,side:number,width:number,h:number,depth:number,col:number,y:number,angle=yaw)=>{
         const [x,z]=at(l,side)
-        this.props.box(x,mix(y0,y1,l/len)+y,z,width,h,depth,col,angle)
+        const elevation=mix(y0,y1,l/len)
+        if(h<=.023&&Math.abs(y1-y0)<.001)this.props.stripe(x,elevation+.003,z,width,depth,col,angle)
+        else this.props.box(x,elevation+y,z,width,h,depth,col,angle)
       }
       const near=Math.min(range(...a),range(...b))<240 || len>60
       if(!near || !furniture){travelled+=len;continue}
@@ -139,7 +143,7 @@ export class Avenue extends Group {
     this.asphalt.metalness=.01+wet*.08
     this.asphalt.color.setRGB(.53,.65,.78).multiplyScalar(1-.39*wet)
     this.sidewalk.roughness=this.walk.roughness=.98-.6*wet
-    this.sidewalk.color.setRGB(1.21,1.18,1.15).multiplyScalar(1-.3*wet)
+    this.sidewalk.color.setRGB(.883,.986,1.127).multiplyScalar(1-.3*wet)
     this.walk.color.setRGB(.83,.87,.91).multiplyScalar(1-.3*wet)
     this.sea.color.copy(seaDay).lerp(seaNight,night)
   }

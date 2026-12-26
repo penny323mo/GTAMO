@@ -126,8 +126,10 @@ function podiumBand(f:Face,a:number,b:number,key:number){
     slab(f,a,b,high,podium,0,tone,.921)
     f.reveal(left,right,low,high,.006,-.224,0x77736a)
     windows(f,left+.032,right-.032,low+.029,high-.029,-.199,Math.max(3,Math.ceil(w*.843)),402+key,'slot')
-    sill(f,left-.012,right+.012,low-.019,-.018,0x8f8b82,.057)
-    f.wash(left,right,low,high,-.078,'edge')
+    f.surround((left+right)/2,(low+high)/2,.067,right-left+.154,high-low+.154,.101,.082,.125,0x989186)
+    sill(f,left-.089,right+.089,low-.037,.041,0xaba398,.083)
+    rail(f,left-.075,right+.075,high-.014,.034,.036,.061,0x44463f)
+    f.wash(left-.064,right+.064,low-.274,low-.073,.013,'shadow')
     f.wash(left-.121,right+.121,low-.414,low,.012,'minerals')
     if(key%3===1){
       const p=a+.166,q=left-.19
@@ -158,6 +160,9 @@ function whiteSpine(f:Face,a:number,b:number,cap:number){
     rail(f,a,vent,y-.022,projection+.005,.017,.013,0xf3f3ea)
   }
   const x=(a+vent)/2
+  // A shadow gap closes the underside of the full-height porcelain fin.
+  block(f,a,b,3.744,3.799,projection-.024,.628,0x635f58)
+  rail(f,a,b,3.789,projection-.015,.061,.053,0xdfdbcf)
   f.part('sash',x,(cap+3.793)/2,projection+.002,.014,cap-3.793,.021,0xabaaa8)
   f.wash(a,b,2.576,3.792,.012,'shadow')
   f.obstacle((a+b)/2,-1.5,b-a,3)
@@ -183,10 +188,14 @@ function terminal(f:Face,a:number,b:number,cap:number,west:boolean){
     clay(f,right,b,floor,floor+step)
     clay(f,left,right,floor,low)
     clay(f,left,right,high,floor+step)
-    f.reveal(left,right,low,high,.029,-.251,0xbd734f)
+    f.reveal(left,right,low,high,.029,-.251,0xa86344)
+    // The tile turns into the opening. A fired bullnose catches the sky
+    // on its outer slope while the rebate stays darker than the facade.
+    f.surround((left+right)/2,(low+high)/2,.081,right-left+.188,high-low+.188,.119,.099,.136,0xd98554)
     windows(f,left+.02,right-.02,low+.042,high-.033,-.19,west?2:5,i+624,'corner')
-    sill(f,left-.015,right+.015,low-.037,.083,0xef9662,.104)
+    sill(f,left-.095,right+.095,low-.052,.102,0xd88b59,.113)
     rail(f,left-.024,right+.024,high,.027,.058,.082,0x9f5736)
+    f.wash(left-.094,right+.094,low-.361,low-.084,.009,'shadow')
     f.wash(left-.12,right+.099,low-.57,low,.012,'minerals')
   }
   clay(f,a,b,roofline,cap)
@@ -231,6 +240,11 @@ export function jaime(f:Face,cap:number){
     windows(f,left+.038,right-.038,low+.034,top-.033,.357,3,627+3*i,'corner')
     for(const x of [left,right])block(f,x-.088,x+.088,low-.093,top+.093,.647,.699,0x57585b)
     for(const y of [low,top])block(f,left-.081,right+.081,y-.083,y+.083,.647,.699,0x5d5f60)
+    // Keep the four projecting boxes, but finish them with a folded
+    // graphite rim, separate lower drip and a dark joint against the wall.
+    f.surround((left+right)/2,(low+top)/2,.714,right-left+.212,top-low+.212,.135,.112,.145,0x666969)
+    rail(f,left-.087,right+.087,low-.096,.595,.031,.105,0x303337)
+    rail(f,left-.079,right+.079,low-.074,.668,.024,.073,0x949691)
     f.wash(left-.158,right+.172,low-.816,low,.013,'shadow')
     f.wash(left-.083,right+.101,low-1.419,low,.009,'minerals')
     fins(f,post,L-.114,floor-.173,floor+step-.173,.418,.142,.46)

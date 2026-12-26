@@ -46,7 +46,12 @@ class Batch {
     const alongX=Math.abs(b[0]-a[0])>Math.abs(b[2]-a[2])
     for(const [x,y,z] of [a,b,c,d]){
       this.xyz.push(x,y,z)
-      this.rgb.push(r*gain,g*gain,blue*gain)
+      const side=z<0?'north':'south'
+      const [start,end]=frontage[side]
+      const behind=Math.min(x-start,end-x),distance=Math.abs(z-facadeZ(x,side))
+      const cover=behind>0&&y>.08?Math.min(1,behind)*Math.exp(-distance*2.26):0
+      const light=gain*(1-.53*cover)
+      this.rgb.push(r*light,g*light*(1+.029*cover),blue*light*(1+.073*cover))
       this.uv.push((!wall||alongX?x:z)*this.scale,(wall?y:z)*this.scale)
     }
     const flip=(b[2]-a[2])*(c[0]-a[0])<(b[0]-a[0])*(c[2]-a[2])
@@ -214,6 +219,8 @@ function footway(tile:Batch,stone:Batch,side:Side,xs:number[]){
         cover(point(u,tailP,t+.001),point(v,tailQ,t+.001),.64)
       }
     }
+    if(!arc&&Math.min(Math.abs(p[2]-tailP[2]),Math.abs(q[2]-tailQ[2]))>.76)
+      cover([tailP[0],footLevel,tailP[2]-sign*.73],[tailQ[0],footLevel,tailQ[2]-sign*.73],1)
     cover([tailP[0],footLevel,tailP[2]-sign*.125],[tailQ[0],footLevel,tailQ[2]-sign*.125],1)
     cover(tailP,tailQ,.77)
   }
@@ -246,7 +253,7 @@ export function createRomaRoad(surfaces:SurfaceSet):RomaRoad{
     tar.metalness=.01+.08*w
     slab.color.setRGB(1.03,1.25,1.53).multiplyScalar(1-.3*w)
     slab.roughness=.98-.43*w
-    brick.color.setHex(0xdadadf).multiplyScalar(1-.23*w)
+    brick.color.setRGB(.524,.595,.723).multiplyScalar(1-.23*w)
     brick.roughness=1-.44*w
   }
   const dispose=()=>{

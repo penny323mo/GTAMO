@@ -67,3 +67,7 @@
 {"utc":"2026-12-26T06:29:50Z","event":"queued","worker":"finish_parked","scope":"western hotels, verified map positions and distant silhouettes"}
 {"utc":"2026-12-26T06:29:57Z","event":"queued","worker":"pwa_upgrade","scope":"coast, promenade and waterfront"}
 {"utc":"2026-12-26T06:30:26Z","event":"integrated","worker":"root","scope":"gait QA tools 9/9, Walker files 2/2 and 480 local WebGL2 frames","peakConcurrent":4}
+{"utc":"2026-12-26T06:36:40Z","event":"integrated","worker":"finish_parked","scope":"canopy, Hang Kei shell, north retail, thresholds and tests","patches":["aab8ec19c7dfad1d45cd992f2a34060bc32b3f50fd9f739cc4e586cea4061588","28b28986da4f6cf1e37b111fa50bb47289b566a3d8568187b03505ad3206c257"]}
+{"utc":"2026-12-26T06:36:40Z","event":"integrated","worker":"pwa_upgrade","scope":"school entrance, reveals and tile surfaces","patch":"7e0ee4f5a733110dc54982eacf00e9c1fc4efb00c8f3e1443302005d4a550184"}
+{"utc":"2026-12-26T06:42:06Z","event":"list_agents","running":["root","finish_furnish","finish_parked","pwa_upgrade"],"peakConcurrent":4,"assignments":["daylight, street transition, plaza and integration","eastern cultural landmarks","western skyline","coastal park and piers"]}
+{"utc":"2026-12-26T06:49:45Z","event":"verification","worker":"root","scope":"combined daylight, horizon, near set and art","build":"a38ff6e0d5dfe4bb8911","tests":307,"failed":0,"streetCredit":0,"physicalIPhone":false}

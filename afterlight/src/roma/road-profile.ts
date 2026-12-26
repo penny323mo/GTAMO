@@ -2,10 +2,12 @@
  * The kerb, doorway setbacks and gradients are model estimates. See design/roma-road.md.
  */
 import {romaCurb,type Side} from './furnish-layout.ts'
+import {footLevel,podiumFront,thresholdHeight} from './hang-kei-thresholds.ts'
+export {footLevel}
 
-export const roadLength=137.68,westReturn=3.94,eastReturn=133.79,footLevel=.105
+export const roadLength=137.68,westReturn=3.94,eastReturn=133.79
 export const footEnd={north:-17.2,south:16.72} as const
-export const frontage={north:[7.69,131.91],south:[11.4,127.32]} as const
+export const frontage={north:[podiumFront[0][0],podiumFront[3][0]],south:[11.4,127.32]} as const
 export const sideSign=(side:Side)=>side==='north'?-1:1
 
 type Cut={
@@ -54,6 +56,10 @@ export function groundHeight(x:number,z:number):number|undefined{
   const side=z<0?'north':'south',s=sideSign(side),d=(z-roadEdge(x,side))*s
   if(d<0)return 0
   if(x<westReturn||x>eastReturn)return undefined
+  if(side==='north'){
+    const landing=thresholdHeight(x,z)
+    if(landing!==undefined)return landing
+  }
   const [a,b]=frontage[side]
   const back=x<a||x>b?footEnd[side]:facadeZ(x,side)
   if((z-back)*s>0)return undefined

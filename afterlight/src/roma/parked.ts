@@ -42,7 +42,7 @@ function finishes(){
  const data=new Uint8Array(32*64*4)
  for(let j=0;j<64;j++)for(let i=0;i<32;i++){
    const v=Math.abs((j+.5)/32-1),u=Math.abs((i+.5)/16-1),d=(u**4+v**4)**.25
-   const t=clamp((1-d)*3.9)
+   const t=clamp((1-d)*2.9)
    data.set([255,255,255,Math.round(243*t*t*(3-2*t))],4*(j*32+i))
  }
  const shadow=new DataTexture(data,32,64)
@@ -93,7 +93,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
      const geometry=parts[k]
      if(!geometry)continue
      const b=batch(key+'.'+k,geometry,f[k],placements.length,k==='coat')
-     b.mesh.castShadow=q===2&&k!=='glass'
+     b.mesh.castShadow=q>=1&&k!=='glass'
      b.mesh.receiveShadow=q>0
      summary.push(b)
    }
@@ -182,7 +182,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    f.trim.roughness=1-.155*w
    f.glass.roughness=.097-.038*w
    f.glass.opacity=.59+.105*n
-   f.contact.opacity=.49-.072*n+.043*w
+   f.contact.opacity=.69-.092*n+.043*w
    f.ink.color.setScalar(.92-.6*n)
  }
  root.dispose=()=>{

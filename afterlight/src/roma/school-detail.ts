@@ -11,8 +11,8 @@ export const slate=0x838079
 export const bronze=0x938e80
 export const slot=0x282e2f
 const half=Math.PI/2
-const hues=[0x7fabb0,0x86b4bd,0x61959c,0x9fbfc0,0x51949e,0x629aa1,0x749997]
-const glass=[0x428996,0x47828a,0x488391,0x528997,0x518e9b,0x628998]
+const hues=[0x91aca7,0x9eb8ae,0x739f9c,0xb0bfb0,0x709997,0x8da99f,0x849e8c]
+const glass=[0x5d8283,0x65847c,0x5f7981,0x608484,0x5c7c7e,0x728681]
 const blue=[0x64add0,0x6babc4,0x4f8ea4,0x72aabd,0x638ca7,0x8dbac6]
 export function nameplate(f:Face,u:number,y:number,d:number,w:number,h:number,zh:string,pt:string,ink:number){
   f.glyph(u+.012,y-.017,d+.024,w,h,{zh,pt,ink:0x252726})
@@ -24,8 +24,24 @@ export function clay(f:Face,a:number,b:number,lo:number,hi:number,d=0,tone=terra
   // The orange ceramic mosaic is roughly half the pitch of the estate's porcelain.
   const x=f.point((a+b)/2,0,0)[0]
   const pitch=x>44.3&&x<65.6&&hi<=6.44?1.223:.912
-  g.add(f.point(a,lo,d),f.point(b,lo,d),f.point(b,hi,d),f.point(a,hi,d),
-    tone,[a/pitch,lo/pitch,b/pitch,hi/pitch],lo<.2?[.74,.82,1,.97]:[.93,.96,1,.98])
+  // The grout stays continuous across cuts. The slower change in reflected
+  // light belongs to the elevation, so it must not repeat with the tile map.
+  const stops=[lo,...[.34,.68,1.38,2.68,4.88,8.9,14.5,20.1].filter(y=>y>lo+.01&&y<hi-.01),hi]
+  const columns=Math.ceil((b-a)/1.47)
+  const exposure=(u:number,y:number)=>{
+    const side=Math.sin(.674*u+f.x)*.033+Math.cos(.241*u+f.z)*.028
+    const splash=.261+.105*sample(Math.round(u*17))
+    return .967+side-.247*Math.exp(-y/4.81)-splash*Math.exp(-y/.54)
+  }
+  for(let i=0;i<columns;i++){
+    const p=a+(b-a)*i/columns,q=a+(b-a)*(i+1)/columns
+    for(let j=1;j<stops.length;j++){
+      const bottom=stops[j-1],top=stops[j]
+      g.add(f.point(p,bottom,d),f.point(q,bottom,d),f.point(q,top,d),f.point(p,top,d),
+        tone,[p/pitch,bottom/pitch,q/pitch,top/pitch],
+        [exposure(p,bottom),exposure(q,bottom),exposure(q,top),exposure(p,top)])
+    }
+  }
 }
 export function block(f:Face,a:number,b:number,lo:number,hi:number,front:number,depth:number,color:number){
   if(b-a<.0001||hi-lo<.0001)return
@@ -79,6 +95,12 @@ export function windows(f:Face,a:number,b:number,lo:number,hi:number,d:number,n:
   const palette=main?blue:pale||kind==='loft'?hues:glass
   const cell=w/n
   const head=hi-Math.min(.47,h*.33),low=lo+Math.min(h*.275,.64)
+  // Separate the reflective outer glass from the room beyond. The return
+  // stays visible at grazing angles and the shades sit behind the glass.
+  // A projecting box on the western return has a shallow
+  // return. Its backing must still stand proud of the orange wall.
+  const depth=back?0:small?.227:pale&&d>0?.103:pale?.294:.397
+  if(!back)f.reveal(a,b,lo,hi,d-.009,d-depth-.015,small?0x52615c:0x4b5859)
   let glint=false
   for(let i=0;i<n;i++){
     const id=key*37+i
@@ -88,7 +110,11 @@ export function windows(f:Face,a:number,b:number,lo:number,hi:number,d:number,n:
     const closed=!small&&sample(id+102)>.69
     const tinted=palette[Math.floor(sample(id+9)*palette.length)]
     const dye=tint(tinted,closed?1.24:small?.77:.78+.31*sample(id+299))
-    f.part(glow?'life':'pane',x,y,d-.012,cell+.001,h,.012,dye)
+    f.part(glow?'life':'pane',x,y,d-depth-.012,cell+.001,h,.012,dye)
+    if(small&&(i===0||i===n-1)&&sample(id+71)>.38){
+      const from=x-cell*.5+.047,to=x+cell*.5-.047
+      fins(f,from,to,lo+.038,hi-.038,d-.111,.078,.079,true,33)
+    }
     if(!back&&!small){
       if(closed){
         const width=cell*(.41+sample(id+93)*.5),edge=(i%2===0?1:-1)
@@ -97,7 +123,7 @@ export function windows(f:Face,a:number,b:number,lo:number,hi:number,d:number,n:
         for(let j=0;j<folds;j++){
           const t=mid+width*((j+.5)/folds-.5)
           const v=tint(0xb5c8bb,.47+.16*sample(j+824)+Math.sin(j*2.95)*.103)
-          f.part('curtain',t,y,d+.003,width/folds+.003,h-.036,.016,v,36,0,.002)
+          f.part('curtain',t,y,d-.127+.019*Math.cos(3.13*j),width/folds+.003,h-.036,.035,v,36,0,.002)
         }
       }
       if(!pale&&sample(773+id)>.697){
@@ -124,7 +150,13 @@ export function windows(f:Face,a:number,b:number,lo:number,hi:number,d:number,n:
     rail(f,a,b,head,d+.052,.046,.102,color)
     if(pale||main||kind==='loft'||sample(key*5)>.57)rail(f,a,b,low,d+.049,.04,.095,color)
   }else if(small&&h>.55)rail(f,a,b,y+.048,d+.045,.036,.074,color)
-  if(!back)f.wash(a,b,Math.max(lo,hi-.49),hi,d+.031,'shadow',.66)
+  if(!back){
+    // Model the backing gasket separately from brushed aluminium. Broad
+    // heads keep their occlusion when the sun turns away from this facade.
+    rail(f,a,b,hi-.052,d+.064,.028,.061,0x343c3d,46)
+    f.wash(a,b,Math.max(lo,hi-(small?.274:.643)),hi,d+.037,'shadow',.66)
+    if(pale||small)f.wash(a,b,lo,hi,d+.041,'edge',.58)
+  }
 }
 export function sill(f:Face,a:number,b:number,y:number,d:number,cap:number,h=.079){
   f.part('stone',(a+b)/2,y,d-.067,b-a,h,.29,cap)
@@ -149,5 +181,16 @@ export function dampCourse(f:Face,a:number,b:number,d=0){
       [.008,.943,.492,.505],[.44,.49,.89,.96])
   }
   f.contact(a,b,localGrade+.003,d-.029,d+.405)
-  rail(f,a,b,localGrade+.068,d+.015,.139,.048,0x65605b)
+  // Recess the toe behind split granite blocks and shed rain across a
+  // continuous bevel. Keep the toe clear of pavement and entrance openings.
+  const plinth=localGrade+.056,shoulder=localGrade+.172,top=localGrade+.204
+  const pieces=Math.max(1,Math.round((b-a)/1.367)),step=(b-a)/pieces
+  f.plane('trim',a,b,localGrade,shoulder,d+.015,0x423d37)
+  for(let i=0;i<pieces;i++){
+    const x=a+step*i
+    block(f,x+.004,x+step-.004,plinth,shoulder,d+.052,.073,
+      tint(0x807a71,.81+.21*sample(Math.floor(x*79))))
+  }
+  f.owner.sheet('trim').add(f.point(a,shoulder,d+.052),f.point(b,shoulder,d+.052),
+    f.point(b,top,d+.005),f.point(a,top,d+.005),0x978e7e,undefined,[1,.95,.69,.74])
 }

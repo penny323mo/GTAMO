@@ -9,7 +9,7 @@ import {furnishingPlan} from './furnish-layout.ts'
 import type {FurnishingKind,FurnishingOptions,Location} from './furnish-layout.ts'
 import {Form} from './furnish-form.ts'
 import {hardware,enamelTexture,enamelUV} from './furnish-hardware.ts'
-import {treeModel,sprayTexture,barkRelief} from './furnish-trees.ts'
+import {treeModel,sprayMaps,barkRelief} from './furnish-trees.ts'
 
 export {furnishingEvidence,furnishingPlan,romaCurb} from './furnish-layout.ts'
 export type {FurnishingOptions,Location,Side} from './furnish-layout.ts'
@@ -95,12 +95,13 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
     bumpMap:enamel,bumpScale:.006,roughnessMap:enamel})
   const timber=new MeshStandardMaterial({vertexColors:true,roughness:.979,envMapIntensity:.17})
   const relief=barkRelief()
-  timber.aoMap=relief;timber.aoMapIntensity=.84;timber.bumpMap=relief;timber.bumpScale=.046
+  timber.aoMap=relief;timber.aoMapIntensity=.84;timber.bumpMap=relief;timber.bumpScale=.028
   const greenery=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.914,metalness:0,envMapIntensity:.14,
     emissive:0x334826,emissiveIntensity:.021})
-  const mask=sprayTexture(),veins=sprayTexture('veins'),sprays=greenery.clone()
+  const {mask,veins,normals}=sprayMaps(),sprays=greenery.clone()
   sprays.alphaMap=mask;sprays.alphaTest=.396
-  sprays.bumpMap=veins;sprays.bumpScale=.011;sprays.aoMap=veins;sprays.aoMapIntensity=.51
+  sprays.normalMap=normals;sprays.normalScale.setScalar(1.55);sprays.aoMap=veins;sprays.aoMapIntensity=.74
+  sprays.emissiveMap=veins;sprays.emissive.setHex(0x71864d)
   const lens=new MeshStandardMaterial({vertexColors:true,roughness:.28,emissive:0xffdea8,emissiveIntensity:0})
   const shade=new MeshBasicMaterial({transparent:true,vertexColors:true,depthWrite:false,opacity:.76,
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
@@ -167,7 +168,7 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
       if(released)return
       const n=saturation(night),w=saturation(wet)
       greenery.roughness=.93-.24*w;greenery.emissiveIntensity=.071-n*.03
-      sprays.roughness=greenery.roughness;sprays.emissiveIntensity=greenery.emissiveIntensity
+      sprays.roughness=greenery.roughness;sprays.emissiveIntensity=.112-n*.09
       timber.roughness=.966-.224*w
       steel.roughness=.62-.253*w
       lens.emissiveIntensity=.012+n*2.71
@@ -182,7 +183,7 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
       released=true
       for(const {mesh} of batches){mesh.geometry.dispose();mesh.dispose()}
       for(const mat of materials)mat.dispose()
-      mask.dispose();veins.dispose();relief.dispose();enamel.dispose();colliders.length=0;batches.length=0;lamps.length=0;root.clear()
+      mask.dispose();veins.dispose();normals.dispose();relief.dispose();enamel.dispose();colliders.length=0;batches.length=0;lamps.length=0;root.clear()
     },
   })
 }

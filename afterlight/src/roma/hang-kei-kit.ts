@@ -8,7 +8,7 @@ import type {Obstacle} from '../sim/physics.ts'
 import type {Point} from '../world/types.ts'
 import {finishes,Letterpress,tint,type Glyph,type Finish} from './hang-kei-surfaces.ts'
 
-type Primitive=Exclude<Finish,'tile'|'trim'|'clear'|'letters'|'shade'|'bleed'>
+type Primitive=Exclude<Finish,'tile'|'trim'|'ashlar'|'clear'|'letters'|'shade'|'bleed'>
 type Surface=Exclude<Finish,Primitive>
 type P=[number,number,number]
 type Cells={x:number;y:number;z:number;range:number;records:number[]}
@@ -228,7 +228,7 @@ export class Assembly extends Group{
       this.ownedGeometry.add(geom)
       const mesh=new Mesh(geom,this.materials[key])
       mesh.name='hang-kei-'+key
-      mesh.castShadow=key==='tile'||key==='trim'
+      mesh.castShadow=key==='tile'||key==='trim'||key==='ashlar'
       mesh.receiveShadow=key!=='letters'
       if(key==='clear')mesh.renderOrder=3
       if(key==='shade')mesh.renderOrder=2
@@ -265,6 +265,7 @@ export class Assembly extends Group{
     if(wet!==this.previousWet){
       mat.tile.roughness=.76-.28*wet
       mat.stone.roughness=.64-.29*wet
+      mat.ashlar.roughness=.71-.30*wet
       mat.metal.roughness=.39-.16*wet
       mat.clear.roughness=.038-.015*wet
       this.previousWet=wet
@@ -308,6 +309,26 @@ export class Face{
     if(kind==='pane'||kind==='life')d+=t*.5
     const x=this.x+this.c*u-this.s*d,z=this.z+this.s*u+this.c*d
     this.owner.element(kind,x,y,z,w,h,t,hex,this.yaw,range,roll,pitch)
+  }
+  /** Dressed panel with mitred corners. d is the finished face, all depth runs into the pier. */
+  slab(u:number,y:number,d:number,w:number,h:number,depth:number,color:number,bevel=.008){
+    const out=this.owner.sheet('ashlar')
+    const r=Math.min(bevel,w*.2,h*.2,depth*.45)
+    const ring=(e:number,z:number)=>[
+      this.point(u-w*.5+e,y-h*.5+e,z),this.point(u+w*.5-e,y-h*.5+e,z),
+      this.point(u+w*.5-e,y+h*.5-e,z),this.point(u-w*.5+e,y+h*.5-e,z),
+    ]
+    const front=ring(r,d),rim=ring(0,d-r),back=ring(0,d-depth)
+    // A consistent texel pitch independent of aspect. Adjacent courses are separate stone cuts.
+    const sx=(u-w*.5)%1.6+y*.39,sy=(y-h*.5)%1.6+u*.23
+    const uv=(a:number,b:number)=>[sx/1.6,sy/1.6,(sx+a)/1.6,(sy+b)/1.6]
+    out.add(front[0],front[1],front[2],front[3],color,uv(w-2*r,h-2*r),[.93,.94,1,.98])
+    out.add(back[1],back[0],back[3],back[2],color,uv(w,h))
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,wide=i%2?h:w
+      out.add(rim[i],rim[j],front[j],front[i],color,uv(wide,r*Math.SQRT2),[.73,.73,1,1])
+      out.add(back[i],back[j],rim[j],rim[i],color,uv(wide,depth-r),[.58,.58,.89,.89])
+    }
   }
   wall(a:number,b:number,low:number,high:number,d:number,color:number,shade:readonly number[]=[.9,.92,1,.99]){
     this.owner.sheet('tile').add(

@@ -116,6 +116,7 @@ export interface Elevation {
   x:number; z:number; c:number; s:number; width:number; top:number; seed:number;
 }
 export class FacadeSheets {
+  get count(){return this.indices.length}
   private readonly positions: number[] = [];
   private readonly uv: number[] = [];
   private readonly colors: number[] = [];

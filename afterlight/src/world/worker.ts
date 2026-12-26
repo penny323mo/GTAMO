@@ -2,7 +2,7 @@ import type {City,Point} from './types.ts'
 import {routePoints} from './atlas.ts'
 import {CityIndex} from './index.ts'
 import {StreetNetwork,testCircuit} from './network.ts'
-import {romaEnvelope,selectView} from './district.ts'
+import {napePreload,selectView} from './district.ts'
 import {gradedRoads, type Elevations} from './street.ts'
 
 type Ask={event:'start';preloadStreet:boolean;url:string} | {event:'view';x:number;z:number;id:number} | {event:'route';from:Point;to:Point;id:number}
@@ -24,8 +24,8 @@ async function load(url:string,preloadStreet:boolean){
     for(let i=1;i<r.points.length;i++)lines.push(...r.points[i-1],...r.points[i])
   }
   const network=new Float32Array(lines)
-  const resident=preloadStreet?romaEnvelope(index,heights):undefined
-  self.postMessage({event:'ready',resident,circuit:graph.routeThrough(testCircuit),meta:data.meta,network,land:data.land},{transfer:[network.buffer]})
+  const preload=preloadStreet?napePreload(index,heights):{}
+  self.postMessage({event:'ready',...preload,circuit:graph.routeThrough(testCircuit),meta:data.meta,network,land:data.land},{transfer:[network.buffer]})
 }
 self.onmessage=async(event:MessageEvent<Ask>)=>{
   const q=event.data

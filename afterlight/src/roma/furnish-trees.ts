@@ -1,20 +1,39 @@
 import {DataTexture,Float32BufferAttribute,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping} from 'three'
-import {Form,add,mul,random,reach,sub,tau} from './furnish-form.ts'
+import {Form,add,cross,mul,random,reach,sub,tau,unit} from './furnish-form.ts'
 import type {V} from './furnish-form.ts'
 
-const leaves=[0x254b30,0x315732,0x36542c,0x395524,0x31562f,0x496a34,0x2f5135]
-const tips=[0x5d7935,0x4a662a,0x587337,0x688640,0x597439,0x506e35]
-const bark=[0x5b4c3d,0x65594a,0x625747,0x534739,0x716554,0x5a5548]
+const leaves=[0x365c36,0x446032,0x3e5e35,0x49642e,0x396032,0x567338,0x315c35]
+const tips=[0x668441,0x547131,0x64823b,0x718340,0x5e7b3b,0x657b40]
+const bark=[0x574d40,0x61594b,0x5d5749,0x504338,0x6b6458,0x57584a]
 // Primary and secondary shoots carry tiny leaflet gaps. Every terminal blade has its own raised rib and bent tip.
 function blade(f:Form,o:V,az:number,length:number,width:number,lift:number,roll:number,tint:number,shade:number){
   const c=Math.cos(az),s=Math.sin(az),x=o[0],y=o[1],z=o[2]
   const p=(t:number,d:number,h:number):V=>[x+c*t*length-s*d,y+t*lift+h,z+s*t*length+c*d]
   const a=f.vertex(o,tint,shade*.61)
-  const l=f.vertex(p(.406,width,.035*length+roll*width),tint,shade*.83)
+  const l=f.vertex(p(.413,width,.035*length+roll*width*.86),tint,shade*.83)
   const b=f.vertex(p(1,.024*length,-.19*length),tint,shade*1.23)
-  const r=f.vertex(p(.445,-width,.024*length-roll*width),tint,shade*.92)
-  const m=f.vertex(p(.515,0,.169*length),tint,shade*1.12)
+  const r=f.vertex(p(.437,-width,.024*length-roll*width*.86),tint,shade*.92)
+  const m=f.vertex(p(.515,0,.116*length),tint,shade*1.05)
   f.tri(a,l,m);f.tri(l,b,m);f.tri(b,r,m);f.tri(r,a,m)
+}
+
+/** Two folded shoots share a branchlet. The smaller one breaks the long silhouette
+ * of its neighbour, using the same four triangles as a single broad diamond. */
+function shoots(f:Form,o:V,az:number,length:number,width:number,lift:number,roll:number,tint:number,shade:number){
+  let base=o
+  for(const side of [-1,1]){
+    const skew=side===1?.321+roll*.366:-.368+roll*.47
+    const t=az+skew,c=Math.cos(t),s=Math.sin(t)
+    const w=width*(side===1?.779:.736),l=length*(side===1?.661:.647)
+    const h=lift*(side===1?.726:.577)+length*(side===1?-.39:.014)
+    const p=(r:number,d:number,y:number):V=>[base[0]+c*r*l-s*d,base[1]+r*h+y,base[2]+s*r*l+c*d]
+    const a=f.vertex(base,tint,shade*.72)
+    const left=f.vertex(p(.432,w,roll*w*1.39-.119*l),tint,shade*.91)
+    const tip=p(1,.012*l,0),end=f.vertex(tip,tint,shade*1.12)
+    const right=f.vertex(p(.391,-w,-roll*w*1.48-.123*l),tint,shade*.98)
+    f.tri(a,left,end);f.tri(a,end,right)
+    if(side<0)base=add(o,mul(sub(tip,o),.39))
+  }
 }
 
 /** Sweep a connected ring through the primary fork, with flare at each union. */
@@ -40,6 +59,29 @@ function bole(f:Form,points:V[],radii:number[],radius:number,hex:number,young:bo
 function fork(f:Form,a:V,b:V,r:number,s:number,hex:number,sides=7){
   const vec=sub(b,a)
   f.pipe(add(a,mul(vec,-.076)),add(b,mul(vec,.061)),r,s,hex,sides,false,.18)
+}
+/** Six cross-sections follow the changing tangent. Transport the original seam
+ * along each fork to avoid a visible kink or a stack of overlapping cylinders. */
+function bough(f:Form,points:V[],r:number,tint:number){
+  const widths=[.743,.607,.502,.385,.3,.201]
+  let prev:number[]=[],across:V=[1,0,0]
+  for(let i=0;i<points.length;i++){
+    const tangent=unit(sub(points[Math.min(i+1,points.length-1)],points[Math.max(0,i-1)]))
+    const up=unit(cross(tangent,across))
+    across=cross(up,tangent)
+    const ring:number[]=[]
+    for(let j=0;j<6;j++){
+      const a=tau*j/6+.051*i
+      const v=add(mul(across,Math.cos(a)),mul(up,Math.sin(a)))
+      const radius=widths[i]*r*(1+.087*Math.cos(a*3+.42*i))
+      ring.push(f.vertex(add(points[i],mul(v,radius)),tint,.86+.16*Math.sin(a*2-.34*i)))
+    }
+    if(i)for(let j=0;j<6;j++){
+      const k=(j+1)%6
+      f.tri(prev[j],prev[k],ring[k]);f.tri(prev[j],ring[k],ring[j])
+    }
+    prev=ring
+  }
 }
 function spurs(f:Form,dir:number,x:number,z:number,r:number,rng:()=>number){
   const start:V=[x,0,z]
@@ -88,57 +130,63 @@ export function treeModel(variation:number,young:boolean){
     const leader=i===limbs-1
     const sy=leader?6.64:3.88+i*.344+rng()*.39
     const origin=path(spine,sy)
-    const radius=leader?.36:(young?.44+rng()*.3:1.2+rng()*.93)
-    const rise=leader?(young?.89:1.54):(young?.43+rng()*.29:.7+rng()*.91)
-    const sway=young?.15:.48
+    const radius=leader?.28:(young?.47+rng()*.29:1.42+rng()*.93)
+    const rise=leader?(young?.86:2.23):(young?.78+rng()*.27:1.02+rng()*1.02)
+    const sway=young?.19:.47
     // A shallow asymmetric back reaches towards the wall, with longer limbs hanging over the street.
     const grow=(p:V,r:number,theta:number,lift:number):V=>{
       const q=reach(p,r,theta,lift)
       if(q[2]<-.38)q[2]=-.38+(q[2]+.38)*.4
       return q
     }
-    const bend=grow(origin,radius*.53,a+.16,rise*.74)
-    const head=grow(bend,radius*.58,a-.09,rise*.31)
+    const turn=(i%2?-.63:.54)+.17*Math.cos(a*3)
+    const crown=leader?.07:.18
+    const shoulder=grow(origin,radius*.12,a+turn,rise*.29)
+    const bend=grow(shoulder,radius*.21,a+turn*.71,rise*.262)
+    const wrist=grow(bend,radius*.25,a+turn*.19,rise*(.173+crown*.11))
+    const spur=grow(wrist,radius*.287,a-turn*.47,rise*(.184-crown*.33))
+    const head=grow(spur,radius*.217,a-turn*.78,rise*.189)
     const tone=bark[(i+variation)%6]
-    fork(trunk,origin,bend,rad*.587,rad*.381,tone)
-    fork(trunk,bend,head,rad*.401,rad*.212,tone)
+    bough(trunk,[origin,shoulder,bend,wrist,spur,head],rad,tone)
     for(let j=0;j<3;j++){
       const dir=a+.94*(j-1)+(rng()-.5)*.37
-      const pivot=j===0?add(bend,mul(sub(head,bend),.58)):head
-      const y=(j===1?.21:.51)+rng()*sway
+      const pivot=j===0?wrist:j===1?head:spur
+      const y=(j===1?.25:j===0?.72:.38)+rng()*sway
       const elbow=grow(pivot,(.53+rng()*.43)*(young?.56:1),dir,y*(young?.62:1))
       fork(trunk,pivot,elbow,rad*.245,rad*.105,wood,5)
       const clusters=young?2:j===1?3:2
       for(let k=0;k<clusters;k++){
         const heading=dir+(k-1)*1.597+rng()*.61
-        const intensity=young?.69:1
-        const center=grow(elbow,(.41+rng()*.48)*intensity,heading,(.16+rng()*.91-.29*k)*intensity)
+        const intensity=young?.792:1.164
+        const center=grow(elbow,(.54+rng()*.48)*intensity,heading,(.14+rng()*1.17-.31*k)*intensity)
+        center[2]+=(young?.09:.42)+.16*Math.sin(heading)
+        if(!young)center[1]+=.27*Math.sin(heading*1.65)-.21*Math.cos(i*1.2+k*2.4)
         fork(trunk,elbow,center,rad*.102,rad*.034,tone,3)
         const exposure=Math.max(.56,Math.min(1.47,.715+(center[1]-(young?2.2:3.35))*.215))*(.9+rng()*.23)
         const tint=leaves[Math.floor(rng()*leaves.length)]
-        const size=intensity*(1.041+rng()*.317)
+        const size=intensity*(1.245+rng()*.284)
         // The central rosette is retained at all distances. Two exterior tiers add fine silhouettes.
         for(let m=0;m<7;m++){
-          const t=heading+m*tau/7+(rng()-.5)*.79
-          const s=rise*.16+(rng()-.42)*1.15
-          blade(inner,center,t,(.68+rng()*.322)*size,(.265+rng()*.18)*size,s*size,rng()-.5,tint,exposure*.75)
+          const t=heading+m*tau/7+(rng()-.5)*.71
+          const s=rise*.15+(rng()-.402)*1.37
+          shoots(inner,center,t,(.754+rng()*.354)*size,(.431+rng()*.246)*size,s*size,rng()-.5,tint,exposure*.84)
         }
         for(let m=0;m<4;m++){
           const t=heading+m*2.39996+(rng()-.5)*.89
-          const tip=grow(center,(.238+rng()*.4)*size,t,(rng()-.39)*.91*size)
+          const tip=grow(center,(.33+rng()*.34)*size,t,(rng()-.44)*1.21*size)
           fork(twigs,center,tip,.0095,.0048,tone,3)
-          const col=leaves[(m+variation+i)%leaves.length]
+          const col=leaves[(m+variation+i+k)%leaves.length]
           for(let g=0;g<3;g++){
             const u=t+(g-1)*1.73+(rng()-.5)*.58
-            blade(sprays,tip,u,(.31+rng()*.346)*size,(.11+rng()*.126)*size,
-              (rng()-.44)*size*.68,rng()-.53,col,exposure*(.75+rng()*.41))
+            shoots(sprays,tip,u,(.355+rng()*.334)*size,(.186+rng()*.139)*size,
+              (rng()-.49)*size*.89,rng()-.53,col,exposure*(.75+rng()*.41))
           }
           for(let g=0;g<3;g++){
             const u=t+(g-1.02)*.94+(rng()-.5)*.41
-            const root=grow(tip,(.052+rng()*.107)*size,u,(rng()-.41)*.097)
+            const root=grow(tip,(.011+rng()*.019)*size,u,(rng()-.41)*.037)
             const sunny=rng()<.22+Math.max(0,(center[1]-4.74)*.083)
             const leaf=sunny?tips[(m+g+variation)%tips.length]:leaves[(k+i+g)%leaves.length]
-            blade(outer,root,u,.094+rng()*.106,.028+rng()*.033,(rng()-.54)*.29,rng()-.43,leaf,exposure*(.85+rng()*.51))
+            blade(outer,root,u,.063+rng()*.079,.019+rng()*.018,(rng()-.54)*.175,rng()-.43,leaf,exposure*(.85+rng()*.51))
           }
         }
       }
@@ -150,7 +198,17 @@ export function treeModel(variation:number,young:boolean){
   for(const geo of Object.values(result)){
     const p=geo.getAttribute('position')
     for(let i=0;i<p.count;i++){
+      // Keep low, drooping shoots out of the chase camera, without a flat cut.
+      if(geo===result.inner||geo===result.sprays||geo===result.outer){
+        const low=young?2.91:3.32,y=p.getY(i)
+        if(y<low+.4)p.setY(i,low+.4*Math.exp((y-low-.4)/.4))
+      }
       const z=p.getZ(i)
+      const x=p.getX(i),y=p.getY(i),spread=Math.hypot(x,z*.94)
+      if(!young&&y>3.6){
+        const weight=Math.min(1,(y-3.6)/2.31)
+        p.setY(i,y+weight*(.52-.34*Math.max(0,spread-2.36)))
+      }
       if(z>=-.18)continue
       const d=-.18-z
       p.setZ(i,-.18-.447*(1-Math.exp(-d/.447)))
@@ -163,10 +221,10 @@ export function treeModel(variation:number,young:boolean){
 
 function sprayGeometry(f:Form){
   const g=f.geometry(),n=g.getAttribute('position').count,uv=new Float32Array(n*2)
-  for(let i=0;i<n;i+=5){
-    const tile=(i/5)%3
+  for(let i=0;i<n;i+=4){
+    const tile=(i/4)%3
     uv.set([(tile+.5)/3,.021,(tile+.042)/3,.415,(tile+.51)/3,.979,
-      (tile+.958)/3,.425,(tile+.5)/3,.536],i*2)
+      (tile+.958)/3,.425],i*2)
   }
   g.setAttribute('uv',new Float32BufferAttribute(uv,2))
   return g
@@ -174,51 +232,88 @@ function sprayGeometry(f:Form){
 
 /** Procedural leaflet alpha and veins, sharing UVs. Keep opacity monochrome.
  * The WebGL shader samples green while the WebGPU node may consume the first channel. */
-export function sprayTexture(field:'opacity'|'veins'='opacity'){
-  const size=144,w=size*3,h=192,pixels=new Uint8Array(w*h*4)
+const tileSize=144,w=tileSize*3,h=192
+function paintShoots(){
+  const opacity=new Uint8Array(w*h*4),veins=new Uint8Array(opacity.length),normal=new Uint8Array(opacity.length)
+  for(let i=0;i<normal.length;i+=4){
+    normal[i]=normal[i+1]=128;normal[i+2]=255
+  }
   const rng=random(7921558)
   for(let variant=0;variant<3;variant++){
-    const bend=(t:number)=>.5+Math.sin(t*4.1+variant*.72)*t*.036
+    const bend=(t:number)=>.5+Math.sin(t*5.1+variant*2.16)*Math.sin(t*Math.PI)*.042
     function leaflet(u:number,v:number,x:number,y:number,r:number){
-      const dx=x-u,dy=y-v,d2=dx*dx+dy*dy,length=Math.sqrt(d2)
-      const startX=Math.max(0,Math.floor((Math.min(x,u)-r-.01)*size))
-      const stopX=Math.min(size,Math.ceil((Math.max(x,u)+r+.01)*size))
+      const dx=x-u,dy=y-v,d2=dx*dx+dy*dy,length=Math.sqrt(d2),light=.38+rng()*.99
+      const pitch=.86*Math.sin(x*17.14+y*151),roll=.93*Math.cos((x+v)*112.928+light*23.37)
+      const startX=Math.max(0,Math.floor((Math.min(x,u)-r-.01)*tileSize))
+      const stopX=Math.min(tileSize,Math.ceil((Math.max(x,u)+r+.01)*tileSize))
       const startY=Math.max(0,Math.floor((Math.min(y,v)-r-.01)*h))
       const stopY=Math.min(h,Math.ceil((Math.max(y,v)+r+.01)*h))
       for(let j=startY;j<stopY;j++)for(let i=startX;i<stopX;i++){
-        const px=i/size-u,py=j/h-v,t=(px*dx+py*dy)/d2
+        const px=i/tileSize-u,py=j/h-v,t=(px*dx+py*dy)/d2
         if(t<0||t>1)continue
         const across=(px*dy-py*dx)/length
         const vein=Math.abs(across-.12*r*Math.sin(t*Math.PI))
-        const edge=r*Math.pow(Math.sin(t*Math.PI),.71)*(1.05-.16*t)
-        const alpha=Math.max(0,Math.min(1,(edge-vein)*179+.57))
-        const at=(j*w+variant*size+i)*4
+        const edge=r*Math.pow(Math.sin(t*Math.PI),.62)*(1.18-.31*t)
+        const rim=.44*Math.min((j/h-.03)/.405,(.969-j/h)/.534)-Math.abs(i/tileSize-.5)
+        const alpha=Math.max(0,Math.min(1,Math.min(edge-vein,rim)*168+.55))
+        const at=(j*w+variant*tileSize+i)*4
         const coverage=Math.round(alpha*255)
-        if(coverage>pixels[at+3]){
-          const level=field==='opacity'?coverage:Math.round(86+76*(1-Math.min(1,vein/r))+49*(vein<.006?1:0)+11*Math.sin(t*40-vein*56))
-          pixels[at]=pixels[at+1]=pixels[at+2]=level;pixels[at+3]=coverage
-        }
+        if(coverage<=opacity[at+3])continue
+        opacity[at]=opacity[at+1]=opacity[at+2]=opacity[at+3]=coverage
+        normal[at+3]=veins[at+3]=coverage
+        // Each leaflet has a separate pitch, curled edge and a raised midrib.
+        // A single tangent-space sample replaces three bump height reads.
+        const e=roll+.594*across/r+.246*Math.tanh(across*244)
+        const a=pitch+(t-.49)*.57,k=127/Math.hypot(e,a,1)
+        normal[at]=Math.round(128+k*(a*dx+e*dy)/length)
+        normal[at+1]=Math.round(128+k*(a*dy-e*dx)/length)
+        normal[at+2]=Math.round(128+k)
+        const rib=76+82*(1-Math.min(1,vein/r))+53*(vein<.006?1:0)+11*Math.sin(t*40-vein*56)
+        veins[at]=veins[at+1]=veins[at+2]=Math.min(255,Math.round(light*rib))
       }
     }
-    for(let i=0;i<4;i++){
-      const t=i*.223+.012
-      leaflet(bend(t),t,bend(t+.268),t+.268,.018)
+    // The UV island follows the fold, so twig tips must taper ahead of its border.
+    // Branchlets carry overlapping oval leaves with independent midribs.
+    for(let j=0;j<6;j++){
+      const t=j*.145+.023
+      leaflet(bend(t),t,bend(t+.177),t+.177,.014)
     }
-    for(let j=0;j<8;j++){
-      for(const side of [-1,1]){
-        const t=.019+j*.105+rng()*.016
-        const span=(.117+.347*Math.sin(Math.min(1,t*1.25)*Math.PI))*(.844+rng()*.22)
-        const endT=Math.min(.974,t+.089+rng()*.103)
-        leaflet(bend(t),t,bend(t)+side*span,endT,.024+rng()*.012)
-        if(j%3===0)leaflet(bend(t),t+.014,bend(t)+side*span*.517,endT+.061,.015)
+    for(let j=0;j<6;j++)for(const side of [-1,1]){
+      const t=.105+j*.104+rng()*.05,end=t+.1+rng()*.052
+      const span=Math.sin((end-.048)*3.37)*(.174+rng()*.183)
+      const x=bend(t),y=.5+side*span
+      leaflet(x,t,y,end,.009)
+      const pairs=2+Math.round(6*span)
+      for(let k=0;k<pairs;k++)for(const sign of [-1,1]){
+        const a=(k+rng()*.44)/pairs
+        const u=x+(y-x)*a,v=t+(end-t)*a
+        const out=.048+rng()*.079
+        const tip=u+side*out*(sign===1?.38:1)
+        leaflet(u,v,tip,v+(sign===1?.094:-.05)*(.74+rng()*.49),.016+rng()*.017)
       }
+      leaflet(x+(y-x)*.68,t+(end-t)*.68,y,end,.022+rng()*.014)
     }
-    leaflet(bend(.826),.826,.513,.992,.035)
+    leaflet(bend(.775),.775,.47+rng()*.06,.887+rng()*.042,.032)
   }
-  const t=new DataTexture(pixels,w,h)
-  t.name=field==='opacity'?'roma:leaflet-gaps':'roma:raised-veins';t.generateMipmaps=true
+  return {opacity,veins,normal}
+}
+type LeafField=keyof ReturnType<typeof paintShoots>
+function texture(data:ReturnType<typeof paintShoots>,field:LeafField){
+  const t=new DataTexture(data[field],w,h)
+  t.name=field==='opacity'?'roma:leaflet-gaps':field==='normal'?'roma:leaf-roll':'roma:raised-veins'
+  t.generateMipmaps=true
   t.minFilter=LinearMipmapLinearFilter;t.magFilter=LinearFilter;t.needsUpdate=true
   return t
+}
+
+export function sprayTexture(field:LeafField='opacity'){
+  return texture(paintShoots(),field)
+}
+
+/** Build all three maps in one raster pass. A district owns and releases its textures. */
+export function sprayMaps(){
+  const data=paintShoots()
+  return {mask:texture(data,'opacity'),veins:texture(data,'veins'),normals:texture(data,'normal')}
 }
 
 function grainUV(f:Form){

@@ -44,7 +44,9 @@ function porcelain(){
     const face=sample(seed)*.97+.03, joint=Math.min(u,v,pitch-u,pitch-v)
     const rain=sample(a*9+89)*.54+sample(11*Math.floor(x/4)+126)*.32+grain*.14
     const bloom=.35+.4*Math.sin((y+39*sample(a))*Math.PI*2/n)+.25*Math.cos(4*Math.PI*y/n)
-    const grime=(rain*rain*Math.max(0,bloom))*24
+    // Mineral runoff follows the stack across several courses.
+    const patina=sample(129*Math.floor(x/32)+41)
+    const grime=rain*rain*Math.max(0,bloom)*(23+33*patina)+7*patina
     const edge=joint===0?31:joint===1?4:0
     const base=235+grain*8+face*10-edge-grime
     height[x+n*y]=(joint===0?-.30:joint===1?-.078:.012)+face*.039+grain*.019
@@ -67,6 +69,38 @@ function stone(){
     const v=220+cell*16+vein*4+grit+f*10
     return [v+cell*2,v,v-cell*5]
   }),n)
+}
+/** Coarse sediment, irregular veins and fine inclusions on one repeating quarry cut.
+ * Height (red) and surface roughness (green) share a linear texture, independent of albedo. */
+function dressedStone(){
+  const n=256,colour=new Uint8Array(n*n*4),relief=new Uint8Array(n*n*4)
+  const clamp=(v:number)=>Math.max(0,Math.min(255,Math.round(v)))
+  const smooth=(v:number)=>v*v*(3-2*v)
+  function field(x:number,y:number,period:number,seed:number){
+    const u=(x-Math.floor(x))*period,v=(y-Math.floor(y))*period
+    const a=Math.floor(u),b=Math.floor(v),i=(a+1)%period,j=(b+1)%period
+    const fx=smooth(u-a),fy=smooth(v-b)
+    return (1-fy)*(sample(seed+a+b*period)*(1-fx)+sample(seed+i+b*period)*fx)
+         + fy*(sample(seed+a+j*period)*(1-fx)+sample(seed+i+j*period)*fx)
+  }
+  for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i+=4){
+    const u=x/n,v=y/n
+    const cloud=field(u,v,4,8019),fleck=field(u,v,13,1090)
+    const stone=field(u,v,61,20841),grain=sample(96639+x+y*n)
+    const fold=field(u+.11*cloud,v+.16*fleck+.05*stone,5,899)
+    const vein=Math.max(0,1-27*Math.abs(fold-.53))*(.22+.78*cloud)
+    const pit=Math.max(0,.19-grain)*Math.max(0,.69-stone)*756
+    const quartz=Math.max(0,grain-.86)*115
+    const tint=218+(cloud-.5)*55+(fleck-.5)*40+(stone-.5)*37+(grain-.5)*22-pit+quartz+27*vein
+    colour[i]=clamp(tint+6*fold)
+    colour[i+1]=clamp(tint)
+    colour[i+2]=clamp(tint-8*fold-7*cloud+7*vein)
+    relief[i]=clamp(95+52*stone+39*grain-1.4*pit+13*vein)
+    relief[i+1]=clamp(135+52*cloud+59*stone+pit-22*vein-quartz)
+    colour[i+3]=relief[i+3]=255
+  }
+  const mineral=map(relief,n,false)
+  return {map:map(colour,n),roughnessMap:mineral,bumpMap:mineral,bumpScale:.0038}
 }
 function reflection(){
   // Soft stratified sky and shop-light colours. Real reflections use the caller's environment.
@@ -130,6 +164,7 @@ export function finishes(){
     tile:paint(.76,.035,{vertexColors:true,...porcelain()}),
     trim:paint(.53,.21,{vertexColors:true}),
     stone:paint(.64,.045,{map:fleck}),
+    ashlar:paint(.71,.036,{vertexColors:true,...dressedStone()}),
     paint:paint(.72,.018,{map:fleck}),
     metal:paint(.39,.49),
     sash:paint(.38,.43),

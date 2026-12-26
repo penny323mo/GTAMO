@@ -1,7 +1,7 @@
 import {
   BoxGeometry, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DodecahedronGeometry,
   DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
-  Quaternion, RepeatWrapping, ShapeUtils, SRGBColorSpace, Vector2, Vector3, type Material, type Object3D,
+  PlaneGeometry, Quaternion, RepeatWrapping, ShapeUtils, SRGBColorSpace, Vector2, Vector3, type Material, type Object3D,
 } from 'three'
 import type {Point} from '../world/types.ts'
 
@@ -56,7 +56,7 @@ export class Faces{
     return m
   }
 }
-type Shape='box'|'pole'|'leaf'|'tube'|'lit'
+type Shape='stripe'|'box'|'pole'|'leaf'|'tube'|'lit'
 const up=new Vector3(0,1,0),axis=new Vector3(0,1,0)
 export class Props{
   private sets=new Map<Shape,{m:Matrix4[];c:number[]}>()
@@ -65,6 +65,9 @@ export class Props{
     if(!list)this.sets.set(shape,list={m:[],c:[]})
     list.m.push(new Matrix4().compose(new Vector3(x,y,z),q,new Vector3(sx,sy,sz)))
     list.c.push(color)
+  }
+  stripe(x:number,y:number,z:number,w:number,d:number,c:number,yaw=0){
+    this.add('stripe',x,y,z,w,1,d,new Quaternion().setFromAxisAngle(axis,yaw),c)
   }
   box(x:number,y:number,z:number,w:number,h:number,d:number,c:number,yaw=0,lit=false){
     this.add(lit?'lit':'box',x,y,z,w,h,d,new Quaternion().setFromAxisAngle(axis,yaw),c)
@@ -84,14 +87,14 @@ export class Props{
   }
   emit(group:Group){
     for(const [type,list] of this.sets){
-      const geo=type==='leaf'?new DodecahedronGeometry(1,0):
+      const geo=type==='stripe'?new PlaneGeometry(1,1).rotateX(-Math.PI/2):type==='leaf'?new DodecahedronGeometry(1,0):
         type==='pole'||type==='tube'?new CylinderGeometry(type==='pole'?1:.68,1,1,8):new BoxGeometry()
       const m=new MeshStandardMaterial({metalness:type==='pole'?.39:.04,roughness:type==='leaf'?.94:.66,
         emissive:type==='lit'?0xffe2a9:0,emissiveIntensity:type==='lit'?1.7:0,
         side:DoubleSide,flatShading:type==='leaf'})
       const mesh=new InstancedMesh(geo,m,list.c.length)
       mesh.name='furniture-'+type
-      mesh.castShadow=type!=='lit';mesh.receiveShadow=type!=='lit'
+      mesh.castShadow=type!=='lit'&&type!=='stripe';mesh.receiveShadow=type!=='lit'
       list.m.forEach((matrix,i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,new Color(list.c[i]))})
       mesh.computeBoundingSphere();group.add(mesh)
     }

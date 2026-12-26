@@ -13,7 +13,7 @@ import {display,type Display} from './render/engine.ts'
 import {loadSurfaces,type Surfaces} from './render/materials.ts'
 import {Sky,nightFactor} from './render/sky.ts'
 import {groundHeight} from './roma/road-profile.ts'
-import {Zone} from './render/zone.ts'
+import {Waterfront,Zone} from './render/zone.ts'
 import {ChaseCamera} from './render/chase.ts'
 import {Physics} from './sim/physics.ts'
 import {Walker,wrap} from './sim/walk.ts'
@@ -66,6 +66,7 @@ class Game {
   materials:Surfaces
   kernel:RoadKernel
   zone?:Zone
+  waterfront?:Waterfront
   focus=new Vector3()
   chase=new ChaseCamera()
   target:Point=[52,-7.35]
@@ -86,6 +87,7 @@ class Game {
     this.pools=new ContactPools(view.scene)
     this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
     this.sky=new Sky(view.scene)
+    if(data.scenery&&!lab)this.waterfront=new Waterfront(data.scenery,kernel,materials)
     view.scene.add(this.hero.root)
     if(this.friend){
       this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor))
@@ -136,7 +138,7 @@ class Game {
   }
   enterDistrict(v:View){
     if(this.zone?.retain(v))return
-    const next=new Zone(v,this.kernel,this.materials,!lab,this.data.resident)
+    const next=new Zone(v,this.kernel,this.materials,!lab,this.data.resident,this.waterfront)
     this.physics.replace(next.obstacles)
     this.life?.updateDistrict(v,next.street.obstacles)
     this.zone?.dispose()
@@ -299,7 +301,7 @@ class Game {
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
     this.inspection?.();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
     for(const c of this.cars)c.model.dispose()
-    this.zone?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
+    this.zone?.dispose();this.waterfront?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
   }
 }
 

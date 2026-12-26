@@ -1,16 +1,15 @@
 import {
   AdditiveBlending,BackSide,BufferGeometry,Color,DirectionalLight,EquirectangularReflectionMapping,
-  Float32BufferAttribute,Fog,Group,HemisphereLight,LineBasicMaterial,LineSegments,Mesh,MeshBasicMaterial,
+  Float32BufferAttribute,FogExp2,Group,HemisphereLight,LineBasicMaterial,LineSegments,Mesh,MeshBasicMaterial,
   PointLight,Scene,SphereGeometry,Sprite,SpriteMaterial,Vector3,
 } from 'three'
 import {clamp} from '../world/types.ts'
 import {texture,rand} from './geometry.ts'
 import type {Avenue} from './avenue.ts'
 
-const topDay=new Color(0x579fdb),bottomDay=new Color(0xdce4df)
-const topNight=new Color(0x101d41),bottomNight=new Color(0x605078)
-const tintDay=new Color(0xfce2b3),tintNight=new Color(0xa5beff)
-const topDusk=new Color(0x3e63a0),bottomDusk=new Color(0xffaa82)
+import {HarbourLight,reflections} from './harbour-light.ts'
+
+const tintNight=new Color(0xa5beff)
 export function nightFactor(hour:number){return clamp((.24-Math.sin((hour-6)*Math.PI/12))*1.36,0,1)}
 
 export class Sky {
@@ -26,33 +25,29 @@ export class Sky {
   })
   private luminous=new SpriteMaterial({map:this.halo,transparent:true,depthWrite:false,blending:AdditiveBlending,fog:false})
   private dome:Mesh<SphereGeometry,MeshBasicMaterial>
+  private skyVeil:Mesh<SphereGeometry,MeshBasicMaterial>
   private rain:LineSegments<BufferGeometry,LineBasicMaterial>
-  private clouds=new Color()
-  private horizon=new Color()
+  private light=new HarbourLight()
   private center=new Vector3(Infinity,Infinity,Infinity)
   private closest:Vector3[]=[]
   private candidates:Vector3[]=[]
   constructor(scene:Scene){
     this.scene=scene
-    scene.fog=new Fog(0x89abc5,51,191)
+    scene.fog=new FogExp2(0xbfcfdb,.00112)
     this.key.castShadow=true
     this.key.shadow.mapSize.set(1536,1536)
-    Object.assign(this.key.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:190})
+    Object.assign(this.key.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:236})
     this.key.shadow.camera.updateProjectionMatrix()
-    this.key.shadow.normalBias=.024;this.key.shadow.bias=-.00025
-    this.dome=new Mesh(new SphereGeometry(470,44,40),new MeshBasicMaterial({side:BackSide,depthWrite:false,vertexColors:true,fog:false,toneMapped:false}))
-    this.dome.geometry.setAttribute('color',new Float32BufferAttribute(new Float32Array(this.dome.geometry.attributes.position.count*3),3))
+    this.key.shadow.normalBias=.022;this.key.shadow.bias=-.000133;this.key.shadow.radius=2.1
+    this.dome=new Mesh(this.light.geometry,new MeshBasicMaterial({side:BackSide,depthWrite:false,vertexColors:true,fog:false,toneMapped:false}))
     this.dome.renderOrder=-100
+    this.skyVeil=new Mesh(new SphereGeometry(1860,80,28,0,2*Math.PI,0,Math.PI/2),new MeshBasicMaterial({
+      side:BackSide,map:this.light.clouds,fog:false,transparent:true,depthWrite:false,toneMapped:false,
+    }))
+    this.skyVeil.renderOrder=-110
+    this.dome.add(this.skyVeil)
     scene.add(this.key,this.sky,this.key.target,this.dome,this.lamps,...this.local)
-    const env=texture(256,(ctx,n)=>{
-      const g=ctx.createLinearGradient(0,0,0,n)
-      g.addColorStop(0,'#4266a8');g.addColorStop(.43,'#ffd5a4');g.addColorStop(.6,'#435375');g.addColorStop(1,'#21252f')
-      ctx.fillStyle=g;ctx.fillRect(0,0,n,n)
-      for(let i=0;i<16;i++){
-        ctx.fillStyle=i%3?'#f9b56e':'#c9f7ff'
-        ctx.fillRect((i*41)%n,n*.4+(i%5)*6,3,9)
-      }
-    })
+    const env=texture(512,reflections)
     env.mapping=EquirectangularReflectionMapping
     scene.environment=env
     const rng=rand(107),rain=[]
@@ -81,29 +76,21 @@ export class Sky {
     this.center.set(Infinity,Infinity,Infinity)
   }
   update(camera:Vector3,focus:Vector3,hour:number,rain:number,dt:number){
-    const night=nightFactor(hour),dusk=clamp(1-Math.abs(Math.sin((hour-6)*Math.PI/12))/.34,0,1)
-    this.clouds.copy(topDay).lerp(topNight,night).lerp(topDusk,dusk*.67).multiplyScalar(1-.32*rain)
-    this.horizon.copy(bottomDay).lerp(bottomNight,night).lerp(bottomDusk,dusk).multiplyScalar(1-.32*rain)
-    const fog=this.scene.fog as Fog
-    fog.color.copy(this.horizon).lerp(this.clouds,.36)
-    fog.near=55-rain*25;fog.far=192-rain*42
-    const {position,color}=this.dome.geometry.attributes
-    const col=new Color()
-    for(let i=0;i<position.count;i++){
-      const h=clamp(position.getY(i)/470,0,1)
-      col.copy(this.horizon).lerp(this.clouds,Math.pow(h,.56))
-      color.setXYZ(i,col.r,col.g,col.b)
-    }
-    color.needsUpdate=true
+    const night=nightFactor(hour),light=this.light
+    light.paint(hour,night,rain)
+    const fog=this.scene.fog as FogExp2
+    fog.color.copy(light.horizon).lerp(light.zenith,.17)
+    fog.density=.00112+rain*.00194+night*.00022
     this.dome.position.copy(camera)
-    this.sky.intensity=(2.07-night*.71)*(1-rain*.18)
-    this.sky.color.setHex(0xd5e9ff).lerp(tintNight,night)
-    this.sky.groundColor.setHex(0xb5928a).lerp(groundNight,night)
-    this.key.position.set(focus.x-41,focus.y+53+15*(1-night),focus.z+24)
-    this.key.target.position.copy(focus)
-    this.key.color.copy(tintDay).lerp(tintNight,night)
-    this.key.intensity=(3.04-1.88*night)*(1-.42*rain)
-    this.scene.environmentIntensity=.45-.17*night
+    this.skyVeil.material.color.copy(light.layer)
+    this.skyVeil.material.opacity=.905-.42*night
+    this.sky.intensity=(1.49-night*.88)*(1+.12*rain)
+    this.sky.color.setHex(0xc5daff).lerp(tintNight,night)
+    this.sky.groundColor.setHex(0x9c9089).lerp(groundNight,night)
+    light.aim(this.key,focus)
+    this.key.color.copy(light.sun)
+    this.key.intensity=(4.26-3.61*night)*(1-.79*rain)
+    this.scene.environmentIntensity=.39-.18*night
     this.luminous.opacity=night*.87
     if(this.center.distanceToSquared(focus)>9){
       this.center.copy(focus)
@@ -130,6 +117,7 @@ export class Sky {
     this.rain.geometry.dispose();this.rain.material.dispose()
     this.luminous.dispose();this.halo.dispose()
     this.dome.geometry.dispose();this.dome.material.dispose()
+    this.skyVeil.material.dispose();this.skyVeil.geometry.dispose();this.light.clouds.dispose()
     this.key.shadow.dispose();this.scene.environment?.dispose()
     this.scene.remove(this.rain,this.dome,this.key,this.key.target,this.sky,this.lamps,...this.local)
   }

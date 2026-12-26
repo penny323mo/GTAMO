@@ -1,48 +1,66 @@
-import {Face,localGrade as ground} from './hang-kei-kit.ts'
+import type {Face} from './hang-kei-kit.ts'
+import {footLevel as ground,garages,lobbyFinish,lobbyPier,shops,type Landing} from './hang-kei-thresholds.ts'
 import {sample,tint} from './hang-kei-surfaces.ts'
 import {interior,plant,type Use} from './hang-kei-furnish.ts'
 
-type Entrance=Use|'lobby2'|'lobby3'
-type Profile={zh:string;pt:string;wall:number;sign:number;ink:number;recess:number}
+type Profile={zh:string;pt:string;wall:number;sign:number;ink:number}
 const profiles:Record<Use,Profile>={
-  west:{zh:'新濱洋行',pt:'CASA MARGINAL',wall:0xb9b4a5,sign:0xc7c4b7,ink:0xb28a4a,recess:.37},
-  arc:{zh:'禾田',pt:'CAMPO',wall:0x8b9371,sign:0x557743,ink:0xece4bd,recess:.26},
-  counter:{zh:'南窗冰室',pt:'CAFÉ JANELA SUL',wall:0x817361,sign:0x503b31,ink:0xf4ddac,recess:.61},
-  flowers:{zh:'林間花房',pt:'ENTRE FOLHAS',wall:0x38433a,sign:0x222d29,ink:0xe2c58c,recess:.49},
-  blue:{zh:'澄川',pt:'ÁGUA CLARA',wall:0xb8b7af,sign:0x466783,ink:0xf0eee4,recess:.28},
-  shutter:{zh:'',pt:'',wall:0x93887d,sign:0x685d52,ink:0xd0baa0,recess:.21},
-  linen:{zh:'新織布行',pt:'LINHOS NOVOS',wall:0xc7bbb0,sign:0xb9a98f,ink:0x5b453b,recess:.28},
-  broker:{zh:'海巷置業',pt:'IMOBILIÁRIA DO PORTO',wall:0x168777,sign:0x187e6c,ink:0xeff6df,recess:.46},
-  white:{zh:'白蘭坊',pt:'MAGNÓLIA',wall:0xd1cec0,sign:0xd7d4c5,ink:0x494741,recess:.29},
-  cream:{zh:'朝露',pt:'ORVALHO',wall:0xacaa9c,sign:0x8f8069,ink:0xe6d7b9,recess:.55},
-  lime:{zh:'柚日',pt:'POMELO • CASA',wall:0x72b83c,sign:0x72b83c,ink:0xf4f2d6,recess:.41},
-  studio:{zh:'一隅',pt:'RECANTO',wall:0xc8c0b4,sign:0xc6bfb3,ink:0x313438,recess:.84},
-  charcoal:{zh:'近岸居',pt:'CASA À BEIRA',wall:0x363839,sign:0x353838,ink:0xeae1d0,recess:.48},
-  tea:{zh:'茗潮',pt:'MARÉ DE CHÁ',wall:0xb1a98f,sign:0x825440,ink:0xebdcb2,recess:.49},
-  east:{zh:'遠帆行',pt:'VELAS DO ORIENTE',wall:0xdbd3bf,sign:0xe0dbc9,ink:0x524e44,recess:.35},
+  west:{zh:'新濱洋行',pt:'CASA MARGINAL',wall:0xb9b4a5,sign:0xc7c4b7,ink:0xb28a4a},
+  arc:{zh:'禾田',pt:'CAMPO',wall:0x8b9371,sign:0x557743,ink:0xece4bd},
+  counter:{zh:'南窗冰室',pt:'CAFÉ JANELA SUL',wall:0x817361,sign:0x503b31,ink:0xf4ddac},
+  flowers:{zh:'林間花房',pt:'ENTRE FOLHAS',wall:0x38433a,sign:0x222d29,ink:0xe2c58c},
+  blue:{zh:'澄川',pt:'ÁGUA CLARA',wall:0xb8b7af,sign:0x466783,ink:0xf0eee4},
+  shutter:{zh:'',pt:'',wall:0x93887d,sign:0x685d52,ink:0xd0baa0},
+  linen:{zh:'新織布行',pt:'LINHOS NOVOS',wall:0xc7bbb0,sign:0xb9a98f,ink:0x5b453b},
+  broker:{zh:'海巷置業',pt:'IMOBILIÁRIA DO PORTO',wall:0x168777,sign:0x187e6c,ink:0xeff6df},
+  white:{zh:'白蘭坊',pt:'MAGNÓLIA',wall:0xd1cec0,sign:0xd7d4c5,ink:0x494741},
+  cream:{zh:'朝露',pt:'ORVALHO',wall:0xacaa9c,sign:0x8f8069,ink:0xe6d7b9},
+  lime:{zh:'柚日',pt:'POMELO • CASA',wall:0x72b83c,sign:0x72b83c,ink:0xf4f2d6},
+  studio:{zh:'一隅',pt:'RECANTO',wall:0xc8c0b4,sign:0xc6bfb3,ink:0x313438},
+  charcoal:{zh:'近岸居',pt:'CASA À BEIRA',wall:0x363839,sign:0x353838,ink:0xeae1d0},
+  tea:{zh:'茗潮',pt:'MARÉ DE CHÁ',wall:0xb1a98f,sign:0x825440,ink:0xebdcb2},
+  east:{zh:'遠帆行',pt:'VELAS DO ORIENTE',wall:0xdbd3bf,sign:0xe0dbc9,ink:0x524e44},
 }
-// Sections are a visual correspondence model. Edges only become metric after joining the real footprint.
-const west:[number,Entrance][]=[
-  [14.05,'west'],[17.64,'arc'],[21.86,'counter'],[26.54,'flowers'],[30.96,'blue'],
-  [36.79,'lobby3'],[40.66,'shutter'],[44.83,'linen'],[49.94,'broker'],[55.07,'white'],[58.11,'cream'],
-]
-const east:[number,Entrance][]=[
-  [88.51,'lime'],[91.55,'studio'],[99.40,'charcoal'],[105.95,'lobby2'],[110.27,'shutter'],
-  [114.17,'linen'],[118.46,'shutter'],[124.25,'tea'],[131.91,'east'],
-]
+function thresholdParts(f:Face,landing:Landing,stoneTint:number,stripTint=0,stripRange=0){
+  const {x,stone,strips}=landing
+  f.part('stone',x,stone.y,stone.d,stone.width,stone.height,stone.depth,stoneTint)
+  for(const b of strips)f.part('metal',x,b.y,b.d,b.width,b.height,b.depth,stripTint,stripRange)
+}
 function cladding(f:Face,x:number,w:number,h:number,color:number,d:number,y=ground){
-  f.part('stone',x,y+h*.5,d-.11,w,h,.245,color)
-  for(let k=.766;k<h-.05;k+=.786){
-    f.part('paint',x,y+k,d+.016,w+.002,.014,.009,tint(color,.545),35)
+  if(f.point(x,0,0)[2]> -18){
+    // Preserve the old outer boundary. The darker core shows only through recessed joints.
+    f.part('paint',x,y+h*.5,d-.132,w-.008,h,.201,tint(color,.36))
+    const count=Math.round(h/.786),rise=h/count
+    for(let k=0;k<count;k++){
+      const shade=.97+.115*sample(311*k+Math.round(x*91))
+      f.slab(x,y+(k+.5)*rise,d+.0125,w-.002,rise-.007,.057,tint(color,shade))
+    }
+    f.slab(x,y+.103,d+.056,w+.026,.205,.098,tint(color,.46))
+  }else{
+    f.part('stone',x,y+h*.5,d-.11,w,h,.245,color)
+    for(let k=.766;k<h-.05;k+=.786){
+      f.part('paint',x,y+k,d+.016,w+.002,.014,.009,tint(color,.545),35)
+    }
+    f.part('stone',x,y+.103,d+.007,w+.026,.205,.098,tint(color,.44))
   }
-  f.part('stone',x,y+.103,d+.007,w+.026,.205,.098,tint(color,.44))
 }
 function roller(f:Face,x:number,u:number,width:number,height:number,d:number,skin:number){
   f.part('metal',x,u,d,width,height,.081,skin)
   const slats=Math.round(height/.096)
   for(let i=0;i<slats;i++){
     const y=u-height*.5+(i+.55)*height/slats
-    f.part('metal',x,y,d+.051,width-.06,.020,.028,tint(skin,i%4===0?.467:.57),44)
+    if(f.c>.95&&f.z> -15){
+      // A folded nose catches the light, an undercut returns to the shutter sheet.
+      const l=x-width*.5+.063,r=x+width*.5-.063
+      const seam=(a:number,b:number,da:number,db:number,tone:number)=>{
+        f.owner.sheet('trim').add(f.point(l,y+a,d+da),f.point(r,y+a,d+da),
+          f.point(r,y+b,d+db),f.point(l,y+b,d+db),tint(skin,tone),undefined,[.81,1,.96,.86])
+      }
+      const tone=.86+.18*sample(i+301)
+      seam(-.022,-.009,.041,.061,tone*.38)
+      seam(-.009,.004,.061,.063,tone*.72)
+      seam(.004,.024,.063,.041,tone*1.16)
+    }else f.part('metal',x,y,d+.051,width-.06,.020,.028,tint(skin,i%4===0?.467:.57),44)
   }
   for(const sign of [-1,1])f.part('metal',x+sign*(width*.5-.043),u,d+.043,.084,height,.116,tint(skin,.48))
   f.part('metal',x,u-height*.5+.037,d+.061,width,.074,.115,0x525352)
@@ -90,15 +108,20 @@ function shopGlass(f:Face,x:number,w:number,z:number,sill:number,top:number,fram
   for(let i=0;i<divisions;i++){
     const u=wideStart+(i+.5)*wide/divisions
     f.pane(u,low+h*.5,z-.018,wide/divisions,h,k%2?0xa1cbd1:0xc1d0c7)
-    f.part('metal',u-wide/divisions*.5,low+h*.5,z,.054,h,.078,frame)
+    const post=u-wide/divisions*.5
+    f.part('metal',post,low+h*.5,z,.054,h,.078,frame)
+    f.part('sash',post,low+h*.5,z+.041,.017,h-.02,.009,tint(frame,1.56),32)
+    for(const side of [-1,1])f.part('sash',post+side*.034,low+h*.5,z+.002,.016,h-.012,.043,0x232824,26)
   }
   for(const u of [left,left+w])f.part('metal',u,ground+(top-ground)*.5,z,.071,top-ground,.095,frame)
   f.part('metal',x,top-.029,z,w,.056,.105,frame)
   f.part('metal',wideStart+wide*.5,low+.025,z,wide,.051,.125,frame)
+  f.part('metal',wideStart+wide*.5,low+.061,z+.008,wide,.022,.066,0x252824,32)
+  f.part('sash',wideStart+wide*.5,low+.044,z+.065,.011,wide,.009,tint(frame,1.57),26,Math.PI/2)
   if(sill>.132)f.part('stone',wideStart+wide*.5,ground+sill*.5,z-.065,wide,sill,.234,0xa39884)
   if(k%3===0)f.part('metal',x,2.46,z+.008,w,.054,.082,frame)
 }
-function boutique(f:Face,start:number,end:number,kind:Use,k:number){
+function boutique(f:Face,start:number,end:number,kind:Use,k:number,landing:Landing){
   const w=end-start
   const x=(start+end)/2
   const p=profiles[kind]
@@ -107,7 +130,7 @@ function boutique(f:Face,start:number,end:number,kind:Use,k:number){
   const thick=kind==='east'?.605:pale?.435:kind==='studio'?.317:kind==='charcoal'?.284:.222
   const width=w-2*thick
   const d=kind==='lime'?.273:kind==='charcoal'?.206:pale?.142:.115
-  const z=-p.recess
+  const z=landing.door
   const top=kind==='lime'?3.11:kind==='studio'?3.381:kind==='charcoal'?3.125:3.012+sample(k)*.19
   const head=4.07
   const frame=kind==='lime'||kind==='west'?0x7c7e71:kind==='east'?0x94816b:0x373a39
@@ -120,11 +143,10 @@ function boutique(f:Face,start:number,end:number,kind:Use,k:number){
     f.part('paint',u,1.911,(d+z)*.5-(kind==='lime'?.308:.065),thick-.012,3.58,d-z+.12,tint(pierTone,.68))
     f.obstacle(u,d-.406,thick,.82)
   }
-  f.part('stone',x,ground+.031,z*.47,w-.036,.056,-z+.284,tint(p.wall,.62))
-  f.part('metal',x,ground+.062,.109,w-.074,.027,.048,0x776f62)
+  thresholdParts(f,landing,tint(p.wall,.62),0x776f62)
   f.part('stone',x,(head+top)*.5,z-.105,w-.012,head-top+.028,.31,tint(p.wall,.84))
   // Do not fill the public pavement with one rectangular collision proxy.
-  f.obstacle(x,z-2.464,w+.014,4.953)
+  f.obstacle(x,landing.block.d,w+.014,landing.block.depth)
   f.contact(start,end,ground+.003,-.052,.705)
   f.wash(start+.063,end-.058,3.744,4.034,d+.062,'shadow')
   if(kind!=='shutter'){
@@ -133,7 +155,7 @@ function boutique(f:Face,start:number,end:number,kind:Use,k:number){
   }
   if(kind==='shutter'){
     roller(f,x,(top+ground)*.5,width,top-ground-.062,z+.085,k%2?0x9a998f:0x736f64)
-    f.part('stone',x,(head+top)*.5,.036,width,head-top,.182,p.wall)
+    f.slab(x,(head+top)*.5,.127,width,head-top,.182,p.wall)
     f.part('enamel',x-width*.284,1.602,z+.151,.367,.232,.041,0x863f37,42)
     f.glyph(x-width*.284,1.607,z+.176,.327,.186,{zh:'休息',pt:'FECHADO',ink:0xffe1ba})
     f.part('metal',x,.342,z+.177,.199,.182,.038,0x68675f,38)
@@ -161,7 +183,7 @@ function boutique(f:Face,start:number,end:number,kind:Use,k:number){
     f.glyph(x,3.453,d+.019,w*.764,.689,{zh:p.zh,pt:p.pt,ink:0xf9f5d7,style:'formal'})
   }else{
     const bandW=kind==='charcoal'?w-.025:pale?w-.097:width+.125
-    f.part('stone',x,(head+top)*.5,d-.078,bandW,head-top-.02,.182,p.sign)
+    f.slab(x,(head+top)*.5,d+.013,bandW,head-top-.02,.182,p.sign,.012)
     f.part('metal',x,top+.057,d+.024,bandW,.052,.092,tint(p.sign,.526))
     f.part('metal',x,head-.067,d+.017,bandW,.036,.11,tint(p.sign,.52))
     if(kind==='west'||kind==='east'||kind==='tea'){
@@ -206,27 +228,72 @@ function boutique(f:Face,start:number,end:number,kind:Use,k:number){
     }
   }
 }
-function lobby(f:Face,start:number,end:number,n:number){
+/** Inset glazing and a two-leaf service hatch behind a dressed stone surround. */
+function servicePier(f:Face,u:number,w:number,hue:number,open:boolean){
+  const face=.1685,half=w*.335,depth=.068
+  const courses=[ground,.369,.991,1.692,2.387,3.108,3.618,4.066]
+  f.part('paint',u,2.08,.079,w-.007,3.95,.018,0x302e27)
+  for(let j=0;j<courses.length-1;j++){
+    const a=courses[j],b=courses[j+1]
+    if(j===1||j===3||j===4){
+      const width=w*.5-half
+      for(const s of [-1,1])f.slab(u+s*(half+width*.5),(a+b)*.5,face,width-.002,b-a-.006,depth,hue)
+    }else f.slab(u,(a+b)*.5,face,w-.002,b-a-.006,depth,hue)
+  }
+  f.slab(u,ground+.103,.212,w+.026,.205,.098,tint(hue,.46))
+  for(const [a,b] of [[courses[1],courses[2]],[courses[3],courses[5]]]){
+    f.reveal(u-half,u+half,a,b,face-.009,.087,tint(hue,.71))
+    for(const y of [a+.014,b-.014])f.part('metal',u,y,.127,2*half,.028,.058,0x766650)
+    for(const s of [-1,1])f.part('metal',u+s*(half-.013),(a+b)*.5,.118,.026,b-a,.05,0x574f43)
+  }
+  for(const s of [-1,1]){
+    f.part('metal',u+s*half*.5,.68,.101,half-.032,.561,.024,0x282926)
+    f.part('metal',u+s*.031,.677,.134,.017,.119,.021,0x938775,32)
+    for(let j=0;j<6;j++)f.part('metal',u+s*half*.5,.459+j*.052,.121,half-.071,.016,.023,0x53534a,29,0,.34)
+  }
+  f.part('metal',u,.68,.129,.019,.594,.047,0x746653)
+  f.part('pane',u,2.40,.092,half*2-.044,1.37,.023,0x1c2929)
+  f.part('metal',u,2.004,.114,half*2-.032,.032,.047,0x635a49)
+  if(open){
+    f.part('pane',u,1.867,.119,half*2-.054,.25,.018,0x4c615b,0,0,-.246)
+    f.part('metal',u,1.748,.154,half*2-.045,.032,.024,0x898374)
+  }
+}
+function lobby(f:Face,start:number,end:number,n:number,landing:Landing){
   const w=end-start,x=(start+end)/2
   const hue=n===3?0x816654:0x7e6853
-  const pilaster=.784
+  const pilaster=lobbyPier
   const inside=w-pilaster*2
-  const door=-1.93
-  const threshold=ground+.112
+  const door=landing.door
+  const threshold=lobbyFinish
   for(const s of [-1,1]){
     const u=x+s*(w-pilaster)*.5
-    cladding(f,u,pilaster,3.961,hue,.156)
-    f.part('stone',u,1.993,-1.98,pilaster,3.78,4.12,tint(hue,.68))
+    if(s===(n===3?-1:1))servicePier(f,u+s*.015,pilaster-.03,hue,n===2)
+    else cladding(f,u+s*.015,pilaster-.03,3.961,hue,.156)
+    f.part('stone',u+s*.027,1.993,-1.98,pilaster-.054,3.78,4.12,tint(hue,.58))
     f.obstacle(u,-2.01,pilaster,4.32)
+    // Return panels sit flush with the original clear width. The reveal and backing stay behind.
+    const cheek=f.basis(x+s*inside*.5,0,-s*Math.PI*.5)
+    const width=(.165-door)/2,rise=(3.454-threshold)/4
+    for(let col=0;col<2;col++)for(let row=0;row<4;row++){
+      const tone=.84+.19*sample(n*53+s*6+row*87+col*91)
+      cheek.slab(s*(door+(col+.5)*width),threshold+(row+.5)*rise,0,width-.009,rise-.009,.042,tint(hue,tone))
+    }
+    // Recessed brass end stops, skirting and the door's shadow reveal.
+    cheek.part('metal',s*(door+.039),1.836,-.012,.067,3.23,.026,0x856f50,32)
+    cheek.part('metal',s*(door+.165)*.5,threshold+.059,-.0095,.165-door,.118,.021,0x534638,34)
+    cheek.part('metal',s*.159,1.836,-.014,.021,3.23,.029,0x9e825e,32)
+    cheek.wash(s<0?-.156:door,s<0?-door:.156,threshold,3.453,.003,'edge')
   }
-  f.reveal(x-inside*.5,x+inside*.5,threshold,3.454,.153,door,tint(hue,.83))
-  f.part('stone',x,3.773,-.10,w,.614,.533,tint(hue,1.12))
-  f.part('stone',x,ground+.057,-1.117,inside,.114,2.482,0xa99c83)
-  for(let i=0;i<3;i++)f.part('metal',x,threshold+.006,.066-i*.044,inside-.12,.012,.022,0x9d967d,34)
+  f.reveal(x-inside*.5-.046,x+inside*.5+.046,threshold,3.454,.153,door,tint(hue,.61))
+  f.slab(x,3.773,.1665,w,.614,.533,tint(hue,1.12),.012)
+  f.part('metal',x,3.46,.107,inside,.023,.111,0x886d48)
+  f.part('metal',x,4.026,.17,w,.027,.068,0x574935)
+  thresholdParts(f,landing,0xa99c83,0x9d967d,34)
   f.glyph(x,3.797,.172,Math.min(3.90,inside-.15),.453,
     {zh:'恆基花園',pt:'JARDIM HANG KEI',ink:0xe3cf9d,style:'formal'})
   const numeral=x+(n===3?-1:1)*(w-pilaster)*.5
-  f.glyph(numeral,2.40,.179,.49,.631,{zh:String(n),pt:'',ink:0xf6d69a,style:'number'})
+  f.glyph(numeral,2.40,.111,.419,.603,{zh:String(n),pt:'',ink:0xf6d69a,style:'number'})
   f.part('metal',numeral,1.423,.188,.278,.450,.062,0x918264)
   f.part('pane',numeral,1.484,.222,.202,.179,.021,0x3c433e)
   for(let i=0;i<3;i++)f.part('metal',numeral,1.308+i*.038,.229,.129,.016,.015,0x484741,24)
@@ -244,7 +311,7 @@ function lobby(f:Face,start:number,end:number,n:number){
     f.part('lantern',u,3.353,-.692,.143,.022,.143,0xfde3bc,53)
   }
   f.part('metal',x,2.726,door+.04,inside,.08,.097,0x786655)
-  f.obstacle(x,door-1.631,inside,3.30)
+  f.obstacle(x,landing.block.d,inside,landing.block.depth)
   f.contact(start,end,ground+.004,.016,.99)
   f.wash(start,end,3.648,4.041,.175,'shadow')
   f.wash(x-inside*.5,x+inside*.5,threshold,3.447,door+.037,'edge')
@@ -252,26 +319,21 @@ function lobby(f:Face,start:number,end:number,n:number){
   for(const s of [-1,1])plant(f,x+s*(inside*.5-.264),threshold,-.542,1.226,101+n*s)
 }
 export function retail(f:Face,westSide:boolean){
-  const pattern=westSide?west:east
-  const a=westSide?7.69:82.38
-  const scale=f.length/(pattern[pattern.length-1][0]-a)
-  let begin=0
-  for(let i=0;i<pattern.length;i++){
-    const [last,type]=pattern[i]
-    const end=(last-a)*scale
-    if(type==='lobby3'||type==='lobby2')lobby(f,begin,end,type==='lobby3'?3:2)
-    else boutique(f,begin,end,type,i+(westSide?0:12))
-    begin=end
+  const rows=shops(f.length,westSide)
+  for(let i=0;i<rows.length;i++){
+    const {start,end,kind,landing}=rows[i]
+    if(kind==='lobby3'||kind==='lobby2')lobby(f,start,end,kind==='lobby3'?3:2,landing)
+    else boutique(f,start,end,kind,i+(westSide?0:12),landing)
   }
 }
 
 export function carpark(f:Face){
   const width=f.length
-  const side=width*.277
+  const {side,entries}=garages(width)
   const center=width-2*side
   for(const sideIndex of [0,1]){
-    const x=sideIndex?width-side*.5:side*.5
-    const clear=side-.704
+    const landing=entries[sideIndex],x=landing.x
+    const clear=landing.stone.width
     const hue=0xbebfb6
     for(const s of [-1,1]){
       const u=x+s*(side*.5-.176)
@@ -280,7 +342,7 @@ export function carpark(f:Face){
       f.obstacle(u,-3.873,.354,7.999)
     }
     f.reveal(x-clear*.5,x+clear*.5,ground,3.196,.114,-7.91,hue)
-    f.part('stone',x,ground+.011,-3.931,clear,.022,8.252,0x85877e)
+    thresholdParts(f,landing,0x85877e)
     f.part('paint',x,1.674,-7.883,clear,3.349,.182,0x242922)
     f.part('stone',x,3.667,-.105,clear,.904,.442,hue)
     f.part('metal',x,3.624,.153,clear-.068,.708,.115,0x3d4039)
@@ -300,7 +362,7 @@ export function carpark(f:Face){
     const gate=x+(sideIndex?1:-1)*1.742
     f.part('enamel',gate,.669,-2.584,.332,1.177,.477,0x8e4934,49)
     f.part('metal',gate,1.221,-2.584,.354,.154,.496,0x44413a,48)
-    f.part('paint',x,1.148,-2.549,3.648,.088,.084,0xd0cab9)
+    f.part('paint',x,1.148,landing.door,3.648,.088,.084,0xd0cab9)
     for(let i=0;i<6;i++)f.part('paint',x-1.53+i*.601,1.148,-2.499,.28,.091,.023,0x9d4432,50)
     // Hooded indicator, hanging clearance rail and yellow wall guards.
     const sideSign=sideIndex?1:-1
@@ -322,7 +384,7 @@ export function carpark(f:Face){
     f.wash(x-clear*.5,x+clear*.5,ground+.02,3.197,-.237,'edge')
     f.wash(x-clear*.5,x+clear*.5,1.67,3.198,-1.356,'shadow')
     f.contact(x-clear*.5,x+clear*.5,ground+.027,-2.39,-.654)
-    f.obstacle(x,-5.184,clear,5.431)
+    f.obstacle(x,landing.block.d,clear,landing.block.depth)
   }
   const mid=width*.5
   f.contact(side,width-side,ground+.005,.01,.80)

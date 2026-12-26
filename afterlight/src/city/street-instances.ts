@@ -31,7 +31,7 @@ export class StreetInstances extends Group {
   private batches=new Map<TreePart,InstancedMesh>();
   private metal=new MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.43});
   private wood=new MeshStandardMaterial({vertexColors:true,map:this.catalog.bark,bumpMap:this.catalog.bark,bumpScale:.018,roughness:.94});
-  private crown=new MeshStandardMaterial({vertexColors:true,map:this.catalog.foliage,roughness:.91,
+  private crown=new MeshStandardMaterial({vertexColors:true,map:this.catalog.foliage,roughness:.96,color:0xc3c4ac,
     alphaTest:.4,side:DoubleSide,alphaToCoverage:true,emissive:0x2c491d,emissiveIntensity:0});
   private led=new MeshStandardMaterial({vertexColors:true,emissive:0xffd7a1,emissiveIntensity:0,roughness:.23,metalness:.14});
   private lastX=Infinity;private lastZ=Infinity;private lastY=Infinity;

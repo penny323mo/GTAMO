@@ -26,7 +26,7 @@ export function createRomaSection(buildings:Building[],surfaces:Surfaces){
   root.add(ground,...parts,paint)
   let released=false
   return Object.assign(root,{
-    ordinary,claimed,ground,hangKei,school,sightline,furnish,parked,colliders,
+    ordinary,claimed,ground,paint,hangKei,school,sightline,furnish,parked,colliders,
     update(camera:Vector3,night:number,wet:number){
       ground.update(camera,night,wet)
       for(const part of parts)part.update(camera,night,wet)
