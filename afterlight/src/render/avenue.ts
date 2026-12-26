@@ -1,5 +1,8 @@
+import {isGardenPath,isLawn} from '../world/ground-cover.ts'
+import {lawnTile} from '../roma/plaza-stone.ts'
+import {estuary} from './estuary.ts'
 import {Streetscape} from '../city/streetscape.ts'
-import {Color,DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
+import {DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
 import type {View} from '../world/stream.ts'
 import {romaDistance} from '../world/district.ts'
 import {ribbonData, type RoadKernel} from '../world/street.ts'
@@ -16,7 +19,7 @@ export class Avenue extends Group {
   private asphalt:MeshStandardMaterial
   private sidewalk:MeshStandardMaterial
   private walk:MeshStandardMaterial
-  private sea=new MeshStandardMaterial({color:0x1a697a,roughness:.29,metalness:.44,side:DoubleSide})
+  private sea=estuary()
   private props=new Props()
   private dressing:Streetscape
   private view:View
@@ -34,7 +37,7 @@ export class Avenue extends Group {
     water.polygon([[-20000,-20000],[-20000,20000],[20000,20000],[20000,-20000]],-1.7,10)
     for(const p of d.land)ground.polygon(p.points,-.024,2.001)
     for(const p of d.water)water.polygon(p.points,-.016,8)
-    for(const p of d.parks)parks.polygon(p.points,-.019,4)
+    for(const p of d.parks)if(isLawn(p.id))parks.polygon(p.points,-.019,1)
     const crossing=new Set(d.crossings.map(p=>p.id))
     const junctions=new Map<number,number>()
     for(const r of d.roads)for(const id of r.nodes)junctions.set(id,(junctions.get(id)??0)+1)
@@ -46,13 +49,19 @@ export class Avenue extends Group {
       if(r.id===replacedWay)continue
       const half=r.width/2
       const strip=ribbonData(kernel,r,alt,-half,half)
+      if(isGardenPath(r.id)){
+        paths.strip(strip,-.012,1.8)
+        continue
+      }
       streets.strip(strip,-.008+Math.max(-.001,Math.min(.001,r.layer*.0007)),2.05)
       this.details(r,crossing,junctions)
     }
     ground.addTo(this,this.sidewalk)
     paths.addTo(this,this.walk)
-    water.addTo(this,this.sea)
-    parks.addTo(this,new MeshStandardMaterial({color:0x57815b,side:DoubleSide,roughness:1}))
+    water.addTo(this,this.sea.material)
+    const turf=materials.grass??lawnTile()
+    parks.addTo(this,new MeshStandardMaterial({map:turf,bumpMap:turf,bumpScale:.024,
+      color:0xd0c6a1,side:DoubleSide,roughness:1})).name='NAPE · planted ground'
     streets.addTo(this,this.asphalt)
     if(replacedWay===undefined)this.localProps()
     this.props.emit(this)
@@ -145,8 +154,7 @@ export class Avenue extends Group {
     this.sidewalk.roughness=this.walk.roughness=.98-.6*wet
     this.sidewalk.color.setRGB(.883,.986,1.127).multiplyScalar(1-.3*wet)
     this.walk.color.setRGB(.83,.87,.91).multiplyScalar(1-.3*wet)
-    this.sea.color.copy(seaDay).lerp(seaNight,night)
+    this.sea.update(performance.now()*.001,night,wet)
   }
   dispose(){this.dressing.dispose();freeGroup(this)}
 }
-const seaDay=new Color(0x1d8194),seaNight=new Color(0x0b2242)

@@ -41,7 +41,7 @@ export class Sky {
     this.key.shadow.normalBias=.022;this.key.shadow.bias=-.000133;this.key.shadow.radius=2.1
     this.dome=new Mesh(this.light.geometry,new MeshBasicMaterial({side:BackSide,depthWrite:false,vertexColors:true,fog:false,toneMapped:false}))
     this.dome.renderOrder=-100
-    this.skyVeil=new Mesh(new SphereGeometry(1860,80,28,0,2*Math.PI,0,Math.PI/2),new MeshBasicMaterial({
+    this.skyVeil=new Mesh(new SphereGeometry(5680,80,28,0,2*Math.PI,0,Math.PI/2),new MeshBasicMaterial({
       side:BackSide,map:this.light.clouds,fog:false,transparent:true,depthWrite:false,toneMapped:false,
     }))
     this.skyVeil.renderOrder=-110

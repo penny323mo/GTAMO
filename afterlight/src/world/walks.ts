@@ -1,0 +1,28 @@
+import {groundHeight} from '../roma/road-profile.ts'
+import {coastSurface} from '../roma/coast-surface.ts'
+import {plazaDeck} from '../roma/plaza-profile.ts'
+import type {Point} from './types.ts'
+
+export const walkFloor=(x:number,z:number)=>groundHeight(x,z)??plazaDeck(x,z)??coastSurface(x,z)
+export const regions=['皇朝街區','文化海濱','酒店區'] as const
+export type Walk={id:string;region:typeof regions[number];zh:string;pt:string;point:Point;yaw:number;pitch:number}
+function stop(id:string,area:0|1|2,zh:string,pt:string,point:Point,look:Point,pitch:number):Walk{
+  // Quantise headings for stable shared starts across JS math libraries.
+  const yaw=Number(Math.atan2(look[0]-point[0],look[1]-point[1]).toFixed(12))
+  return {id,region:regions[area],zh,pt,point,yaw,pitch}
+}
+export const walks:Walk[]=[
+  stop('roma',0,'羅馬街','Rua de Roma',[24,-10.56],[70,-10.56],.087),
+  stop('xian',0,'冼星海大馬路','Avenida Xian Xing Hai',[161.5,28.52],[124,105],-.096),
+  stop('alameda',0,'宋玉生廣場','Alameda Dr. Carlos d’Assumpção',[-185.96,-20.1],[-185.89,22],.034),
+  stop('garden',0,'宋玉生公園','Jardim Dr. Carlos d’Assumpção',[-185.45,145.07],[-185.61,76],.01),
+  stop('lotus',1,'觀音蓮花苑','Centro Ecuménico Kun Iam',[-185.54,272],[-185.18,348.89],-.13),
+  stop('play',1,'觀音像海濱休憩區','Zona de Lazer da Marginal da Estátua de Kun Iam',[-104,254],[-76,274],.028),
+  stop('art',1,'澳門藝術博物館','Museu de Arte de Macau',[132.66,70.657],[182,110],-.15),
+  stop('ccm',1,'澳門文化中心','Centro Cultural de Macau',[197.785,75.66],[245,153],-.162),
+  stop('star',2,'星際酒店','Hotel Mundo de Estrelas',[-479.15,-287.5],[-451,-196],-.162),
+  stop('arc',2,'澳門凱旋門','L’Arc Macau',[-464,-12],[-436,-81],-.19),
+  stop('wynn',2,'永利澳門','Wynn Macau',[-713.492,-270.026],[-661,-146],-.165),
+  stop('mgm',2,'澳門美高梅','MGM Macau',[-460.334,381.08],[-560.98,219.8],-.164)
+]
+export const findWalk=(id:string|null)=>walks.find(stop=>stop.id===id)

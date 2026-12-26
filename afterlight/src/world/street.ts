@@ -1,5 +1,7 @@
 import {distance, mix, projectToSegment,type District, type Road} from './types.ts'
 import {contains} from './index.ts'
+import {coastSurface} from '../roma/coast-surface.ts'
+import {plazaDeck,inBasin} from '../roma/plaza-profile.ts'
 
 export type Elevations=Map<number,number>
 export function gradedRoads(roads:Road[]):Elevations {
@@ -58,6 +60,9 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>,alt:Elevations,x
     }
   }
   if(ground)return ground
+  const deck=plazaDeck(x,z)??coastSurface(x,z)
+  if(deck!==undefined)return {kind:'land',y:deck}
+  if(inBasin(x,z))return {kind:'sea',y:-.18}
   if(d.land.some(p=>contains(x,z,p.points))&&!d.water.some(p=>contains(x,z,p.points)))return {kind:'land',y:0}
   return {kind:'sea',y:-1.5}
 }

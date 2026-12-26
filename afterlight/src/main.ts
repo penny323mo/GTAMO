@@ -12,7 +12,8 @@ import {StreetLife} from './life/street-life.ts'
 import {display,type Display} from './render/engine.ts'
 import {loadSurfaces,type Surfaces} from './render/materials.ts'
 import {Sky,nightFactor} from './render/sky.ts'
-import {groundHeight} from './roma/road-profile.ts'
+import {makeGuide} from './ui/guide.ts'
+import {findWalk,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
 import {Waterfront,Zone} from './render/zone.ts'
 import {ChaseCamera} from './render/chase.ts'
 import {Physics} from './sim/physics.ts'
@@ -28,7 +29,8 @@ const params=new URLSearchParams(location.search)
 const lab=params.get('mode')==='lab'
 document.body.dataset.focus=lab?'lab':'street'
 const dt=1/60,spawn:Point=lab?[24,-5.65]:[24,-10.56]
-const spawnY=lab?0:groundHeight(...spawn)??0
+const start=lab?undefined:findWalk(params.get('start'))
+const spawnY=lab?0:streetGround(...spawn)??0
 const initialFleet:[VehicleKind,number,number,number,number][]=[
   ['car',29,2.02,Math.PI/2,0x2e747e],['bike',34,-2.44,1.12,0xf3ad49],
   ['car',47,2.02,Math.PI/2,0xa23c33],['car',59,2.02,Math.PI/2,0xd7dadf],
@@ -75,6 +77,8 @@ class Game {
   wet=0
   age=0
   frames=0
+  guide?:ReturnType<typeof makeGuide>
+  pendingWalk?:Walk
   paused=false
   firstFrame=true
   last=0
@@ -90,6 +94,7 @@ class Game {
     if(data.scenery&&!lab)this.waterfront=new Waterfront(data.scenery,kernel,materials)
     view.scene.add(this.hero.root)
     if(this.friend){
+      el<HTMLButtonElement>('guidePin').disabled=true
       this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor))
       this.friend.root.userData.person=true
       view.scene.add(this.friend.root)
@@ -99,7 +104,17 @@ class Game {
       this.player.place(...spawn,spawnY)
       this.input.yaw=Math.PI/2;this.input.pitch=.087
       el('time').querySelector('span')!.textContent='日間'
-      el('manual').innerHTML='拖曳畫面轉動鏡頭。左手推搖桿，右手按住跑步。<br>WASD 移動 · Shift 跑步 · 空白 跳躍 · Esc 暫停'
+      el('manual').innerHTML='拖曳畫面轉動鏡頭。左手推搖桿，右手按住跑步。<br>WASD 移動 · Shift 跑步 · 空白 跳躍 · M 街區導覽 · Esc 暫停'
+    }
+    if(!lab&&data.scenery&&data.resident){
+      const atlas=el('atlas')
+      atlas.firstChild!.textContent='街區導覽 '
+      const pin=el('guidePin')
+      this.guide=makeGuide(data,()=>{
+        this.input.active=true
+        this.pause(!el('pause').hidden||document.hidden)
+      },s=>this.travel(s))
+      pin.onclick=atlas.onclick=()=>this.openGuide()
     }
     el('openCreator').onclick=el('showCreator').onclick=()=>this.inspect(true)
     el('heroView').onclick=el('showPortrait').onclick=()=>this.inspect()
@@ -122,7 +137,8 @@ class Game {
     }
     el('homeStreet').onclick=()=>this.home()
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.pause(true)})
-    this.stream.focus(...spawn)
+    if(start)this.travel(start)
+    else this.stream.focus(...spawn)
   }
   fitPerson(){
     const {height,radius}=proportions(this.hero.look)
@@ -136,19 +152,46 @@ class Game {
       this.inspection=undefined;this.input.active=true;this.pause(false)
     },edit)
   }
+  openGuide(){
+    if(this.paused&&el('pause').hidden||this.inspection||this.pendingWalk||!this.guide||this.guide.active)return
+    if(this.drive){notice('停車落車後可以選擇起步地點');return}
+    this.input.reset();this.input.active=false
+    this.paused=true;this.accumulator=0
+    this.guide.open(this.player)
+  }
+  travel(stop:Walk){
+    if(this.pendingWalk)return
+    this.input.reset();this.input.active=false
+    this.pendingWalk=stop
+    this.paused=true
+    this.stream.focus(...stop.point,true)
+  }
   enterDistrict(v:View){
-    if(this.zone?.retain(v))return
-    const next=new Zone(v,this.kernel,this.materials,!lab,this.data.resident,this.waterfront)
-    this.physics.replace(next.obstacles)
-    this.life?.updateDistrict(v,next.street.obstacles)
-    this.zone?.dispose()
-    this.zone=next;this.view.scene.add(next);this.sky.use(next.street)
+    if(!this.zone?.retain(v)){
+      const next=new Zone(v,this.kernel,this.materials,!lab,this.data.resident,this.waterfront)
+      this.physics.replace(next.obstacles)
+      this.life?.updateDistrict(v,next.street.obstacles)
+      this.zone?.dispose()
+      this.zone=next;this.view.scene.add(next);this.sky.use(next.street)
+    }
+    const destination=this.pendingWalk
+    if(destination){
+      const [x,z]=destination.point
+      const height=streetGround(x,z)??surface(v.district,v.altitude,x,z,0).y
+      this.player.place(x,z,height)
+      this.input.yaw=this.player.yaw=destination.yaw;this.input.pitch=destination.pitch
+      this.hero.reset();this.chase.reset()
+      this.pendingWalk=undefined;this.guide?.finish()
+      this.input.active=true;this.pause(document.hidden)
+      this.hud()
+    }
     if(this.firstFrame){
       this.firstFrame=false
       this.loop(performance.now())
     }
   }
   home(){
+    if(!lab&&!this.drive){this.travel(walks[0]);return}
     if(this.drive){this.drive.seated=false;this.drive.speed=0;this.drive=undefined}
     this.view.scene.add(this.hero.root)
     this.player.place(...spawn,spawnY);this.hero.reset();this.chase.reset()
@@ -156,7 +199,7 @@ class Game {
     this.stream.focus(...spawn,true);this.pause(false)
   }
   pause(value:boolean){
-    if(this.inspection)return
+    if(this.inspection||this.pendingWalk||this.guide?.active)return
     this.paused=value
     el('pause').hidden=!value
     this.input.reset()
@@ -197,7 +240,7 @@ class Game {
       a.x=x;a.z=z
       if(this.drive)this.drive.speed=0
     }else if(this.drive)this.drive.y=h.y
-    else if(this.zone!.roma)this.player.followGround(groundHeight(a.x,a.z)??h.y)
+    else if(!lab)this.player.followGround(streetGround(a.x,a.z)??h.y)
     else this.player.ground=h.y
     if(!this.drive)this.chase.update(this.view.camera,this.focus,this.player,ctrl,this.hero.root.scale.y,this.zone!.obstacles,dt)
     this.life?.step(dt,this.player,this.drive,{x,z})
@@ -214,7 +257,7 @@ class Game {
     if(driving)this.hero.pose({time:this.age,speed:driving.speed,vehicle:driving.kind,action:'drive',steer:driving.steer})
     else{
       root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw
-      this.hero.pose({time:this.age,speed:p.speed,action:p.action,ground:this.zone!.roma?groundHeight:undefined,
+      this.hero.pose({time:this.age,speed:p.speed,action:p.action,ground:lab?undefined:streetGround,
         phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})
     }
     this.friend?.pose({time:this.age+.7,speed:0,action:'idle'})
@@ -270,7 +313,8 @@ class Game {
   }
   hud(){
     const d=this.zone!.data.district,p=this.current
-    const road=roadAt(d,p.x,p.z)?.road
+    const stop=!lab&&!this.drive&&walks.find(({point:[x,z]})=>Math.hypot(x-p.x,z-p.z)<14)
+    const road=stop||roadAt(d,p.x,p.z)?.road
     el('street').querySelector('strong')!.textContent=road?.zh||'澳門'
     el('street').querySelector('small')!.textContent=road?.pt||'MACAU'
     el('clock').textContent=String(Math.floor(this.hour)).padStart(2,'0')+':'+String(Math.floor(this.hour*60)%60).padStart(2,'0')
@@ -289,6 +333,7 @@ class Game {
   loop=(now:number)=>{
     const elapsed=Math.min(.15,Math.max(0,(now-this.last)/1000))
     this.last=now
+    if(this.input.take('KeyM'))this.openGuide()
     if(this.input.take('Escape') || this.paused && this.input.take('Enter'))this.pause(!this.paused)
     if(!this.paused){
       this.accumulator+=elapsed
@@ -299,7 +344,7 @@ class Game {
   }
   dispose(){
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
-    this.inspection?.();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
+    this.guide?.dispose();this.inspection?.();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
     for(const c of this.cars)c.model.dispose()
     this.zone?.dispose();this.waterfront?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
   }
@@ -312,7 +357,7 @@ async function boot(){
     close=undefined
     delete document.body.dataset.ready
     el('loading').hidden=false
-    el('progress').textContent='羅馬街　正在載入街道…'
+    el('progress').textContent=(start?.zh??'羅馬街')+'　正在載入街道…'
     const stream=new Stream(!lab)
     const [data,kernel,materials]=await Promise.all([stream.open(),
       fetch('./ribbon.wasm').then(r=>r.arrayBuffer()).then(makeKernel),loadSurfaces(view),Physics.init()])

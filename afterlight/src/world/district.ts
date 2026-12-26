@@ -1,7 +1,7 @@
 import type {CityIndex} from './index.ts'
 import type {Elevations} from './street.ts'
 import type {View} from './stream.ts'
-import type {Building,District,Position,Road} from './types.ts'
+import type {Building,Point,District,Position,Road} from './types.ts'
 const radius=220
 const west=-4,east=142,north=-16,south=12
 
@@ -25,19 +25,32 @@ export function romaEnvelope(index:CityIndex,heights:Elevations):View{
 // Distinct from the minimum Rua de Roma contract. These bounds are carried
 // on the *actual* data set; a caller cannot retain a small view by mistake.
 export type Coverage={west:number;east:number;north:number;south:number}
-export type Scenery={buildings:Building[];roads:Road[];altitude:Elevations}
+export type TaipaBackdrop={towers:Building[];shoreline:Point[]}
+export type GroundMap=Pick<District,'parks'|'land'|'paths'|'water'>
+export type Scenery={buildings:Building[];roads:Road[];altitude:Elevations;taipa?:TaipaBackdrop;ground?:GroundMap}
+/** Keep the world-scale query separate from the simulation radius. No
+ * extra parcels are admitted to the walkable district by the backdrop. */
+export function taipaBackdrop(index:CityIndex):TaipaBackdrop{
+  const west=index.select(-1500,3000,1500,1250),east=index.select(905,3000,906,1250)
+  const towers=[...new Set([...west.buildings,...east.buildings])].filter(b=>b.heightSource!=='unknown'&&
+    (b.height??0)>=24&&b.points.every(([x,z])=>z>1770&&z<4140&&x>=-2990&&x<1810))
+  const full=west.land.find(p=>p.id===2)?.points??[]
+  const shoreline=full.filter(([x,z])=>z<4215&&x>-3020&&x<3100)
+  return {towers,shoreline}
+}
 export function coversView(resident:View,p:Position){
   const b=resident.coverage
   return b?p.x>=b.west&&p.x<=b.east&&p.z>=b.north&&p.z<=b.south:onRoma(p)
 }
 export function napePreload(index:CityIndex,heights:Elevations){
-  const coverage={west:-185,east:272,north:-164,south:196}
+  const coverage={west:-271,east:337,north:-164,south:385}
   const x=(coverage.west+coverage.east)/2,z=(coverage.north+coverage.south)/2
   const core=index.select(x,z,radius+(coverage.east-coverage.west)/2,radius+(coverage.south-coverage.north)/2)
   const resident={...pack(core,heights,{x,z,id:0}),coverage}
   const wide=index.select(-188,0,1230,930)
   const {altitude}=pack(wide,heights,{x,z,id:0})
-  const scenery:Scenery={buildings:wide.buildings,roads:wide.roads,altitude}
+  const {parks,paths,land,water}=wide
+  const scenery:Scenery={buildings:wide.buildings,roads:wide.roads,altitude,taipa:taipaBackdrop(index),ground:{parks,paths,land,water}}
   return {resident,scenery}
 }
 export function romaDistance(x:number,z:number){

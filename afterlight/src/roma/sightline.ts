@@ -18,7 +18,7 @@ type Sightline=Group&{
   dispose():void
 }
 
-export function createSightline(buildings:Building[]):Sightline{
+export function createSightline(buildings:Building[],independentWest=false):Sightline{
   const root=new Group(),library=new Library(),data=new Map<number,Building>()
   root.name='roma:sightline'
   for(const item of buildings){
@@ -32,7 +32,7 @@ export function createSightline(buildings:Building[]):Sightline{
   west(root,library,data,false)
   const occupied=!!hall||data.has(328757027)||data.has(328757047)
   sands(root,library,data,occupied)
-  encore(root,library,data,occupied)
+  if(!independentWest)encore(root,library,data,occupied)
   library.finish()
   let released=false
   return Object.assign(root,{

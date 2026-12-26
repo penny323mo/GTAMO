@@ -1,9 +1,10 @@
 import {DoubleSide,MeshStandardMaterial,NoColorSpace,RepeatWrapping,SRGBColorSpace,Vector2,type Texture} from 'three'
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
+import {lawnTile} from '../roma/plaza-stone.ts'
 import type {Display} from './engine.ts'
 
 interface Finish {color:Texture;normal:Texture;arm:Texture}
-export type Surfaces={road:Finish;slab:Finish;walk:Finish;dispose:()=>void}
+export type Surfaces={grass?:Texture;road:Finish;slab:Finish;walk:Finish;dispose:()=>void}
 
 export async function loadSurfaces(view:Display):Promise<Surfaces>{
   const loader=new KTX2Loader().setWorkerLimit(2)
@@ -26,7 +27,9 @@ export async function loadSurfaces(view:Display):Promise<Surfaces>{
   }
   try{
     const [road,slab,walk]=await Promise.all([material('asphalt_03'),material('brushed_concrete_04'),material('concrete_pavement')])
-    return {road,slab,walk,dispose}
+    const grass=lawnTile()
+    grass.userData.sharedSurface=true;maps.push(grass)
+    return {road,slab,walk,grass,dispose}
   }catch(e){dispose();throw e}finally{loader.dispose()}
 }
 function stone(f:Finish,scale:number){

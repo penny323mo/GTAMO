@@ -14,11 +14,11 @@ export const romaWay=170528195
 // One owner per footprint. The worker's district is also used by route finding,
 // surface queries and the HUD and must not be changed by scene construction.
 const claimed:ReadonlySet<number>=new Set([...hangKeiIds,...schoolIds,...sightlineIds])
-export function createRomaSection(buildings:Building[],surfaces:Surfaces){
+export function createRomaSection(buildings:Building[],surfaces:Surfaces,independentWest=false){
   const root=new Group()
   root.name='Rua de Roma · 羅馬街'
   const ordinary=buildings.filter(b=>!claimed.has(b.id))
-  const hangKei=createHangKei(buildings),school=createSchool(buildings),sightline=createSightline(buildings)
+  const hangKei=createHangKei(buildings),school=createSchool(buildings),sightline=createSightline(buildings,independentWest)
   const furnish=createFurnishings(buildings),parked=createParked(romaParking(romaCurb)),paint=createMarkings()
   const ground=createRomaRoad(surfaces)
   const parts=[hangKei,school,sightline,furnish,parked]

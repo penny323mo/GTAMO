@@ -25,7 +25,7 @@ const tick=()=>new Promise(requestAnimationFrame)
 async function witness(id:string,hour=15.9,wet=0){
  await tick();await tick()
  const shot=applyRomaCamera(camera,id)
- camera.far=2000;camera.updateProjectionMatrix()
+ camera.far=6200;camera.updateProjectionMatrix()
  const night=nightFactor(hour),focus=camera.getWorldDirection(new Vector3()).multiplyScalar(8).add(camera.position)
  if(innerWidth!==shot.width||innerHeight!==shot.height)throw Error('Camera aspect mismatch '+id)
  let stat={...renderer.info.render}
@@ -55,13 +55,14 @@ async function districtWitness(id:string,eye:Triple,to:Triple,hour:number,wet:nu
   scene.dispose();scene=next;view.scene.add(scene);sky.use(scene.street)
  }
  const ms=performance.now()-t
- camera.position.set(...eye);camera.aspect=innerWidth/innerHeight;camera.fov=57;camera.near=.055;camera.far=2000
+ camera.position.set(...eye);camera.aspect=innerWidth/innerHeight;camera.fov=57;camera.near=.055;camera.far=6200
  camera.lookAt(...to);camera.updateProjectionMatrix();camera.updateMatrixWorld(true)
  const focus=camera.getWorldDirection(new Vector3()).multiplyScalar(5).add(camera.position),night=nightFactor(hour)
  const counts:Record<string,number[]>={}
  function measure(){
   const {roma}=waterfront
-  const entries=[['district',scene.block],['avenue',scene.street],['horizon',waterfront.horizon],['school',roma.school],
+  const entries=[['district',scene.block],['avenue',scene.street],['garden',waterfront.plaza],
+   ['promenade',waterfront.promenade],['xian',waterfront.xian],['arts',waterfront.gardens!],['coast',waterfront.coast],['east',waterfront.east],['west',waterfront.west],['horizon',waterfront.horizon],['bank',waterfront.bank],['school',roma.school],
    ['hang-kei',roma.hangKei],['parked',roma.parked],['sightline',roma.sightline],['fixtures',roma.furnish],['paint',roma.paint],['road',roma.ground]] as const
   for (const [name,layer] of entries)layer.traverse(obj=>{
    const m=obj as import('three').InstancedMesh
