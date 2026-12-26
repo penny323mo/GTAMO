@@ -17,33 +17,51 @@ const origin=local?.url??process.env.SITE
 const b=await driver.launch(driver===chromium?{channel:'chromium'}:{})
 const errors=[],results=[],shots={}
 const dpr=Number(process.env.DPR??1)
+const stressInsets=process.env.INSETS==='1'
+if(stressInsets)assert.equal(driver,chromium)
 const report={build,origin:local?'loopback':origin,driver:driver.name(),dpr,backend,physicalDevice:false,errors,results,shots}
 try{
  const c=await b.newContext({viewport:{width:382,height:580},hasTouch:true,isMobile:true,deviceScaleFactor:dpr})
  const p=await c.newPage()
+ const cdp=stressInsets?await c.newCDPSession(p):undefined
  p.on('pageerror',e=>errors.push(e.message.slice(0,180)))
  p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname])})
  const initial=await p.goto(origin+'?diagnostics=1&renderer='+backend+'&start=play',{waitUntil:'domcontentloaded'})
  assert.equal(initial.status(),200)
  await p.locator('body[data-ready=yes]').waitFor({timeout:90000})
  assert.equal(await p.evaluate(async()=>(await (await fetch('./version.json')).json()).build),build)
+ report.actualBackend=await p.locator('#diagnostics').evaluate(o=>JSON.parse(o.textContent).backend)
+ assert.equal(report.actualBackend,backend==='auto'?'WebGPU':'WebGL2')
  p.setDefaultTimeout(5500)
  const tap=async s=>p.locator(s).tap()
  const wait=async()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))))
  const check=async (s,mode,selectors,unique=true)=>{
    const {width,height,id}=s
+   // Synthetic stress margins. WebKit does not publish a fixed system rail in points.
+   const margins=!stressInsets?{top:0,right:0,bottom:0,left:0}:
+      width<height?{top:30,right:34,bottom:25,left:7}:
+      id.endsWith('large')?{top:12,right:45,bottom:23,left:12}:{top:12,right:12,bottom:23,left:45}
+   if(cdp)await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:margins})
    await p.setViewportSize({width,height});await wait()
-   const state=await p.evaluate(({selectors,mode})=>{
+   const state=await p.evaluate(({selectors,mode,margins})=>{
      const $=s=>document.querySelector(s),rect=s=>$(s).getBoundingClientRect()
      const canvas=$('#world'),r=rect('#world')
      const boxes=[],bad=[],d=s=>Math.round(s*10)/10
      if(r.width!==innerWidth||r.height!==innerHeight)bad.push('css extent')
+     const probe=document.createElement('div')
+     probe.style.cssText='position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none'
+     document.body.appendChild(probe)
+     const computed=getComputedStyle(probe)
+     for(const [edge,pixels] of Object.entries(margins))if(Math.abs(parseFloat(computed[edge])-pixels)>.01)bad.push('inset not applied '+edge)
+     probe.remove()
      const ratio=Math.min(devicePixelRatio,2)
      if(Math.abs(canvas.width-r.width*ratio)>1||Math.abs(canvas.height-r.height*ratio)>1)bad.push('raster extent')
      if(document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight)bad.push('overflow')
      for(const s of selectors){
        const item=$(s),o=rect(s),x=o.left+o.width/2,y=o.top+o.height/2
        if(o.left<-.1||o.top<-.1||o.right>innerWidth+.1||o.bottom>innerHeight+.1)bad.push(s+' clipped')
+       if(o.left<margins.left-.1||o.top<margins.top-.1||o.right>innerWidth-margins.right+.1||o.bottom>innerHeight-margins.bottom+.1)bad.push(s+' unsafe')
+       if(s.startsWith('#preview-')&&o.right>rect('#previewArea').right+.1)bad.push(s+' hidden by choices')
        if(item.disabled||!item.contains(document.elementFromPoint(x,y)))bad.push(s+' blocked')
        if(o.width<43.98||o.height<43.98)bad.push(s+' small '+d(o.width)+'x'+d(o.height))
        boxes.push({s,x:d(o.x),y:d(o.y),w:d(o.width),h:d(o.height)})
@@ -60,8 +78,8 @@ try{
      }
      if(mode.startsWith('guide')&&($('#map').scrollWidth>$('#map').clientWidth+1||$('#map').scrollHeight>$('#map').clientHeight+1))bad.push('map overflow')
      if(mode==='creator'&&rect('#editDock').height>innerHeight*.9&&rect('#editDock').width>innerWidth*.86)bad.push('no preview')
-     return {actual:[innerWidth,innerHeight],buffer:[canvas.width,canvas.height],boxes,bad}
-   },{selectors,mode})
+     return {margins,actual:[innerWidth,innerHeight],buffer:[canvas.width,canvas.height],boxes,bad}
+   },{selectors,mode,margins})
    results.push({id,mode,...state})
    if(state.bad.length)console.log(id,mode,state.bad.join(', '))
    if(unique&&!id.endsWith('large')){
@@ -87,7 +105,7 @@ try{
  await sweep('pause',['#resume','#showCreator','#showPortrait','#atlas','#weather','#time','#homeStreet'])
  await tap('#resume');await tap('#openCreator')
  await p.waitForSelector('#creator:not([hidden])')
- await sweep('creator',['#creatorSave','#creatorCancel','#creatorCompare'])
+ await sweep('creator',['#creatorSave','#creatorCancel','#creatorCompare','#preview-front','#preview-side','#preview-back','#preview-zoom','#preview-run'])
  await tap('#creatorCancel')
  await p.waitForSelector('#hud:not([hidden])');await wait()
  await tap('#heroView')

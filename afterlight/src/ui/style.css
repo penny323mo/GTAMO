@@ -121,7 +121,7 @@ footer{font:11px/1.5 system-ui;color:#a4b6c6}
  #play.in-car .guard,#play.in-car .evade,#play.in-car .attack,#play.in-car .run{display:none}
 }
 @media (max-height:520px) and (orientation:landscape) {
- :root{--t:max(9px,env(safe-area-inset-top));--b:max(13px,env(safe-area-inset-bottom))}
+ :root{--t:max(9px,env(safe-area-inset-top));--b:max(13px,calc(env(safe-area-inset-bottom) + 6px))}
  #compass{top:calc(var(--t) + 50px);gap:3px}
  #mapButton{width:74px;height:74px}
  #objective{top:calc(var(--t) + 46px);max-width:46vw}

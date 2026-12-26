@@ -108,7 +108,7 @@
 }
 @media(max-width:930px) and (orientation:portrait),(max-width:549px){
  #creator{--pad:18px;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) min(54dvh,535px)}
- #editDock{padding:7px max(var(--l),var(--pad)) max(8px,env(safe-area-inset-bottom));border:0;border-top:1px solid #e9f5f633;
+ #editDock{padding:7px max(var(--r),var(--pad)) max(8px,env(safe-area-inset-bottom)) max(var(--l),var(--pad));border:0;border-top:1px solid #e9f5f633;
   border-radius:19px 19px 0 0;box-shadow:0 -7px 35px #0002}
  .creatorHeading{margin:0;gap:7px}
  #creatorTitle{font-size:21px}
@@ -116,9 +116,9 @@
  #creator .creatorHeading #creatorRandom{padding:0 10px}
  .creatorBrand{font-size:15px;gap:9px;top:var(--t)}
  .creatorBrand img{width:33px;height:33px}.creatorBrand small{font-size:8px}
- .modelMeta{font-size:13px;gap:9px;height:33px}
+ .modelMeta{font-size:13px;gap:9px;height:33px;right:max(var(--r),var(--pad))}
  .previewTools{bottom:9px;gap:2px;padding:3px}
- #creator .previewTools button{min-height:39px;min-width:45px;font-size:13px;padding:0 9px;gap:5px}
+ #creator .previewTools button{min-height:44px;min-width:45px;font-size:13px;padding:0 9px;gap:5px}
  #creator .previewTools button:nth-last-child(-n+2){min-width:61px}
  #creator #editTabs button{font-size:15px;min-height:41px}
  #editTabs,#editPart{margin-bottom:9px}
@@ -146,6 +146,10 @@
  #portraitEdit{top:calc(var(--t) + 52px);right:var(--r);font-size:13px}
  #status{gap:7px}
 }
+@media(max-width:740px) and (orientation:landscape){
+ #openCreator{width:44px;min-height:44px;padding:0}
+ #openCreator span{display:none}
+}
 @media(max-height:680px) and (orientation:portrait){
  #creator{grid-template-rows:minmax(0,1fr) 55dvh;--pad:12px}
  #creatorTitle{font-size:18px}
@@ -153,22 +157,22 @@
  .creatorBrand{font-size:13px}.modelMeta{height:20px}
  #creator .creatorHeading button,#creator #editTabs button{min-height:36px}
  #editPart,#editTabs{margin-bottom:6px}
- #creator .previewTools button{min-height:36px;min-width:40px;padding:0 7px;font-size:12px}
+ #creator .previewTools button{min-height:44px;min-width:44px;padding:0 7px;font-size:12px}
  #creator .previewTools button:nth-last-child(-n+2){min-width:55px}
  .styles .pick img{aspect-ratio:1.3}
  .creatorActions{padding-top:5px;gap:8px}
 }
 @media(min-width:550px) and (max-width:700px) and (orientation:landscape){
- #creator .previewTools{gap:1px}
- #creator .previewTools button{padding:0 4px;min-width:35px}
- #creator .previewTools button:nth-last-child(-n+2){padding:0 4px;gap:2px;min-width:47px}
+ #creator .previewTools{left:calc(50% + env(safe-area-inset-left) / 2);gap:0;padding:0}
+ #creator .previewTools button{padding:0 4px;min-width:44px}
+ #creator #previewArea .previewTools button:nth-last-child(-n+2){padding:0 4px;gap:2px;min-width:44px}
  #creator .previewTools svg{display:none}
  #creator .creatorBrand{font-size:13px}
  #editDock{min-width:0}
 }
 @media(max-height:620px) and (orientation:landscape){
  #creator{--dock:max(327px,45vw);--pad:13px}
- #editDock{padding:5px max(var(--r),var(--pad)) max(6px,env(safe-area-inset-bottom)) var(--pad)}
+ #editDock{padding:max(5px,env(safe-area-inset-top)) max(var(--r),var(--pad)) max(6px,env(safe-area-inset-bottom)) var(--pad)}
  .creatorHeading{margin:0;gap:7px}
  #creatorTitle{font-size:19px}
  #creator .creatorHeading button,#creator #editTabs button{min-height:36px;font-size:13px}
@@ -186,7 +190,7 @@
  #creator .creatorActions button{min-height:44px;font-size:13px}
  #creator #creatorSave{font-size:14px;gap:4px}
  .previewTools{bottom:max(5px,env(safe-area-inset-bottom));padding:3px}
- #creator .previewTools button{min-width:37px;font-size:12px;min-height:36px;padding:0 7px}
+ #creator .previewTools button{min-width:44px;font-size:12px;min-height:44px;padding:0 7px}
  #creator .previewTools button:nth-last-child(-n+2){min-width:53px}
  #creator .previewTools svg{width:15px}
  .creatorBrand small,.creatorBrand img,.modelMeta span:first-child,.modelMeta i{display:none}
