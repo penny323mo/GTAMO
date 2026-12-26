@@ -451,6 +451,9 @@ Polo t-shirt by Namuhekam (namuhekam_male_polo_shirt) · CC0-1.0
 https://static.makehumancommunity.org/assets/assetpacks/shirts01.html
 Cargo pants by Cortu Johnstone (cortu_cargo_pants) · CC0-1.0
 https://static.makehumancommunity.org/assets/assetpacks/pants01.html
+HairSample_Male by VRoid Project (pixiv Inc.) · CC0-1.0
+https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use
+https://handy.moe/3d/hair-sample-male/
 https://creativecommons.org/publicdomain/zero/1.0/
 
 --- Basis Universal transcoder, Binomial LLC ---

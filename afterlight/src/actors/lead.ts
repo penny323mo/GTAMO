@@ -3,11 +3,15 @@ import {
   type Group, type Skeleton, type Texture,
 } from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {inkMaterial} from './ink.ts'
+import {sculpt} from './sculpt.ts'
+import {loadLook} from './wardrobe.ts'
+import {baseLook,type Look} from './appearance.ts'
 import {bindHumanoid} from './humanoid.ts'
 import {freeGroup} from '../render/geometry.ts'
 
 /** Standardise the character once for the street, the inspection camera and QA. */
-export function fitLead(root:Group) {
+export function fitLead(root:Group,cuts:Group[]=[],initial:Look=baseLook) {
   const rig=bindHumanoid(root)
   const skeletons=new Set<Skeleton>()
   root.userData.person=true
@@ -28,23 +32,35 @@ export function fitLead(root:Group) {
     if(node.name==='Cornea'){
       // Evaluate the specular lobe on the outer dome. The iris is lit by
       // its own diffuse shader. Eyelids occlude both via the depth buffer.
-      node.material=new MeshPhongMaterial({name:'Cornea',color:0x000000,specular:0xf9ffff,
-        shininess:145,blending:AdditiveBlending,transparent:true,opacity:.74,depthWrite:false,fog:false})
+      node.material=new MeshPhongMaterial({name:'Cornea',color:0x000000,specular:0x8894aa,
+        shininess:265,blending:AdditiveBlending,transparent:true,opacity:.21,depthWrite:false,fog:false})
       node.renderOrder=1
       material.dispose()
     }else if(node.name==='Hair'){
-      material.alphaToCoverage=true
+      material.roughness=.87
     }else if(node.name==='Brows'||node.name==='Eyelashes'){
       material.depthWrite=false
       node.renderOrder=2
     }
+    inkMaterial(node)
   })
   const feet=[rig.joints['foot.L']!,rig.joints['foot.R']!]
   if(!['Polo','Skin','Hair','Iris','Cornea','Trousers','Trainers','CourierCanvas'].every(n=>fitted.has(n)))
     throw Error('角色模型不完整')
+  const maker=sculpt(root,cuts)
+  for(const cut of cuts)cut.traverse(node=>{
+    if('material' in node){
+      const map=(node.material as MeshStandardMaterial).map
+      if(map)textures.add(map)
+    }
+  })
+  maker.apply(initial)
   let disposed=false
   const jointCount=new Set(Array.from(skeletons).flatMap(s=>s.bones)).size
-  return {...rig,feet,jointCount,partCount:fitted.size,dispose(){
+  return {...rig,feet,jointCount,partCount:fitted.size,
+    dress:maker.apply,get look(){return maker.look},get visibleCuts(){return maker.visibleCuts},
+    reset(){rig.reset();maker.align()},
+    dispose(){
     if(disposed)return
     disposed=true
     rig.dispose()
@@ -58,7 +74,8 @@ export function fitLead(root:Group) {
 }
 
 export async function loadLead(url='./assets/long.glb'){
-  const gltf=await new GLTFLoader().loadAsync(url)
-  return fitLead(gltf.scene)
+  const loader=new GLTFLoader()
+  const [gltf,cuts,look]=await Promise.all([loader.loadAsync(url),loader.loadAsync('./assets/cuts.glb'),loadLook()])
+  return fitLead(gltf.scene,cuts.scenes,look)
 }
 export type Lead=ReturnType<typeof fitLead>

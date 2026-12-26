@@ -15,6 +15,18 @@ export class Physics {
   private bodies:R.Collider[]=[]
   private shape='person'
   private center=.87
+  private standing=.87
+  private radius=.31
+  private body(){return new R.Capsule(this.standing-this.radius,this.radius)}
+  sizePerson(height:number,radius:number){
+    if(!Number.isFinite(height+radius)||radius<=0||height<=2*radius)throw Error('人物尺寸無效')
+    this.standing=height/2
+    this.radius=radius
+    if(this.shape==='person'){
+      this.center=this.standing
+      this.person.setShape(this.body())
+    }
+  }
   constructor(){
     this.motor.setSlideEnabled(true)
     this.world.step()
@@ -31,8 +43,8 @@ export class Physics {
     }
     this.world.step()
   }
-  isClear(x:number,y:number,z:number,radius=.32){
-    const hit=this.world.intersectionWithShape({x,y:y+.9,z},rotation(0),new R.Capsule(.54,radius),
+  isClear(x:number,y:number,z:number,radius=this.radius+.01){
+    const hit=this.world.intersectionWithShape({x,y:y+this.standing,z},rotation(0),new R.Capsule(this.standing-radius,radius),
       undefined,undefined,this.person)
     return !hit
   }
@@ -49,8 +61,8 @@ export class Physics {
   move(p:Vec3,delta:Vec3,ignore?:number,vehicle?:{width:number;length:number;yaw:number}){
     const kind=vehicle?vehicle.width+'-'+vehicle.length:'person'
     if(this.shape!==kind){
-      this.person.setShape(vehicle?new R.Cuboid(vehicle.width/2,.64,vehicle.length/2):new R.Capsule(.56,.31))
-      this.shape=kind; this.center=vehicle?.width ? .77 : .87
+      this.person.setShape(vehicle?new R.Cuboid(vehicle.width/2,.64,vehicle.length/2):this.body())
+      this.shape=kind; this.center=vehicle?.width ? .77 : this.standing
     }
     this.person.setRotation(rotation(vehicle?.yaw??0))
     this.person.setTranslation({x:p.x,y:p.y+this.center,z:p.z})

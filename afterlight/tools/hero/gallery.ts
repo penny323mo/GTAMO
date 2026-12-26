@@ -11,7 +11,9 @@ const original=q.has('old')
 const prev=original?createPerson({hero:true}):null
 const gltf=prev?undefined:await new GLTFLoader().loadAsync('/assets/long.glb')
 const actor=prev?.root??gltf!.scene
-const rig=prev??fitLead(actor)
+const grooms=prev?undefined:await new GLTFLoader().loadAsync('/assets/cuts.glb')
+const rig=prev??fitLead(actor,grooms!.scenes)
+window.tryLook=patch=>rig.dress({...rig.look,...patch})
 if(prev)actor.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}})
 scene.add(actor)
 const fill=new T.HemisphereLight(0xfff3e4,0x95a7bf,1.18)
@@ -50,7 +52,7 @@ async function snap(deg:number,view:string,blink:number,action='idle',phase=.11)
  if(!q.has('manual')&&!q.has('bind'))rig.pose({time:1.3,speed:action==='run'?5.4:action==='walk'?2.2:0,action,phase})
 
  actor.rotation.y=deg*Math.PI/180
- const [height,range,offset]=view==='face'?[1.65,.81,.04]:view==='torso'?[1.338,1.96,.105]:view==='foot'?[.22,1.45,.12]:[.91,4.34,.13]
+ const [height,range,offset]=view==='head'?[1.658,1.0,.006]:view==='face'?[1.65,.81,.04]:view==='torso'?[1.338,1.96,.105]:view==='foot'?[.22,1.45,.12]:[.91,4.34,.13]
  camera.fov=26;camera.near=.025;camera.far=165
  camera.position.set(0,height+offset,range)
  camera.lookAt(0,height,0)
@@ -65,3 +67,22 @@ async function snap(deg:number,view:string,blink:number,action='idle',phase=.11)
 window.snap=snap
 document.body.dataset.ready='yes'
 await snap(0,'body',0)
+
+// Capture appearance tiles with the production mesh, lights and material stack.
+window.swatch=async function(look,range,azimuth,focus,up=0){
+  rig.dress(look)
+  actor.rotation.y=0
+  rig.reset()
+  rig.pose({time:0,speed:0,action:'idle'})
+  actor.rotation.y=azimuth
+  const x=Math.sin(azimuth)*focus[2]
+  const z=Math.cos(azimuth)*focus[2]
+  camera.fov=24;camera.near=.012;camera.far=16
+  camera.position.set(x,focus[1]+up,z+range)
+  camera.lookAt(x,focus[1],z)
+  camera.updateProjectionMatrix()
+  surface.visible=false;scene.fog=null
+  scene.background=new T.Color(0xc6d2d1)
+  renderer.render(scene,camera)
+  return frame.toDataURL('image/webp',.94)
+}

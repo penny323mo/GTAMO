@@ -14,6 +14,7 @@ class Document:
         order=list(bones)
         self.texture_ids={}
         self.order=order
+        if not order:return
         inverse=[]
         for name,bone in bones.items():
             parent=bone['parent']
@@ -59,9 +60,10 @@ class Document:
         if name=='Cornea':
             m['alphaMode']='BLEND'
             pbr['baseColorFactor'][3]=.028
-        if name in ('Brows','Eyelashes'):
+        if name in ('Brows','Eyelashes','Glint','Corner'):
             m.update(alphaMode='BLEND',doubleSided=True)
-            pbr['baseColorFactor'][3]=.86 if name=='Brows' else .48
+            pbr['baseColorFactor'][3]=1
+        if name=='Iris':m.update(alphaMode='MASK',alphaCutoff=.28,doubleSided=True)
         if name in ('Polo','Trousers'):m['doubleSided']=True
         self.g['materials'].append(m)
         return len(self.g['materials'])-1
@@ -72,11 +74,12 @@ class Document:
         assert faces.min()>=0 and faces.max()<len(positions)
         normal=part.get('normals')
         if normal is None:normal=normals(positions,faces)
-        j,w=bind(part['weights'])
-        assert w.shape[0]==len(positions)
         attr={'POSITION':self.access(positions,'VEC3',target=34962,extent=True),
-              'NORMAL':self.access(normal,'VEC3',target=34962),
-              'JOINTS_0':self.access(j,'VEC4',5123,34962),'WEIGHTS_0':self.access(w,'VEC4',target=34962)}
+              'NORMAL':self.access(normal,'VEC3',target=34962)}
+        if self.order:
+            j,w=bind(part['weights'])
+            assert w.shape[0]==len(positions)
+            attr.update(JOINTS_0=self.access(j,'VEC4',5123,34962),WEIGHTS_0=self.access(w,'VEC4',target=34962))
         if 'uv' in part:attr['TEXCOORD_0']=self.access(part['uv'],'VEC2',target=34962)
         if part['name']+'Detail' in self.texture_ids:
             tangent=tangents(positions,faces,normal,part['uv'])
@@ -90,7 +93,9 @@ class Document:
             mesh['weights']=[0]
             mesh['extras']={'targetNames':['Blink']}
         g['scenes'][0]['nodes'].append(len(g['nodes']))
-        g['nodes'].append({'name':part['name'],'mesh':len(g['meshes']),'skin':0})
+        node={'name':part['name'],'mesh':len(g['meshes'])}
+        if self.order:node['skin']=0
+        g['nodes'].append(node)
         g['meshes'].append(mesh)
     def save(self,path):
         self.g['buffers']=[{'byteLength':len(self.b)}]

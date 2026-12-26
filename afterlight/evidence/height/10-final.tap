@@ -1,0 +1,364 @@
+TAP version 13
+# Subtest: the resting thumb settles towards the index and closes over a relaxed running hand
+ok 1 - the resting thumb settles towards the index and closes over a relaxed running hand
+  ---
+  duration_ms: 16.580167
+  type: 'test'
+  ...
+# Subtest: Walker startstop at 30 Hz has continuous action changes and keeps support anchored
+ok 2 - Walker startstop at 30 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 15.1495
+  type: 'test'
+  ...
+# Subtest: Walker turn at 30 Hz has continuous action changes and keeps support anchored
+ok 3 - Walker turn at 30 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 16.519334
+  type: 'test'
+  ...
+# Subtest: Walker reverse at 30 Hz has continuous action changes and keeps support anchored
+ok 4 - Walker reverse at 30 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 6.528959
+  type: 'test'
+  ...
+# Subtest: Walker short at 30 Hz has continuous action changes and keeps support anchored
+ok 5 - Walker short at 30 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 9.598083
+  type: 'test'
+  ...
+# Subtest: Walker startstop at 60 Hz has continuous action changes and keeps support anchored
+ok 6 - Walker startstop at 60 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 11.73075
+  type: 'test'
+  ...
+# Subtest: Walker turn at 60 Hz has continuous action changes and keeps support anchored
+ok 7 - Walker turn at 60 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 7.687042
+  type: 'test'
+  ...
+# Subtest: Walker reverse at 60 Hz has continuous action changes and keeps support anchored
+ok 8 - Walker reverse at 60 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 9.626083
+  type: 'test'
+  ...
+# Subtest: Walker short at 60 Hz has continuous action changes and keeps support anchored
+ok 9 - Walker short at 60 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 9.708125
+  type: 'test'
+  ...
+# Subtest: Walker startstop at 120 Hz has continuous action changes and keeps support anchored
+ok 10 - Walker startstop at 120 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 21.602875
+  type: 'test'
+  ...
+# Subtest: Walker turn at 120 Hz has continuous action changes and keeps support anchored
+ok 11 - Walker turn at 120 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 21.185875
+  type: 'test'
+  ...
+# Subtest: Walker reverse at 120 Hz has continuous action changes and keeps support anchored
+ok 12 - Walker reverse at 120 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 21.669292
+  type: 'test'
+  ...
+# Subtest: Walker short at 120 Hz has continuous action changes and keeps support anchored
+ok 13 - Walker short at 120 Hz has continuous action changes and keeps support anchored
+  ---
+  duration_ms: 21.049375
+  type: 'test'
+  ...
+# Subtest: the runner looks ahead with light chin tuck and the neck shares the trunk tilt over a 5.4 m/s cycle
+ok 14 - the runner looks ahead with light chin tuck and the neck shares the trunk tilt over a 5.4 m/s cycle
+  ---
+  duration_ms: 9.150708
+  type: 'test'
+  ...
+# Subtest: a brisk walk rises over its planted knee and the run compresses without deep squatting
+ok 15 - a brisk walk rises over its planted knee and the run compresses without deep squatting
+  ---
+  duration_ms: 0.777541
+  type: 'test'
+  ...
+# Subtest: heel, toe and centre stay fixed on a blind -3.82 rad/s bend at 30 Hz
+ok 16 - heel, toe and centre stay fixed on a blind -3.82 rad/s bend at 30 Hz
+  ---
+  duration_ms: 14.00175
+  type: 'test'
+  ...
+# Subtest: heel, toe and centre stay fixed on a blind 3.82 rad/s bend at 30 Hz
+ok 17 - heel, toe and centre stay fixed on a blind 3.82 rad/s bend at 30 Hz
+  ---
+  duration_ms: 3.753
+  type: 'test'
+  ...
+# Subtest: heel, toe and centre stay fixed on a blind -3.82 rad/s bend at 60 Hz
+ok 18 - heel, toe and centre stay fixed on a blind -3.82 rad/s bend at 60 Hz
+  ---
+  duration_ms: 7.832292
+  type: 'test'
+  ...
+# Subtest: heel, toe and centre stay fixed on a blind 3.82 rad/s bend at 60 Hz
+ok 19 - heel, toe and centre stay fixed on a blind 3.82 rad/s bend at 60 Hz
+  ---
+  duration_ms: 9.081792
+  type: 'test'
+  ...
+# Subtest: heel, toe and centre stay fixed on a blind -3.82 rad/s bend at 120 Hz
+ok 20 - heel, toe and centre stay fixed on a blind -3.82 rad/s bend at 120 Hz
+  ---
+  duration_ms: 4.629916
+  type: 'test'
+  ...
+# Subtest: heel, toe and centre stay fixed on a blind 3.82 rad/s bend at 120 Hz
+ok 21 - heel, toe and centre stay fixed on a blind 3.82 rad/s bend at 120 Hz
+  ---
+  duration_ms: 4.666375
+  type: 'test'
+  ...
+# Subtest: 1.55 m applied after binding locks the actual heel, midsole and toe on a tight ramp bend
+ok 22 - 1.55 m applied after binding locks the actual heel, midsole and toe on a tight ramp bend
+  ---
+  duration_ms: 66.190042
+  type: 'test'
+  ...
+# Subtest: 1.55 m applied before binding locks the actual heel, midsole and toe on a tight ramp bend
+ok 23 - 1.55 m applied before binding locks the actual heel, midsole and toe on a tight ramp bend
+  ---
+  duration_ms: 25.356167
+  type: 'test'
+  ...
+# Subtest: 1.98 m applied after binding locks the actual heel, midsole and toe on a tight ramp bend
+ok 24 - 1.98 m applied after binding locks the actual heel, midsole and toe on a tight ramp bend
+  ---
+  duration_ms: 14.42425
+  type: 'test'
+  ...
+# Subtest: 1.98 m applied before binding locks the actual heel, midsole and toe on a tight ramp bend
+ok 25 - 1.98 m applied before binding locks the actual heel, midsole and toe on a tight ramp bend
+  ---
+  duration_ms: 26.270709
+  type: 'test'
+  ...
+# Subtest: combined world size enters cadence, clip time and travelled step length exactly once
+ok 26 - combined world size enters cadence, clip time and travelled step length exactly once
+  ---
+  duration_ms: 85.86275
+  type: 'test'
+  ...
+# Subtest: an uphill stop holds the loaded shoe until the gather step instead of adding the grade twice
+ok 27 - an uphill stop holds the loaded shoe until the gather step instead of adding the grade twice
+  ---
+  duration_ms: 8.145584
+  type: 'test'
+  ...
+# Subtest: changing height during a plant preserves the world footprint, gait phase, identical redraw and clean seek
+ok 28 - changing height during a plant preserves the world footprint, gait phase, identical redraw and clean seek
+  ---
+  duration_ms: 32.317667
+  type: 'test'
+  ...
+# Subtest: a second render of the same physics tick cannot advance the recovery leg during a 180-degree reversal
+ok 29 - a second render of the same physics tick cannot advance the recovery leg during a 180-degree reversal
+  ---
+  duration_ms: 137.877
+  type: 'test'
+  ...
+# Subtest: maps A-pose and its 52 joints into a standing, running and articulated rig without moving the owner root
+ok 30 - maps A-pose and its 52 joints into a standing, running and articulated rig without moving the owner root
+  ---
+  duration_ms: 55.803542
+  type: 'test'
+  ...
+# Subtest: maps T-pose and its 52 joints into a standing, running and articulated rig without moving the owner root
+ok 31 - maps T-pose and its 52 joints into a standing, running and articulated rig without moving the owner root
+  ---
+  duration_ms: 37.260708
+  type: 'test'
+  ...
+# Subtest: clips are real Three.js tracks, repeat at the same phase and preserve the live pose while baking
+ok 32 - clips are real Three.js tracks, repeat at the same phase and preserve the live pose while baking
+  ---
+  duration_ms: 12.134375
+  type: 'test'
+  ...
+# Subtest: bad mappings fail before animation and explicit overrides work
+ok 33 - bad mappings fail before animation and explicit overrides work
+  ---
+  duration_ms: 2.778667
+  type: 'test'
+  ...
+# Subtest: a stationary, breathing actor on a ramp does not bob the resting shoe or sample uninitialised terrain
+ok 34 - a stationary, breathing actor on a ramp does not bob the resting shoe or sample uninitialised terrain
+  ---
+  duration_ms: 31.653292
+  type: 'test'
+  ...
+# Subtest: hip and shoulder counter-rotation, elbow flexion and ankle recovery survive a loop seam
+ok 35 - hip and shoulder counter-rotation, elbow flexion and ankle recovery survive a loop seam
+  ---
+  duration_ms: 38.920792
+  type: 'test'
+  ...
+# Subtest: stance locks in world space with a measured sole tangent on straight
+ok 36 - stance locks in world space with a measured sole tangent on straight
+  ---
+  duration_ms: 15.8175
+  type: 'test'
+  ...
+# Subtest: stance locks in world space with a measured sole tangent on uphill
+ok 37 - stance locks in world space with a measured sole tangent on uphill
+  ---
+  duration_ms: 14.599625
+  type: 'test'
+  ...
+# Subtest: stance locks in world space with a measured sole tangent on left
+ok 38 - stance locks in world space with a measured sole tangent on left
+  ---
+  duration_ms: 12.388166
+  type: 'test'
+  ...
+# Subtest: stance locks in world space with a measured sole tangent on right
+ok 39 - stance locks in world space with a measured sole tangent on right
+  ---
+  duration_ms: 9.440916
+  type: 'test'
+  ...
+# Subtest: a tight 0.58 m walking arc keeps planted feet out of the crossover snap
+ok 40 - a tight 0.58 m walking arc keeps planted feet out of the crossover snap
+  ---
+  duration_ms: 24.089583
+  type: 'test'
+  ...
+# Subtest: the hero stands on the street in metres and has a single lit, articulated 3D silhouette
+ok 41 - the hero stands on the street in metres and has a single lit, articulated 3D silhouette
+  ---
+  duration_ms: 43.218625
+  type: 'test'
+  ...
+# Subtest: walking and running alternate planted feet and opposing arms without moving the world root
+ok 42 - walking and running alternate planted feet and opposing arms without moving the world root
+  ---
+  duration_ms: 114.146959
+  type: 'test'
+  ...
+# Subtest: air, driving and hand-to-hand clips have usable poses and return cleanly to idle
+ok 43 - air, driving and hand-to-hand clips have usable poses and return cleanly to idle
+  ---
+  duration_ms: 68.319583
+  type: 'test'
+  ...
+# Subtest: pedestrian LOD preserves posed landmarks, fits a one-draw crowd budget and varies the cast
+ok 44 - pedestrian LOD preserves posed landmarks, fits a one-draw crowd budget and varies the cast
+  ---
+  duration_ms: 59.13375
+  type: 'test'
+  ...
+# Subtest: crowd members share surfaces but never poses and only the last release frees GPU geometry
+ok 45 - crowd members share surfaces but never poses and only the last release frees GPU geometry
+  ---
+  duration_ms: 1.853041
+  type: 'test'
+  ...
+# Subtest: a planted foot stays on its patch of pavement at the simulation walking and running speeds
+ok 46 - a planted foot stays on its patch of pavement at the simulation walking and running speeds
+  ---
+  duration_ms: 6.696625
+  type: 'test'
+  ...
+# Subtest: the original right-hand-drive saloon sits on four tyres and fits a compact street stall
+ok 47 - the original right-hand-drive saloon sits on four tyres and fits a compact street stall
+  ---
+  duration_ms: 46.12625
+  type: 'test'
+  ...
+# Subtest: the saloon turns, reverses, lights up and opens its right-hand door, with reversible damage
+ok 48 - the saloon turns, reverses, lights up and opens its right-hand door, with reversible damage
+  ---
+  duration_ms: 15.245083
+  type: 'test'
+  ...
+# Subtest: the street motorcycle has two free wheels, a narrow handlebars envelope and steerable forks
+ok 49 - the street motorcycle has two free wheels, a narrow handlebars envelope and steerable forks
+  ---
+  duration_ms: 14.048958
+  type: 'test'
+  ...
+# Subtest: the low-floor city bus leaves kerbside access on its left and carries a full-height cabin
+ok 50 - the low-floor city bus leaves kerbside access on its left and carries a full-height cabin
+  ---
+  duration_ms: 30.817375
+  type: 'test'
+  ...
+# Subtest: riders remain inside each vehicle at steering lock, with hands at control points and feet above the floor
+ok 51 - riders remain inside each vehicle at steering lock, with hands at control points and feet above the floor
+  ---
+  duration_ms: 41.8065
+  type: 'test'
+  ...
+# Subtest: at full lock the motorcyclist follows both grips without stretching past the handlebars
+ok 52 - at full lock the motorcyclist follows both grips without stretching past the handlebars
+  ---
+  duration_ms: 10.042542
+  type: 'test'
+  ...
+# Subtest: the motorcycle steering head stays connected to its front spindle throughout a turn
+ok 53 - the motorcycle steering head stays connected to its front spindle throughout a turn
+  ---
+  duration_ms: 2.660292
+  type: 'test'
+  ...
+# Subtest: the hero is a self-contained skinned game mesh with a complete articulated human rig
+ok 54 - the hero is a self-contained skinned game mesh with a complete articulated human rig
+  ---
+  duration_ms: 10.28525
+  type: 'test'
+  ...
+# Subtest: weights are finite, nonnegative, normalised and refer to existing joints
+ok 55 - weights are finite, nonnegative, normalised and refer to existing joints
+  ---
+  duration_ms: 17.400333
+  type: 'test'
+  ...
+# Subtest: the three fitted equipment surfaces are skinned and carry their own colour and finish
+ok 56 - the three fitted equipment surfaces are skinned and carry their own colour and finish
+  ---
+  duration_ms: 5.013083
+  type: 'test'
+  ...
+# Subtest: socks remain inside the tapered trouser legs and follow each shin above its cuff
+ok 57 - socks remain inside the tapered trouser legs and follow each shin above its cuff
+  ---
+  duration_ms: 3.811583
+  type: 'test'
+  ...
+# Subtest: a sealed transparent corneal shell, eyelid morph and garment contact shading survive export
+ok 58 - a sealed transparent corneal shell, eyelid morph and garment contact shading survive export
+  ---
+  duration_ms: 3.91
+  type: 'test'
+  ...
+# Subtest: tailored streetwear has dimensional shoe trim and embroidered details attached to the correct regions
+ok 59 - tailored streetwear has dimensional shoe trim and embroidered details attached to the correct regions
+  ---
+  duration_ms: 3.104958
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1968.919833

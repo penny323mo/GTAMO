@@ -1,5 +1,7 @@
 import './ui/style.css'
 import './ui/portrait.css'
+import './ui/creator.css'
+import {proportions} from './actors/appearance.ts'
 import {loadLead,type Lead} from './actors/lead.ts'
 import {portrait} from './render/portrait.ts'
 import {ContactPools} from './render/ground-light.ts'
@@ -76,6 +78,7 @@ class Game {
   debug=new URLSearchParams(location.search).get('diagnostics')==='1'
   constructor(view:Display,kernel:RoadKernel,stream:Stream,data:MapData,materials:Surfaces,hero:Lead){
     this.hero=hero
+    this.fitPerson()
     this.pools=new ContactPools(view.scene)
     this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
     this.sky=new Sky(view.scene)
@@ -91,6 +94,7 @@ class Game {
       el('time').querySelector('span')!.textContent='日間'
       el('manual').innerHTML='拖曳畫面轉動鏡頭。左手推搖桿，右手按住跑步。<br>WASD 移動 · Shift 跑步 · 空白 跳躍 · Esc 暫停'
     }
+    el('openCreator').onclick=el('showCreator').onclick=()=>this.inspect(true)
     el('heroView').onclick=el('showPortrait').onclick=()=>this.inspect()
     for(const car of this.cars)view.scene.add(car.model.root)
     this.stream.onError=fail
@@ -113,12 +117,17 @@ class Game {
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.pause(true)})
     this.stream.focus(...spawn)
   }
-  inspect(){
+  fitPerson(){
+    const {height,radius}=proportions(this.hero.look)
+    this.physics.sizePerson(height,radius)
+  }
+  inspect(edit=false){
     if(this.inspection)return
     this.pause(true);this.input.active=false
     this.inspection=portrait(this.view,this.hero,()=>{
+      this.fitPerson()
       this.inspection=undefined;this.input.active=true;this.pause(false)
-    })
+    },edit)
   }
   enterDistrict(v:View){
     const next=new Zone(v,this.kernel,this.materials)
@@ -203,8 +212,9 @@ class Game {
       m.pose({distance:v.distance,steer:v.steer,door:v.door,damage:v.damage,lights:night>.32})
     }
     const yaw=ctrl.yaw,pitch=ctrl.pitch
-    const dist=driving?driving.length*.72+4.7:camera.aspect<.75?4.3:3.88
-    const y=driving?driving.y+(driving.kind==='bus'?2.6:1.35):p.ground+1.26+(p.y-p.ground)*.42
+    const size=this.hero.root.scale.y
+    const dist=driving?driving.length*.72+4.7:(camera.aspect<.75?4.3:3.88)*(.35+.65*size)
+    const y=driving?driving.y+(driving.kind==='bus'?2.6:1.35):p.ground+1.26*size+(p.y-p.ground)*.42
     const shoulder=driving?0:.39
     this.focus.set(a.x-shoulder*Math.cos(yaw),y,a.z+shoulder*Math.sin(yaw))
     const goal=new Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch)+(driving?.length? .16:.08),-Math.cos(yaw)*Math.cos(pitch))
@@ -238,7 +248,7 @@ class Game {
       output.dataset.frame=String(this.frames)
       let people=0
       scene.traverseVisible(o=>{if(o.userData.person)people++})
-      output.textContent=JSON.stringify({mode:'street',people,parts:this.hero.partCount,joints:this.hero.jointCount,
+      output.textContent=JSON.stringify({mode:'street',look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
         speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,backend:this.view.backend,
         life:this.life?.stats??null,drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
         geo:renderer.info.memory.geometries,textures:renderer.info.memory.textures,clock:this.hour,wet:this.wet})
@@ -303,7 +313,8 @@ async function boot(){
   }
   window.addEventListener('pagehide',e=>{if(!e.persisted)dispose()})
   if(import.meta.hot)import.meta.hot.dispose(dispose)
-  if(params.get('view')==='lead')close=portrait(view,hero,()=>{void street().catch(fail)})
+  const entry=params.get('view')
+  if(entry==='lead'||entry==='create')close=portrait(view,hero,()=>{void street().catch(fail)},entry==='create')
   else await street()
 }
 boot().catch(fail)

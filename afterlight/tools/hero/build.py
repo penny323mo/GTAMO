@@ -2,6 +2,7 @@
 from pathlib import Path
 import json,sys,hashlib
 from fit import fitted
+from ink import replace_head,grooms
 from shape import surface,refine,tailor
 from glb import Document
 from satchel import workshop
@@ -11,7 +12,8 @@ here=Path.cwd()
 parts,bones=fitted(here)
 doc=Document(bones)
 for spec in json.loads((here/'art/records.json').read_text()):
-    doc.picture(spec['name'],here/'art'/spec['out'])
+    if spec['name'] in ('Polo','PoloDetail','Trousers','TrousersDetail','Trainers'):
+        doc.picture(spec['name'],here/'art'/spec['out'])
 summary={}
 dressed={}
 for name,mesh in parts.items():
@@ -28,6 +30,9 @@ for accessory in workshop(dressed,bones):dressed[accessory['name']]=accessory
 dressed['Stitch']=embroider(dressed)
 dressed['RunnerTrim']=runners(dressed,bones)
 occlude(dressed)
+source=here/'anime/hair-sample-male.vrm'
+replace_head(doc,dressed,bones,source)
+grooms(bones,source,Path(sys.argv[2] if len(sys.argv)>2 else 'cuts.glb'))
 for name,part in dressed.items():
     doc.part(part)
     summary[name]=len(part['faces'])

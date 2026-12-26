@@ -26,14 +26,14 @@ function foot(){
     sole:new Vector3(),ankle:new Vector3(),normal:new Vector3(0,1,0),
     orientation:new Quaternion(),anchor:new Vector3(),
     anchorYaw:0,releaseX:0,releaseZ:0,releaseYaw:0,toe:0,
-    previous:new Vector3(),previousPitch:0,previousYaw:0,pitch:0,heading:0,
+    previous:new Vector3(),previousLift:0,previousPitch:0,previousYaw:0,pitch:0,heading:0,
     start:new Vector3(),startPitch:0,startYaw:0,settleAt:0
   }
 }
 export function newMotion(){
   return {
     L:foot(),R:foot(),time:NaN,phase:0,turnRate:0,cadence:0,stepLength:0,bank:0,
-    speed:0,root:new Vector3(),yaw:0,running:false,moving:false,
+    speed:0,root:new Vector3(),scale:new Vector3(1,1,1),yaw:0,running:false,moving:false,
     activity:0,runMix:0,yawOffset:0,stopTime:0,elapsed:0,standing:false,pelvisHeight:.922
   }
 }
@@ -108,7 +108,10 @@ function previousFoot(f:Foot,m:Motion,scale:Vector3,startingStop:boolean) {
   f.previous.set((dx*v-dz*u)/scale.x,(f.previous.y-m.root.y)/scale.y,(dx*u+dz*v)/scale.z)
   f.previousYaw=wrap(f.previousYaw-m.yaw)
   if(startingStop){
+    // previous.y is relative to the new root, including any road grade.
+    // Only the shoe's clearance belongs in the gathering arc.
     f.start.copy(f.previous)
+    f.start.y=f.previousLift
     f.startPitch=f.previousPitch
     f.startYaw=f.previousYaw
     f.settleAt=f.planted?.055:0
@@ -220,16 +223,23 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
   const clearance=Math.max(0,Math.sin(pitch)*(pitch>0?.19:-.091))
   f.sole.set(x,h+Math.max(lift,clearance+(m.standing?0:.001*Math.sin(t*Math.PI))),z)
   f.ankle.set(0,.092,0).applyQuaternion(f.orientation).add(f.sole)
+  if(f.planted)f.anchor.y=m.root.y+h*scale.y
+  f.previousLift=f.sole.y-h
   f.previous.set(wx,m.root.y+f.sole.y*scale.y,wz)
   f.previousPitch=pitch;f.previousYaw=m.yaw+heading
   f.pitch=pitch;f.heading=heading
 }
 
-export function stride(rig:MotionRig,state:MotionInput,action:'walk'|'run'|'idle',root:Object3D,scale:Vector3=one) {
+export function stride(rig:MotionRig,state:MotionInput,action:'walk'|'run'|'idle',root:Object3D,bodyScale:Vector3=one) {
   const m=rig.motion,run=action==='run',standing=action==='idle'
   const speed=standing?0:Math.abs(state.speed)||(run?4.6:1.4)
   const elapsed=state.time-m.time
   root.updateWorldMatrix(true,false)
+  // The source rig is in model metres. Its optional procedural body size and
+  // the scene's live root scale are separate transforms, each applied once.
+  const scale=m.scale.setFromMatrixScale(root.matrixWorld).multiply(bodyScale)
+  if(!(Math.min(scale.x,scale.y,scale.z)>0) || !Number.isFinite(scale.lengthSq()))
+    throw Error('Gait requires a finite, positive character scale')
   const e=root.matrixWorld.elements,ownerYaw=Math.atan2(e[8],e[10])
   const moved=Math.hypot(e[12]-m.root.x,e[14]-m.root.z)
   const fixed=state.phase!==undefined && !state.lockFeet
@@ -288,7 +298,18 @@ export function stride(rig:MotionRig,state:MotionInput,action:'walk'|'run'|'idle
     base.copy(leg.thigh.position).applyQuaternion(hips.quaternion)
     const sq=(f.ankle.x-base.x-hips.position.x)**2+(f.ankle.z-base.z)**2
     const reach=leg.knee.position.length()+leg.foot.position.length()-.001
-    height=Math.min(height,f.ankle.y-base.y+Math.sqrt(Math.max(.001,reach*reach-sq)))
+    const ceiling=f.ankle.y-base.y+Math.sqrt(Math.max(.001,reach*reach-sq))
+    // In a sprint-to-walk transition the target of the recovering leg can
+    // extend ahead of the knee faster than a human pelvis can descend. Keep
+    // the shoe airborne for the remaining reach instead of pulling the body
+    // down to it. An established stance must stay fixed in world space.
+    const floor=continuous?m.pelvisHeight-2.28*m.elapsed/scale.y:-Infinity
+    if(ceiling<floor && !f.planted){
+      const extra=floor-ceiling
+      f.sole.y+=extra;f.ankle.y+=extra
+      f.previous.y+=extra*scale.y;f.previousLift+=extra
+      height=Math.min(height,floor)
+    }else height=Math.min(height,ceiling)
   }
   // An unlocked knee cannot spring the pelvis upwards instantaneously.
   if(m.elapsed>0)height=Math.min(height,m.pelvisHeight+1.47*m.elapsed)

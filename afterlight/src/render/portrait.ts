@@ -5,6 +5,7 @@ import {
 import type {Lead} from '../actors/lead.ts'
 import {gaitCadence} from '../actors/locomotion.ts'
 import {el} from '../ui/input.ts'
+import {creator,type Creator} from '../ui/creator.ts'
 import {clamp} from '../world/types.ts'
 import type {Display} from './engine.ts'
 import {freeGroup} from './geometry.ts'
@@ -45,7 +46,7 @@ function sweep(){
 }
 
 type Pose='idle'|'walk'|'run'
-export function portrait(view:Display,lead:Lead,finish:()=>void){
+export function portrait(view:Display,lead:Lead,finish:()=>void,edit=false){
   const scene=new Scene(),camera=new PerspectiveCamera(26,1,.025,36)
   const stage=new Group(),canvas=el<HTMLCanvasElement>('world')
   const panel=el('portrait'),debug=new URLSearchParams(location.search).has('diagnostics')
@@ -81,6 +82,7 @@ export function portrait(view:Display,lead:Lead,finish:()=>void){
   panel.hidden=false
   let action:Pose='idle',near=false,last=performance.now(),time=0,phase=0,frame=0
   let angle=-.44,tilt=0,zoom=0,request=0,ended=false
+  let detailSpan=.428,detailHeight=1.64,detailOffset=.054
   function select(current:Pose){
     action=current;lead.reset()
     for(const a of ['idle','walk','run'])
@@ -97,6 +99,22 @@ export function portrait(view:Display,lead:Lead,finish:()=>void){
   select('idle');closeUp(false)
   el('portraitNear').addEventListener('click',()=>closeUp(!near),{signal})
   el('backToStreet').addEventListener('click',()=>{dispose();finish()},{signal})
+  let editor:Creator|undefined
+  function editCharacter(){
+    if(editor)return
+    panel.hidden=true
+    editor=creator(lead,{
+      changeCamera(value,rotation){
+        near=value
+        if(rotation!==undefined){angle=rotation;tilt=0}
+      },
+      move(running){select(running?'run':'idle')},
+      finish(){dispose();finish()},
+    })
+    zoom=1
+  }
+  el('portraitEdit').addEventListener('click',editCharacter,{signal})
+  if(edit)editCharacter()
   let pointer=-1,px=0,py=0
   canvas.addEventListener('pointerdown',e=>{
     if(pointer>=0)return
@@ -111,13 +129,14 @@ export function portrait(view:Display,lead:Lead,finish:()=>void){
   },{signal})
   for(const name of ['lostpointercapture','pointercancel','pointerup'] as const)
     canvas.addEventListener(name,e=>{if(e.pointerId===pointer)pointer=-1},{signal})
-  canvas.addEventListener('wheel',e=>{e.preventDefault();closeUp(e.deltaY<0)},{passive:false,signal})
+  canvas.addEventListener('wheel',e=>{e.preventDefault();if(editor)editor.zoom(e.deltaY<0);else closeUp(e.deltaY<0)},{passive:false,signal})
   window.addEventListener('keydown',e=>{
     if(e.repeat)return
-    if(e.code==='Escape'){dispose();finish()}
+    if(e.code==='Escape'){if(editor)editor.cancel();else {dispose();finish()};return}
+    if(e.target instanceof HTMLInputElement)return
     if(e.code==='ArrowRight')angle+=Math.PI/6
     if(e.code==='ArrowLeft')angle-=Math.PI/6
-    if(e.code==='KeyZ')closeUp(!near)
+    if(e.code==='KeyZ'){if(editor)editor.zoom(!near);else closeUp(!near)}
   },{signal})
   function draw(now:number){
     if(ended)return
@@ -133,12 +152,38 @@ export function portrait(view:Display,lead:Lead,finish:()=>void){
     root.rotation.y=angle
     const t=1-Math.exp(-elapsed*11.2)
     zoom+=((near?1:0)-zoom)*t
-    const base=slim?.85:.925
-    const y=base+(1.51-base)*zoom
-    const r=(slim?5.23:4.73)*(1-zoom)+(slim?2.26:1.87)*zoom
-    camera.aspect=ratio
-    camera.position.set(0,y+r*(.061+tilt),r)
-    camera.lookAt(0,y,0)
+    const scale=root.scale.y
+    if(editor){
+      const w=canvas.clientWidth,h=canvas.clientHeight
+      const pane=editor.area.getBoundingClientRect()
+      const cx=pane.x+pane.width*.5,cy=pane.y+pane.height*.5
+      const bar=pane.height<470?42:66
+      const usable=Math.max(pane.height*.69,pane.height-bar*1.85)
+      // In full view the floor and camera stay put as the player changes height.
+      // Zoomed inspections instead track the eye line at a constant magnification.
+      const part=editor.focus
+      const [range,aim,offset]=part==='eyes'?[.277,1.637,.103]:part==='nose'?[.305,1.615,.092]:
+        part==='mouth'?[.272,1.595,.106]:part==='ears'?[.35,1.625,.029]:
+        part==='hair'?[.453,1.663,.045]:[.428,1.64,.054]
+      detailSpan+=(range-detailSpan)*t
+      detailHeight+=(aim-detailHeight)*t
+      detailOffset+=(offset-detailOffset)*t
+      const target=1.002*(1-zoom)+detailHeight*zoom*scale
+      const span=2.244*(1-zoom)+detailSpan*zoom*scale
+      const radius=span/(2*Math.tan(13*Math.PI/180))+.086*zoom*scale
+      camera.setViewOffset(w,h,w/2-cx,h/2-cy,w,h)
+      camera.fov=2*Math.atan(Math.tan(13*Math.PI/180)*h/usable)*180/Math.PI
+      const x=Math.sin(angle)*detailOffset*scale*zoom
+      camera.position.set(x,target+radius*(.049-.033*zoom+tilt),radius)
+      camera.lookAt(x,target,0)
+    }else{
+      const base=slim?.85:.925
+      const y=(base+(1.51-base)*zoom)*scale
+      const r=((slim?5.23:4.73)*(1-zoom)+(slim?2.26:1.87)*zoom)*scale
+      camera.aspect=ratio
+      camera.position.set(0,y+r*(.061+tilt),r)
+      camera.lookAt(0,y,0)
+    }
     camera.updateProjectionMatrix()
     feet.begin(0,0);feet.person({x:0,y:0,z:0,yaw:angle},0,lead.feet);feet.end()
     view.renderer.render(scene,camera)
@@ -151,7 +196,7 @@ export function portrait(view:Display,lead:Lead,finish:()=>void){
       let people=0
       scene.traverseVisible(o=>{if(o.userData.person)people++})
       const head=root.getObjectByName('Head')!
-      o.textContent=JSON.stringify({mode:'portrait',frame,angle,close:near,action,phase,backend:view.backend,
+      o.textContent=JSON.stringify({mode:editor?'creator':'portrait',look:lead.look,visibleCuts:lead.visibleCuts,frame,angle,close:near,action,phase,backend:view.backend,
         turnRate:lead.motion.turnRate,pelvisOffset:lead.motion.yawOffset,
         people,parts:lead.partCount,joints:lead.jointCount,head:head.matrixWorld.elements.slice(12,15)})
     }
@@ -159,7 +204,7 @@ export function portrait(view:Display,lead:Lead,finish:()=>void){
   }
   function dispose(){
     if(ended)return
-    ended=true;abort.abort();cancelAnimationFrame(request)
+    ended=true;editor?.dispose();abort.abort();cancelAnimationFrame(request)
     view.renderer.toneMappingExposure=exposure
     lead.reset();root.removeFromParent();root.position.copy(before);root.quaternion.copy(orientation);home?.add(root)
     feet.dispose();key.shadow.dispose();freeGroup(stage);scene.clear()

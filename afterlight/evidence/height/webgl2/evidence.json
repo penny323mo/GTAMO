@@ -1,0 +1,72 @@
+{
+  "backend": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "time": "fixed 60 Hz physics, selected frames drawn",
+  "metrics": [
+    {
+      "height": 1.55,
+      "contacts": 196,
+      "vertices": 77080,
+      "maxSlide": 5.411696693859521e-15,
+      "maxGap": 2.050771774619875e-9,
+      "lowest": -2.050771774619875e-9,
+      "redraw": 0
+    },
+    {
+      "height": 1.7856690735,
+      "contacts": 193,
+      "vertices": 77080,
+      "maxSlide": 3.581329789008719e-15,
+      "maxGap": 2.3625803535765044e-9,
+      "lowest": -2.3625803535765044e-9,
+      "redraw": 0
+    },
+    {
+      "height": 1.98,
+      "contacts": 196,
+      "vertices": 77080,
+      "maxSlide": 5.3705425095741715e-15,
+      "maxGap": 2.619695571581815e-9,
+      "lowest": -2.619695571581815e-9,
+      "redraw": 0
+    }
+  ],
+  "rendered": [
+    {
+      "frame": 0,
+      "z": 0,
+      "draws": 107,
+      "triangles": 474148
+    },
+    {
+      "frame": 45,
+      "z": 0.8783333333333331,
+      "draws": 112,
+      "triangles": 474158
+    },
+    {
+      "frame": 86,
+      "z": 3.383888888888886,
+      "draws": 126,
+      "triangles": 474186
+    },
+    {
+      "frame": 109,
+      "z": 5.453888888888883,
+      "draws": 141,
+      "triangles": 474216
+    },
+    {
+      "frame": 165,
+      "z": 10.291666666666655,
+      "draws": 168,
+      "triangles": 474270
+    },
+    {
+      "frame": 204,
+      "z": 10.380555555555544,
+      "draws": 168,
+      "triangles": 474270
+    }
+  ],
+  "errors": []
+}

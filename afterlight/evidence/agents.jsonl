@@ -17,3 +17,13 @@
 {"utc":"2026-12-26T03:58:18Z","event":"handoff","worker":"survey","scope":"7 sections, 71 camera references, 21 hashes","next":"junction sightlines and buildings"}
 {"utc":"2026-12-26T04:03:06Z","event":"list_agents","running":["root","survey","motion","architecture"],"peakConcurrent":4}
 {"utc":"2026-12-26T04:04:50Z","event":"priority","worker":"motion","scope":"licensed hair investigation and independent height-to-gait calibration before parked models"}
+{"utc":"2026-12-26T04:09:18Z","event":"handoff","worker":"architecture","scope":"Hang Kei geometry and evidence delivered to separate SSD tree","next":"verified school geometry"}
+{"utc":"2026-12-26T04:11:18Z","event":"handoff","worker":"motion","scope":"4 head-relative CC0-derived grooms with 12 views","next":"scale and running playback"}
+{"utc":"2026-12-26T04:16:36Z","event":"handoff","worker":"survey","scope":"sightline-work, two ends, 7 tests","next":"street furnishings"}
+{"utc":"2026-12-26T04:16:36Z","event":"handoff","worker":"motion","scope":"height correction, 59 actor tests","next":"new layered silhouette"}
+{"utc":"2026-12-26T04:27:05Z","event":"handoff","worker":"architecture","scope":"Kao Yip school separated from Hang Kei","next":"parking"}
+{"utc":"2026-12-26T04:28:04Z","event":"limit","workers":["architecture","motion","survey"],"scope":"platform usage limit ended all three subagent tasks"}
+{"utc":"2026-12-26T04:29:41Z","event":"list_agents","running":["root","wardrobe_art","road_equipment","parking_art"],"peakConcurrent":4,"scope":"inherited model, separate Ext workspaces"}
+{"utc":"2026-12-26T04:59:17Z","event":"list_agents","running":["root","ink_groom","finish_parked","finish_furnish"],"peakConcurrent":4,"scope":"session capacity 4, isolated Ext workspaces, hairstyle, vehicle & street props"}
+{"utc":"2026-12-26T05:10:46Z","event":"handoff","worker":"ink_groom","scope":"Wave, five underlayers, 3780 occlusion probes","status":"integrated","evidence":"tools/hero/verify_hair.py"}
+{"utc":"2026-12-26T05:10:52Z","event":"spawn","worker":"sol_creator","scope":"fresh independent review of creator and save path","peakConcurrent":4}

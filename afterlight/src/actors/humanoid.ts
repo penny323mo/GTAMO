@@ -64,6 +64,8 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
   root.updateWorldMatrix(true,true)
   const rootOrigin=new Vector3(),rootQ=new Quaternion(),rootScale=new Vector3()
   root.matrixWorld.decompose(rootOrigin,rootQ,rootScale)
+  if(!(Math.min(rootScale.x,rootScale.y,rootScale.z)>0) || !Number.isFinite(rootScale.lengthSq()))
+    throw Error('Humanoid requires a finite, positive character scale')
   const inverse=rootQ.clone().invert()
   root.traverse(o=>{
     if((o as Bone).isBone){
@@ -93,9 +95,13 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(!bone && optional && !named)return
     if(!bone || !bone.isBone || !inChain(bone,root))throw Error('Missing humanoid bone '+key+' ('+aliases[0]+')')
     if(basis.has(bone))throw Error('Duplicate mapping for '+key+' and '+basis.get(bone)!.key)
-    const origin=new Vector3().setFromMatrixPosition(bone.matrixWorld).sub(rootOrigin).applyQuaternion(inverse)
+    // Record rest geometry in the model frame. A creator may set the
+    // character height before binding or update it later while walking.
+    const origin=new Vector3().setFromMatrixPosition(bone.matrixWorld).sub(rootOrigin)
+      .applyQuaternion(inverse).divide(rootScale)
     const parentRest=new Quaternion(),parentScale=new Vector3()
     bone.parent!.matrixWorld.decompose(tmp,parentRest,parentScale)
+    parentScale.divide(rootScale)
     parentRest.premultiply(inverse).normalize()
     const data:Joint={key,bone,bindPosition:bone.position.clone(),bindRotation:bone.quaternion.clone(),
       origin,parentRest,parentScale,inverseParent:parentRest.clone().invert(),correction:new Quaternion(),delta:new Quaternion()}
@@ -290,6 +296,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
   }
   function reset(){
     source.reset()
+    last.time=NaN;last.ground=undefined
     for(const link of affected){
       link.bone.position.copy(link.bindPosition)
       link.bone.quaternion.copy(link.bindRotation)
@@ -301,7 +308,9 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(disposed)throw Error('Humanoid animation has been released')
     if(!Number.isFinite(speed) || speed<=0 || !Number.isFinite(hz) || hz<10 || hz>240)
       throw Error('Invalid gait sampling speed or rate')
-    const duration=1/gaitCadence(action,speed),frames=Math.ceil(duration*hz)
+    const size=root.getWorldScale(tmp).z
+    if(!Number.isFinite(size) || size<=0)throw Error('Invalid clip scale')
+    const duration=size/gaitCadence(action,speed),frames=Math.ceil(duration*hz)
     const src=createMotionRig(root)
     const times=Float32Array.from({length:frames+1},(_,i)=>duration*i/frames)
     const saved=affected.map(j=>j.bone.quaternion.clone()),origin=pelvis.bone.position.clone()
@@ -331,9 +340,28 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       tracks.push(new QuaternionKeyframeTrack(affected[j].bone.uuid+'.quaternion',times,rotations[j]))
     return new AnimationClip(action,duration,tracks)
   }
+  // A 120 Hz display may draw the same 60 Hz game tick twice. The second
+  // draw has no integration interval and must not consume the first draw's
+  // release offsets. A scale change, a seek or a new input still gets posed.
+  const lastWorld=new Matrix4()
+  const last:PersonState={time:NaN,speed:NaN}
+  function pose(state:PersonState){
+    if(disposed)return
+    if(state.phase===undefined && last.phase===undefined && state.time===motion.time &&
+       state.time===last.time && state.action===last.action && state.speed===last.speed &&
+       state.turnRate===last.turnRate && state.lockFeet===last.lockFeet && state.ground===last.ground){
+      root.updateWorldMatrix(true,false)
+      if(lastWorld.equals(root.matrixWorld))return
+    }
+    apply(source,state)
+    if(state.time===motion.time){
+      lastWorld.copy(root.matrixWorld)
+      last.time=state.time;last.action=state.action;last.speed=state.speed;last.phase=state.phase
+      last.turnRate=state.turnRate;last.lockFeet=state.lockFeet;last.ground=state.ground
+    }
+  }
   return {
-    root,joints,motion,clip,reset,
-    pose(state:PersonState){if(!disposed)apply(source,state)},
+    root,joints,motion,clip,reset,pose,
     dispose(){if(!disposed)reset();disposed=true}
   }
 }
