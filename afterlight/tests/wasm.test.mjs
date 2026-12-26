@@ -12,3 +12,12 @@ test('browser road kernel independently retains the two sides through a rising r
  assert.ok(Math.abs(f[20]-20.04987562)<.001)
  assert.ok(w.ribbon(ptr,3,-2,2,out,20)<0)
 })
+
+test('public road kernel contains no build machine paths or DWARF sections',async()=>{
+ const b=readFileSync(new URL('../public/ribbon.wasm',import.meta.url))
+ const m=await WebAssembly.compile(b)
+ for(const k of ['.debug_info','.debug_line','.debug_str','.debug_loc','.debug_ranges','.debug_abbrev']){
+   assert.equal(WebAssembly.Module.customSections(m,k).length,0,k+' leaked into the public build')
+ }
+ assert.doesNotMatch(b.toString('latin1'),/\/(?:Volumes|Users|home)\//)
+})
