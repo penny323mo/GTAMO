@@ -191,6 +191,7 @@ class Game {
   openGuide(){
     if(this.paused&&el('pause').hidden||this.inspection||this.pendingWalk||!this.guide||this.guide.active)return
     if(this.drive){notice('停車落車後可以選擇起步地點');return}
+    this.play?.cancelActions()
     this.input.reset();this.input.active=false
     this.paused=true;this.accumulator=0
     this.guide.open(this.player)
@@ -238,6 +239,7 @@ class Game {
   }
   pause(value:boolean){
     if(this.inspection||this.pendingWalk||this.guide?.active)return
+    if(value&&!this.paused)this.play?.cancelActions()
     this.paused=value
     el('pause').hidden=!value
     this.input.reset()

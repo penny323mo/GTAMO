@@ -10,11 +10,11 @@ assert.match(build,/^[a-f0-9]{20}$/)
 const hosts=['https://penny323mo.github.io/GTAMO-play/','https://gtamo.vercel.app/']
 const out={build,physicalDevice:false,tool:digest('tools/hero/street-play.mjs'),checks:[]}
 const required={
- car:'car-door car-seated car-drive car-exit car-return car-home',
- bike:'bike-door bike-seated bike-drive bike-exit bike-return bike-home',
+ car:'car-door car-seated car-resumed car-drive car-exit car-return car-home',
+ bike:'bike-door bike-seated bike-resumed bike-drive bike-exit bike-return bike-home',
  resident:'talk reply punch answer hit dodge guard counter kick return',
  hail:'roadside hail waiting seated driving alight return',
- prop:'carry throw bin pick-bin throw-bin',guide:''
+ prop:'carry throw bin pick-bin throw-bin',guide:'',interrupt:'pause-in-throw after-pause after-guide'
 }
 for(const file of reports){
  assert.match(file,/^evidence\/roma\/[a-z0-9-]+\/(chromium|webkit)-play-(webgl|auto)\/report\.json$/)

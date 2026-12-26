@@ -108,3 +108,8 @@
 {"utc":"2026-12-26T09:20:28Z","event":"integration","worker":"finish_furnish","patch":"9cc92de19841446ec08c35a280de93f6321a6dbf5bfeecc8a0a71243c6112991","scope":"fixed-step pickup, wrist and throw timing at three heights"}
 {"utc":"2026-12-26T09:20:28Z","event":"reproduction","worker":"root","scope":"StreetPlay real rig RED in both ordinary and rapid use, 9.471115 m X divergence. GREEN 41/41 combined checks, 0 through 60 draw Hz and fixed 60Hz input."}
 {"utc":"2026-12-26T09:20:28Z","event":"assignment","worker":"release_interaction_sol","role":"sol_reviewer","scope":"frozen 3efe6b0390c35bc9cf70 vs f6025114dec46a7eee4a CPU review","peakIncludingRoot":4}
+{"utc":"2026-12-26T09:25:18Z","event":"review-finding","worker":"release_interaction_sol","scope":"pending throw resumes after pause or guide, Chrome and WebKit red before fix, retained vehicle and modal checks green. Curb blocking closest prop also suppressed next valid prop, CPU RED then GREEN."}
+{"utc":"2026-12-26T09:25:18Z","event":"integration","worker":"finish_parked","patch":"221a0f89846a5d2c0281e835df3b50fcfb4e28f504a603c25bab10f4cdc2fc21","scope":"traffic saloon glass and fascia, five colours and geometry budget"}
+{"utc":"2026-12-26T09:25:18Z","event":"handoff","worker":"street_route_checks","patch":"9e1cfd935764b5db78b42f4f42b7e5a1dda56bd407f526d6829c35e559558f42","scope":"subsequent repair and tow, CPU only in isolation"}
+{"utc":"2026-12-26T09:25:18Z","event":"assignment","worker":"finish_parked","scope":"service bay markings, isolated work"}
+{"utc":"2026-12-26T09:25:18Z","event":"assignment","worker":"street_route_checks","scope":"separate local save using IndexedDB"}

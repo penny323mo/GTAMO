@@ -58,7 +58,9 @@ class ThrowableStreet extends Group{
     if(city){this.focus=new Vector3(24,0,-10.56);this.motion.focus(this.focus)}
     this.shade=contactShade(this.items,ground,city);this.add(this.shade.mesh)
   }
-  nearest(player:ThrowPlayer){
+  nearest(p:ThrowPlayer){return this.select(p,false)}
+  reachable(p:ThrowPlayer){return this.select(p,true)}
+  private select(player:ThrowPlayer,needPath:boolean){
     if(this.disposed||this.held||!valid(player)||!Number.isFinite(player.yaw))return
     let best:StreetProp|undefined,score=Infinity
     for(const item of this.items){
@@ -68,22 +70,19 @@ class ThrowableStreet extends Group{
       const eye={x:player.x,y:player.y+1.06,z:player.z}
       if(this.physics.sight(eye,p)+.01<Math.hypot(dx,dz,p.y-eye.y))continue
       const cost=d-.153*(dx*Math.sin(player.yaw)+dz*Math.cos(player.yaw))
-      if(cost<score){best=item;score=cost}
+      if(cost<score&&(!needPath||this.clearPath(player,dx,dz,d))){best=item;score=cost}
     }
     return best
   }
   /** The chest ray can see over a low barrier. Check the path of the
    * advancing foot, knee and upper body before reserving a street object. */
-  reachable(p:ThrowPlayer){
-    const item=this.nearest(p)
-    if(!item)return
-    const dx=item.position.x-p.x,dz=item.position.z-p.z
-    const d=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(d/.105))
+  private clearPath(p:ThrowPlayer,dx:number,dz:number,d:number){
+    const n=Math.max(1,Math.ceil(d/.105))
     for(let i=1;i<=n;i++){
       const t=i/n
-      if(!this.physics.isClear(p.x+dx*t,p.y,p.z+dz*t,t<.82?.236:.128))return
+      if(!this.physics.isClear(p.x+dx*t,p.y,p.z+dz*t,t<.82?.236:.128))return false
     }
-    return item
+    return true
   }
   private carry(item:StreetProp,p:ThrowPlayer,hand?:Vec3,lift?:ThrowLift){
     if(lift&&lift.amount<=0)return

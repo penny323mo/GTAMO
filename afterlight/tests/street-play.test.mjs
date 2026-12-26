@@ -32,8 +32,24 @@ function fixture(t){
    }
  }
  t.after(()=>{play.dispose();hero.dispose();parked.dispose();world.dispose()})
- return {play,scene,life,tick,people,keys,player,notices,held,get drive(){return drive}}
+ return {play,world,scene,life,tick,people,keys,player,notices,held,get drive(){return drive}}
 }
+test('a low rail screening the nearest can leaves a reachable bin selectable and collectible',t=>{
+ const f=fixture(t),p=f.player
+ p.place(24.7,-9.9,.105)
+ p.yaw=f.keys.yaw=0
+ f.world.replace([{x:24.5,z:-9.42,width:.18,depth:.025,height:.28,yaw:0}])
+ assert.equal(f.play.props.nearest(p)?.id,'N-can-24.48')
+ assert.equal(f.play.props.reachable(p)?.id,'N-bin-25.54')
+ assert.equal(f.play.state().near,'N-bin-25.54')
+ f.tick(1,'KeyE')
+ assert.equal(f.play.props.held?.id,'N-bin-25.54')
+ f.play.cancelActions()
+ assert.equal(f.play.props.held,undefined)
+ f.world.replace([])
+ assert.equal(f.play.state().near,'N-can-24.48')
+})
+
 test('fixed-step throw, recovery, drop and travel never duplicate a carried prop',t=>{
  const {play,tick,player}=fixture(t)
  assert.equal(play.state().near,'N-can-24.48')

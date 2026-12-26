@@ -151,6 +151,10 @@ export class StreetPlay{
   }
   leave(drive?:Motor){
     if(drive)this.fleet?.detach(drive)
+    this.cancelActions()
+  }
+  /** A modal clears unfinished commands but keeps the player's vehicle and health. */
+  cancelActions(){
     this.command={};this.life.cancelHail();this.encounters.cancel()
     this.action.cancel();this.overlay.reset()
   }
