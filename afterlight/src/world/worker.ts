@@ -1,5 +1,6 @@
 import type {City,Point} from './types.ts'
 import {routePoints} from './atlas.ts'
+import {refineMarineRoads,isMarineRoad} from './marine-roads.ts'
 import {CityIndex} from './index.ts'
 import {StreetNetwork,testCircuit} from './network.ts'
 import {napePreload,selectView} from './district.ts'
@@ -15,6 +16,7 @@ async function load(url:string,preloadStreet:boolean){
     ?new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')))
     :new Response(bytes)
   const data=await doc.json() as City
+  if(preloadStreet)data.roads=refineMarineRoads(data.roads)
   index=new CityIndex(data)
   graph=new StreetNetwork(data)
   heights=gradedRoads(data.roads)
@@ -24,7 +26,7 @@ async function load(url:string,preloadStreet:boolean){
     for(let i=1;i<r.points.length;i++)lines.push(...r.points[i-1],...r.points[i])
   }
   const network=new Float32Array(lines)
-  const preload=preloadStreet?napePreload(index,heights):{}
+  const preload=preloadStreet?napePreload(index,heights,data.roads.filter(isMarineRoad)):{}
   self.postMessage({event:'ready',...preload,circuit:graph.routeThrough(testCircuit),meta:data.meta,network,land:data.land},{transfer:[network.buffer]})
 }
 self.onmessage=async(event:MessageEvent<Ask>)=>{

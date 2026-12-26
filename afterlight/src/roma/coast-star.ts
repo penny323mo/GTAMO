@@ -41,7 +41,6 @@ function tram(b:Forms){
     }
     b.box(x,1.254,z+d*1.12,2.97,.096,.29,0x9b6c40)
     b.box(x,.844,z+d*1.051,1.27,.418,.073,0x41514e)
-    b.sign(x,.844,z+d*1.10,1.22,.397,3,d)
     b.oval(x+d*2.755,.875,z,.093,.168,.168,0x9a6b35,'stone',12,6)
     b.oval(x+d*2.813,.875,z,.069,.132,.132,0xffdf9f,'lamp',12,6)
     b.box(x+1.01*d,1.11,z+d*1.11,.615,1.55,.074,0x724932)
@@ -54,12 +53,10 @@ function tram(b:Forms){
   for(const [y,c,r] of [[.27,0x82382c,1.063],[.35,0x783c2e,1.091],[.52,0xc6801c,1.045],[1.258,0x8e6834,1.052],[2.47,0x30383b,1.096]])rail(r,y,c)
   b.box(x,2.939,z,1.25,.239,.8,0x414640)
   b.box(x,3.112,z-.346,1.43,.399,.28,ink)
-  b.sign(x,3.126,z-.501,1.33,.33,3)
   b.rod([x-.19,3.04,z],[x+1.59,4.13,z],.035,0x51372d,'stone')
   b.rod([x+1.59,4.13,z-.35],[x+1.59,4.13,z+.35],.041,0x4c3b31,'stone')
   b.solid(x,z,5.56,2.19,3.07)
   b.box(132.18,.521,254.51,6.48,1.03,.57,0xbeb9aa)
-  b.sign(132.18,.59,254.20,5.92,.804,0)
   b.solid(132.18,254.51,6.48,.57,1.04)
 }
 function market(b:Forms){
@@ -127,7 +124,6 @@ function market(b:Forms){
   }
   b.solid(sx,sz,1.27,1.39,4.71)
   b.box(223.7,1.24,302.76,4.67,2.44,.39,navy)
-  b.sign(223.7,1.44,302.53,4.38,.883,1)
   b.solid(223.7,302.76,4.67,.39,2.47)
 }
 function arena(b:Forms){
@@ -168,4 +164,14 @@ export function star(k:CoastKit){
   k.zone('star',222,372,172,market)
   k.zone('tram',117,253,105,tram)
   k.zone('bumper',47,271,130,arena)
+  // One atlas, one draw. Include each range only when its physical frame is present.
+  k.zone('direction-boards',173,314,260,b=>{
+    b.proxy('tram',()=>{
+      const x=117,z=252.61
+      for(const d of [-1,1])b.sign(x,.844,z+d*1.10,1.22,.397,3,d)
+      b.sign(x,3.126,z-.501,1.33,.33,3)
+      b.sign(132.18,.59,254.20,5.92,.804,0)
+    },'board')
+    b.proxy('star',()=>b.sign(223.7,1.44,302.53,4.38,.883,1),'board')
+  })
 }

@@ -66,15 +66,15 @@ export class CoastKit{
   private skins=new Map<Skin,MeshStandardMaterial>()
   private bands:Band[]=[]
   private released=false
-  private selectHorizon?:()=>void
-  horizon(mesh:Mesh,sections:{name:string;at:number;end:number}[]){
+  private readonly selectBatches:(()=>void)[]=[]
+  selectSlices(mesh:Mesh,sections:{name:string;at:number;end:number}[],attached:boolean){
     const entries=sections.map(s=>{
       const owner=this.root.getObjectByName('coast:'+s.name)
       if(!owner)throw Error('Unbound coast LOD '+s.name)
       return {...s,owner,previous:undefined as boolean|undefined}
     })
     const index=mesh.geometry.index!,source=index.array.slice()
-    this.selectHorizon=()=>{
+    this.selectBatches.push(()=>{
       let dirty=false
       for(const item of entries){
         if(item.previous!==item.owner.visible)dirty=true
@@ -83,14 +83,14 @@ export class CoastKit{
       if(!dirty)return
       let next=0
       for(const item of entries){
-        if(item.owner.visible)continue
+        if(item.owner.visible!==attached)continue
         index.array.set(source.subarray(item.at,item.end),next)
         next+=item.end-item.at
       }
       mesh.visible=next>0
       mesh.geometry.setDrawRange(0,next)
       index.needsUpdate=true
-    }
+    })
   }
   material(s:Skin){
     let m=this.skins.get(s)
@@ -118,7 +118,7 @@ export class CoastKit{
       const d=Math.hypot(camera.x-b.x,camera.z-b.z)
       b.group.visible=d>=b.near&&d<b.far
     }
-    this.selectHorizon?.()
+    for(const select of this.selectBatches)select()
     const n=clamp(night,0,1),w=clamp(wet,0,1)
     // The narrow gold fillets disappear below pixel scale. Carry their warm
     // reflected colour in the distant area average. Keep scene fog and depth.
@@ -141,7 +141,7 @@ export class CoastKit{
     this.released=true
     this.root.traverse(o=>{if(o instanceof Mesh)o.geometry.dispose()})
     for(const m of this.skins.values()){m.map?.dispose();if(m.bumpMap!==m.map)m.bumpMap?.dispose();m.dispose()}
-    this.selectHorizon=undefined;this.skins.clear();this.root.removeFromParent();this.root.clear();this.bands.length=0;this.solids.length=0
+    this.selectBatches.length=0;this.skins.clear();this.root.removeFromParent();this.root.clear();this.bands.length=0;this.solids.length=0
   }
 }
 
@@ -150,8 +150,8 @@ export class Forms{
   private bins=new Map<Skin,Bin>()
   private kit:CoastKit
   private proxies:{name:string;at:number;end:number}[]=[]
-  proxy(name:string,draw:()=>void){
-    const b=this.bin('stone'),at=b.indices.length
+  proxy(name:string,draw:()=>void,skin:'stone'|'board'='stone'){
+    const b=this.bin(skin),at=b.indices.length
     draw()
     this.proxies.push({name,at,end:b.indices.length})
   }
@@ -256,7 +256,7 @@ export class Forms{
       g.setIndex(b.indices);g.computeVertexNormals();g.computeBoundingSphere()
       const m=new Mesh(g,this.kit.material(skin))
       m.name=group.name+':'+skin;m.receiveShadow=true;m.castShadow=shadow&&skin!=='lamp'&&skin!=='board'&&skin!=='mosaic'
-      if(this.proxies.length){m.castShadow=false;this.kit.horizon(m,this.proxies)}
+      if(this.proxies.length){m.castShadow=false;this.kit.selectSlices(m,this.proxies,skin==='board')}
       group.add(m)
     }
     this.bins.clear()

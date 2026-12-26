@@ -1,6 +1,7 @@
 // Real worker, camera, cross-street stream transitions and renderer. No scene hooks in the release.
 import {chromium,webkit} from 'playwright'
 import {createServer} from 'vite'
+import {hotelEyes} from './hotel-eyes.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const label=process.argv[2],engine=process.env.ENGINE==='webkit'?webkit:chromium
@@ -82,6 +83,16 @@ const shots=[
  ['ccm-bay',[160.32,1.67,29.79],[154.1,1.124,36]],
  ['ccm-sw',[163.54,1.62,72.56],[151.69,1.61,33.46]],
  ['garden-join',[-185.14,1.64,139.15],[-189,.122,137.9]],
+ ['governor-road',[-1048.5,31.157,580],[-1061.1,34.39,648]],
+ ['friendship-road',[1148.681,32.841,129.5],[1110.012,35.901,227]],
+ ['sai-van-portal',[-2290.047,29.405,568],[-2281.097,55,728]],
+ ['sai-van-approach',[-2148,41.4,564],[-2285,39.7,716]],
+ ['macao-truss',[1866.964,35.093,1135],[1776.417,37.212,1355]],
+ ['macao-south',[1766,17.5,2191],[1495,26,2010]],
+ ['friendship-view',[530,6,1225],[665,28,1336]],
+ ['lotus-west',[-186,1.74,289],[-1408,21,782]],
+ ['coast-east',[195,1.74,303],[922,21,1058]],
+ ...hotelEyes,
  ['garden-exit',[-185.71,1.64,91.1],[-190,.2,93.4]],
  ['return',[19.84,2.03,-10.56],[49,1,-10.56]],
 ]

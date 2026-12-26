@@ -3,7 +3,6 @@ import {type Forms,type XYZ,turn} from './coast-kit.ts'
 // Original bronze study. Crown and scarf turn towards the same side. The
 // bowed head, folded wrists and flared mantle retain a centre-facing stance.
 const amber=0xb77c35,glint=0xe1ad5d,dark=0x56331a,ochre=0x7a471d
-type Skin='gold'|'stone'
 type Row=[number,number,number,number,number]
 const robe:Row[]=[
   [12,.0,.0,2.74,2.28],[12.25,.0,.0,2.65,2.17],[12.5,.0,.0,2.27,2.04],
@@ -47,20 +46,20 @@ export function figure(b:Forms,x:number,z:number,near:boolean,mid=false){
   },glint,'gold',true)
   // The crest leans away from the forehead, then bends back in at the tip.
   b.patch(near?46:mid?25:12,near?20:mid?11:7,(u,v)=>{
-    const a=u*turn,r=Math.max(.014,Math.pow(1-v*v,.45))
-    const t=Math.cos(a),w=1-.33*v+.054*Math.sin(5*a+v)
+    const a=u*turn,r=Math.max(.021,Math.pow(1-v*v,.338))
+    const t=Math.cos(a),w=1-.22*v+.044*Math.sin(5*a+v)
     const h=28.99-1.78*Math.pow((t+1)*.5,1.18)
-    return p(-.073-1.05*v*v+.29*(1-v)*t+r*w*Math.sin(a),
+    return p(-.073-1.24*v*v+.21*Math.pow(v,6)+.29*(1-v)*t+r*w*Math.sin(a),
       h+(32-h)*v,.028-.66*v+r*(1.213-.379*v)*t)
   },ochre,'gold',true,(u,v)=>.71+.34*v+.052*Math.cos(u*turn*7))
   for(const side of [-1,1]){
     const joint=(v:number):XYZ=>{
-      const x0=side*(1.12+.692*Math.sin(v*3.76)-.43*v*v)
-      return p(x0,25.87-1.661*Math.sin(2.21*v)-.82*v+v*v*.72-(side<0?.214:0),
-        .031-2.21*Math.sin(1.47*v))
+      const x0=side*(1.066+.51*Math.sin(v*3.76)-.416*v*v)
+      return p(x0,25.87-1.51*Math.sin(2.21*v)-.82*v+v*v*.72-(side<0?.214:0),
+        .061-2.21*Math.sin(1.47*v))
     }
     b.patch(near?28:mid?19:9,near?30:mid?14:9,(u,v)=>{
-      const a=u*turn,r=(.505+.478*Math.sin(v*Math.PI)-.21*v)*(1+.063*Math.sin(7*a+v*4))
+      const a=u*turn,r=(.462+.236*Math.sin(v*Math.PI)-.16*v)*(1+.063*Math.sin(7*a+v*4))
       const [cx,cy,cz]=joint(v),q=Math.sin(a)*r
       return [cx+q*Math.cos(v*1.31),cy+r*Math.cos(a)*1.23,cz-side*q*Math.sin(v*1.31)]
     },amber,'gold',true,(u,v)=>.67+.36*Math.sin(u*6.28)**2+.06*v)
@@ -128,26 +127,35 @@ export function figure(b:Forms,x:number,z:number,near:boolean,mid=false){
 /** A separate, continuous metal stole. The narrow ends turn up in the wind.
  * Its relief still has two readable edges when seen from across the park. */
 export function mantle(b:Forms,x:number,z:number,detail:boolean){
-  const skin:Skin=detail?'gold':'stone'
+  // Low-detail hems still reflect bronze. Batching them into the white plinth
+  // creates a discontinuity in the silhouette when seen from the garden.
+  const skin='gold'
   for(const side of [-1,1]){
     const wind=side<0
     const drape=(u:number,v:number):XYZ=>{
-      const q=Math.PI*2*u,r=(.16+.192*Math.sin(v*Math.PI))*(1-v*.57)
-      const sweep=wind?2.93:0
-      const width=.786+.41*Math.sin(v*Math.PI)+1.75*v*v+sweep*Math.pow(v,9)
-      const cut=wind?Math.pow(v,22)*.974:0
-      const drop=10.38*v-1.45*v*v*v
-      return [x+side*(width+(.8-.743*v)*Math.sin(q))+.264*Math.cos(4*v),
-        24.22-drop+.179*Math.cos(q)+cut+.29*Math.sin(v*5),
-        z-1.272+2.87*v*v+.51*Math.sin(5*v)+r*Math.sin(q)*1.51+.654*Math.cos(q)*(1-v)]
+      const q=Math.PI*2*u,fold=Math.sin(v*Math.PI)
+      const width=.83+.51*fold+1.87*v*v+(wind?2.46*Math.pow(v,8):0)
+      const thick=.127+.298*fold+.089*v
+      const lip=wind?Math.pow(v,16)*.98:.105*v*v
+      const drop=9.39*v-.47*v*v*v
+      const extension=Math.pow(v,wind?6:3)
+      const depth=.945-.767*v+.226*fold
+      const drape=(1-extension)*Math.sin(q),curl=extension*Math.sin(q)
+      return [x+side*(width+(.446+.257*fold-.272*v)*drape+.113*curl)+.246*Math.cos(4*v),
+        24.22-drop+.221*Math.cos(q)+lip+.183*Math.sin(v*5)+.29*curl,
+        z-1.272+2.07*v*v+.416*Math.sin(5*v)+depth*Math.cos(q)+thick*Math.sin(2*q)*.42]
     }
     b.patch(detail?14:6,detail?33:13,drape,wind?amber:ochre,skin,true,
       (u,v)=>.78+.14*Math.sin(turn*u)+.206*Math.sin(v*17)**2)
+    // The veil starts behind the temples and opens over each shoulder. The
+    // short return edge is folded back, leaving the face and hands exposed.
     const cowl=(u:number,v:number):XYZ=>{
-      const q=turn*u,r=.089+(1-v)*.429,sag=Math.sin(v*Math.PI)
-      return [x+side*(.726+1.761*v+(wind?1.241*Math.pow(v,5):.04))+.24*r*Math.sin(q),
-        27.92-3.19*v+(wind?.81*Math.pow(v,7):.38)-sag*.25+r*Math.cos(q),
-        z+.085+.715*sag-.125*v+Math.sin(q)*(.117+1.113*(1-v*v))]
+      const q=turn*u,sag=Math.sin(v*Math.PI),roll=Math.pow(v,wind?6:3)
+      const a=.155+.245*sag-.093*v
+      const edge=.718+1.28*v+(wind?1.72*Math.pow(v,5):.092)
+      return [x+side*(edge+a*(1-roll)*Math.cos(q))+.103*(1-v)+.074*Math.sin(2*q),
+        28.86-3.78*v+(wind?.505*Math.pow(v,7):-.335*v)-sag*.40+(.09+.38*sag)*Math.cos(q),
+        z+.23+.214*sag-.604*v+(.069+.635*(1-v*v))*Math.sin(q)]
     }
     b.patch(detail?18:6,detail?23:9,cowl,amber,skin,true,(u,v)=>.84+.17*Math.cos(turn*u)+.042*Math.cos(v*11))
     if(!detail)continue

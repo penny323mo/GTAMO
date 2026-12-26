@@ -27,7 +27,7 @@ export function romaEnvelope(index:CityIndex,heights:Elevations):View{
 export type Coverage={west:number;east:number;north:number;south:number}
 export type TaipaBackdrop={towers:Building[];shoreline:Point[]}
 export type GroundMap=Pick<District,'parks'|'land'|'paths'|'water'>
-export type Scenery={buildings:Building[];roads:Road[];altitude:Elevations;taipa?:TaipaBackdrop;ground?:GroundMap}
+export type Scenery={buildings:Building[];roads:Road[];altitude:Elevations;marine?:Road[];taipa?:TaipaBackdrop;ground?:GroundMap}
 /** Keep the world-scale query separate from the simulation radius. No
  * extra parcels are admitted to the walkable district by the backdrop. */
 export function taipaBackdrop(index:CityIndex):TaipaBackdrop{
@@ -42,15 +42,20 @@ export function coversView(resident:View,p:Position){
   const b=resident.coverage
   return b?p.x>=b.west&&p.x<=b.east&&p.z>=b.north&&p.z<=b.south:onRoma(p)
 }
-export function napePreload(index:CityIndex,heights:Elevations){
+export function napePreload(index:CityIndex,heights:Elevations,marine:Road[]=[]){
   const coverage={west:-271,east:337,north:-164,south:385}
   const x=(coverage.west+coverage.east)/2,z=(coverage.north+coverage.south)/2
   const core=index.select(x,z,radius+(coverage.east-coverage.west)/2,radius+(coverage.south-coverage.north)/2)
   const resident={...pack(core,heights,{x,z,id:0}),coverage}
   const wide=index.select(-188,0,1230,930)
-  const {altitude}=pack(wide,heights,{x,z,id:0})
+  // Keep all bridge legs and heights in the one-time backdrop packet.
+  // The navigation window still owns only the roads near the player.
+  const lanes=new Map(wide.roads.map(r=>[r.id,r]))
+  for(const r of marine)lanes.set(r.id,r)
+  const roads=[...lanes.values()]
+  const {altitude}=pack({...wide,roads},heights,{x,z,id:0})
   const {parks,paths,land,water}=wide
-  const scenery:Scenery={buildings:wide.buildings,roads:wide.roads,altitude,taipa:taipaBackdrop(index),ground:{parks,paths,land,water}}
+  const scenery:Scenery={buildings:wide.buildings,roads,marine,altitude,taipa:taipaBackdrop(index),ground:{parks,paths,land,water}}
   return {resident,scenery}
 }
 export function romaDistance(x:number,z:number){

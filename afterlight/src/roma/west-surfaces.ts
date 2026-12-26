@@ -24,8 +24,8 @@ export function westSurfaces(){
     const grain=hash(8193*y+x),cell=hash(791*tx+ty),fleck=hash(200993*Math.floor(x/3)+Math.floor(y/3))
     const edge=Math.min(x%64,y%32,64-x%64,32-y%32)
     const stain=Math.sin(3*u+Math.cos(v*4)+Math.cos(u*7+v*3))*.56+Math.cos(v-u*4)*.44
-    const grit=grain<.095?33+62*fleck:0
-    const value=209+cell*26+stain*12+grain*16+(fleck-.5)*30-grit-(edge<1?64:edge<2?9:0)
+    const grit=grain<.046?12+21*fleck:0
+    const value=218+cell*21+stain*8+grain*12+(fleck-.5)*18-grit-(edge<1?34:edge<2?8:0)
     mineral[k]=byte(value+3*cell);mineral[k+1]=byte(value);mineral[k+2]=byte(value-7*cell+4*stain)
     relief[k]=byte(146+15*fleck+23*grain-grit-(edge<1?104:edge<2?25:0))
     relief[k+1]=byte(161+31*cell+19*stain+39*grain+grit)

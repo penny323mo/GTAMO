@@ -6,7 +6,9 @@ import {createBank} from './south-bank.ts'
 import {createPromenadeDistrict,promenadeIds} from '../roma/promenade-district.ts'
 import {createXianDistrict,xianIds} from '../roma/xian-district.ts'
 import {Horizon} from './horizon.ts'
-import {createWestDistrict,westIds} from '../roma/west-district.ts'
+import {MarineMotion} from '../sim/marine-motion.ts'
+import {createStraits} from '../roma/straits-bridges.ts'
+import {createWestDistrict,westIds,westCanopyIds} from '../roma/west-district.ts'
 import {createEastDistrict,eastIds} from '../roma/east-district.ts'
 import {createCoastDistrict,coastIds} from '../roma/coast-district.ts'
 import {createPublicWalks} from '../roma/public-walks.ts'
@@ -25,6 +27,8 @@ export class Waterfront extends Group{
   readonly roma:ReturnType<typeof createRomaSection>
   readonly bank:ReturnType<typeof createBank>
   readonly horizon:Horizon
+  readonly straits:ReturnType<typeof createStraits>
+  readonly motion:MarineMotion
   readonly plaza=createPlaza()
   readonly gardens?:ReturnType<typeof createPublicWalks>
   readonly xian:ReturnType<typeof createXianDistrict>
@@ -54,17 +58,20 @@ export class Waterfront extends Group{
     this.xian=createXianDistrict(data.buildings)
     if(data.ground)this.gardens=createPublicWalks(data)
     this.promenade=createPromenadeDistrict(data.buildings)
-    this.claimed=new Set([...this.roma.claimed,...eastIds,...westIds,...coastIds,...promenadeIds,...xianIds])
+    this.claimed=new Set([...this.roma.claimed,...eastIds,...westIds,...westCanopyIds,...coastIds,...promenadeIds,...xianIds])
     this.bank=createBank(data.taipa)
+    this.straits=createStraits(data.marine??[],data.altitude)
+    this.motion=new MarineMotion(data.marine??[],data.altitude)
     this.horizon=new Horizon(data,kernel,this.claimed)
     this.colliders=[...this.plaza.colliders,...this.coast.colliders,...this.east.colliders,...this.west.colliders,...this.promenade.colliders,...this.xian.colliders,
       ...(this.gardens?.colliders??[])]
-    this.add(this.roma,this.bank,this.horizon,this.plaza,this.coast,this.east,this.west,this.promenade,this.xian)
+    this.add(this.roma,this.bank,this.straits,this.horizon,this.plaza,this.coast,this.east,this.west,this.promenade,this.xian)
     if(this.gardens)this.add(this.gardens)
   }
   update(camera:Vector3,night:number,wet:number){
     this.horizon.weather(night,wet)
     this.bank.update(camera,night,wet)
+    this.straits.update(camera,night,wet)
     this.plaza.update(camera,night,wet)
     this.gardens?.update(camera,night,wet)
     this.west.update(camera,night,wet)
@@ -82,7 +89,7 @@ export class Waterfront extends Group{
       street.dispose();block.dispose()
       this.resident=undefined
     }
-    this.roma.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose()
+    this.roma.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose();this.straits.dispose()
     this.west.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
     this.removeFromParent();this.clear()
   }
@@ -108,6 +115,9 @@ export class Zone extends Group {
     }else if(street&&roads.some(r=>r.id===romaWay))this.roma=createRomaSection(buildings,materials)
     const build=():RenderBatch=>{
       const street=new Avenue(source,kernel,materials,this.roma?romaWay:undefined,!!this.resident)
+      if(this.waterfront)for(const lamp of this.waterfront.straits.lamps){
+        if(Math.abs(lamp.x-source.x)<226&&Math.abs(lamp.z-source.z)<226)street.lamps.push(lamp)
+      }
       if(this.roma)street.lamps.push(...this.roma.furnish.lamps)
       const ordinary=this.waterfront?buildings.filter(b=>!this.waterfront!.claimed.has(b.id)):this.roma?.ordinary??buildings
       return {street,block:createFootprintBlock(ordinary,roads,{x:view.x,z:view.z})}
@@ -121,7 +131,8 @@ export class Zone extends Group {
     }
     if(this.roma&&!this.waterfront)this.add(this.roma)
     this.add(this.street,this.block)
-    this.obstacles=[...this.block.colliders,...this.street.obstacles,...(this.roma?.colliders??[]),...(this.waterfront?.colliders??[])]
+    this.obstacles=[...this.block.colliders,...this.street.obstacles,...(this.roma?.colliders??[]),...(this.waterfront?.colliders??[]),
+      ...(this.waterfront?.motion.near(view.x,view.z)??[])]
   }
   // Change navigation data immediately. The resident render set already
   // covers the full incoming worker view, including its static obstacles.

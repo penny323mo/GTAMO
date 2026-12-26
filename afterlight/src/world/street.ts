@@ -1,5 +1,6 @@
 import {distance, mix, projectToSegment,type District, type Road} from './types.ts'
 import {contains} from './index.ts'
+import {marineHeight,isMarineRoad} from './marine-roads.ts'
 import {coastSurface} from '../roma/coast-surface.ts'
 import {plazaDeck,inBasin} from '../roma/plaza-profile.ts'
 
@@ -7,11 +8,12 @@ export type Elevations=Map<number,number>
 export function gradedRoads(roads:Road[]):Elevations {
   const alt=new Map<number,number>(), segments:[number,number,number][]=[]
   for(const r of roads){
-    const deck=r.bridge?Math.max(1,r.layer)*5.2:r.tunnel?Math.min(-1,r.layer)*4.5:0
+    const ordinaryDeck=r.bridge?Math.max(1,r.layer)*5.2:r.tunnel?Math.min(-1,r.layer)*4.5:0
     for(let i=0;i<r.nodes.length;i++){
+      const deck=marineHeight(r,i,ordinaryDeck)
       const n=r.nodes[i],old=alt.get(n)
       if(old===undefined || Math.abs(deck)<Math.abs(old))alt.set(n,deck)
-      if(i && deck)segments.push([r.nodes[i-1],n,.105*distance(r.points[i-1],r.points[i])])
+      if(i && ordinaryDeck)segments.push([r.nodes[i-1],n,.105*distance(r.points[i-1],r.points[i])])
     }
   }
   // Only reduce the absolute elevation. At mixed-use shared nodes the surface is fixed at zero.
@@ -55,7 +57,9 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>,alt:Elevations,x
       if(p.distance>half)continue
       const h=mix(alt.get(road.nodes[i-1])??0,alt.get(road.nodes[i])??0,p.t)
       const delta=Math.abs(h-y)
-      const rank=delta+p.distance*.025
+      // On a steep span the nearest projection must take precedence over
+      // a previous segment endpoint at the last frame's elevation.
+      const rank=p.distance*.025+delta*(isMarineRoad(road) ? .0125 : 1)
       if(delta<1.25 && rank<score){score=rank;ground={kind:'road',y:h,road}}
     }
   }

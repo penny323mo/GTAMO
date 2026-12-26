@@ -114,6 +114,6 @@ export function lagoon(){
  }
  const ripple=map(n,6.6,pixels)
  ripple.name='Jardim · wind ripples'
- return new MeshStandardMaterial({color:0xa6ce71,vertexColors:true,map:ripple,bumpMap:ripple,bumpScale:.039,roughness:.216,metalness:.54,
-    side:DoubleSide,envMapIntensity:.83})
+ return new MeshStandardMaterial({color:0xadd78a,vertexColors:true,map:ripple,bumpMap:ripple,bumpScale:.039,roughness:.324,metalness:.16,
+    side:DoubleSide,envMapIntensity:.61})
 }

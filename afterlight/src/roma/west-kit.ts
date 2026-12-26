@@ -80,7 +80,9 @@ export class Sheet{
     geo.setAttribute('uv1',new Float32BufferAttribute(this.uv,2))
     geo.setIndex(this.ix);geo.computeVertexNormals();geo.computeBoundingSphere()
     const normal=geo.getAttribute('normal'),uv=new Float32Array(normal.count*2)
-    const scale=mat.name==='stone'?4.8:11.4
+    const street=parent.name.endsWith(':portals')||parent.name.endsWith(':elevation')
+    const polished=street&&!parent.name.startsWith('west:arc:')
+    const scale=mat.name==='stone'?(polished?10.4:4.8):11.4
     for(let i=0;i<normal.count;i++){
       const high=Math.abs(normal.getY(i))>.72
       const side=Math.abs(normal.getX(i))>Math.abs(normal.getZ(i))

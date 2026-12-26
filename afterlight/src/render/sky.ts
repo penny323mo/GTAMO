@@ -91,6 +91,7 @@ export class Sky {
     this.key.color.copy(light.sun)
     this.key.intensity=(4.26-3.61*night)*(1-.79*rain)
     this.scene.environmentIntensity=.39-.18*night
+    this.lamps.visible=night>0
     this.luminous.opacity=night*.87
     if(this.center.distanceToSquared(focus)>9){
       this.center.copy(focus)

@@ -34,14 +34,22 @@ function awning(s:Site,f:Edge,x:number,h:number,r:number,depth:number,light:numb
 }
 
 /** Deep door jambs, paired leaves, gold handles and warm clerestory over a shaded vestibule. */
-export function door(s:Site,f:Edge,x:number,width:number,style:'vault'|'round'|'linear',light=2){
+export function door(s:Site,f:Edge,x:number,width:number,style:'vault'|'round'|'linear',light=2,underCanopy=false){
   const b=s.near.body,g=s.near.glass
   const h=4.51,w=width*.5,tint=style==='linear'?0xbabbb8:0xb8945d
   b.trim(f,x,h*.5,.128,width,h,.117,0x241f1b)
   const pitch=width/4
   for(let i=0;i<4;i++){
     const u=x+(i-1.5)*pitch
-    g.face(f,u-pitch*.5+.02,u+pitch*.5-.02,.16,3.48,.19,i%3?0x293a40:0x354d51,style==='linear'?[14,15]:i%3?[8,9]:[10,11])
+    const cobalt=style==='linear'&&(!underCanopy||i%3===0)
+    const pane=underCanopy?(i===1||i===2?0x394249:0x4d5a58):(i%3?0x293a40:0x354d51)
+    g.face(f,u-pitch*.5+.02,u+pitch*.5-.02,.16,3.48,.19,pane,cobalt?[14,15]:i%3?[8,9]:[10,11])
+    if(underCanopy){
+      // Satin privacy inlay sits on the door leaf below eye level.
+      b.face(f,u-pitch*.5+.048,u+pitch*.5-.048,1.019,1.073,.206,0x9d9988)
+      b.face(f,u-pitch*.5+.048,u+pitch*.5-.048,1.106,1.119,.206,0xd6b674)
+      b.face(f,u-pitch*.5+.079,u+pitch*.5-.079,2.916,2.946,.214,0x898374)
+    }
     g.face(f,u-pitch*.5+.02,u+pitch*.5-.02,3.56,h-.14,.176,0x5c5645,i%2?1:style==='linear'?13:11)
     b.trim(f,u,.191,.23,pitch-.035,.175,.06,tint)
     const hand=u+(i%2?-.36:.36)*pitch
@@ -54,6 +62,7 @@ export function door(s:Site,f:Edge,x:number,width:number,style:'vault'|'round'|'
     b.trim(f,x+side*(w+.18),h*.5,.517,.34,h,.502,0x988062,[8,9])
     b.trim(f,x+side*(w+.18),h*.49,.54,.147,h-.39,.058,tint)
   }
+  if(underCanopy)return
   if(style==='vault')awning(s,f,x,h+.13,w+.47,3.24,light)
   else{
     const depth=style==='round'?4.22:3.61
@@ -65,13 +74,15 @@ export function door(s:Site,f:Edge,x:number,width:number,style:'vault'|'round'|'
 }
 
 /** Primary street approaches have projecting jambs and a second plane of window mullions. */
-export function podium(s:Site,ring:Point[],top:number,body:number,glass:number,holes?:Point[],skin?:'star'|'arc'){
-  if(!skin)s.far.body.solid(ring,0,top,body,holes)
+export function podium(s:Site,ring:Point[],top:number,body:number,glass:number,holes?:Point[],skin?:'star'|'arc',open:readonly number[]=[]){
+  const faces=edges(ring).filter((_,i)=>!open.includes(i))
+  s.far.body.roof(ring,top,tone(body,.81),holes)
+  if(holes)for(const f of edges(holes))s.far.body.face(f,f.l,0,0,top,0,tone(body,.59))
+  if(!skin)for(const f of faces)s.far.body.face(f,0,f.l,0,top,0,body)
   else{
-    s.far.body.roof(ring,top,tone(body,.81))
     // Divide the actual wall at each storey instead of drawing two surfaces a centimetre
     // apart. This also survives the coarser depth values at the far end of the frustum.
-    for(const f of edges(ring)){
+    for(const f of faces){
       if(skin==='arc'&&f.v>-.95){s.far.body.face(f,0,f.l,0,top,0,body);continue}
       const star=skin==='star',levels=star?13:7,rise=star?5.90:5.38,base=star?9.74:8.18
       s.far.body.face(f,0,f.l,0,base,0,body)
@@ -86,7 +97,7 @@ export function podium(s:Site,ring:Point[],top:number,body:number,glass:number,h
   }
   s.boundary(ring,top)
   if(holes)s.boundary(holes,top,true)
-  for(const f of edges(ring)){
+  for(const f of faces){
     if(f.l<.33)continue
     s.far.body.face(f,0,f.l,top-.97,top-.24,.083,tone(body,.69))
     s.mid.body.trim(f,f.l*.5,top-.16,.392,f.l,.296,.408,tone(body,1.1))

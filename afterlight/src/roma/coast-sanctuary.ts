@@ -5,12 +5,12 @@ import {apron,bridge,island} from './coast-survey.ts'
 import {deckLevel,landing} from './coast-surface.ts'
 import type {Point} from '../world/types.ts'
 
-const cream=0xf7f3e6,stone=0x988f82,bronze=0x775339
+const cream=0xf7f3e6,stone=0x988f82
 function lotus(b:Forms,x:number,z:number,near:boolean){
   const N=near?72:20
   b.rod([x,.07,z],[x,1.8,z],9.48,0x7c7b78,'stone',N,9.38)
-  b.rod([x,1.8,z],[x,7.19,z],9.4,0xa7a398,'stone',N,5.54)
-  b.rod([x,7.16,z],[x,10.46,z],5.59,bronze,'stone',N,4.04)
+  b.rod([x,1.8,z],[x,7.19,z],9.4,0xd2cebf,'stone',N,5.54)
+  b.rod([x,7.16,z],[x,10.46,z],5.59,0xafa385,'stone',N,4.04)
   b.rod([x,10.4,z],[x,11.6,z],4.14,0xb08b56,'stone',N,3.23)
   b.rod([x,11.55,z],[x,12.03,z],3.22,0x926f40,'stone',N,2.82)
   b.disc(x,z,12.03,2.83,0x926f40,'stone',N)
@@ -18,14 +18,14 @@ function lotus(b:Forms,x:number,z:number,near:boolean){
     const side=turn/16,base=(i+.5)*side
     const petal=(u:number,v:number,offset=0):XYZ=>{
       const flank=u*2-1,tip=(i%2?9.53:10.79)-.41*flank*flank
-      const a=base+flank*side*.66*(1-.97*Math.pow(v,1.65))
+      const a=base+flank*side*.647*(1-.965*Math.pow(v,4.81))
       const r=9.62-4.83*Math.pow(v,1.68)+.55*Math.sin(Math.PI*v)-.36*flank*flank+.16*(i%2)+offset
       return pc(x,z,lerp(1.65,tip,v),r,a)
     }
     b.patch(near?10:4,near?14:5,petal,cream,'stone',false,(u,v)=>.80+.18*v+.08*Math.sin(Math.PI*u))
     if(near){
-      for(const a of [0,1])b.patch(2,14,(u,v)=>petal(a,v,-u*.22),0xd2d2c6)
-      b.patch(10,1,(u,v)=>petal(u,1,-v*.22),cream)
+      for(const a of [0,1])b.patch(2,14,(u,v)=>petal(a,v,-u*.24),0xdddcd1)
+      b.patch(10,1,(u,v)=>petal(u,1,-v*.24),cream)
       b.patch(10,1,(u,v)=>petal(u,0,-v*.42),0xc2bdb2)
       b.patch(1,11,(u,v)=>petal(.494+u*.012,v,.012),0xf9f7ee)
     }

@@ -67,3 +67,22 @@ test('parked cars at a walking approach distance still occlude daylight',()=>{
   assert.ok(n>=1)
  }finally{p.dispose()}
 })
+
+test('zero-alpha lamp halos leave the daylight render queue and return at dusk without reallocation',()=>{
+ const {scene,sky,at}=rig()
+ try{
+  sky.use({lamps:[{x:24,z:-9,y:8.5},{x:19,z:-31,y:12.7}]})
+  const visible=()=>{const lights=[];scene.traverseVisible(o=>{if(o.isSprite)lights.push(o)});return lights}
+  at(21,.7)
+  const old=visible()
+  assert.equal(old.length,2)
+  assert.equal(scene.children.filter(o=>o.isPointLight&&o.intensity>0).length,2)
+  at(15.9)
+  assert.equal(visible().length,0)
+  at(22)
+  assert.ok(visible().every((lamp,i)=>lamp===old[i]))
+  assert.equal(visible().length,2)
+  sky.use({lamps:[]});at(22)
+  assert.equal(visible().length,0)
+ }finally{sky.dispose()}
+})

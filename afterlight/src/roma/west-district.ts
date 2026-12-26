@@ -8,6 +8,7 @@ import {arc,mgm,star,wynn,type Source} from './west-towers.ts'
 import {westSurfaces,type WestSurfaces} from './west-surfaces.ts'
 import type {Site} from './west-kit.ts'
 
+export {westCanopyIds} from './west-canopy.ts'
 export const westIds:number[]=Object.keys(westFootprints).map(Number)
 
 type WestDistrict=Group&{

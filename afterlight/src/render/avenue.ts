@@ -1,3 +1,4 @@
+import {isMarineRoad} from '../world/marine-roads.ts'
 import {isGardenPath,isLawn} from '../world/ground-cover.ts'
 import {lawnTile} from '../roma/plaza-stone.ts'
 import {estuary} from './estuary.ts'
@@ -12,7 +13,7 @@ import {asphaltMaterial,pavementMaterial,type Surfaces} from './materials.ts'
 import type {Obstacle} from '../sim/physics.ts'
 
 export const practiceRail:Obstacle={x:72,z:-5.45,width:2.7,depth:.12,height:.86,yaw:Math.PI/2,vault:true}
-type Lamp={x:number;z:number;y:number}
+type Lamp={x:number;z:number;y:number;deck?:import('../roma/straits-light.ts').DeckLamp['deck']}
 export class Avenue extends Group {
   readonly lamps:Lamp[]=[]
   readonly obstacles:Obstacle[]=[]
@@ -54,7 +55,7 @@ export class Avenue extends Group {
         continue
       }
       streets.strip(strip,-.008+Math.max(-.001,Math.min(.001,r.layer*.0007)),2.05)
-      this.details(r,crossing,junctions)
+      if(!isMarineRoad(r))this.details(r,crossing,junctions)
     }
     ground.addTo(this,this.sidewalk)
     paths.addTo(this,this.walk)

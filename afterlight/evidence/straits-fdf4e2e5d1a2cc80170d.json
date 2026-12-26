@@ -1,0 +1,264 @@
+{
+  "build": "fdf4e2e5d1a2cc80170d",
+  "walks": [
+    {
+      "key": "chromium-walks-auto",
+      "report": "ea59f1da0ebd0915bdff4e177430c4d9759c77144f585c9d4e21acd571218d3d",
+      "screens": {
+        "guide-roma": "ce68debac2ee9ebf9adec12a7d09730de377a3680ec0373a0605f5b70634f685",
+        "roma": "e956318ac1008efd19cc5ac6b822fa3c90698c70fe3f03805c03e7dc0508b63a",
+        "xian": "84bac7d8df7729025840dc3758cae65d62c22a1b9895784e7f78eda5ac1e8986",
+        "alameda": "931fc726eec27a414a4e1c04cc083a3dc6b0af0a03ffeaf31a5d4369aaac9ce0",
+        "garden": "8a070486ec68aa2ab05df113baa7101026dc61dfe2eda572f6675144d42bb7f2",
+        "guide-lotus": "ef4eecb1c2656cb5826a2e75d31b271f76ec745261f9b35693cf1b009ea155b1",
+        "lotus": "8a32e78b69b70166e7f4c06dd635a97442deaaf16e1721fb837fef44087de834",
+        "play": "531fbf339f0a7197e43566590e295eebb895ef9b619405ff8de0be4c7bff1a75",
+        "art": "e02eec9acae8d126f86ef536444cbbe156402d0d1ba0588a4c803cc1de95e246",
+        "ccm": "faf9b33785424dea8e1e497ba8c1dfae11082c880268cc659fc90d41fb47d716",
+        "guide-star": "2203d795703e1db095385ea33589fd6eb5222ac264e1f5f5fb30d55f21400aac",
+        "star": "0f36114e108e80427fc4c6d1c828487637a039956dd860ecd94c326c602ec10c",
+        "arc": "5508cb83b06c0659867f0e61b76bdb90046d3d165b8309a86ca098e72b5d4026",
+        "wynn": "bdb2037a16772d2482220140fc95634e8ced4a8235d861cabc3b4a4bf315e66f",
+        "mgm": "8f1ab4e0167bf8a87969be502af1f01b40cc71711b513f1d6cbd153fd4b1e6e2",
+        "roma-night": "3038c6655376a9a8396ea137c8e5184bf420fa27924150161fd67c50d17708f3",
+        "map-390": "7c0f032e60d1a0fa597f588f750316fdbeca354cfa6dcd07e5a4fb10ba9f094f",
+        "map-844": "1b10f0c52e851e19c3aaec70266f448458169212269ca64cd338bb53d84c92ab",
+        "map-320": "65ef092890dc4363a75597c0e60397a407e7b7f973d12da892c07f76761d7163",
+        "map-568": "1d62ab56aa8d749d8f0f0d23d7ef1591680da5c79a4413b9f543c605ba64237d",
+        "mobile-ccm": "81275ea32aa2cd402e59a9539fb1c54aab3a4be45aad95df400da5abada7a82e",
+        "mobile-lotus": "59f5b4388922e903849ce9a7b792658972b812134094a5f2340aa7fbe957a6ed"
+      },
+      "distance": {
+        "roma": 4.073,
+        "xian": 4.002,
+        "alameda": 4.073,
+        "garden": 4.073,
+        "lotus": 4.073,
+        "play": 4.042,
+        "art": 4.05,
+        "ccm": 4.027,
+        "star": 4.042,
+        "arc": 4.159,
+        "wynn": 4.074,
+        "mgm": 4.029,
+        "roma-night": 4.073
+      }
+    },
+    {
+      "key": "webkit-walks-webgl",
+      "report": "8bb96e5fe89ec7cd8dd77adcb0ad6c7fc797ac62992dd5092d5f1d3859414f93",
+      "screens": {
+        "guide-roma": "a3e3c1f60cd447d654adc8fa5c2b5ee30742b54e038b9060572fb00323b8770d",
+        "roma": "5dc6a0b3323b5f89464b828c020daa835d5b32373500a9767e6f061cc72d4f2b",
+        "xian": "28325fa0a8b5956be2bac184a91690208eab4be10a6035ca6af98013f05c978b",
+        "alameda": "99de06386ce9dc5e551a885da886eb4bc05808a149dc97ee5c7a28a99749eb4a",
+        "garden": "b28ee511724c8cea56e70c42184546b5b9a40a5f12faf88c4632701d5e5922de",
+        "guide-lotus": "4b17760de92a7b5712a1a26dcde66dbb24c094518776d6412338186e969ca010",
+        "lotus": "05cf0b991292e56b7e56b3395bfa8f4a7956f5dcc624376a4dcb4a20e17013dc",
+        "play": "89d613414d366363dcd8dab778d799b0b38fcc4075f28f5b940049a32e518c8b",
+        "art": "e5cc8909c6371e1d8ae7c300cc2c982aa12a45c8dbfbe88e20f2edb4454f651d",
+        "ccm": "d9046d3282e520a8b5cea84981487e3ca4917fa7210f7268ee59a544507e53f2",
+        "guide-star": "49867a73a8bd9873ec3d34c98fcfabb49c20f3409f48cad1fb175d7c79d80fa6",
+        "star": "bdb6ffa561eb6b2446141a2594c719655336edd3d3b07133c1dc2872524cc4e6",
+        "arc": "dfb0e911d5dda69c4aa5b5a7681c3cf7f8bddfce2f029fc2b7de4245c7b3614f",
+        "wynn": "41fa08337369dc7cdd9882a803cd5d79502efdd159e3795cbc409f73e2dec5f8",
+        "mgm": "69974930f1b250df9eaf42608376cf746d7d49e7b88164f1bc00bfcbcd8e81be",
+        "roma-night": "b241ac9563cca74edd6dba0fe314748157ea80c8c04034c56f0fdab3fdc32215",
+        "map-390": "b2a27a834399cf148c129dbe5eccc3f8eb40a4d41d536393cbaaf7db07c68524",
+        "map-844": "315e40cc6f532671b21862b0ffbc59c2797c73961dffdd902fdbe3e0fbcdbcf1",
+        "map-320": "e74248f4877cf449d1c4e1f2a8f3daa744b910bd4137b6afd4e89cab5c23c097",
+        "map-568": "a1bcada9104210ce90306412b9fdb97ba75eeb22cd83fd6d3d7f461c86c38ea4",
+        "mobile-ccm": "7a8a98fa622cb942a2c86e5dea17615c670555c810345396a7384e5fea0636e7",
+        "mobile-lotus": "3ec0004e640366e775e3d6415b4c08104d882e753de7ebcb7ffd8335f11f3c3f"
+      },
+      "distance": {
+        "roma": 4.073,
+        "xian": 4.002,
+        "alameda": 4.073,
+        "garden": 4.073,
+        "lotus": 4.073,
+        "play": 4.042,
+        "art": 4.05,
+        "ccm": 4.027,
+        "star": 4.042,
+        "arc": 4.069,
+        "wynn": 4.074,
+        "mgm": 4.029,
+        "roma-night": 4.073
+      }
+    }
+  ],
+  "views": [
+    {
+      "key": "chromium-district-webgl",
+      "report": "9853229fa930cee3b7e5a94a72d0aab44af5fd26423c193cfd173dc5362dbb6e",
+      "backend": "WebGL2",
+      "hour": 15.9,
+      "rain": 0,
+      "screens": {
+        "west-avenue": "3bb5163258c61144075fa77ac2558c0cb51dbdc7c8c1c46795c86331ed1054ee",
+        "mgm-wave": "15b9540fafb32bd235f2021b0c831af08d055a35ddbb91f3557c46a313079966",
+        "governor-road": "490005fda99083e90ae72b905372d83ab1e92cf18f3f3c1a9515758de58c9b1b",
+        "friendship-road": "e0227bb648a7b1a35a6bcb3fab2b4e6360a14311af4e296408bbb7c3ffb89fca",
+        "sai-van-portal": "65b809238b3124c7fba75e0c6d6855cda997513a5827a832f4420049f77bfb31",
+        "sai-van-approach": "0adfa989a96236e63f044f8689f535fa3d6521fefcf1a58f773b266b40f4739a",
+        "macao-truss": "4a80748973e486248140b50203a0629de7386deb285776ecf922821cdf1099fc",
+        "macao-south": "11e8d730cac291b0b2f5d706d817eaff1e3e5828b2c0ac51e196f4403e5be446",
+        "friendship-view": "60152dd9a463702695130510cec29043cc250be80989a1ed195e18ee693d4ce9",
+        "lotus-west": "6fb8ace3265e4d681f043881ebf8f9b493eb55552d8a047987b04ab945b93012",
+        "coast-east": "1708a0e8f0de0a9cc7baaad0a3e63c838da10be8cd4c7af6363743cc83aaef5b",
+        "star-cross": "25e3bb21485c537f27822207d46e5dd84eecbc2ef2b739af3cd800cf272ecb0f",
+        "wynn-front": "66c09f66a05c97d28ec3317ccabab115953eb2c88b9776cc04caad6454d8d913",
+        "mgm-carport": "400d32a3d238d5862099c70b75fc181e6727a3ef5987684545b950dd8d9267d1",
+        "mgm-forecourt": "a1576bfe974056e0ea2305693108431e0cf77c6c30badf102c1c1cba9137ccbd",
+        "mgm-approach": "c704d516735e56b810ed2a9608f5d193d90ab1172faa2b66caf6814d44a65561"
+      }
+    },
+    {
+      "key": "chromium-district-auto",
+      "report": "82976cd1a77755e3f6665765f6ccff1f4534dca0ce51b61762b16cdeb56b0798",
+      "backend": "WebGPU",
+      "hour": 15.9,
+      "rain": 0,
+      "screens": {
+        "west-avenue": "bd9b918ff41c189f207ec28bcad88ea5154760b3e46b67f350066f14804abff7",
+        "mgm-wave": "e5a5521411d9086e176d979589ba506e04ec00ff408a1126e3488d5ff6c087e1",
+        "governor-road": "10588c092a5d9d9f2b77449925f5c44df0991b7b988e4425099e5c07156b4a45",
+        "friendship-road": "9c811531901524024a9eec6393f718f81937b7ac7e743ce585e818a22cdeeab4",
+        "sai-van-portal": "c3dcb4632343ad4cfd250780db86ad1c821035158a44406c3678b2c45dc9019e",
+        "sai-van-approach": "971e2370e45988f5df93461427c336fd1dc4c33ae53b6633f3131bf858c36f7d",
+        "macao-truss": "774ce475a2e9915b85d27ad541b6c13160cb217a8b145ffa946cb499ce498faa",
+        "macao-south": "be29a4811a6555489f6fa3bc5c8d2c0ec699901643558640c3cbe2795141a819",
+        "friendship-view": "e371cd3a09f5daaef8972060198d8adc0a9378c537d0dc17e326ea852e895520",
+        "lotus-west": "2296f6d885b263aa8c0900185ff8649b646af59335ec4255cd7b282a11839afb",
+        "coast-east": "8caa5560477fdfa1a3cbd5339f89c338a9071768877ad295707fc586a990beb0",
+        "star-cross": "389daa833f799568079cfd0e5220654916343ed33f67f8abd7a128076dbfa6d4",
+        "wynn-front": "2dad15afdc513ef59a84c703e8224e0a5cccfad403fb17316f909c7139a1e5fe",
+        "mgm-carport": "861b6cc91978334c82f0be315c3da1031c0642fd94cf43f801d0f87000fafc02",
+        "mgm-forecourt": "e244f77e12d9f7ae23e94869dd8a9ee78c17de32b664d5867420f613e928628b",
+        "mgm-approach": "e6560ee53283edd75b5c34b71b0713b1095f301d9f087c784b7dfa41420e9098"
+      }
+    },
+    {
+      "key": "webkit-district-webgl",
+      "report": "8d76cde4bfbcd1a9bda2e2f4a631404d989a2e6973debdf60588607730e1b1d4",
+      "backend": "WebGL2",
+      "hour": 15.9,
+      "rain": 0,
+      "screens": {
+        "west-avenue": "47f3c437480cbf74501577f985fb56a79d7f1333755f898ec1ca00d9585c3671",
+        "mgm-wave": "d98c3e07f9689cb9c27a874fd6e0e75e2df6cb938e3c6604f179108810758d33",
+        "governor-road": "5f25070c0b3db7f07403a54d79a2165296b868039a7369af5ddf9e84069aaa78",
+        "friendship-road": "fe522e3f4984e4fc31f8b69b766ce92fb24f8cf5e8ae10a6836899f91115b3f1",
+        "sai-van-portal": "fe88c51438e26426f1173e121c2a1e394e08e0a13cf1ddc564399e2745519edc",
+        "sai-van-approach": "3459373cd753f97c7c1b8be5c6c34befa61323b2fa5a14a0955c75a8b23f58f0",
+        "macao-truss": "bc671b758c413e7d72145fb360c7e4e79fb8f605454b1f78aa2b33416af2f346",
+        "macao-south": "e7d2a10dc043201f9174716448cd200d21097cda86279a7d8e21024d4c203b64",
+        "friendship-view": "75711d5ba89a0ad2c893fae24ab5dc5d3f5feec607f0d9a46264b9749585ecd4",
+        "lotus-west": "e3a31f607947caf9981dcc7eb5865a6f2050c24525aaa52dafe2bd86a9e24ea1",
+        "coast-east": "54879b75954c03a987274e5046a074432bb5d755f4384df48f3d38a23d375132",
+        "star-cross": "2c67a0d4898bb42b4776f30782a5971302907e08cfb5e79ca78107663ccd5b2d",
+        "wynn-front": "c744beff1f0cdbdd756eb50765ac04af0809b496fb731766e1b7d06f74ae9110",
+        "mgm-carport": "e129da632e2a9faa3d0c222e0767849aae4f1fc9a6e74384c29ee7023eb85f5b",
+        "mgm-forecourt": "a274a137e29a9cfe958708bb9e8dcafe3cf0a34d26c27e79c33446a2c8a23da2",
+        "mgm-approach": "7cb99d57b7bc8961731c69f436786e819315cea0bd04d8dabf07a53f2b650318"
+      }
+    },
+    {
+      "key": "chromium-district-webgl",
+      "report": "409b56621e9c07943878f61a07364cd5ad42a693e7a55b452ab7f89870e1f8bc",
+      "backend": "WebGL2",
+      "hour": 20.3,
+      "rain": 1,
+      "screens": {
+        "west-avenue": "ae6a0698beb9ab0329f33a94925c057c397b9aabcdf5b875ad8d527906c297a6",
+        "mgm-wave": "b5180e8127fba474bdce29f0d3b5bf1c75dfc192072f870cfb758c600519e175",
+        "governor-road": "8542a3c6dfdb3ef545731b933ba007ada1c4b54eece3c1ba92a5d1518097d0bf",
+        "friendship-road": "9360186f40d6d77059057ad8c9df6d7a3a3a6b42e38f3dc40c08a7f16bf0555f",
+        "sai-van-portal": "4ac887da2e8b19b6d45f995590f011cb3dac71ce236dfd19fa5c494b8a6b2ac9",
+        "sai-van-approach": "106a0abc32adcd1d90e014f84d885997a1c7a67e2b16d6dcf5e435ec7f834e5e",
+        "macao-truss": "b33804e8063490a19255597c92c331db5c9043fb315bd24a3444c04863146531",
+        "macao-south": "6a4b467a112529a80e3edf809a9c28ed6078abf8fc0a62b75231024943fff41c",
+        "friendship-view": "4f23a0f05f4761c6423b6499b475e19271ac194bb8c71cbc7bc063af78c2624c",
+        "lotus-west": "2c00d952f6024f0d48988d9ef2c20f2e0a4b72b497939c469a16e9ad2ee84973",
+        "coast-east": "c569f3f35af367987ebc62914d4226ebb222df6583e370cc137f680de9240a47",
+        "star-cross": "c9d0dc674778e4b952c53d9bbac96eeb5120956d4ada8a86c61c2e019e0697e2",
+        "wynn-front": "0bce4865e55df08017183308a35809274d7285771039f83025f3ec8aa5615e98",
+        "mgm-carport": "616bd3d6b5e7c35da434037d42295eaa39b4c831194628a07487551580eda956",
+        "mgm-forecourt": "50d98b5d0e2133fc7f0115fc901c2d1ab51d01c8bc5979dabe48ee4ac934e046",
+        "mgm-approach": "13ab384a7d73622dbb0ffce5fc36e4d8573da0f595b38fc57863bc3d18a85048"
+      }
+    },
+    {
+      "key": "chromium-district-auto",
+      "report": "cf806091cc435e57683825052b319be60f98b2c6e579024895c4f6b57bc6d1af",
+      "backend": "WebGPU",
+      "hour": 20.3,
+      "rain": 1,
+      "screens": {
+        "west-avenue": "15992e9bee0cef77f868ce88ddad87bce0882adfe165e8c3441016315ca09b90",
+        "mgm-wave": "d441f5548b5804d9b5ae45e20f2b293f9c9bc43102a10d78e697d7a627aaeab5",
+        "governor-road": "febb5fe2fc74867738c622e9263cdc50f4a4df66135024eb6668c92655a2e6ba",
+        "friendship-road": "e70c3751f327eb729ac0c2e712cdb3fab42aadef8096e0136e168f519facfa42",
+        "sai-van-portal": "4fc2365eac0e2ad4ee859e713a83385edc732bc03a8b3e7075bbdbf96051bbc6",
+        "sai-van-approach": "aa29dc636d278edfb830464af1ec92520de1f91fc91501f5c150c7d4f2c44765",
+        "macao-truss": "550f3d175cef59986ec9c9bc28dfc5bdf01b8ab773da8a38cd6375ae63ee762d",
+        "macao-south": "844e1cf40d823e82d9044fc782527076e7315cab73f3ed234dda1bbc709f4b83",
+        "friendship-view": "e98fa084a4ee7a73dc10e69bdd80f0c3cb355e2ffcb29a16b5b5afcbdcc97afa",
+        "lotus-west": "a3c71690a3c3bbc782e3ae1ee6fd5456c30b415414a9c572156e3007a5a72f7e",
+        "coast-east": "6aaefd985a6640d464d6526b7c1e76605dc52fbbd44231ae1c030f9e1765e692",
+        "star-cross": "5049e64655234c3a02a34bda7554fb4e9d269caaf7c94f4729a91aa1ea3e9633",
+        "wynn-front": "89d7d5b1401eb2dc3cfd8fa27b6a143b3b17174609c06d85b985349a4fc39436",
+        "mgm-carport": "df4af592d4fbe246bc1677a8a38c9c80c7b87b0ce79213f1fcb81b1fd9622f00",
+        "mgm-forecourt": "f4ad4c7bc816a5a968e0620271b63a35ea0a4cb424b17dc2b7bc66490ba538b0",
+        "mgm-approach": "a05092bcce10b87b38be7216cfd6c015b5a750f48e5c0d8c3ec2d491b39f2e35"
+      }
+    },
+    {
+      "key": "webkit-district-webgl",
+      "report": "1bb2ac7f5fbf519228e6924c42641f446c6873aaf7b956133f371d6ab4548b85",
+      "backend": "WebGL2",
+      "hour": 20.3,
+      "rain": 1,
+      "screens": {
+        "west-avenue": "0fa84bf3708c245a6fde192c4e9ded91ca695cc87a9d7010024e6d2ead2588a4",
+        "mgm-wave": "e0e2cab79b0b638c729aafc8787940375e3c3bc8cb13ffd9e85fc7c4b10252b5",
+        "governor-road": "de83dbf9178bfa6de9b2b2abe98b721ad55493da3d119184532682fe35a5a135",
+        "friendship-road": "5d04bdebc986839fb08b5584c48b796d0c460d240fb929610721cc60ffa8f615",
+        "sai-van-portal": "f9ad6d5c83832a468a7dacfca9d36505510c32b1b1e47441c6c13bebdccba8cc",
+        "sai-van-approach": "c9561dfc034ccd239a09e86f51b8c73d0599c83b044e74a7eb8802bd4f57427e",
+        "macao-truss": "0326e6a0e3e46eb0b7d7cb5ba27af3b35282b31af76801d50d73d4deb836be36",
+        "macao-south": "4588465f008d4bd5c5114db1da1876d2a3e61bf26272421420a8c02252ce95a3",
+        "friendship-view": "e8b6513a9235b3da3592a4e5ba8e04763338c1770497a86b1afabb668325a525",
+        "lotus-west": "f7d230ef6b63f6cd1252ae678aa8809276c69586b8ce78f98f2e58468554d52a",
+        "coast-east": "92c115ccc147bcab032458f4edf4e21e83c1e28bbb76995a20b867376a6c2bd0",
+        "star-cross": "afe33a9697d47659a34797baed1fb3f1f25fbe8447f52a67462ff8fad4ec9ca4",
+        "wynn-front": "0e93be9757c466e5f717e9967cf4cc692d7d0c864ccaed8e386fd0db4d8b5b39",
+        "mgm-carport": "195874581761c90af9ad1e794d5c6203245af5d18698d12b692a3ba05cf685bc",
+        "mgm-forecourt": "6d61cd62cb4e9679f7c422bba5d1b8d09a3045a2c3effd69c339d14c28ba059b",
+        "mgm-approach": "a9f7f65535ec935e66de32e23f5e78bfbd4cf2280f27f9daa0932eca9d708b93"
+      }
+    }
+  ],
+  "streetReleaseCredit": 0,
+  "physicalDevice": false,
+  "lotus": {
+    "views": 23,
+    "kilometre": [
+      {
+        "n": 18,
+        "height": 10
+      },
+      {
+        "n": 26,
+        "height": 13
+      },
+      {
+        "n": 18,
+        "height": 10
+      }
+    ],
+    "report": "4e050e3a14b560f8d45cc6983138fd51774cd0eda61e8eb7d0bcb053ec82526b"
+  },
+  "ci": "33e4b7c7c7335488e9d13220bad508b052c862f29e35cf69f8d5801b745d5e61"
+}

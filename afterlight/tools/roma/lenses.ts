@@ -62,7 +62,7 @@ async function districtWitness(id:string,eye:Triple,to:Triple,hour:number,wet:nu
  function measure(){
   const {roma}=waterfront
   const entries=[['district',scene.block],['avenue',scene.street],['garden',waterfront.plaza],
-   ['promenade',waterfront.promenade],['xian',waterfront.xian],['arts',waterfront.gardens!],['coast',waterfront.coast],['east',waterfront.east],['west',waterfront.west],['horizon',waterfront.horizon],['bank',waterfront.bank],['school',roma.school],
+   ['promenade',waterfront.promenade],['xian',waterfront.xian],['arts',waterfront.gardens!],['coast',waterfront.coast],['east',waterfront.east],['west',waterfront.west],['horizon',waterfront.horizon],['straits',waterfront.straits],['bank',waterfront.bank],['school',roma.school],
    ['hang-kei',roma.hangKei],['parked',roma.parked],['sightline',roma.sightline],['fixtures',roma.furnish],['paint',roma.paint],['road',roma.ground]] as const
   for (const [name,layer] of entries)layer.traverse(obj=>{
    const m=obj as import('three').InstancedMesh

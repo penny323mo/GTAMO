@@ -235,7 +235,8 @@ class Game {
       this.player.step({yaw:ctrl.yaw,forward:ctrl.forward,right:ctrl.right,run:ctrl.down('ShiftLeft','ShiftRight'),jump:ctrl.take('Space')},dt)
     }
     for(const {motor} of this.cars)motor.step({forward:ctrl.forward,right:ctrl.right,brake:ctrl.down('Space')},dt)
-    const h=surface(scene.district,scene.altitude,a.x,a.z,this.drive?a.y:this.player.ground)
+    const ground=surface(scene.district,scene.altitude,a.x,a.z,this.drive?a.y:this.player.ground)
+    const h=this.waterfront?.motion.settle(a,x,z,ground)??ground
     if(h.kind==='sea'){
       a.x=x;a.z=z
       if(this.drive)this.drive.speed=0

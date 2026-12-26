@@ -128,10 +128,10 @@ export class ContactPools {
     this.contact.material.opacity=.77
     this.spill.material.opacity=(.17+.24*wet)*night
   }
-  private mark(p:Pool,x:number,y:number,z:number,w:number,l:number,yaw:number,color?:number,intensity=1){
+  private mark(p:Pool,x:number,y:number,z:number,w:number,l:number,yaw:number,color?:number,intensity=1,slope=0){
     if(p.count>=p.instanceMatrix.count)return
     const c=Math.cos(yaw),s=Math.sin(yaw)
-    this.m.set(c*w,0,s*l,x,0,1,0,markLevel(x,z,y),-s*w,0,c*l,z,0,0,0,1)
+    this.m.set(c*w,0,s*l,x,0,1,slope*l,markLevel(x,z,y),-s*w,0,c*l,z,0,0,0,1)
     p.setMatrixAt(p.count,this.m)
     if(color!==undefined)p.setColorAt(p.count,small.setHex(color).multiplyScalar(intensity))
     p.count++
@@ -180,7 +180,12 @@ export class ContactPools {
     }
     if(this.dark<.02)return
     for(const lamp of street.lamps){
-      if(close(lamp,70))this.mark(this.spill,lamp.x,0,lamp.z,7.4,8.3,0,0xffba70,.49)
+      if(lamp.deck){
+        if(!close(lamp,110))continue
+        const {level,yaw,slope}=lamp.deck
+        this.mark(this.spill,lamp.x,level,lamp.z,10.1,18.5,yaw,0xffc887,.67,slope)
+        if(this.wet>.02)this.mark(this.spill,lamp.x,level,lamp.z,1.58,24,yaw,0xffdeab,.51*this.wet,slope)
+      }else if(close(lamp,70))this.mark(this.spill,lamp.x,0,lamp.z,7.4,8.3,0,0xffba70,.49)
     }
     for(const shop of shops){
       if(!close(shop,70))continue

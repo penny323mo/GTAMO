@@ -2,6 +2,9 @@ import type {Point} from '../world/types.ts'
 import {edge,edges,locate,type Edge} from './sightline-kit.ts'
 import {at,rnd,Site,tone} from './west-kit.ts'
 import {arch,door,podium} from './west-fronts.ts'
+import {starStreet} from './west-star.ts'
+import {mgmOpenings,mgmStreet} from './west-mgm.ts'
+import {wynnOpenings,wynnStreet} from './west-wynn.ts'
 import {wynnPodium,wynnCourt} from './west-anchors.ts'
 
 export type Source=(id:number)=>{points:Point[];top:number|null}
@@ -54,7 +57,7 @@ function curtain(s:Site,p:Point[],from:number,to:number,floors:number,glass:numb
 export function mgm(get:Source){
   const s=new Site('mgm',-576,178,150)
   const base=get(192179915),tower=get(605485397),h=base.top!,height=tower.top!
-  podium(s,base.points,h,0xbcab8f,0x354a53)
+  podium(s,base.points,h,0xbcab8f,0x354a53,undefined,undefined,mgmOpenings)
   // Three continuous but offset wave sections. The underlying two shoreline splines
   // come from the measured way, including the narrower return at either end.
   const steps=[h,52.4,85.8,height]
@@ -66,28 +69,9 @@ export function mgm(get:Source){
       s.mid.body.trim(f,f.l/2,steps[j]+.19,.285,f.l,.376,.56,0x433731)
     }
   }
-  // The Praceta face and the harbour drive have distinct hotel approaches.
-  const front=edge(base.points.at(-1)!,base.points[0])
-  const south=edge(base.points[7],base.points[8])
-  for(const [f,u] of [[front,91],[south,81]] as [Edge,number][]){
-    const w=36
-    s.mid.body.trim(f,u,12.2,.71,w,13.9,.81,0xba9a67)
-    for(let i=-7;i<=7;i++){
-      const z=.79+1.41*Math.cos(i*.187)
-      s.mid.body.trim(f,u+i*2.18,12.45,z,2.15,13.20,z-.69,tone(0xc1a171,.89+.16*Math.cos(i*.61)),[9,8])
-      s.near.body.trim(f,u+i*2.18+1.061,12.45,z+.044,.053,13.13,.14,0x5e5141)
-    }
-    for(let i=-1;i<=1;i++)door(s,f,u+i*8.6,7.41,'round')
-    // Champagne ribs follow the curved cladding above the city drive.
-    for(let i=-31;i<=31;i++){
-      const dx=i*.484
-      const z=.97+1.51*Math.cos(i*.042)
-      s.near.body.trim(f,u+dx,11.91,z,.088,12.47,.368,0xd7b975)
-    }
-    s.mid.body.trim(f,u,5.05,4.76,w,.408,4.82,0xc0a575)
-    s.mid.body.trim(f,u,5.29,4.81,w+.19,.103,.48,0xf2dd9e,2)
-  }
-  for(const f of edges(base.points)){
+  mgmStreet(s,base.points,h)
+  for(const [i,f] of edges(base.points).entries()){
+    if(mgmOpenings.includes(i))continue
     if(f.l<21)continue
     const count=Math.floor(f.l/13.7),w=f.l/count
     for(let i=0;i<count;i++){
@@ -103,7 +87,7 @@ export function wynn(get:Source){
   const s=new Site('wynn',-615,-95,156)
   const w=get(192179929),e=get(192179934),annex=get(378721696)
   const deck=23.1
-  podium(s,wynnPodium,deck,0xd5b68b,0x3b3434,wynnCourt)
+  podium(s,wynnPodium,deck,0xd5b68b,0x3b3434,wynnCourt,undefined,wynnOpenings)
   // The low Encore envelope overlaps the larger podium. Only its projecting collar is raised.
   s.far.body.solid(annex.points,deck,deck+1.14,0xc09d77)
   curtain(s,w.points,deck,w.top!,24,0x773c32,0xd6a770,2,3,.91)
@@ -117,7 +101,9 @@ export function wynn(get:Source){
     }
   }
   // Long classical gallery around the real central court and lake-facing hotel drive.
-  for(const f of edges(wynnPodium)){
+  wynnStreet(s)
+  for(const [i,f] of edges(wynnPodium).entries()){
+    if(wynnOpenings.includes(i))continue
     if(f.l<11)continue
     for(const y of [6.54,18.87,21.31]){
       s.mid.body.trim(f,f.l*.5,y,.54,f.l+.021,.39,.57,0xe3cdac)
@@ -134,7 +120,7 @@ export function wynn(get:Source){
       for(const k of [-1,1])s.near.body.trim(f,x+k*(w+.15),11.71,.56,.47,10.28,.59,0xead4ae)
     }
   }
-  for(const [i,centre] of [[28,67],[0,39],[5,114]]){
+  for(const [i,centre] of [[0,39],[5,114]]){
     const f=edges(wynnPodium)[i]
     const x=Math.min(f.l-12,centre)
     if(x<12)continue
@@ -233,43 +219,9 @@ export function arc(get:Source){
 export function star(get:Source){
   const s=new Site('star',-411,-214,61)
   const plinth=get(422413329),tower=get(422413327),h=plinth.top!,p=plinth.points
-  podium(s,p,h,0x794238,0x314651,undefined,'star')
+  podium(s,p,h,0x794238,0x314651,undefined,'star',[3,4,5,6,7])
   curtain(s,tower.points,h,tower.top!,21,0x416079,0x9eaeb6,4,1,.38)
-  for(const f of edges(p)){
-    if(f.l<.27)continue
-    const w=f.l
-    for(let j=0;j<13;j++){
-      const y=9.74+j*5.90
-      s.mid.body.trim(f,w*.5,y+2.75,.49,w+.013,.32,.51,0x918982)
-    }
-    s.mid.glass.face(f,0,w,6.37,9.56,.091,0x9fa9a3,[12,13])
-  }
-  // The street-facing screen has a wave-shaped ceramic inlay behind articulated rails.
-  const street=edge(p[6],p[3])
-  const lo=10.06,hi=h-.58,width=street.l
-  for(let j=0;j<45;j++){
-    const y=lo+(hi-lo)*j/45,top=lo+(hi-lo)*(j+1)/45
-    for(let i=0;i<40;i++){
-      const a=width*i/40,b=width*(i+1)/40
-      const curve=Math.hypot(a*.74+9,y*.73-11)*.61
-      const strip=.68+.15*Math.sin(curve)+.11*Math.sin(i*.42)+.09*rnd(i*55+j)
-      s.mid.body.face(street,a,b,y,top,.67,tone(0xb1b6a6,strip),j%3===0?[14,15]:[15,14])
-    }
-  }
-  for(let j=0;j<=13;j++){
-    const y=lo+j*(hi-lo)/13
-    s.mid.body.trim(street,width*.5,y,.998,width+.047,.398,.651,0xd2cbbb,3)
-  }
-  for(let i=0;i<=36;i++){
-    const x=i*width/36
-    s.near.body.face(street,x-.043,x+.043,lo,hi,.719,0x877368)
-  }
-  for(let i=0;i<5;i++){
-    const x=width*.5+(i-2)*9.27
-    door(s,street,x,7.63,'linear',3)
-    s.near.body.trim(street,x,7.48,.65,9.31,2.77,.68,i===2?0xb9b39a:0x839695,[12,13])
-    for(let j=0;j<6;j++)s.near.body.face(street,x-4.42+j*1.54,x-4.34+j*1.54,6.21,8.79,.69,0xdadbcf)
-  }
+  starStreet(s,p,h)
   const plaza=edge(p[2],p[0])
   door(s,plaza,plaza.l*.51,7.56,'linear',3)
   return s
