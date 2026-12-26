@@ -3,6 +3,7 @@ import { Bone, Group, Mesh, MeshStandardMaterial, Quaternion, Skeleton, SkinnedM
 import type { VehicleKind } from './chassis.ts'
 import { mounts, steerControl } from './mounts.ts'
 import { acquire } from './pool.ts'
+import { nearResident } from './npc-near.ts'
 import { Surface, type Point } from './mesh.ts'
 
 export type PersonAction = 'idle' | 'walk' | 'run' | 'jump' | 'vault' | 'drive' | 'guard' | 'strike' | 'dodge' | 'counter'
@@ -496,6 +497,8 @@ function personSurface(rig: Rig, variant: number, hero: boolean, level: 'high' |
       face(g, rig.ids)
       torso(g, rig.ids)
       for (const s of sides) limbDetails(g, rig.ids, s)
+    } else if (!hero && level === 'high') {
+      return nearResident(g, rig.ids, cast[variant])
     } else {
       pedestrian(g, rig.ids, variant, level === 'high', hero)
     }

@@ -1,10 +1,12 @@
+import {handles} from './curb-access.ts'
+import type {Axles} from './curb-axles.ts'
 import {
  type Point,Loft,pi,tau,clamp,mix,smooth,power,spline,sample,coat,glass,
  seal,dark,under,satin,metal,rubber,lens,smoked,alloy,silver,chrome,red,pulse,orange,reflect,bright
 } from './parked-geometry.ts'
 import {wheel} from './parked-wheels.ts'
 
-export function fourWheeler(g:Loft,van:boolean,variant:number){
+export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
  // The two family vehicles share a wheelbase, but not a greenhouse.
  // The lower touring body keeps its rake and tail signature at every LOD.
  const touring=van&&variant===1
@@ -71,7 +73,7 @@ export function fourWheeler(g:Loft,van:boolean,variant:number){
        g.grid(touring?rubber(0x323937):coat,count,g.fine?4:1,(u,v)=>trace(u,v*.031,.005+.008*Math.sin(pi*v)))
        g.path(seal,sample(count,t=>trace(t,0,.004)),.008,g.fine?6:4)
      }
-     wheel(g,s*(w-.137),axle,radius,van?.207:.224,variant)
+     wheel(g,s*(w-.137),axle,radius,van?.207:.224,variant,false,rig)
    }
    if(g.mid){
      const sillZ=axles[0]+arch+.007,end=axles[1]-arch-.007
@@ -167,22 +169,30 @@ export function fourWheeler(g:Loft,van:boolean,variant:number){
  if(g.fine){
    // The cabin is hollow. Seats, headrests, dashboard, rear shelf and steering wheel
    // remain visible through the individual, lightly tinted glass panels.
-   g.pad(0x121b21,[0,.875,(rearBase+frontBase)*.5],[1.64,.123,frontBase-rearBase+.035],.08)
+   // The parked cabin uses a dark occluder. Leave a clear driver's footwell
+   // and continue the rear shelf, passenger side and front seat when occupied.
+   if(rig){
+     g.pad(0x121b21,[0,.875,(rearBase+.053)*.5],[1.64,.123,.053-rearBase],.08)
+     g.pad(0x121b21,[.421,.875,(frontBase+.045)*.5],[.803,.123,frontBase-.046],.08)
+     g.pad(0x22272d,[-.394,van?.505:.377,van?.707:.563],[.465,.105,.485],.29)
+   }else g.pad(0x121b21,[0,.875,(rearBase+frontBase)*.5],[1.64,.123,frontBase-rearBase+.035],.08)
    g.pad(0x28323b,[0,.962,frontBase-.154],[1.54,.087,.3],.29)
    for(const s of [-1,1]){
      for(const z of van?[.387,-.53,-1.51]:[.247,-.737]){
        const x=s*.393,y=van?1.278:1.103
        const hide=variant?0x56473a:0x1c222a
-       g.shell(rubber(hide),'y',[[.865,.216,.101,x,z],[y-.036,.209,.09,x,z-.058],[y,.173,.069,x,z-.065]],12,.45)
+       g.shell(rubber(hide),'y',[[rig&&s<0&&z>0?(van?.48:.379):.865,.216,.101,x,z],[y-.036,.209,.09,x,z-.058],[y,.173,.069,x,z-.065]],12,.45)
        for(const a of [-1,1])g.rod(alloy,[x+a*.063,y-.023,z-.063],[x+a*.063,y+.077,z-.074],.009)
        g.oval(rubber(hide),[x,y+.097,z-.066],[.132,.085,.072],11,.56)
        g.path(0x72706e,[[x-.139,y-.012,z+.008],[x+.139,y-.012,z+.008]],.004,4)
      }
    }
    const steering:Point=[-.394,van?1.134:1.073,frontBase-.439]
-   g.torus(rubber(0x23272a),'z',steering,.168,.016,22)
-   g.oval(satin(0x32383d),steering,[.07,.054,.039],10)
-   for(const d of [-1,1])g.rod(0x181e23,steering,[steering[0]+d*.161,steering[1]+.018,steering[2]],.021,.012)
+   const control=rig?.control??g
+   if(rig)rig.pivot=steering
+   control.torus(rubber(0x23272a),'z',steering,.168,.016,22)
+   control.oval(satin(0x32383d),steering,[.07,.054,.039],10)
+   for(const d of [-1,1])control.rod(0x181e23,steering,[steering[0]+d*.161,steering[1]+.018,steering[2]],.021,.012)
    const m=pane(1,0,.872,-.135)
    g.pad(dark,m,[.247,.067,.031],.26)
    g.rod(seal,pane(1,0,.94,-.02),m,.014)
@@ -271,7 +281,7 @@ export function fourWheeler(g:Loft,van:boolean,variant:number){
    // street-level silhouette recedes beyond the full hardware tier.
    if(!g.mid){
      for(const z of doors)g.grid(seal,1,2,(u,v)=>side(s,mix(.247,belt(z),v),z+.009*(2*u-1),.009))
-     for(const z of van?[.041,.46]:[-.842,.149]){
+     for(const z of van?handles.van:handles.car){
        g.grid(silver,2,1,(u,v)=>side(s,belt(z)-.104+.019*v,z-.093+.186*u,.019))
      }
      g.grid(satin(0x98a2ad),5,1,(u,v)=>flank(s,u,.042+.029*v,.013))
@@ -284,7 +294,7 @@ export function fourWheeler(g:Loft,van:boolean,variant:number){
          return side(s,mix(.247,belt(b),t),b,.006)
        }),.0046,5)
      }
-     for(const z of van?[.041,.46]:[-.842,.149]){
+     for(const z of van?handles.van:handles.car){
        const y=belt(z)-.098
        const p=side(s,y,z,.009)
        g.oval(satin(0x47515a),p,[.007,.029,.106],10)

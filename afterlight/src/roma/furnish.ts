@@ -16,6 +16,7 @@ export type {FurnishingOptions,Location,Side} from './furnish-layout.ts'
 
 type Furnishings=Group&{
   colliders:Obstacle[]
+  canopy:Obstacle[]
   lamps:Lamp[]
   update(camera:Vector3,night:number,wet:number):void
   dispose():void
@@ -85,11 +86,11 @@ function refresh(batch:InstanceSet,camera:Vector3,force=false){
   mesh.boundingSphere=mesh.boundingBox!.getBoundingSphere(mesh.boundingSphere??new Sphere())
 }
 
-export function createFurnishings(buildings:Building[],options:FurnishingOptions={}):Furnishings{
-  const plan=furnishingPlan(buildings,options),root=new Group()
+export function createFurnishings(buildings:Building[],options:FurnishingOptions&{claimed?:ReadonlySet<string>}={}):Furnishings{
+  const plan=furnishingPlan(buildings,options).filter(p=>!options.claimed?.has(p.id)),root=new Group()
   root.name='roma:furnishings'
-  const colliders:Obstacle[]=[],batches:InstanceSet[]=[],lamps:Lamp[]=[]
-  if(!plan.length)return Object.assign(root,{colliders,lamps,update(){},dispose(){}})
+  const colliders:Obstacle[]=[],canopy:Obstacle[]=[],batches:InstanceSet[]=[],lamps:Lamp[]=[]
+  if(!plan.length)return Object.assign(root,{colliders,canopy,lamps,update(){},dispose(){}})
   const enamel=enamelTexture()
   const steel=new MeshStandardMaterial({vertexColors:true,metalness:.307,roughness:.58,envMapIntensity:.38,
     bumpMap:enamel,bumpScale:.006,roughnessMap:enamel})
@@ -123,6 +124,9 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
     slot.push(placement(point,'base'));points.set(kind,slot)
     if(kind==='tree'||kind==='sapling'){
       const type=kind==='sapling'?3:variant%3
+      // Lens clearance for the spreading crown is separate from the trunk.
+      const span=(type===3?1.95:4.18)*size
+      canopy.push({x,z,width:span,depth:span,base:y+2.04*size,height:4.25*size,yaw:0})
       const collection=trees.get(type)??[]
       collection.push(placement(point,'arbor'));trees.set(type,collection)
     }else if(kind==='twin'||kind==='arm'){
@@ -163,7 +167,7 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
   for(const b of batches)refresh(b,initial,true)
   prior.copy(initial)
   return Object.assign(root,{
-    colliders,lamps,
+    colliders,canopy,lamps,
     update(camera:Vector3,night:number,wet:number){
       if(released)return
       const n=saturation(night),w=saturation(wet)

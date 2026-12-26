@@ -25,6 +25,7 @@ a{color:inherit}
 .location,#status,#objective,#compass,#driving,#heat,#toast,#credit,#keyboard,#context,#waypoint{position:absolute}
 .location{top:var(--t);left:var(--l);display:flex;align-items:center;gap:11px}
 .location-mark{border:1px solid #ffe4ac96;display:grid;place-items:center;width:36px;height:36px;color:var(--gold);background:#172433ba;transform:rotate(45deg);border-radius:10px;margin:4px}
+#guidePin *{pointer-events:none}
 .location-mark svg{transform:rotate(-45deg)}
 #street{display:grid;gap:2px}
 #street strong{font-size:clamp(18px,1.9vw,26px);letter-spacing:.11em;line-height:1.16}

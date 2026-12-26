@@ -1,3 +1,4 @@
+import type {Axles} from './curb-axles.ts'
 import {
  type Point,type Rail,Loft,pi,tau,sample,mix,metal,satin,rubber,lens,bright,coat,glass,seal,
  dark,under,alloy,silver,chrome,red,pulse,orange,reflect,smoked,
@@ -6,7 +7,7 @@ import {wheel} from './parked-wheels.ts'
 
 /** A step-through city scooter. The loaded suspension is drawn in metres.
  * Positive Z is forward. Its rear plate is shared with parked-plates.ts. */
-export function scooter(g:Loft,variant:number){
+export function scooter(g:Loft,variant:number,rig?:Axles){
  if(!g.mid)return distant(g,variant)
  const f=.683,r=-.677,rf=.266,rr=.251,q=g.fine,n=g.count(8,10,21)
  const put=(ink:number,rails:Rail[],exp=.61,axis:'y'|'z'='y')=>g.shell(ink,axis,rails,n,exp)
@@ -18,9 +19,11 @@ export function scooter(g:Loft,variant:number){
    const [x,y,z]=p
    return [x*Math.cos(a)+(z-f)*Math.sin(a),y,f+(z-f)*Math.cos(a)-x*Math.sin(a)]
  }
- wheel(g,0,r,rr,.124,0,true)
- g.map(front)
- wheel(g,0,f,rf,.112,0,true)
+ const body=g
+ wheel(g,0,r,rr,.124,0,true,rig)
+ if(rig)g=rig.fork
+ else g.map(front)
+ wheel(g,0,f,rf,.112,0,true,rig)
  // Bent metal forks, a rounded wing and a separate lower lip on each side.
  const mud=(u:number,v:number,d=0):Point=>{
    const a=mix(-1.19,1.02,u),m=rf+.044-.035*v*v+d
@@ -33,7 +36,7 @@ export function scooter(g:Loft,variant:number){
    g.rod(chrome,[s*.087,.425,f-.05],[s*.087,.687,f-.144],.021,.018)
    if(g.mid)lateral(chrome,s*.119,rf,f,.015,.015,.015)
  }
- g.map()
+ g=body;g.map()
  // Engine cradle, cut-out floorboard, under-seat body and crease below the pillion.
  put(dark,[[-.764,.085,.065,0,.308],[-.488,.134,.112,0,.337],[-.242,.173,.107,0,.307],[.273,.172,.069,0,.236],[.456,.137,.085,0,.314]],.55,'z')
  put(coat,[[-.884,.091,.045,0,.639],[-.833,.159,.082,0,.632],[-.652,.206,.114,0,.62],[-.49,.225,.155,0,.586],
@@ -89,7 +92,8 @@ export function scooter(g:Loft,variant:number){
    }
  }
  // Windscreen, cowling, stem and two independently splayed stalks.
- put(alloy,[[.927,.043,.044,0,.399],[1.024,.036,.037,0,.357]])
+ if(rig)g=rig.control
+ put(alloy,[[rig?.849:.927,.043,.044,0,.399],[1.024,.036,.037,0,.357]])
  put(coat,[[.955,.118,.081,0,.407],[.996,.183,.108,0,.406],[1.046,.167,.115,0,.395],[1.086,.105,.078,0,.368]],.638)
  if(variant){
    const shield=(q:number,t:number):Point=>[q*(.142+.04*Math.sin(t*pi)),.921+t*(.253-.029*q*q),.547-.154*t-.055*q*q]
@@ -117,6 +121,7 @@ export function scooter(g:Loft,variant:number){
    g.oval(seal,[0,1.053,.312],[.103,.056,.063],11,.68)
    g.oval(lens(0x718d9b),[0,1.081,.274],[.081,.034,.034],11,.68)
  }
+ g=body
  // Rear lamp stack, plate mount, transmission cover and kick stand.
  put(red,[[-.915,.082,.032,0,.694],[-.891,.141,.051,0,.687],[-.842,.155,.041,0,.679]],.63,'z')
  g.rod(pulse,[-.079,.704,-.92],[.079,.704,-.92],.01)
@@ -133,8 +138,9 @@ export function scooter(g:Loft,variant:number){
  g.rod(satin(0x363940),[-.156,.292,-.495],[-.171,.376,-.858],.065,.079)
  g.rod(chrome,[-.168,.372,-.84],[-.17,.38,-.872],.064,.059)
  g.oval(under,[-.17,.382,-.881],[.049,.047,.016],g.count(7,11,14))
- g.rod(seal,[.107,.217,-.187],[.248,.012,-.21],.012,.012)
- g.pad(dark,[.248,.008,-.21],[.058,.014,.062],.22,8)
+ const stand:Point=rig?[.179,.212,-.426]:[.248,.012,-.21]
+ g.rod(seal,[.107,.217,-.187],stand,.012,.012)
+ g.pad(dark,[stand[0],stand[1]-.004,stand[2]],[.058,.014,.062],.22,8)
  if(g.mid){
    g.path(alloy,[[-.195,.27,-.486],[-.227,.306,-.622],[-.246,.37,-.81]],.031,7,.041)
    if(q)for(const z of [-.728,-.616,-.492,-.301])lateral(chrome,.165,.299,z,.014,.009,.009)

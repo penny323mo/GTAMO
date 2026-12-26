@@ -30,6 +30,24 @@ async function session(mobile){
   page.on('pageerror',e=>report.errors.push(String(e).slice(0,165)))
   page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,160))})
   page.on('response',r=>{if(r.status()>=400)report.errors.push([new URL(r.url()).pathname,r.status()])})
+  if(process.env.TRACE_GUIDE){
+    const log=report.guideEvents??=[]
+    page.on('console',m=>{
+      if(m.text().startsWith('guide-trace '))log.push(JSON.parse(m.text().slice(12)))
+    })
+    await page.addInitScript(()=>{
+      for(const type of ['pointerdown','pointerup','pointercancel','click','visibilitychange','blur','focus']){
+        window.addEventListener(type,e=>{
+          const a=e.target
+          if((type==='blur'||type==='focus')&&a!==window)return
+          const $=id=>document.getElementById(id)
+          console.debug('guide-trace '+JSON.stringify({event:type,trusted:e.isTrusted,target:a?.id||a?.tagName,
+            button:a?.closest?.('button')?.id,open:$('map')?.open,paused:!$('pause')?.hidden,
+            hidden:document.hidden,frame:$('diagnostics')?.dataset.frame,x:e.clientX,y:e.clientY}))
+        },{passive:true,capture:true})
+      }
+    })
+  }
   page.setDefaultTimeout(11000)
   const press=async l=>mobile?l.tap():l.click()
   const touch=async s=>press(page.locator(s))
@@ -67,7 +85,13 @@ async function session(mobile){
   }
   async function region(s){
     await touch('#guidePin')
-    await page.waitForSelector('#map[open]')
+    try{await page.waitForSelector('#map[open]')}
+    catch(error){
+      report.failedVisit=s.id
+      await shot(page,'guide-failed-'+s.id).catch(()=>{})
+      report.lastState=await state().catch(()=>null)
+      throw error
+    }
     await press(page.locator('#guideRegions button').nth(regions.indexOf(s.region)))
   }
   const sizes=[[390,844],[844,390],[320,568],[568,320]]

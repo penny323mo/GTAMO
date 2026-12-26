@@ -15,11 +15,13 @@ export class Motor {
   speed=0;steer=0;distance=0;damage=0;seated=false;door=0;impact=0
   private scene:Physics
   private spec:Chassis
-  constructor(world:Physics,kind:VehicleKind,x:number,z:number,yaw:number){
-    this.scene=world;this.kind=kind;this.x=x;this.z=z;this.yaw=yaw;this.spec=chassis[kind]
+  constructor(world:Physics,kind:VehicleKind,x:number,z:number,yaw:number,fit?:Pick<Chassis,'width'|'length'|'wheelbase'>){
+    this.scene=world;this.kind=kind;this.x=x;this.z=z;this.yaw=yaw;this.spec=fit?
+      {...chassis[kind],width:fit.width,length:fit.length,wheelbase:fit.wheelbase}:chassis[kind]
   }
   get width(){return this.spec.width}
   get length(){return this.spec.length}
+  get stoppedForExit(){return this.seated&&Math.abs(this.speed)<=1}
   get repairCost(){return this.damage>0?15+Math.ceil(this.damage*105):0}
   canEnter(person:Walker){
     const d=Math.hypot(person.x-this.x,person.z-this.z)
@@ -31,15 +33,17 @@ export class Motor {
     this.seated=true;this.door=1
     return true
   }
-  exit(person:Walker){
-    if(!this.seated || Math.abs(this.speed)>1)return false
+  exit(person:Walker,ground?:(point:Position)=>number|undefined){
+    if(!this.stoppedForExit)return false
     const side=this.width/2+.62
     for(const [u,v] of [[-side,0],[side,0],[0,-this.length/2-.7],[0,this.length/2+.7]]){
       const x=this.x+Math.cos(this.yaw)*u+Math.sin(this.yaw)*v
       const z=this.z-Math.sin(this.yaw)*u+Math.cos(this.yaw)*v
-      if(!this.scene.isClear(x,this.y,z) ||
-        this.scene.sight({x:this.x,z:this.z,y:this.y+1},{x,z,y:this.y+1})<Math.hypot(u,v)-.01)continue
-      person.place(x,z,this.y);person.yaw=this.yaw
+      const y=ground?ground({x,z}):this.y
+      if(y===undefined||!Number.isFinite(y)||Math.abs(y-this.y)>.65)continue
+      if(!this.scene.isClear(x,y,z) ||
+        this.scene.sight({x:this.x,z:this.z,y:this.y+1},{x,z,y:y+1})<Math.hypot(u,v,y-this.y)-.01)continue
+      person.place(x,z,y);person.yaw=this.yaw
       this.speed=0;this.seated=false;this.door=1
       return true
     }

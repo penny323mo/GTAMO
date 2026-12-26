@@ -1,0 +1,55 @@
+import type {Motor} from '../sim/motor.ts'
+import type {StreetPlay} from '../life/street-play.ts'
+import {el} from './input.ts'
+
+const touch=(name:string)=>el('touch').querySelector<HTMLButtonElement>('.'+name)!
+const modes={
+  walk:'<kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑步 <kbd>空白</kbd> 跳躍 <kbd>E</kbd> 互動 <kbd>H</kbd> 截車 <kbd>M</kbd> 導覽',
+  carry:'<kbd>WASD</kbd> 移動 <kbd>E</kbd> 掟出 <kbd>H</kbd> 放低',
+  fight:'<kbd>E</kbd> 互動 <kbd>F</kbd> 出拳 <kbd>G</kbd> 踢腿 <kbd>Q</kbd> 格擋 <kbd>C</kbd> 閃避',
+  drive:'<kbd>W S</kbd> 前進／倒車 <kbd>A D</kbd> 轉向 <kbd>空白</kbd> 煞車 <kbd>E</kbd> 落車'
+}
+function button(name:string,label:string,glyph?:string){
+  const b=touch(name)
+  if(b.dataset.label===label)return
+  b.dataset.label=label;b.setAttribute('aria-label',label)
+  if(glyph)b.innerHTML='<svg aria-hidden="true"><use href="#i-'+glyph+'"/></svg>'
+  else b.textContent=label
+}
+
+export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
+  const mode=drive?'drive':s.held?'carry':s.fight?'fight':'walk'
+  const play=el('play')
+  if(play.dataset.controls!==mode){
+    play.dataset.controls=mode
+    play.classList.toggle('in-car',!!drive)
+    el('keyboard').innerHTML=modes[mode]
+    for(const key of ['attack','kick','guard','evade'])touch(key).hidden=!s.fight
+    button('run',drive?'油門':'跑步',drive?undefined:'run')
+    button('jump',drive?'煞車':'跳躍',drive?undefined:'jump')
+    el('driving').hidden=!drive
+  }
+  if(drive){
+    el('speed').textContent=String(Math.round(Math.abs(drive.speed)*3.6))
+    el('bodywork').textContent='車況 '+Math.round(100*(1-drive.damage))+'%'
+  }
+  const hp=el('condition')
+  hp.hidden=!!drive||(!s.hostiles&&s.hp>=s.maxHp)
+  if(!hp.hidden)hp.querySelector('meter')!.value=s.hp
+  const other=s.held?'放低':s.hail?'取消':s.canHail&&s.action!=='hail'?'截車':''
+  touch('hail').hidden=!!drive||!other
+  if(other)button('hail',other)
+  button('use',s.prompt||(drive?'停定先':'互動'),s.prompt||drive?undefined:'action')
+  touch('use').classList.toggle('ready',!!s.prompt)
+  touch('attack').classList.toggle('counter',s.canCounter)
+  button('attack',s.canCounter?'反擊':'出拳',s.canCounter?undefined:'fist')
+  const progress=s.hail?.phase==='braking'?'架車收緊慢':s.hail?
+    (s.action==='take'?'可以上車':'行近車門')+' · '+Math.ceil(s.hail.remaining)+' 秒':''
+  const mobile=matchMedia('(pointer:coarse),(max-width:780px)').matches
+  const prompt=s.action==='pick'?s.prompt+s.object:s.action==='throw'?'掟出'+s.object:s.prompt
+  const hint=s.dialogue||progress||(s.hostiles||s.canCounter?s.hint:'')||
+    (prompt?(mobile?s.action==='pick'?s.object:'':'E　'+prompt):'')
+  const context=el('context')
+  context.hidden=!hint
+  if(context.textContent!==hint)context.textContent=hint
+}

@@ -1,0 +1,112 @@
+import type {Walker} from './contacts.ts'
+import type {ParkedVehicle,Traffic,TrafficCar} from './traffic.ts'
+import type {Physics} from '../sim/physics.ts'
+
+type Sight=Pick<Physics,'sight'>
+export type HailStatus=Readonly<{
+  id:number;kind:'car'|'bike';phase:'braking'|'waiting'
+  x:number;y:number;z:number;yaw:number;speed:number;remaining:number
+}>
+const waitingSeconds=12
+function grounded(p:Walker){
+  return Number.isFinite(p.x+p.y+p.z) && (!('action' in p) || p.action!=='jump' && p.action!=='vault')
+}
+
+/** The physics ray covers buildings and static fixtures. Test other moving or
+ * transferred vehicles as oriented rectangles, on the same deck, too. */
+function obscures(p:Walker,c:TrafficCar,v:ParkedVehicle){
+  if(v===c || v.seated || Math.abs(v.y-c.y)>1.42)return false
+  const x=p.x-v.x,z=p.z-v.z,a=c.x-v.x,b=c.z-v.z
+  const half=v.kind==='car'?2.25:v.kind==='bike'?1.04:4.65
+  const side=v.kind==='car'?.935:v.kind==='bike'?.43:1.21
+  if(x*a>0&&Math.min(Math.abs(x),Math.abs(a))>half+side ||
+     z*b>0&&Math.min(Math.abs(z),Math.abs(b))>half+side)return false
+  const u=Math.sin(v.yaw),w=Math.cos(v.yaw)
+  const sx=x*u+z*w,sz=x*w-z*u,ex=a*u+b*w,ez=a*w-b*u
+  if(Math.min(sx,ex)>half||Math.max(sx,ex)<-half||Math.min(sz,ez)>side||Math.max(sz,ez)<-side)return false
+  // Last separating axis is perpendicular to the finite eye-to-door segment.
+  return Math.abs(sx*ez-sz*ex)<=Math.abs(ez-sz)*half+Math.abs(ex-sx)*side
+}
+function visible(p:Walker,c:TrafficCar,physics:Sight,sim:Traffic,parked:readonly ParkedVehicle[]){
+  for(const v of sim.cars)if(obscures(p,c,v))return false
+  for(const v of parked)if(obscures(p,c,v))return false
+  const range=Math.hypot(p.x-c.x,p.y-c.y,p.z-c.z)
+  return physics.sight({x:p.x,y:p.y+1.1,z:p.z},{x:c.x,y:c.y+1.1,z:c.z})>=range-.046
+}
+
+function closeTo(at:number,marker:number,margin:number,loop:number){
+  const d=Math.abs(at-marker)
+  return d<margin||loop-d<margin
+}
+/** Odometer distance to a safe stop alongside the caller. Never summon a car
+ * already receding, stop across a zebra or use a lane on a different deck. */
+function gap(p:Walker,c:TrafficCar){
+  const x=p.x-c.x,z=p.z-c.z,u=Math.sin(c.yaw),w=Math.cos(c.yaw)
+  const along=x*u+z*w
+  if(along<=0||Math.abs(x*w-z*u)>10.5)return 0
+  const d=Math.max(.44,c.speed*c.speed/6.7,along-.36)
+  if(d>4.3*c.speed||d-along>7.2)return 0
+  const lane=c.lane
+  if(!lane.loop&&c.offset+d>lane.metres-7.5)return 0
+  const at=(c.offset+d)%lane.metres
+  const sample=lane.samples[lane.index(at)]
+  if(Math.abs(sample.bend)>.07||Math.abs(sample.y-p.y)>1.16||
+     Math.hypot(sample.x-p.x,sample.z-p.z)>11.5)return 0
+  const loop=lane.loop?lane.metres:Infinity
+  for(const crossing of lane.crosswalks.values())if(closeTo(at,crossing,4.05,loop))return 0
+  for(const stop of lane.stops)if(closeTo(at,stop.at,6.5,loop))return 0
+  return d
+}
+
+/** Read-only HUD path. Reject candidates by squared range before querying Rapier. */
+export function approaching(p:Walker,physics:Sight,sim:Traffic,parked:readonly ParkedVehicle[]){
+  if(!grounded(p))return
+  let best:TrafficCar|undefined,near=25*25
+  for(const c of sim.cars){
+    if(c.kind==='bus'||c.speed<=.4||Math.abs(c.y-p.y)>1.16)continue
+    const d=(p.x-c.x)**2+(p.z-c.z)**2
+    if(d>=near||!gap(p,c)||!visible(p,c,physics,sim,parked))continue
+    near=d;best=c
+  }
+  return best
+}
+
+export class Hail {
+  readonly car:TrafficCar
+  private readonly id:number
+  private remaining=10
+  private waiting=false
+  constructor(c:TrafficCar,p:Walker){
+    const d=gap(p,c)
+    this.id=c.id;this.car=c
+    c.pickup={at:c.distance+d,rate:Math.min(6.7,c.speed*c.speed/d)}
+  }
+  get status():HailStatus{
+    const {x,y,z,yaw,speed,kind}=this.car
+    return {id:this.id,kind:kind==='bike'?'bike':'car',phase:this.waiting?'waiting':'braking',
+      x,y,z,yaw,speed,remaining:this.remaining}
+  }
+  /** Advance only in fixed simulation steps. A suspended page cannot expire a ride. */
+  advance(dt:number,p:Walker,sim:Traffic){
+    const c=this.car
+    this.remaining-=dt
+    if(this.remaining<=0||!c.pickup||this.id!==c.id||!sim.cars.includes(c)||
+       !Number.isFinite(p.x+p.y+p.z)||Math.abs(p.y-c.y)>2.1||
+       (p.x-c.x)**2+(p.z-c.z)**2>(this.waiting?16*16:30*30))return false
+    if(!this.waiting&&c.speed===0&&c.stoppedFor==='hail'){
+      this.waiting=true
+      this.remaining=waitingSeconds
+    }
+    return true
+  }
+  canTake(p:Walker,physics:Sight,sim:Traffic,parked:readonly ParkedVehicle[]){
+    const c=this.car
+    return this.waiting&&grounded(p)&&c.id===this.id&&sim.cars.includes(c)&&c.kind!=='bus'&&
+      c.speed===0&&c.stoppedFor==='hail'&&Math.abs(c.y-p.y)<=1.16&&
+      (p.x-c.x)**2+(p.z-c.z)**2<=3.48**2&&visible(p,c,physics,sim,parked)
+  }
+  cancel(){
+    this.car.pickup=undefined
+    if(this.car.stoppedFor==='hail')this.car.stoppedFor=null
+  }
+}

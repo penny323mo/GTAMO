@@ -57,10 +57,22 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>,alt:Elevations,x
       if(p.distance>half)continue
       const h=mix(alt.get(road.nodes[i-1])??0,alt.get(road.nodes[i])??0,p.t)
       const delta=Math.abs(h-y)
-      // On a steep span the nearest projection must take precedence over
-      // a previous segment endpoint at the last frame's elevation.
-      const rank=p.distance*.025+delta*(isMarineRoad(road) ? .0125 : 1)
-      if(delta<1.25 && rank<score){score=rank;ground={kind:'road',y:h,road}}
+      if(delta>=1.25)continue
+      let lateral=p.distance,penalty=0
+      if(!isMarineRoad(road)){
+        // Match leftLane() on either side. Include perpendicular points at
+        // a shared node, but not the whole round cap of a clamped segment.
+        const along=(x-p.x)*(b[0]-a[0])+(z-p.z)*(b[1]-a[1])
+        if(Math.abs(along)<1e-7&&(!road.oneway||road.width>=4.6)){
+          const lane=Math.min(road.width*.235,1.68)
+          lateral=Math.min(lateral,Math.abs(lateral-lane))
+        }
+        // Keep half of followGround's 14 cm allowance for bends and joins.
+        // Even 0.5 m on the maximum 10.5% grade only rises 5.25 cm.
+        penalty=Math.max(0,delta-.07)
+      }
+      const rank=lateral*.025+delta*.0125+penalty
+      if(rank<score){score=rank;ground={kind:'road',y:h,road}}
     }
   }
   if(ground)return ground

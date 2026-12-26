@@ -49,9 +49,9 @@ export class Waterfront extends Group{
     return this.resident?.batch.street===street
   }
   private released=false
-  constructor(data:Scenery,kernel:RoadKernel,materials:Surfaces){
+  constructor(data:Scenery,kernel:RoadKernel,materials:Surfaces,claimedProps?:ReadonlySet<string>){
     super()
-    this.roma=createRomaSection(data.buildings,materials,true)
+    this.roma=createRomaSection(data.buildings,materials,true,claimedProps)
     this.east=createEastDistrict(data.buildings)
     this.west=createWestDistrict(data.buildings)
     this.coast=createCoastDistrict(data.buildings)
@@ -131,7 +131,7 @@ export class Zone extends Group {
     }
     if(this.roma&&!this.waterfront)this.add(this.roma)
     this.add(this.street,this.block)
-    this.obstacles=[...this.block.colliders,...this.street.obstacles,...(this.roma?.colliders??[]),...(this.waterfront?.colliders??[]),
+    this.obstacles=[...this.block.colliders,...this.street.obstacles,...(this.roma?.colliders??this.waterfront?.roma.parked.colliders??[]),...(this.waterfront?.colliders??[]),
       ...(this.waterfront?.motion.near(view.x,view.z)??[])]
   }
   // Change navigation data immediately. The resident render set already

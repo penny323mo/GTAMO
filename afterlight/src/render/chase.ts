@@ -4,13 +4,13 @@ import {clamp} from '../world/types.ts'
 
 type Target=Readonly<Vec3 & {ground:number;yaw?:number;speed?:number}>
 type Look=Readonly<{yaw:number;pitch:number}>
-type Solid={x:number;z:number;w:number;d:number;c:number;s:number;low:number;high:number;reachX:number;reachZ:number}
+export type Solid={x:number;z:number;w:number;d:number;c:number;s:number;low:number;high:number;reachX:number;reachZ:number}
 const angle=(n:number)=>Math.atan2(Math.sin(n),Math.cos(n))
 const turnRate=Math.PI*1.85
 
 // Transform the segment into each box's horizontal frame. The end may be
 // a vertical interval, so the same slab test covers the entire body axis.
-function intersects(box:Solid,a:Vec3,end:Vec3,low:number,high:number,pad:number){
+export function intersects(box:Solid,a:Vec3,end:Vec3,low:number,high:number,pad:number){
   if(Math.min(a.y,low)>box.high+pad||Math.max(a.y,high)<box.low-pad)return false
   const x=a.x-box.x,z=a.z-box.z,dx=end.x-a.x,dz=end.z-a.z
   const u=x*box.c-z*box.s,v=z*box.c+x*box.s
@@ -32,6 +32,17 @@ function intersects(box:Solid,a:Vec3,end:Vec3,low:number,high:number,pad:number)
   const bottom=a.y+(low-a.y)*(low>a.y?start:stop)
   const top=a.y+(high-a.y)*(high>a.y?stop:start)
   return bottom<=box.high+pad&&top>=box.low-pad
+}
+
+export function indexSolids(items:readonly Obstacle[]){
+  const boxes:Solid[]=[]
+  for(const b of items){
+    const w=b.width*.5,d=b.depth*.5,c=Math.cos(b.yaw),s=Math.sin(b.yaw)
+    const low=b.base??0,high=low+(b.height??32)
+    if(w>0&&d>0&&high>low)boxes.push({x:b.x,z:b.z,w,d,c,s,low,high,
+      reachX:Math.abs(c)*w+Math.abs(s)*d,reachZ:Math.abs(c)*d+Math.abs(s)*w})
+  }
+  return boxes
 }
 
 /** Camera state is independent of the heading used by the walker and input.
@@ -57,14 +68,8 @@ export class ChaseCamera {
   private select(items:readonly Obstacle[],p:Target){
     if(items!==this.source){
       this.source=items
-      this.boxes=[]
+      this.boxes=indexSolids(items)
       this.homeX=Infinity
-      for(const b of items){
-        const w=b.width*.5,d=b.depth*.5,c=Math.cos(b.yaw),s=Math.sin(b.yaw)
-        const low=b.base??0,high=low+(b.height??32)
-        if(w>0&&d>0&&high>low)this.boxes.push({x:b.x,z:b.z,w,d,c,s,low,high,
-          reachX:Math.abs(c)*w+Math.abs(s)*d,reachZ:Math.abs(c)*d+Math.abs(s)*w})
-      }
     }
     if(Math.abs(this.homeX-p.x)<=2&&Math.abs(this.homeZ-p.z)<=2)return
     this.homeX=p.x;this.homeZ=p.z

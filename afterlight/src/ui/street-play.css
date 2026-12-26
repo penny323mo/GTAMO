@@ -1,0 +1,27 @@
+/* Keep the stick and the two locomotion contacts in their original positions.
+   New actions fit the same empty quadrants on either side of the hinge. */
+body[data-focus=street] #touch button{font-weight:650;font-size:13px;letter-spacing:.02em}
+body[data-focus=street] #touch .use{right:calc(var(--r) + 5px);bottom:calc(var(--b) + 87px);width:57px;height:57px;background:#0e223985;border-color:var(--edge);color:white}
+body[data-focus=street] #touch .use.ready{background:#103e40cc;border-color:#8bf4d9cd;color:#c7ffea}
+body[data-focus=street] #touch .attack{right:calc(var(--r) + 77px);bottom:calc(var(--b) + 10px);width:53px;height:53px}
+body[data-focus=street] #touch .kick{right:calc(var(--r) + 75px);bottom:calc(var(--b) + 132px);width:48px;height:48px}
+body[data-focus=street] #touch .hail{right:calc(var(--r) + 9px);bottom:calc(var(--b) + 152px);width:48px;height:48px}
+body[data-focus=street] #touch :is(.guard,.evade){right:auto;left:calc(var(--l) + 6px);bottom:calc(var(--b) + 145px);width:48px;height:48px}
+body[data-focus=street] #touch .evade{left:calc(var(--l) + 61px)}
+body[data-focus=street] #touch .attack.counter{color:#171d28;background:var(--gold)}
+body[data-focus=street] #touch button.pressed{border-color:var(--mint);background:#35846dc9}
+body[data-focus=street] #play.in-car #touch .run{display:grid;background:#113d3fc9;border-color:#a5ffe2ac;font-size:15px}
+body[data-focus=street] #play.in-car #touch .jump{background:#672e2cc2}
+body[data-focus=street] #play[data-controls=carry] #touch .jump{visibility:hidden}
+body[data-focus=street] #condition{position:absolute;top:calc(var(--t) + 56px);left:var(--l);padding:4px 9px;border-radius:20px;font-size:11px;background:#0b1829c9;display:flex;align-items:center;gap:6px}
+#condition meter{width:65px;height:12px}
+body[data-focus=street] #toast{top:calc(var(--t) + 56px)}
+@media (pointer:coarse),(max-width:780px){
+  body[data-focus=street] #context{top:calc(var(--t) + 86px);bottom:auto;max-width:calc(100vw - var(--l) - var(--r) - 22px);border-radius:18px}
+  body[data-focus=street] #driving{bottom:auto;top:calc(var(--t) + 56px);padding:4px 9px;border-radius:9px;background:#0b17298c}
+  body[data-focus=street] #toast{top:calc(var(--t) + 119px)}
+}
+@media (max-height:520px) and (orientation:landscape){
+  body[data-focus=street] #context{top:auto;bottom:calc(var(--b) + 16px);max-width:calc(100vw - var(--l) - var(--r) - 279px)}
+  body[data-focus=street] #toast{top:calc(var(--t) + 53px);max-width:41%}
+}

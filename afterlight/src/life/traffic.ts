@@ -1,3 +1,5 @@
+import { furnishingPlan } from '../roma/furnish-layout.ts'
+import { cuts,facadeZ,groundHeight,roadEdge } from '../roma/road-profile.ts'
 import { contains } from '../world/index.ts'
 import { drivable, leftLane } from '../world/network.ts'
 import type { Elevations } from '../world/street.ts'
@@ -99,7 +101,7 @@ class Lane {
   }
 }
 
-export type Halt = 'stop'|'signal'|'player'|'pedestrian'|'vehicle'|'junction'|'end'
+export type Halt = 'stop'|'signal'|'player'|'pedestrian'|'vehicle'|'junction'|'end'|'hail'
 export interface TrafficSignal {
   id:number; markerId:number; source:'osm'|'scenario'; roadId:number
   x:number; y:number; z:number; yaw:number; state:'green'|'amber'|'red'; walk:boolean
@@ -196,6 +198,7 @@ export class TrafficCar implements Pose {
   offset:number
   x=0;y=0;z=0;yaw=0;speed=0;steer=0;door=0;distance=0;lap=0
   limit=0;roadId=0;from=0;to=0;boardings=0
+  pickup?:{at:number;rate:number}
   stoppedFor:Halt|null=null
   stopId:number|null=null
   private next=0
@@ -330,6 +333,9 @@ export class TrafficCar implements Pose {
     }
   }
   advance(dt:number,player:RoadUser,people:Resident[],fleet:TrafficCar[],parked:readonly ParkedVehicle[]) {
+    // A parked pickup still blocks all other road users. Its own steering and
+    // reason to stop must stay latched as the player walks around the bonnet.
+    if(this.pickup&&this.stoppedFor==='hail'&&this.speed===0)return
     if(this.dwell>0) {
       this.dwell=Math.max(0,this.dwell-dt)
       this.door=Math.min(1,this.dwell/.78,(4.6-this.dwell)/.78)
@@ -371,7 +377,10 @@ export class TrafficCar implements Pose {
         if(gap>=-.06)this.stop(gap,'pedestrian')
       }
     }
-    const target=Math.min(this.limit,Math.sqrt(6.7*this.clear))
+    const pickup=this.kind==='bus'?undefined:this.pickup
+    const remaining=pickup?Math.max(0,pickup.at-this.distance):Infinity
+    if(pickup)this.stop(remaining,'hail')
+    const target=Math.min(this.limit,Math.sqrt(6.7*this.clear),pickup?Math.sqrt(pickup.rate*remaining):Infinity)
     this.speed=clamp(target,this.speed-4.2*dt,this.speed+2.1*dt)
     this.stoppedFor=target<this.limit?this.reason:null
     let moved=Math.min(this.speed*dt,this.clear)
@@ -396,11 +405,12 @@ export class TrafficCar implements Pose {
   }
 }
 
+const roma=170528195
 type Activity='walk'|'browse'|'avoid'|'wait'|'cross'|'queue'|'board'
 type WalkPlan={
   id:number; kind:'walk'|'cross'|'platform'; x:number; z:number
   ux:number; uz:number; length:number; min:number; max:number; score:number
-  crossingId?:number; stopId?:number; signal?:TrafficSignal
+  crossingId?:number; stopId?:number; signal?:TrafficSignal; roma?:boolean
 }
 export interface StreetObstacle {
   x:number;z:number;width:number;depth:number;yaw:number;base?:number;height?:number
@@ -483,7 +493,7 @@ function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,a
     }
   }
   for(const f of fixtures) {
-    if((f.base??0)>2.2)continue
+    if((f.base??0)>2.2||(f.height??1)<=0)continue
     const cos=Math.cos(f.yaw),sin=Math.sin(f.yaw)
     const side=f.width/2+.38, half=f.depth/2+.38, radius=Math.hypot(side,half)
     add(f.x-radius,f.z-radius,f.x+radius,f.z+radius,(x,z)=>{
@@ -500,13 +510,30 @@ function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,a
 }
 
 function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Position,fixtures:readonly StreetObstacle[],alt:Elevations) {
+  const local=d.roads.some(r=>r.id===roma)
+  // Older views supply only generic avenue obstacles. Recover the small
+  // furniture footprints from the same placement plan, without a renderer.
+  if(local){
+    const sites=furnishingPlan(d.buildings)
+    if(sites.length&&!fixtures.some(b=>b.x===sites[0].x&&b.z===sites[0].z)){
+      const furniture=sites.map(p=>{
+        const w=(p.kind==='post'||p.kind==='meter'||p.kind==='arm'?.22:p.kind==='sapling'||p.kind==='cabinet'?.94:.5)*p.size
+        return {x:p.x,z:p.z,width:w,depth:w,yaw:p.yaw}
+      })
+      fixtures=[...fixtures,...furniture]
+    }
+  }
   const clear=walkable(d,fixtures,focus,alt), routes:WalkPlan[]=[]
   const crossingIds=new Map(d.crossings.map(c=>[c.id,c]))
   const found=new Set<number>()
   const ranking=(x:number,z:number)=>Math.hypot(x-focus.x,z-focus.z)
   for(const stop of stops) {
-    if(!clear(stop.x,stop.z) || ranking(stop.x,stop.z)>202)continue
-    routes.push({id:hash(stop.id,98),kind:'platform',stopId:stop.id,x:stop.x,z:stop.z,
+    // The default queue would be inside bay B7. Wait just beyond the row
+    // on the lowered kerb and board the same bus at its unmodified stop.
+    const bay=local&&stop.id===hash(roma,73)?cuts.north.find(c=>c.garage):undefined
+    const x=bay?.low??stop.x,z=bay?roadEdge(x,'north')-.5:stop.z
+    if(!clear(x,z) || ranking(x,z)>202)continue
+    routes.push({id:hash(stop.id,98),kind:'platform',stopId:stop.id,x,z,
       ux:-Math.cos(stop.yaw),uz:Math.sin(stop.yaw),length:1.56,min:0,max:0,score:-500})
   }
   function segments(r:Road,side:number) {
@@ -535,6 +562,26 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
         const x=a[0]+ux*(j+1.16)+uz*offset,z=a[1]+uz*(j+1.16)-ux*offset
         const mid=ranking(x+ux*span*.5,z+uz*span*.5)
         if(mid>178)continue
+        if(r.id===roma&&side){
+          // The OSM centreline omits the indented parking rows. Follow the
+          // built pavement between the shop fronts and the actual kerb.
+          const north=side>0,edge=north?'north':'south',centre=x+span*.5
+          const west=north&&centre<38
+          // The flower shop and third lobby frame the street-facing walk.
+          const start=west?26.54:x,end=west?36.79:x+span-2.32
+          const line=north?(west?-9.69:centre<65?-11.5:-9.6):facadeZ(centre,edge)-.54
+          let first=start,lo=start,hi=start
+          for(let u=start;u<=end;u+=.125){
+            if((roadEdge(u,edge)-line)*side<.45||(line-facadeZ(u,edge))*side<.45||
+                !clear(u,line))first=u+.125
+            else if(u-first>hi-lo){lo=first;hi=u}
+          }
+          // Reopened nearby paths compete equally with retained neighbours.
+          const gap=ranking((lo+hi)*.5,line)
+          if(hi-lo>=7)routes.push({id,kind:'walk',x:west?hi:lo,z:line,ux:west?-1:1,uz:0,
+            length:hi-lo,min:0,max:0,score:gap<12?gap-55:gap,roma:true})
+          continue
+        }
         // Trim a blocked section. Never draw a walking segment through a shop corner.
         let start=0,lo=0,hi=0
         const steps=Math.floor((span-2.32)*2)
@@ -554,6 +601,9 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
   }
   for(const r of d.paths)segments(r,0)
   for(const r of d.roads){segments(r,1);segments(r,-1)}
+  if(local)for(const p of routes){
+    if(groundHeight(p.x,p.z)!==undefined||groundHeight(p.x+p.ux*p.length,p.z+p.uz*p.length)!==undefined)p.roma=true
+  }
   routes.sort((a,b)=>a.score-b.score || a.id-b.id)
   return routes
 }
@@ -586,6 +636,7 @@ export class Resident implements Pose {
     const r=this.plan
     this.x=r.x+this.progress*r.ux+this.drift*r.uz
     this.z=r.z+this.progress*r.uz-this.drift*r.ux
+    if(r.roma)this.y=groundHeight(this.x,this.z)??0
   }
   private canCross(cars:TrafficCar[],player:RoadUser,time:number){
     const r=this.plan
@@ -631,8 +682,9 @@ export class Resident implements Pose {
     this.activity='board'
     const ux=Math.sin(bus.yaw),uz=Math.cos(bus.yaw)
     const dx=bus.x+3.74*ux+1.4*uz-this.x, dz=bus.z+3.74*uz-1.4*ux-this.z
-    const remaining=Math.hypot(dx,dz),step=Math.min(1,1.42*dt/Math.max(.001,remaining))
+    const remaining=Math.hypot(dx,dz),step=Math.min(1,(this.plan.roma?1.9:1.42)*dt/Math.max(.001,remaining))
     this.x+=dx*step;this.z+=dz*step
+    if(this.plan.roma)this.y=groundHeight(this.x,this.z)??0
     if(step>=1){
       this.visible=false
       this.pause=24
@@ -817,7 +869,10 @@ function grant(j:Junction) {
   }
 }
 
+export interface Encounters {holds(id:number):boolean}
+
 export class Traffic {
+  encounters?:Encounters
   readonly cars:TrafficCar[]=[]
   readonly circuitLength:number
   readonly signals:TrafficSignal[]=[]
@@ -829,6 +884,7 @@ export class Traffic {
   private junctions:Junction[]=[]
   private service:TrafficCar[]=[]
   private routeWays=new Set<number>()
+  private transferred=new Set<number>()
   private onRoute=false
   private focus:Position={x:0,z:0}
 
@@ -870,6 +926,7 @@ export class Traffic {
     const candidates=localWays(district,this.focus,this.onRoute?this.routeWays:new Set())
     for(const c of candidates) {
       if(this.cars.length>=9)break
+      if(this.transferred.has(c.id))continue
       let car=known.get(c.id)
       if(!car){
         const lane=localLane(c.road,c.back,altitude)
@@ -898,10 +955,16 @@ export class Traffic {
     choices.sort((a,b)=>a.score-b.score || a.id-b.id)
     this.residents.length=0;this.people.length=0
     let crossing=0
+    // Reserve a held resident's slot before ranking fresh district plans.
+    for(const p of previous.values())if(p.visible&&this.encounters?.holds(p.id)){
+      this.residents.push(p);this.people.push(p)
+      if(p.plan.kind==='cross')crossing++
+    }
     for(const plan of choices) {
       if(this.residents.length>=20)break
       if(plan.kind==='cross' && crossing>=3)continue
       const prior=previous.get(plan.id)
+      if(prior?.visible&&this.encounters?.holds(prior.id))continue
       const retained=prior && prior.plan.x===plan.x && prior.plan.z===plan.z && prior.plan.length===plan.length
       const walker=retained?prior:new Resident(plan)
       if(!retained && this.residents.some(p=>Math.hypot(p.x-walker.x,p.z-walker.z)<2.2))continue
@@ -910,6 +973,23 @@ export class Traffic {
       this.residents.push(walker)
       if(walker.visible)this.people.push(walker)
     }
+  }
+
+  /** A handed-over car no longer participates in either live or offscreen
+   * service. Retire its original lane slot, including recycled arrival IDs. */
+  release(car:TrafficCar){
+    const i=this.cars.indexOf(car)
+    if(i<0||car.kind==='bus'||car.speed!==0||car.stoppedFor!=='hail'||!car.pickup)return false
+    this.cars.splice(i,1)
+    const service=this.service.indexOf(car)
+    if(service>=0)this.service.splice(service,1)
+    this.transferred.add(car.slot)
+    // Retain grants already held by other drivers at adjacent junctions.
+    for(const j of this.junctions){
+      if(j.passing?.car===car)j.passing=undefined
+      j.approaches=j.approaches.filter(a=>a.car!==car)
+    }
+    return true
   }
 
   setParked(vehicles:readonly ParkedVehicle[]) {
@@ -936,7 +1016,9 @@ export class Traffic {
       }
       this.people.length=0
       for(const person of this.residents){
-        person.advance(dt/n,this.time,player,this.cars,this.residents,this.parked)
+        if(person.visible&&this.encounters?.holds(person.id)){
+          person.speed=0;person.action='idle'
+        }else person.advance(dt/n,this.time,player,this.cars,this.residents,this.parked)
         if(person.visible)this.people.push(person)
       }
       for(const car of this.cars)car.junctionGap=Infinity

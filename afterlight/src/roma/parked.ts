@@ -2,26 +2,29 @@ import {
  BufferGeometry,Color,DataTexture,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,MeshBasicMaterial,
  MeshPhysicalMaterial,MeshStandardMaterial,PlaneGeometry,Vector3,LinearFilter,NearestFilter,type Material,
 } from 'three'
-import type {Obstacle} from '../sim/physics.ts'
+import {accessible,curbTarget,dimensions,heading,variant,type CurbTarget,type CurbRecord} from './curb-access.ts'
+import {driveModel,validPose,type CurbDrive,type CurbPose} from './curb-drive.ts'
+import type {Obstacle,Physics,Vec3} from '../sim/physics.ts'
 import {type Quality,Loft,hash,sectors,clamp} from './parked-geometry.ts'
 import {fourWheeler} from './parked-cars.ts'
 import {scooter} from './parked-scooter.ts'
 import {holders,strokes} from './parked-plates.ts'
 
+export type {CurbDrive,CurbPose,CurbTarget}
 export type VehicleKind='car'|'van'|'scooter'
 export type ParkedPlacement={
  kind:VehicleKind;seed:number;x:number;z:number;y?:number;yaw:number;color?:number;style?:0|1;reversed?:boolean
 }
+type ParkSupport=Readonly<{y:number;pitch:number;roll:number}>
 export type Parked=Group & {
  colliders:Obstacle[]
+ nearest(person:Vec3,scene:Pick<Physics,'sight'>):CurbTarget|undefined
+ take(seed:number):CurbDrive|undefined
+ park(pose:CurbPose,support?:ParkSupport):boolean
+ readonly active?:CurbDrive
  update(camera:Vector3,night:number,wet:number):void
  dispose():void
 }
-const dimensions={
- car:[1.794,4.72,1.47],
- van:[1.768,4.81,1.91],
- scooter:[.645,1.974,1.27],
-} as const
 const colours={
  car:[0xcbd3da,0x191f29,0xefedea,0x19293a,0xebe9e4,0x587383,0x303339,0xa33936,0x83807c,0x3e4955],
  van:[0xf3f0e8,0x191f26,0x121b22,0xd7dbdf,0x232c36,0xe7e6e2,0x394955,0x292830,0x555b60,0xb2b5b5],
@@ -54,8 +57,29 @@ function finishes(){
 }
 
 type Bucket={mesh:InstancedMesh;paint:boolean}
-type Ride={vehicle:ParkedPlacement;matrix:Matrix4;paint:Color;bars:Matrix4[];contact:Matrix4;
- levels:Bucket[][];tier:number;ink:number}
+type Ride=CurbRecord & {solid:Obstacle;matrix:Matrix4;paint:Color;bars:Matrix4[];contact:Matrix4;
+ levels:Bucket[][];tier:number;ink:number;support?:ParkSupport}
+
+const lift=new Matrix4().makeTranslation(0,.011,0)
+function synchronized(p:CurbPose,d:Vec3,yaw:number){
+ return Math.hypot(p.x-d.x,p.z-d.z)<.025&&Math.abs(p.y-d.y)<.72&&Math.cos(p.yaw-yaw)>.9998
+}
+// The first board-side sync writes the physical Y before the next simulation
+// step. Carry the parked visual origin until live support takes over.
+function resume(active:CurbDrive,s:ParkSupport){
+ const {root,target,sync}=active
+ root.rotation.set(s.pitch,target.yaw,s.roll,'YXZ')
+ root.position.y=s.y
+ active.sync=(p,braking)=>{
+   sync(p,braking)
+   if(!validPose(p))return
+   if(synchronized(p,target,target.yaw))root.position.y=s.y
+   else{
+     root.rotation.set(0,p.yaw,0,'YXZ')
+     active.sync=sync
+   }
+ }
+}
 
 export function createParked(placements:readonly ParkedPlacement[]):Parked{
  for(const p of placements){
@@ -103,15 +127,16 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  const rides:Ride[]=placements.map(p=>{
    const {kind,seed,x,z,yaw,y=0}=p
    const [width,depth,height]=dimensions[kind],palette=colours[kind]
-   root.colliders.push({x,z,base:y,width,depth,height,yaw})
-   const matrix=new Matrix4().makeRotationY(yaw+(p.reversed?Math.PI:0)).setPosition(x,y,z)
-   const paint=new Color(p.color??palette[hash(seed^0x279967)%palette.length])
+   const solid={x,z,base:y,width,depth,height,yaw}
+   root.colliders.push(solid)
+   const matrix=new Matrix4().makeRotationY(heading(p)).setPosition(x,y,z)
+   const color=p.color??palette[hash(seed^0x279967)%palette.length],paint=new Color(color)
    const bars=strokes(kind,seed,matrix)
    const contact=matrix.clone().scale(new Vector3(width*1.47,1,depth*1.18))
    contact.elements[13]=y+.011
-   const v=p.style??(hash(seed+11)&1)
+   const v=variant(p)
    const levels=([0,1,2] as const).map(q=>prototype(kind,kind==='car'&&q<2?0:v,q))
-   return {vehicle:{...p},matrix,paint,bars,contact,levels,tier:-2,ink:0}
+   return {vehicle:{...p},damage:0,solid,color,matrix,paint,bars,contact,levels,tier:-2,ink:0}
  })
  const contact=batch('contact',new PlaneGeometry(1,1).rotateX(-Math.PI/2),f.contact,rides.length).mesh
  contact.renderOrder=-2
@@ -120,6 +145,57 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  marks.setColorAt(0,tint)
  marks.instanceColor!.setUsage(DynamicDrawUsage)
  let disposed=false
+ const cameraAt=new Vector3()
+ let sky=0,rain=0,last:CurbTarget|undefined
+ let active:ReturnType<typeof driveModel>|undefined,selected:Ride|undefined
+ Object.defineProperty(root,'active',{get:()=>active})
+ root.nearest=(person,scene)=>last=disposed||active?undefined:accessible(rides,person,scene)
+ root.take=seed=>{
+   if(disposed||active)return
+   const r=rides.find(item=>item.vehicle.seed===seed)
+   if(!r)return
+   const target=curbTarget(r,last?.seed===seed?last.distance:0,last?.seed===seed?last.door:undefined)
+   active=driveModel(target,f,marks.geometry)
+   if(r.support)resume(active,r.support)
+   selected=r;last=undefined
+   r.tier=-1;r.ink=0
+   r.solid.height=0
+   refresh();refreshInk(true)
+   root.add(active.root)
+   active.weather(sky,rain)
+   return active
+ }
+ root.park=(pose,support)=>{
+   if(disposed||!selected||!active||!validPose(pose)||Math.abs(pose.speed??0)>1)return false
+   const r=selected,{x,y,z,yaw}=pose,p=r.vehicle
+   const [width,depth,height]=dimensions[p.kind]
+   const {position,rotation}=active.root
+   if(!support&&rotation.order==='YXZ'&&synchronized(pose,position,rotation.y))
+     support={pitch:rotation.x,roll:rotation.z,y:position.y}
+   if(support&&(!Number.isFinite(support.y+support.pitch+support.roll)||
+     Math.abs(support.y-y)>.72||Math.max(Math.abs(support.pitch),Math.abs(support.roll))>=Math.PI/2))return false
+   // Copy the three support values. VehicleSupport updates its own snapshot in place.
+   r.support=support&&(support.pitch!==0||support.roll!==0||support.y!==y)?
+     {pitch:support.pitch,roll:support.roll,y:support.y}:undefined
+   Object.assign(p,{x,y,z,yaw,reversed:false})
+   r.damage=clamp(pose.damage??r.damage)
+   Object.assign(r.solid,{x,base:y,z,yaw,height})
+   if(r.support){
+     const s=r.support
+     // Compose through the rig's own quaternion, exactly as in the live draw.
+     rotation.set(s.pitch,yaw,s.roll,'YXZ')
+     position.set(x,s.y,z)
+     active.root.updateMatrix()
+     r.matrix.copy(active.root.matrix)
+   }else r.matrix.makeRotationY(yaw).setPosition(x,y,z)
+   // Separate road-normal lift from world height. All LODs and the plate
+   // strokes use the exact same rigid transform as the parked paint.
+   r.contact.copy(r.matrix).multiply(lift).scale(new Vector3(width*1.47,1,depth*1.18))
+   r.bars=strokes(p.kind,p.seed,r.matrix)
+   active.dispose();active=undefined;selected=undefined;last=undefined
+   root.update(cameraAt,sky,rain)
+   return true
+ }
  function refresh(){
    for(const {mesh} of buckets)if(mesh!==marks)mesh.count=0
    for(const r of rides){
@@ -160,8 +236,11 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  }
  root.update=(camera,night,wet)=>{
    if(disposed)return
+   cameraAt.copy(camera);sky=clamp(night);rain=clamp(wet)
+   active?.weather(sky,rain)
    let changed=false,inkChanged=false,moved=false
    for(const r of rides){
+     if(r===selected)continue
      const p=r.vehicle
      const d=(camera.x-p.x)**2+(camera.z-p.z)**2+(camera.y-(p.y??0)-.7)**2
      const scooter=p.kind==='scooter'
@@ -188,6 +267,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  root.dispose=()=>{
    if(disposed)return
    disposed=true
+   active?.dispose();active=undefined;selected=undefined;last=undefined
    for(const {mesh} of buckets){mesh.geometry.dispose();mesh.dispose()}
    for(const resource of Object.values(f))resource.dispose()
    root.removeFromParent();root.clear()

@@ -1,6 +1,10 @@
 import './ui/style.css'
 import './ui/portrait.css'
 import './ui/creator.css'
+import './ui/street-play.css'
+import {streetHUD} from './ui/street-play.ts'
+import {StreetPlay} from './life/street-play.ts'
+import {StreetFleet} from './life/player-fleet.ts'
 import {proportions} from './actors/appearance.ts'
 import {loadLead,type Lead} from './actors/lead.ts'
 import {portrait} from './render/portrait.ts'
@@ -15,6 +19,8 @@ import {Sky,nightFactor} from './render/sky.ts'
 import {makeGuide} from './ui/guide.ts'
 import {findWalk,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
 import {Waterfront,Zone} from './render/zone.ts'
+import {VehicleSupport} from './sim/vehicle-support.ts'
+import {MotorCamera} from './render/motor-camera.ts'
 import {ChaseCamera} from './render/chase.ts'
 import {Physics} from './sim/physics.ts'
 import {Walker,wrap} from './sim/walk.ts'
@@ -23,7 +29,7 @@ import {Controls,el} from './ui/input.ts'
 import {radar} from './ui/radar.ts'
 import {Stream,type MapData,type View} from './world/stream.ts'
 import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
-import {clamp,type Point} from './world/types.ts'
+import {type Point} from './world/types.ts'
 
 const params=new URLSearchParams(location.search)
 const lab=params.get('mode')==='lab'
@@ -62,6 +68,8 @@ class Game {
   cars=(lab?initialFleet:[]).map(([kind,x,z,yaw,color])=>({motor:new Motor(this.physics,kind,x,z,yaw),model:createVehicle(kind,color)}))
   drive?:Motor
   life?:StreetLife
+  play?:StreetPlay
+  lastPose=0
   sky:Sky
   stream:Stream
   data:MapData
@@ -71,6 +79,8 @@ class Game {
   waterfront?:Waterfront
   focus=new Vector3()
   chase=new ChaseCamera()
+  carCamera=new MotorCamera()
+  support=new VehicleSupport()
   target:Point=[52,-7.35]
   route:Point[]=[]
   hour=lab?19.2:15.9
@@ -91,11 +101,36 @@ class Game {
     this.pools=new ContactPools(view.scene)
     this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
     this.sky=new Sky(view.scene)
-    if(data.scenery&&!lab)this.waterfront=new Waterfront(data.scenery,kernel,materials)
+    this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor))
+    if(!lab){
+      this.life.support=this.support
+      this.play=new StreetPlay(this.physics,this.player,this.life,hero,view.scene,(x,z,y)=>{
+        const v=this.zone?.data
+        return !!v&&surface(v.district,v.altitude,x,z,y).kind==='sea'
+      },notice)
+      if(data.scenery){
+        this.waterfront=new Waterfront(data.scenery,kernel,materials,new Set(this.play.props.items.map(p=>p.id)))
+        this.play.fleet=new StreetFleet(this.physics,this.player,hero.root,view.scene,this.cars,this.waterfront.roma.parked,()=>{
+          const zone=this.zone!
+          // The camera caches a spatial index by array identity.
+          zone.obstacles=zone.obstacles.slice()
+          this.physics.replace(zone.obstacles)
+        })
+        this.play.fleet.onParking=(seed,motor)=>this.life!.parkCurb(seed,motor)
+        this.play.fleet.exitFloor=(motor,point)=>{
+          const y=this.support.exitHeight(motor,this.zone!.data,point)
+          if(y!==undefined&&this.life!.doorFree(point.x,y,point.z,motor))return y
+        }
+        this.play.fleet.beforePark=(motor,model)=>{
+          model.sync(motor)
+          this.support.apply(motor,model.root)
+          model.root.updateMatrix()
+        }
+      }
+    }
     view.scene.add(this.hero.root)
     if(this.friend){
       el<HTMLButtonElement>('guidePin').disabled=true
-      this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor))
       this.friend.root.userData.person=true
       view.scene.add(this.friend.root)
       this.friend.root.position.set(this.target[0],0,this.target[1])
@@ -104,7 +139,7 @@ class Game {
       this.player.place(...spawn,spawnY)
       this.input.yaw=Math.PI/2;this.input.pitch=.087
       el('time').querySelector('span')!.textContent='日間'
-      el('manual').innerHTML='拖曳畫面轉動鏡頭。左手推搖桿，右手按住跑步。<br>WASD 移動 · Shift 跑步 · 空白 跳躍 · M 街區導覽 · Esc 暫停'
+      el('manual').innerHTML='左手控制方向，拖動畫面轉鏡。行近車門、物件或街坊按互動。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低物件 · M 街區導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
     }
     if(!lab&&data.scenery&&data.resident){
       const atlas=el('atlas')
@@ -146,6 +181,7 @@ class Game {
   }
   inspect(edit=false){
     if(this.inspection)return
+    if(this.drive){notice('停定落車後就可以睇人物。');return}
     this.pause(true);this.input.active=false
     this.inspection=portrait(this.view,this.hero,()=>{
       this.fitPerson()
@@ -161,6 +197,7 @@ class Game {
   }
   travel(stop:Walk){
     if(this.pendingWalk)return
+    this.play?.leave(this.drive);this.drive=undefined
     this.input.reset();this.input.active=false
     this.pendingWalk=stop
     this.paused=true
@@ -170,10 +207,11 @@ class Game {
     if(!this.zone?.retain(v)){
       const next=new Zone(v,this.kernel,this.materials,!lab,this.data.resident,this.waterfront)
       this.physics.replace(next.obstacles)
-      this.life?.updateDistrict(v,next.street.obstacles)
       this.zone?.dispose()
       this.zone=next;this.view.scene.add(next);this.sky.use(next.street)
     }
+    const {street,roma}=this.zone
+    this.life?.updateDistrict(v,roma?[...street.obstacles,...roma.colliders]:street.obstacles)
     const destination=this.pendingWalk
     if(destination){
       const [x,z]=destination.point
@@ -191,7 +229,7 @@ class Game {
     }
   }
   home(){
-    if(!lab&&!this.drive){this.travel(walks[0]);return}
+    if(!lab){this.play?.encounters.reset();this.travel(walks[0]);return}
     if(this.drive){this.drive.seated=false;this.drive.speed=0;this.drive=undefined}
     this.view.scene.add(this.hero.root)
     this.player.place(...spawn,spawnY);this.hero.reset();this.chase.reset()
@@ -229,22 +267,41 @@ class Game {
   step(){
     const scene=this.zone!.data,ctrl=this.input
     if(lab&&ctrl.take('KeyE'))this.interact()
+    if(this.play){
+      const prior=this.drive
+      this.drive=this.play.input(ctrl,prior)
+      if(prior!==this.drive){
+        this.chase.reset();this.carCamera.reset()
+        this.hero.reset()
+        this.hud()
+      }
+    }
     const a=this.current
     const x=a.x,z=a.z
     if(!this.drive){
-      this.player.step({yaw:ctrl.yaw,forward:ctrl.forward,right:ctrl.right,run:ctrl.down('ShiftLeft','ShiftRight'),jump:ctrl.take('Space')},dt)
+      const jump=ctrl.take('Space'),locked=this.play?.locked
+      this.player.step({yaw:ctrl.yaw,forward:locked?0:ctrl.forward,right:locked?0:ctrl.right,
+        run:ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held},dt)
     }
-    for(const {motor} of this.cars)motor.step({forward:ctrl.forward,right:ctrl.right,brake:ctrl.down('Space')},dt)
+    const cmd={forward:this.drive&&this.play&&ctrl.down('ShiftLeft','ShiftRight')?1:ctrl.forward,
+      right:ctrl.right,brake:ctrl.down('Space')}
+    for(const {motor} of this.cars)motor.step(cmd,dt)
+    this.play?.fleet?.curb?.motor.step(cmd,dt)
     const ground=surface(scene.district,scene.altitude,a.x,a.z,this.drive?a.y:this.player.ground)
     const h=this.waterfront?.motion.settle(a,x,z,ground)??ground
     if(h.kind==='sea'){
       a.x=x;a.z=z
       if(this.drive)this.drive.speed=0
-    }else if(this.drive)this.drive.y=h.y
+    }else if(this.drive)this.drive.y=lab?h.y:streetGround(a.x,a.z)??h.y
     else if(!lab)this.player.followGround(streetGround(a.x,a.z)??h.y)
     else this.player.ground=h.y
     if(!this.drive)this.chase.update(this.view.camera,this.focus,this.player,ctrl,this.hero.root.scale.y,this.zone!.obstacles,dt)
     this.life?.step(dt,this.player,this.drive,{x,z})
+    if(this.play&&this.drive){
+      const model=this.play.fleet?.curb?.model??this.cars.find(c=>c.motor===this.drive)?.model
+      this.support.update(this.drive,scene,dt,model?.root)
+    }
+    this.play?.advance(dt,this.drive)
     if(this.drive && Math.abs(this.drive.speed)>.5 && performance.now()-ctrl.lastLook>1450)
       ctrl.yaw+=wrap(this.drive.yaw-ctrl.yaw)*(1-Math.exp(-dt*3.7))
     this.stream.focus(a.x,a.z)
@@ -260,24 +317,25 @@ class Game {
       root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw
       this.hero.pose({time:this.age,speed:p.speed,action:p.action,ground:lab?undefined:streetGround,
         phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})
+      this.play?.pose(this.age-this.lastPose,root)
+    }
+    const elapsed=this.age-this.lastPose
+    this.lastPose=this.age
+    const curb=this.play?.fleet?.curb
+    if(curb){
+      curb.model.sync(curb.motor,ctrl.down('Space'))
+      this.support.apply(curb.motor,curb.model.root)
     }
     this.friend?.pose({time:this.age+.7,speed:0,action:'idle'})
     for(const {motor:v,model:m} of this.cars){
       m.root.position.set(v.x,v.y,v.z);m.root.rotation.y=v.yaw
       m.pose({distance:v.distance,steer:v.steer,door:v.door,damage:v.damage,lights:night>.32})
+      if(this.play)this.support.apply(v,m.root)
     }
-    const yaw=ctrl.yaw,pitch=ctrl.pitch
+    const yaw=ctrl.yaw
     if(driving){
       this.chase.reset()
-      const dist=driving.length*.72+4.7
-      this.focus.set(a.x,driving.y+(driving.kind==='bus'?2.6:1.35),a.z)
-      const goal=new Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch)+.16,-Math.cos(yaw)*Math.cos(pitch))
-        .normalize().multiplyScalar(dist).add(this.focus)
-      goal.y=Math.max(goal.y,driving.y+.4)
-      const allowed=this.physics.sight(this.focus,goal)
-      const t=allowed<dist-.001?clamp((allowed-.19)/dist,.035,1):1
-      camera.position.copy(this.focus).lerp(goal,t)
-      camera.lookAt(this.focus);camera.updateMatrixWorld()
+      this.carCamera.update(camera,this.focus,driving,ctrl,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed)
     }else if(!this.chase.safe){
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
     }
@@ -285,6 +343,7 @@ class Game {
     this.pools.begin(night,this.wet)
     if(!driving)this.pools.person(p,p.ground,this.hero.feet)
     for(const c of this.cars)this.pools.atBody(c.motor,night>.32)
+    if(curb)this.pools.atBody(curb.motor,night>.32)
     this.pools.street(this.zone!.street,this.zone!.block.shops,this.zone!.block.colliders,this.focus)
     this.pools.end()
     this.zone!.update(camera.position,night,this.wet)
@@ -307,8 +366,8 @@ class Game {
       scene.traverseVisible(o=>{if(o.userData.person)people++})
       output.textContent=JSON.stringify({mode:'street',look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
         speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,zoneId:this.zone!.data.id,retained:!!this.zone!.resident,roma:!!this.zone!.roma,ground:p.ground,
-        camera:camera.position.toArray(),target:this.focus.toArray(),backend:this.view.backend,
-        life:this.life?.stats??null,drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
+        camera:camera.position.toArray(),safeCamera:driving?this.carCamera.safe:this.chase.safe,target:this.focus.toArray(),backend:this.view.backend,
+        life:this.life?.stats??null,streetPlay:this.play?.diagnostics(driving)??null,age:this.age,drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
         geo:renderer.info.memory.geometries,textures:renderer.info.memory.textures,clock:this.hour,wet:this.wet})
     }
   }
@@ -316,10 +375,15 @@ class Game {
     const d=this.zone!.data.district,p=this.current
     const stop=!lab&&!this.drive&&walks.find(({point:[x,z]})=>Math.hypot(x-p.x,z-p.z)<14)
     const road=stop||roadAt(d,p.x,p.z)?.road
-    el('street').querySelector('strong')!.textContent=road?.zh||'澳門'
-    el('street').querySelector('small')!.textContent=road?.pt||'MACAU'
-    el('clock').textContent=String(Math.floor(this.hour)).padStart(2,'0')+':'+String(Math.floor(this.hour*60)%60).padStart(2,'0')
-    if(!lab)return
+    // WebKit can cancel a click when its text target is replaced between
+    // pointerdown and pointerup. Preserve the original nodes while held.
+    const street=el('street'),zh=street.querySelector('strong')!,pt=street.querySelector('small')!
+    const local=road?.zh||'澳門',portuguese=road?.pt||'MACAU'
+    if(zh.textContent!==local)zh.textContent=local
+    if(pt.textContent!==portuguese)pt.textContent=portuguese
+    const time=String(Math.floor(this.hour)).padStart(2,'0')+':'+String(Math.floor(this.hour*60)%60).padStart(2,'0')
+    if(el('clock').textContent!==time)el('clock').textContent=time
+    if(this.play){streetHUD(this.play.state(this.drive),this.drive);return}
     const metres=Math.round(Math.hypot(this.target[0]-p.x,this.target[1]-p.z))
     el('distance').textContent=metres+' m'
     radar(d,p,this.input.yaw,this.target,this.route,this.cars.map(c=>c.motor))
@@ -345,7 +409,7 @@ class Game {
   }
   dispose(){
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
-    this.guide?.dispose();this.inspection?.();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
+    this.guide?.dispose();this.inspection?.();this.play?.dispose();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
     for(const c of this.cars)c.model.dispose()
     this.zone?.dispose();this.waterfront?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
   }

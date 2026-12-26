@@ -1,7 +1,13 @@
+import type {Axles} from './curb-axles.ts'
 import {type Point,type Rail,Loft,pi,tau,tyre,dark,seal,metal,satin,chrome,alloy,silver,under,rubber} from './parked-geometry.ts'
 
 /** A section through the tread, bead and two lips of a pressed rim. */
-export function wheel(g:Loft,x:number,z:number,r:number,width:number,variant:number,motor=false){
+export function wheel(g:Loft,x:number,z:number,r:number,width:number,variant:number,motor=false,rig?:Axles){
+ let jaw=g
+ if(rig){
+   g=new Loft(2);jaw=new Loft(2)
+   rig.wheels.push({x,r,z,tyre:g,jaw})
+ }
  const n=g.count(10,16,32),half=width*.5
  const upper=r-.0002
  const ring=(ink:number,profile:[number,number][],close=false,segments=n)=>{
@@ -37,7 +43,7 @@ export function wheel(g:Loft,x:number,z:number,r:number,width:number,variant:num
     ring(rubber(0x252931),[[s*1.016,.803],[s*1.019,.813]])
     ring(rubber(0x20242b),[[s*1.014,.9],[s*1.003,.914]])
     ring(metal(0x959fa9),[[s*.753,.453],[s*.756,.468]],false,24)
-    g.pad(satin(variant?0x9d3627:0x696d71),[d(.789),upper+.023,z+.367*r],[.045,r*.455,r*.196],.26,9)
+    jaw.pad(satin(variant?0x9d3627:0x696d71),[d(.789),upper+.023,z+.367*r],[.045,r*.455,r*.196],.26,9)
     for(let j=0;j<12;j++){
       const a=j*tau/12
       const cy=upper+Math.cos(a)*.394*r,cz=z+Math.sin(a)*.394*r
