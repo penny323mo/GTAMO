@@ -1,0 +1,8 @@
+{"utc":"2026-12-26T02:39:15Z","event":"capacity","total":4,"includesRoot":true,"source":"collaboration tool session instructions","running":["root"]}
+{"utc":"2026-12-26T02:39:58Z","event":"spawn","worker":"survey","scope":"source dates, rights, construction and street evidence","workspace":"survey-work"}
+{"utc":"2026-12-26T02:40:05Z","event":"spawn","worker":"motion","scope":"rigged people, animation and vehicles","workspace":"motion-work"}
+{"utc":"2026-12-26T02:40:11Z","event":"spawn","worker":"architecture","scope":"procedural facades, geometry, LOD and collider interface","workspace":"architecture-work"}
+{"utc":"2026-12-26T02:40:12Z","event":"list_agents","running":["root","survey","motion","architecture"],"peakConcurrent":4,"workerCount":3,"root":"contracts, install, GIS, integration, rendering, gameplay, QA and release"}
+{"utc":"2026-12-26T03:00:25Z","event":"assignment","worker":"motion","completed":["actors","vehicles","mounts"],"next":"traffic and pedestrian simulation"}
+{"utc":"2026-12-26T03:05:07Z","event":"integration","worker":"architecture","completed":["facades","footprint","LOD"],"handoff":"delivery2"}
+{"utc":"2026-12-26T03:08:56Z","event":"list_agents","running":["root","survey","motion","architecture"]}

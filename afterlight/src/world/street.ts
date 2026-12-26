@@ -1,0 +1,90 @@
+import {distance, mix, projectToSegment,type District, type Road} from './types.ts'
+import {contains} from './index.ts'
+
+export type Elevations=Map<number,number>
+export function gradedRoads(roads:Road[]):Elevations {
+  const alt=new Map<number,number>(), segments:[number,number,number][]=[]
+  for(const r of roads){
+    const deck=r.bridge?Math.max(1,r.layer)*5.2:r.tunnel?Math.min(-1,r.layer)*4.5:0
+    for(let i=0;i<r.nodes.length;i++){
+      const n=r.nodes[i],old=alt.get(n)
+      if(old===undefined || Math.abs(deck)<Math.abs(old))alt.set(n,deck)
+      if(i && deck)segments.push([r.nodes[i-1],n,.105*distance(r.points[i-1],r.points[i])])
+    }
+  }
+  // Only reduce the absolute elevation. At mixed-use shared nodes the surface is fixed at zero.
+  let changed=true
+  while(changed){
+    changed=false
+    for(const [a,b,rise] of segments){
+      const ya=alt.get(a)!,yb=alt.get(b)!
+      if(Math.abs(ya-yb)<=rise+1e-7)continue
+      if(Math.sign(ya)*Math.sign(yb)===-1){alt.set(a,0);alt.set(b,0)}
+      else if(Math.abs(ya)>Math.abs(yb))alt.set(a,yb+Math.sign(ya)*rise)
+      else alt.set(b,ya+Math.sign(yb)*rise)
+      changed=true
+    }
+  }
+  return alt
+}
+
+export function roadAt(d:Pick<District,'roads'>,x:number,z:number){
+  let nearest:{road:Road;distance:number;index:number;t:number;heading:number}|undefined
+  for(const road of d.roads){
+    for(let i=1;i<road.points.length;i++){
+      const a=road.points[i-1],b=road.points[i]
+      const p=projectToSegment(x,z,a,b)
+      if(!nearest || p.distance<nearest.distance)
+        nearest={road,distance:p.distance,index:i,t:p.t,heading:Math.atan2(b[0]-a[0],b[1]-a[1])}
+    }
+  }
+  return nearest
+}
+export type Ground={kind:'road'|'land'|'sea';y:number;road?:Road}
+export function surface(d:Pick<District,'roads'|'water'|'land'>,alt:Elevations,x:number,z:number,y:number):Ground{
+  let ground:Ground|undefined,score=Infinity
+  for(const road of d.roads){
+    const half=road.width/2
+    for(let i=1;i<road.points.length;i++){
+      const a=road.points[i-1],b=road.points[i]
+      if(Math.min(a[0],b[0])>x+half || Math.max(a[0],b[0])<x-half ||
+         Math.min(a[1],b[1])>z+half || Math.max(a[1],b[1])<z-half)continue
+      const p=projectToSegment(x,z,a,b)
+      if(p.distance>half)continue
+      const h=mix(alt.get(road.nodes[i-1])??0,alt.get(road.nodes[i])??0,p.t)
+      const delta=Math.abs(h-y)
+      const rank=delta+p.distance*.025
+      if(delta<1.25 && rank<score){score=rank;ground={kind:'road',y:h,road}}
+    }
+  }
+  if(ground)return ground
+  if(d.land.some(p=>contains(x,z,p.points))&&!d.water.some(p=>contains(x,z,p.points)))return {kind:'land',y:0}
+  return {kind:'sea',y:-1.5}
+}
+
+interface KernelAPI {
+  memory:WebAssembly.Memory;input_buffer():number;output_buffer():number
+  ribbon(p:number,count:number,left:number,right:number,out:number,cap:number):number
+}
+export async function makeKernel(source:BufferSource):Promise<KernelAPI>{
+  const {instance}=await WebAssembly.instantiate(source,{})
+  return instance.exports as unknown as KernelAPI
+}
+export function ribbonData(w:KernelAPI,r:Road,heights:Elevations,left:number,right:number){
+  const n=r.points.length
+  if(n>8192)throw Error('Road exceeds WebAssembly capacity')
+  const p=w.input_buffer(),out=w.output_buffer()
+  const f=new Float32Array(w.memory.buffer,p,n*3)
+  let used=0
+  for(let i=0;i<n;i++){
+    const [x,z]=r.points[i]
+    if(used && Math.hypot(f[used*3-3]-x,f[used*3-1]-z)<.002)continue
+    f[used*3]=x; f[used*3+1]=heights.get(r.nodes[i])??0; f[used*3+2]=z
+    used++
+  }
+  if(used<2)return new Float32Array(0)
+  const count=w.ribbon(p,used,left,right,out,n*7)
+  if(count<0)throw Error('Rejected strip '+r.id+' ('+count+')')
+  return new Float32Array(w.memory.buffer,out,count*7).slice()
+}
+export type RoadKernel=Awaited<ReturnType<typeof makeKernel>>

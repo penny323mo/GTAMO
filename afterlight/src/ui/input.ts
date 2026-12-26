@@ -1,0 +1,82 @@
+import {clamp} from '../world/types.ts'
+export function el<T extends HTMLElement=HTMLElement>(id:string){
+  const item=document.getElementById(id)
+  if(!item)throw Error('Missing '+id)
+  return item as T
+}
+export class Controls {
+  held=new Set<string>()
+  pressed=new Set<string>()
+  yaw=Math.PI/2-.115
+  pitch=.15
+  private axis={x:0,y:0}
+  private stickId=-1
+  private lookId=-1
+  private pointerKeys=new Map<number,string>()
+  private lastX=0;private lastY=0
+  lastLook=-Infinity
+  private abort=new AbortController()
+  constructor(){
+    const {signal}=this.abort,canvas=el('world'),pad=el('pad')
+    window.addEventListener('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey || e.target instanceof HTMLInputElement)return
+      if(['Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()
+      if(!e.repeat){this.held.add(e.code);this.pressed.add(e.code)}
+    },{signal})
+    window.addEventListener('keyup',e=>this.held.delete(e.code),{signal})
+    window.addEventListener('blur',()=>this.reset(),{signal})
+    canvas.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
+    canvas.addEventListener('pointerdown',e=>{
+      if(this.lookId!==-1)return
+      this.lookId=e.pointerId;this.lastX=e.clientX;this.lastY=e.clientY;canvas.setPointerCapture(e.pointerId)
+    },{signal})
+    canvas.addEventListener('pointermove',e=>{
+      if(e.pointerId!==this.lookId)return
+      this.yaw-=(e.clientX-this.lastX)*.006
+      this.pitch=clamp(this.pitch+(e.clientY-this.lastY)*.004,-.25,.88)
+      this.lastX=e.clientX;this.lastY=e.clientY;this.lastLook=performance.now()
+    },{signal})
+    const stick=(e:PointerEvent)=>{
+      if(this.stickId!==e.pointerId)return
+      const b=pad.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2
+      const radius=b.width*.345,len=Math.max(radius,Math.hypot(dx,dy))
+      this.axis.x=dx/len;this.axis.y=-dy/len
+      el('stick').style.transform='translate('+this.axis.x*radius+'px,'+(-this.axis.y*radius)+'px)'
+    }
+    pad.addEventListener('pointerdown',e=>{
+      if(this.stickId!==-1)return
+      this.stickId=e.pointerId;pad.setPointerCapture(e.pointerId);stick(e)
+    },{signal})
+    pad.addEventListener('pointermove',stick,{signal})
+    for(const button of document.querySelectorAll<HTMLButtonElement>('[data-key]')){
+      const key=button.dataset.key!
+      button.addEventListener('pointerdown',e=>{
+        e.preventDefault();button.setPointerCapture(e.pointerId);this.pointerKeys.set(e.pointerId,key)
+        this.held.add(key);this.pressed.add(key);button.classList.add('pressed')
+      },{signal})
+    }
+    const release=(e:PointerEvent)=>{
+      if(e.pointerId===this.lookId)this.lookId=-1
+      if(e.pointerId===this.stickId)this.resetStick()
+      const key=this.pointerKeys.get(e.pointerId)
+      if(key){
+        this.pointerKeys.delete(e.pointerId)
+        if(!Array.from(this.pointerKeys.values()).includes(key)){
+          this.held.delete(key)
+          document.querySelector('[data-key="'+key+'"]')?.classList.remove('pressed')
+        }
+      }
+    }
+    for(const name of ['pointerup','pointercancel','lostpointercapture'] as const)window.addEventListener(name,release,{signal})
+  }
+  get forward(){return clamp(this.axis.y+Number(this.down('KeyW','ArrowUp'))-Number(this.down('KeyS','ArrowDown')),-1,1)}
+  get right(){return clamp(this.axis.x+Number(this.down('KeyD','ArrowRight'))-Number(this.down('KeyA','ArrowLeft')),-1,1)}
+  down(...codes:string[]){return codes.some(c=>this.held.has(c))}
+  take(key:string){return this.pressed.delete(key)}
+  resetStick(){this.stickId=-1;this.axis.x=this.axis.y=0;el('stick').style.transform=''}
+  reset(){
+    this.held.clear();this.pressed.clear();this.pointerKeys.clear();this.lookId=-1;this.resetStick()
+    for(const b of document.querySelectorAll('.pressed'))b.classList.remove('pressed')
+  }
+  dispose(){this.abort.abort()}
+}

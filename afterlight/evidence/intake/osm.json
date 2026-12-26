@@ -1,0 +1,41 @@
+{
+  "sha256": "6e71567d04fb55ea667bf888b5b48dd37f9074f6d6e4afcd6f952420bf8ff175",
+  "asOf": "2026-12-25T21:21:35Z",
+  "origin": [
+    113.5525348,
+    22.1893276
+  ],
+  "source": "https://download.geofabrik.de/asia/china/macau/",
+  "attribution": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/",
+  "crs": "+proj=tmerc +lat_0=22.1893276 +lon_0=113.5525348 +k=1 +datum=WGS84 +units=m",
+  "rotation": [
+    0.9267075486066869,
+    0.3757833409763995
+  ],
+  "estimatedAppearance": true,
+  "streetReleaseViews": 0,
+  "counts": {
+    "roads": 7620,
+    "paths": 5804,
+    "buildings": 11955,
+    "water": 110,
+    "parks": 1388,
+    "coast": 37,
+    "stops": 604,
+    "lights": 358,
+    "crossings": 1698,
+    "restrictions": 364
+  },
+  "skipped": {},
+  "roadWidthSources": {
+    "lanes": 2389,
+    "estimated": 5228,
+    "tag": 3
+  },
+  "buildingHeightSources": {
+    "unknown": 4820,
+    "height": 6990,
+    "levels": 145
+  }
+}
