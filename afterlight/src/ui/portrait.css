@@ -14,7 +14,7 @@
 .orbit-hint{bottom:calc(var(--b) + 8px);left:calc(var(--l) + 3.6vw);gap:9px;font-size:13px;color:#e1ebea}
 .orbit-hint svg{width:28px;height:20px;color:#e4c296}
 .poses{right:var(--r);bottom:var(--b);border:1px solid #d7e2dc35;border-radius:15px;gap:2px;background:#0d1a22d9;backdrop-filter:blur(10px);padding:5px;box-shadow:0 8px 24px #08122044}
-.poses button{border-radius:10px;min-height:43px;min-width:64px;padding:0 16px;font-size:14px;font-weight:550;letter-spacing:.05em;display:flex;gap:6px;align-items:center;justify-content:center}
+.poses button{border-radius:10px;min-height:44px;min-width:64px;padding:0 16px;font-size:14px;font-weight:550;letter-spacing:.05em;display:flex;gap:6px;align-items:center;justify-content:center}
 .poses button[aria-pressed=true]{background:#eed3a9;color:#19232a}
 #portraitNear{margin-left:3px;color:#ffdb9e;border:1px solid #f4d7ab3d}
 #portraitNear[aria-pressed=true]{color:#17232c}
@@ -35,14 +35,14 @@
  .identity small{font-size:11px}.identity h2{font-size:32px}
  .identity span{font-size:12px}
  .poses{flex-direction:column;bottom:var(--b)}
- .poses button{width:79px;min-height:39px;padding:0 3px;font-size:13px}
+ .poses button{width:79px;min-height:44px;padding:0 3px;font-size:13px}
  #portraitNear{margin:2px 0 0}
  #backToStreet{font-size:13px}
  .orbit-hint{left:var(--l);bottom:var(--b)}
 }
 body[data-focus=street] :is(#objective,#cash,#waypoint,#compass,#sound,.world-lab,#touch .attack,#touch .guard,#touch .evade,#touch .use){display:none!important}
 @media(pointer:coarse),(max-width:780px){
- #heroView{width:41px;height:41px}
+ #heroView{width:44px;height:44px}
  body[data-focus=street] #touch .run{left:auto;right:var(--r);width:70px;height:70px;bottom:calc(var(--b) + 8px);background:#12272e85}
  body[data-focus=street] #touch .run svg{width:30px;height:30px}
  body[data-focus=street] #touch .run.pressed{background:#408674bd}

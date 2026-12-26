@@ -52,7 +52,7 @@ function fail(e:unknown){
 el('retry').onclick=()=>location.reload()
 class Game {
   view:Display
-  input=new Controls()
+  input=new Controls(()=>{if(!this.drive)this.player.stopOnSurfaceChange()})
   physics=new Physics()
   hero:Lead
   inspection?:()=>void

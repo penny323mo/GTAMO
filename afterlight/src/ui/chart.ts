@@ -28,7 +28,7 @@ export function pinPositions(plane:AtlasPlane,stops:Walk[]){
     seek:for(let r=0;r<112;r+=5)for(let i=0;i<16;i++){
       const px=x+r*Math.cos(i*Math.PI/8),py=y+r*Math.sin(i*Math.PI/8)
       if(px<23||py<23||px>plane.width-23||py>plane.height-23)continue
-      if(placed.some(([a,b])=>Math.hypot(px-a,py-b)<47))continue
+      if(placed.some(([a,b])=>Math.hypot(px-a,py-b)<47||Math.max(Math.abs(px-a),Math.abs(py-b))<46))continue
       chosen=[px,py];break seek
     }
     placed.push(chosen)

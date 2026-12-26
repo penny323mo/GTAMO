@@ -25,6 +25,14 @@ export class Walker {
     if(planted&&Math.abs(y-this.ground)<=.14)this.y=y
     this.ground=y
   }
+  // A fold can detach a pressed joystick without a pointercancel. A grounded
+  // character stops at the last resolved position. Preserve jumps and vaults.
+  stopOnSurfaceChange(){
+    if(this.vault||this.y>this.ground+.002||this.vy>0)return
+    this.vx=this.vz=this.speed=0
+    this.movingInput=false
+    this.action='idle'
+  }
   step(input:WalkInput,dt:number){
     const f=input.forward??0,r=input.right??0,a=input.yaw??0
     // Share one radial dead zone across translation, facing and vaults.

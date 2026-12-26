@@ -3,6 +3,7 @@ import {baseLook,builds,colourChoices,limits,palette,randomLook,shapes,
   type Dye,type Feature,type Look,type Measure} from '../actors/appearance.ts'
 import {saveLook} from '../actors/wardrobe.ts'
 import {el} from './input.ts'
+import {watchSurface} from './surface.ts'
 
 const tabs={face:'五官',hair:'髮型',body:'身型',clothes:'衣着'}
 const parts={face:'面形',eyes:'眼形',nose:'鼻形',mouth:'嘴形',ears:'耳形'}
@@ -197,6 +198,7 @@ export function creator(lead:Lead,callbacks:Options){
   for(const type of ['pointerup','pointercancel','lostpointercapture','blur','keyup'])
     before.addEventListener(type,()=>compare(false),{signal})
   window.addEventListener('blur',()=>compare(false),{signal})
+  watchSurface(()=>{dragging=false;compare(false)},signal)
   panel.hidden=false
   el('editTabs').innerHTML=choose(tabs,'category')
   el('editPart').innerHTML=choose(parts,'feature')

@@ -1,3 +1,4 @@
+import {watchSurface} from './surface.ts'
 import {clamp} from '../world/types.ts'
 export function el<T extends HTMLElement=HTMLElement>(id:string){
   const item=document.getElementById(id)
@@ -17,7 +18,7 @@ export class Controls {
   private lastX=0;private lastY=0
   lastLook=-Infinity
   private abort=new AbortController()
-  constructor(){
+  constructor(onSurfaceChange?:()=>void){
     const {signal}=this.abort,canvas=el('world'),pad=el('pad')
     window.addEventListener('keydown',e=>{
       if(!this.active||e.altKey||e.ctrlKey||e.metaKey || e.target instanceof HTMLInputElement)return
@@ -26,6 +27,10 @@ export class Controls {
     },{signal})
     window.addEventListener('keyup',e=>this.held.delete(e.code),{signal})
     window.addEventListener('blur',()=>this.reset(),{signal})
+    watchSurface(()=>{
+      this.reset()
+      if(this.active)onSurfaceChange?.()
+    },signal)
     canvas.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
     canvas.addEventListener('pointerdown',e=>{
       if(!this.active||this.lookId!==-1)return
@@ -52,6 +57,7 @@ export class Controls {
     for(const button of document.querySelectorAll<HTMLButtonElement>('[data-key]')){
       const key=button.dataset.key!
       button.addEventListener('pointerdown',e=>{
+        if(!this.active)return
         e.preventDefault();button.setPointerCapture(e.pointerId);this.pointerKeys.set(e.pointerId,key)
         this.held.add(key);this.pressed.add(key);button.classList.add('pressed')
       },{signal})
@@ -76,7 +82,12 @@ export class Controls {
   take(key:string){return this.pressed.delete(key)}
   resetStick(){this.stickId=-1;this.axis.x=this.axis.y=0;el('stick').style.transform=''}
   reset(){
+    // IDs from the old screen must not drive a new gesture after unfolding.
+    const ids=[this.stickId,this.lookId,...this.pointerKeys.keys()]
     this.held.clear();this.pressed.clear();this.pointerKeys.clear();this.lookId=-1;this.resetStick()
+    for(const node of document.querySelectorAll('#pad,#world,[data-key].pressed')){
+      for(const id of ids)if(id!==-1&&node.hasPointerCapture(id))node.releasePointerCapture(id)
+    }
     for(const b of document.querySelectorAll('.pressed'))b.classList.remove('pressed')
   }
   dispose(){this.abort.abort()}

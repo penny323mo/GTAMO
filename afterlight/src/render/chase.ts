@@ -76,7 +76,9 @@ export class ChaseCamera {
     this.select(items,p)
     const dt=clamp(elapsed,0,.1)
     const height=1.785669*scale,low=p.y+.01*height,high=p.y+1.03*height
-    const far=(camera.aspect<.75?4.3:3.88)*(.35+.65*scale),near=height*1.24
+    // Allow the inner portrait toolbar to move without a 42 cm camera jump.
+    const portrait=clamp((.95-camera.aspect)/.17,0,1)
+    const far=(3.88+.42*portrait)*(.35+.65*scale),near=height*1.24
     const tangent=Math.tan(camera.fov*Math.PI/360)/camera.zoom
     // Entire near plane fits in this sphere, even on wide screens.
     const radius=Math.max(.13,camera.near*Math.hypot(1,tangent,camera.aspect*tangent)+.012)

@@ -18,20 +18,25 @@ export async function display(canvas:HTMLCanvasElement){
   renderer.shadowMap.type=PCFShadowMap
   const scene=new Scene()
   const camera=new PerspectiveCamera(60,1,.055,6200)
+  let width=0,height=0,density=0
   const resize=()=>{
-    const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight)
+    const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio,2)
+    if(!w||!h||(width===w&&height===h&&ratio===density))return
+    width=w;height=h
     camera.aspect=w/h
     camera.fov=w/h<.78?69:w/h>1.85?56:59
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+    if(density!==ratio){renderer.setPixelRatio(ratio);density=ratio}
     renderer.setSize(w,h,false)
   }
   window.addEventListener('resize',resize)
+  window.visualViewport?.addEventListener('resize',resize)
   const observer=new ResizeObserver(resize)
   observer.observe(canvas)
   resize()
   return {scene,camera,renderer,backend,dispose(){
-    observer.disconnect();window.removeEventListener('resize',resize);renderer.dispose()
+    observer.disconnect();window.removeEventListener('resize',resize)
+    window.visualViewport?.removeEventListener('resize',resize);renderer.dispose()
   }}
 }
 export type Display=Awaited<ReturnType<typeof display>>

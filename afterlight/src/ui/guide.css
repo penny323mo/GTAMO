@@ -2,7 +2,7 @@
 #guidePin #street{min-width:0}
 #guidePin .location-mark{flex:none}
 @media(max-width:780px),(pointer:coarse){
- body[data-focus=street] #guidePin{max-width:calc(100vw - var(--l) - var(--r) - 193px)}
+ body[data-focus=street] #guidePin{max-width:calc(100vw - var(--l) - var(--r) - 199px)}
 }
 #guidePin:enabled:hover .location-mark{color:var(--mint);border-color:var(--mint)}
 #guidePin:disabled{cursor:default;pointer-events:none}
@@ -49,14 +49,14 @@
  #guideRegions button:hover,#guideStops button:hover{color:var(--mint)}
  #guidePins button:hover b{border-color:var(--mint)}
 }
-@media(max-width:800px),(max-height:610px){
+@media(max-width:800px),(max-height:610px),(pointer:coarse) and (max-width:1000px){
  #map{border:0;width:100vw;height:100dvh;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
  #map[open]{grid-template-columns:minmax(0,1fr) clamp(246px,36vw,319px)}
  .guide-top{padding:5px 12px 5px 18px;gap:16px}
  #guideTitle{font-size:18px;margin-top:2px}
  .guide-top small{font-size:8px}
  #guideRegions{gap:1px}
- #guideRegions button{font-size:14px;padding:0 10px}
+ #guideRegions button{font-size:14px;padding:0 10px;min-height:44px}
  #guideRegions [aria-pressed=true]:after{bottom:-6px;left:10px;right:10px}
  .guide-stops{padding:8px 12px 10px;gap:6px}
  #guideStops button{font-size:15px;min-height:50px;padding:8px 9px;gap:9px}
@@ -67,6 +67,14 @@
  .guide-source{left:auto;right:7px}
  .guide-north{top:8px;left:10px;font-size:10px}
  .guide-north:after{width:12px;height:17px;margin-top:2px}
+}
+@media(min-width:601px) and (max-width:800px) and (orientation:portrait){
+ #map[open]{grid-template-columns:100%;grid-template-rows:auto minmax(170px,1fr) min(32dvh,270px)}
+ .guide-top{padding:12px 18px}
+ #guideRegions [aria-pressed=true]:after{bottom:-13px}
+ .guide-stops{gap:12px;padding:12px 20px 18px}
+ #guideStops{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}
+ #guideGo{min-height:48px;font-size:16px}
 }
 @media(max-width:600px) and (orientation:portrait),(max-width:489px){
  #map[open]{grid-template-columns:100%;grid-template-rows:auto minmax(130px,1fr) minmax(0,min(44dvh,320px))}

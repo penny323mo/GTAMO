@@ -5,6 +5,7 @@ import {
 import type {Lead} from '../actors/lead.ts'
 import {gaitCadence} from '../actors/locomotion.ts'
 import {el} from '../ui/input.ts'
+import {watchSurface} from '../ui/surface.ts'
 import {creator,type Creator} from '../ui/creator.ts'
 import {clamp} from '../world/types.ts'
 import type {Display} from './engine.ts'
@@ -117,6 +118,7 @@ export function portrait(view:Display,lead:Lead,finish:()=>void,edit=false){
   el('portraitEdit').addEventListener('click',editCharacter,{signal})
   if(edit)editCharacter()
   let pointer=-1,px=0,py=0
+  watchSurface(()=>{pointer=-1},signal)
   canvas.addEventListener('pointerdown',e=>{
     if(pointer>=0)return
     canvas.setPointerCapture(e.pointerId)
