@@ -1,0 +1,675 @@
+{
+  "schema": "roma-supplement-1",
+  "reviewed_at": "2026-12-26",
+  "timezone": "Asia/Macau",
+  "release_credit": 0,
+  "confirmed_postworks_capture": null,
+  "primary_manifest_sha256": "fc1d524126727be3707b518a7e6e5f532847bb11dd5bd64feaf90475a9c9bcb0",
+  "official_address": {
+    "hang_kei_roma": [
+      147,
+      261
+    ],
+    "hang_kei_block_3": 167,
+    "hang_kei_block_2": 239,
+    "school_roma": [
+      148,
+      246
+    ],
+    "school_xian": 193,
+    "hang_kei_block_4_bruxelas": 168,
+    "hang_kei_block_1_bruxelas": 240,
+    "note": "以註冊地址比對第 3 座、第 2 座兩個大堂的先後，門牌沒有提供精確座標。展開式查詢下腳標 1 為澳門區號，不接到門牌末位。"
+  },
+  "views": [
+    {
+      "section": "west_gate",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=20s",
+      "time_s": 20,
+      "display_time": "00:20",
+      "visible": "片頭可見西端校舍橙色高牆及偏深窗帶，白灰塔住宅與路中分隔島。",
+      "gap": "片頭為剪輯摘要，勿按行走時間定位。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "de5eb5e88a75a05c2a03d57f19e6ab9471eeb39e50acf7c012e895d1bc9012df",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "片頭跨路口向校方斜望，未標定。"
+    },
+    {
+      "section": "east_gate",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=87s",
+      "time_s": 87,
+      "display_time": "01:27",
+      "visible": "恆基暖白轉角，鋪地放寬，校舍及端頭過路線在畫面左側。",
+      "gap": "轉角及停泊車輛遮擋視線。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "6ad2ef7bfc6cc6de61c91a445b9f42ab4d6dfe760b8a9eae80aa5734a4fce684",
+      "study_s_range_m": [
+        119,
+        137.57
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "east_gate",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=92s",
+      "time_s": 92,
+      "display_time": "01:32",
+      "visible": "白色單柱街牌，藍邊橫分中葡字樣；黃色路緣、去水格、短柱、過路白紋和路面大字 STOP 同框。",
+      "gap": "只辨識相對次序，沒有路緣、停止線和字樣尺寸。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "77943349a0df57df1e4e94244001c2f23faccc906a4b9c2d91a0d47e32670abd",
+      "study_s_range_m": [
+        119,
+        137.57
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "east_gate",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=110s",
+      "time_s": 110,
+      "display_time": "01:50",
+      "visible": "恆基側近路口白色牌背、呈直角的淺色轉角包柱，右面外掛冷氣。",
+      "gap": "不同於校方橙牆。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "77a5d58784f21aad23f971d7a76e65bcf0443a7bcc2c8009f1fb3a3439fabb72",
+      "study_s_range_m": [
+        119,
+        137.57
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "east_gate",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=122s",
+      "time_s": 122,
+      "display_time": "02:02",
+      "visible": "厚暖白轉角包框上的藍白壁牌，兩面窗洞有分別。",
+      "gap": "與路邊立柱牌分開建模。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "be4df7aa9940c379c9045f1256efdfb4226b929d9fe79e45e7f1e8aea2ccb09c",
+      "study_s_range_m": [
+        119,
+        137.57
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "block2_lobby",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=127s",
+      "time_s": 127,
+      "display_time": "02:07",
+      "visible": "灰色直臂杆旁有斜列汽車，入口前伸出方形店招。",
+      "gap": "車列密度與拍攝時段相關。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "fc2097f209dea63e1f9ccfdb43f6598e319585022e1103072fd29f8158700d17",
+      "study_s_range_m": [
+        99,
+        119
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "block2_lobby",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=133s",
+      "time_s": 133,
+      "display_time": "02:13",
+      "visible": "近端看見開放式小櫃檯及伸出店頭，與相鄰鐵閘分開。",
+      "gap": "不可複製真實商店圖像。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "e25c33fea866ada463e429c0ba9ad38e902f30512c8fe6c09fc036d97ca8b81f",
+      "study_s_range_m": [
+        99,
+        119
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "block2_lobby",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=144s",
+      "time_s": 144,
+      "display_time": "02:24",
+      "visible": "茶棕石門廊，多個凹位、牆孔與突簷。",
+      "gap": "入口寬及柱距待量。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "22a6a0bee5dd5da684f31a16318cc12af0487a5da7711c5580e8f33891035f03",
+      "study_s_range_m": [
+        99,
+        119
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "block2_lobby",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=150s",
+      "time_s": 150,
+      "display_time": "02:30",
+      "visible": "黑黃立式咪錶、樹冠、車尾、遠端帽頂紅櫃。",
+      "gap": "單一咪錶不能推定其餘泊位位置。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "1acb8d0c19dc94b5cbcba59e0ef52a303e8f147fc11f6cbd00c24a038c5893f0",
+      "study_s_range_m": [
+        99,
+        119
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "block2_shops",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=156s",
+      "time_s": 156,
+      "display_time": "02:36",
+      "visible": "深灰色玻璃大店框，前方窄舖、綠色圓懸牌，對面有紅帽頂街具。",
+      "gap": "招牌和商標不作遊戲資產。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "f076a262f55d9bc31831e67060a717878119372af9dd5bcd2094167226f09a25",
+      "study_s_range_m": [
+        79,
+        99
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "block2_shops",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=168s",
+      "time_s": 168,
+      "display_time": "02:48",
+      "visible": "綠色圓角管框配黑色內邊、外凸圓牌，緊連汽車坡道，粗行道樹、綠柱。",
+      "gap": "店號 219 的關聯源於舊名錄，不等於測點。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "ceaa0176d068aff83fc1d63dacc655f880c450551f4a93491d0fc8b354bab82d",
+      "study_s_range_m": [
+        79,
+        99
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "parking_openings",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=179s",
+      "time_s": 179,
+      "display_time": "02:59",
+      "visible": "較近冼星海的車道洞口緊鄰紅箱、花槽和水平鏤空。鋪面由混凝土切換至暖色人字磚。",
+      "gap": "門牌、入口淨高待查。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "a0450a4797060f23f732dde4203689317665ab89a9e31f424d84d6819377a545",
+      "study_s_range_m": [
+        55,
+        79
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "parking_openings",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=184s",
+      "time_s": 184,
+      "display_time": "03:04",
+      "visible": "兩入口之間有粗幹街樹，磚路旁綠柱與兩側白色行車通道相接。",
+      "gap": "樹冠、車道向外延伸沒有定尺。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "fd01b339205c5e36df39b801965a7475e167f54502715faca2e71073ff702124",
+      "study_s_range_m": [
+        55,
+        79
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "parking_openings",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=190s",
+      "time_s": 190,
+      "display_time": "03:10",
+      "visible": "深色汽車橫穿行人路進入西側車庫開口。對面校舍下層橙磚、窄橫窗和多組門洞。",
+      "gap": "此畫面無法斷定車庫單向、校門精確座標或整幅入口。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "57d928911a342a66b8aea277b77f2ea7298d0fa85ea40e977ea378b0f38d9d02",
+      "study_s_range_m": [
+        55,
+        79
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "parking_openings",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=196s",
+      "time_s": 196,
+      "display_time": "03:16",
+      "visible": "灰混凝土地台、車庫洞口上橫匾、綠色矮柱整排及後方青綠店框。",
+      "gap": "前後兩洞口用途仍需覆核。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "5dbab6c5b6fd4a8d1e0564423e13d84d0c1729e0e41ab2be3f0f911a25cbf5b4",
+      "study_s_range_m": [
+        55,
+        79
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "block3",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=202s",
+      "time_s": 202,
+      "display_time": "03:22",
+      "visible": "低層玻璃和淺色牆，行人路與路緣之間的斜停汽車列在此重新開始。",
+      "gap": "門牌未讀出。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "ee3666fc0ac683be701b002001769acf67ebf9eae3f2b003176f3adaa6256644",
+      "study_s_range_m": [
+        33,
+        55
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "block3",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=208s",
+      "time_s": 208,
+      "display_time": "03:28",
+      "visible": "樹穴綠斜支架、黑黃咪錶、白停車格和淺灰捲閘。",
+      "gap": "不提供停車格實際數目。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "55814f554388fa3bb23d94a7b45385d9276e650ca0e38ff4b0e032cc9a0ec105",
+      "study_s_range_m": [
+        33,
+        55
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "block3",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=219s",
+      "time_s": 219,
+      "display_time": "03:39",
+      "visible": "第 3 座茶褐色入口在右，車列快接到電單車，前方有單臂燈。",
+      "gap": "只核對門廊順序。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "c803334e4f7ddf6b6f353a9fd27ebccec5eeab1b13704e2b8cba94fa817c55c2",
+      "study_s_range_m": [
+        33,
+        55
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "west_shops",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=224s",
+      "time_s": 224,
+      "display_time": "03:44",
+      "visible": "連續電單車列、店門和橫跨磚路的深色鋪帶。",
+      "gap": "電單車數量不是常數。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "3b7399174b290f12d3fd3772e70ec354f52237104eb197e825793edcfafa1ee9",
+      "study_s_range_m": [
+        14,
+        33
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "west_shops",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=230s",
+      "time_s": 230,
+      "display_time": "03:50",
+      "visible": "早期片段的臨街店舖在此可見玻璃門和暖色外牆，招牌較多。",
+      "gap": "勿把 2024 年單一舖面完整照搬。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "cac00bf4ed67ae38366c213cad7cdd8894cb5ff03f5a61685c885cadfd1f3d41",
+      "study_s_range_m": [
+        14,
+        33
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "west_gate",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=236s",
+      "time_s": 236,
+      "display_time": "03:56",
+      "visible": "鋪地放寬，紅色消火栓在路緣旁，前方為馬濟時。",
+      "gap": "舖頭是否營業屬瞬間情況。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "e75aeed54cb6f34f02978f12a58bed3aa20041b90cdaed17aa13befc27fdfd67",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "west_gate",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=242s",
+      "time_s": 242,
+      "display_time": "04:02",
+      "visible": "羅馬街西口過路線、綠柱、紅消防栓、馬濟時對角淺粉色樓房及深色窗帶。",
+      "gap": "淡粉住宅在馬濟時另側。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "1472ebb8f2b340628a47e0d420ae211a179895d543fe2485ab965d2db891def5",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "west_gate",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=259s",
+      "time_s": 259,
+      "display_time": "04:19",
+      "visible": "沿恆基側過馬濟時的斑馬線、綠矮柱及中間綠化島。",
+      "gap": "仍需現場校對 2023 取消通告之後是否曾重設。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "16acd3e18703dca0853f7522f3f76894ef07165372361779a75f3afa435ecea9",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "west_gate",
+      "source": "roma26",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM&t=265s",
+      "time_s": 265,
+      "display_time": "04:25",
+      "visible": "分隔帶植栽島斜邊和兩個綠色圓頭矮柱，其後見第二段橫道。",
+      "gap": "已在街段以外的馬濟時中央。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "39a8ad167b60e9a11e2c83b2ebdb9cd3367018cac3f1f5b3fe6de75cd7775a37",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "由冼星海往馬濟時，步行軸約 248°，會轉身。"
+    },
+    {
+      "section": "west_gate",
+      "source": "west26",
+      "url": "https://www.youtube.com/watch?v=RJN0y4u763Q&t=475s",
+      "time_s": 475,
+      "display_time": "07:55",
+      "visible": "沿馬濟時接近羅馬街，外側車道有多向地箭及單邊黃色路緣，先見對角淡粉住宅。",
+      "gap": "箭號在馬濟時，不可放入羅馬街本段。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "db8f3a3ab0aa6cd33a2fa42af54f29e6d13adf45a09e1dc1292373db13fc3c20",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "沿馬濟時往校舍再轉向西，會轉身。"
+    },
+    {
+      "section": "west_gate",
+      "source": "west26",
+      "url": "https://www.youtube.com/watch?v=RJN0y4u763Q&t=491s",
+      "time_s": 491,
+      "display_time": "08:11",
+      "visible": "馬濟時橫道在右，轉角有綠色短柱、兩色鋪磚、紅栓和幼樹。",
+      "gap": "與恆基側對照，橫道現狀仍須覆核。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "4680644cf150402038329afb6f8ff85a82453e31adc1205bfc97c259b39b651b",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "沿馬濟時往校舍再轉向西，會轉身。"
+    },
+    {
+      "section": "west_gate",
+      "source": "west26",
+      "url": "https://www.youtube.com/watch?v=RJN0y4u763Q&t=498s",
+      "time_s": 498,
+      "display_time": "08:18",
+      "visible": "向東看入整條羅馬街，可見恆基灰閘、綠店頭、綠色樹架、電單車列、灰色單臂燈與藍直行牌。",
+      "gap": "地舖開關與樹蔭屬特定時刻。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "ce01e5440cca7a74387dd1dc3b70a5c580adb977fff9edf7e9b686ee12a4d102",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "沿馬濟時往校舍再轉向西，會轉身。"
+    },
+    {
+      "section": "west_gate",
+      "source": "west26",
+      "url": "https://www.youtube.com/watch?v=RJN0y4u763Q&t=508s",
+      "time_s": 508,
+      "display_time": "08:28",
+      "visible": "由恆基側正向橙牆校舍西角，可見路口跨越羅馬街的斑馬線、樹幹、近地深門和淺灰方百葉。",
+      "gap": "此角度應優先對照 2025 年 10:25，而舊照片綠色格窗需要覆核。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "9bb3ff2e8a729da120ab552b0d7c3d4f6653406461e9744482bba7428cc8c490",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "沿馬濟時往校舍再轉向西，會轉身。"
+    },
+    {
+      "section": "west_gate",
+      "source": "west26",
+      "url": "https://www.youtube.com/watch?v=RJN0y4u763Q&t=515s",
+      "time_s": 515,
+      "display_time": "08:35",
+      "visible": "回望馬濟時另側，淺粉色塔樓在左、黃灰樓在右，正前方看向宋玉生廣場方向。",
+      "gap": "相鄰街段只作背景。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "de04f9bd612e4da9a13080ea52479d4d00064a63bd2cf5884097488b0f803046",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "沿馬濟時往校舍再轉向西，會轉身。"
+    },
+    {
+      "section": "west_gate",
+      "source": "west26",
+      "url": "https://www.youtube.com/watch?v=RJN0y4u763Q&t=531s",
+      "time_s": 531,
+      "display_time": "08:51",
+      "visible": "沿校舍側向西跨馬濟時總督大馬路，路面有寬白過路線。",
+      "gap": "與 2023 記錄的狀態變化原因未查明。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "4bc437cdef11b7dca896504555100541bc4e0f6dcfa520052c9b9694cf6f78a1",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "沿馬濟時往校舍再轉向西，會轉身。"
+    },
+    {
+      "section": "west_gate",
+      "source": "west26",
+      "url": "https://www.youtube.com/watch?v=RJN0y4u763Q&t=538s",
+      "time_s": 538,
+      "display_time": "08:58",
+      "visible": "馬濟時另一側轉角是淡粉住宅下的黑色窗帶與白框，橫道及綠柱在近端。",
+      "gap": "已在本街段以外。",
+      "calibrated": false,
+      "release": false,
+      "preview_screen_sha256": "b233c32397ab9abde5436ac516f1f0b8ad377942f9b299ba19eec59a7d18ff67",
+      "study_s_range_m": [
+        0,
+        14
+      ],
+      "heading_info": "沿馬濟時往校舍再轉向西，會轉身。"
+    }
+  ],
+  "sources": {
+    "roma26": {
+      "title": "羅馬街，由冼星海往馬濟時",
+      "url": "https://www.youtube.com/watch?v=nZVxIc-1pFM",
+      "published": "2026-12-21",
+      "captured": null,
+      "uploaded": null,
+      "revised": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得相片、影片或圖文再用權",
+      "use": "位置、結構與日期覆核，不匯入第三方畫面、文字或品牌",
+      "gap": "公開頁只確證發佈日，預覽左上角小字不足以可靠讀出拍攝日。採播放器提示時間，非原片逐格。",
+      "release": false,
+      "attribution": "Macau Sidetracked",
+      "duration_s": 558,
+      "visible_header_screen_sha256": "300259dfb1dbaf853fc3ea81c760da81301ac46bc79f30439cfacb22ce3d6733"
+    },
+    "west26": {
+      "title": "馬濟時總督大馬路，由恆基向校舍",
+      "url": "https://www.youtube.com/watch?v=RJN0y4u763Q",
+      "published": "2026-11-10",
+      "captured": null,
+      "uploaded": null,
+      "revised": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得相片、影片或圖文再用權",
+      "use": "位置、結構與日期覆核，不匯入第三方畫面、文字或品牌",
+      "gap": "公開頁只確證發佈日，預覽左上角小字不足以可靠讀出拍攝日。採播放器提示時間，非原片逐格。",
+      "release": false,
+      "attribution": "Macau Sidetracked",
+      "duration_s": 937,
+      "visible_header_screen_sha256": "c97c992f4ef347f821da22b0b496750f2625df7b2f8d7ebf456b0b388062caed"
+    },
+    "field": {
+      "title": "教業中學｜尹君樂運動場揭牌活動",
+      "url": "https://www.kaoyip.edu.mo/#/column/5a1fd3b8ca8a30b83900205e/article/6af72b74ab92109ae9e9756c/1",
+      "published": "2026-11-13",
+      "captured": null,
+      "uploaded": null,
+      "revised": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得相片、影片或圖文再用權",
+      "use": "位置、結構與日期覆核，不匯入第三方畫面、文字或品牌",
+      "gap": "活動日期可證，無相機時間或街道視角，不能作校外街景或整場高度證明。",
+      "release": false,
+      "event": "2026-11-13",
+      "visible_screen_sha256": "49add1adf7603e1e28b307f2a3035dc94a859a1a84647a4f217f3b46f6f10fd9"
+    },
+    "school_activity": {
+      "title": "交通事務局 3394/2026｜教業活動臨時上落客安排",
+      "url": "https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=277877",
+      "published": "2026-11-11",
+      "captured": null,
+      "uploaded": null,
+      "revised": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得相片、影片或圖文再用權",
+      "use": "位置、結構與日期覆核，不匯入第三方畫面、文字或品牌",
+      "gap": "冼星海上落客區臨時措施，只核對日期、地點及路邊功能，未證明羅馬街工程結果。",
+      "release": false,
+      "event": "2026-11-13",
+      "reviewed_sha256": "1d27eefa0be5a858630319d60c60e644675cf6d082dd025d47967f3cac2d7b77"
+    },
+    "addr_page": {
+      "title": "土地工務局｜澳門街道門牌查詢系統簡介",
+      "url": "https://geomatics.dsscu.gov.mo/zh-hant/services_system_address.html",
+      "published": null,
+      "captured": null,
+      "uploaded": null,
+      "revised": "2026-11-27",
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得相片、影片或圖文再用權",
+      "use": "位置、結構與日期覆核，不匯入第三方畫面、文字或品牌",
+      "gap": "基礎地圖資料標至 2026/10，沒有每幢建物和門牌的個別更新日。",
+      "release": false,
+      "base_map": "2026-10"
+    },
+    "addr_query": {
+      "title": "澳門街道門牌查詢系統｜樓名及街道門牌的互動查詢",
+      "url": "https://webmap.gis.gov.mo/AddressSearch/chn/",
+      "published": null,
+      "captured": null,
+      "uploaded": null,
+      "revised": "2015-07",
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得相片、影片或圖文再用權",
+      "use": "位置、結構與日期覆核，不匯入第三方畫面、文字或品牌",
+      "gap": "系統頁尾為 2015/07，和簡介頁的基礎地圖日期分開。沒有使用條款所授的描圖或商用權。",
+      "release": false,
+      "visible_results_sha256": [
+        "bcf726d3b46b4f9178c07980d571ae6c9de229c7e490075e770e54722d62747f",
+        "b763309b461c0dfe0e576bae0c3ef80121d0bd9b08c0796fee7df36d5b70b613"
+      ]
+    },
+    "eal": {
+      "title": "新聞局｜教業中學及理工間選投票站，5 張",
+      "url": "https://www.gcs.gov.mo/news/detail/zh-hant/G25IKzOW0w",
+      "published": "2025-09-14",
+      "captured": null,
+      "uploaded": null,
+      "revised": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得相片、影片或圖文再用權",
+      "use": "位置、結構與日期覆核，不匯入第三方畫面、文字或品牌",
+      "gap": "5 張均為室內照片，不能用作街道實景。",
+      "release": false
+    },
+    "property": {
+      "title": "本地第三座舖位刊登頁",
+      "url": "https://www.malimalihome.net/prop/detail/6274562",
+      "published": null,
+      "captured": null,
+      "uploaded": null,
+      "revised": "2026-12-17",
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得相片、影片或圖文再用權",
+      "use": "位置、結構與日期覆核，不匯入第三方畫面、文字或品牌",
+      "gap": "索引顯示更新日期。網頁要求人工驗證，已停止。未核對圖像，不能當作拍攝日期。",
+      "release": false,
+      "revision_kind": "search-index listing label only"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+test_control (__main__.Roma) ... ok
+test_engineering (__main__.Roma) ... ok
+test_geometry_sources (__main__.Roma) ... ok
+test_no_third_party_media (__main__.Roma) ... ok
+test_sections (__main__.Roma) ... ok
+test_sheet (__main__.Roma) ... ok
+test_sources (__main__.Roma) ... ok
+test_views (__main__.Roma) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+OK

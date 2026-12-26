@@ -1,0 +1,418 @@
+{
+  "Head": {
+    "parent": "Neck",
+    "point": [
+      0.0025959,
+      1.5488036,
+      0.0098669
+    ]
+  },
+  "Hips": {
+    "parent": null,
+    "point": [
+      -0.0020615,
+      0.983773,
+      0.0
+    ]
+  },
+  "LeftArm": {
+    "parent": "LeftShoulder",
+    "point": [
+      0.1895901,
+      1.4006455,
+      0.0097708
+    ]
+  },
+  "LeftFoot": {
+    "parent": "LeftLeg",
+    "point": [
+      0.1942154,
+      0.0882256,
+      0.0081527
+    ]
+  },
+  "LeftForeArm": {
+    "parent": "LeftArm",
+    "point": [
+      0.3582867,
+      1.2078395,
+      0.0075053
+    ]
+  },
+  "LeftHand": {
+    "parent": "LeftForeArm",
+    "point": [
+      0.4930742,
+      1.0807102,
+      0.1970859
+    ]
+  },
+  "LeftHandIndex1": {
+    "parent": "LeftHand",
+    "point": [
+      0.5237055,
+      1.0390176,
+      0.3043314
+    ]
+  },
+  "LeftHandIndex2": {
+    "parent": "LeftHandIndex1",
+    "point": [
+      0.5275138,
+      1.0232517,
+      0.3281176
+    ]
+  },
+  "LeftHandIndex3": {
+    "parent": "LeftHandIndex2",
+    "point": [
+      0.5269269,
+      1.0058744,
+      0.346977
+    ]
+  },
+  "LeftHandMiddle1": {
+    "parent": "LeftHand",
+    "point": [
+      0.5417048,
+      1.0259991,
+      0.2850076
+    ]
+  },
+  "LeftHandMiddle2": {
+    "parent": "LeftHandMiddle1",
+    "point": [
+      0.5501747,
+      0.998336,
+      0.3088409
+    ]
+  },
+  "LeftHandMiddle3": {
+    "parent": "LeftHandMiddle2",
+    "point": [
+      0.5532614,
+      0.975064,
+      0.3289092
+    ]
+  },
+  "LeftHandPinky1": {
+    "parent": "LeftHand",
+    "point": [
+      0.5522423,
+      1.0065151,
+      0.2449061
+    ]
+  },
+  "LeftHandPinky2": {
+    "parent": "LeftHandPinky1",
+    "point": [
+      0.5588128,
+      0.9854764,
+      0.2541662
+    ]
+  },
+  "LeftHandPinky3": {
+    "parent": "LeftHandPinky2",
+    "point": [
+      0.5602263,
+      0.9694964,
+      0.2608013
+    ]
+  },
+  "LeftHandRing1": {
+    "parent": "LeftHand",
+    "point": [
+      0.5502325,
+      1.0168145,
+      0.2662141
+    ]
+  },
+  "LeftHandRing2": {
+    "parent": "LeftHandRing1",
+    "point": [
+      0.5612561,
+      0.9905015,
+      0.2830368
+    ]
+  },
+  "LeftHandRing3": {
+    "parent": "LeftHandRing2",
+    "point": [
+      0.5659272,
+      0.9676346,
+      0.2979628
+    ]
+  },
+  "LeftHandThumb1": {
+    "parent": "LeftHand",
+    "point": [
+      0.4935561,
+      1.0735259,
+      0.2464582
+    ]
+  },
+  "LeftHandThumb2": {
+    "parent": "LeftHandThumb1",
+    "point": [
+      0.4707929,
+      1.0652027,
+      0.2703454
+    ]
+  },
+  "LeftHandThumb3": {
+    "parent": "LeftHandThumb2",
+    "point": [
+      0.4571444,
+      1.0507546,
+      0.3055617
+    ]
+  },
+  "LeftLeg": {
+    "parent": "LeftUpLeg",
+    "point": [
+      0.1547278,
+      0.5091118,
+      0.0184749
+    ]
+  },
+  "LeftShoulder": {
+    "parent": "Spine2",
+    "point": [
+      0.0651649,
+      1.4723785,
+      0.0023267
+    ]
+  },
+  "LeftToeBase": {
+    "parent": "LeftFoot",
+    "point": [
+      0.1911489,
+      0.0464092,
+      0.1491526
+    ]
+  },
+  "LeftUpLeg": {
+    "parent": "Hips",
+    "point": [
+      0.1096995,
+      0.9353502,
+      -0.0171493
+    ]
+  },
+  "Neck": {
+    "parent": "Spine2",
+    "point": [
+      0.0,
+      1.5085735,
+      0.0034843
+    ]
+  },
+  "RightArm": {
+    "parent": "RightShoulder",
+    "point": [
+      -0.1895901,
+      1.4006455,
+      0.0097708
+    ]
+  },
+  "RightFoot": {
+    "parent": "RightLeg",
+    "point": [
+      -0.1942154,
+      0.0882256,
+      0.0081527
+    ]
+  },
+  "RightForeArm": {
+    "parent": "RightArm",
+    "point": [
+      -0.3582867,
+      1.2078395,
+      0.0075053
+    ]
+  },
+  "RightHand": {
+    "parent": "RightForeArm",
+    "point": [
+      -0.4930742,
+      1.0807102,
+      0.1970859
+    ]
+  },
+  "RightHandIndex1": {
+    "parent": "RightHand",
+    "point": [
+      -0.5237055,
+      1.0390176,
+      0.3043314
+    ]
+  },
+  "RightHandIndex2": {
+    "parent": "RightHandIndex1",
+    "point": [
+      -0.5275138,
+      1.0232517,
+      0.3281176
+    ]
+  },
+  "RightHandIndex3": {
+    "parent": "RightHandIndex2",
+    "point": [
+      -0.5269269,
+      1.0058744,
+      0.346977
+    ]
+  },
+  "RightHandMiddle1": {
+    "parent": "RightHand",
+    "point": [
+      -0.5417048,
+      1.0259991,
+      0.2850076
+    ]
+  },
+  "RightHandMiddle2": {
+    "parent": "RightHandMiddle1",
+    "point": [
+      -0.5501747,
+      0.998336,
+      0.3088409
+    ]
+  },
+  "RightHandMiddle3": {
+    "parent": "RightHandMiddle2",
+    "point": [
+      -0.5532614,
+      0.975064,
+      0.3289092
+    ]
+  },
+  "RightHandPinky1": {
+    "parent": "RightHand",
+    "point": [
+      -0.5522423,
+      1.0065151,
+      0.2449061
+    ]
+  },
+  "RightHandPinky2": {
+    "parent": "RightHandPinky1",
+    "point": [
+      -0.5588128,
+      0.9854764,
+      0.2541662
+    ]
+  },
+  "RightHandPinky3": {
+    "parent": "RightHandPinky2",
+    "point": [
+      -0.5602263,
+      0.9694964,
+      0.2608013
+    ]
+  },
+  "RightHandRing1": {
+    "parent": "RightHand",
+    "point": [
+      -0.5502325,
+      1.0168145,
+      0.2662141
+    ]
+  },
+  "RightHandRing2": {
+    "parent": "RightHandRing1",
+    "point": [
+      -0.5612561,
+      0.9905015,
+      0.2830368
+    ]
+  },
+  "RightHandRing3": {
+    "parent": "RightHandRing2",
+    "point": [
+      -0.5659272,
+      0.9676346,
+      0.2979628
+    ]
+  },
+  "RightHandThumb1": {
+    "parent": "RightHand",
+    "point": [
+      -0.4935561,
+      1.0735259,
+      0.2464582
+    ]
+  },
+  "RightHandThumb2": {
+    "parent": "RightHandThumb1",
+    "point": [
+      -0.4707929,
+      1.0652027,
+      0.2703454
+    ]
+  },
+  "RightHandThumb3": {
+    "parent": "RightHandThumb2",
+    "point": [
+      -0.4571444,
+      1.0507546,
+      0.3055617
+    ]
+  },
+  "RightLeg": {
+    "parent": "RightUpLeg",
+    "point": [
+      -0.1547278,
+      0.5091118,
+      0.0184749
+    ]
+  },
+  "RightShoulder": {
+    "parent": "Spine2",
+    "point": [
+      -0.0629982,
+      1.4606908,
+      0.0067659
+    ]
+  },
+  "RightToeBase": {
+    "parent": "RightFoot",
+    "point": [
+      -0.1911489,
+      0.0464092,
+      0.1491526
+    ]
+  },
+  "RightUpLeg": {
+    "parent": "Hips",
+    "point": [
+      -0.1096995,
+      0.9353502,
+      -0.0171493
+    ]
+  },
+  "Spine": {
+    "parent": "Hips",
+    "point": [
+      0.0,
+      1.0761685,
+      0.0154622
+    ]
+  },
+  "Spine1": {
+    "parent": "Spine",
+    "point": [
+      0.0,
+      1.1716222,
+      -0.0039825
+    ]
+  },
+  "Spine2": {
+    "parent": "Spine1",
+    "point": [
+      0.0,
+      1.2961583,
+      -0.061378
+    ]
+  }
+}

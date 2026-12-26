@@ -1,0 +1,51 @@
+{
+  "blender": "4.5.18 LTS",
+  "bones": 52,
+  "height": 1.7856690734624863,
+  "images": [
+    "Brows",
+    "Eyelashes",
+    "Hair",
+    "Iris",
+    "Polo",
+    "PoloDetail",
+    "Skin",
+    "Trainers",
+    "Trousers",
+    "TrousersDetail"
+  ],
+  "materials": [
+    "Brows",
+    "Cornea",
+    "CourierCanvas",
+    "CourierInlay",
+    "CourierMetal",
+    "Crown",
+    "Eyelashes",
+    "Hair",
+    "Iris",
+    "Polo",
+    "RunnerTrim",
+    "Skin",
+    "Stitch",
+    "Trainers",
+    "Trousers"
+  ],
+  "parts": {
+    "Skin": 17250,
+    "Iris": 1060,
+    "Cornea": 980,
+    "Brows": 192,
+    "Eyelashes": 368,
+    "Hair": 2200,
+    "Crown": 13500,
+    "Trainers": 3064,
+    "Polo": 16424,
+    "Trousers": 6272,
+    "CourierCanvas": 14120,
+    "CourierMetal": 2776,
+    "CourierInlay": 1252,
+    "Stitch": 1656,
+    "RunnerTrim": 5672
+  }
+}

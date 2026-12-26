@@ -1,0 +1,42 @@
+Local source and Python library path prefixes redacted.
+test_machine_readable_street (__main__.Packet) ... FAIL
+test_rebuild (__main__.Packet) ... FAIL
+test_render_team_orientation (__main__.Packet) ... FAIL
+test_segment_reference_attribution (__main__.Packet) ... FAIL
+
+======================================================================
+FAIL: test_machine_readable_street (__main__.Packet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tools/coverage.py", line 7, in test_machine_readable_street
+    self.assertTrue((root/'geometry.json').is_file(), 'No relative street geometry')
+AssertionError: False is not true : No relative street geometry
+
+======================================================================
+FAIL: test_rebuild (__main__.Packet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tools/coverage.py", line 13, in test_rebuild
+    self.assertTrue((root/'tools'/'project.py').is_file(), 'No reproducible local projection')
+AssertionError: False is not true : No reproducible local projection
+
+======================================================================
+FAIL: test_render_team_orientation (__main__.Packet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tools/coverage.py", line 11, in test_render_team_orientation
+    self.assertTrue((root/'plan.svg').is_file(), 'No plan view')
+AssertionError: False is not true : No plan view
+
+======================================================================
+FAIL: test_segment_reference_attribution (__main__.Packet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tools/coverage.py", line 9, in test_segment_reference_attribution
+    self.assertTrue((root/'observations.json').is_file(), 'No provenance and observations')
+AssertionError: False is not true : No provenance and observations
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (failures=4)

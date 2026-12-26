@@ -1,11 +1,12 @@
-import { Bone, Group, Mesh, MeshStandardMaterial, Quaternion, Skeleton, SkinnedMesh, Sphere, Vector3 } from 'three'
+import { newMotion,resetMotion,stride,type MotionInput } from './locomotion.ts'
+import { Bone, Group, Mesh, MeshStandardMaterial, Quaternion, Skeleton, SkinnedMesh, Sphere, Vector3, type Object3D } from 'three'
 import type { VehicleKind } from './chassis.ts'
 import { mounts, steerControl } from './mounts.ts'
 import { acquire } from './pool.ts'
 import { Surface, type Point } from './mesh.ts'
 
 export type PersonAction = 'idle' | 'walk' | 'run' | 'jump' | 'vault' | 'drive' | 'guard' | 'strike' | 'dodge' | 'counter'
-export type PersonState = { time: number, speed: number, action?: PersonAction, phase?: number, vehicle?: VehicleKind, steer?: number }
+export type PersonState = MotionInput & { action?: PersonAction, vehicle?: VehicleKind, steer?: number }
 export type PersonOptions = { hero?: boolean, variant?: number, lod?: 'high' | 'low' }
 
 const sides = [-1, 1] as const
@@ -45,7 +46,7 @@ function makeRig() {
     const lowerChain: [Bone,Bone,Bone] = [thigh, knee, foot]
     return { s, thigh, knee, foot, shoulder, elbow, hand, grip, upperChain, lowerChain }
   })
-  return { bones, ids, pelvis, spine, chest, head, limbs, gait: { time: Number.NaN, phase: 0 } }
+  return { bones, ids, pelvis, spine, chest, head, limbs, motion:newMotion(), joints:Object.fromEntries(bones.map(b=>[b.name,b])) }
 }
 type Rig = ReturnType<typeof makeRig>
 
@@ -204,7 +205,6 @@ function limbDetails(g: Surface, id: Rig['ids'], s: number) {
 
 const cycle = (v: number) => v - Math.floor(v)
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
-const pi2 = Math.PI * 2
 const upper = .42, lower = .398, ankle = .092, hipOffset = .02
 
 /** Solve the sagittal two-link chain to keep the whole sole flat during stance. */
@@ -217,63 +217,25 @@ function plant(leg: Rig['limbs'][number], hip: number, z: number, lift: number, 
   leg.foot.rotation.x = pitch - bend - thigh
 }
 
-function stride(rig: Rig, state: PersonState, run: boolean, scale: number) {
-  const speed = Math.abs(state.speed) || (run ? 4.6 : 1.4)
-  const stance = run ? .36 : .58
-  const cadence = run ? 1.415 + .18 * speed : .825 + .387 * speed
-  const half = clamp(speed * stance / (2 * cadence), .018, .431)
-  const elapsed = state.time - rig.gait.time
-  // Integrate cadence on contiguous frames, so changing speed cannot jump the phase.
-  const clock = elapsed >= 0 && elapsed < .35
-    ? rig.gait.phase + elapsed * cadence / scale
-    : state.time * cadence / scale
-  const phase = cycle(state.phase ?? clock)
-  rig.gait.phase = phase
-  rig.gait.time = state.time
-  const intensity = Math.min(1, speed * 1.24)
-  const swing = Math.cos(pi2 * phase) * intensity
-  const lift = (run ? .265 : .089) * intensity
-  let hip = (run ? .9 : .896) - (run ? .08 : .048) * swing * swing
-  // Limit pelvis height to the longest required reach before either leg is solved.
-  const legs = rig.limbs
-  for (let pass = 0; pass < 2; pass++) {
-    for (const leg of legs) {
-      const p = cycle(phase + (leg.s < 0 ? .5 : 0))
-      const t = Math.max(0, (p - stance) / (1 - stance))
-      const z = p < stance ? half * (1 - 2 * p / stance) : -half * Math.cos(Math.PI * t)
-      const up = lift * Math.sin(t * Math.PI)
-      if (!pass) {
-        hip = Math.min(hip, ankle + up + Math.sqrt((upper + lower - .001) ** 2 - z * z))
-        continue
-      }
-      plant(leg, hip, z, up, Math.sin(t * pi2) * (run ? .33 : .115))
-      leg.shoulder.rotation.x = (run ? .33 : .085) + leg.s * swing * (run ? .84 : .43)
-      leg.shoulder.rotation.z = leg.s * (run ? .135 : .048)
-      leg.elbow.rotation.x = (run ? -1.24 : -.38) - .11 * Math.sin(p * pi2)
-      leg.hand.rotation.x = run ? -.16 : -.048
-      leg.grip.rotation.z = -leg.s * (run ? 1.18 : .328)
-    }
-  }
-  rig.pelvis.position.y = hip + hipOffset
-  rig.spine.rotation.x = run ? .232 : .067
-  rig.chest.rotation.y = swing * (run ? -.23 : -.124)
-  rig.chest.rotation.z = Math.sin(phase * pi2) * .029
-  rig.head.rotation.x = run ? -.185 : -.052
-  rig.head.rotation.y = -rig.chest.rotation.y * .74
-}
-
 function airborne(rig: Rig, phase: number, vault: boolean) {
   const tuck = Math.sin(Math.PI * phase)
-  const hip = .909 - (vault ? .16 : .052) * tuck
+  const hip = .909 - (vault ? .138 : .052) * tuck
   rig.pelvis.position.y = hip + hipOffset
-  rig.spine.rotation.x = (vault ? .88 : .29) * tuck
+  // Hinge through the full trunk and open the leading hip. The knee
+  // clears the ribs instead of rising through the lower abdomen.
+  rig.spine.rotation.x = (vault ? .296 : .29) * tuck
+  if(vault){
+    rig.chest.rotation.x=.866*tuck
+    rig.spine.rotation.z=.162*tuck
+  }
   rig.chest.rotation.y = (vault ? -.28 : .13) * tuck
   rig.head.rotation.x = (vault ? -.61 : -.24) * tuck
   for (const leg of rig.limbs) {
     const leading = leg.s > 0
     const z = leading ? (vault ? .48 : .24) : (vault ? -.33 : -.22)
-    const lift = leading ? (vault ? .34 : .31) : (vault ? .25 : .17)
+    const lift = leading ? (vault ? .194 : .31) : (vault ? .25 : .17)
     plant(leg, hip, z * tuck, lift * tuck, (leading ? -.21 : .49) * tuck)
+    if(vault)leg.thigh.rotation.z=(leading?.31:-.124)*tuck
     leg.shoulder.rotation.x = vault ? -1.27 * tuck : (leading ? .74 : -1.87) * tuck
     leg.shoulder.rotation.z = leg.s * (vault ? .17 : .27) * tuck
     leg.elbow.rotation.x = (vault ? -.29 : -.83) * tuck
@@ -385,28 +347,19 @@ function riderHelmet() {
   return g.geometry(false)
 }
 
-function posePerson(rig: Rig, state: PersonState, scale: Vector3) {
+function posePerson(rig: Rig, state: PersonState, scale: Vector3, root:Object3D) {
   for (const bone of rig.bones) bone.rotation.set(0, 0, 0)
   rig.pelvis.position.set(0, .93, 0)
   const action = state.action ?? (Math.abs(state.speed) > 2.6 ? 'run' : Math.abs(state.speed) > .08 ? 'walk' : 'idle')
-  if (action === 'walk' || action === 'run') {
-    stride(rig, state, action === 'run', scale.z)
+  if (action === 'walk' || action === 'run' || action === 'idle') {
+    stride(rig,state,action,root,scale)
     return
   }
-  rig.gait.time = Number.NaN
+  resetMotion(rig.motion)
   if (action === 'drive') return state.vehicle ? mounted(rig, state.vehicle, state.steer ?? 0) : seated(rig)
-  if (action !== 'idle') {
-    const phase = clamp(state.phase ?? cycle(state.time * 1.8), 0, 1)
-    if (action === 'jump' || action === 'vault') return airborne(rig, phase, action === 'vault')
-    return defensive(rig, action, phase)
-  }
-  const breath = Math.sin(state.time * 2.15)
-  rig.chest.rotation.x = .014 * breath
-  rig.head.rotation.y = Math.sin(state.time * .92) * .065
-  for (const arm of rig.limbs) {
-    arm.shoulder.rotation.x = .033 + .012 * breath * arm.s
-    arm.elbow.rotation.x = -.11 - breath * .012
-  }
+  const phase = clamp(state.phase ?? cycle(state.time * 1.8), 0, 1)
+  if (action === 'jump' || action === 'vault') return airborne(rig, phase, action === 'vault')
+  return defensive(rig, action, phase)
 }
 
 // Reuse the same joint layout at both detail levels. Only the immutable surface changes.
@@ -571,10 +524,10 @@ export function createPerson(options: PersonOptions = {}) {
   let gear: ReturnType<typeof acquire> | undefined
   let disposed = false
   return {
-    root,
+    root, motion:rig.motion, joints:rig.joints,
     pose(state: PersonState) {
       if (disposed) return
-      posePerson(rig, state, body.scale)
+      posePerson(rig,state,body.scale,root)
       const riding = state.action === 'drive' && state.vehicle === 'bike'
       if (riding && !helmet) {
         gear = acquire('rider-helmet', riderHelmet, () => new MeshStandardMaterial({ vertexColors:true, roughness:.32 }))
@@ -602,5 +555,20 @@ export function createPerson(options: PersonOptions = {}) {
       gear?.release()
       resources.release()
     }
+  }
+}
+
+
+/** Same motions as the visible avatar, without allocating a mesh or a GPU skeleton. */
+export function createMotionRig(frame?:Object3D) {
+  const rig=makeRig(),root=new Group(),scale=new Vector3(1,1,1)
+  root.add(rig.pelvis)
+  return {
+    root,joints:rig.joints,motion:rig.motion,
+    pose(state:PersonState) {
+      posePerson(rig,state,scale,frame??root)
+      root.updateMatrixWorld(true)
+    },
+    reset(){resetMotion(rig.motion)}
   }
 }

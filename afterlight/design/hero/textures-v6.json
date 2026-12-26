@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Skin",
+    "path": "system/skins/young_asian_male/young_lightskinned_male_diffuse3.png",
+    "sourceSHA256": "f50016a5507fc687dc8df06599c8ea48de950cd185de33a71cafc1319ddab4d5",
+    "dimensions": [
+      2048,
+      2048
+    ],
+    "packedSHA256": "ef2a030a89faaed663f97165804009653adcdeac0fd35750056a5a4fb9e083da",
+    "out": "Skin.jpg",
+    "bytes": 1050747
+  },
+  {
+    "name": "Iris",
+    "path": "system/eyes/materials/brown_eye.png",
+    "sourceSHA256": "4659691c7295ad6206c78b003e5fd0e5f91dcd53032fa914a229bb48cabe424b",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "packedSHA256": "10a1153067c0771ff3d252e80ad08bca4414411fa079e62035f458390c8374e0",
+    "out": "Iris.png",
+    "bytes": 887236
+  },
+  {
+    "name": "Brows",
+    "path": "system/eyebrows/eyebrow012/eyebrow012.png",
+    "sourceSHA256": "d352e9b3d6ccb9499be5e6cb5c0d462e8d7341539e1e28a003a29c83e5ca1b0f",
+    "dimensions": [
+      512,
+      512
+    ],
+    "packedSHA256": "43d4a2a616a07749e3eff4009d4482318ae21789ce3fba9516b7db75becf4594",
+    "out": "Brows.png",
+    "bytes": 98045
+  },
+  {
+    "name": "Eyelashes",
+    "path": "system/eyelashes/eyelashes01/eyelashes01.png",
+    "sourceSHA256": "4b69c0fff2648874460e9caf80c31413c444218a5c50afebc425aeaa65484a35",
+    "dimensions": [
+      512,
+      512
+    ],
+    "packedSHA256": "01c91b9d95b1b748c94e6ed7359d353fd5812496bf09adb00d83bb99a8ada835",
+    "out": "Eyelashes.png",
+    "bytes": 79516
+  },
+  {
+    "name": "Hair",
+    "path": "system/hair/short01/short01_diffuse.png",
+    "sourceSHA256": "f34a0957184e3d1e911ed59245f874f8d4843f61ee44ff49f43edb4be0196949",
+    "dimensions": [
+      2048,
+      2048
+    ],
+    "packedSHA256": "d5fa607b0e62f8c324e21387c739a5a80b32cb4d54cd1640aec02000ab3f2b04",
+    "out": "Hair.png",
+    "bytes": 971920
+  },
+  {
+    "name": "Polo",
+    "path": "clothes/namuhekam_male_polo_shirt/Polo_Base_Color.png",
+    "sourceSHA256": "d8e74dbcc3e79227dd7f6d8b1e0ed6c614eb11d4dc3cfeb935222783c23ae64b",
+    "dimensions": [
+      2048,
+      2048
+    ],
+    "packedSHA256": "b261e8a8afba580edc1b3a2c6acaab2642efa1df369ac4aeb9a7531e1a5fd3ea",
+    "out": "Polo.jpg",
+    "bytes": 113667
+  },
+  {
+    "name": "PoloDetail",
+    "path": "clothes/namuhekam_male_polo_shirt/Polo_Normal_OpenGL.png",
+    "sourceSHA256": "1428ecac615cf45d409f42167b3d4cba70ea77a14a0c4f06ff5d01b75e7a8b5c",
+    "dimensions": [
+      2048,
+      2048
+    ],
+    "packedSHA256": "5fba169844bc82b4e4c263c7764ba8d27b5664819ffec29326d1f2a70f194628",
+    "out": "PoloDetail.jpg",
+    "bytes": 371790
+  },
+  {
+    "name": "Trousers",
+    "path": "clothes/cortu_cargo_pants/cargo_pants_diff.png",
+    "sourceSHA256": "b091229d558aed8ad41f31235265e98164a2f709158f4113d0ce0e072f680197",
+    "dimensions": [
+      2048,
+      2048
+    ],
+    "packedSHA256": "9cbd733c5feda9c97b87272a8b644f062edef3d6ab5896a8376a0b69f1047ec7",
+    "out": "Trousers.jpg",
+    "bytes": 73626
+  },
+  {
+    "name": "TrousersDetail",
+    "path": "clothes/cortu_cargo_pants/cargo_pants_norm.png",
+    "sourceSHA256": "0851011ad2fd36f6ad2bd1bdd6202bad32fb555b7d6cdb6b474811ba5a5fe7a6",
+    "dimensions": [
+      2048,
+      2048
+    ],
+    "packedSHA256": "364fa597623bbf865a5a0f62226aeee5548b8bc61f48578dbce409239e14c61a",
+    "out": "TrousersDetail.jpg",
+    "bytes": 484717
+  },
+  {
+    "name": "Trainers",
+    "path": "system/clothes/shoes06/shoes06_diffuse.png",
+    "sourceSHA256": "0be0432efcd3be47c8e6f0015acd7f685735190be6bb8533ceca60b56cc269d1",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "packedSHA256": "ec4c92d239e22875b883e8a6f53606c8678be378b74240d3b560d87a1cd13e2a",
+    "out": "Trainers.jpg",
+    "bytes": 252502
+  }
+]

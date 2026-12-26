@@ -5,6 +5,7 @@ export function el<T extends HTMLElement=HTMLElement>(id:string){
   return item as T
 }
 export class Controls {
+  active=true
   held=new Set<string>()
   pressed=new Set<string>()
   yaw=Math.PI/2-.115
@@ -19,7 +20,7 @@ export class Controls {
   constructor(){
     const {signal}=this.abort,canvas=el('world'),pad=el('pad')
     window.addEventListener('keydown',e=>{
-      if(e.altKey||e.ctrlKey||e.metaKey || e.target instanceof HTMLInputElement)return
+      if(!this.active||e.altKey||e.ctrlKey||e.metaKey || e.target instanceof HTMLInputElement)return
       if(['Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()
       if(!e.repeat){this.held.add(e.code);this.pressed.add(e.code)}
     },{signal})
@@ -27,7 +28,7 @@ export class Controls {
     window.addEventListener('blur',()=>this.reset(),{signal})
     canvas.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
     canvas.addEventListener('pointerdown',e=>{
-      if(this.lookId!==-1)return
+      if(!this.active||this.lookId!==-1)return
       this.lookId=e.pointerId;this.lastX=e.clientX;this.lastY=e.clientY;canvas.setPointerCapture(e.pointerId)
     },{signal})
     canvas.addEventListener('pointermove',e=>{
@@ -44,7 +45,7 @@ export class Controls {
       el('stick').style.transform='translate('+this.axis.x*radius+'px,'+(-this.axis.y*radius)+'px)'
     }
     pad.addEventListener('pointerdown',e=>{
-      if(this.stickId!==-1)return
+      if(!this.active||this.stickId!==-1)return
       this.stickId=e.pointerId;pad.setPointerCapture(e.pointerId);stick(e)
     },{signal})
     pad.addEventListener('pointermove',stick,{signal})

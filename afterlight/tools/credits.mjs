@@ -9,4 +9,15 @@ for(const name of pkgs){
  if(!match)throw Error('Missing licence '+name)
  credit+='\n--- '+name+' '+p.version+' ---\n'+await readFile(join(dir,match),'utf8')+'\n'
 }
+credit+='\n--- Poly Haven street surface materials · CC0 1.0 ---\nhttps://polyhaven.com/license\n'
+for(const s of JSON.parse(await readFile('design/surfaces.json','utf8'))){
+ credit+=s.id+' by '+s.authors.join(' & ')+' · '+s.source+'\n'
+}
+credit+='\n--- Character art · fitted and modified for Macao Afterlight ---\n'
+for(const a of JSON.parse(await readFile('design/hero/sources.json','utf8'))){
+ credit+=a.title+' · '+a.license+'\n'+a.source+'\n'
+}
+credit+='https://creativecommons.org/publicdomain/zero/1.0/\n'
+credit+='\n--- Basis Universal transcoder, Binomial LLC ---\nhttps://github.com/BinomialLLC/basis_universal\n'
+credit+=await readFile('design/basis-apache-2.0.txt','utf8')
 await writeFile('public/THIRD-PARTY.txt',credit.replace(/\r\n/g,'\n').replace(/[ \t]+$/gm,'').trimEnd()+'\n')

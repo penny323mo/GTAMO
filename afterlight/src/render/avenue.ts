@@ -1,9 +1,10 @@
-import {Color,DoubleSide,Group,MeshStandardMaterial,Vector3} from 'three'
+import {Streetscape} from '../city/streetscape.ts'
+import {Color,DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
 import type {View} from '../world/stream.ts'
 import {ribbonData, type RoadKernel} from '../world/street.ts'
 import {distance,mix,type Point,type Road} from '../world/types.ts'
-import {Faces,freeGroup,Props,rand} from './geometry.ts'
-import {asphaltMaterial,pavementMaterial} from './materials.ts'
+import {Faces,freeGroup,Props} from './geometry.ts'
+import {asphaltMaterial,pavementMaterial,type Surfaces} from './materials.ts'
 import type {Obstacle} from '../sim/physics.ts'
 
 export const practiceRail:Obstacle={x:72,z:-5.45,width:2.7,depth:.12,height:.86,yaw:Math.PI/2,vault:true}
@@ -11,40 +12,51 @@ type Lamp={x:number;z:number;y:number}
 export class Avenue extends Group {
   readonly lamps:Lamp[]=[]
   readonly obstacles:Obstacle[]=[]
-  private asphalt=asphaltMaterial()
-  private sidewalk=pavementMaterial()
+  private asphalt:MeshStandardMaterial
+  private sidewalk:MeshStandardMaterial
+  private walk:MeshStandardMaterial
   private sea=new MeshStandardMaterial({color:0x1a697a,roughness:.29,metalness:.44,side:DoubleSide})
   private props=new Props()
+  private dressing:Streetscape
   private view:View
-  constructor(view:View,kernel:RoadKernel){
+  constructor(view:View,kernel:RoadKernel,materials:Surfaces){
     super()
     this.view=view
+    this.dressing=new Streetscape({...view,district:{...view.district,stops:[]}})
+    this.asphalt=asphaltMaterial(materials.road)
+    this.sidewalk=pavementMaterial(materials.slab)
+    this.walk=pavementMaterial(materials.walk)
+    this.walk.color.setRGB(.83,.87,.91)
     const {district:d,altitude:alt}=view
     const ground=new Faces(),water=new Faces(),parks=new Faces(),streets=new Faces(),paths=new Faces()
     water.polygon([[-20000,-20000],[-20000,20000],[20000,20000],[20000,-20000]],-1.7,10)
-    for(const p of d.land)ground.polygon(p.points,-.047,4)
+    for(const p of d.land)ground.polygon(p.points,-.024,2.001)
     for(const p of d.water)water.polygon(p.points,-.025,8)
-    for(const p of d.parks)parks.polygon(p.points,-.033,4)
+    for(const p of d.parks)parks.polygon(p.points,-.019,4)
     const crossing=new Set(d.crossings.map(p=>p.id))
     const junctions=new Map<number,number>()
     for(const r of d.roads)for(const id of r.nodes)junctions.set(id,(junctions.get(id)??0)+1)
     for(const r of d.paths){
       if(r.tunnel||r.bridge||r.layer!==0)continue
-      paths.strip(ribbonData(kernel,r,alt,-r.width/2,r.width/2),-.022,3.5)
+      paths.strip(ribbonData(kernel,r,alt,-r.width/2,r.width/2),-.014,1.8)
     }
     for(const r of d.roads){
       const half=r.width/2
       const strip=ribbonData(kernel,r,alt,-half,half)
-      streets.strip(strip,-.008+Math.max(-.001,Math.min(.001,r.layer*.0007)),5.7)
+      streets.strip(strip,-.008+Math.max(-.001,Math.min(.001,r.layer*.0007)),2.05)
       this.details(r,crossing,junctions)
     }
     ground.addTo(this,this.sidewalk)
-    paths.addTo(this,this.sidewalk)
+    paths.addTo(this,this.walk)
     water.addTo(this,this.sea)
     parks.addTo(this,new MeshStandardMaterial({color:0x57815b,side:DoubleSide,roughness:1}))
     streets.addTo(this,this.asphalt)
     this.localProps()
     this.props.emit(this)
+    this.dressing.finish()
+    this.add(this.dressing)
+    this.lamps.push(...this.dressing.lamps)
+    this.obstacles.push(...this.dressing.obstacles)
   }
   private details(r:Road,crossings:Set<number>,junctions:Map<number,number>){
     const {altitude:alt,x:cx,z:cz}=this.view
@@ -90,56 +102,24 @@ export class Avenue extends Group {
       if(!r.bridge && !r.tunnel && room>11){
         for(let j=start+6;j<end-1.5;j+=21){
           const [x,z]=at(j,-edge-.83)
-          if(Math.hypot(x-cx,z-cz)<148)this.lamp(x,z,u,v,yaw)
+          if(Math.hypot(x-cx,z-cz)<148)this.dressing.lamp(x,z,yaw,r)
           if(j+7.8<end){
             const [x,z]=at(j+7.8,-edge-1.04)
-            if(Math.hypot(x-cx,z-cz)<136)this.tree(x,z,yaw,r.id+i*11+Math.round(j))
+            if(Math.hypot(x-cx,z-cz)<136)this.dressing.tree(x,z,yaw,r.id+i*11+Math.round(j))
           }
           if(room>33 && j+10<end){
             const [x,z]=at(j+10,edge+1.25)
-            if(Math.hypot(x-cx,z-cz)<163)this.tree(x,z,yaw,r.id+Math.round(j))
+            if(Math.hypot(x-cx,z-cz)<163)this.dressing.tree(x,z,yaw,r.id+Math.round(j))
           }
         }
       }
       travelled+=len
     }
   }
-  private lamp(x:number,z:number,u:number,v:number,yaw:number){
-    const p=this.props
-    p.pole(x,.29,z,.133,.58,0x364653);p.pole(x,2.98,z,.063,5.96,0x506474)
-    p.pole(x,.72,z,.082,.09,0xb0975c)
-    const dx=-v,dz=u,headX=x+dx*1.09,headZ=z+dz*1.09
-    p.branch(new Vector3(x,5.55,z),new Vector3(headX,6,headZ),.05,0x485d66)
-    p.box(headX,6,headZ,.42,.14,.92,0x4d5967,yaw)
-    p.box(headX,5.92,headZ,.35,.052,.81,0xffedd0,yaw,true)
-    this.lamps.push({x:headX,y:5.89,z:headZ})
-    this.obstacles.push({x,z,width:.18,depth:.18,height:6,yaw})
-  }
-  private tree(x:number,z:number,yaw:number,seed:number){
-    const p=this.props,rng=rand(seed),h=3.05+rng()*.96
-    p.box(x,.004,z,1.28,.088,1.19,0x6b675d,yaw)
-    p.box(x,.057,z,1.05,.035,.98,0x544e40,yaw)
-    p.pole(x,h/2,z,.116,h,0x604c42)
-    for(let j=0;j<6;j++){
-      const a=j*2.4+seed,r=.49+rng()*.73
-      const end=new Vector3(x+r*Math.cos(a),h+rng()*.85,z+r*Math.sin(a))
-      p.branch(new Vector3(x,h*.61,z),end,.074,0x58483b)
-      const size=.8+rng()*.52
-      p.leaf(end.x,end.y+.39,end.z,size,size*.93,size*.94,[0x477353,0x396947,0x668d4b,0x5d884e][j%4],a)
-    }
-    p.leaf(x,h+1.22,z,1.34,1.28,1.45,0x568356,rng()*6)
-    this.obstacles.push({x,z,width:.28,depth:.28,height:h,yaw:0})
-  }
   private localProps(){
     if(Math.hypot(this.view.x,this.view.z)>320)return
     const p=this.props
-    const r=practiceRail
-    for(const side of [-1,1]){
-      p.pole(r.x,.43,r.z+1.28*side,.052,.86,0x304f59)
-      p.pole(r.x,.68,r.z+1.28*side,.055,.075,0xe8cf73)
-    }
-    for(const h of [.27,.82])p.box(r.x,h,r.z,.084,.084,2.7,0x365966)
-    this.obstacles.push(r)
+    this.dressing.rail(practiceRail)
     for(let x=23;x<=68;x+=6){
       for(const side of [-1,1])p.box(x,.008,2.13+side*.85,5.7,.018,.055,0xedeadd)
       p.box(x-2.86,.008,2.13,.05,.018,1.7,0xedeadd)
@@ -149,13 +129,16 @@ export class Avenue extends Group {
       for(let j=0;j<6;j++)p.box(x-.28+j*.11,.031,-3,.041,.012,.3,0x686964)
     }
   }
-  weather(wet:number,night:number){
-    this.asphalt.roughness=.92-.66*wet
-    this.asphalt.metalness=.045+wet*.31
-    this.asphalt.color.setScalar(1-.23*wet)
-    this.sidewalk.roughness=.88-.48*wet
+  weather(wet:number,night:number,camera?:Vector3){
+    this.dressing.update(camera??this.view,night,wet)
+    this.asphalt.roughness=1-.62*wet
+    this.asphalt.metalness=.01+wet*.08
+    this.asphalt.color.setRGB(.53,.65,.78).multiplyScalar(1-.39*wet)
+    this.sidewalk.roughness=this.walk.roughness=.98-.6*wet
+    this.sidewalk.color.setRGB(1.21,1.18,1.15).multiplyScalar(1-.3*wet)
+    this.walk.color.setRGB(.83,.87,.91).multiplyScalar(1-.3*wet)
     this.sea.color.copy(seaDay).lerp(seaNight,night)
   }
-  dispose(){freeGroup(this)}
+  dispose(){this.dressing.dispose();freeGroup(this)}
 }
 const seaDay=new Color(0x1d8194),seaNight=new Color(0x0b2242)

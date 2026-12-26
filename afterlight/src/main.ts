@@ -1,8 +1,14 @@
 import './ui/style.css'
+import './ui/portrait.css'
+import {loadLead,type Lead} from './actors/lead.ts'
+import {portrait} from './render/portrait.ts'
+import {ContactPools} from './render/ground-light.ts'
 import {enableOffline} from './ui/offline.ts'
 import {Vector3} from 'three'
 import {createPerson,createVehicle} from './actors/index.ts'
+import {StreetLife} from './life/street-life.ts'
 import {display,type Display} from './render/engine.ts'
+import {loadSurfaces,type Surfaces} from './render/materials.ts'
 import {Sky,nightFactor} from './render/sky.ts'
 import {Zone} from './render/zone.ts'
 import {Physics} from './sim/physics.ts'
@@ -14,6 +20,9 @@ import {Stream,type MapData,type View} from './world/stream.ts'
 import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
 import {clamp,type Point} from './world/types.ts'
 
+const params=new URLSearchParams(location.search)
+const lab=params.get('mode')==='lab'
+document.body.dataset.focus=lab?'lab':'street'
 const dt=1/60,spawn:Point=[24,-5.65]
 const initialFleet:[VehicleKind,number,number,number,number][]=[
   ['car',29,2.02,Math.PI/2,0x2e747e],['bike',34,-2.44,1.12,0xf3ad49],
@@ -38,20 +47,24 @@ class Game {
   view:Display
   input=new Controls()
   physics=new Physics()
-  hero=createPerson({hero:true})
-  friend=createPerson({variant:2})
+  hero:Lead
+  inspection?:()=>void
+  pools:ContactPools
+  friend=lab?createPerson({variant:2}):undefined
   player=new Walker(this.physics,...spawn)
-  cars=initialFleet.map(([kind,x,z,yaw,color])=>({motor:new Motor(this.physics,kind,x,z,yaw),model:createVehicle(kind,color)}))
+  cars=(lab?initialFleet:[]).map(([kind,x,z,yaw,color])=>({motor:new Motor(this.physics,kind,x,z,yaw),model:createVehicle(kind,color)}))
   drive?:Motor
+  life?:StreetLife
   sky:Sky
   stream:Stream
   data:MapData
+  materials:Surfaces
   kernel:RoadKernel
   zone?:Zone
   focus=new Vector3()
   target:Point=[52,-7.35]
   route:Point[]=[]
-  hour=19.2
+  hour=lab?19.2:15.9
   wet=0
   age=0
   frames=0
@@ -61,12 +74,24 @@ class Game {
   accumulator=0
   request=0
   debug=new URLSearchParams(location.search).get('diagnostics')==='1'
-  constructor(view:Display,kernel:RoadKernel,stream:Stream,data:MapData){
-    this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
+  constructor(view:Display,kernel:RoadKernel,stream:Stream,data:MapData,materials:Surfaces,hero:Lead){
+    this.hero=hero
+    this.pools=new ContactPools(view.scene)
+    this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
     this.sky=new Sky(view.scene)
-    view.scene.add(this.hero.root,this.friend.root)
-    this.friend.root.position.set(...[this.target[0],0,this.target[1]] as const)
-    this.friend.root.rotation.y=-1.13
+    view.scene.add(this.hero.root)
+    if(this.friend){
+      this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor))
+      this.friend.root.userData.person=true
+      view.scene.add(this.friend.root)
+      this.friend.root.position.set(this.target[0],0,this.target[1])
+      this.friend.root.rotation.y=-1.13
+    }else{
+      this.input.yaw=Math.PI/2;this.input.pitch=.087
+      el('time').querySelector('span')!.textContent='日間'
+      el('manual').innerHTML='拖曳畫面轉動鏡頭。左手推搖桿，右手按住跑步。<br>WASD 移動 · Shift 跑步 · 空白 跳躍 · Esc 暫停'
+    }
+    el('heroView').onclick=el('showPortrait').onclick=()=>this.inspect()
     for(const car of this.cars)view.scene.add(car.model.root)
     this.stream.onError=fail
     this.stream.onView=v=>{
@@ -88,9 +113,17 @@ class Game {
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.pause(true)})
     this.stream.focus(...spawn)
   }
+  inspect(){
+    if(this.inspection)return
+    this.pause(true);this.input.active=false
+    this.inspection=portrait(this.view,this.hero,()=>{
+      this.inspection=undefined;this.input.active=true;this.pause(false)
+    })
+  }
   enterDistrict(v:View){
-    const next=new Zone(v,this.kernel)
+    const next=new Zone(v,this.kernel,this.materials)
     this.physics.replace(next.obstacles)
+    this.life?.updateDistrict(v,next.street.obstacles)
     this.zone?.dispose()
     this.zone=next;this.view.scene.add(next);this.sky.use(next.street)
     if(this.firstFrame){
@@ -101,11 +134,12 @@ class Game {
   home(){
     if(this.drive){this.drive.seated=false;this.drive.speed=0;this.drive=undefined}
     this.view.scene.add(this.hero.root)
-    this.player.place(...spawn)
-    this.input.yaw=this.player.yaw=Math.PI/2-.115;this.input.pitch=.15
+    this.player.place(...spawn);this.hero.reset()
+    this.input.yaw=this.player.yaw=Math.PI/2-(lab?.115:0);this.input.pitch=lab?.15:.087
     this.stream.focus(...spawn,true);this.pause(false)
   }
   pause(value:boolean){
+    if(this.inspection)return
     this.paused=value
     el('pause').hidden=!value
     this.input.reset()
@@ -134,7 +168,7 @@ class Game {
   }
   step(){
     const scene=this.zone!.data,ctrl=this.input
-    if(ctrl.take('KeyE'))this.interact()
+    if(lab&&ctrl.take('KeyE'))this.interact()
     const a=this.current
     const x=a.x,z=a.z
     if(!this.drive){
@@ -147,6 +181,7 @@ class Game {
       if(this.drive)this.drive.speed=0
     }else if(this.drive)this.drive.y=h.y
     else this.player.ground=h.y
+    this.life?.step(dt,this.player,this.drive,{x,z})
     if(this.drive && Math.abs(this.drive.speed)>.5 && performance.now()-ctrl.lastLook>1450)
       ctrl.yaw+=wrap(this.drive.yaw-ctrl.yaw)*(1-Math.exp(-dt*3.7))
     this.stream.focus(a.x,a.z)
@@ -162,7 +197,7 @@ class Game {
       root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw
       this.hero.pose({time:this.age,speed:p.speed,action:p.action,phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})
     }
-    this.friend.pose({time:this.age+.7,speed:0,action:'idle'})
+    this.friend?.pose({time:this.age+.7,speed:0,action:'idle'})
     for(const {motor:v,model:m} of this.cars){
       m.root.position.set(v.x,v.y,v.z);m.root.rotation.y=v.yaw
       m.pose({distance:v.distance,steer:v.steer,door:v.door,damage:v.damage,lights:night>.32})
@@ -179,6 +214,12 @@ class Game {
     const t=allowed<dist-.001?clamp((allowed-.19)/dist,.035,1):1
     camera.position.copy(this.focus).lerp(goal,t)
     camera.lookAt(this.focus);camera.updateMatrixWorld()
+    this.life?.draw(camera,this.age,night)
+    this.pools.begin(night,this.wet)
+    if(!driving)this.pools.person(p,p.ground,this.hero.feet)
+    for(const c of this.cars)this.pools.atBody(c.motor,night>.32)
+    this.pools.street(this.zone!.street,this.zone!.block.shops,this.zone!.block.colliders,this.focus)
+    this.pools.end()
     this.zone!.update(camera.position,night,this.wet)
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
     renderer.render(scene,camera)
@@ -189,14 +230,17 @@ class Game {
     if(this.frames%4===1)this.hud()
     const ndc=new Vector3(this.target[0],2.43,this.target[1]).project(camera)
     const mark=el('waypoint')
-    mark.hidden=ndc.z>1||Math.abs(ndc.x)>.96||Math.abs(ndc.y)>.9
+    mark.hidden=!lab||ndc.z>1||Math.abs(ndc.x)>.96||Math.abs(ndc.y)>.9
     mark.style.left=(ndc.x+1)*50+'%';mark.style.top=(1-ndc.y)*50+'%'
     if(this.debug){
       const stat=renderer.info.render
       const output=el('diagnostics')
       output.dataset.frame=String(this.frames)
-      output.textContent=JSON.stringify({x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,backend:this.view.backend,
-        drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
+      let people=0
+      scene.traverseVisible(o=>{if(o.userData.person)people++})
+      output.textContent=JSON.stringify({mode:'street',people,parts:this.hero.partCount,joints:this.hero.jointCount,
+        speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,backend:this.view.backend,
+        life:this.life?.stats??null,drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
         geo:renderer.info.memory.geometries,textures:renderer.info.memory.textures,clock:this.hour,wet:this.wet})
     }
   }
@@ -206,6 +250,7 @@ class Game {
     el('street').querySelector('strong')!.textContent=road?.zh||'澳門'
     el('street').querySelector('small')!.textContent=road?.pt||'MACAU'
     el('clock').textContent=String(Math.floor(this.hour)).padStart(2,'0')+':'+String(Math.floor(this.hour*60)%60).padStart(2,'0')
+    if(!lab)return
     const metres=Math.round(Math.hypot(this.target[0]-p.x,this.target[1]-p.z))
     el('distance').textContent=metres+' m'
     radar(d,p,this.input.yaw,this.target,this.route,this.cars.map(c=>c.motor))
@@ -230,20 +275,36 @@ class Game {
   }
   dispose(){
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
-    this.hero.dispose();this.friend.dispose()
+    this.inspection?.();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
     for(const c of this.cars)c.model.dispose()
-    this.zone?.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
+    this.zone?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
   }
 }
 
 async function boot(){
-  const stream=new Stream()
-  const [view,data,kernel]=await Promise.all([display(el<HTMLCanvasElement>('world')),stream.open(),
-    fetch('./ribbon.wasm').then(r=>r.arrayBuffer()).then(makeKernel),Physics.init()])
-  el('progress').textContent='羅馬街　正在開燈…'
-  const game=new Game(view,kernel,stream,data)
-  window.addEventListener('pagehide',e=>{if(!e.persisted)game.dispose()})
-  if(import.meta.hot)import.meta.hot.dispose(()=>game.dispose())
+  const [view,hero]=await Promise.all([display(el<HTMLCanvasElement>('world')),loadLead()])
+  let game:Game|undefined,close:(()=>void)|undefined,done=false
+  async function street(){
+    close=undefined
+    delete document.body.dataset.ready
+    el('loading').hidden=false
+    el('progress').textContent='羅馬街　正在載入街道…'
+    const stream=new Stream()
+    const [data,kernel,materials]=await Promise.all([stream.open(),
+      fetch('./ribbon.wasm').then(r=>r.arrayBuffer()).then(makeKernel),loadSurfaces(view),Physics.init()])
+    if(done){stream.dispose();materials.dispose();return}
+    game=new Game(view,kernel,stream,data,materials,hero)
+  }
+  function dispose(){
+    if(done)return
+    done=true
+    if(game)game.dispose()
+    else {close?.();hero.dispose();view.dispose()}
+  }
+  window.addEventListener('pagehide',e=>{if(!e.persisted)dispose()})
+  if(import.meta.hot)import.meta.hot.dispose(dispose)
+  if(params.get('view')==='lead')close=portrait(view,hero,()=>{void street().catch(fail)})
+  else await street()
 }
 boot().catch(fail)
 void enableOffline()

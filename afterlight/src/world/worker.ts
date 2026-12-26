@@ -1,4 +1,5 @@
 import type {City,Point} from './types.ts'
+import {routePoints} from './atlas.ts'
 import {CityIndex} from './index.ts'
 import {StreetNetwork,testCircuit} from './network.ts'
 import {gradedRoads, type Elevations} from './street.ts'
@@ -37,7 +38,7 @@ self.onmessage=async(event:MessageEvent<Ask>)=>{
     if(q.event==='route'){
       const a=graph.nearestNode(q.from),b=graph.nearestNode(q.to)
       const edges=a && b?graph.route(a,b):null
-      self.postMessage({event:'route',id:q.id,path:edges?[...edges.map(e=>e.a),q.to]:null})
+      self.postMessage({event:'route',id:q.id,path:routePoints(edges)})
     }
   }catch(e){self.postMessage({event:'failure',message:String(e)})}
 }

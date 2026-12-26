@@ -107,7 +107,7 @@ export function freeGroup(root:Object3D){
     for(const m of Array.isArray(obj.material)?obj.material:[obj.material]){
       if(freed.has(m))continue
       for(const key of ['map','normalMap','aoMap','roughnessMap','emissiveMap','bumpMap','alphaMap']){
-        if(m[key] && !freed.has(m[key])){freed.add(m[key]);m[key].dispose()}
+        if(m[key] && !m[key].userData.sharedSurface && !freed.has(m[key])){freed.add(m[key]);m[key].dispose()}
       }
       freed.add(m);m.dispose()
     }

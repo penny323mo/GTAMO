@@ -1,46 +1,47 @@
-import {DoubleSide,MeshStandardMaterial,NoColorSpace} from 'three'
-import {texture,rand} from './geometry.ts'
+import {DoubleSide,MeshStandardMaterial,NoColorSpace,RepeatWrapping,SRGBColorSpace,Vector2,type Texture} from 'three'
+import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
+import type {Display} from './engine.ts'
 
-export function asphaltMaterial(){
-  const noise=rand(30361)
-  const map=texture(512,(c,n)=>{
-    const image=c.createImageData(n,n)
-    for(let i=0;i<image.data.length;i+=4){
-      const a=65+Math.floor((noise()+noise()-1)*34)+(noise()<.01?27:0)
-      image.data[i]=a;image.data[i+1]=a+4;image.data[i+2]=a+9;image.data[i+3]=255
-    }
-    c.putImageData(image,0,0)
-    for(let i=0;i<90;i++){
-      c.fillStyle='rgba(24,24,23,0.035)'
-      c.beginPath();c.ellipse(noise()*n,noise()*n,noise()*45+10,noise()*18,noise()*.46,0,Math.PI*2);c.fill()
-    }
-  })
-  const rough=texture(256,(c,n)=>{
-    c.fillStyle='#eee'; c.fillRect(0,0,n,n)
-    for(let i=0;i<34;i++){
-      const x=n*noise(),z=n*noise(),r=8+noise()*45
-      const g=c.createRadialGradient(x,z,0,x,z,r)
-      g.addColorStop(0,'rgba(35,35,35,.9)');g.addColorStop(1,'rgba(35,35,35,0)')
-      c.fillStyle=g;c.fillRect(x-r,z-r,2*r,2*r)
-    }
-  })
-  rough.colorSpace=NoColorSpace
-  return new MeshStandardMaterial({map,roughnessMap:rough,roughness:.81,bumpMap:map,bumpScale:.009,metalness:.025,side:DoubleSide})
+interface Finish {color:Texture;normal:Texture;arm:Texture}
+export type Surfaces={road:Finish;slab:Finish;walk:Finish;dispose:()=>void}
+
+export async function loadSurfaces(view:Display):Promise<Surfaces>{
+  const loader=new KTX2Loader().setWorkerLimit(2)
+  loader.detectSupport(view.renderer)
+  const maps:Texture[]=[]
+  const dispose=()=>{for(const map of maps)map.dispose();maps.length=0}
+  async function read(id:string,channel:'diff'|'nor_gl'|'arm'){
+    const t=await loader.loadAsync('./assets/'+id+'_'+channel+'_1k.ktx2')
+    t.name=id+' '+channel
+    t.wrapS=t.wrapT=RepeatWrapping
+    t.colorSpace=channel==='diff'?SRGBColorSpace:NoColorSpace
+    t.anisotropy=8
+    t.userData.sharedSurface=true
+    maps.push(t)
+    return t
+  }
+  async function material(id:string){
+    const [color,normal,arm]=await Promise.all([read(id,'diff'),read(id,'nor_gl'),read(id,'arm')])
+    return {color,normal,arm}
+  }
+  try{
+    const [road,slab,walk]=await Promise.all([material('asphalt_03'),material('brushed_concrete_04'),material('concrete_pavement')])
+    return {road,slab,walk,dispose}
+  }catch(e){dispose();throw e}finally{loader.dispose()}
 }
-
-export function pavementMaterial(){
-  const roll=rand(1229)
-  const map=texture(512,(c,n)=>{
-    c.fillStyle='#615f5f';c.fillRect(0,0,n,n)
-    const k=24
-    for(let j=0;j<k;j++)for(let i=-1;i<k;i++){
-      const dy=j-Math.sin(i*Math.PI/6)*2
-      const stripe=((dy+24)%12)<2.2
-      const a=(stripe?77:181)+Math.floor(roll()*28)
-      const b=n/k
-      c.fillStyle='rgb('+a+','+(a-4)+','+(a-9)+')'
-      c.fillRect((i+(j%2)*.5)*b+1,j*b+.75,b-1.8,b-1.5)
-    }
-  })
-  return new MeshStandardMaterial({map,bumpMap:map,bumpScale:.013,roughness:.86,side:DoubleSide})
+function stone(f:Finish,scale:number){
+  return new MeshStandardMaterial({map:f.color,normalMap:f.normal,normalScale:new Vector2(scale,scale),
+    roughnessMap:f.arm,aoMap:f.arm,aoMapIntensity:.88,roughness:.96,metalness:0,side:DoubleSide})
+}
+export function asphaltMaterial(f:Finish){
+  const m=stone(f,.56)
+  m.color.setRGB(.53,.65,.78)
+  m.name='Basalt aggregate'
+  return m
+}
+export function pavementMaterial(f:Finish){
+  const m=stone(f,.48)
+  m.color.setRGB(1.21,1.18,1.15)
+  m.name='Brushed granite concrete'
+  return m
 }

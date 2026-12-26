@@ -8,3 +8,12 @@
 {"utc":"2026-12-26T03:08:56Z","event":"list_agents","running":["root","survey","motion","architecture"]}
 {"utc":"2026-12-26T03:14:26Z","event":"list_agents","running":["root","survey","motion","architecture"],"peakConcurrent":4}
 {"utc":"2026-12-26T03:17:20Z","event":"assignment","worker":"architecture","completed":["citywide ground audit","shop approach probes","WebGPU and WebGL2 streaming"],"handoff":"delivery3","next":"batched streetscape and bilingual signs"}
+{"utc":"2026-12-26T03:20:20Z","event":"assignment","worker":"survey","completed":["street-source ledger","government checks","offline atlas"],"handoff":"d31e5cbdda0170d3be1f0fe2d647cc04c24af87479ada049262b21291db36e34","next":"Supabase Auth, conflict checks and local RLS testing"}
+{"utc":"2026-12-26T03:21:06Z","event":"assignment","worker":"motion","completed":["traffic","pedestrians","fictional bus circuit"],"next":"StreetLife renderer, contact and disposal"}
+{"utc":"2026-12-26T03:30:46Z","event":"priority","running":["root","survey","motion","architecture"],"assignments":{"root":"52-joint avatar, original proportions, shader, GLB, Blender and integration","motion":"human locomotion and foot contact","architecture":"fitted clothing, custom satchel and accessories","survey":"Macao Roman street primary building and street evidence"}}
+{"utc":"2026-12-26T03:38:07Z","event":"handoff","to":"motion","file":"long-v1.glb","sha256":"140faf3af4512fc0a6189ca78892950746186bc88f6f8ab2b1e9183c1d911d73"}
+{"utc":"2026-12-26T03:47:22Z","event":"handoff","worker":"architecture","scope":"original skinned messenger pouch and watch","sha256":"b49e354f21c71defca60c77edccb8b421b4da6bbb5982592b0fff53bb8388d96","next":"bespoke Hang Kei podium and towers"}
+{"utc":"2026-12-26T03:57:05Z","event":"handoff","worker":"motion","scope":"world foot lock and hand posture, 45 actor tests","next":"parked street vehicle geometry"}
+{"utc":"2026-12-26T03:58:18Z","event":"handoff","worker":"survey","scope":"7 sections, 71 camera references, 21 hashes","next":"junction sightlines and buildings"}
+{"utc":"2026-12-26T04:03:06Z","event":"list_agents","running":["root","survey","motion","architecture"],"peakConcurrent":4}
+{"utc":"2026-12-26T04:04:50Z","event":"priority","worker":"motion","scope":"licensed hair investigation and independent height-to-gait calibration before parked models"}

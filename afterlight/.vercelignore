@@ -4,3 +4,4 @@ output/
 evidence/
 .env*
 .vercel/
+survey/
