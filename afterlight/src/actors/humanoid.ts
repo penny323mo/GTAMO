@@ -233,10 +233,10 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       base.copy(leg.offset).applyQuaternion(pelvis.delta).add(hip)
       const d=clamp(direction.subVectors(leg.ankle,base).length(),Math.abs(a-b)+.001,a+b-.0001)
       direction.normalize()
-      pole.set(leg.s*.054,0,1)
+      pole.set(leg.s*(standing?.054:.009),0,1)
       if(!standing) {
-        const yaw=src.motion[leg.side].releaseYaw
-        pole.x+=clamp(yaw*.57,-.34,.34)
+        const yaw=src.motion[leg.side].heading-leg.s*.064
+        pole.x+=clamp(yaw*.36,-.25,.25)
       }
       // Carry the residual heading through both leg segments. A shortest
       // swing alone discards twist around an almost vertical thigh.

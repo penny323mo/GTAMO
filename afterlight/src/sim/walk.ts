@@ -10,11 +10,12 @@ export class Walker {
   x:number;z:number;y=0;yaw=Math.PI/2; speed=0; ground=0
   action:PersonAction='idle';phase=0
   private vx=0;private vz=0;private vy=0
+  private movingInput=false
   private scene:Physics
   private vault?:{handle:number;dist:number;age:number;angle:number}
   constructor(physics:Physics,x:number,z:number){this.scene=physics;this.x=x;this.z=z}
   place(x:number,z:number,y=0){
-    this.x=x;this.z=z;this.ground=this.y=y
+    this.x=x;this.z=z;this.ground=this.y=y;this.movingInput=false
     this.vx=this.vy=this.vz=this.speed=this.phase=0;this.vault=undefined;this.action='idle'
   }
   /** Adopt a kerb or ramp after physics has resolved this frame's XZ, prior
@@ -26,13 +27,17 @@ export class Walker {
   }
   step(input:WalkInput,dt:number){
     const f=input.forward??0,r=input.right??0,a=input.yaw??0
-    const len=Math.max(1,Math.hypot(f,r))
-    const vx=(f*Math.sin(a)-r*Math.cos(a))/len,vz=(f*Math.cos(a)+r*Math.sin(a))/len
+    // Share one radial dead zone across translation, facing and vaults.
+    // Releasing closer to centre avoids toggling on normal thumb tremor.
+    const strength=Math.hypot(f,r)
+    this.movingInput=strength>=(this.movingInput?.06:.09)
+    const scale=this.movingInput?1/Math.max(1,strength):0
+    const vx=(f*Math.sin(a)-r*Math.cos(a))*scale,vz=(f*Math.cos(a)+r*Math.sin(a))*scale
+    const heading=this.movingInput?Math.atan2(vx,vz):this.yaw
     const target=input.run?5.4:2.2
     const floor=this.ground
     const grounded=this.y<=floor+.002 && this.vy<=0
     if(input.jump && grounded && !this.vault){
-      const heading=Math.hypot(vx,vz)>.1?Math.atan2(vx,vz):this.yaw
       const rail=this.scene.railAhead(this,heading)
       if(rail)this.vault={...rail,age:0,angle:heading}
       else this.vy=5.7
@@ -52,14 +57,16 @@ export class Walker {
     const accel=(grounded?26:8)*dt
     this.vx=approach(this.vx,vx*target,accel)
     this.vz=approach(this.vz,vz*target,accel)
-    if(Math.hypot(vx,vz)>.05)this.yaw+=wrap(Math.atan2(vx,vz)-this.yaw)*(1-Math.exp(-18*dt))
+    if(this.movingInput)this.yaw+=wrap(heading-this.yaw)*(1-Math.exp(-18*dt))
     this.vy-=15.8*dt
     const move=this.scene.move(this,{x:this.vx*dt,y:Math.max(floor-this.y,this.vy*dt),z:this.vz*dt})
     this.x+=move.x; this.z+=move.z; this.y+=move.y
     if(this.y<floor+.002 && this.vy<=0){this.y=floor;this.vy=0}
     else if(this.vy>0 && move.y<this.vy*dt-.001)this.vy=0
     this.speed=Math.hypot(move.x,move.z)/dt
-    this.action=this.y>floor+.01?'jump':this.speed>3?'run':this.speed>.1?'walk':'idle'
+    // Classify actual movement after collision, with a small gap on deceleration.
+    const runThreshold=this.action==='run'?2.85:3
+    this.action=this.y>floor+.01?'jump':this.speed>runThreshold?'run':this.speed>.1?'walk':'idle'
     this.phase=this.action==='jump'?clamp((5.7-this.vy)/11.4,0,1):0
   }
 }

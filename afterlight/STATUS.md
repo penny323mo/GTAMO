@@ -88,3 +88,7 @@ Owner 已指定 GitHub Pages 和 Vercel 兩邊改成免登入公開遊戲。原�
 兩個免登入主站 https://penny323mo.github.io/GTAMO-play/ 及 https://gtamo.vercel.app/ 已從公開網絡核驗 cc3172a147e8f0793c00。兩邊各用獨立無登入 Chromium 與 WebKit 瀏覽器，四次均比對 60 個檔案，跑步超過 10 米再斷網重開，並核對 12 張畫面檔案的雜湊。這裡只測試桌面瀏覽器，未有 iPhone 真機證據。兩個網域的 IndexedDB 各自獨立。私有 GTAMO 未開 Pages，舊 /GTAMO/ 路徑仍傳回 404，公開發行站使用 /GTAMO-play/。Vercel 預覽保護維持原狀。憑據見 evidence/verified-cc3172a147e8f0793c00.json。
 
 Owner 確認暫時凍結創角，改為優先處理玩家步行膝尖、腳跟軌跡、步態穩定及跑步轉換。暫不整合其他畫質、創角或資料轉移工作。
+
+## 2026-12-26 14:32 澳門時間
+
+動作修正已進入本機封包 ceaa56cf50000b1df795，278/278 測試、58/58 內容驗證。基線重現膝頭在近伸直時急彈及腳離中線太近。調整支撐闊度、步伐重心、擺腿曲線與可達長度，保留創角、模型、鏡頭及移速。30/60/120 Hz 合計 840 幀，實際衣着角色 120 Hz 兩側膝頭前後二階差峰值，步行 25.332 → 9.907 mm，跑步 63.766 → 13.478 mm。480 張 Chromium WebGL2 三角度圖與 CPU 記錄相符。低速搖桿先重現 6/7 失敗，修正後 11/11 移動測試通過。詳見 evidence/gait-transfer.json。未檢定 iPhone 或急轉全場景。

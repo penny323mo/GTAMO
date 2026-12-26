@@ -60,3 +60,10 @@
 {"utc":"2026-12-26T06:16:17Z","event":"followup","worker":"pwa_upgrade","scope":"camera projection and gameplay gait QA. Creator frozen.","peakConcurrent":4}
 {"utc":"2026-12-26T06:16:23Z","event":"followup","worker":"finish_parked","scope":"GLB limb bind and gait QA. No source edits.","peakConcurrent":4}
 {"utc":"2026-12-26T06:16:28Z","event":"followup","worker":"finish_furnish","scope":"walk, run, low speed and turn transition QA. No source edits.","peakConcurrent":4}
+{"utc":"2026-12-26T06:19:30Z","event":"followup","worker":"finish_parked","scope":"Hang Kei facade and material upgrades"}
+{"utc":"2026-12-26T06:19:36Z","event":"followup","worker":"finish_furnish","scope":"dead-zone and heading regression"}
+{"utc":"2026-12-26T06:23:25Z","event":"followup","worker":"pwa_upgrade","scope":"school entrance depth and surfaces, separate visual QA"}
+{"utc":"2026-12-26T06:28:19Z","event":"followup","worker":"finish_furnish","scope":"OSM and official references for Cultural Centre and Museum of Art"}
+{"utc":"2026-12-26T06:29:50Z","event":"queued","worker":"finish_parked","scope":"western hotels, verified map positions and distant silhouettes"}
+{"utc":"2026-12-26T06:29:57Z","event":"queued","worker":"pwa_upgrade","scope":"coast, promenade and waterfront"}
+{"utc":"2026-12-26T06:30:26Z","event":"integrated","worker":"root","scope":"gait QA tools 9/9, Walker files 2/2 and 480 local WebGL2 frames","peakConcurrent":4}

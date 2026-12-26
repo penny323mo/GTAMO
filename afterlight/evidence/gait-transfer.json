@@ -1,0 +1,183 @@
+{
+  "baseline": "8e4cfdc",
+  "localBuild": "ceaa56cf50000b1df795",
+  "physicalDevice": false,
+  "dimensions": [
+    {
+      "side": "L",
+      "shoeWidth": 113.678,
+      "femur": 431.842,
+      "tibia": 424.585,
+      "markers": [
+        43,
+        51,
+        67
+      ]
+    },
+    {
+      "side": "R",
+      "shoeWidth": 113.678,
+      "femur": 431.842,
+      "tibia": 424.585,
+      "markers": [
+        43,
+        51,
+        67
+      ]
+    }
+  ],
+  "samples": 840,
+  "hashes": {
+    "src/actors/appearance.ts": "08d71d2c85758f86b7c065b35d22d780e38087ab5e84b474d27eb22b67f1d2ba",
+    "src/actors/body.ts": "5dde020e166b587e90d150a1e2e8cb9a906bd8b581078f9ef8d8d2b6594df6c5",
+    "src/actors/lead.ts": "b2a6c169406fd0bf6a35ba41376ffce16c0cf424fb114d6750995a678e9cafc0",
+    "src/actors/sculpt.ts": "17e184088d516f985aac619a7286f4266aa18504a84d36c8a5e57d2f4a19ec09",
+    "src/actors/humanoid.ts": "90fb0b4cc9230c1e436e408f5f7ef9bcf7ad8e41a1140f0484c18247b9f8abe9",
+    "src/actors/locomotion.ts": "62da9cfda58fef5522c85d00be8550846422b337a5efc4794eb48261e7dfe936",
+    "src/actors/person.ts": "825b04638237402d962326fd535f02f6b5dcba947fa04f58950fa286a60cf8b0",
+    "src/render/chase.ts": "693923abbd254a46ad432d9888bfe8033ee91c810d696880c16e78ad435f19c5",
+    "public/assets/long.glb": "16c0a90e481ad9b02d2bfdf9e329d286c2f7507372e83238a2c00eac6ecfeecc",
+    "public/assets/cuts.glb": "8062a1d9fba36f2e01f985ca5c09760895932d9ef78a1311d517a130f7eaa2a9"
+  },
+  "changes": [
+    {
+      "key": "walk-120",
+      "side": "L",
+      "support": 126,
+      "worstToe": {
+        "i": 339,
+        "phase": 0.18892,
+        "toeInMm": -2.04,
+        "ankleInMm": 7.505,
+        "toeOutDeg": 2.336
+      },
+      "worstKnee": {
+        "i": 124,
+        "phase": 0.53223,
+        "kneeStepDeltaMm": 9.724,
+        "kneeFlexDeg": 33.652,
+        "reachSlackMm": 36.663
+      },
+      "drift": 0,
+      "counts": {
+        "toe-in": 0,
+        "knee-snap": 0,
+        "slip": 0
+      }
+    },
+    {
+      "key": "walk-120",
+      "side": "R",
+      "support": 126,
+      "worstToe": {
+        "i": 137,
+        "phase": 0.192867,
+        "toeInMm": -2.044,
+        "ankleInMm": 7.511,
+        "toeOutDeg": 2.336
+      },
+      "worstKnee": {
+        "i": 326,
+        "phase": 0.528283,
+        "kneeStepDeltaMm": 9.907,
+        "kneeFlexDeg": 33.724,
+        "reachSlackMm": 36.819
+      },
+      "drift": 0,
+      "counts": {
+        "toe-in": 0,
+        "knee-snap": 0,
+        "slip": 0
+      }
+    },
+    {
+      "key": "run-120",
+      "side": "L",
+      "support": 66,
+      "worstToe": {
+        "i": 211,
+        "phase": 0.082618,
+        "toeInMm": -0.786,
+        "ankleInMm": 8.829,
+        "toeOutDeg": 2.336
+      },
+      "worstKnee": {
+        "i": 154,
+        "phase": 0.249873,
+        "kneeStepDeltaMm": 13.046,
+        "kneeFlexDeg": 32.958,
+        "reachSlackMm": 35.176
+      },
+      "drift": 0,
+      "counts": {
+        "toe-in": 0,
+        "knee-snap": 0,
+        "slip": 0
+      }
+    },
+    {
+      "key": "run-120",
+      "side": "R",
+      "support": 48,
+      "worstToe": {
+        "i": 245,
+        "phase": 0.079344,
+        "toeInMm": -0.791,
+        "ankleInMm": 8.832,
+        "toeOutDeg": 2.336
+      },
+      "worstKnee": {
+        "i": 188,
+        "phase": 0.246598,
+        "kneeStepDeltaMm": 13.478,
+        "kneeFlexDeg": 33.301,
+        "reachSlackMm": 35.906
+      },
+      "drift": 0,
+      "counts": {
+        "toe-in": 0,
+        "knee-snap": 0,
+        "slip": 0
+      }
+    }
+  ],
+  "render": {
+    "browser": "161.0.8219.4",
+    "results": [
+      {
+        "action": "walk",
+        "backend": "WebGL2",
+        "frames": 240,
+        "scale": 2,
+        "w": 1688,
+        "h": 780,
+        "shape": [
+          52,
+          21,
+          1
+        ],
+        "maxMm": 0,
+        "maxPx": 0,
+        "retained": 0
+      },
+      {
+        "action": "run",
+        "backend": "WebGL2",
+        "frames": 240,
+        "scale": 2,
+        "w": 1688,
+        "h": 780,
+        "shape": [
+          52,
+          21,
+          1
+        ],
+        "maxMm": 0,
+        "maxPx": 0,
+        "retained": 0
+      }
+    ],
+    "errors": []
+  },
+  "filmHash": "0ab7285b8f6b611ba537eb05f4e5a630f22b14112d5fa7005e17ca0cb05a32a8"
+}

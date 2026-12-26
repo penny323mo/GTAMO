@@ -58,23 +58,33 @@ export function resetMotion(m:Motion){
 /** Full left-to-left cycles per second. Both cadence and stance set travelled distance. */
 export function gaitCadence(action:'walk'|'run',speed:number){
   const v=Math.abs(speed)
-  return action==='run'?clamp(1.095+.109*v,1.39,1.95):clamp(.614+.366*v,.74,1.49)
+  return action==='run'?clamp(1.32+.081*v,1.39,1.95):clamp(.591+.407*v,.74,1.52)
 }
 function hermite(t:number,a:number,b:number,m:number,n:number) {
   return a+t*(m+t*(3*(b-a)-2*m-n+t*(2*(a-b)+m+n)))
 }
+// Hermite tangents carry the ankle through intermediate keys. Only real
+// reversals have zero slope. Clamping each key produced a visible double kick.
 function arc(t:number,a:number,b:number,c:number,d:number) {
-  if(t<.16)return a*smooth(t/.16)
-  if(t<.36)return a+(b-a)*smooth((t-.16)/.2)
-  if(t<.67)return b+(c-b)*smooth((t-.36)/.31)
-  if(t<.88)return c+(d-c)*smooth((t-.67)/.21)
-  return d*(1-smooth((t-.88)/.12))
+  const rise=b/.36,down=(d-b)/.52,land=d>0?-c/.33:0
+  if(t<.16)return hermite(t/.16,0,a,0,rise*.16)
+  if(t<.36)return hermite((t-.16)/.20,a,b,rise*.20,0)
+  if(t<.67)return hermite((t-.36)/.31,b,c,0,down*.31)
+  if(t<.88)return hermite((t-.67)/.21,c,d,down*.21,land*.21)
+  return hermite((t-.88)/.12,d,0,land*.12,0)
 }
 function recover(t:number,half:number,velocity:number,run:number){
-  const behind=half+mix(.018,.066,run),ahead=half+mix(.014,.026,run)
-  if(t<.141)return hermite(t/.141,-half,-behind,-velocity*.141,0)
-  if(t<.904)return hermite((t-.141)/.763,-behind,ahead,0,0)
-  return hermite((t-.904)/.096,ahead,half,0,-velocity*.096)
+  // Tangents are metres per unit of swing. Scale the overrun with that
+  // tangent so that a fast shoe cannot reverse twice before touchdown.
+  const behind=half+velocity*mix(.051,.083,run),ahead=half+velocity*mix(.042,.040,run)
+  if(t<.19)return hermite(t/.19,-half,-behind,-velocity*.19,0)
+  if(t<.861)return hermite((t-.19)/.671,-behind,ahead,0,0)
+  return hermite((t-.861)/.139,ahead,half,0,-velocity*.139)
+}
+function positivePart(value:number,width:number){
+  if(value<=-width)return 0
+  if(value>=width)return value
+  return (value+width)**2/(4*width)
 }
 const frame=new Euler(),up=new Vector3(0,1,0)
 const base=new Vector3(),direction=new Vector3(),knee=new Vector3(),pole=new Vector3()
@@ -87,7 +97,7 @@ function solveLeg(leg:Limb,hips:Bone,target:Foot) {
   const d=clamp(direction.subVectors(target.ankle,base).length(),Math.abs(a-b)+.001,a+b-.0001)
   direction.normalize()
   const along=(a*a+d*d-b*b)/(2*d)
-  pole.set(leg.s*.067,0,1)
+  pole.set(leg.s*.01,0,1)
   pole.addScaledVector(direction,-pole.dot(direction)).normalize()
   knee.copy(base).addScaledVector(direction,along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)))
   local.copy(hips.quaternion).invert()
@@ -122,8 +132,9 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
   const strength=clamp(s/mix(1.3,3,run),.07,1)
   const stride=s/(m.cadence*scale.z)
   // Ground contact shortens as the runner accelerates into a sustained sprint.
-  const support=.926-.108*smooth(clamp((s-4.8)/.6,0,1))*run
-  const duration=Math.min(mix(.559,.316,run),support/Math.max(.001,stride))
+  const support=.871-.135*smooth(clamp((s-4.8)/.6,0,1))*run
+  const walkContact=.56-.036*smooth(clamp((s-1.35)/.75,0,1))
+  const duration=Math.min(mix(walkContact,.313,run),support/Math.max(.001,stride))
   const half=stride*duration*.5
   const wasDown=f.planted
   if(p<f.phase || m.standing || !lock)f.earlyRelease=1
@@ -131,7 +142,7 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
   // curvature was known. Release that shoe before the ankle reaches its yaw
   // limit. A clamped ankle yaw would pin the centre while scraping the toe.
   const pivot=wasDown && f.locked && lock && p<duration && p>=f.phase && !m.standing &&
-    (Math.abs(wrap(f.anchorYaw-m.yaw))>.85 || Math.hypot(f.previous.z,f.previous.x-side*.094)>.538)
+    (Math.abs(wrap(f.anchorYaw-m.yaw))>.85 || Math.hypot(f.previous.z,f.previous.x-side*.11)>.538)
   if(pivot)f.earlyRelease=f.phase
   const stance=Math.min(duration,f.earlyRelease)
   const t=Math.max(0,(p-stance)/(1-stance))
@@ -139,8 +150,16 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
   f.phase=p
   f.stance=stance
   let pitch=arc(t,mix(.296,.822,run),mix(.369,1.021,run),mix(.045,.138,run),mix(-.19,-.264,run))*strength
-  let lift=arc(t,mix(.065,.198,run),mix(.101,.348,run),mix(.082,.184,run),mix(.029,.061,run))*strength
-  const lateral=mix(.097,.079,run)+Math.sin(t*Math.PI)*mix(.006,.014,run)
+  let lift=arc(t,mix(.065,.155,run),mix(.101,.348,run),mix(.082,.184,run),mix(.029,.061,run))*strength
+  if(t>0){
+    // Roll the back foot off the forefoot and the approaching shoe onto
+    // its heel. Both rolls meet a stationary full sole at support.
+    const push=t*(1-t)**19*mix(.079,.12,run)
+    const land=(1-t)*t**19*mix(.09,.64,run)
+    lift+=(push+land)*strength
+    pitch+=(push*4.6-land*4.1)*strength
+  }
+  const lateral=mix(.113,.107,run)+Math.sin(t*Math.PI)**2*mix(.003,.006,run)
   // Aim at the midpoint of the next support arc. Using a straight tangent on a
   // hairpin places the inside shoe across the outside leg halfway through stance.
   const horizon=(duration*.5-(p<stance?p:0))/m.cadence
@@ -278,19 +297,20 @@ export function stride(rig:MotionRig,state:MotionInput,action:'walk'|'run'|'idle
   target(m.R,-1,m,state,scale,lock)
   const a=TAU*m.phase,intensity=m.activity,still=1-intensity
   const breath=Math.sin(state.time*1.67)*still,sway=Math.sin(state.time*.89)*still
-  const swing=Math.cos(a+.086)*intensity
+  const swing=Math.cos(a+mix(.14,.71,r))*intensity
   const bankGoal=clamp(Math.atan(speed*m.turnRate/9.81)*.405,-.291,.291)
   const bank=m.bank=continuous?approach(m.bank,bankGoal,3.1*elapsed):bankGoal
   const hips=rig.pelvis,roll=Math.sin(a-.31)*mix(.028,.034,r)*intensity
   // Walking rises over the single supporting leg. Running compresses over
   // that leg and peaks in flight. Cross-fade their heights, not their phases.
-  const load=(1+Math.cos(2*(a-.16)))*.5
-  const compression=(1+Math.cos(2*(a-.81)))*.5
+  const load=(1+Math.cos(2*(a-.086)))*.5
+  const compression=(1+Math.cos(2*(a-.92)))*.5
   const pelvicPitch=(.012+.021*r)*intensity
-  hips.rotation.set(pelvicPitch,-swing*mix(.103,.144,r),roll,'YXZ')
-  hips.position.x=Math.sin(a+.6)*mix(.026,.014,r)*intensity+bank*.132+.005*sway
-  const walkHeight=.918-mix(.045,.089,clamp((speed-1.1)/1.1,0,1))*load
-  const runHeight=.843+.06*(1-compression)**2
+  hips.rotation.set(pelvicPitch,-swing*mix(.161,.225,r),roll,'YXZ')
+  hips.position.x=Math.sin(a+mix(.10,.69,r))*mix(.014,.009,r)*intensity+bank*.132+.005*sway
+  const walkHeight=.915-mix(.04,.089,clamp((speed-1.1)/1.1,0,1))*load
+  const span=speed/(cadence*scale.z)*Math.min(m.L.stance,m.R.stance)
+  const runHeight=.837-Math.max(0,span-.73)*.36+.048*(1-compression)**3.5
   let height=mix(.922,mix(walkHeight,runHeight,r),intensity)+.0017*breath
   // Root height is constrained by both knees before either chain is solved.
   for(const leg of rig.limbs) {
@@ -299,19 +319,18 @@ export function stride(rig:MotionRig,state:MotionInput,action:'walk'|'run'|'idle
     const sq=(f.ankle.x-base.x-hips.position.x)**2+(f.ankle.z-base.z)**2
     const reach=leg.knee.position.length()+leg.foot.position.length()-.001
     const ceiling=f.ankle.y-base.y+Math.sqrt(Math.max(.001,reach*reach-sq))
-    // In a sprint-to-walk transition the target of the recovering leg can
-    // extend ahead of the knee faster than a human pelvis can descend. Keep
-    // the shoe airborne for the remaining reach instead of pulling the body
-    // down to it. An established stance must stay fixed in world space.
-    const floor=continuous?m.pelvisHeight-2.28*m.elapsed/scale.y:-Infinity
-    if(ceiling<floor && !f.planted){
-      const extra=floor-ceiling
-      f.sole.y+=extra;f.ankle.y+=extra
-      f.previous.y+=extra*scale.y;f.previousLift+=extra
-      height=Math.min(height,floor)
-    }else height=Math.min(height,ceiling)
+    // A fully extended two-link leg has a singular derivative. Share the
+    // extra reach progressively between loading the hip and picking up the
+    // free foot. A locked shoe never leaves its ground anchor.
+    const t=clamp((f.phase-f.stance)/(1-f.stance),0,1)
+    const free=standing||f.planted?0:smooth(clamp(Math.min(t,1-t)/mix(.09,.15,r),0,1))
+    const extra=standing?Math.max(0,height-ceiling):positivePart(height-ceiling+mix(.008,.004,r),mix(.026,.05,r))
+    const descent=m.elapsed>0?Math.max(0,height-m.pelvisHeight+2.18*m.elapsed/scale.y):Infinity
+    const rise=standing||f.planted?0:Math.max(extra*free,extra-descent)
+    f.sole.y+=rise;f.ankle.y+=rise
+    f.previous.y+=rise*scale.y;f.previousLift+=rise
+    height-=extra-rise
   }
-  // An unlocked knee cannot spring the pelvis upwards instantaneously.
   if(m.elapsed>0)height=Math.min(height,m.pelvisHeight+1.47*m.elapsed)
   hips.position.y=m.pelvisHeight=height
   for(const leg of rig.limbs)solveLeg(leg,hips,leg.s>0?m.L:m.R)
