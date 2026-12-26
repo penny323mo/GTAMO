@@ -1,0 +1,41 @@
+# Rua de Roma browser route
+
+The route runner uses Playwright and `tools/static.mjs`. Run from the app, with the SSD environment active and a new label for each evidence run. One foreground process at a time.
+
+```sh
+RELEASE=dist ENGINE=chromium ROUTE_KIND=candidate node tools/roma/run-route.mjs roma-candidate-1
+RELEASE=dist ENGINE=webkit ROUTE_KIND=candidate node tools/roma/run-route.mjs roma-candidate-1
+```
+
+A missing `ROUTE_KIND` explicitly means fixture only. Candidate runs also require the integrated scene to report an active Roma section for every route sample, a valid zone ID, finite ground and camera telemetry, the player root within 2 mm of the 105 mm footway, plus agreement within 3 mm between the diagnostic camera and sampled GPU transforms. Browser assertions cannot certify a photo match, assess the licence of a facade, or prove a physical iPhone frame rate. No host pages or remotes are contacted. A loopback server is closed by the harness at the end. It checks the local sealed worker header and the digest of every build file, serves only `/GTAMO/`, then confirms the page, service worker and loaded version match.
+
+## Assertions and evidence
+
+- A clean browser context opens the normal production WebGL2 path with `?diagnostics=1&renderer=webgl`. It expects one visible hero with 52 bones, one cut, a bilingual Roma HUD, spawn at (24, −10.56), and yaw +π/2 along +X. It records script errors, console errors, request failures and HTTP errors.
+- A passive observer checks real 16 × 16 RGBA float skinning texture submissions. The signature quantises 52 affine matrices at 10⁻⁴. Pose signatures and movement phases must vary while travelling. No internal game fields, input handlers, random seeds or clocks are changed.
+- Actual keyboard events drive W → Shift+W → W → idle, with speed checks. The separate long trial resets via the visible menu, holds Shift and W continuously and uses first crossing of x = 49, 74, 99 and 124. The idle start frame is sampled atomically. Every frame interval, speed, heading, lateral drift, jump in position, skinning update and milestone is logged. Releasing the keys is separately verified. An obstruction lasting 2.5 s produces a failure with its position. Frame and elapsed counts include camera instrumentation when active and screenshot cost. Elapsed time comes from the real page clock, with a separate Node wall interval for the held keys. A screenshot captures a frame range, so each PNG includes its before and after telemetry in the report. There is no test-only teleport or time acceleration.
+- Real drags face the facade, approach it using W, then look away. The test requires stable angular camera avoidance above 0.12 radians, less than 0.05 m lateral error over at least 0.8 m along requested input, no heading change while rotating in place, and no steering toward the assisted camera yaw.
+- Actual camera transforms come from the current rendered shader, reading the inverse view matrix or multiplying the model matrix by the inverse model-view matrix when the separate view uniform is optimised out. The first ten rendered frames on initial load, entering the creator, returning after cancel, returning after saving a hairstyle, and reloading are compared with the stationary reference. Position, rotation and projection thresholds are 0.012 m, 0.002 radians and 0.002 matrix units respectively. The check covers projection and camera flash only. It does not certify compositor timing or the absence of every possible visual artifact.
+- Evidence lives under `evidence/roma/<label>/<engine>/`. `report.json` holds case results, per-25 m timings and screenshot hashes. `frames.json` holds every sampled diagnostic frame grouped by navigation. A successful run produces 16 PNGs. One failed assertion or error produces a nonzero exit status.
+- The additional local audit `node tools/roma/check-observations.mjs roma-d webkit candidate` or its Chromium equivalent checks raw frame continuity, position, first crossing, transitions and screenshot bytes independently. Append the word `candidate` when checking the integrated build. The audit is not needed by the production runner.
+
+## Scope of the local fixtures
+
+- The sealed chase application is unchanged at `camera/typecheck/dist`. Its original spawn differs and should fail the new route's starting condition.
+- `route-fixture/dist` (2e1071fe10a68428e780) changes only the spawn of that independent app. The generic street supports 100 m. `legacy-test` is a harness rehearsal.
+- `route-scene/dist` (88caed336a47fcf6ca1f) attaches the Hang Kei, school, street furnishing and parked-car modules to that same app, replacing the duplicate generic building IDs and retaining all four modules' colliders plus the generic street furniture. The old road surface still applies. This local assembly is separate from the owner's integrated street or a released build.
+- The first `roma-scene-a` Chromium trial is deliberately retained. The route and movement worked, but the test collected the creator return too early because waiting for 12 frames from the pre-click reference counted 8 more street frames rendered before the contact. The raw log shows the actual street return was frame 1840. The final runner counts only frames after returning, and still requires all 10 consecutive camera matrices. Both browser engines were rerun as `roma-scene-b` and `roma-scene-final`. The latter adds stall reporting. The original runner is archived as `legacy-runner-v1.mjs` for reference. The old spawn is rejected under `original-wrong-spawn`, including the 100 m case.
+
+## Integrated build runs and frame hitches
+
+The first integration snapshot `3c0b5664fa2889700c47` ran in Chromium and WebKit under `integrated-3c0b`. This snapshot predates the local-height contract. Its exact runner is archived at `runner-v4.mjs`. All seven functional cases passed in each engine, including the independent shader-to-camera check. The zone 3 → 4 frame around x = 106 took 939.2 ms in Chromium and 743 ms in WebKit. Other hitches occurred at x = 51.02 in both engines and x = 34.55 in WebKit. A high mean frame rate cannot rule out those interruptions.
+
+The extra `stream-profile.json` comes from a separate instrumented copy of the four-module fixture, sealed as `945c5c55d133d651fa39` with no route screenshots. All graphics, input and timings use a normal Chromium run. Its largest 492.7 ms frame spans the second synchronous `enterDistrict` call at x = 106.01. Of that frame, 241.6 ms were inside district replacement, including 216.8 ms creating the four Roma modules (93.4 Hang Kei, 55.4 school, 26.9 furniture, 41.1 parking). The unmeasured remainder must not be attributed to a specific cause. This profile isolates a cost in the fixture and does not estimate the exact production breakdown.
+
+The production runner also reports every zone transition regardless of duration, snapshots the x = 105.5–107.5 m window, records all frames above 100 ms including position and zone, and counts frames over 33⅓ ms. These timing fields are separate from the functional verdict.
+
+## Sealed roma-a
+
+The first externally sealed candidate `100295b9bf778ab7a444` was tested with the production runner and `ROUTE_KIND=candidate` under `roma-a/chromium`. All seven functional cases completed with no console, HTTP or page errors. All 16 PNG hashes and raw frame continuity were independently rechecked. The first 100.013337 m took 18.9329 real seconds, 1109 frame intervals and 1110 distinct pose signatures. The player stayed at z = −10.56, ground and root height 0.105 m. Four intervals to x = 49 / 74 / 99 / 124 took 284 / 278 / 278 / 269 frames and 4.7342 / 4.6325 / 4.6328 / 4.9334 seconds respectively. The camera turned −73.419° off the requested yaw at a wall, yet walking advanced 0.9533 m along the requested yaw, with lateral movement under 10⁻⁹ m. No camera jump was observed on the first ten frames of entering or leaving the creator and reloading.
+
+Performance remains open. Frame 1097, x = 106.1033, zone 3 → 4, took 482.8 ms against a 17.5 ms p95. The 58.58 FPS mean is an instrumented desktop result only. The road mesh for this build was still in progress. Matching the physical ground height does not confirm visual shoe-to-pavement contact. No physical iPhone was connected for this run.

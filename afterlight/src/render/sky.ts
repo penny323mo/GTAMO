@@ -66,14 +66,18 @@ export class Sky {
     scene.add(this.rain)
   }
   use(street:Avenue){
-    this.lamps.clear();this.candidates=[]
+    // Reuse halos across district swaps. Three r188 keeps a WebGPU binding per live Sprite.
+    this.candidates=[]
+    let used=0
     for(const pos of street.lamps){
-      const glow=new Sprite(this.luminous)
+      let glow=this.lamps.children[used++]
+      if(!glow){glow=new Sprite(this.luminous);this.lamps.add(glow)}
+      glow.visible=true
       glow.position.set(pos.x,pos.y-.07,pos.z)
       glow.scale.set(4.4,4.4,1)
       this.candidates.push(glow.position)
-      this.lamps.add(glow)
     }
+    for(let i=used;i<this.lamps.children.length;i++)this.lamps.children[i].visible=false
     this.center.set(Infinity,Infinity,Infinity)
   }
   update(camera:Vector3,focus:Vector3,hour:number,rain:number,dt:number){

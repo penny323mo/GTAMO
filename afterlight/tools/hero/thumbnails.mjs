@@ -5,10 +5,10 @@ import {baseLook,builds,shapes} from '../../src/actors/appearance.ts'
 import assert from 'node:assert/strict'
 
 // Range, azimuth, focal point and elevation. No external portraits are used.
-const views={face:[.917,-.07,[0,1.66,.068]],eyes:[.32,0,[0,1.637,.116]],
-  nose:[.329,-.94,[0,1.611,.12]],mouth:[.236,.21,[0,1.58,.111]],
-  ears:[.48,-1.39,[0,1.621,.029]],hair:[.955,-.39,[0,1.679,.043],.042],
-  body:[2.92,-.05,[0,1.27,0],.07]}
+const views={face:[1.017,-.07,[0,1.679,.071]],eyes:[.365,0,[0,1.647,.128]],
+  nose:[.382,-.94,[0,1.621,.132]],mouth:[.272,.21,[0,1.582,.124]],
+  ears:[.526,-1.39,[0,1.631,.031]],hair:[1.054,-.39,[0,1.69,.043],.042],
+  body:[2.978,-.05,[0,1.278,0],.07]}
 const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'error'})
 await server.listen()
 const browser=await chromium.launch({channel:'chromium'})

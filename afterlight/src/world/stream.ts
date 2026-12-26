@@ -1,9 +1,11 @@
 import type {City, District, Edge, Feature, Point} from './types.ts'
 import type {Elevations} from './street.ts'
-export type MapData={event:'ready';network:Float32Array;circuit:Edge[];meta:City['meta'];land:Feature[]}
+export type MapData={resident?:View;event:'ready';network:Float32Array;circuit:Edge[];meta:City['meta'];land:Feature[]}
 export type View={event:'view';id:number;x:number;z:number;district:District;altitude:Elevations}
 type Delivery=MapData|View|{event:'route';path:Point[]|null;id:number}|{event:'failure';message:string}
 export class Stream {
+  private preloadStreet:boolean
+  constructor(preloadStreet=false){this.preloadStreet=preloadStreet}
   private worker=new Worker(new URL('./worker.ts',import.meta.url),{type:'module'})
   private viewId=0
   private routeId=0
@@ -22,7 +24,7 @@ export class Stream {
         if(d.event==='view' && d.id===this.viewId)this.onView?.(d)
         if(d.event==='route' && d.id===this.routeId)this.onPath?.(d.path)
       }
-      this.worker.postMessage({event:'start',url:new URL('macao.json.gz',document.baseURI).href})
+      this.worker.postMessage({event:'start',preloadStreet:this.preloadStreet,url:new URL('macao.json.gz',document.baseURI).href})
     })
   }
   focus(x:number,z:number,force=false){

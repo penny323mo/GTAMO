@@ -9,6 +9,7 @@ import {creator,type Creator} from '../ui/creator.ts'
 import {clamp} from '../world/types.ts'
 import type {Display} from './engine.ts'
 import {freeGroup} from './geometry.ts'
+import {editDetail,frameEditor} from './frame-editor.ts'
 import {ContactPools} from './ground-light.ts'
 
 /** Continuous horizontal floor and quarter-circle return. The wide luminous
@@ -82,7 +83,7 @@ export function portrait(view:Display,lead:Lead,finish:()=>void,edit=false){
   panel.hidden=false
   let action:Pose='idle',near=false,last=performance.now(),time=0,phase=0,frame=0
   let angle=-.44,tilt=0,zoom=0,request=0,ended=false
-  let detailSpan=.428,detailHeight=1.64,detailOffset=.054
+  let [detailSpan,detailHeight,detailOffset]=editDetail('face')
   function select(current:Pose){
     action=current;lead.reset()
     for(const a of ['idle','walk','run'])
@@ -144,7 +145,7 @@ export function portrait(view:Display,lead:Lead,finish:()=>void,edit=false){
     time+=elapsed;last=now
     const ratio=canvas.clientWidth/canvas.clientHeight,slim=ratio<.85
     const v=action==='run'?5.4:action==='walk'?2.2:0
-    if(action!=='idle')phase=(phase+gaitCadence(action,v)*elapsed)%1
+    if(action!=='idle')phase=(phase+gaitCadence(action,v)*elapsed/root.scale.z)%1
     // Solve in the studio's fixed reference frame. Dragging the inspection
     // camera must never ask the running solver to execute a physical turn.
     root.rotation.y=0
@@ -156,26 +157,11 @@ export function portrait(view:Display,lead:Lead,finish:()=>void,edit=false){
     if(editor){
       const w=canvas.clientWidth,h=canvas.clientHeight
       const pane=editor.area.getBoundingClientRect()
-      const cx=pane.x+pane.width*.5,cy=pane.y+pane.height*.5
-      const bar=pane.height<470?42:66
-      const usable=Math.max(pane.height*.69,pane.height-bar*1.85)
-      // In full view the floor and camera stay put as the player changes height.
-      // Zoomed inspections instead track the eye line at a constant magnification.
-      const part=editor.focus
-      const [range,aim,offset]=part==='eyes'?[.277,1.637,.103]:part==='nose'?[.305,1.615,.092]:
-        part==='mouth'?[.272,1.595,.106]:part==='ears'?[.35,1.625,.029]:
-        part==='hair'?[.453,1.663,.045]:[.428,1.64,.054]
+      const [range,aim,offset]=editDetail(editor.focus)
       detailSpan+=(range-detailSpan)*t
       detailHeight+=(aim-detailHeight)*t
       detailOffset+=(offset-detailOffset)*t
-      const target=1.002*(1-zoom)+detailHeight*zoom*scale
-      const span=2.244*(1-zoom)+detailSpan*zoom*scale
-      const radius=span/(2*Math.tan(13*Math.PI/180))+.086*zoom*scale
-      camera.setViewOffset(w,h,w/2-cx,h/2-cy,w,h)
-      camera.fov=2*Math.atan(Math.tan(13*Math.PI/180)*h/usable)*180/Math.PI
-      const x=Math.sin(angle)*detailOffset*scale*zoom
-      camera.position.set(x,target+radius*(.049-.033*zoom+tilt),radius)
-      camera.lookAt(x,target,0)
+      frameEditor(camera,w,h,pane,zoom,scale,angle,tilt,detailSpan,detailHeight,detailOffset)
     }else{
       const base=slim?.85:.925
       const y=(base+(1.51-base)*zoom)*scale
@@ -196,7 +182,7 @@ export function portrait(view:Display,lead:Lead,finish:()=>void,edit=false){
       let people=0
       scene.traverseVisible(o=>{if(o.userData.person)people++})
       const head=root.getObjectByName('Head')!
-      o.textContent=JSON.stringify({mode:editor?'creator':'portrait',look:lead.look,visibleCuts:lead.visibleCuts,frame,angle,close:near,action,phase,backend:view.backend,
+      o.textContent=JSON.stringify({mode:editor?'creator':'portrait',look:lead.look,visibleCuts:lead.visibleCuts,frame,angle,close:near,action,phase,time,cadence:lead.motion.cadence,backend:view.backend,
         turnRate:lead.motion.turnRate,pelvisOffset:lead.motion.yawOffset,
         people,parts:lead.partCount,joints:lead.jointCount,head:head.matrixWorld.elements.slice(12,15)})
     }

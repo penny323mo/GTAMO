@@ -17,6 +17,13 @@ export class Walker {
     this.x=x;this.z=z;this.ground=this.y=y
     this.vx=this.vy=this.vz=this.speed=this.phase=0;this.vault=undefined;this.action='idle'
   }
+  /** Adopt a kerb or ramp after physics has resolved this frame's XZ, prior
+   * to posing the feet. Only a planted person follows a short step down. */
+  followGround(y:number){
+    const planted=this.y<=this.ground+.002&&this.vy<=0&&!this.vault
+    if(planted&&Math.abs(y-this.ground)<=.14)this.y=y
+    this.ground=y
+  }
   step(input:WalkInput,dt:number){
     const f=input.forward??0,r=input.right??0,a=input.yaw??0
     const len=Math.max(1,Math.hypot(f,r))

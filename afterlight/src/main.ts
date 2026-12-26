@@ -12,7 +12,9 @@ import {StreetLife} from './life/street-life.ts'
 import {display,type Display} from './render/engine.ts'
 import {loadSurfaces,type Surfaces} from './render/materials.ts'
 import {Sky,nightFactor} from './render/sky.ts'
+import {groundHeight} from './roma/road-profile.ts'
 import {Zone} from './render/zone.ts'
+import {ChaseCamera} from './render/chase.ts'
 import {Physics} from './sim/physics.ts'
 import {Walker,wrap} from './sim/walk.ts'
 import {Motor,type VehicleKind} from './sim/motor.ts'
@@ -25,7 +27,8 @@ import {clamp,type Point} from './world/types.ts'
 const params=new URLSearchParams(location.search)
 const lab=params.get('mode')==='lab'
 document.body.dataset.focus=lab?'lab':'street'
-const dt=1/60,spawn:Point=[24,-5.65]
+const dt=1/60,spawn:Point=lab?[24,-5.65]:[24,-10.56]
+const spawnY=lab?0:groundHeight(...spawn)??0
 const initialFleet:[VehicleKind,number,number,number,number][]=[
   ['car',29,2.02,Math.PI/2,0x2e747e],['bike',34,-2.44,1.12,0xf3ad49],
   ['car',47,2.02,Math.PI/2,0xa23c33],['car',59,2.02,Math.PI/2,0xd7dadf],
@@ -64,6 +67,7 @@ class Game {
   kernel:RoadKernel
   zone?:Zone
   focus=new Vector3()
+  chase=new ChaseCamera()
   target:Point=[52,-7.35]
   route:Point[]=[]
   hour=lab?19.2:15.9
@@ -90,6 +94,7 @@ class Game {
       this.friend.root.position.set(this.target[0],0,this.target[1])
       this.friend.root.rotation.y=-1.13
     }else{
+      this.player.place(...spawn,spawnY)
       this.input.yaw=Math.PI/2;this.input.pitch=.087
       el('time').querySelector('span')!.textContent='日間'
       el('manual').innerHTML='拖曳畫面轉動鏡頭。左手推搖桿，右手按住跑步。<br>WASD 移動 · Shift 跑步 · 空白 跳躍 · Esc 暫停'
@@ -130,7 +135,8 @@ class Game {
     },edit)
   }
   enterDistrict(v:View){
-    const next=new Zone(v,this.kernel,this.materials)
+    if(this.zone?.retain(v))return
+    const next=new Zone(v,this.kernel,this.materials,!lab,this.data.resident)
     this.physics.replace(next.obstacles)
     this.life?.updateDistrict(v,next.street.obstacles)
     this.zone?.dispose()
@@ -143,7 +149,7 @@ class Game {
   home(){
     if(this.drive){this.drive.seated=false;this.drive.speed=0;this.drive=undefined}
     this.view.scene.add(this.hero.root)
-    this.player.place(...spawn);this.hero.reset()
+    this.player.place(...spawn,spawnY);this.hero.reset();this.chase.reset()
     this.input.yaw=this.player.yaw=Math.PI/2-(lab?.115:0);this.input.pitch=lab?.15:.087
     this.stream.focus(...spawn,true);this.pause(false)
   }
@@ -189,7 +195,9 @@ class Game {
       a.x=x;a.z=z
       if(this.drive)this.drive.speed=0
     }else if(this.drive)this.drive.y=h.y
+    else if(this.zone!.roma)this.player.followGround(groundHeight(a.x,a.z)??h.y)
     else this.player.ground=h.y
+    if(!this.drive)this.chase.update(this.view.camera,this.focus,this.player,ctrl,this.hero.root.scale.y,this.zone!.obstacles,dt)
     this.life?.step(dt,this.player,this.drive,{x,z})
     if(this.drive && Math.abs(this.drive.speed)>.5 && performance.now()-ctrl.lastLook>1450)
       ctrl.yaw+=wrap(this.drive.yaw-ctrl.yaw)*(1-Math.exp(-dt*3.7))
@@ -204,7 +212,8 @@ class Game {
     if(driving)this.hero.pose({time:this.age,speed:driving.speed,vehicle:driving.kind,action:'drive',steer:driving.steer})
     else{
       root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw
-      this.hero.pose({time:this.age,speed:p.speed,action:p.action,phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})
+      this.hero.pose({time:this.age,speed:p.speed,action:p.action,ground:this.zone!.roma?groundHeight:undefined,
+        phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})
     }
     this.friend?.pose({time:this.age+.7,speed:0,action:'idle'})
     for(const {motor:v,model:m} of this.cars){
@@ -212,18 +221,20 @@ class Game {
       m.pose({distance:v.distance,steer:v.steer,door:v.door,damage:v.damage,lights:night>.32})
     }
     const yaw=ctrl.yaw,pitch=ctrl.pitch
-    const size=this.hero.root.scale.y
-    const dist=driving?driving.length*.72+4.7:(camera.aspect<.75?4.3:3.88)*(.35+.65*size)
-    const y=driving?driving.y+(driving.kind==='bus'?2.6:1.35):p.ground+1.26*size+(p.y-p.ground)*.42
-    const shoulder=driving?0:.39
-    this.focus.set(a.x-shoulder*Math.cos(yaw),y,a.z+shoulder*Math.sin(yaw))
-    const goal=new Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch)+(driving?.length? .16:.08),-Math.cos(yaw)*Math.cos(pitch))
-      .normalize().multiplyScalar(dist).add(this.focus)
-    goal.y=Math.max(goal.y,(driving?.y??p.ground)+.4)
-    const allowed=this.physics.sight(this.focus,goal)
-    const t=allowed<dist-.001?clamp((allowed-.19)/dist,.035,1):1
-    camera.position.copy(this.focus).lerp(goal,t)
-    camera.lookAt(this.focus);camera.updateMatrixWorld()
+    if(driving){
+      this.chase.reset()
+      const dist=driving.length*.72+4.7
+      this.focus.set(a.x,driving.y+(driving.kind==='bus'?2.6:1.35),a.z)
+      const goal=new Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch)+.16,-Math.cos(yaw)*Math.cos(pitch))
+        .normalize().multiplyScalar(dist).add(this.focus)
+      goal.y=Math.max(goal.y,driving.y+.4)
+      const allowed=this.physics.sight(this.focus,goal)
+      const t=allowed<dist-.001?clamp((allowed-.19)/dist,.035,1):1
+      camera.position.copy(this.focus).lerp(goal,t)
+      camera.lookAt(this.focus);camera.updateMatrixWorld()
+    }else if(!this.chase.safe){
+      this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
+    }
     this.life?.draw(camera,this.age,night)
     this.pools.begin(night,this.wet)
     if(!driving)this.pools.person(p,p.ground,this.hero.feet)
@@ -249,7 +260,8 @@ class Game {
       let people=0
       scene.traverseVisible(o=>{if(o.userData.person)people++})
       output.textContent=JSON.stringify({mode:'street',look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
-        speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,backend:this.view.backend,
+        speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,zoneId:this.zone!.data.id,retained:!!this.zone!.resident,roma:!!this.zone!.roma,ground:p.ground,
+        camera:camera.position.toArray(),target:this.focus.toArray(),backend:this.view.backend,
         life:this.life?.stats??null,drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
         geo:renderer.info.memory.geometries,textures:renderer.info.memory.textures,clock:this.hour,wet:this.wet})
     }
@@ -299,7 +311,7 @@ async function boot(){
     delete document.body.dataset.ready
     el('loading').hidden=false
     el('progress').textContent='羅馬街　正在載入街道…'
-    const stream=new Stream()
+    const stream=new Stream(!lab)
     const [data,kernel,materials]=await Promise.all([stream.open(),
       fetch('./ribbon.wasm').then(r=>r.arrayBuffer()).then(makeKernel),loadSurfaces(view),Physics.init()])
     if(done){stream.dispose();materials.dispose();return}

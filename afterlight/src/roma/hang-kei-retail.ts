@@ -1,0 +1,400 @@
+import {Face,localGrade as ground} from './hang-kei-kit.ts'
+import {sample,tint} from './hang-kei-surfaces.ts'
+import {interior,plant,type Use} from './hang-kei-furnish.ts'
+
+type Entrance=Use|'lobby2'|'lobby3'
+type Profile={zh:string;pt:string;wall:number;sign:number;ink:number;recess:number}
+const profiles:Record<Use,Profile>={
+  west:{zh:'新濱洋行',pt:'CASA MARGINAL',wall:0xb9b4a5,sign:0xc7c4b7,ink:0xb28a4a,recess:.37},
+  arc:{zh:'禾田',pt:'CAMPO',wall:0x8b9371,sign:0x557743,ink:0xece4bd,recess:.26},
+  counter:{zh:'南窗冰室',pt:'CAFÉ JANELA SUL',wall:0x817361,sign:0x503b31,ink:0xf4ddac,recess:.61},
+  flowers:{zh:'林間花房',pt:'ENTRE FOLHAS',wall:0x38433a,sign:0x222d29,ink:0xe2c58c,recess:.49},
+  blue:{zh:'澄川',pt:'ÁGUA CLARA',wall:0xb8b7af,sign:0x466783,ink:0xf0eee4,recess:.28},
+  shutter:{zh:'',pt:'',wall:0x93887d,sign:0x685d52,ink:0xd0baa0,recess:.21},
+  linen:{zh:'新織布行',pt:'LINHOS NOVOS',wall:0xc7bbb0,sign:0xb9a98f,ink:0x5b453b,recess:.28},
+  broker:{zh:'海巷置業',pt:'IMOBILIÁRIA DO PORTO',wall:0x168777,sign:0x187e6c,ink:0xeff6df,recess:.46},
+  white:{zh:'白蘭坊',pt:'MAGNÓLIA',wall:0xd1cec0,sign:0xd7d4c5,ink:0x494741,recess:.29},
+  cream:{zh:'朝露',pt:'ORVALHO',wall:0xacaa9c,sign:0x8f8069,ink:0xe6d7b9,recess:.55},
+  lime:{zh:'柚日',pt:'POMELO • CASA',wall:0x72b83c,sign:0x72b83c,ink:0xf4f2d6,recess:.41},
+  studio:{zh:'一隅',pt:'RECANTO',wall:0xc8c0b4,sign:0xc6bfb3,ink:0x313438,recess:.84},
+  charcoal:{zh:'近岸居',pt:'CASA À BEIRA',wall:0x363839,sign:0x353838,ink:0xeae1d0,recess:.48},
+  tea:{zh:'茗潮',pt:'MARÉ DE CHÁ',wall:0xb1a98f,sign:0x825440,ink:0xebdcb2,recess:.49},
+  east:{zh:'遠帆行',pt:'VELAS DO ORIENTE',wall:0xdbd3bf,sign:0xe0dbc9,ink:0x524e44,recess:.35},
+}
+// Sections are a visual correspondence model. Edges only become metric after joining the real footprint.
+const west:[number,Entrance][]=[
+  [14.05,'west'],[17.64,'arc'],[21.86,'counter'],[26.54,'flowers'],[30.96,'blue'],
+  [36.79,'lobby3'],[40.66,'shutter'],[44.83,'linen'],[49.94,'broker'],[55.07,'white'],[58.11,'cream'],
+]
+const east:[number,Entrance][]=[
+  [88.51,'lime'],[91.55,'studio'],[99.40,'charcoal'],[105.95,'lobby2'],[110.27,'shutter'],
+  [114.17,'linen'],[118.46,'shutter'],[124.25,'tea'],[131.91,'east'],
+]
+function cladding(f:Face,x:number,w:number,h:number,color:number,d:number,y=ground){
+  f.part('stone',x,y+h*.5,d-.11,w,h,.245,color)
+  for(let k=.766;k<h-.05;k+=.786){
+    f.part('paint',x,y+k,d+.016,w+.002,.014,.009,tint(color,.545),35)
+  }
+  f.part('stone',x,y+.103,d+.007,w+.026,.205,.098,tint(color,.44))
+}
+function roller(f:Face,x:number,u:number,width:number,height:number,d:number,skin:number){
+  f.part('metal',x,u,d,width,height,.081,skin)
+  const slats=Math.round(height/.096)
+  for(let i=0;i<slats;i++){
+    const y=u-height*.5+(i+.55)*height/slats
+    f.part('metal',x,y,d+.051,width-.06,.020,.028,tint(skin,i%4===0?.467:.57),44)
+  }
+  for(const sign of [-1,1])f.part('metal',x+sign*(width*.5-.043),u,d+.043,.084,height,.116,tint(skin,.48))
+  f.part('metal',x,u-height*.5+.037,d+.061,width,.074,.115,0x525352)
+}
+function blade(f:Face,x:number,z:number,label:string,face:number,text:number){
+  f.part('metal',x,3.40,z+.479,.047,.054,.98,0x4d4a3f,66)
+  f.part('metal',x,3.24,z+.776,.046,.33,.047,0x514d43,60)
+  f.part('disc',x,3.059,z+.789,.805,.129,.805,0xc9c1a2,0,Math.PI/2)
+  f.part('disc',x,3.059,z+.789,.752,.153,.752,face,0,Math.PI/2)
+  for(const side of [-1,1])f.basis(x+side*.079,z+.789,side*Math.PI/2)
+    .glyph(0,3.059,0,.727,.727,{zh:label,pt:'',ink:text,style:'round'})
+}
+function canopy(f:Face,x:number,w:number,k:number,base:number){
+  const pitch=Math.atan2(.473,1.15)
+  const n=Math.ceil(w/.423)
+  for(let i=0;i<n;i++){
+    const u=x+w*((i+.5)/n-.5)
+    const cloth=k===2?(i%2?0x634134:0x875649):(i%2?0xb27e45:0xae7238)
+    f.part('paint',u,3.137,base+.551,w/n,.034,1.258,cloth,0,0,pitch)
+    f.part('paint',u,2.826,base+1.128,w/n,.157,.044,tint(cloth,.82))
+    f.part('metal',u-w/n*.49,3.124,base+.555,.014,.027,1.258,tint(cloth,.52),28,0,pitch)
+    f.part('paint',u,2.752,base+1.156,w/n-.01,.025,.024,0xd6ba83,32)
+  }
+  for(const sign of [-1,1]){
+    f.part('metal',x+sign*(w*.5-.103),2.835,base+.523,.029,.031,1.14,0x686052,38,0,-.14)
+  }
+}
+function shopGlass(f:Face,x:number,w:number,z:number,sill:number,top:number,frame:number,k:number){
+  const low=ground+sill
+  const h=top-low
+  const wide=Math.max(.4,w-1.17)
+  const left=x-w*.5
+  const doorWidth=w-wide
+  const door=left+doorWidth*.5
+  const doorTop=Math.min(2.55,top-.10)
+  const doorLow=ground+.076
+  f.pane(door,(doorTop+doorLow)*.5,z-.029,doorWidth,doorTop-doorLow)
+  f.pane(door,(top+doorTop)*.5,z-.023,doorWidth,top-doorTop)
+  f.part('metal',door,doorTop,z,doorWidth,.067,.094,frame)
+  f.part('metal',door,doorLow,z,doorWidth,.103,.084,frame)
+  f.part('pipe',door+doorWidth*.328,1.233,z+.078,.028,.556,.028,0xcab590,34)
+  for(let i=0;i<2;i++)f.part('metal',door+doorWidth*.328,.99+.49*i,z+.044,.027,.027,.078,0xb8b39e,37)
+  const divisions=Math.max(1,Math.round(wide/1.75))
+  const wideStart=left+doorWidth
+  for(let i=0;i<divisions;i++){
+    const u=wideStart+(i+.5)*wide/divisions
+    f.pane(u,low+h*.5,z-.018,wide/divisions,h,k%2?0xa1cbd1:0xc1d0c7)
+    f.part('metal',u-wide/divisions*.5,low+h*.5,z,.054,h,.078,frame)
+  }
+  for(const u of [left,left+w])f.part('metal',u,ground+(top-ground)*.5,z,.071,top-ground,.095,frame)
+  f.part('metal',x,top-.029,z,w,.056,.105,frame)
+  f.part('metal',wideStart+wide*.5,low+.025,z,wide,.051,.125,frame)
+  if(sill>.132)f.part('stone',wideStart+wide*.5,ground+sill*.5,z-.065,wide,sill,.234,0xa39884)
+  if(k%3===0)f.part('metal',x,2.46,z+.008,w,.054,.082,frame)
+}
+function boutique(f:Face,start:number,end:number,kind:Use,k:number){
+  const w=end-start
+  const x=(start+end)/2
+  const p=profiles[kind]
+  const pierTone=kind==='lime'?0xbdb7a7:p.wall
+  const pale=kind==='east'||kind==='west'
+  const thick=kind==='east'?.605:pale?.435:kind==='studio'?.317:kind==='charcoal'?.284:.222
+  const width=w-2*thick
+  const d=kind==='lime'?.273:kind==='charcoal'?.206:pale?.142:.115
+  const z=-p.recess
+  const top=kind==='lime'?3.11:kind==='studio'?3.381:kind==='charcoal'?3.125:3.012+sample(k)*.19
+  const head=4.07
+  const frame=kind==='lime'||kind==='west'?0x7c7e71:kind==='east'?0x94816b:0x373a39
+  // Structural side piers, overhead lintel, soffit and stone threshold.
+  const interiorWidth=width-.042
+  f.reveal(start+thick-.012,end-thick+.012,ground+.041,top,d-.018,z-.04,tint(p.wall,.82))
+  for(const s of [-1,1]){
+    const u=x+s*(w-thick)*.5
+    cladding(f,u,thick,head-ground,pierTone,kind==='lime'?-.007:d-.02)
+    f.part('paint',u,1.911,(d+z)*.5-(kind==='lime'?.308:.065),thick-.012,3.58,d-z+.12,tint(pierTone,.68))
+    f.obstacle(u,d-.406,thick,.82)
+  }
+  f.part('stone',x,ground+.031,z*.47,w-.036,.056,-z+.284,tint(p.wall,.62))
+  f.part('metal',x,ground+.062,.109,w-.074,.027,.048,0x776f62)
+  f.part('stone',x,(head+top)*.5,z-.105,w-.012,head-top+.028,.31,tint(p.wall,.84))
+  // Do not fill the public pavement with one rectangular collision proxy.
+  f.obstacle(x,z-2.464,w+.014,4.953)
+  f.contact(start,end,ground+.003,-.052,.705)
+  f.wash(start+.063,end-.058,3.744,4.034,d+.062,'shadow')
+  if(kind!=='shutter'){
+    f.contact(start+thick,end-thick,ground+.006,.006,1.38,false,true)
+    f.wash(start+thick,end-thick,ground+.099,top,z+.021,'edge')
+  }
+  if(kind==='shutter'){
+    roller(f,x,(top+ground)*.5,width,top-ground-.062,z+.085,k%2?0x9a998f:0x736f64)
+    f.part('stone',x,(head+top)*.5,.036,width,head-top,.182,p.wall)
+    f.part('enamel',x-width*.284,1.602,z+.151,.367,.232,.041,0x863f37,42)
+    f.glyph(x-width*.284,1.607,z+.176,.327,.186,{zh:'休息',pt:'FECHADO',ink:0xffe1ba})
+    f.part('metal',x,.342,z+.177,.199,.182,.038,0x68675f,38)
+    f.part('metal',x,.386,z+.232,.133,.026,.117,0x858173,32)
+    f.part('enamel',x-.018,.293,z+.232,.078,.116,.063,0xa0895b,27)
+    f.wash(start+thick,end-thick,ground+.077,top,z+.157,'edge')
+    for(const sign of [-1,1]){
+      f.part('paint',x+sign*width*.281,.901,z+.151,.238,.023,.065,0x524e43,28)
+      for(const shift of [-1,1])f.part('metal',x+sign*width*.281+shift*.104,.937,z+.146,.022,.108,.069,0x636059,29)
+    }
+    f.part('metal',x,3.593,.151,width-.38,.517,.103,0x3c3d39)
+    for(let j=0;j<7;j++)f.part('metal',x,3.371+.072*j,.224,width-.42,.026,.076,0x6e6e66,46,0,.32)
+    return
+  }
+  interior(f,x,interiorWidth,z,kind,k)
+  if(kind!=='counter')shopGlass(f,x,width,z,kind==='east'?.48:kind==='west'?.264:.087,top,frame,k)
+  else{
+    f.part('metal',x,2.892,z,width,.216,.174,0x534637)
+    for(const s of [-1,1])f.part('metal',x+s*(width*.5-.076),1.558,z,.123,2.832,.09,0x393932)
+  }
+  if(kind==='lime'){
+    f.surround(x,2.082,d,w-.084,3.903,.795,.336,.582,p.sign)
+    f.part('paint',x,3.424,d-.161,w-.749,.644,.301,p.sign)
+    f.part('metal',x,3.091,d+.006,w-1.22,.024,.068,0xb3cda2)
+    f.glyph(x,3.453,d+.019,w*.764,.689,{zh:p.zh,pt:p.pt,ink:0xf9f5d7,style:'formal'})
+  }else{
+    const bandW=kind==='charcoal'?w-.025:pale?w-.097:width+.125
+    f.part('stone',x,(head+top)*.5,d-.078,bandW,head-top-.02,.182,p.sign)
+    f.part('metal',x,top+.057,d+.024,bandW,.052,.092,tint(p.sign,.526))
+    f.part('metal',x,head-.067,d+.017,bandW,.036,.11,tint(p.sign,.52))
+    if(kind==='west'||kind==='east'||kind==='tea'){
+      f.part('metal',x,top+.139,d+.036,bandW-.062,.018,.025,0xb9a575,43)
+    }
+    const fontW=kind==='studio'?width-.16:kind==='charcoal'?3.54:Math.min(4.77,bandW*.85)
+    const fontH=kind==='studio'?.422:kind==='charcoal'?.547:Math.min(.77,head-top-.15)
+    f.glyph(x,(head+top)*.5+.006,d+.05,fontW,fontH,
+      {zh:p.zh,pt:p.pt,ink:p.ink,style:pale||kind==='flowers'||kind==='tea'?'formal':'dark'})
+  }
+  if(kind==='counter'||kind==='linen'&&k>15)canopy(f,x,width+.286,k,d+.019)
+  if(kind==='flowers'||kind==='lime'||kind==='tea'||kind==='arc')
+    blade(f,end-.205,d,p.zh[0],p.sign,p.ink)
+  if(kind==='flowers'||kind==='studio'||kind==='counter'||kind==='broker'){
+    const left=kind==='flowers'?.282:kind==='studio'||kind==='counter'?1.23:.226
+    plant(f,start+thick+.179,ground,.067,.816+sample(17*k)*.41,k)
+    plant(f,end-thick-left,ground,.145,.672,k+48)
+    f.contact(start+thick-.224,start+thick+.585,ground+.009,-.123,.462,true)
+    f.contact(end-thick-left-.354,end-thick-left+.354,ground+.009,-.054,.466,true)
+    f.obstacle(start+thick+.179,.045,.351,.33,.68,ground)
+    f.obstacle(end-thick-left,.122,.278,.278,.49,ground)
+  }
+  if(kind==='studio'||kind==='counter'){
+    const side=f.basis(end-.658,.214,-.197)
+    side.part('paint',0,.694,.0,.507,.866,.063,0x293331,41,0,-.113)
+    side.glyph(0,.718,.085,.46,.713,{zh:kind==='studio'?'展覽':'今日',pt:'',ink:0xeee6c8,style:'menu'})
+    for(const u of [-.216,.216])side.part('paint',u,.572,-.07,.042,.93,.042,0x8b6c4c,32)
+  }
+  if(kind==='east'){
+    f.part('enamel',end-.323,2.604,d+.028,.578,.292,.044,0xefece4)
+    const rails=width-1.25
+    for(let j=0;j<8;j++)f.part('metal',start+thick+1.244+rails*j/7,1.794,z-.158,.039,2.432,.049,0xa89163,44)
+    for(let j=0;j<3;j++)f.part('metal',x+.592,1.038+j*.59,z-.161,rails,.039,.048,0x9b825e,45)
+    f.glyph(end-.323,2.604,d+.054,.549,.246,{zh:'羅馬街',pt:'RUA DE ROMA',ink:0x224680,style:'street'})
+  }
+  if(pale||kind==='charcoal'){
+    const count=Math.ceil(width/1.714)
+    for(let i=0;i<count;i++){
+      const u=x+((i+.5)/count-.5)*width
+      f.part('pipe',u,top-.053,z*.29,.139,.052,.139,0x645f55,41)
+      f.part('lantern',u,top-.082,z*.29,.094,.014,.095,0xffdeaa,45)
+    }
+  }
+}
+function lobby(f:Face,start:number,end:number,n:number){
+  const w=end-start,x=(start+end)/2
+  const hue=n===3?0x816654:0x7e6853
+  const pilaster=.784
+  const inside=w-pilaster*2
+  const door=-1.93
+  const threshold=ground+.112
+  for(const s of [-1,1]){
+    const u=x+s*(w-pilaster)*.5
+    cladding(f,u,pilaster,3.961,hue,.156)
+    f.part('stone',u,1.993,-1.98,pilaster,3.78,4.12,tint(hue,.68))
+    f.obstacle(u,-2.01,pilaster,4.32)
+  }
+  f.reveal(x-inside*.5,x+inside*.5,threshold,3.454,.153,door,tint(hue,.83))
+  f.part('stone',x,3.773,-.10,w,.614,.533,tint(hue,1.12))
+  f.part('stone',x,ground+.057,-1.117,inside,.114,2.482,0xa99c83)
+  for(let i=0;i<3;i++)f.part('metal',x,threshold+.006,.066-i*.044,inside-.12,.012,.022,0x9d967d,34)
+  f.glyph(x,3.797,.172,Math.min(3.90,inside-.15),.453,
+    {zh:'恆基花園',pt:'JARDIM HANG KEI',ink:0xe3cf9d,style:'formal'})
+  const numeral=x+(n===3?-1:1)*(w-pilaster)*.5
+  f.glyph(numeral,2.40,.179,.49,.631,{zh:String(n),pt:'',ink:0xf6d69a,style:'number'})
+  f.part('metal',numeral,1.423,.188,.278,.450,.062,0x918264)
+  f.part('pane',numeral,1.484,.222,.202,.179,.021,0x3c433e)
+  for(let i=0;i<3;i++)f.part('metal',numeral,1.308+i*.038,.229,.129,.016,.015,0x484741,24)
+  f.part('stone',x,1.891,door-2.54,inside,3.464,.143,0x594c42)
+  f.part('stone',x,.177,door-1.18,inside,.11,2.699,0x817665)
+  f.part('paint',x,3.386,door-1.382,inside,.22,2.84,0x6f685d)
+  for(let k=0;k<3;k++)f.part('lantern',x,3.276,door-2.13+k*.77,inside-.516,.041,.19,0xffe2b8,54)
+  for(let i=0;i<4;i++){
+    const u=x+inside*((i+.5)/4-.5)
+    f.pane(u,1.811,door,inside/4,3.188)
+    f.part('metal',u-inside*.125,1.816,door+.025,.053,3.198,.091,0x6a6151)
+    f.part('metal',u,.306,door+.02,inside/4,.138,.081,0x918468)
+    if(i===1||i===2)f.part('pipe',x+(i-1.5)*.262,1.414,door+.09,.037,.748,.037,0xc8aa71,42)
+    f.part('pipe',u,3.403,-.692,.192,.082,.192,0x625749,53)
+    f.part('lantern',u,3.353,-.692,.143,.022,.143,0xfde3bc,53)
+  }
+  f.part('metal',x,2.726,door+.04,inside,.08,.097,0x786655)
+  f.obstacle(x,door-1.631,inside,3.30)
+  f.contact(start,end,ground+.004,.016,.99)
+  f.wash(start,end,3.648,4.041,.175,'shadow')
+  f.wash(x-inside*.5,x+inside*.5,threshold,3.447,door+.037,'edge')
+  f.contact(start+pilaster,end-pilaster,ground+.005,.05,1.54,false,true)
+  for(const s of [-1,1])plant(f,x+s*(inside*.5-.264),threshold,-.542,1.226,101+n*s)
+}
+export function retail(f:Face,westSide:boolean){
+  const pattern=westSide?west:east
+  const a=westSide?7.69:82.38
+  const scale=f.length/(pattern[pattern.length-1][0]-a)
+  let begin=0
+  for(let i=0;i<pattern.length;i++){
+    const [last,type]=pattern[i]
+    const end=(last-a)*scale
+    if(type==='lobby3'||type==='lobby2')lobby(f,begin,end,type==='lobby3'?3:2)
+    else boutique(f,begin,end,type,i+(westSide?0:12))
+    begin=end
+  }
+}
+
+export function carpark(f:Face){
+  const width=f.length
+  const side=width*.277
+  const center=width-2*side
+  for(const sideIndex of [0,1]){
+    const x=sideIndex?width-side*.5:side*.5
+    const clear=side-.704
+    const hue=0xbebfb6
+    for(const s of [-1,1]){
+      const u=x+s*(side*.5-.176)
+      cladding(f,u,.352,4.005,hue,.117)
+      f.part('stone',u,1.771,-3.896,.305,3.515,7.944,0x696961)
+      f.obstacle(u,-3.873,.354,7.999)
+    }
+    f.reveal(x-clear*.5,x+clear*.5,ground,3.196,.114,-7.91,hue)
+    f.part('stone',x,ground+.011,-3.931,clear,.022,8.252,0x85877e)
+    f.part('paint',x,1.674,-7.883,clear,3.349,.182,0x242922)
+    f.part('stone',x,3.667,-.105,clear,.904,.442,hue)
+    f.part('metal',x,3.624,.153,clear-.068,.708,.115,0x3d4039)
+    f.part('metal',x,3.274,.153,clear-.026,.061,.235,0x8b897c)
+    f.glyph(x,3.637,.219,clear-.59,.599,
+      {zh:sideIndex?'花園車場入口':'花園車場出口',pt:sideIndex?'ENTRADA • AUTO-SILO':'SAÍDA • AUTO-SILO',ink:0xeddfbc,style:'address'})
+    for(let i=0;i<4;i++){
+      f.part('paint',x,2.952,-1.61*i-1.02,clear,.42,.243,0x706e60)
+      f.part('lantern',x,2.727,-1.61*i-.984,2.14,.047,.087,0xffe6bd,52)
+    }
+    for(const s of [-1,1]){
+      f.part('metal',x+s*(clear*.5-.14),.451,-3.899,.251,.661,7.67,0x77786a)
+      for(let j=0;j<6;j++){
+        f.part('paint',x+s*(clear*.5-.278),.544,-.639-j*1.20,.037,.329,.586,0xc2a14e,39)
+      }
+    }
+    const gate=x+(sideIndex?1:-1)*1.742
+    f.part('enamel',gate,.669,-2.584,.332,1.177,.477,0x8e4934,49)
+    f.part('metal',gate,1.221,-2.584,.354,.154,.496,0x44413a,48)
+    f.part('paint',x,1.148,-2.549,3.648,.088,.084,0xd0cab9)
+    for(let i=0;i<6;i++)f.part('paint',x-1.53+i*.601,1.148,-2.499,.28,.091,.023,0x9d4432,50)
+    // Hooded indicator, hanging clearance rail and yellow wall guards.
+    const sideSign=sideIndex?1:-1
+    const signal=x+sideSign*(clear*.5-.285)
+    f.part('metal',signal,2.544,-.698,.407,.671,.235,0x343631,53)
+    for(let i=0;i<2;i++){
+      f.part('disc',signal,2.408+.279*i,-.556,.202,.058,.202,i===sideIndex?0x27675d:0xb4543d,46,0,Math.PI/2)
+      f.part('metal',signal,2.532+.279*i,-.498,.264,.031,.24,0x373d38,35)
+    }
+    for(const sign of [-1,1]){
+      f.part('pipe',x+sign*1.583,2.967,-.322,.019,.392,.019,0x464942,33)
+      f.part('paint',x+sign*(clear*.5-.034),1.004,-.241,.082,1.659,.089,0x333631,49)
+      for(let i=0;i<4;i++){
+        f.part('paint',x+sign*(clear*.5-.034),.471+.356*i,-.185,.079,.161,.049,0xd5a451,43)
+      }
+    }
+    f.part('paint',x,2.752,-.322,3.798,.097,.095,0xe4d297,50)
+    for(let i=0;i<9;i++)f.part('paint',x-1.714+i*.428,2.752,-.266,.183,.101,.024,0x654e38,43,-.027)
+    f.wash(x-clear*.5,x+clear*.5,ground+.02,3.197,-.237,'edge')
+    f.wash(x-clear*.5,x+clear*.5,1.67,3.198,-1.356,'shadow')
+    f.contact(x-clear*.5,x+clear*.5,ground+.027,-2.39,-.654)
+    f.obstacle(x,-5.184,clear,5.431)
+  }
+  const mid=width*.5
+  f.contact(side,width-side,ground+.005,.01,.80)
+  f.wash(side,width-side,.562,3.212,-2.188,'edge')
+  f.part('paint',mid,2.273,-2.322,center,4.02,.201,0x292e27)
+  f.part('stone',mid,3.624,.014,center,.921,.24,0xbfbeb0)
+  f.part('stone',mid,.391,.005,center,.607,.241,0xaaa99b)
+  for(const sign of [-1,1]){
+    const x=mid+sign*center*.341
+    f.part('stone',x,.464,-.162,center*.318,.708,.969,0xbcbcb3)
+    f.part('stone',x,.797,-.169,center*.330,.117,1.012,0xcdcbbd)
+    for(let i=0;i<8;i++){
+      const u=x+(i-3.5)*center*.0379
+      plant(f,u,.823,-.146,1.146+.497*sample(i*41+sign),i*37+sign,false)
+    }
+  }
+  f.obstacle(mid,-2.45,center,5.52)
+  // The small scarlet cabinet against the wall is separate from the pavement kiosk.
+  const cabinet=width-side-.425
+  f.part('enamel',cabinet,.841,.271,.613,1.451,.315,0x9f372c)
+  f.part('metal',cabinet,1.559,.271,.650,.068,.348,0x722824)
+  f.part('metal',cabinet,.946,.43,.491,1.042,.029,0x9a2e27,52)
+  f.part('paint',cabinet,1.277,.451,.309,.13,.018,0xe4c8a2,48)
+  f.part('metal',cabinet-.173,.943,.474,.039,.126,.046,0xa69e89,39)
+  f.obstacle(cabinet,.226,.682,.501,1.62,ground)
+}
+
+/** Service doors continue around the other three sides. Both front corners have a glass return. */
+export function returnShops(f:Face,westSide:boolean,eastSide:boolean){
+  const corner=westSide||eastSide
+  const reserved=corner?Math.min(4.91,f.length*.43):0
+  const length=f.length-reserved
+  const offset=eastSide?reserved:0
+  const count=Math.max(1,Math.round(length/5.94))
+  if(corner){
+    const x=westSide?f.length-reserved*.5:reserved*.5
+    const p=westSide?profiles.west:profiles.east
+    for(const s of [-1,1])cladding(f,x+s*(reserved*.5-.259),.518,3.966,p.wall,.124)
+    const width=reserved-1.032
+    f.reveal(x-width*.5,x+width*.5,ground+.472,3.062,.133,-.314,p.wall)
+    f.part('stone',x,.341,.028,width,.504,.277,p.wall)
+    f.part('stone',x,3.567,.033,width,1.005,.275,p.wall)
+    f.glyph(x,3.576,.184,width-.193,.693,{zh:p.zh,pt:p.pt,ink:p.ink,style:'formal'})
+    f.pane(x,1.851,-.298,width,2.541,0x94aaa8)
+    f.part('paint',x,1.851,-.766,width,2.564,.081,0x423f32)
+    for(let j=0;j<4;j++){
+      const y=.754+.529*j
+      f.part('metal',x,y,-.476,width-.128,.046,.354,0x887d62,48)
+      f.part('lantern',x,y+.031,-.684,width-.163,.019,.034,0xffdfa9,40)
+      for(let i=0;i<11;i++){
+        const u=x-width*.433+i*width*.0868
+        f.part('paint',u,y+.16,-.547,.197,.238,.132,i%3===0?0x806241:0x877f65,40)
+        f.part('paint',u,y+.161,-.472,.129,.069,.024,i%2===0?0xbab295:0xd2bd91,32)
+      }
+    }
+    f.wash(x-width*.5,x+width*.5,.59,3.093,-.235,'edge')
+    f.contact(x-reserved*.5,x+reserved*.5,ground+.005,-.006,.674)
+    for(let j=0;j<4;j++)f.part('metal',x-width*.5+width*j/3,1.845,-.256,.069,2.574,.082,0x9e9176)
+    f.obstacle(x,-2.55,reserved,5.21)
+  }
+  for(let i=0;i<count;i++){
+    const w=length/count,x=offset+(i+.5)*w
+    if(w<.84)continue
+    cladding(f,x-w*.5+.166,.331,3.981,0xb5b4a8,.088)
+    f.part('stone',x+.173,3.586,.025,w-.33,1.00,.145,0x9b998c)
+    f.part('paint',x+.163,1.561,-.207,w-.312,3.07,.145,0x414642)
+    if(i%4===0)roller(f,x+.172,1.606,w-.419,2.91,-.073,0x767771)
+    else{
+      f.part('pane',x+.164,1.647,-.072,w-.446,2.786,.094,0x536766)
+      f.part('metal',x+.158,2.355,.012,w-.366,.042,.061,0x66675c)
+      for(let j=1;j<4;j++)f.part('metal',x+.158+w*(j/4-.5),1.639,-.003,.062,2.912,.086,0x616462)
+    }
+    f.obstacle(x,-2.707,w,5.414)
+  }
+}

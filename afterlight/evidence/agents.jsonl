@@ -27,3 +27,28 @@
 {"utc":"2026-12-26T04:59:17Z","event":"list_agents","running":["root","ink_groom","finish_parked","finish_furnish"],"peakConcurrent":4,"scope":"session capacity 4, isolated Ext workspaces, hairstyle, vehicle & street props"}
 {"utc":"2026-12-26T05:10:46Z","event":"handoff","worker":"ink_groom","scope":"Wave, five underlayers, 3780 occlusion probes","status":"integrated","evidence":"tools/hero/verify_hair.py"}
 {"utc":"2026-12-26T05:10:52Z","event":"spawn","worker":"sol_creator","scope":"fresh independent review of creator and save path","peakConcurrent":4}
+{"utc":"2026-12-26T05:12:33Z","event":"handoff","worker":"finish_parked","scope":"53 parked vehicles, 27 tests, 13 files","next":"combined walking and sight checks"}
+{"utc":"2026-12-26T05:14:26Z","event":"handoff","worker":"finish_furnish","scope":"67 props, 19 tests, 54 views, lamp reuse","next":"reference camera calibration"}
+{"utc":"2026-12-26T05:15:59Z","event":"review","worker":"sol_creator","scope":"Needs fix. Cadence by stature, upgrade old worker. Rear seam verified in four captures."}
+{"utc":"2026-12-26T05:16:07Z","event":"spawn","worker":"pwa_upgrade","scope":"same origin update, GLB and saved look, Chromium and WebKit","peakConcurrent":4}
+{"utc":"2026-12-26T05:20:04Z","event":"list_agents","running":["root","finish_parked","finish_furnish","pwa_upgrade"],"peakConcurrent":4,"scope":"combined street, twelve camera angles, offline update"}
+{"utc":"2026-12-26T05:21:10Z","event":"handoff","worker":"finish_parked","scope":"18 runs, 6 garages, 28 turns, clipping at gates remains open","next":"independent shape review"}
+{"utc":"2026-12-26T05:21:29Z","event":"handoff","worker":"pwa_upgrade","scope":"6/6 including corrupt asset recovery, two engines","next":"multi-touch playback and orientation"}
+{"utc":"2026-12-26T05:22:04Z","event":"handoff","worker":"finish_furnish","scope":"12 sightlines with approximate camera poses, 5/5 tests","next":"original brick paving"}
+{"utc":"2026-12-26T05:24:59Z","event":"handoff","worker":"pwa_upgrade","scope":"two builds on two engines, eight orientations and 48 projection checks. Chromium four fingers only. No device.","next":"over-the-shoulder camera occlusion"}
+{"utc":"2026-12-26T05:28:00Z","event":"handoff","worker":"finish_furnish","scope":"custom herringbone stone, three desktop engines, four new tests, hash verified","next":"street markings, drains and plaques"}
+{"utc":"2026-12-26T05:31:02Z","event":"handoff","worker":"finish_parked","scope":"independent creator defect reproduction, 27 slider combinations and triangle stress tests","next":"moving hand clearance"}
+{"utc":"2026-12-26T05:38:58Z","event":"handoff","worker":"finish_furnish","scope":"63 bays, two zebra crossings, grates and signs. Six files from the marking manifest verified. Integration pending."}
+{"utc":"2026-12-26T05:39:07Z","event":"spawn","worker":"sol_shape","scope":"fresh independent geometry, code and visual review of the revised runner","peakConcurrent":4}
+{"utc":"2026-12-26T05:46:22Z","event":"review","worker":"sol_shape","verdict":"NEEDS_FIX","scope":"upper arm volume fell as the muscle slider rose, no lifted-arm or upgrade proof in the supplied subset"}
+{"utc":"2026-12-26T05:46:41Z","event":"followup","worker":"finish_parked","scope":"isolated humanoid twist, moving calf and hand intersections","peakConcurrent":4}
+{"utc":"2026-12-26T05:46:51Z","event":"followup","worker":"finish_furnish","scope":"3D kerbs, paving and shared terrain profiles. Isolated road work.","peakConcurrent":4}
+{"utc":"2026-12-26T05:51:54Z","event":"handoff","worker":"finish_parked","scope":"verified dd5857396c68 against the isolated humanoid source. Rapid turns, residual hem contact 8/1488. No arm-raise clearance claim."}
+{"utc":"2026-12-26T05:52:04Z","event":"followup","worker":"finish_parked","scope":"varied near- and mid-distance parked cars in the west row. Separate geometry ownership."}
+{"utc":"2026-12-26T05:53:33Z","event":"handoff","worker":"pwa_upgrade","scope":"24/24 route manifest, 72/72 camera manifest, full game 7/7, 482.8 ms zone transition on 100295b9bf778ab7a444 Chromium"}
+{"utc":"2026-12-26T05:53:41Z","event":"followup","worker":"pwa_upgrade","scope":"offline CI and Pages source preparation, no deployment or remote settings changes","peakConcurrent":4}
+{"utc":"2026-12-26T05:55:27Z","event":"integration","worker":"root","scope":"resident street geometry and collisions. Chromium route 7/7 at a43af6759a8bfbd46f84, 14.3 ms district swap. Ground visuals pending."}
+{"utc":"2026-12-26T05:59:33Z","event":"handoff","worker":"finish_furnish","scope":"Road and profile source, seven tests, documentation. Verified four source hashes. Independent desktop 87 camera checks."}
+{"utc":"2026-12-26T05:59:41Z","event":"spawn","worker":"sol_roma","scope":"fresh, read-only review of terrain, camera, static data, worker transitions and preview boundaries","peakConcurrent":4}
+{"utc":"2026-12-26T06:00:49Z","event":"handoff","worker":"finish_parked","scope":"five-file variety patch SHA256 6d3c513bdeb1e809bb2f8155828650ef8f5b31748f4d28c2574c2858bbf5ab8c, identical 53 vehicle obstacles"}
+{"utc":"2026-12-26T06:01:11Z","event":"followup","worker":"finish_parked","scope":"canopy depth and density at the west crossing, isolated foliage work","peakConcurrent":4}

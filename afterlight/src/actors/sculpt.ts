@@ -69,6 +69,12 @@ function cloth(root:Group){
     const tone=v.set(palette.skin[skin][1]).multiply(new Color(1.47,1.93,2.4))
     for(const name of ['Skin','Ears'])part(name).material.color.copy(tone)
     for(const name of ['BodySkin','Nape'])part(name).material.color.copy(tone).multiply(new Color(.89,.72,.61))
+    for(const k of ['BodySkin','Nape','Skin','Ears']){
+      const mat=part(k).material
+      const face=k==='Skin'||k==='Ears'
+      mat.emissive.copy(mat.color).multiplyScalar(face?.53:.32)
+      mat.color.multiplyScalar(face?.42:.61)
+    }
     const tint=v.set(palette.hair[hairColor][1]).multiply(new Color(97,173,121))
     part('Hair').material.color.copy(tint)
     part('Brows').material.color.set(0x352534)
@@ -87,8 +93,8 @@ function cloth(root:Group){
 }
 
 export function sculpt(root:Group,cuts:Group[]){
-  const modify=faces(root)
   const body=tailor(root)
+  const modify=faces(root)
   const recolour=cloth(root)
   const scalp=root.getObjectByName('Hair')!
   const head=root.getObjectByName('Head')!

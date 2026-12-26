@@ -2,11 +2,12 @@ import type {City,Point} from './types.ts'
 import {routePoints} from './atlas.ts'
 import {CityIndex} from './index.ts'
 import {StreetNetwork,testCircuit} from './network.ts'
+import {romaEnvelope,selectView} from './district.ts'
 import {gradedRoads, type Elevations} from './street.ts'
 
-type Ask={event:'start';url:string} | {event:'view';x:number;z:number;id:number} | {event:'route';from:Point;to:Point;id:number}
+type Ask={event:'start';preloadStreet:boolean;url:string} | {event:'view';x:number;z:number;id:number} | {event:'route';from:Point;to:Point;id:number}
 let index:CityIndex, graph:StreetNetwork, heights:Elevations
-async function load(url:string){
+async function load(url:string,preloadStreet:boolean){
   const res=await fetch(url)
   if(!res.ok)throw Error('地圖 '+res.status)
   const bytes=await res.arrayBuffer(), prefix=new Uint8Array(bytes,0,2)
@@ -23,17 +24,15 @@ async function load(url:string){
     for(let i=1;i<r.points.length;i++)lines.push(...r.points[i-1],...r.points[i])
   }
   const network=new Float32Array(lines)
-  self.postMessage({event:'ready',circuit:graph.routeThrough(testCircuit),meta:data.meta,network,land:data.land},{transfer:[network.buffer]})
+  const resident=preloadStreet?romaEnvelope(index,heights):undefined
+  self.postMessage({event:'ready',resident,circuit:graph.routeThrough(testCircuit),meta:data.meta,network,land:data.land},{transfer:[network.buffer]})
 }
 self.onmessage=async(event:MessageEvent<Ask>)=>{
   const q=event.data
   try{
-    if(q.event==='start')await load(q.url)
+    if(q.event==='start')await load(q.url,q.preloadStreet)
     if(q.event==='view'){
-      const district=index.select(q.x,q.z,220)
-      const altitude:Elevations=new Map()
-      for(const r of district.roads)for(const id of r.nodes)altitude.set(id,heights.get(id)??0)
-      self.postMessage({event:'view',id:q.id,x:q.x,z:q.z,district,altitude})
+      self.postMessage(selectView(index,heights,q))
     }
     if(q.event==='route'){
       const a=graph.nearestNode(q.from),b=graph.nearestNode(q.to)

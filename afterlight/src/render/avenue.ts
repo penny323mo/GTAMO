@@ -1,6 +1,7 @@
 import {Streetscape} from '../city/streetscape.ts'
 import {Color,DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
 import type {View} from '../world/stream.ts'
+import {romaDistance} from '../world/district.ts'
 import {ribbonData, type RoadKernel} from '../world/street.ts'
 import {distance,mix,type Point,type Road} from '../world/types.ts'
 import {Faces,freeGroup,Props} from './geometry.ts'
@@ -19,9 +20,10 @@ export class Avenue extends Group {
   private props=new Props()
   private dressing:Streetscape
   private view:View
-  constructor(view:View,kernel:RoadKernel,materials:Surfaces){
+  private fullStreet:boolean
+  constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false){
     super()
-    this.view=view
+    this.view=view;this.fullStreet=fullStreet
     this.dressing=new Streetscape({...view,district:{...view.district,stops:[]}})
     this.asphalt=asphaltMaterial(materials.road)
     this.sidewalk=pavementMaterial(materials.slab)
@@ -41,6 +43,7 @@ export class Avenue extends Group {
       paths.strip(ribbonData(kernel,r,alt,-r.width/2,r.width/2),-.014,1.8)
     }
     for(const r of d.roads){
+      if(r.id===replacedWay)continue
       const half=r.width/2
       const strip=ribbonData(kernel,r,alt,-half,half)
       streets.strip(strip,-.008+Math.max(-.001,Math.min(.001,r.layer*.0007)),2.05)
@@ -51,7 +54,7 @@ export class Avenue extends Group {
     water.addTo(this,this.sea)
     parks.addTo(this,new MeshStandardMaterial({color:0x57815b,side:DoubleSide,roughness:1}))
     streets.addTo(this,this.asphalt)
-    this.localProps()
+    if(replacedWay===undefined)this.localProps()
     this.props.emit(this)
     this.dressing.finish()
     this.add(this.dressing)
@@ -60,6 +63,7 @@ export class Avenue extends Group {
   }
   private details(r:Road,crossings:Set<number>,junctions:Map<number,number>){
     const {altitude:alt,x:cx,z:cz}=this.view
+    const range=this.fullStreet?romaDistance:(x:number,z:number)=>Math.hypot(x-cx,z-cz)
     const edge=r.width/2
     let travelled=0
     const furniture=r.kind!=='service' && !r.tunnel
@@ -73,7 +77,7 @@ export class Avenue extends Group {
         const [x,z]=at(l,side)
         this.props.box(x,mix(y0,y1,l/len)+y,z,width,h,depth,col,angle)
       }
-      const near=Math.min(Math.hypot(a[0]-cx,a[1]-cz),Math.hypot(b[0]-cx,b[1]-cz))<240 || len>60
+      const near=Math.min(range(...a),range(...b))<240 || len>60
       if(!near || !furniture){travelled+=len;continue}
       const start=(junctions.get(r.nodes[i-1])??0)>1?Math.min(len,5.8):0
       const end=len-((junctions.get(r.nodes[i])??0)>1?5.8:0)
@@ -102,14 +106,14 @@ export class Avenue extends Group {
       if(!r.bridge && !r.tunnel && room>11){
         for(let j=start+6;j<end-1.5;j+=21){
           const [x,z]=at(j,-edge-.83)
-          if(Math.hypot(x-cx,z-cz)<148)this.dressing.lamp(x,z,yaw,r)
+          if(range(x,z)<148)this.dressing.lamp(x,z,yaw,r)
           if(j+7.8<end){
             const [x,z]=at(j+7.8,-edge-1.04)
-            if(Math.hypot(x-cx,z-cz)<136)this.dressing.tree(x,z,yaw,r.id+i*11+Math.round(j))
+            if(range(x,z)<136)this.dressing.tree(x,z,yaw,r.id+i*11+Math.round(j))
           }
           if(room>33 && j+10<end){
             const [x,z]=at(j+10,edge+1.25)
-            if(Math.hypot(x-cx,z-cz)<163)this.dressing.tree(x,z,yaw,r.id+Math.round(j))
+            if(range(x,z)<163)this.dressing.tree(x,z,yaw,r.id+Math.round(j))
           }
         }
       }

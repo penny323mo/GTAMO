@@ -52,7 +52,7 @@ async function snap(deg:number,view:string,blink:number,action='idle',phase=.11)
  if(!q.has('manual')&&!q.has('bind'))rig.pose({time:1.3,speed:action==='run'?5.4:action==='walk'?2.2:0,action,phase})
 
  actor.rotation.y=deg*Math.PI/180
- const [height,range,offset]=view==='head'?[1.658,1.0,.006]:view==='face'?[1.65,.81,.04]:view==='torso'?[1.338,1.96,.105]:view==='foot'?[.22,1.45,.12]:[.91,4.34,.13]
+ const [height,range,offset]=view==='wrist'?[.968,1.68,.02]:view==='arms'?[1.063,2.14,.042]:view==='head'?[1.658,1.0,.006]:view==='face'?[1.65,.81,.04]:view==='torso'?[1.338,1.96,.105]:view==='foot'?[.22,1.45,.12]:[.91,4.34,.13]
  camera.fov=26;camera.near=.025;camera.far=165
  camera.position.set(0,height+offset,range)
  camera.lookAt(0,height,0)

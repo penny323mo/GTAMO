@@ -40,19 +40,19 @@ export class CityIndex{
       }
     }
   }
-  select(x:number,z:number,r:number):District{
-    if(!Number.isFinite(x+z+r) || r<0 || r>1500)throw Error('Invalid view')
+  select(x:number,z:number,r:number,rz=r):District{
+    if(!Number.isFinite(x+z+r+rz) || r<0 || rz<0 || r>1500 || rz>1500)throw Error('Invalid view')
     const result:District={roads:[],paths:[],buildings:[],land:[],parks:[],water:[],coast:[],stops:[],lights:[],crossings:[]}
     const seen=new Set<Extent>()
     function visit(e:Extent){
-      if(seen.has(e) || e.x1<x-r || e.x0>x+r || e.z1<z-r || e.z0>z+r)return
+      if(seen.has(e) || e.x1<x-r || e.x0>x+r || e.z1<z-rz || e.z0>z+rz)return
       seen.add(e)
       const list:(Feature|Marker)[]=result[e.kind]
       list.push(e.item)
     }
     this.large.forEach(visit)
     for(let ix=cell(x-r);ix<=cell(x+r);ix++)
-      for(let iz=cell(z-r);iz<=cell(z+r);iz++)this.grid.get(slot(ix,iz))?.forEach(visit)
+      for(let iz=cell(z-rz);iz<=cell(z+rz);iz++)this.grid.get(slot(ix,iz))?.forEach(visit)
     return result
   }
 }

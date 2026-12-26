@@ -1,0 +1,102 @@
+{
+  "build": "362e41a9bf556dd771ed",
+  "scope": "private preview",
+  "hardware": "Desktop Mac; no connected iPhone",
+  "streetRelease": "0/200",
+  "tests": 261,
+  "immutable": 58,
+  "route": [
+    {
+      "engine": "chromium",
+      "mode": "WebGL2",
+      "cases": [
+        "spawn",
+        "walk-run-walk",
+        "forward-100m",
+        "wall-control",
+        "creator-cancel",
+        "creator-save",
+        "reload"
+      ],
+      "seconds": 18.616600000143052,
+      "poses": 1118,
+      "drift": 0,
+      "zoneChange": [
+        {
+          "at": 106.10333657637239,
+          "from": 3,
+          "to": 4,
+          "duration": 17.199999809265137
+        }
+      ],
+      "timing": {
+        "zoneChanges": [
+          {
+            "frame": 1102,
+            "x": 106.10333657637239,
+            "z": -10.56,
+            "from": 3,
+            "to": 4,
+            "elapsedMs": 17.199999809265137
+          }
+        ],
+        "observedFps": 60.00021486154383,
+        "p95FrameMs": 18.799999952316284,
+        "worstFrameMs": 27.299999952316284,
+        "framesOver33ms": 0,
+        "stalls100ms": [],
+        "physicalDeviceAcceptance": "UNTESTED"
+      },
+      "creatorReturn": [
+        0,
+        0
+      ]
+    },
+    {
+      "engine": "webkit",
+      "mode": "WebGL2",
+      "cases": [
+        "spawn",
+        "walk-run-walk",
+        "forward-100m",
+        "wall-control",
+        "creator-cancel",
+        "creator-save",
+        "reload"
+      ],
+      "seconds": 18.616,
+      "poses": 1099,
+      "drift": 0,
+      "zoneChange": [
+        {
+          "at": 106.10333657637239,
+          "from": 3,
+          "to": 4,
+          "duration": 9
+        }
+      ],
+      "timing": {
+        "zoneChanges": [
+          {
+            "frame": 1070,
+            "x": 106.10333657637239,
+            "z": -10.56,
+            "from": 3,
+            "to": 4,
+            "elapsedMs": 9
+          }
+        ],
+        "observedFps": 59.73356252685861,
+        "p95FrameMs": 19,
+        "worstFrameMs": 47,
+        "framesOver33ms": 7,
+        "stalls100ms": [],
+        "physicalDeviceAcceptance": "UNTESTED"
+      },
+      "creatorReturn": [
+        0,
+        0
+      ]
+    }
+  ]
+}

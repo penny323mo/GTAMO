@@ -1,0 +1,197 @@
+import {
+ BufferGeometry,Color,DataTexture,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,MeshBasicMaterial,
+ MeshPhysicalMaterial,MeshStandardMaterial,PlaneGeometry,Vector3,LinearFilter,NearestFilter,type Material,
+} from 'three'
+import type {Obstacle} from '../sim/physics.ts'
+import {type Quality,Loft,hash,sectors,clamp} from './parked-geometry.ts'
+import {fourWheeler} from './parked-cars.ts'
+import {scooter} from './parked-scooter.ts'
+import {holders,strokes} from './parked-plates.ts'
+
+export type VehicleKind='car'|'van'|'scooter'
+export type ParkedPlacement={
+ kind:VehicleKind;seed:number;x:number;z:number;y?:number;yaw:number;color?:number;style?:0|1;reversed?:boolean
+}
+export type Parked=Group & {
+ colliders:Obstacle[]
+ update(camera:Vector3,night:number,wet:number):void
+ dispose():void
+}
+const dimensions={
+ car:[1.794,4.72,1.47],
+ van:[1.768,4.81,1.91],
+ scooter:[.645,1.974,1.27],
+} as const
+const colours={
+ car:[0xcbd3da,0x191f29,0xefedea,0x19293a,0xebe9e4,0x587383,0x303339,0xa33936,0x83807c,0x3e4955],
+ van:[0xf3f0e8,0x191f26,0x121b22,0xd7dbdf,0x232c36,0xe7e6e2,0x394955,0x292830,0x555b60,0xb2b5b5],
+ scooter:[0x22282d,0xd1d3c9,0x1f3551,0xa73131,0x28323a,0xf6f1dd,0x8b949b,0x534b52,0xe0a633,0x343435],
+} as const
+function finishes(){
+ // Shared 8x1 linear material data, packed in roughness (G) and metalness (B).
+ const rom=new DataTexture(new Uint8Array([
+   0,192,4,255, 0,55,214,255, 0,93,146,255, 0,226,0,255, 0,42,60,255,
+   0,67,33,255, 0,81,40,255, 0,57,66,255,
+ ]),8,1)
+ rom.magFilter=rom.minFilter=NearestFilter;rom.needsUpdate=true
+ const common={vertexColors:true,side:DoubleSide}
+ const coat=new MeshPhysicalMaterial({...common,metalness:.32,roughness:.304,clearcoat:.82,clearcoatRoughness:.116,envMapIntensity:1.2})
+ const trim=new MeshStandardMaterial({...common,roughness:1,metalness:1,roughnessMap:rom,metalnessMap:rom})
+ const glass=new MeshStandardMaterial({...common,metalness:.32,roughness:.097,envMapIntensity:1.38,transparent:true,opacity:.65,depthWrite:false})
+ glass.forceSinglePass=true
+ const data=new Uint8Array(32*64*4)
+ for(let j=0;j<64;j++)for(let i=0;i<32;i++){
+   const v=Math.abs((j+.5)/32-1),u=Math.abs((i+.5)/16-1),d=(u**4+v**4)**.25
+   const t=clamp((1-d)*3.9)
+   data.set([255,255,255,Math.round(243*t*t*(3-2*t))],4*(j*32+i))
+ }
+ const shadow=new DataTexture(data,32,64)
+ shadow.magFilter=shadow.minFilter=LinearFilter;shadow.needsUpdate=true
+ const contact=new MeshBasicMaterial({color:0x0a1019,map:shadow,transparent:true,opacity:.54,depthWrite:false,
+   polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-1})
+ const ink=new MeshBasicMaterial({color:0xf7f7ed,side:DoubleSide})
+ return {coat,trim,glass,contact,ink,rom,shadow}
+}
+
+type Bucket={mesh:InstancedMesh;paint:boolean}
+type Ride={vehicle:ParkedPlacement;matrix:Matrix4;paint:Color;bars:Matrix4[];contact:Matrix4;
+ levels:Bucket[][];tier:number;ink:number}
+
+export function createParked(placements:readonly ParkedPlacement[]):Parked{
+ for(const p of placements){
+   if(!Object.hasOwn(dimensions,p.kind) || !Number.isSafeInteger(p.seed) ||
+     ![p.x,p.y??0,p.z,p.yaw].every(Number.isFinite) ||
+     (p.style!==undefined&&p.style!==0&&p.style!==1)||(p.reversed!==undefined&&typeof p.reversed!=='boolean')||
+     (p.color!==undefined&&(!Number.isInteger(p.color)||p.color<0||p.color>0xffffff))){
+     throw RangeError('Invalid parked vehicle')
+   }
+ }
+ const root=new Group() as Parked
+ root.name='羅馬街 · 街邊泊車'
+ root.colliders=[]
+ const f=finishes(),buckets:Bucket[]=[],catalogue=new Map<string,Bucket[]>()
+ const batch=(label:string,geometry:BufferGeometry,material:Material,size:number,paint=false)=>{
+    const mesh=new InstancedMesh(geometry,material,Math.max(size,1))
+    mesh.name='roma.parked.'+label
+    mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+    mesh.count=0;mesh.visible=false
+    if(paint){mesh.setColorAt(0,new Color());mesh.instanceColor!.setUsage(DynamicDrawUsage)}
+    const b={mesh,paint}
+    buckets.push(b);root.add(mesh)
+    return b
+ }
+ const prototype=(kind:VehicleKind,variant:number,q:Quality)=>{
+   const key=kind+'.'+variant+'.'+q
+   const existing=catalogue.get(key)
+   if(existing)return existing
+   const g=new Loft(q)
+   if(kind==='scooter')scooter(g,variant)
+   else fourWheeler(g,kind==='van',variant)
+   holders(g,kind)
+   const parts=g.finish(),summary:Bucket[]=[]
+   for(const k of sectors){
+     const geometry=parts[k]
+     if(!geometry)continue
+     const b=batch(key+'.'+k,geometry,f[k],placements.length,k==='coat')
+     b.mesh.castShadow=q===2&&k!=='glass'
+     b.mesh.receiveShadow=q>0
+     summary.push(b)
+   }
+   catalogue.set(key,summary)
+   return summary
+ }
+ const rides:Ride[]=placements.map(p=>{
+   const {kind,seed,x,z,yaw,y=0}=p
+   const [width,depth,height]=dimensions[kind],palette=colours[kind]
+   root.colliders.push({x,z,base:y,width,depth,height,yaw})
+   const matrix=new Matrix4().makeRotationY(yaw+(p.reversed?Math.PI:0)).setPosition(x,y,z)
+   const paint=new Color(p.color??palette[hash(seed^0x279967)%palette.length])
+   const bars=strokes(kind,seed,matrix)
+   const contact=matrix.clone().scale(new Vector3(width*1.47,1,depth*1.18))
+   contact.elements[13]=y+.011
+   const v=p.style??(hash(seed+11)&1)
+   const levels=([0,1,2] as const).map(q=>prototype(kind,kind==='car'&&q<2?0:v,q))
+   return {vehicle:{...p},matrix,paint,bars,contact,levels,tier:-2,ink:0}
+ })
+ const contact=batch('contact',new PlaneGeometry(1,1).rotateX(-Math.PI/2),f.contact,rides.length).mesh
+ contact.renderOrder=-2
+ const marks=batch('marks',new PlaneGeometry(1,1),f.ink,rides.reduce((n,r)=>n+r.bars.length,0)).mesh
+ const tint=new Color()
+ marks.setColorAt(0,tint)
+ marks.instanceColor!.setUsage(DynamicDrawUsage)
+ let disposed=false
+ function refresh(){
+   for(const {mesh} of buckets)if(mesh!==marks)mesh.count=0
+   for(const r of rides){
+     if(r.tier<0)continue
+     for(const {mesh,paint} of r.levels[r.tier]){
+       mesh.setMatrixAt(mesh.count,r.matrix)
+       if(paint)mesh.setColorAt(mesh.count,r.paint)
+       mesh.count++
+     }
+     contact.setMatrixAt(contact.count++,r.contact)
+   }
+   for(const {mesh} of buckets){
+     if(mesh===marks)continue
+     mesh.visible=mesh.count>0
+     if(!mesh.visible)continue
+     mesh.instanceMatrix.needsUpdate=true
+     if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+     mesh.computeBoundingSphere()
+   }
+ }
+ // Keep the same glyph transforms over LOD changes. Ink contrast fades
+ // separately, so a plate never goes blank when a bumper swaps detail.
+ function refreshInk(moved:boolean){
+   let index=0
+   for(const r of rides)if(r.ink>0){
+     tint.setScalar(r.ink/32)
+     for(const m of r.bars){
+       if(moved)marks.setMatrixAt(index,m)
+       marks.setColorAt(index++,tint)
+     }
+   }
+   marks.count=index
+   marks.visible=index>0
+   if(marks.visible){
+     marks.instanceColor!.needsUpdate=true
+     if(moved){marks.instanceMatrix.needsUpdate=true;marks.computeBoundingSphere()}
+   }
+ }
+ root.update=(camera,night,wet)=>{
+   if(disposed)return
+   let changed=false,inkChanged=false,moved=false
+   for(const r of rides){
+     const p=r.vehicle
+     const d=(camera.x-p.x)**2+(camera.z-p.z)**2+(camera.y-(p.y??0)-.7)**2
+     const scooter=p.kind==='scooter'
+     const next=d<(scooter?3.95:6.3)**2?2:d<(scooter?10:15)**2?1:d<(scooter?61:88)**2?0:-1
+     if(next!==r.tier){r.tier=next;changed=true}
+     const u=clamp(((scooter?14:24)-Math.sqrt(d))/(scooter?7:12))
+     const ink=Math.round(32*u*u*(3-2*u))
+     if(ink!==r.ink){
+       if(!ink||!r.ink)moved=true
+       r.ink=ink;inkChanged=true
+     }
+   }
+   if(changed)refresh()
+   if(inkChanged)refreshInk(moved)
+   const w=clamp(wet),n=clamp(night)
+   f.coat.roughness=.304-.131*w
+   f.coat.clearcoatRoughness=.116-.063*w
+   f.trim.roughness=1-.155*w
+   f.glass.roughness=.097-.038*w
+   f.glass.opacity=.59+.105*n
+   f.contact.opacity=.49-.072*n+.043*w
+   f.ink.color.setScalar(.92-.6*n)
+ }
+ root.dispose=()=>{
+   if(disposed)return
+   disposed=true
+   for(const {mesh} of buckets){mesh.geometry.dispose();mesh.dispose()}
+   for(const resource of Object.values(f))resource.dispose()
+   root.removeFromParent();root.clear()
+   catalogue.clear();buckets.length=0;rides.length=0
+ }
+ return root
+}

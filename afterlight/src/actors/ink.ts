@@ -1,5 +1,5 @@
 import {
-  BackSide, Color, DoubleSide, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  BackSide, Color, DoubleSide, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial,
   SkinnedMesh, type Group, type Material,
 } from 'three'
 
@@ -9,6 +9,16 @@ export function inkMaterial(node:Mesh){
   const old=node.material as MeshStandardMaterial
   const face=['Skin','Ears','Glint','Eyelashes','Brows','Iris','Sclera','Corner','Mouth','Nape','BodySkin']
   if(!face.includes(node.name))return
+  if(['Skin','Ears','BodySkin','Nape'].includes(node.name)){
+    // Keep a painted fill and let the moving light describe cheeks, elbows
+    // and fingers without putting a hard specular lobe over the drawn eyes.
+    node.material=new MeshLambertMaterial({name:node.name,map:old.map,emissiveMap:old.map,
+      vertexColors:old.vertexColors,side:old.side,toneMapped:false})
+    node.receiveShadow=false
+    node.castShadow=true
+    old.dispose()
+    return
+  }
   const line=['Glint','Eyelashes','Brows','Corner'].includes(node.name)
   const mat=new MeshBasicMaterial({name:node.name,map:old.map,vertexColors:old.vertexColors,
     transparent:line,depthWrite:!line,alphaTest:old.alphaTest,toneMapped:false,

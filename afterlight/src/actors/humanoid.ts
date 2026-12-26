@@ -189,6 +189,10 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       }
       digits.push({joint,rest:shape(false),closed:shape(true)})
     }
+    // The target palm points down at rest, while the canonical forearm
+    // points forward even at zero rotation. Preserve the latter's pitch.
+    const forward=source.joints['hand'+suffix].position.clone().normalize()
+    hand.correction.premultiply(new Quaternion().setFromUnitVectors(new Vector3(0,-1,0),forward))
     legs.push({side,s,thigh,knee,foot,toes,offset,femur:femur.normalize(),tibia:tibia.normalize(),
       thighLength,shinLength,height:foot.origin.y-(options.floor??0),ankle:new Vector3(),direction:new Vector3(),
       rotation:new Quaternion(),clavicle,shoulder,elbow,hand,digits})
@@ -234,18 +238,55 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
         const yaw=src.motion[leg.side].releaseYaw
         pole.x+=clamp(yaw*.57,-.34,.34)
       }
-      if(src.motion.yawOffset)pole.applyAxisAngle(upAxis,src.motion.yawOffset)
+      // Carry the residual heading through both leg segments. A shortest
+      // swing alone discards twist around an almost vertical thigh.
+      q2.setFromAxisAngle(upAxis,src.motion.yawOffset)
+      pole.applyQuaternion(q2)
       pole.addScaledVector(direction,-pole.dot(direction)).normalize()
       const along=(a*a+d*d-b*b)/(2*d)
       kneePoint.copy(base).addScaledVector(direction,along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)))
-      put(leg.thigh,q.setFromUnitVectors(leg.femur,tmp.subVectors(kneePoint,base).normalize()))
-      put(leg.knee,q.setFromUnitVectors(leg.tibia,tmp.subVectors(leg.ankle,kneePoint).normalize()))
+      put(leg.thigh,q.setFromUnitVectors(pole.copy(leg.femur).applyQuaternion(q2),
+        tmp.subVectors(kneePoint,base).normalize()).multiply(q2))
+      put(leg.knee,q.setFromUnitVectors(pole.copy(leg.tibia).applyQuaternion(q2),
+        tmp.subVectors(leg.ankle,kneePoint).normalize()).multiply(q2))
       put(leg.foot,rotation)
       if(leg.toes){
         const angle=standing?0:src.motion[leg.side].toe
         put(leg.toes,q.copy(rotation).multiply(q2.setFromAxisAngle(xAxis,angle)))
       }
     }
+  }
+
+  // During a bank the inside forearm can swing through the planted hip.
+  // Test its sweep in pelvis space. Keep the wrist and grasp unchanged.
+  const dressed=root.getObjectByName('Trousers')
+  const hipInverse=new Matrix4(),wrist=new Vector3(),elbow=new Vector3(),palm=new Vector3()
+  const thighAxis=new Vector3(),offset=new Vector3(),tip=new Vector3()
+  function clearThigh(leg:Leg,bank:number){
+    const knuckle=links['finger.'+leg.side+'.Middle1']
+    const outer=links['finger.'+leg.side+'.Pinky3']
+    if(Math.abs(bank)<.001||!dressed||!knuckle||!outer)return
+    outer.bone.updateWorldMatrix(true,false)
+    leg.knee.bone.updateWorldMatrix(true,false)
+    hipInverse.copy(pelvis.bone.matrixWorld).invert()
+    tip.setFromMatrixPosition(outer.bone.matrixWorld).applyMatrix4(hipInverse)
+    wrist.setFromMatrixPosition(leg.hand.bone.matrixWorld).applyMatrix4(hipInverse)
+    elbow.setFromMatrixPosition(leg.elbow.bone.matrixWorld).applyMatrix4(hipInverse)
+    palm.copy(knuckle.bindPosition).applyMatrix4(leg.hand.bone.matrixWorld).applyMatrix4(hipInverse)
+    thighAxis.setFromMatrixPosition(leg.knee.bone.matrixWorld).applyMatrix4(hipInverse).sub(leg.offset).normalize()
+    const flare=leg.s*thighAxis.x
+    if(bank*leg.s<0&&flare<.10)return
+    const height=tmp.setFromMatrixPosition(leg.shoulder.bone.matrixWorld).applyMatrix4(hipInverse).y
+    function gap(p:Vector3,r:number){
+      offset.subVectors(p,leg.offset)
+      offset.addScaledVector(thighAxis,-clamp(offset.dot(thighAxis),0,.29))
+      offset.z-=.016
+      r+=.022*flare
+      const span=r*r-offset.y**2-offset.z**2
+      return span<=0?0:(Math.sqrt(span)-leg.s*offset.x)/Math.max(.23,height-p.y)
+    }
+    const open=Math.max(gap(wrist,.135),gap(palm,.166),gap(tip,.128),gap(elbow.lerp(wrist,.68),.142))
+    if(open>0)leg.shoulder.bone.quaternion.premultiply(q.setFromAxisAngle(zAxis,leg.s*Math.min(.44,open*1.08)))
   }
 
   const affected=[...basis.values()]
@@ -292,6 +333,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
         q.copy(digit.rest).slerp(digit.closed,grasp)
         put(digit.joint,q.premultiply(leg.hand.delta))
       }
+      if(moving)clearThigh(leg,src.motion.bank)
     }
   }
   function reset(){
