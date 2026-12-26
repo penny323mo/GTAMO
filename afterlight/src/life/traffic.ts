@@ -1,0 +1,1029 @@
+import { furnishingPlan } from '../roma/furnish-layout.ts'
+import { cuts,facadeZ,groundHeight,roadEdge } from '../roma/road-profile.ts'
+import { contains } from '../world/index.ts'
+import { drivable, leftLane } from '../world/network.ts'
+import type { Elevations } from '../world/street.ts'
+import { clamp, mix, projectToSegment, type District, type Edge, type Marker, type Position, type Road } from '../world/types.ts'
+
+type Kind = 'car' | 'bike' | 'bus'
+interface Pose { x:number; y:number; z:number; yaw:number; speed:number }
+export type ParkedVehicle=Omit<Pose,'speed'> & {kind:Kind;seated?:boolean}
+export interface RoadUser extends Pose { driving:boolean; kind?:Kind }
+const wrap = (a:number) => Math.atan2(Math.sin(a),Math.cos(a))
+const dimensions = {
+  car: { half:2.25, side:.935, axle:2.654, cruise:9.8 },
+  bike:{ half:1.04, side:.43, axle:1.402, cruise:8.9 },
+  bus: { half:4.65, side:1.202, axle:5.132, cruise:7.8 },
+}
+
+interface Sample {
+  x:number; y:number; z:number; s:number; yaw:number; bend:number
+  limit:number; edge:Edge
+}
+
+/** Arc length refers to the tyre path. Original OSM centreline length stays separate. */
+class Lane {
+  readonly samples:Sample[]=[]
+  readonly controls:Control[]=[]
+  readonly crosswalks=new Map<number,number>()
+  readonly stops:ShuttleStop[]=[]
+  readonly metres:number
+  readonly centre:number
+  readonly loop:boolean
+  constructor(edges:Edge[],alt:Elevations,loop:boolean) {
+    this.loop=loop
+    this.centre=edges.reduce((n,e)=>n+e.length,0)
+    const count=Math.max(2,Math.ceil(this.centre/.67)), delta=this.centre/count
+    const raw:{x:number;y:number;z:number;edge:Edge}[]=[]
+    let j=0, start=0
+    for(let i=0;i<=count;i++) {
+      const d=i*delta
+      while(j<edges.length-1 && d>start+edges[j].length)start+=edges[j++].length
+      const edge=edges[j], t=clamp((d-start)/edge.length,0,1)
+      const [x,z]=leftLane(edge,t)
+      raw.push({x,z,y:mix(alt.get(edge.from)??0,alt.get(edge.to)??0,t),edge})
+    }
+    // Filter the lateral jump at a change of heading. This also handles a string of
+    // sub-metre nodes before a corner without treating them as separate turns.
+    const radius=Math.min(Math.floor(count/5),Math.ceil(9/delta))
+    const weights=Array.from({length:radius+1},(_,i)=>Math.exp(-.5*(i*delta/3.32)**2))
+    const ix=(i:number)=>loop?(i+count)%count:clamp(i,0,count)
+    let s=0
+    for(let i=0;i<=count;i++) {
+      let x=0,z=0,w=0
+      for(let k=-radius;k<=radius;k++) {
+        const p=raw[ix(i+k)], gain=weights[Math.abs(k)]
+        x+=p.x*gain;z+=p.z*gain;w+=gain
+      }
+      x/=w;z/=w
+      const p=raw[ix(i)], prev=this.samples[i-1]
+      if(prev)s+=Math.hypot(x-prev.x,z-prev.z)
+      const limit=(p.edge.road.maxspeed??(p.edge.road.kind==='living_street'?15:35))/3.6
+      this.samples.push({x,y:p.y,z,s,yaw:0,bend:0,limit,edge:p.edge})
+    }
+    this.metres=s
+    for(let i=0;i<=count;i++) {
+      const a=this.samples[ix(i-2)], b=this.samples[ix(i+2)]
+      this.samples[i].yaw=Math.atan2(b.x-a.x,b.z-a.z)
+    }
+    for(let i=0;i<=count;i++) {
+      const a=this.samples[ix(i-1)], b=this.samples[ix(i+1)], p=this.samples[i]
+      p.bend=wrap(b.yaw-a.yaw)/Math.max(.03,Math.hypot(b.x-a.x,b.z-a.z))
+      if(Math.abs(p.bend)>.018)p.limit=Math.min(p.limit,Math.sqrt(2.86/Math.abs(p.bend)),1.15/Math.abs(p.bend))
+    }
+    // Back-propagate each bend's entry speed at a comfortable braking rate.
+    for(let pass=0;pass<(loop?2:1);pass++) {
+      if(loop)this.samples[count].limit=this.samples[0].limit
+      for(let i=count-1;i>=0;i--) {
+        const a=this.samples[i], b=this.samples[i+1]
+        a.limit=Math.min(a.limit,Math.sqrt(b.limit*b.limit+5.8*(b.s-a.s)))
+      }
+    }
+  }
+  index(s:number) {
+    let lo=0,hi=this.samples.length-1
+    while(hi-lo>1) {
+      const mid=(lo+hi)>>1
+      if(this.samples[mid].s<=s)lo=mid
+      else hi=mid
+    }
+    return lo
+  }
+  place(car:TrafficCar) {
+    const i=this.index(car.offset), a=this.samples[i], b=this.samples[i+1]
+    const t=clamp((car.offset-a.s)/Math.max(b.s-a.s,.00001),0,1)
+    car.x=mix(a.x,b.x,t);car.z=mix(a.z,b.z,t);car.y=mix(a.y,b.y,t)
+    car.yaw=wrap(a.yaw+wrap(b.yaw-a.yaw)*t)
+    car.roadId=a.edge.road.id
+    car.from=a.edge.from;car.to=a.edge.to
+    car.steer=clamp(Math.atan(dimensions[car.kind].axle*mix(a.bend,b.bend,t)),-.63,.63)
+    car.limit=Math.min(a.limit,b.limit,dimensions[car.kind].cruise)
+  }
+}
+
+export type Halt = 'stop'|'signal'|'player'|'pedestrian'|'vehicle'|'junction'|'end'|'hail'
+export interface TrafficSignal {
+  id:number; markerId:number; source:'osm'|'scenario'; roadId:number
+  x:number; y:number; z:number; yaw:number; state:'green'|'amber'|'red'; walk:boolean
+}
+export interface ShuttleStop {
+  id:number; source:'scenario'; x:number; y:number; z:number; yaw:number; at:number
+}
+type Control={at:number; signal:TrafficSignal}
+const modulo=(value:number,size:number)=>((value%size)+size)%size
+const hash=(a:number,b:number)=>{
+  let h=(a^Math.imul(b,0x9e3779b1))>>>0
+  h=Math.imul(h^(h>>>16),0x7feb352d)
+  h=Math.imul(h^(h>>>15),0x846ca68b)
+  return (h^(h>>>16))>>>0
+}
+
+function setPhase(signal:TrafficSignal,time:number) {
+  // The marker is geographic. These alternating 18 s phases are simulated.
+  const alongX=Math.abs(Math.sin(signal.yaw))>.7071
+  const t=(time+(alongX?0:18))%36
+  signal.state=t<14?'green':t<17?'amber':'red'
+  signal.walk=t>=18 && t<27.5
+}
+
+function signalAt(lane:Lane,marker:Marker,source:'osm'|'scenario') {
+  let sq=Infinity,nearest:Sample|undefined
+  for(const p of lane.samples) {
+    const d=(p.x-marker.p[0])**2+(p.z-marker.p[1])**2
+    if(d<sq){nearest=p;sq=d}
+  }
+  if(!nearest || sq>25 || nearest.edge.road.bridge || nearest.edge.road.tunnel)return
+  const p=nearest,road=p.edge.road, margin=road.width/2+.38
+  const signal:TrafficSignal={
+    id:hash(marker.id,hash(road.id,Math.round(p.yaw*10))), markerId:marker.id,source,roadId:road.id,yaw:p.yaw,
+    x:marker.p[0]+Math.cos(p.yaw)*margin, y:p.y, z:marker.p[1]-Math.sin(p.yaw)*margin,
+    state:'red',walk:false
+  }
+  lane.controls.push({at:p.s,signal})
+}
+
+function configureLane(lane:Lane,d:District,service:boolean) {
+  lane.controls.length=0
+  lane.crosswalks.clear()
+  const markers=new Map(d.crossings.map(c=>[c.id,c.p]))
+  const closest=new Map<number,number>()
+  function record(node:number,p:Sample) {
+    const point=markers.get(node)
+    if(!point || p.edge.road.bridge || p.edge.road.tunnel)return
+    const d2=(point[0]-p.x)**2+(point[1]-p.z)**2
+    if(d2<(closest.get(node)??25)){
+      lane.crosswalks.set(node,p.s)
+      closest.set(node,d2)
+    }
+  }
+  for(const p of lane.samples){record(p.edge.from,p);record(p.edge.to,p)}
+  for(const marker of d.lights)signalAt(lane,marker,'osm')
+  if(!service)return
+  lane.stops.length=0
+  // Use the two longest straight road runs, without representing game stops as mapped stops.
+  const runs:{start:number;end:number;roadId:number}[]=[]
+  for(const p of lane.samples.slice(0,-1)){
+    const run=runs.at(-1)
+    if(!run || run.roadId!==p.edge.road.id)runs.push({start:p.s,end:p.s,roadId:p.edge.road.id})
+    else run.end=p.s
+  }
+  runs.sort((a,b)=>(b.end-b.start)-(a.end-a.start))
+  for(const run of runs.filter(r=>r.end-r.start>37).slice(0,2)) {
+    const sample=lane.samples[lane.index(mix(run.start,run.end,.385))]
+    const margin=sample.edge.road.width/2+1.21
+    const p=projectToSegment(sample.x,sample.z,sample.edge.a,sample.edge.b)
+    lane.stops.push({
+      id:hash(run.roadId,73),source:'scenario',x:p.x+Math.cos(sample.yaw)*margin,
+      y:sample.y,z:p.z-Math.sin(sample.yaw)*margin,yaw:sample.yaw,at:sample.s-3.74
+    })
+    if(lane.controls.some(c=>c.at>=run.start && c.at<=run.end))continue
+    const found=d.crossings.filter(c=>sample.edge.road.nodes.includes(c.id))
+    let last:Marker|undefined,lastS=-Infinity
+    for(const c of found) {
+      for(const p of lane.samples) {
+        if(p.s<run.start || p.s>run.end || p.s<lastS)continue
+        if((p.x-c.p[0])**2+(p.z-c.p[1])**2<16) {last=c;lastS=p.s}
+      }
+    }
+    if(last)signalAt(lane,last,'scenario')
+  }
+  lane.stops.sort((a,b)=>a.at-b.at)
+}
+
+export class TrafficCar implements Pose {
+  id:number
+  readonly slot:number
+  kind:Kind
+  lane:Lane
+  offset:number
+  x=0;y=0;z=0;yaw=0;speed=0;steer=0;door=0;distance=0;lap=0
+  limit=0;roadId=0;from=0;to=0;boardings=0
+  pickup?:{at:number;rate:number}
+  stoppedFor:Halt|null=null
+  stopId:number|null=null
+  private next=0
+  private dwell=0
+  private clear=Infinity
+  private reason:Halt|null=null
+  constructor(id:number,kind:Kind,lane:Lane,offset:number) {
+    this.slot=this.id=id;this.kind=kind;this.lane=lane;this.offset=offset
+    const next=lane.stops.findIndex(t=>t.at>=offset)
+    this.next=next<0?0:next
+    lane.place(this)
+  }
+  junctionGap=Infinity
+  private arrivals=0
+  private retry=0
+  private parkedGap=Infinity
+  private shift=0
+  /** Offset within this carriageway around parked vehicles. A clear passage
+   * must fit the full body. Traffic on a two-way road may not cross the median. */
+  parkClearance(parked:readonly ParkedVehicle[],dt:number) {
+    this.parkedGap=Infinity
+    if(!parked.length && this.shift===0)return
+    const {edge}=this.lane.samples[this.lane.index(this.offset)]
+    const width=edge.road.width, body=dimensions[this.kind]
+    const normal=edge.road.oneway && width<4.6?0:Math.min(width*.235,1.68)
+    const right=(edge.road.oneway?-width/2:0)-normal+body.side+.08
+    const left=width/2-normal-body.side-.08
+    const ux=Math.sin(this.yaw),uz=Math.cos(this.yaw)
+    let target=0, slope=0, boundLeft=left+.08, boundRight=right-.08
+    for(const object of parked){
+      if(object.seated || Math.abs(object.y-this.y)>1.67)continue
+      const dx=object.x-this.x,dz=object.z-this.z
+      if(dx*dx+dz*dz>1600)continue
+      const gap=dx*ux+dz*uz,lateral=dx*uz-dz*ux
+      const relative=object.yaw-this.yaw,cos=Math.abs(Math.cos(relative)),sin=Math.abs(Math.sin(relative))
+      const other=dimensions[object.kind]
+      const along=Math.abs(gap)-body.half-other.half*cos-other.side*sin
+      if(along>29 || along<0 && gap<0 && Math.abs(lateral)>width)continue
+      const side=body.side+other.side*cos+other.half*sin+.115
+      if(along<1.35) {
+        if(lateral>0)boundLeft=Math.min(boundLeft,lateral-side+.115)
+        else boundRight=Math.max(boundRight,lateral+side-.115)
+      }
+      if(Math.abs(lateral)>=side)continue
+      const shiftRight=lateral-side, shiftLeft=lateral+side
+      const goRight=shiftRight>=right, goLeft=shiftLeft<=left
+      if(!goRight && !goLeft) {
+        if(gap>0)this.parkedGap=Math.min(this.parkedGap,Math.max(0,along-1.02))
+        continue
+      }
+      const need=goRight && (!goLeft || lateral>=0)?shiftRight:shiftLeft
+      const t=clamp((along-3.45)/13.5,0,1)
+      const gain=1-t*t*(3-2*t)
+      if(Math.abs(need*gain)>Math.abs(target)){
+        target=need*gain
+        slope=need*Math.sign(gap)*6*t*(1-t)/13.5
+      }
+    }
+    this.shift+=clamp(target-this.shift,-1.86*dt,1.86*dt)
+    this.x+=uz*this.shift;this.z-=ux*this.shift
+    const spare=Math.max(0,Math.min(boundLeft-this.shift,this.shift-boundRight)-.072)
+    this.yaw=wrap(this.yaw+clamp(Math.atan(slope),-spare/body.half,spare/body.half))
+  }
+  private replaceOffscreen(dt:number,player:RoadUser,fleet:TrafficCar[]) {
+    if(this.lane.loop || this.stoppedFor!=='end' || this.speed>0)return
+    this.retry-=dt
+    if(this.retry>0)return
+    this.retry=2
+    if(Math.hypot(this.x-player.x,this.z-player.z)<115)return
+    let score=Infinity,nearest=0
+    for(const p of this.lane.samples) {
+      const d=(p.x-player.x)**2+(p.z-player.z)**2
+      if(d<score){nearest=p.s;score=d}
+    }
+    const at=Math.max(6,nearest-168)
+    const p=this.lane.samples[this.lane.index(at)]
+    if(this.offset-at<118 || Math.hypot(p.x-player.x,p.z-player.z)<115 ||
+      fleet.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<13))return
+    // This is a new vehicle identity. Neither end of the handoff is in the near field.
+    this.id=20_000_000_000+hash(this.slot,++this.arrivals)
+    this.offset=at;this.distance=0;this.shift=0;this.stoppedFor=null
+    this.lane.place(this)
+  }
+  private ahead(at:number) {
+    const gap=at-this.offset
+    return this.lane.loop?modulo(gap,this.lane.metres):gap
+  }
+  private stop(gap:number,reason:Halt) {
+    if(gap<this.clear){this.clear=Math.max(0,gap);this.reason=reason}
+  }
+  private obstacle(p:Pose,side:number,half:number,why:Halt) {
+    if(Math.abs(p.y-this.y)>1.67)return
+    const dx=p.x-this.x,dz=p.z-this.z
+    if(dx*dx+dz*dz>1600)return
+    const ux=Math.sin(this.yaw), uz=Math.cos(this.yaw)
+    const forward=dx*ux+dz*uz
+    if(forward<0)return
+    const own=dimensions[this.kind], turn=p.yaw-this.yaw
+    const c=Math.abs(Math.cos(turn)), s=Math.abs(Math.sin(turn))
+    const width=side*c+half*s, length=half*c+side*s
+    if(Math.abs(dx*uz-dz*ux)>own.side+width+.23)return
+    this.stop(forward-own.half-length-.84,why)
+  }
+  // The lane graph cannot describe two approaches that converge several
+  // metres before their shared end node. Check the oriented footprint along
+  // the actual curved route against each neighbouring vehicle.
+  private yieldAlongPath(other:TrafficCar) {
+    const dx=other.x-this.x,dz=other.z-this.z
+    if(dx*dx+dz*dz>900 || Math.abs(other.y-this.y)>3.2)return
+    const a=dimensions[this.kind],b=dimensions[other.kind]
+    const bx=Math.sin(other.yaw),bz=Math.cos(other.yaw)
+    const end=Math.min(this.offset+4+this.speed*this.speed/6.15,this.offset+this.clear+1.2)
+    const samples=this.lane.samples
+    const first=this.lane.index(this.offset)+1
+    for(let i=first;i<first+38;i++) {
+      const wrap=i>=samples.length
+      if(wrap && !this.lane.loop)break
+      const p=samples[wrap?i-samples.length+1:i]
+      const at=p.s+(wrap?this.lane.metres:0)
+      if(at>end)break
+      const x=p.x-other.x,z=p.z-other.z
+      const sum=a.half+b.half+1.7
+      if(x*x+z*z>sum*sum || Math.abs(other.y-p.y)>1.67)continue
+      const ax=Math.sin(p.yaw),az=Math.cos(p.yaw)
+      const cos=Math.abs(ax*bx+az*bz),sin=Math.abs(ax*bz-az*bx)
+      if(Math.abs(x*ax+z*az)>a.half+cos*b.half+sin*b.side+.22 ||
+         Math.abs(x*az-z*ax)>a.side+cos*b.side+sin*b.half+.22 ||
+         Math.abs(x*bx+z*bz)>b.half+cos*a.half+sin*a.side+.22 ||
+         Math.abs(x*bz-z*bx)>b.side+cos*a.side+sin*a.half+.22)continue
+      this.stop(at-this.offset-1.08,'vehicle')
+      return
+    }
+  }
+  advance(dt:number,player:RoadUser,people:Resident[],fleet:TrafficCar[],parked:readonly ParkedVehicle[]) {
+    // A parked pickup still blocks all other road users. Its own steering and
+    // reason to stop must stay latched as the player walks around the bonnet.
+    if(this.pickup&&this.stoppedFor==='hail'&&this.speed===0)return
+    if(this.dwell>0) {
+      this.dwell=Math.max(0,this.dwell-dt)
+      this.door=Math.min(1,this.dwell/.78,(4.6-this.dwell)/.78)
+      if(!this.dwell){this.stopId=null;this.stoppedFor=null}
+      return
+    }
+    this.clear=Infinity;this.reason=null
+    const body=dimensions[this.kind]
+    const arrival=this.kind==='bus'?this.lane.stops[this.next]:undefined
+    if(arrival)this.stop(this.ahead(arrival.at),'stop')
+    if(this.parkedGap<Infinity)this.stop(this.parkedGap,'vehicle')
+    if(this.junctionGap<Infinity)this.stop(this.junctionGap,'junction')
+    if(!this.lane.loop)this.stop(this.lane.metres-this.offset-body.half-5.1,'end')
+    for(const control of this.lane.controls) {
+      const gap=this.ahead(control.at)-body.half-2.12
+      const light=control.signal.state
+      if(gap<-.06 || light==='green')continue
+      if(light==='amber' && gap<this.speed*this.speed/7.6+.16*this.speed)continue
+      this.stop(gap,'signal')
+    }
+    for(const leader of fleet) {
+      if(leader===this)continue
+      if(leader.lane!==this.lane){this.yieldAlongPath(leader);continue}
+      const ahead=this.ahead(leader.offset)
+      if(ahead<0 || ahead>46)continue
+      // Reserve the swept length of both vehicles, including oblique junction turns.
+      this.stop(ahead-1.29*(body.half+dimensions[leader.kind].half)-2.15,'vehicle')
+    }
+    const other=dimensions[player.kind??'car']
+    this.obstacle(player,player.driving?other.side:.29,player.driving?other.half:.29,'player')
+    for(const person of people){
+      if(person.activity!=='cross')continue
+      const crossing=this.lane.crosswalks.get(person.crossingId!)
+      if(crossing===undefined)this.obstacle(person,.34,.34,'pedestrian')
+      else {
+        // Reserve the entire zebra, including when a turning driver's present
+        // heading does not yet intersect the pedestrian.
+        const gap=this.ahead(crossing)-body.half-1.72
+        if(gap>=-.06)this.stop(gap,'pedestrian')
+      }
+    }
+    const pickup=this.kind==='bus'?undefined:this.pickup
+    const remaining=pickup?Math.max(0,pickup.at-this.distance):Infinity
+    if(pickup)this.stop(remaining,'hail')
+    const target=Math.min(this.limit,Math.sqrt(6.7*this.clear),pickup?Math.sqrt(pickup.rate*remaining):Infinity)
+    this.speed=clamp(target,this.speed-4.2*dt,this.speed+2.1*dt)
+    this.stoppedFor=target<this.limit?this.reason:null
+    let moved=Math.min(this.speed*dt,this.clear)
+    if(this.clear-moved<.004){
+      moved=this.clear
+      this.speed=0
+      this.stoppedFor=this.reason
+      if(this.reason==='stop' && arrival) {
+        this.dwell=4.6
+        this.stopId=arrival.id
+        this.next=(this.next+1)%this.lane.stops.length
+      }
+    }
+    this.offset+=moved;this.distance+=moved
+    if(this.offset>=this.lane.metres && this.lane.loop) {
+      this.offset-=this.lane.metres
+      this.lap++
+    }
+    this.lane.place(this)
+    this.replaceOffscreen(dt,player,fleet)
+    this.parkClearance(parked,dt)
+  }
+}
+
+const roma=170528195
+type Activity='walk'|'browse'|'avoid'|'wait'|'cross'|'queue'|'board'
+type WalkPlan={
+  id:number; kind:'walk'|'cross'|'platform'; x:number; z:number
+  ux:number; uz:number; length:number; min:number; max:number; score:number
+  crossingId?:number; stopId?:number; signal?:TrafficSignal; roma?:boolean
+}
+export interface StreetObstacle {
+  x:number;z:number;width:number;depth:number;yaw:number;base?:number;height?:number
+}
+
+// Narrow rows keep the coastline's polygon test independent of island size.
+function shoreline(d:District,focus:Position) {
+  const land=d.land.map(polygon=>{
+    const rows=new Map<number,{x:number;z:number;dx:number;dz:number}[]>()
+    const points=polygon.points
+    for(let i=0,j=points.length-1;i<points.length;j=i++){
+      const [ax,az]=points[j], [bx,bz]=points[i]
+      if(az===bz)continue
+      const lo=Math.floor(Math.max(focus.z-240,Math.min(az,bz))/12)
+      const hi=Math.floor(Math.min(focus.z+240,Math.max(az,bz))/12)
+      const line={x:ax,z:az,dx:bx-ax,dz:bz-az}
+      for(let k=lo;k<=hi;k++){
+        let row=rows.get(k)
+        if(!row)rows.set(k,row=[])
+        row.push(line)
+      }
+    }
+    return rows
+  })
+  return (x:number,z:number)=>{
+    if(!land.length)return true
+    const k=Math.floor(z/12)
+    for(const rows of land){
+      const row=rows.get(k)
+      if(!row)continue
+      let inside=false
+      for(const p of row) {
+        if((p.z>z)!==(p.z+p.dz>z) && x<p.x+p.dx*(z-p.z)/p.dz)inside=!inside
+      }
+      if(inside)return true
+    }
+    return false
+  }
+}
+
+function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,alt:Elevations) {
+  // Index only the active area. Some OSM ways extend kilometres beyond the camera tile.
+  type Block=(x:number,z:number,exception?:number)=>boolean
+  const grid=new Map<number,Block[]>(), onLand=shoreline(d,focus)
+  const cell=(n:number)=>Math.floor(n/12)
+  function add(x0:number,z0:number,x1:number,z1:number,blocked:Block) {
+    const loX=cell(Math.max(x0,focus.x-240)), hiX=cell(Math.min(x1,focus.x+240))
+    const loZ=cell(Math.max(z0,focus.z-240)), hiZ=cell(Math.min(z1,focus.z+240))
+    for(let x=loX;x<=hiX;x++)for(let z=loZ;z<=hiZ;z++) {
+      const key=x*65536+z
+      let list=grid.get(key)
+      if(!list)grid.set(key,list=[])
+      list.push(blocked)
+    }
+  }
+  for(const b of [...d.buildings.filter(b=>b.base<2.1),...d.water]) {
+    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity
+    for(const [x,z] of b.points){x0=Math.min(x,x0);x1=Math.max(x,x1);z0=Math.min(z,z0);z1=Math.max(z,z1)}
+    add(x0-.39,z0-.39,x1+.39,z1+.39,(x,z)=>{
+      if(x<x0-.39 || x>x1+.39 || z<z0-.39 || z>z1+.39)return false
+      if(contains(x,z,b.points))return true
+      for(let i=0,j=b.points.length-1;i<b.points.length;j=i++)
+        if(projectToSegment(x,z,b.points[j],b.points[i]).distance<.39)return true
+      return false
+    })
+  }
+  for(const r of d.roads) {
+    const radius=r.width/2+.39
+    for(let i=1;i<r.points.length;i++) {
+      const a=r.points[i-1],b=r.points[i]
+      const ya=alt.get(r.nodes[i-1])??0,yb=alt.get(r.nodes[i])??0
+      if(Math.min(ya,yb)>2.2 || Math.max(ya,yb)<-2.2)continue
+      const x0=Math.min(a[0],b[0])-radius,x1=Math.max(a[0],b[0])+radius
+      const z0=Math.min(a[1],b[1])-radius,z1=Math.max(a[1],b[1])+radius
+      add(x0,z0,x1,z1,(x,z,exception)=>{
+        if(r.id===exception || x<x0 || x>x1 || z<z0 || z>z1)return false
+        const p=projectToSegment(x,z,a,b)
+        return p.distance<radius && Math.abs(mix(ya,yb,p.t))<2.2
+      })
+    }
+  }
+  for(const f of fixtures) {
+    if((f.base??0)>2.2||(f.height??1)<=0)continue
+    const cos=Math.cos(f.yaw),sin=Math.sin(f.yaw)
+    const side=f.width/2+.38, half=f.depth/2+.38, radius=Math.hypot(side,half)
+    add(f.x-radius,f.z-radius,f.x+radius,f.z+radius,(x,z)=>{
+      const dx=x-f.x,dz=z-f.z
+      return Math.abs(dx*cos-dz*sin)<side && Math.abs(dx*sin+dz*cos)<half
+    })
+  }
+  return (x:number,z:number,exception?:number)=>{
+    if(Math.abs(x-focus.x)>240 || Math.abs(z-focus.z)>240 || !onLand(x,z))return false
+    const list=grid.get(cell(x)*65536+cell(z))
+    if(list)for(const blocked of list)if(blocked(x,z,exception))return false
+    return true
+  }
+}
+
+function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Position,fixtures:readonly StreetObstacle[],alt:Elevations) {
+  const local=d.roads.some(r=>r.id===roma)
+  // Older views supply only generic avenue obstacles. Recover the small
+  // furniture footprints from the same placement plan, without a renderer.
+  if(local){
+    const sites=furnishingPlan(d.buildings)
+    if(sites.length&&!fixtures.some(b=>b.x===sites[0].x&&b.z===sites[0].z)){
+      const furniture=sites.map(p=>{
+        const w=(p.kind==='post'||p.kind==='meter'||p.kind==='arm'?.22:p.kind==='sapling'||p.kind==='cabinet'?.94:.5)*p.size
+        return {x:p.x,z:p.z,width:w,depth:w,yaw:p.yaw}
+      })
+      fixtures=[...fixtures,...furniture]
+    }
+  }
+  const clear=walkable(d,fixtures,focus,alt), routes:WalkPlan[]=[]
+  const crossingIds=new Map(d.crossings.map(c=>[c.id,c]))
+  const found=new Set<number>()
+  const ranking=(x:number,z:number)=>Math.hypot(x-focus.x,z-focus.z)
+  for(const stop of stops) {
+    // The default queue would be inside bay B7. Wait just beyond the row
+    // on the lowered kerb and board the same bus at its unmodified stop.
+    const bay=local&&stop.id===hash(roma,73)?cuts.north.find(c=>c.garage):undefined
+    const x=bay?.low??stop.x,z=bay?roadEdge(x,'north')-.5:stop.z
+    if(!clear(x,z) || ranking(x,z)>202)continue
+    routes.push({id:hash(stop.id,98),kind:'platform',stopId:stop.id,x,z,
+      ux:-Math.cos(stop.yaw),uz:Math.sin(stop.yaw),length:1.56,min:0,max:0,score:-500})
+  }
+  function segments(r:Road,side:number) {
+    if(r.bridge || r.tunnel || r.layer!==0 || ['no','private','use_sidepath'].includes(r.foot) ||
+      ['no','private','permit','agricultural'].includes(r.access) ||
+      ['construction','proposed','trunk','motorway','steps','cycleway','busway'].includes(r.kind))return
+    for(let i=1;i<r.points.length;i++) {
+      const a=r.points[i-1],b=r.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1])
+      if(len<.01 || projectToSegment(focus.x,focus.z,a,b).distance>180)continue
+      const ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len
+      const marker=side>0?crossingIds.get(r.nodes[i-1]):undefined
+      if(marker && !found.has(marker.id) && r.width<=11.5) {
+        const h=r.width/2+1.53
+        const x=marker.p[0]-uz*h,z=marker.p[1]+ux*h
+        const signal=signals.find(s=>s.markerId===marker.id)
+        if(clear(x,z) && clear(x+uz*h*2,z-ux*h*2) && clear(...marker.p,r.id)){
+          found.add(marker.id)
+          routes.push({id:hash(marker.id,47),kind:'cross',x,z,ux:uz,uz:-ux,length:h*2,min:0,max:0,signal,
+            crossingId:marker.id,score:ranking(x,z)-(signal?350:200)})
+        }
+      }
+      if(len<10)continue
+      const span=len/Math.ceil(len/36), offset=side*(r.width/2+1.91)
+      for(let j=0;j<len-.01;j+=span) {
+        const id=hash(r.id,hash(i,Math.round(j)*3+side+1))
+        const x=a[0]+ux*(j+1.16)+uz*offset,z=a[1]+uz*(j+1.16)-ux*offset
+        const mid=ranking(x+ux*span*.5,z+uz*span*.5)
+        if(mid>178)continue
+        if(r.id===roma&&side){
+          // The OSM centreline omits the indented parking rows. Follow the
+          // built pavement between the shop fronts and the actual kerb.
+          const north=side>0,edge=north?'north':'south',centre=x+span*.5
+          const west=north&&centre<38
+          // The flower shop and third lobby frame the street-facing walk.
+          const start=west?26.54:x,end=west?36.79:x+span-2.32
+          const line=north?(west?-9.69:centre<65?-11.5:-9.6):facadeZ(centre,edge)-.54
+          let first=start,lo=start,hi=start
+          for(let u=start;u<=end;u+=.125){
+            if((roadEdge(u,edge)-line)*side<.45||(line-facadeZ(u,edge))*side<.45||
+                !clear(u,line))first=u+.125
+            else if(u-first>hi-lo){lo=first;hi=u}
+          }
+          // Reopened nearby paths compete equally with retained neighbours.
+          const gap=ranking((lo+hi)*.5,line)
+          if(hi-lo>=7)routes.push({id,kind:'walk',x:west?hi:lo,z:line,ux:west?-1:1,uz:0,
+            length:hi-lo,min:0,max:0,score:gap<12?gap-55:gap,roma:true})
+          continue
+        }
+        // Trim a blocked section. Never draw a walking segment through a shop corner.
+        let start=0,lo=0,hi=0
+        const steps=Math.floor((span-2.32)*2)
+        for(let k=0;k<=steps;k++){
+          if(!clear(x+ux*k*.5,z+uz*k*.5))start=k+1
+          else if(k-start>hi-lo){lo=start;hi=k}
+        }
+        if(hi-lo<14)continue
+        const safe=(bias:number)=>{
+          for(let k=lo;k<=hi;k+=2)if(!clear(x+ux*k*.5+uz*bias,z+uz*k*.5-ux*bias))return false
+          return true
+        }
+        routes.push({id,kind:'walk',x:x+ux*lo*.5,z:z+uz*lo*.5,ux,uz,length:(hi-lo)*.5,
+          min:safe(-1.04)?-1.04:0,max:safe(1.04)?1.04:0,score:mid+(side?4:0)+(id%163)/10})
+      }
+    }
+  }
+  for(const r of d.paths)segments(r,0)
+  for(const r of d.roads){segments(r,1);segments(r,-1)}
+  if(local)for(const p of routes){
+    if(groundHeight(p.x,p.z)!==undefined||groundHeight(p.x+p.ux*p.length,p.z+p.uz*p.length)!==undefined)p.roma=true
+  }
+  routes.sort((a,b)=>a.score-b.score || a.id-b.id)
+  return routes
+}
+
+export class Resident implements Pose {
+  id:number;variant:number;plan:WalkPlan;crossingId?:number
+  x=0;y=0;z=0;yaw=0;speed=0
+  action:'walk'|'idle'|'run'='idle'
+  activity:Activity='walk'
+  visible=true
+  private progress=0
+  private direction=1
+  private drift=0
+  private pause=0
+  private pace:number
+  private wait=0
+  constructor(plan:WalkPlan) {
+    this.plan=plan;this.id=plan.id;this.variant=hash(plan.id,29)%8
+    this.crossingId=plan.crossingId
+    this.pace=plan.kind==='cross'?1.74:1.08+(hash(plan.id,8)%67)/100
+    if(plan.kind==='walk'){
+      this.direction=hash(plan.id,5)%2?1:-1
+      this.progress=plan.length*(.30+(hash(plan.id,7)%41)/100)
+    }else if(plan.kind==='platform')this.activity='queue'
+    else this.activity='wait'
+    this.place()
+    this.yaw=Math.atan2(plan.ux*this.direction,plan.uz*this.direction)
+  }
+  private place() {
+    const r=this.plan
+    this.x=r.x+this.progress*r.ux+this.drift*r.uz
+    this.z=r.z+this.progress*r.uz-this.drift*r.ux
+    if(r.roma)this.y=groundHeight(this.x,this.z)??0
+  }
+  private canCross(cars:TrafficCar[],player:RoadUser,time:number){
+    const r=this.plan
+    if(r.signal) {
+      const alongX=Math.abs(Math.sin(r.signal.yaw))>.7071
+      const clock=(time+(alongX?0:18))%36
+      if(!r.signal.walk || 36-clock<r.length/this.pace+.65)return false
+    }
+    const x=r.x+r.ux*r.length*.5,z=r.z+r.uz*r.length*.5
+    const conflict=(car:Pose,half:number)=>{
+      if(Math.abs(car.y)>1.67)return false
+      const dx=x-car.x,dz=z-car.z
+      const ux=Math.sin(car.yaw),uz=Math.cos(car.yaw)
+      if(Math.abs(dx*uz-dz*ux)>r.length/2+.4)return false
+      const at=dx*ux+dz*uz
+      if(at< -half-1.5)return false
+      return at<half+1.25+Math.abs(car.speed)*(r.length/this.pace+.4)
+    }
+    for(const car of cars) {
+      const s=car.lane.crosswalks.get(r.crossingId!)
+      const half=dimensions[car.kind].half
+      if(s===undefined){
+        if(conflict(car,half))return false
+        continue
+      }
+      const d=car.lane.loop?modulo(s-car.offset,car.lane.metres):s-car.offset
+      if(car.lane.loop && car.lane.metres-d<half+1.22)return false
+      if(d>=-half-1.22 && d<half+1.48+car.speed*.28+car.speed**2/7.3)return false
+    }
+    return !player.driving || !conflict(player,dimensions[player.kind??'car'].half)
+  }
+  private platform(dt:number,cars:TrafficCar[]) {
+    const bus=cars.find(c=>c.kind==='bus' && c.stopId===this.plan.stopId)
+    if(this.pause>0){
+      this.pause=Math.max(0,this.pause-dt)
+      if(this.pause===0) {
+        this.variant=(this.variant+3)%8;this.progress=0;this.place();this.visible=true
+        this.activity='queue'
+      }
+      return
+    }
+    if(!bus || bus.door<.78)return
+    this.activity='board'
+    const ux=Math.sin(bus.yaw),uz=Math.cos(bus.yaw)
+    const dx=bus.x+3.74*ux+1.4*uz-this.x, dz=bus.z+3.74*uz-1.4*ux-this.z
+    const remaining=Math.hypot(dx,dz),step=Math.min(1,(this.plan.roma?1.9:1.42)*dt/Math.max(.001,remaining))
+    this.x+=dx*step;this.z+=dz*step
+    if(this.plan.roma)this.y=groundHeight(this.x,this.z)??0
+    if(step>=1){
+      this.visible=false
+      this.pause=24
+      bus.boardings++
+    }
+  }
+  private cross(dt:number,cars:TrafficCar[],player:RoadUser,time:number) {
+    if(this.pause>0){this.pause-=dt;return}
+    if(this.activity==='wait' && !this.canCross(cars,player,time))return
+    this.activity='cross'
+    this.progress=clamp(this.progress+this.direction*this.pace*dt,0,this.plan.length)
+    this.place()
+    if(this.progress===0 || this.progress===this.plan.length){
+      this.direction*=-1
+      this.pause=5+this.variant
+      this.activity='wait'
+    }
+  }
+  private walk(dt:number,player:RoadUser,neighbours:Resident[],parked:readonly ParkedVehicle[]) {
+    if(this.pause>0){this.pause-=dt;return}
+    const r=this.plan, dir=this.direction
+    let aim=0, free=Infinity
+    const avoid=(other:Position & {y:number},width:number,bodyHalf=0)=>{
+      if(Math.abs(this.y-other.y)>1.67)return
+      const dx=other.x-this.x,dz=other.z-this.z
+      const ahead=(dx*r.ux+dz*r.uz)*dir
+      if(ahead<-.71-bodyHalf || ahead>width+2.82+bodyHalf)return
+      const side=dx*r.uz-dz*r.ux+this.drift
+      if(Math.abs(side)>width+.2)return
+      const sign=Math.abs(side)<.09?dir:side>0?-1:1
+      const first=clamp(side+sign*(width+.19),r.min,r.max)
+      const second=clamp(side-sign*(width+.19),r.min,r.max)
+      aim=Math.abs(first-side)>=width?first:second
+      const delta=Math.abs(side-this.drift)
+      if(delta<width) {
+        const front=bodyHalf || Math.sqrt(width*width-delta*delta)
+        free=Math.min(free,Math.max(0,ahead-front))
+      }
+    }
+    const avoidCar=(car:Position & {y:number;yaw:number},kind:Kind)=>{
+      if(Math.abs(car.x-this.x)>12 || Math.abs(car.z-this.z)>12)return
+      const body=dimensions[kind],x=Math.sin(car.yaw),z=Math.cos(car.yaw)
+      const cos=Math.abs(x*r.ux+z*r.uz),sin=Math.abs(x*r.uz-z*r.ux)
+      avoid(car,cos*body.side+sin*body.half+.4,cos*body.half+sin*body.side+.4)
+    }
+    if(player.driving)avoidCar(player,player.kind??'car')
+    else avoid(player,.775)
+    for(const car of parked)if(!car.seated)avoidCar(car,car.kind)
+    for(const other of neighbours)if(other!==this && other.visible)avoid(other,.72)
+    this.drift+=clamp(aim-this.drift,-1.46*dt,1.46*dt)
+    this.activity=aim!==0 || free<.1?'avoid':'walk'
+    this.progress=clamp(this.progress+dir*Math.min(free,this.pace*dt),0,r.length)
+    this.place()
+    this.wait=free<.03?this.wait+dt:0
+    if(this.progress===0 || this.progress===r.length || this.wait>1.36) {
+      this.direction*=-1;this.wait=0
+      this.pause=.97+(this.id%32)/10
+      this.activity='browse'
+    }
+  }
+  advance(dt:number,time:number,player:RoadUser,cars:TrafficCar[],neighbours:Resident[],parked:readonly ParkedVehicle[]) {
+    const x=this.x,z=this.z,wasVisible=this.visible
+    if(this.plan.kind==='platform')this.platform(dt,cars)
+    else if(this.plan.kind==='cross')this.cross(dt,cars,player,time)
+    else this.walk(dt,player,neighbours,parked)
+    const dx=this.x-x,dz=this.z-z
+    this.speed=wasVisible?Math.hypot(dx,dz)/dt:0
+    this.action=this.speed<.06?'idle':this.speed>2.2?'run':'walk'
+    const target=this.speed>.06?Math.atan2(dx,dz):Math.atan2(this.plan.ux*this.direction,this.plan.uz*this.direction)
+    this.yaw=wrap(this.yaw+clamp(wrap(target-this.yaw),-5.4*dt,5.4*dt))
+  }
+}
+
+/** Background traffic stays on one directed OSM way. A streamed District does
+ * not include all turn restrictions, so it cannot safely invent further turns. */
+function localWays(d:District,focus:Position,excluded:Set<number>) {
+  const choices:{id:number;road:Road;back:boolean;distance:number;score:number;near:number}[]=[]
+  for(const r of d.roads) {
+    if(!drivable(r) || excluded.has(r.id) || r.width<2.7 || r.nodes.length!==r.points.length)continue
+    let length=0,gap=Infinity,near=0
+    for(let i=1;i<r.points.length;i++){
+      const a=r.points[i-1], b=r.points[i], line=projectToSegment(focus.x,focus.z,a,b)
+      const span=Math.hypot(b[0]-a[0],b[1]-a[1])
+      if(line.distance<gap){gap=line.distance;near=length+span*line.t}
+      length+=span
+    }
+    if(length<52 || gap>185)continue
+    for(const back of r.oneway?[false]:[false,true]) {
+      const id=10_000_000_000+hash(r.id,back?13:7)
+      const at=back?length-near:near
+      const score=gap+(r.kind==='service'?55:0)+(length-at<28?49:0)+(id%17)*.44
+      choices.push({id,road:r,back,distance:length,score,near:at})
+    }
+  }
+  choices.sort((a,b)=>a.score-b.score || a.id-b.id)
+  return choices
+}
+
+function localLane(r:Road,back:boolean,alt:Elevations) {
+  const edges:Edge[]=[]
+  for(let j=1;j<r.points.length;j++) {
+    const i=back?r.points.length-j:j-1, k=back?i-1:i+1
+    const a=r.points[i],b=r.points[k],length=Math.hypot(b[0]-a[0],b[1]-a[1])
+    if(length>.001)edges.push({from:r.nodes[i],to:r.nodes[k],road:r,a,b,length})
+  }
+  return new Lane(edges,alt,edges[0].from===edges.at(-1)!.to)
+}
+
+function centre(d:District,preferred?:Position) {
+  const xs:number[]=[],zs:number[]=[]
+  for(const r of d.roads.length?d.roads:d.paths) {
+    for(let j=1;j<r.points.length;j++){
+      const a=r.points[j-1],b=r.points[j]
+      if(preferred && projectToSegment(preferred.x,preferred.z,a,b).distance<95)return preferred
+      xs.push((a[0]+b[0])*.5);zs.push((a[1]+b[1])*.5)
+    }
+  }
+  const m=xs.length>>1
+  return {x:xs.sort((a,b)=>a-b)[m]??0,z:zs.sort((a,b)=>a-b)[m]??0}
+}
+
+type Approach={car:TrafficCar;at:number;roadId:number}
+type Junction={approaches:Approach[];passing?:Approach}
+
+function intersections(cars:TrafficCar[]) {
+  const shared=new Map<number,Approach[]>()
+  const lanes=new Map<Lane,TrafficCar[]>()
+  for(const car of cars) {
+    const list=lanes.get(car.lane)??[]
+    list.push(car);lanes.set(car.lane,list)
+  }
+  for(const [lane,fleet] of lanes) {
+    const candidates=new Map<number,{at:number;roadId:number;d:number}>()
+    for(const sample of lane.samples) {
+      if(!lane.loop && (sample.s<6 || lane.metres-sample.s<6))continue
+      for(const first of [true,false]) {
+        const e=sample.edge, n=first?e.from:e.to
+        const [x,z]=first?e.a:e.b,d=(x-sample.x)**2+(z-sample.z)**2
+        if(d>22 || d>=(candidates.get(n)?.d??Infinity))continue
+        candidates.set(n,{at:sample.s,roadId:e.road.id,d})
+      }
+    }
+    for(const [node,p] of candidates) {
+      if(lane.controls.some(c=>c.signal.markerId===node))continue
+      const list=shared.get(node)??[]
+      for(const car of fleet)list.push({car,at:p.at,roadId:p.roadId})
+      shared.set(node,list)
+    }
+  }
+  const junctions:Junction[]=[]
+  for(const approaches of shared.values()){
+    if(approaches.some(a=>a.roadId!==approaches[0].roadId))junctions.push({approaches})
+  }
+  return junctions
+}
+
+function approachGap(a:Approach){
+  const car=a.car, length=car.lane.metres, gap=a.at-car.offset
+  return car.lane.loop?modulo(gap+length/2,length)-length/2:gap
+}
+
+/** Reserve shared OSM nodes. A visual crossing at a different layer has no shared node. */
+function grant(j:Junction) {
+  if(j.passing) {
+    const gap=approachGap(j.passing),p=j.passing.car
+    if(gap< -dimensions[p.kind].half-4.1 || (gap>dimensions[p.kind].half+4.3 && p.speed<.1 && p.stoppedFor))j.passing=undefined
+  }
+  if(!j.passing) {
+    let quickest=Infinity
+    for(const a of j.approaches){
+      const car=a.car, half=dimensions[car.kind].half, gap=approachGap(a)
+      if(gap< -half-4 || gap>half+21 || (gap>half+4.3 && car.speed<.1 && car.stoppedFor && car.stoppedFor!=='junction'))continue
+      const eta=(gap-half-4.1)/Math.max(1,car.speed)
+      if(eta<quickest){quickest=eta;j.passing=a}
+    }
+  }
+  if(!j.passing)return
+  for(const a of j.approaches){
+    if(a.roadId===j.passing.roadId)continue
+    const gap=approachGap(a)-dimensions[a.car.kind].half-4.16
+    if(gap>=-.05)a.car.junctionGap=Math.min(a.car.junctionGap,Math.max(0,gap))
+  }
+}
+
+export interface Encounters {holds(id:number):boolean}
+
+export class Traffic {
+  encounters?:Encounters
+  readonly cars:TrafficCar[]=[]
+  readonly circuitLength:number
+  readonly signals:TrafficSignal[]=[]
+  readonly stops:ShuttleStop[]=[]
+  readonly people:Resident[]=[]
+  private residents:Resident[]=[]
+  private time=0
+  private parked:readonly ParkedVehicle[]=[]
+  private junctions:Junction[]=[]
+  private service:TrafficCar[]=[]
+  private routeWays=new Set<number>()
+  private transferred=new Set<number>()
+  private onRoute=false
+  private focus:Position={x:0,z:0}
+
+  constructor(district:District,circuit:Edge[],altitude:Elevations,fixtures:readonly StreetObstacle[]=[],focus?:Position) {
+    const edges=circuit.filter(e=>e.length>.001 && drivable(e.road) &&
+      e.road.nodes.some((node,i)=>node===e.from && (e.road.nodes[i+1]===e.to ||
+        (!e.road.oneway && e.road.nodes[i-1]===e.to))))
+    const closed=edges.length>0 && edges.length===circuit.length &&
+      edges.every((e,i)=>e.to===edges[(i+1)%edges.length].from)
+    this.circuitLength=closed?edges.reduce((n,e)=>n+e.length,0):0
+    if(this.circuitLength>=50) {
+      const lane=new Lane(edges,altitude,true)
+      for(const edge of edges)this.routeWays.add(edge.road.id)
+      configureLane(lane,district,true)
+      this.service.push(new TrafficCar(1,'bus',lane,Math.min(20,lane.metres*.06)))
+      const slots=[.166,.333,.594,.847]
+      for(let i=0;i<Math.min(slots.length,Math.floor(lane.metres/66));i++){
+        this.service.push(new TrafficCar(2+i,i%2?'car':'bike',lane,lane.metres*slots[i]))
+      }
+    }
+    const origin=edges[0]?.a
+    this.focus=focus?{x:focus.x,z:focus.z}:(origin?{x:origin[0],z:origin[1]}:centre(district))
+    this.updateDistrict(district,altitude,fixtures,focus)
+  }
+
+  updateDistrict(district:District,altitude:Elevations,fixtures:readonly StreetObstacle[]=[],focus?:Position) {
+    this.focus=focus?{x:focus.x,z:focus.z}:centre(district,this.focus)
+    const known=new Map(this.cars.map(c=>[c.slot,c]))
+    this.cars.length=0;this.signals.length=0;this.stops.length=0
+    const serviceLane=this.service[0]?.lane
+    this.onRoute=!!serviceLane && district.roads.some(r=>this.routeWays.has(r.id)) &&
+      serviceLane.samples.some(p=>Math.hypot(p.x-this.focus.x,p.z-this.focus.z)<222)
+    if(this.onRoute) {
+      if(!serviceLane.crosswalks.size && district.crossings.length)configureLane(serviceLane,district,true)
+      this.cars.push(...this.service)
+      this.signals.push(...serviceLane.controls.map(c=>c.signal))
+      this.stops.push(...serviceLane.stops)
+    }
+    const candidates=localWays(district,this.focus,this.onRoute?this.routeWays:new Set())
+    for(const c of candidates) {
+      if(this.cars.length>=9)break
+      if(this.transferred.has(c.id))continue
+      let car=known.get(c.id)
+      if(!car){
+        const lane=localLane(c.road,c.back,altitude)
+        const offset=clamp(c.near/c.distance*lane.metres+(c.near<43?23:-34),8,lane.metres-10)
+        const kind=c.road.width<4.5 || c.id%3===0?'bike':'car'
+        car=new TrafficCar(c.id,kind,lane,offset)
+        if(this.cars.some(other=>Math.hypot(other.x-car!.x,other.z-car!.z)<7))continue
+      }
+      configureLane(car.lane,district,false)
+      this.signals.push(...car.lane.controls.map(control=>control.signal))
+      this.cars.push(car)
+    }
+    for(const signal of this.signals)setPhase(signal,this.time)
+    this.junctions=intersections(this.cars)
+    this.populate(district,fixtures,altitude)
+  }
+
+  private populate(d:District,fixtures:readonly StreetObstacle[],alt:Elevations) {
+    const choices=plans(d,this.signals,this.stops,this.focus,fixtures,alt)
+    const previous=new Map(this.residents.map(p=>[p.id,p]))
+    // Prefer an existing nearby trajectory when a camera tile is refreshed.
+    for(const candidate of choices) {
+      const old=previous.get(candidate.id)
+      if(old && Math.hypot(old.x-this.focus.x,old.z-this.focus.z)<86)candidate.score-=55
+    }
+    choices.sort((a,b)=>a.score-b.score || a.id-b.id)
+    this.residents.length=0;this.people.length=0
+    let crossing=0
+    // Reserve a held resident's slot before ranking fresh district plans.
+    for(const p of previous.values())if(p.visible&&this.encounters?.holds(p.id)){
+      this.residents.push(p);this.people.push(p)
+      if(p.plan.kind==='cross')crossing++
+    }
+    for(const plan of choices) {
+      if(this.residents.length>=20)break
+      if(plan.kind==='cross' && crossing>=3)continue
+      const prior=previous.get(plan.id)
+      if(prior?.visible&&this.encounters?.holds(prior.id))continue
+      const retained=prior && prior.plan.x===plan.x && prior.plan.z===plan.z && prior.plan.length===plan.length
+      const walker=retained?prior:new Resident(plan)
+      if(!retained && this.residents.some(p=>Math.hypot(p.x-walker.x,p.z-walker.z)<2.2))continue
+      if(plan.kind==='cross')crossing++
+      walker.plan=plan
+      this.residents.push(walker)
+      if(walker.visible)this.people.push(walker)
+    }
+  }
+
+  /** A handed-over car no longer participates in either live or offscreen
+   * service. Retire its original lane slot, including recycled arrival IDs. */
+  release(car:TrafficCar){
+    const i=this.cars.indexOf(car)
+    if(i<0||car.kind==='bus'||car.speed!==0||car.stoppedFor!=='hail'||!car.pickup)return false
+    this.cars.splice(i,1)
+    const service=this.service.indexOf(car)
+    if(service>=0)this.service.splice(service,1)
+    this.transferred.add(car.slot)
+    // Retain grants already held by other drivers at adjacent junctions.
+    for(const j of this.junctions){
+      if(j.passing?.car===car)j.passing=undefined
+      j.approaches=j.approaches.filter(a=>a.car!==car)
+    }
+    return true
+  }
+
+  setParked(vehicles:readonly ParkedVehicle[]) {
+    this.parked=vehicles
+    for(const car of this.cars){
+      car.lane.place(car)
+      car.parkClearance(vehicles,car.distance===0?1:.02)
+    }
+  }
+
+  step(dt:number,player:RoadUser) {
+    if(!Number.isFinite(dt) || dt<=0)return
+    this.focus.x=player.x;this.focus.z=player.z
+    const n=Math.ceil(dt*30)
+    for(let i=0;i<n;i++) {
+      this.time+=dt/n
+      for(const signal of this.signals)setPhase(signal,this.time)
+      if(!this.onRoute && this.service.length){
+        for(const c of this.service[0].lane.controls)setPhase(c.signal,this.time)
+        for(const car of this.service) {
+          car.junctionGap=Infinity
+          car.advance(dt/n,player,[],this.service,this.parked)
+        }
+      }
+      this.people.length=0
+      for(const person of this.residents){
+        if(person.visible&&this.encounters?.holds(person.id)){
+          person.speed=0;person.action='idle'
+        }else person.advance(dt/n,this.time,player,this.cars,this.residents,this.parked)
+        if(person.visible)this.people.push(person)
+      }
+      for(const car of this.cars)car.junctionGap=Infinity
+      for(const junction of this.junctions)grant(junction)
+      for(const car of this.cars)car.advance(dt/n,player,this.people,this.cars,this.parked)
+    }
+  }
+}

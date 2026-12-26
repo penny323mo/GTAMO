@@ -1,0 +1,58 @@
+import type {City,District,Feature,Marker,Point} from './types.ts'
+
+export function contains(x:number,z:number,p:Point[]){
+  let inside=false
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const [ax,az]=p[i], [bx,bz]=p[j]
+    if((az>z)!==(bz>z) && x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside
+  }
+  return inside
+}
+const keys=['roads','paths','buildings','water','parks','coast','land','stops','lights','crossings'] as const
+type Kind=typeof keys[number]
+type Extent={kind:Kind; item:Feature|Marker; x0:number;z0:number;x1:number;z1:number}
+const side=128
+const slot=(x:number,z:number)=>x*10000+z
+const cell=(n:number)=>Math.floor(n/side)
+export class CityIndex{
+  private grid=new Map<number,Extent[]>()
+  private large:Extent[]=[]
+  constructor(city:City){
+    for(const kind of keys){
+      for(const item of city[kind]){
+        const points='p' in item?[item.p]:item.points
+        let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity
+        for(const [x,z] of points){
+          x0=Math.min(x,x0);x1=Math.max(x,x1)
+          z0=Math.min(z,z0);z1=Math.max(z,z1)
+        }
+        const extent={item,kind,x0,x1,z0,z1}
+        if((cell(x1)-cell(x0)+1)*(cell(z1)-cell(z0)+1)>72){
+          this.large.push(extent)
+          continue
+        }
+        for(let x=cell(x0);x<=cell(x1);x++)for(let z=cell(z0);z<=cell(z1);z++){
+          const key=slot(x,z)
+          let list=this.grid.get(key)
+          if(!list)this.grid.set(key,list=[])
+          list.push(extent)
+        }
+      }
+    }
+  }
+  select(x:number,z:number,r:number,rz=r):District{
+    if(!Number.isFinite(x+z+r+rz) || r<0 || rz<0 || r>1500 || rz>1500)throw Error('Invalid view')
+    const result:District={roads:[],paths:[],buildings:[],land:[],parks:[],water:[],coast:[],stops:[],lights:[],crossings:[]}
+    const seen=new Set<Extent>()
+    function visit(e:Extent){
+      if(seen.has(e) || e.x1<x-r || e.x0>x+r || e.z1<z-rz || e.z0>z+rz)return
+      seen.add(e)
+      const list:(Feature|Marker)[]=result[e.kind]
+      list.push(e.item)
+    }
+    this.large.forEach(visit)
+    for(let ix=cell(x-r);ix<=cell(x+r);ix++)
+      for(let iz=cell(z-rz);iz<=cell(z+rz);iz++)this.grid.get(slot(ix,iz))?.forEach(visit)
+    return result
+  }
+}

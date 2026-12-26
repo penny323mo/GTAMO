@@ -1,0 +1,5 @@
+# Street lighting, scale and material pass
+
+Reported issue on the first playable build: the high-contrast repeated paver grid, broad faces on foliage, ungrounded vehicles and repeated shop fronts read as a block game. The goal is a believable inhabited Macao street at real camera height. Keep the attribution, both backends, touch controls, measured street widths and collision tests. Keep the street release queue unchanged.
+
+Capture the same start location, weather, time and framing on each side of a material or light change. Also record close arcade, brighter day, rain, portrait and landscape. No retouching of captures. The render must use authored depth, a licensed surface layer with correct texture coordinates, tangent-space normals and roughness, contact shadows for actors and vehicles and spatial light spill. Inspect full frames and the road crop, then review performance in both renderers. Reject visible periodic dark checkerboard, painted white asphalt blobs and detached shadows even when unit tests pass. No passing iPhone, photographic accuracy or finished-art claim from any screenshot.

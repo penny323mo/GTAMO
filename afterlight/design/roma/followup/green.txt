@@ -1,0 +1,9 @@
+test_address_does_not_invent_coordinates (__main__.FollowUp) ... ok
+test_dates_and_links (__main__.FollowUp) ... ok
+test_exact_publication_and_no_capture_claim (__main__.FollowUp) ... ok
+test_no_media (__main__.FollowUp) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK

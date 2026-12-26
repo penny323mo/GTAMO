@@ -1,0 +1,1603 @@
+{
+  "schema": "roma-observations-v1",
+  "reviewed_at": "2026-12-26",
+  "timezone": "Asia/Macau",
+  "street": "羅馬街 Rua de Roma",
+  "current_street_verified": false,
+  "post_work_capture": null,
+  "release_credit": 0,
+  "limits": "範圍 s 為人工按街角、門牌及步行順序估算的比對窗，非 GPS、標定鏡頭或精確安置點。觀測方向文字有別於道路行車方向。所有攝影資料只供核對。",
+  "sections": [
+    {
+      "id": "west_gate",
+      "s_m": [
+        0,
+        14
+      ],
+      "left": "恆基第 3 座西角。淺灰立柱和大玻璃店舖、轉角低橫匾、緊接另一舖和路樹支架。上方是淺色小磚牆、外掛冷氣及窗框。",
+      "right": "橙褐小磚高端牆，白色寬直柱，窗部凸框。端牆和側牆要分開，近地深門洞和灰百葉不可擴成整面玻璃。",
+      "street": "馬濟時有雙車行帶及矮灌木分隔島。圓角黃邊、綠色短柱、紅色消防栓、直行藍牌。羅馬街橫道圖點 s=9.16。",
+      "blind": "2018 資源的大綠格窗與 2025 發布近景差異未解。馬濟時橫道與 2023 取消記錄矛盾。",
+      "sources": [
+        "osm",
+        "hk",
+        "dsat23",
+        "mark26",
+        "hkphoto",
+        "west25",
+        "walk22",
+        "walk24"
+      ],
+      "views": [
+        "sightline",
+        "west25_louvre",
+        "west25_school",
+        "west25_axis",
+        "west25_shop",
+        "west25_reverse",
+        "west25_cross",
+        "w22_corner",
+        "w22_start",
+        "w24_start",
+        "w24_cross",
+        "w24_island"
+      ],
+      "release": false
+    },
+    {
+      "id": "west_shops",
+      "s_m": [
+        14,
+        33
+      ],
+      "left": "地舖前連續鋪地，低矮餐飲櫃檯、花木、懸圓牌、店窗以不同深度內退。近第 3 座門廊有橫向磚帶。",
+      "right": "寬白框、深灰橫板和藍綠窗玻璃，灰基座高處是細長橫窗，立面由綠樹遮擋。上部窗間銀灰遮陽片形成陰影。",
+      "street": "左面斜排電單車漸轉為汽車尾部向行人路，右面舊影像見 MPV 斜列，中央白短虛線。",
+      "blind": "路緣、排水、停車角度和精確車數均缺實測。",
+      "sources": [
+        "osm",
+        "hk",
+        "shop155",
+        "mark26",
+        "hkphoto",
+        "walk22",
+        "west25",
+        "walk24"
+      ],
+      "views": [
+        "sightline",
+        "w22_west",
+        "west25_axis",
+        "w24_lobby3",
+        "w24_motos",
+        "w24_food"
+      ],
+      "release": false
+    },
+    {
+      "id": "block3",
+      "s_m": [
+        33,
+        55
+      ],
+      "left": "第 3 座地面門廊、深色石柱、局部鐵捲閘和青綠色舖面。向東靠近大型車道入口。",
+      "right": "灰窗帶逐步過渡到橙磚國際部入口一帶。左、右各為同一個門面的照片，不可當兩個門。細小磚多色混排、低調金屬門、深灰門檻。",
+      "street": "樹穴、短柱及咪錶，橫泊汽車的車首或車尾接近行人路。避免等距重複。",
+      "blind": "國際部 POI 在 s=44.80、d=15.17，位於建築內。把入口視作 s=40–70 待定位區，不能定在 POI。",
+      "sources": [
+        "osm",
+        "exam",
+        "venue",
+        "school_addr",
+        "ib_left",
+        "ib_right",
+        "mark26",
+        "hkphoto",
+        "walk22",
+        "walk24"
+      ],
+      "views": [
+        "sightline",
+        "w22_lobby3",
+        "w22_ramp_a",
+        "w24_shop",
+        "w24_trunk",
+        "w24_door",
+        "w24_lobby3"
+      ],
+      "release": false
+    },
+    {
+      "id": "parking_openings",
+      "s_m": [
+        55,
+        79
+      ],
+      "left": "恆基平台連續，塔樓上部有間距。兩處較大的車道洞口、暗色橫匾，中央水平鏤空，低矮花槽和綠灌叢，旁有紅色箱體。",
+      "right": "橙色凹門及樹影，鄰接灰牆、小氣窗、通高柱和橫百葉。局部有人行通道，樹冠遮住低層。",
+      "street": "出入口以淺色混凝土穿越磚路，接綠色矮柱。近東側有紅色帽頂的小型街具。舊畫面短白虛線。",
+      "blind": "未核車道口淨寬和斜坡方向、紅箱用途、校門中心。上層塔樓間隔約 24 米，不能把平台切開。",
+      "sources": [
+        "osm",
+        "exam",
+        "ib_left",
+        "ib_right",
+        "aug26",
+        "mark26",
+        "walk22",
+        "walk24"
+      ],
+      "views": [
+        "w22_ramp_a",
+        "w22_ramp_b",
+        "w24_ramp_b",
+        "w24_yard",
+        "w24_axis",
+        "w24_red",
+        "w24_door",
+        "w24_trunk"
+      ],
+      "release": false
+    },
+    {
+      "id": "block2_shops",
+      "s_m": [
+        79,
+        99
+      ],
+      "left": "綠色圓角長框店面與窄店、炭灰大玻璃前後相鄰。2016 名錄把綠框商戶放在 219 號，保留造型尺度，獨立設計品牌。",
+      "right": "銀灰水平窗帶和偏深灰色底座。橙磚塊、白直柱分隔，切勿做滿排完全一致窗格。",
+      "street": "小型帽頂紅櫃在行人路一側，不是可進入亭樓。街樹有綠色斜支架、黑黃咪錶，停車斷續。",
+      "blind": "219 號只有舊名錄。分界 s=79 不等於實際門牌中心。2026 商戶待查。",
+      "sources": [
+        "osm",
+        "hk",
+        "joy",
+        "mark26",
+        "walk22",
+        "walk24"
+      ],
+      "views": [
+        "w22_green",
+        "w24_green",
+        "w24_red",
+        "w24_charcoal",
+        "w24_meter",
+        "w24_axis"
+      ],
+      "release": false
+    },
+    {
+      "id": "block2_lobby",
+      "s_m": [
+        99,
+        119
+      ],
+      "left": "棕石深門廊、金屬捲閘、種植盆、局部細簷篷，地面橙棕淺灰混色人字鋪地。上方連續排列有高低不同窗式冷氣。",
+      "right": "橙磚端頭前仍見灰白板窗牆，基地靠冼星海的一側有電單車泊位，不能整面填私家車。",
+      "street": "恆基側汽車斜列，校方一側車種有變化。路燈為灰色細杆單臂，現況待查。",
+      "blind": "2026 年 7 月通告只限定校方東段電單車泊位，未標精確起止。照明改動後配置不詳。",
+      "sources": [
+        "osm",
+        "jul26",
+        "aug26",
+        "mark26",
+        "walk22",
+        "walk24"
+      ],
+      "views": [
+        "w22_lobby2",
+        "w22_shop",
+        "w24_lobby2",
+        "w24_meter",
+        "w24_shutter",
+        "w24_endwall"
+      ],
+      "release": false
+    },
+    {
+      "id": "east_gate",
+      "s_m": [
+        119,
+        137.57
+      ],
+      "left": "恆基第 2 座東角 261 號圖點 s=128.02。暖白厚石框轉角與玻璃、壁上藍白街牌、路邊立柱街牌、樹穴和綠支架。",
+      "right": "校舍東端橙色端牆、窄窗、白直柱與水平窗帶。校本部另一個灰石藍窗入口朝冼星海，切勿調位。",
+      "street": "羅馬街橫道圖點 s=123.31，停車讓先圖點 s=129.62。前方冼星海橫向單行。遠處陳列館上方深色水平窗帶、灰褐大格板及暗色凹基座。",
+      "blind": "OSM 停點不是已確認停止線。道路剛經工程安排，街景核對前不可封版。館端彩色藝術品在其他角度，未見本軸線可讀，禁止複製。",
+      "sources": [
+        "osm",
+        "hk",
+        "exam",
+        "school_side",
+        "museum_long",
+        "museum_side",
+        "museum_sign",
+        "jul26",
+        "aug26",
+        "mark26",
+        "walk22",
+        "walk24"
+      ],
+      "views": [
+        "w22_end",
+        "w22_xian",
+        "w24_east",
+        "w24_corner",
+        "w24_tree",
+        "w24_endwall"
+      ],
+      "release": false
+    }
+  ],
+  "views": {
+    "sightline": {
+      "source": "hkphoto",
+      "url": "https://mo.centanet.com/CentalineMacauImage/BuildingImg/2018090416391623.jpg",
+      "s_window_m": [
+        -11,
+        6
+      ],
+      "direction": "沿街 ENE，約 68°",
+      "observer_side": "馬濟時路口",
+      "measured_camera": false,
+      "visible": "校舍橙色端牆，白色寬直柱與銀灰百葉，左側密集冷氣，兩側不同泊車，中央短白虛線。",
+      "gap": "無標定焦距或拍攝日期，照片機位和路中心不一定相同。",
+      "release": false
+    },
+    "west25_school": {
+      "source": "west25",
+      "url": "https://www.youtube.com/watch?v=FBxCuW8BHpQ&t=605s",
+      "s_window_m": [
+        -3,
+        12
+      ],
+      "direction": "斜向校舍",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "粗顆粒鋪地帶上見紅色消防栓，後方橙牆及濃密樹冠。",
+      "gap": "只見近端一角。",
+      "release": false,
+      "time_s": 605
+    },
+    "west25_axis": {
+      "source": "west25",
+      "url": "https://www.youtube.com/watch?v=FBxCuW8BHpQ&t=610s",
+      "s_window_m": [
+        4,
+        18
+      ],
+      "direction": "大致沿街 ENE",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "校對面電單車列、街樹三腳綠色支架、紅栓、藍色白直箭方牌、過路線與綠色矮柱同框。",
+      "gap": "視線在行人路，遠端及精確數量不清。",
+      "release": false,
+      "time_s": 610
+    },
+    "west25_shop": {
+      "source": "west25",
+      "url": "https://www.youtube.com/watch?v=FBxCuW8BHpQ&t=616s",
+      "s_window_m": [
+        -2,
+        12
+      ],
+      "direction": "朝西端轉角地舖",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "淺灰石框，橫匾、玻璃櫥窗和突出冷氣，其側為綠色舖頭。",
+      "gap": "配色在 2026 年可能變動。",
+      "release": false,
+      "time_s": 616
+    },
+    "west25_reverse": {
+      "source": "west25",
+      "url": "https://www.youtube.com/watch?v=FBxCuW8BHpQ&t=621s",
+      "s_window_m": [
+        -2,
+        10
+      ],
+      "direction": "朝西南相鄰街段",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "正面分隔帶、透空植栽島及黃白住宅，另一角有淡粉住宅與黑色兩層窗帶。",
+      "gap": "視點不在恆基外牆上。",
+      "release": false,
+      "time_s": 621
+    },
+    "west25_louvre": {
+      "source": "west25",
+      "url": "https://www.youtube.com/watch?v=FBxCuW8BHpQ&t=625s",
+      "s_window_m": [
+        0,
+        14
+      ],
+      "direction": "朝校舍西端",
+      "observer_side": "過羅馬街的位置",
+      "measured_camera": false,
+      "visible": "橙牆近地面可見灰色百葉和深色門洞，路口黃線隨圓角彎曲，綠色矮柱在斑馬線口。",
+      "gap": "舊照片大綠格窗與此影像的面向可能不同，門面更新待覆核。",
+      "release": false,
+      "time_s": 625
+    },
+    "west25_cross": {
+      "source": "west25",
+      "url": "https://www.youtube.com/watch?v=FBxCuW8BHpQ&t=635s",
+      "s_window_m": [
+        -5,
+        11
+      ],
+      "direction": "斜向馬濟時南側橫道",
+      "observer_side": "校舍西角",
+      "measured_camera": false,
+      "visible": "校舍旁馬濟時方向見橫道、路緣短柱、去水格柵與巴士。",
+      "gap": "與 2023 取消通告有矛盾，須現場驗證。",
+      "release": false,
+      "time_s": 635
+    },
+    "w22_corner": {
+      "source": "walk22",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE&t=237s",
+      "s_window_m": [
+        -11,
+        3
+      ],
+      "direction": "朝西端校舍",
+      "observer_side": "西面相鄰街段",
+      "measured_camera": false,
+      "visible": "橙色高牆及白直柱，前方分隔帶，低矮綠植。",
+      "gap": "片中跨越馬濟時，並非從車道中心。",
+      "release": false,
+      "time_s": 237
+    },
+    "w22_start": {
+      "source": "walk22",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE&t=251s",
+      "s_window_m": [
+        -11,
+        6
+      ],
+      "direction": "向恆基轉角",
+      "observer_side": "分隔帶",
+      "measured_camera": false,
+      "visible": "路中安全島有綠色圓頭矮柱、矮灌木及斜收的石基。",
+      "gap": "早於 2023 通告。",
+      "release": false,
+      "time_s": 251
+    },
+    "w22_west": {
+      "source": "walk22",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE&t=266s",
+      "s_window_m": [
+        4,
+        18
+      ],
+      "direction": "沿街 ENE",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "向前見左邊首間地舖、右邊電單車列及街樹，校舍在遠側。",
+      "gap": "靠牆位置，視野被樹遮住。",
+      "release": false,
+      "time_s": 266
+    },
+    "w22_lobby3": {
+      "source": "walk22",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE&t=309s",
+      "s_window_m": [
+        23,
+        49
+      ],
+      "direction": "沿街 ENE",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "茶褐色凹入入口，路旁有黑黃咪錶、橫泊私家車及分段地磚。",
+      "gap": "未讀到所有門牌，前後範圍估算。",
+      "release": false,
+      "time_s": 309
+    },
+    "w22_ramp_a": {
+      "source": "walk22",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE&t=323s",
+      "s_window_m": [
+        47,
+        66
+      ],
+      "direction": "朝左側車庫",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "淺灰板包邊的大型內凹車道、上方黑色字匾、混凝土鋪地和短柱。",
+      "gap": "斜坡方向不能準確讀到。",
+      "release": false,
+      "time_s": 323
+    },
+    "w22_ramp_b": {
+      "source": "walk22",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE&t=337s",
+      "s_window_m": [
+        57,
+        82
+      ],
+      "direction": "朝左側車庫",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "深長橫向鏤空、白色矮花槽及灌木、紅箱、另一個黑匾開口。",
+      "gap": "兩個開口的淨寬和高度待量。",
+      "release": false,
+      "time_s": 337
+    },
+    "w22_green": {
+      "source": "walk22",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE&t=351s",
+      "s_window_m": [
+        76,
+        91
+      ],
+      "direction": "朝恆基地舖",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "圓角鮮綠框大玻璃，店內燈帶。",
+      "gap": "用來對照 2024，同一商戶營運狀態未知。",
+      "release": false,
+      "time_s": 351
+    },
+    "w22_lobby2": {
+      "source": "walk22",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE&t=366s",
+      "s_window_m": [
+        92,
+        112
+      ],
+      "direction": "沿街 ENE",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "茶褐色石材深門廊和淺灰板，右側連續停車。",
+      "gap": "柱距不明。",
+      "release": false,
+      "time_s": 366
+    },
+    "w22_shop": {
+      "source": "walk22",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE&t=380s",
+      "s_window_m": [
+        103,
+        123
+      ],
+      "direction": "朝左側商舖",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "店窗與捲閘交錯，單一店面高，不等於全街統一店寬。",
+      "gap": "店面 2024 略有出入。",
+      "release": false,
+      "time_s": 380
+    },
+    "w22_end": {
+      "source": "walk22",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE&t=394s",
+      "s_window_m": [
+        118,
+        136
+      ],
+      "direction": "斜向左側東端",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "淺色轉角鋪面、方格磚、綠色樹支架和一排空調。",
+      "gap": "鏡頭向側面，不能確定路口停車線。",
+      "release": false,
+      "time_s": 394
+    },
+    "w22_xian": {
+      "source": "walk22",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE&t=408s",
+      "s_window_m": [
+        124,
+        140
+      ],
+      "direction": "沿冼星海向校舍方向",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "紅橙校舍端頭在右，水平方向的道路與館側樹帶相對。",
+      "gap": "缺對面建築正視圖。",
+      "release": false,
+      "time_s": 408
+    },
+    "w24_east": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=120s",
+      "s_window_m": [
+        119,
+        137
+      ],
+      "direction": "向 WSW 回望西端",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "白底藍邊立柱街牌、左前方校舍、右前方恆基。",
+      "gap": "步行方向與駕車相反，畫面左右要換算。",
+      "release": false,
+      "time_s": 120
+    },
+    "w24_corner": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=124s",
+      "s_window_m": [
+        122,
+        138
+      ],
+      "direction": "斜向恆基轉角",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "淺米色包角，厚石框及大玻璃櫥窗，外牆冷氣密布。",
+      "gap": "不辨品牌，位置用 261 號附近限界。",
+      "release": false,
+      "time_s": 124
+    },
+    "w24_tree": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=132s",
+      "s_window_m": [
+        122,
+        138
+      ],
+      "direction": "朝冼星海一側",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "白底藍邊貼牆街牌、兩色鋪地、樹穴綠色鐵架。",
+      "gap": "不能推算街樹株距。",
+      "release": false,
+      "time_s": 132
+    },
+    "w24_endwall": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=139s",
+      "s_window_m": [
+        116,
+        137
+      ],
+      "direction": "朝校舍東端",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "橙牆端部、白色通高直柱、深灰窗帶及水平遮陽片重複，過路白紋、長臂燈。",
+      "gap": "升高立面有透視畸變，窗數不精確。",
+      "release": false,
+      "time_s": 139
+    },
+    "w24_shutter": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=162s",
+      "s_window_m": [
+        103,
+        121
+      ],
+      "direction": "沿街 WSW",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "淺灰捲閘、伸出遮篷及窄直招牌，交錯停車的尾部貼近行人路。",
+      "gap": "車長不能作精確比例尺。",
+      "release": false,
+      "time_s": 162
+    },
+    "w24_lobby2": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=177s",
+      "s_window_m": [
+        91,
+        112
+      ],
+      "direction": "沿街 WSW",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "連續石柱和深色門洞，米褐灰混色人字鋪地。",
+      "gap": "屬店舖與入口的短凹位，不能推論整條有騎樓。",
+      "release": false,
+      "time_s": 177
+    },
+    "w24_meter": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=181s",
+      "s_window_m": [
+        89,
+        109
+      ],
+      "direction": "向左斜望校舍",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "黑黃咪錶、車尾及樹冠，對面校舍灰板上有橫向小氣窗。",
+      "gap": "咪錶編號不可辨。",
+      "release": false,
+      "time_s": 181
+    },
+    "w24_charcoal": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=186s",
+      "s_window_m": [
+        84,
+        100
+      ],
+      "direction": "沿街 WSW",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "深炭灰長框、光面玻璃和圓形凸招牌，整幅行人路延伸。",
+      "gap": "商舖樣貌屬 2024。",
+      "release": false,
+      "time_s": 186
+    },
+    "w24_green": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=219s",
+      "s_window_m": [
+        73,
+        91
+      ],
+      "direction": "朝恆基正面",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "鮮綠色圓角長方外框、大玻璃及圓形懸牌，鄰側是深色新舖。",
+      "gap": "商標不可複用。舊名錄記在 219 號，中心線投影未測。",
+      "release": false,
+      "time_s": 219
+    },
+    "w24_red": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=229s",
+      "s_window_m": [
+        67,
+        90
+      ],
+      "direction": "斜向校方",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "車尾旁有小型紅色方櫃，外挑帽頂帶尖飾和窄身展板，附近幼樹有綠色支架。",
+      "gap": "位置只按步行序列，功能不明，不當作可進入亭屋。",
+      "release": false,
+      "time_s": 229
+    },
+    "w24_yard": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=238s",
+      "s_window_m": [
+        55,
+        77
+      ],
+      "direction": "沿街 WSW",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "大型車道口過渡處灰白混凝土，綠色短柱隔開鋪磚，右邊是紅箱與花槽。",
+      "gap": "前方紅色工作車屬瞬時事件。",
+      "release": false,
+      "time_s": 238
+    },
+    "w24_door": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=243s",
+      "s_window_m": [
+        46,
+        75
+      ],
+      "direction": "向校舍斜望",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "橙色凹門洞、金屬框門、樹影和行人路，在車庫對側近中央。",
+      "gap": "入口已受樹木遮擋，沒有精確測位。",
+      "release": false,
+      "time_s": 243
+    },
+    "w24_axis": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=248s",
+      "s_window_m": [
+        48,
+        73
+      ],
+      "direction": "回望 ENE",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "街道以短白虛線為軸，右側近校舍可見成列電單車，左側見紅柱和小亭。",
+      "gap": "未核實 2026 的車道標誌。",
+      "release": false,
+      "time_s": 248
+    },
+    "w24_ramp_b": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=257s",
+      "s_window_m": [
+        52,
+        79
+      ],
+      "direction": "朝恆基正面",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "橫長鏤空、淺色花槽、深綠灌叢、紅箱、深底橫匾及右側大開口。",
+      "gap": "不複製字匾，不能推定坡道等級或出入口規則。",
+      "release": false,
+      "time_s": 257
+    },
+    "w24_trunk": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=262s",
+      "s_window_m": [
+        45,
+        68
+      ],
+      "direction": "朝校舍西半段",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "粗樹幹、圓密樹冠、橙牆和斜列車輛。",
+      "gap": "近處車輛是瞬間狀態。",
+      "release": false,
+      "time_s": 262
+    },
+    "w24_shop": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=281s",
+      "s_window_m": [
+        32,
+        52
+      ],
+      "direction": "沿街 WSW",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "白底店面和鮮藍綠框的相鄰舖面，頂部多層空調窗架。",
+      "gap": "租戶名稱不作現況。",
+      "release": false,
+      "time_s": 281
+    },
+    "w24_lobby3": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=296s",
+      "s_window_m": [
+        22,
+        40
+      ],
+      "direction": "沿街 WSW",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "石材門廊旁見 3 字樣、車位過渡至電單車列，鋪地插有橫向紅磚帶。",
+      "gap": "樓號是識別點，門廊中心待量。",
+      "release": false,
+      "time_s": 296
+    },
+    "w24_motos": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=301s",
+      "s_window_m": [
+        14,
+        32
+      ],
+      "direction": "沿街 WSW",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "連續緊密機車斜列，旁有路樹，店面有突出圓牌及植物。",
+      "gap": "只確定車列的相對位置。",
+      "release": false,
+      "time_s": 301
+    },
+    "w24_food": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=310s",
+      "s_window_m": [
+        7,
+        22
+      ],
+      "direction": "沿街 WSW",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "可開放的餐飲櫃檯和轉角位置，招牌低於二樓冷氣。",
+      "gap": "租戶和櫃檯樣式有變動。",
+      "release": false,
+      "time_s": 310
+    },
+    "w24_start": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=315s",
+      "s_window_m": [
+        1,
+        16
+      ],
+      "direction": "朝馬濟時西端",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "路口鋪地擴闊，紅栓、綠矮柱、黃色路緣和橫道。",
+      "gap": "已在角位，05:48 已走向不同街段。",
+      "release": false,
+      "time_s": 315
+    },
+    "w24_cross": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=334s",
+      "s_window_m": [
+        -11,
+        6
+      ],
+      "direction": "橫越馬濟時",
+      "observer_side": "恆基一側",
+      "measured_camera": false,
+      "visible": "恆基一側向西橫過馬濟時可見斑馬線及綠矮柱。",
+      "gap": "2023 通告有矛盾，不作永久假設。",
+      "release": false,
+      "time_s": 334
+    },
+    "w24_island": {
+      "source": "walk24",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s&t=339s",
+      "s_window_m": [
+        -10,
+        0
+      ],
+      "direction": "西南向",
+      "observer_side": "馬濟時中央",
+      "measured_camera": false,
+      "visible": "分隔帶有斜切石基、修剪的矮灌木及矮柱。",
+      "gap": "投影在街段外。",
+      "release": false,
+      "time_s": 339
+    }
+  },
+  "pairs": [
+    [
+      "w22_start",
+      "w24_island"
+    ],
+    [
+      "w22_west",
+      "w24_motos"
+    ],
+    [
+      "w22_lobby3",
+      "w24_lobby3"
+    ],
+    [
+      "w22_ramp_b",
+      "w24_ramp_b"
+    ],
+    [
+      "w22_green",
+      "w24_green"
+    ],
+    [
+      "w22_lobby2",
+      "w24_lobby2"
+    ],
+    [
+      "w22_end",
+      "w24_corner"
+    ]
+  ],
+  "works": [
+    {
+      "source": "grant20",
+      "dates": [
+        "2020-02-26"
+      ],
+      "scope": "校舍運動場後側",
+      "render_rule": "校舍在本段為橙磚及銀灰水平窗帶。九層增建是 2020 文件內的計劃，保留待核。",
+      "gap": "欠竣工驗收、現場高視角或能證明後方輪廓的近照。"
+    },
+    {
+      "source": "dsat23",
+      "dates": [
+        "2023-01-17"
+      ],
+      "scope": "馬濟時總督大馬路，羅馬街校側和對面",
+      "render_rule": "2024 05:34 和 2025 發布 10:35 都曾見橫道。與羅馬街 s=9.16 或 123.31 分開記錄。",
+      "gap": "欠最新兩幅馬濟時過路線實拍和實施記錄。"
+    },
+    {
+      "source": "jul26",
+      "dates": [
+        "2026-07-24",
+        "2026-07-31"
+      ],
+      "scope": "東端教業中學一側",
+      "render_rule": "管道施工期間禁泊電單車，校方靠近冼星海處勾出電單車泊位範圍。",
+      "gap": "未知逐格位置及復位數量。"
+    },
+    {
+      "source": "aug26",
+      "dates": [
+        "2026-08-11",
+        "2026-08-26"
+      ],
+      "scope": "冼星海與本段羅馬街",
+      "render_rule": "第三階段包括燃氣、電纜、照明和街渠。4096 01–09 禁泊，4092 14–22 臨時上落客貨。不能將臨時安排永久化。",
+      "gap": "有臨時工程通知，未有竣工紀錄或新燈具圖。"
+    },
+    {
+      "source": "mark26",
+      "dates": [
+        "2026-08-27",
+        "2026-08-31"
+      ],
+      "scope": "馬濟時至冼星海整段",
+      "meter_ranges": {
+        "4096": [
+          1,
+          9
+        ],
+        "4092": [
+          14,
+          22
+        ],
+        "4093": [
+          23,
+          35
+        ]
+      },
+      "render_rule": "27–29 日安排重鋪，30–31 日安排標線和標誌。三組 9+9+13 合計 31 個被禁泊編號。非每側各 31 個，也不能推定全部仍保留。",
+      "gap": "欠 2026-08-31 之後可核對的路面、咪錶、燈位和橫道。"
+    }
+  ],
+  "sources": {
+    "osm": {
+      "title": "OpenStreetMap 澳門節錄，Geofabrik",
+      "url": "https://download.geofabrik.de/asia/china/macau/macau-261225.osm.pbf",
+      "captured": null,
+      "uploaded": null,
+      "published": null,
+      "revised": "2026-12-25T21:21:35Z",
+      "http_modified": "Fri, 25 Dec 2026 23:36:38 GMT",
+      "reviewed_at": "2026-12-26",
+      "rights": "© OpenStreetMap contributors, ODbL 1.0",
+      "use": "geometry.json 的衍生資料，保留署名和開放資料庫義務。",
+      "release": false,
+      "gap": "way 更新不等於現場調查，缺路緣線、街寬、詳細建築及工程後影像。",
+      "reviewed_sha256": "6e71567d04fb55ea667bf888b5b48dd37f9074f6d6e4afcd6f952420bf8ff175"
+    },
+    "hk": {
+      "title": "中原澳門｜恆基花園物業頁",
+      "url": "https://mo.centanet.com/EstatesHandBook/details?id=dd79c272-8eaa-4aa7-af49-8549514b4a56",
+      "captured": null,
+      "uploaded": null,
+      "published": null,
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "147–261 號、4 座、16 層。OSM 17 層，樓層定義待覆核。相簿含周邊相片。",
+      "reviewed_sha256": "b06af22f3251b202e4e1a8c1ea64feae9cb8a4a2d1b21f88f3bfd6c866aea722"
+    },
+    "hkphoto": {
+      "title": "中原澳門｜西端對望羅馬街全幅",
+      "url": "https://mo.centanet.com/CentalineMacauImage/BuildingImg/2018090416391623.jpg",
+      "captured": null,
+      "uploaded": null,
+      "published": null,
+      "revised": null,
+      "http_modified": "Tue, 04 Sep 2018 08:39:16 GMT",
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "圖片無可靠拍攝日，資源修改時間屬 2018 年。其後窗門、牌匾、泊位、垃圾桶及標線均可能改動。",
+      "reviewed_sha256": "f992c4550c69f77a26bdcf13186eca8f39c4d2a1fd1d2daa17552099e0810e3e"
+    },
+    "exam": {
+      "title": "教青局｜2026 保送考場指引第 5 頁",
+      "url": "https://portal.dsedj.gov.mo/webdsejspace/addon/upload/Upload_viewfile_page.jsp?id=83059#page=5",
+      "captured": null,
+      "uploaded": null,
+      "published": null,
+      "revised": "2026-01-05T00:56:55Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "PDF 於 2026-01-05 產生，圖片拍攝日期不詳。A 和 B 是當次考場入口，不能作常設標示。",
+      "revision_kind": "PDF ModDate",
+      "reviewed_sha256": "fdddaae4082c4bbfda05ef94f7d94afb5058f373f77c249a8fbb9ce56908f87e"
+    },
+    "school_addr": {
+      "title": "教業中學活動網站｜新口岸國際部",
+      "url": "https://www.kaoyipstudio.com/",
+      "captured": null,
+      "uploaded": null,
+      "published": null,
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "國際部標示羅馬街 182，總校冼星海 193。沒有按米位置。"
+    },
+    "venue": {
+      "title": "教青局｜2026 年考場入口安排",
+      "url": "https://portal.dsedj.gov.mo/webdsejspace/addon/upload/Upload_viewfile_page.jsp?id=83057#page=1",
+      "captured": null,
+      "uploaded": null,
+      "published": null,
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "可核對入口朝向，沒有現場量度。"
+    },
+    "joy": {
+      "title": "澳門銷售點名錄｜恆基花園 AD 舖",
+      "url": "https://mua.com.hk/wp-content/uploads/2015/10/MO-Sales-Location-updated-as-20160927.xlsx.pdf#page=5",
+      "captured": null,
+      "uploaded": null,
+      "published": null,
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "舊名錄把綠框美容店連結至 219 號。店舖現況及實際門框中心待量。"
+    },
+    "shop155": {
+      "title": "樂施會活動歷史商戶名錄",
+      "url": "https://www.oxfam.org.hk/en/join-our-events/EatFair-Takeaway",
+      "captured": null,
+      "uploaded": null,
+      "published": null,
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "155 號在教業對面第 3 座。此頁不能證實 2026 店舖或裝修。"
+    },
+    "grant20": {
+      "title": "特區公報｜第 14/2020 號運輸工務司司長批示",
+      "url": "https://images.bo.dsaj.gov.mo/legismac/2020/S2/2020_09/DESSTOP14XX20.pdf#page=2",
+      "captured": null,
+      "uploaded": null,
+      "published": "2020-02-26",
+      "revised": "2020-02-25T02:17:19Z",
+      "http_modified": "Fri, 10 Sep 2021 08:38:01 GMT",
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "記載擬在運動場興建九層校舍，批給和合約日期不能證明現況或落成。",
+      "revision_kind": "PDF ModDate",
+      "reviewed_sha256": "c279eef8e364209fdcdd80d5c13a22da7ef79b6a62ee1606327d7f4836b3fa64"
+    },
+    "dsat23": {
+      "title": "交通事務局｜持續優化各區斑馬線，第 29、30 項",
+      "url": "https://www.dsat.gov.mo/dsat/events_detail.aspx?a_id=13F7B1239BDD5DF215E64B0A589AAD76",
+      "captured": null,
+      "uploaded": null,
+      "published": "2023-01-17",
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "通告寫取消兩處。在較晚公開片段見到橫道，改動有否復設及最終位置待實景核實。",
+      "reviewed_sha256": "24b4f6c93360f1f1f4c7dabf75c4a367779b66abc40e4ffcec8eba01c690a342"
+    },
+    "jul26": {
+      "title": "交通事務局 2138/2026｜管道工程",
+      "url": "https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=275379",
+      "captured": null,
+      "uploaded": null,
+      "published": "2026-07-23",
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "東側校方電單車泊位有描述，無逐格坐標或完工圖。",
+      "reviewed_sha256": "3c9ef9b408b4026f9d2ed24764042f3cefeae5ba94cb05061fb842728dbb43a5"
+    },
+    "aug26": {
+      "title": "交通事務局 2325/2026｜第三階段工程",
+      "url": "https://www.dsat.gov.mo/DSAT/croad_detail.aspx?id=275785",
+      "captured": null,
+      "uploaded": null,
+      "published": "2026-08-10",
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "道路限制和部分咪錶改臨時上落客貨，不證明完成後位置。",
+      "reviewed_sha256": "e25bb1cb138fd494ddf0cedf8b25288ec3c6f658d946c210322452b4276c9151"
+    },
+    "mark26": {
+      "title": "交通事務局 2487/2026｜重鋪及標線標誌",
+      "url": "https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=276099",
+      "captured": null,
+      "uploaded": null,
+      "published": "2026-08-25",
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得畫面或圖文再用權",
+      "use": "研究及事實交叉核對，禁止匯入畫面或複製設計",
+      "release": false,
+      "gap": "通告涵整段，共 31 個編號，未標各位坐標、側向或最新標線。",
+      "reviewed_sha256": "be71b695c1d90fa5985ffcde66a37cc9bb7b57b276e4edf710af018f00f4384d"
+    },
+    "walk22": {
+      "title": "Macau Sidetracked｜羅馬街，由馬濟時步向冼星海",
+      "url": "https://www.youtube.com/watch?v=IRktBdEewIE",
+      "captured": "2022-05",
+      "uploaded": null,
+      "published": "2022-05-06",
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得影片、肖像、配樂或圖像授權",
+      "use": "只供跳轉研究，重建幾何時另行創作",
+      "release": false,
+      "gap": "作者描述標 May 2022，未提供日或座標。 只核對公開播放器時間軸定點預覽，無原始連續逐格或鏡頭標定。",
+      "visual_method": "public player seek preview, displayed seconds, no soundtrack or video extract"
+    },
+    "walk24": {
+      "title": "Macau Sidetracked｜羅馬街，由冼星海步向馬濟時",
+      "url": "https://www.youtube.com/watch?v=eqdewJ0Id-s",
+      "captured": "2024-06",
+      "uploaded": null,
+      "published": "2024-06-02",
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得影片、肖像、配樂或圖像授權",
+      "use": "只供跳轉研究，重建幾何時另行創作",
+      "release": false,
+      "gap": "作者寫明 2024 年 6 月拍攝，未提供日或座標。 只核對公開播放器時間軸定點預覽，無原始連續逐格或鏡頭標定。",
+      "visual_method": "public player seek preview, displayed seconds, no soundtrack or video extract"
+    },
+    "west25": {
+      "title": "Macau Sidetracked｜馬濟時總督大馬路，橫過羅馬街西端",
+      "url": "https://www.youtube.com/watch?v=FBxCuW8BHpQ",
+      "captured": null,
+      "uploaded": null,
+      "published": "2025-08-18",
+      "revised": null,
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "未取得影片、肖像、配樂或圖像授權",
+      "use": "只供跳轉研究，重建幾何時另行創作",
+      "release": false,
+      "gap": "作者未提供拍攝日期，2025 年只代表發布年份。 只核對公開播放器時間軸定點預覽，無原始連續逐格或鏡頭標定。",
+      "visual_method": "public player seek preview, displayed seconds, no soundtrack or video extract"
+    },
+    "ib_left": {
+      "title": "國際部入口左側，馬賽克面磚與階梯狀的牆面裝飾。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1206173198",
+      "captured": "2024-11-11T09:37:16",
+      "uploaded": "2024-11-29T03:32:05Z",
+      "published": null,
+      "revised": "2026-04-30T19:22:32Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "兩圖門面連續，原始 GPS 卻相隔約 132 米，不可按 EXIF 放到兩頭。",
+      "creator": "JohnLEE Brothers",
+      "rights_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page_id": 155937887,
+      "reported_camera": {
+        "lat": 22.1895861,
+        "lon": 113.5525756
+      },
+      "reported_heading_deg": null,
+      "projected_untrusted_m": [
+        14.74,
+        -25.03
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2024-11-11T01:37:13Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "ib_right": {
+      "title": "國際部入口右側，深凹灰框玻璃門、細長拉手、右側銀牌及門檻。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1306094523",
+      "captured": "2024-11-11T09:38:03",
+      "uploaded": "2024-11-29T03:32:05Z",
+      "published": null,
+      "revised": "2026-11-24T21:01:32Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "與前圖位置不一致，門牌和可見結構優先。",
+      "creator": "JohnLEE Brothers",
+      "rights_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page_id": 155937888,
+      "reported_camera": {
+        "lat": 22.1897565,
+        "lon": 113.553844
+      },
+      "reported_heading_deg": null,
+      "projected_untrusted_m": [
+        142.82,
+        6.74
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2024-11-11T01:38:00Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "pink": {
+      "title": "淡粉住宅、深色窗帶及沿街垃圾設施。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1170241183",
+      "captured": "2024-11-11T09:39:00",
+      "uploaded": "2024-11-29T03:32:16Z",
+      "published": null,
+      "revised": "2026-02-22T04:03:22Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "與中原相簿另一張周邊照可對上。疑為馬濟時另側，未定位，禁作恆基正面。",
+      "creator": "JohnLEE Brothers",
+      "rights_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page_id": 155937895,
+      "reported_camera": {
+        "lat": 22.1897309,
+        "lon": 113.5540998
+      },
+      "reported_heading_deg": null,
+      "projected_untrusted_m": [
+        166.14,
+        19.32
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2024-11-11T01:38:57Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "school_side": {
+      "title": "校舍另一立面，白色直柱、灰色格板、水平遮陽片及橙磚。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1173079886",
+      "captured": "2024-11-12T09:43:48",
+      "uploaded": "2024-12-04T07:12:44Z",
+      "published": null,
+      "revised": "2026-02-27T23:34:39Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "近校本部的側面證據，勿把直柱中文字移至羅馬街國際部。",
+      "creator": "JohnLEE Brothers",
+      "rights_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page_id": 156207629,
+      "reported_camera": {
+        "lat": 22.1893767,
+        "lon": 113.5539549
+      },
+      "reported_heading_deg": null,
+      "projected_untrusted_m": [
+        137.45,
+        50.16
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2024-11-12T01:43:42Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "museum_side": {
+      "title": "陳列館短面、廣場水景和校舍另一立面。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1124857694",
+      "captured": "2024-11-12T09:45:07",
+      "uploaded": "2024-12-04T07:13:24Z",
+      "published": null,
+      "revised": "2025-12-03T05:58:46Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "彩色作品可見於館短邊，勿貼至羅馬街正對的長面。",
+      "creator": "JohnLEE Brothers",
+      "rights_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page_id": 156207664,
+      "reported_camera": {
+        "lat": 22.1893575,
+        "lon": 113.5539838
+      },
+      "reported_heading_deg": null,
+      "projected_untrusted_m": [
+        139.4,
+        53.26
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2024-11-12T01:45:02Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "museum_long": {
+      "title": "陳列館長面上方長條黑玻璃、灰褐色格板、深凹基座。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1192338789",
+      "captured": "2024-11-12T10:26:05",
+      "uploaded": "2024-12-04T07:15:27Z",
+      "published": null,
+      "revised": "2026-04-06T02:14:05Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "屬斜角觀察，未標定建築正面與羅馬街中心視線的遮擋。",
+      "creator": "JohnLEE Brothers",
+      "rights_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page_id": 156207774,
+      "reported_camera": {
+        "lat": 22.1895785,
+        "lon": 113.554009
+      },
+      "reported_heading_deg": null,
+      "projected_untrusted_m": [
+        151.08,
+        31.49
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2024-11-12T02:26:03Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "museum_sign": {
+      "title": "陳列館入口石牆及中葡標示。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1160198530",
+      "captured": "2024-11-12T09:38:33",
+      "uploaded": "2024-12-04T07:12:21Z",
+      "published": null,
+      "revised": "2026-02-06T00:26:19Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "只供材質和字牌的類型核對，地理標記疑偏。",
+      "creator": "JohnLEE Brothers",
+      "rights_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page_id": 156207600,
+      "reported_camera": {
+        "lat": 22.1899574,
+        "lon": 113.5536917
+      },
+      "reported_heading_deg": null,
+      "projected_untrusted_m": [
+        136.74,
+        -19.86
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2024-11-12T01:38:28Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "square1": {
+      "title": "博物館廣場遠景。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1171089159",
+      "captured": "2024-11-12T09:35:36",
+      "uploaded": "2024-12-04T07:12:08Z",
+      "published": null,
+      "revised": "2026-02-24T03:30:29Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "地理標記落在校舍北沿，實際畫面是廣場，不作羅馬街沿街證據。",
+      "creator": "JohnLEE Brothers",
+      "rights_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page_id": 156207586,
+      "reported_camera": {
+        "lat": 22.1896527,
+        "lon": 113.55353869999999
+      },
+      "reported_heading_deg": null,
+      "projected_untrusted_m": [
+        109.36,
+        5.56
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2024-11-12T01:35:31Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "square2": {
+      "title": "博物館廣場、陳列館長面和天際線。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1171089296",
+      "captured": "2024-11-12T09:35:33",
+      "uploaded": "2024-12-04T07:12:08Z",
+      "published": null,
+      "revised": "2026-02-24T03:30:52Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "與前張同一記錄位置但內容不在街上，禁作路面。",
+      "creator": "JohnLEE Brothers",
+      "rights_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page_id": 156207587,
+      "reported_camera": {
+        "lat": 22.1896527,
+        "lon": 113.55353869999999
+      },
+      "reported_heading_deg": null,
+      "projected_untrusted_m": [
+        109.36,
+        5.56
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2024-11-12T01:35:31Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "south_side": {
+      "title": "校舍另一轉角與藍色交通牌。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1232636727",
+      "captured": "2023-10-18T13:27:01",
+      "uploaded": "2023-10-18T12:55:21Z",
+      "published": null,
+      "revised": "2026-06-17T00:40:25Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC BY-SA 4.0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "拍攝點在南側，無證據是羅馬街，僅對照材質。",
+      "creator": "LN9267",
+      "rights_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page_id": 139125280,
+      "reported_camera": {
+        "lat": 22.188902777777777,
+        "lon": 113.55429166666666
+      },
+      "reported_heading_deg": 291.379974326059,
+      "projected_untrusted_m": [
+        149.65,
+        112.05
+      ],
+      "capture_time_check": "EXIF_ONLY",
+      "gps_utc": null,
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "off_university": {
+      "title": "聖若瑟大學新口岸校區入口。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1249691079",
+      "captured": "2026-05-04T14:38:22",
+      "uploaded": "2026-05-04T11:54:47Z",
+      "published": null,
+      "revised": "2026-07-20T12:44:52Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC BY-SA 4.0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "距要求路段約 80.9 米，未見本段，排除。",
+      "creator": "Yumeto",
+      "rights_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page_id": 191175994,
+      "reported_camera": {
+        "lat": 22.18860054,
+        "lon": 113.55250549305555
+      },
+      "reported_heading_deg": null,
+      "projected_untrusted_m": [
+        -33.32,
+        73.72
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2026-05-04T06:38:22Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "off_indoor": {
+      "title": "金龍校區升降機大堂。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1215488493",
+      "captured": "2026-04-30T18:41:45",
+      "uploaded": "2026-04-30T14:48:23Z",
+      "published": null,
+      "revised": "2026-05-17T08:11:30Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC BY-SA 4.0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "室內照片，排除。",
+      "creator": "Yumeto",
+      "rights_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page_id": 190803618,
+      "reported_camera": {
+        "lat": 22.188907623055556,
+        "lon": 113.55393981916666
+      },
+      "reported_heading_deg": null,
+      "projected_untrusted_m": [
+        116.31,
+        97.87
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2026-04-30T10:41:44Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "plaque26": {
+      "title": "2026-12-12 羅馬街中葡陶瓷街牌。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1315585405",
+      "captured": "2026-12-12T17:06:39",
+      "uploaded": "2026-12-12T16:26:43Z",
+      "published": null,
+      "revised": "2026-12-12T19:27:49Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC BY-SA 4.0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "在宋玉生廣場口，供字序和材質類別參照，並非本段。",
+      "creator": "LN9267",
+      "rights_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page_id": 204705983,
+      "reported_camera": {
+        "lat": 22.188866666666666,
+        "lon": 113.55130833333332
+      },
+      "reported_heading_deg": 68.36274722886328,
+      "projected_untrusted_m": [
+        -136.28,
+        -0.23
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2026-12-12T09:06:37Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "plaque_corner26": {
+      "title": "宋玉生廣場及羅馬街雙向牆牌。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1315585841",
+      "captured": "2026-12-12T17:06:28",
+      "uploaded": "2026-12-12T16:26:40Z",
+      "published": null,
+      "revised": "2026-12-12T19:28:42Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC BY-SA 4.0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "在相鄰街段，禁直接複用位置。",
+      "creator": "LN9267",
+      "rights_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page_id": 204705981,
+      "reported_camera": {
+        "lat": 22.18884166666667,
+        "lon": 113.55128611111111
+      },
+      "reported_heading_deg": 11.848455428067078,
+      "projected_untrusted_m": [
+        -139.45,
+        1.48
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2026-12-12T09:06:26Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    },
+    "adjacent26": {
+      "title": "2026-12-12 羅馬街另一街段。",
+      "url": "https://commons.wikimedia.org/w/index.php?oldid=1315553935",
+      "captured": "2026-12-12T17:06:47",
+      "uploaded": "2026-12-12T16:26:44Z",
+      "published": null,
+      "revised": "2026-12-12T18:27:05Z",
+      "http_modified": null,
+      "reviewed_at": "2026-12-26",
+      "rights": "CC BY-SA 4.0",
+      "use": "僅核對事實，原圖授權另查，未匯入素材。",
+      "release": false,
+      "gap": "拍攝點 s 約 −136.6 米，標記方位 318.53° 與本段軸線不符，不能據此複製本段路箭、車位。",
+      "creator": "LN9267",
+      "rights_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page_id": 204705985,
+      "reported_camera": {
+        "lat": 22.188897222222224,
+        "lon": 113.55129166666666
+      },
+      "reported_heading_deg": 318.5301514718491,
+      "projected_untrusted_m": [
+        -136.59,
+        -4.02
+      ],
+      "capture_time_check": "GPS_CONSISTENT",
+      "gps_utc": "2026-12-12T09:06:45Z",
+      "execution_note": "camera local wall clock, not local upload date"
+    }
+  }
+}

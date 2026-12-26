@@ -1,0 +1,1243 @@
+{
+  "schema": "roma-block-1",
+  "license": "ODbL 1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "terms": "https://www.openstreetmap.org/copyright",
+  "source": "https://download.geofabrik.de/asia/china/macau/macau-261225.osm.pbf",
+  "pbf_sha256": "6e71567d04fb55ea667bf888b5b48dd37f9074f6d6e4afcd6f952420bf8ff175",
+  "pbf_replication_utc": "2026-12-25T21:21:35Z",
+  "start": {
+    "node": 1816987771,
+    "lat": 22.1893276,
+    "lon": 113.5525348
+  },
+  "end": {
+    "node": 518488395,
+    "lat": 22.1897948,
+    "lon": 113.553772
+  },
+  "length_m": 137.57,
+  "bearing_deg": 67.81,
+  "axes": "[s metres along ENE road, d metres to driver right]. OSM centrelines and footprint edges, no elevations.",
+  "kerb_width_m": null,
+  "metres_per_degree": {
+    "lat": 111195.08,
+    "lon": 102959.90663626
+  },
+  "features": {
+    "end": {
+      "type": "node",
+      "id": 518488395,
+      "version": 18,
+      "updated_at": "2026-02-10T13:20:59Z",
+      "url": "https://www.openstreetmap.org/node/518488395/history/18",
+      "tags": {},
+      "point": [
+        137.57,
+        0
+      ]
+    },
+    "origin": {
+      "type": "node",
+      "id": 1816987771,
+      "version": 25,
+      "updated_at": "2026-02-10T13:20:59Z",
+      "url": "https://www.openstreetmap.org/node/1816987771/history/25",
+      "tags": {},
+      "point": [
+        0,
+        0
+      ]
+    },
+    "jaime_school_near": {
+      "type": "node",
+      "id": 5171899568,
+      "version": 7,
+      "updated_at": "2026-02-10T13:20:59Z",
+      "url": "https://www.openstreetmap.org/node/5171899568/history/7",
+      "tags": {
+        "crossing": "uncontrolled",
+        "crossing_ref": "zebra",
+        "highway": "crossing"
+      },
+      "point": [
+        0,
+        11.19
+      ]
+    },
+    "jaime_school_far": {
+      "type": "node",
+      "id": 5171899569,
+      "version": 7,
+      "updated_at": "2026-02-10T13:20:59Z",
+      "url": "https://www.openstreetmap.org/node/5171899569/history/7",
+      "tags": {
+        "crossing": "uncontrolled",
+        "crossing_ref": "zebra",
+        "highway": "crossing"
+      },
+      "point": [
+        -10.01,
+        11.25
+      ]
+    },
+    "jaime_podium_near": {
+      "type": "node",
+      "id": 5171899570,
+      "version": 7,
+      "updated_at": "2026-02-10T13:20:59Z",
+      "url": "https://www.openstreetmap.org/node/5171899570/history/7",
+      "tags": {
+        "crossing": "uncontrolled",
+        "crossing_ref": "zebra",
+        "highway": "crossing"
+      },
+      "point": [
+        0,
+        -13.99
+      ]
+    },
+    "jaime_podium_far": {
+      "type": "node",
+      "id": 5171899571,
+      "version": 7,
+      "updated_at": "2026-02-10T13:20:59Z",
+      "url": "https://www.openstreetmap.org/node/5171899571/history/7",
+      "tags": {
+        "crossing": "uncontrolled",
+        "crossing_ref": "zebra",
+        "highway": "crossing"
+      },
+      "point": [
+        -10.02,
+        -13.71
+      ]
+    },
+    "address261": {
+      "type": "node",
+      "id": 7642875267,
+      "version": 1,
+      "updated_at": "2020-06-22T09:26:19Z",
+      "url": "https://www.openstreetmap.org/node/7642875267/history/1",
+      "tags": {
+        "addr:housenumber": "261"
+      },
+      "point": [
+        128.02,
+        -11.36
+      ]
+    },
+    "international_section": {
+      "type": "node",
+      "id": 10225546597,
+      "version": 1,
+      "updated_at": "2022-11-29T12:24:07Z",
+      "url": "https://www.openstreetmap.org/node/10225546597/history/1",
+      "tags": {
+        "amenity": "school",
+        "name": "教業中學國際部 International Section of Kao Yip Middle School",
+        "name:zh": "教業中學國際部"
+      },
+      "point": [
+        44.8,
+        15.17
+      ]
+    },
+    "cross_w": {
+      "type": "node",
+      "id": 14055962200,
+      "version": 1,
+      "updated_at": "2026-07-28T10:19:53Z",
+      "url": "https://www.openstreetmap.org/node/14055962200/history/1",
+      "tags": {
+        "crossing": "uncontrolled",
+        "crossing:markings": "yes",
+        "highway": "crossing"
+      },
+      "point": [
+        9.16,
+        0
+      ]
+    },
+    "cross_e": {
+      "type": "node",
+      "id": 14055995805,
+      "version": 1,
+      "updated_at": "2026-07-28T10:19:53Z",
+      "url": "https://www.openstreetmap.org/node/14055995805/history/1",
+      "tags": {
+        "crossing": "uncontrolled",
+        "crossing:markings": "yes",
+        "highway": "crossing"
+      },
+      "point": [
+        123.31,
+        0
+      ]
+    },
+    "stop": {
+      "type": "node",
+      "id": 14055995806,
+      "version": 1,
+      "updated_at": "2026-07-28T10:19:53Z",
+      "url": "https://www.openstreetmap.org/node/14055995806/history/1",
+      "tags": {
+        "direction": "forward",
+        "highway": "stop"
+      },
+      "point": [
+        129.62,
+        -0.12
+      ]
+    },
+    "jaime_near": {
+      "type": "way",
+      "id": 41896782,
+      "version": 22,
+      "updated_at": "2026-07-28T10:19:53Z",
+      "url": "https://www.openstreetmap.org/way/41896782/history/22",
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "name": "馬濟時總督大馬路 Avenida do Governador Jaime Silvério Marques",
+        "name:pt": "Avenida do Governador Jaime Silvério Marques",
+        "name:zh": "馬濟時總督大馬路",
+        "oneway": "yes",
+        "surface": "asphalt"
+      },
+      "points": [
+        [
+          -0.06,
+          -230.29
+        ],
+        [
+          -0.06,
+          -222.33
+        ],
+        [
+          -0.04,
+          -170.69
+        ],
+        [
+          -0.04,
+          -156.79
+        ],
+        [
+          -0.04,
+          -144.67
+        ],
+        [
+          -0.02,
+          -91.47
+        ],
+        [
+          -0.01,
+          -78.43
+        ],
+        [
+          -0.01,
+          -66.74
+        ],
+        [
+          0,
+          -13.99
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          11.19
+        ],
+        [
+          0.03,
+          63.79
+        ],
+        [
+          0.02,
+          78.25
+        ],
+        [
+          0.03,
+          90.26
+        ],
+        [
+          0.04,
+          142.52
+        ],
+        [
+          0.05,
+          156.77
+        ],
+        [
+          0.05,
+          167.96
+        ],
+        [
+          0.07,
+          217.54
+        ],
+        [
+          0.06,
+          226.61
+        ],
+        [
+          0.06,
+          233.26
+        ]
+      ]
+    },
+    "roma": {
+      "type": "way",
+      "id": 170528195,
+      "version": 9,
+      "updated_at": "2026-07-28T10:19:53Z",
+      "url": "https://www.openstreetmap.org/way/170528195/history/9",
+      "tags": {
+        "highway": "residential",
+        "name": "羅馬街 Rua de Roma",
+        "name:pt": "Rua de Roma",
+        "name:zh": "羅馬街",
+        "oneway": "yes",
+        "surface": "asphalt"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          9.16,
+          0
+        ],
+        [
+          123.31,
+          0
+        ],
+        [
+          129.62,
+          -0.12
+        ],
+        [
+          136.53,
+          -0.01
+        ],
+        [
+          136.96,
+          -0.01
+        ],
+        [
+          137.57,
+          0
+        ]
+      ]
+    },
+    "jaime_far": {
+      "type": "way",
+      "id": 173873588,
+      "version": 18,
+      "updated_at": "2026-07-28T10:19:53Z",
+      "url": "https://www.openstreetmap.org/way/173873588/history/18",
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "name": "馬濟時總督大馬路 Avenida do Governador Jaime Silvério Marques",
+        "name:pt": "Avenida do Governador Jaime Silvério Marques",
+        "name:zh": "馬濟時總督大馬路",
+        "oneway": "yes",
+        "surface": "asphalt"
+      },
+      "points": [
+        [
+          -9.95,
+          233.26
+        ],
+        [
+          -9.95,
+          228.45
+        ],
+        [
+          -9.96,
+          217.63
+        ],
+        [
+          -9.97,
+          168.02
+        ],
+        [
+          -9.97,
+          156.77
+        ],
+        [
+          -9.98,
+          142.64
+        ],
+        [
+          -10.0,
+          90.25
+        ],
+        [
+          -9.99,
+          78.24
+        ],
+        [
+          -10.0,
+          63.84
+        ],
+        [
+          -10.01,
+          11.25
+        ],
+        [
+          -10.02,
+          0
+        ],
+        [
+          -10.02,
+          -13.71
+        ],
+        [
+          -10.04,
+          -66.64
+        ],
+        [
+          -10.04,
+          -78.43
+        ],
+        [
+          -10.05,
+          -91.29
+        ],
+        [
+          -10.06,
+          -144.65
+        ],
+        [
+          -10.06,
+          -156.78
+        ],
+        [
+          -10.07,
+          -170.57
+        ],
+        [
+          -10.08,
+          -216.88
+        ],
+        [
+          -10.08,
+          -222.39
+        ],
+        [
+          -10.08,
+          -230.29
+        ]
+      ]
+    },
+    "museum": {
+      "type": "way",
+      "id": 192179909,
+      "version": 11,
+      "updated_at": "2025-04-17T01:37:55Z",
+      "url": "https://www.openstreetmap.org/way/192179909/history/11",
+      "tags": {
+        "building": "yes",
+        "height": "20.8",
+        "name": "澳門回歸賀禮陳列館 Museu das Ofertas sobre a Transferência de Soberania de Macau",
+        "name:pt": "Museu das Ofertas sobre a Transferência de Soberania de Macau",
+        "name:zh": "澳門回歸賀禮陳列館"
+      },
+      "points": [
+        [
+          165.1,
+          -72.34
+        ],
+        [
+          191.21,
+          -72.37
+        ],
+        [
+          191.54,
+          3.63
+        ],
+        [
+          191.28,
+          64.8
+        ],
+        [
+          165.04,
+          64.82
+        ],
+        [
+          165.1,
+          -72.34
+        ]
+      ]
+    },
+    "school": {
+      "type": "way",
+      "id": 192179930,
+      "version": 8,
+      "updated_at": "2023-08-25T09:35:01Z",
+      "url": "https://www.openstreetmap.org/way/192179930/history/8",
+      "tags": {
+        "building": "school",
+        "building:levels": "6",
+        "height": "24.6"
+      },
+      "points": [
+        [
+          127.05,
+          63.46
+        ],
+        [
+          72.67,
+          63.32
+        ],
+        [
+          72.91,
+          22.14
+        ],
+        [
+          11.19,
+          21.58
+        ],
+        [
+          11.37,
+          6.48
+        ],
+        [
+          127.19,
+          6.77
+        ],
+        [
+          127.05,
+          63.46
+        ]
+      ]
+    },
+    "kin_heng_long_front": {
+      "type": "way",
+      "id": 192179954,
+      "version": 9,
+      "updated_at": "2025-04-21T02:11:37Z",
+      "url": "https://www.openstreetmap.org/way/192179954/history/9",
+      "tags": {
+        "addr:housenumber": "7-117",
+        "building": "residential",
+        "building:levels": "16",
+        "height": "55.1",
+        "name": "建興龍廣場(興海閣)",
+        "name:zh": "建興龍廣場(興海閣)"
+      },
+      "points": [
+        [
+          -14.94,
+          -42.06
+        ],
+        [
+          -13.63,
+          -16.38
+        ],
+        [
+          -66.99,
+          -16.49
+        ],
+        [
+          -67.03,
+          -23.7
+        ],
+        [
+          -48.35,
+          -23.79
+        ],
+        [
+          -48.38,
+          -29.24
+        ],
+        [
+          -40.42,
+          -29.27
+        ],
+        [
+          -40.4,
+          -24.66
+        ],
+        [
+          -25.81,
+          -24.21
+        ],
+        [
+          -25.32,
+          -42.33
+        ],
+        [
+          -14.94,
+          -42.06
+        ]
+      ]
+    },
+    "tower4": {
+      "type": "way",
+      "id": 192179960,
+      "version": 10,
+      "updated_at": "2023-12-18T05:12:02Z",
+      "url": "https://www.openstreetmap.org/way/192179960/history/10",
+      "tags": {
+        "addr:housenumber": "148-206",
+        "building": "residential",
+        "building:levels": "17",
+        "height": "54.5",
+        "name": "恆基花園(第4座)"
+      },
+      "points": [
+        [
+          8.11,
+          -41.51
+        ],
+        [
+          8.49,
+          -69.3
+        ],
+        [
+          56.41,
+          -68.65
+        ],
+        [
+          56.29,
+          -59.93
+        ],
+        [
+          40.2,
+          -60.15
+        ],
+        [
+          40.11,
+          -53.41
+        ],
+        [
+          27.39,
+          -53.58
+        ],
+        [
+          27.48,
+          -60.43
+        ],
+        [
+          18.33,
+          -60.55
+        ],
+        [
+          18.06,
+          -41.38
+        ],
+        [
+          8.11,
+          -41.51
+        ]
+      ]
+    },
+    "xian": {
+      "type": "way",
+      "id": 297728952,
+      "version": 18,
+      "updated_at": "2026-02-10T13:20:59Z",
+      "url": "https://www.openstreetmap.org/way/297728952/history/18",
+      "tags": {
+        "highway": "residential",
+        "lanes": "2",
+        "name": "冼星海大馬路 Avenida Xian Xing Hai",
+        "name:pt": "Avenida Xian Xing Hai",
+        "name:zh": "冼星海大馬路",
+        "oneway": "yes",
+        "surface": "asphalt"
+      },
+      "points": [
+        [
+          137.6,
+          156.76
+        ],
+        [
+          137.61,
+          143.89
+        ],
+        [
+          137.59,
+          99.97
+        ],
+        [
+          137.6,
+          93.69
+        ],
+        [
+          137.59,
+          78.23
+        ],
+        [
+          137.59,
+          73.87
+        ],
+        [
+          137.58,
+          66.0
+        ],
+        [
+          137.57,
+          0
+        ],
+        [
+          137.57,
+          -1.47
+        ],
+        [
+          137.55,
+          -78.44
+        ],
+        [
+          137.52,
+          -156.79
+        ],
+        [
+          137.52,
+          -169.81
+        ],
+        [
+          137.51,
+          -208.86
+        ],
+        [
+          137.51,
+          -230.29
+        ]
+      ]
+    },
+    "kin_heng_long_podium": {
+      "type": "way",
+      "id": 328757027,
+      "version": 7,
+      "updated_at": "2025-04-21T02:11:37Z",
+      "url": "https://www.openstreetmap.org/way/328757027/history/7",
+      "tags": {
+        "building": "yes",
+        "height": "13.5",
+        "name": "建興龍廣場 Praça Kin Heng Long",
+        "name:pt": "Praça Kin Heng Long",
+        "name:zh": "建興龍廣場"
+      },
+      "points": [
+        [
+          -136.62,
+          -70.21
+        ],
+        [
+          -132.45,
+          -70.53
+        ],
+        [
+          -101.18,
+          -70.69
+        ],
+        [
+          -65.96,
+          -70.86
+        ],
+        [
+          -16.12,
+          -71.06
+        ],
+        [
+          -14.94,
+          -42.06
+        ],
+        [
+          -13.63,
+          -16.38
+        ],
+        [
+          -66.99,
+          -16.49
+        ],
+        [
+          -100.9,
+          -16.32
+        ],
+        [
+          -131.25,
+          -16.17
+        ],
+        [
+          -135.52,
+          -16.41
+        ],
+        [
+          -136.62,
+          -70.21
+        ]
+      ]
+    },
+    "tower1": {
+      "type": "way",
+      "id": 328757029,
+      "version": 8,
+      "updated_at": "2023-08-25T09:35:01Z",
+      "url": "https://www.openstreetmap.org/way/328757029/history/8",
+      "tags": {
+        "addr:housenumber": "210-262",
+        "building": "residential",
+        "building:levels": "17",
+        "height": "54.5",
+        "name": "恆基花園(第1座)"
+      },
+      "points": [
+        [
+          122.39,
+          -38.6
+        ],
+        [
+          122.64,
+          -57.44
+        ],
+        [
+          115.17,
+          -57.53
+        ],
+        [
+          115.1,
+          -51.23
+        ],
+        [
+          102.38,
+          -51.4
+        ],
+        [
+          102.46,
+          -58.29
+        ],
+        [
+          81.44,
+          -58.58
+        ],
+        [
+          81.58,
+          -68.31
+        ],
+        [
+          129.57,
+          -67.66
+        ],
+        [
+          132.61,
+          -67.61
+        ],
+        [
+          132.21,
+          -38.48
+        ],
+        [
+          122.39,
+          -38.6
+        ]
+      ]
+    },
+    "tower3": {
+      "type": "way",
+      "id": 328757031,
+      "version": 7,
+      "updated_at": "2023-12-18T05:12:02Z",
+      "url": "https://www.openstreetmap.org/way/328757031/history/7",
+      "tags": {
+        "addr:housenumber": "147-189",
+        "building": "residential",
+        "building:levels": "17",
+        "height": "54.5",
+        "name": "恆基花園(第3座)"
+      },
+      "points": [
+        [
+          18.06,
+          -41.38
+        ],
+        [
+          17.82,
+          -23.17
+        ],
+        [
+          28.63,
+          -23.03
+        ],
+        [
+          28.67,
+          -26.6
+        ],
+        [
+          41.17,
+          -26.43
+        ],
+        [
+          41.12,
+          -22.49
+        ],
+        [
+          58.24,
+          -22.25
+        ],
+        [
+          58.11,
+          -12.3
+        ],
+        [
+          7.73,
+          -12.99
+        ],
+        [
+          8.11,
+          -41.51
+        ],
+        [
+          18.06,
+          -41.38
+        ]
+      ]
+    },
+    "tower2": {
+      "type": "way",
+      "id": 328757034,
+      "version": 7,
+      "updated_at": "2023-08-25T09:35:01Z",
+      "url": "https://www.openstreetmap.org/way/328757034/history/7",
+      "tags": {
+        "addr:housenumber": "195-261",
+        "building": "residential",
+        "building:levels": "17",
+        "height": "54.5",
+        "name": "恆基花園(第2座)"
+      },
+      "points": [
+        [
+          132.21,
+          -38.48
+        ],
+        [
+          131.85,
+          -11.31
+        ],
+        [
+          128.02,
+          -11.36
+        ],
+        [
+          82.37,
+          -11.98
+        ],
+        [
+          82.5,
+          -21.67
+        ],
+        [
+          102.87,
+          -21.39
+        ],
+        [
+          102.92,
+          -24.81
+        ],
+        [
+          115.24,
+          -24.64
+        ],
+        [
+          115.19,
+          -20.56
+        ],
+        [
+          122.14,
+          -20.46
+        ],
+        [
+          122.39,
+          -38.6
+        ],
+        [
+          132.21,
+          -38.48
+        ]
+      ]
+    },
+    "podium": {
+      "type": "way",
+      "id": 328757037,
+      "version": 4,
+      "updated_at": "2023-12-18T05:12:02Z",
+      "url": "https://www.openstreetmap.org/way/328757037/history/4",
+      "tags": {
+        "building": "yes",
+        "height": "13.5",
+        "name": "恆基花園 Jardim Hang Kei",
+        "name:pt": "Jardim Hang Kei",
+        "name:zh": "恆基花園"
+      },
+      "points": [
+        [
+          8.49,
+          -69.3
+        ],
+        [
+          56.41,
+          -68.65
+        ],
+        [
+          81.58,
+          -68.31
+        ],
+        [
+          129.57,
+          -67.66
+        ],
+        [
+          132.61,
+          -67.61
+        ],
+        [
+          132.21,
+          -38.48
+        ],
+        [
+          131.85,
+          -11.31
+        ],
+        [
+          128.02,
+          -11.36
+        ],
+        [
+          82.37,
+          -11.98
+        ],
+        [
+          58.11,
+          -12.3
+        ],
+        [
+          7.73,
+          -12.99
+        ],
+        [
+          8.11,
+          -41.51
+        ],
+        [
+          8.49,
+          -69.3
+        ]
+      ]
+    },
+    "tong_nam_ah_front": {
+      "type": "way",
+      "id": 328757044,
+      "version": 7,
+      "updated_at": "2023-08-25T09:35:01Z",
+      "url": "https://www.openstreetmap.org/way/328757044/history/7",
+      "tags": {
+        "addr:housenumber": "42-116",
+        "building": "residential",
+        "building:levels": "16",
+        "height": "55.1",
+        "name": "東南亞花園(B座)"
+      },
+      "points": [
+        [
+          -24.76,
+          36.16
+        ],
+        [
+          -25.33,
+          17.6
+        ],
+        [
+          -37.12,
+          17.35
+        ],
+        [
+          -37.03,
+          26.01
+        ],
+        [
+          -44.9,
+          26.09
+        ],
+        [
+          -45.0,
+          17.5
+        ],
+        [
+          -66.58,
+          17.72
+        ],
+        [
+          -66.67,
+          9.02
+        ],
+        [
+          -15.27,
+          8.29
+        ],
+        [
+          -15.69,
+          36.23
+        ],
+        [
+          -24.76,
+          36.16
+        ]
+      ]
+    },
+    "tong_nam_ah_podium": {
+      "type": "way",
+      "id": 328757047,
+      "version": 5,
+      "updated_at": "2024-10-02T03:59:58Z",
+      "url": "https://www.openstreetmap.org/way/328757047/history/5",
+      "tags": {
+        "building": "residential",
+        "height": "13.6",
+        "name": "東南亞花園 Tong Nam Ah Jardim",
+        "name:pt": "Tong Nam Ah Jardim",
+        "name:zh": "東南亞花園"
+      },
+      "points": [
+        [
+          -95.83,
+          9.34
+        ],
+        [
+          -66.67,
+          9.02
+        ],
+        [
+          -15.27,
+          8.29
+        ],
+        [
+          -15.69,
+          36.23
+        ],
+        [
+          -14.88,
+          62.8
+        ],
+        [
+          -22.55,
+          62.54
+        ],
+        [
+          -66.68,
+          63.03
+        ],
+        [
+          -95.25,
+          63.34
+        ],
+        [
+          -95.83,
+          9.34
+        ]
+      ]
+    },
+    "court": {
+      "type": "way",
+      "id": 404191640,
+      "version": 1,
+      "updated_at": "2016-03-17T07:10:07Z",
+      "url": "https://www.openstreetmap.org/way/404191640/history/1",
+      "tags": {
+        "leisure": "pitch"
+      },
+      "points": [
+        [
+          16.95,
+          25.95
+        ],
+        [
+          70.93,
+          25.77
+        ],
+        [
+          70.76,
+          58.77
+        ],
+        [
+          17.11,
+          58.47
+        ],
+        [
+          16.95,
+          25.95
+        ]
+      ]
+    },
+    "west_block": {
+      "type": "way",
+      "id": 1030068512,
+      "version": 2,
+      "updated_at": "2026-07-28T10:19:53Z",
+      "url": "https://www.openstreetmap.org/way/1030068512/history/2",
+      "tags": {
+        "highway": "residential",
+        "name": "羅馬街 Rua de Roma",
+        "name:pt": "Rua de Roma",
+        "name:zh": "羅馬街",
+        "oneway": "yes",
+        "surface": "asphalt"
+      },
+      "points": [
+        [
+          -149.84,
+          0
+        ],
+        [
+          -136.09,
+          0
+        ],
+        [
+          -23.3,
+          -0.01
+        ],
+        [
+          -18.09,
+          0
+        ],
+        [
+          -10.02,
+          0
+        ]
+      ]
+    },
+    "west_connector": {
+      "type": "way",
+      "id": 1030068515,
+      "version": 1,
+      "updated_at": "2022-02-10T14:49:29Z",
+      "url": "https://www.openstreetmap.org/way/1030068515/history/1",
+      "tags": {
+        "foot": "no",
+        "highway": "residential",
+        "name": "羅馬街 Rua de Roma",
+        "name:pt": "Rua de Roma",
+        "name:zh": "羅馬街",
+        "oneway": "yes",
+        "surface": "asphalt"
+      },
+      "points": [
+        [
+          -10.02,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  }
+}

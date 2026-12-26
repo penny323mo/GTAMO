@@ -1,0 +1,230 @@
+{
+  "build": "fb36110d203748dc8985",
+  "physicalDevice": false,
+  "visits": [
+    {
+      "site": "https://penny323mo.github.io/GTAMO-play/",
+      "engine": "chromium",
+      "renderer": "auto",
+      "distanceMetres": [
+        [
+          "roma",
+          4.0733
+        ],
+        [
+          "xian",
+          4.0016
+        ],
+        [
+          "alameda",
+          4.0733
+        ],
+        [
+          "garden",
+          4.0733
+        ],
+        [
+          "lotus",
+          4.0734
+        ],
+        [
+          "play",
+          4.0425
+        ],
+        [
+          "art",
+          4.0504
+        ],
+        [
+          "ccm",
+          4.0267
+        ],
+        [
+          "star",
+          4.0419
+        ],
+        [
+          "arc",
+          4.0693
+        ],
+        [
+          "wynn",
+          4.0742
+        ],
+        [
+          "mgm",
+          4.029
+        ],
+        [
+          "roma-night",
+          4.0733
+        ]
+      ],
+      "touch": [
+        "mobile-ccm",
+        "mobile-lotus"
+      ],
+      "screens": {
+        "guide-roma": "8166796a62f01dd63ebdf5918f3920a60a47b16461b8f952c3c85d485daf8b82",
+        "roma": "2b644d8fd6e0e98b874b0203a67f1a705f6337587731eeb54d5d42c36119e0ed",
+        "xian": "0318bc33596fe6b95688fcb7b92d651528eed4ebc9c76b630411c3c29bcc4cc7",
+        "alameda": "f53de0d558658f23a4a024b28db9baf656932447b71f5f25d1fa55959376ad95",
+        "garden": "1bc5d45118f760a1a946612e09b4655a99a05fd76f1a2cc9ee9bb104418dba23",
+        "guide-lotus": "35408ddde6d449acbf0d20883610187a19ad0c0a54acdb7bfa5cea41748e74ea",
+        "lotus": "625260384cad55b4fa60b72a81d2d1c2451c12cf0fd0d2e05471982ce49d0e06",
+        "play": "4542369170f4a7e402e0ab2f94aba541e8bef5a0c6a9d50ad52f5f27ef813074",
+        "art": "77b7b0997ecb42be8abf0c23b6e0a59a8b9743d98d20df6d25bd95d79b8f18eb",
+        "ccm": "fc7337bd12ff93b1b96d16477b3321ac028c0bc41f7a4ff30ace765c7d15e02e",
+        "guide-star": "5ca46f8cc5ea1644db5b3b4028fc8265bf5a160f35b6deb852f6aeb80e8ce46b",
+        "star": "36a8089a04a91f9085e55ac1f982b0a848d690ca668105103ca3aec92e4a29e6",
+        "arc": "dc662505f2647dbc012f3b1e3228a4fedc65ada69e4bf21a0faec8417c626ada",
+        "wynn": "e871b2601d3031d5904ff00a2d66de69f828dda30d6233c43af03087037955a8",
+        "mgm": "48c97ee36562ab15f0792c99b2fb882590f4ca8305dc25b347b3d583cbcc3172",
+        "roma-night": "7bf593c2d3752862687ee7fc26d7ab3519c6cbae13e6fb8185b4b2816fad188e",
+        "map-390": "7c0f032e60d1a0fa597f588f750316fdbeca354cfa6dcd07e5a4fb10ba9f094f",
+        "map-844": "1b10f0c52e851e19c3aaec70266f448458169212269ca64cd338bb53d84c92ab",
+        "map-320": "94d1daac85f974c8d46252848f53c71c8a8a816f3638fec5dd059e8a65973122",
+        "map-568": "197029e2f4e03b3cd885507dff80fa92d6f35324c93f01a36d37a87bd1fef6f1",
+        "mobile-ccm": "17fd9f8d2951feae3c924f1cea24b75d007b5d1694c6c7f421ea100f3ebd9c32",
+        "mobile-lotus": "1c248fd6afb32abf2e5f5af6555c300696756b456b8b531b08f7726c36ee9660"
+      }
+    },
+    {
+      "site": "https://gtamo.vercel.app/",
+      "engine": "webkit",
+      "renderer": "webgl",
+      "distanceMetres": [
+        [
+          "roma",
+          4.0733
+        ],
+        [
+          "xian",
+          4.0016
+        ],
+        [
+          "alameda",
+          4.0733
+        ],
+        [
+          "garden",
+          4.0733
+        ],
+        [
+          "lotus",
+          4.0734
+        ],
+        [
+          "play",
+          4.0425
+        ],
+        [
+          "art",
+          4.0504
+        ],
+        [
+          "ccm",
+          4.0267
+        ],
+        [
+          "star",
+          4.0419
+        ],
+        [
+          "arc",
+          4.0693
+        ],
+        [
+          "wynn",
+          4.0742
+        ],
+        [
+          "mgm",
+          4.029
+        ],
+        [
+          "roma-night",
+          4.0733
+        ]
+      ],
+      "touch": [
+        "mobile-ccm",
+        "mobile-lotus"
+      ],
+      "screens": {
+        "guide-roma": "c7f3652d959a861c4ec8f0ee3a99362a06d81b952a3e4c26c2a78384382c5373",
+        "roma": "efa3a036c17a43d999d847a557e2b2e15c892d853f77977603bb5ba9a131be9d",
+        "xian": "cb891958209ca84ae6c72cf6e03d762aea3fcd530432f45de531733152fd4654",
+        "alameda": "6b4323109913b438732a77e2750e6d0f44ab5a6e735349d47136566c25c1e3b0",
+        "garden": "09802634e459355a044ed64b024e8286b0c8a0a33522bf2efaa3153b1586d1b6",
+        "guide-lotus": "a97387e9c1722ea05b2bedfbc03b5419e883dd5fdaa766c74ea0f375031df1df",
+        "lotus": "b513c8cb5e9417ca4b4295d8c1fd464dc16654327fd97aa654b4006742ae0869",
+        "play": "f3496dd1dbd0e0c10c90e567ba3c79d4793e72ee6b3be4efc95ced709f2c7698",
+        "art": "78e71a6595cd41f77733e726e960e02d5ec1b14d56e1e9b55bfc281c81623525",
+        "ccm": "4775f3d5184c6d29952c0ecb407e05ed7fc34f46ed29a74a2232d2b5373ec725",
+        "guide-star": "3c1f354c738e61c84eb00c73f01b7102ab6a4aa2fd08a3fc1b153d871ca15888",
+        "star": "1e9bd0b3961dd6e7f51f376f5dcfbbbfdcde3b689f5cba0a8039bd17f071d4f9",
+        "arc": "98d168899b70b2c31c4fc1bfe07b361484a09fca15209dcba209cb58a1c86700",
+        "wynn": "22efd0d177d2ebf72961d87a1cc15883d865616c75208f1661064008166b7383",
+        "mgm": "86dff7b0feed15774fc7b281fc6b33722faa69ac6be96c4cf57bbf5bf7704292",
+        "roma-night": "d386b16e80ab2bc12cd87aa1f4fd46cab8d56846d4bac3eb72f7773d2e6cdbb8",
+        "map-390": "b2a27a834399cf148c129dbe5eccc3f8eb40a4d41d536393cbaaf7db07c68524",
+        "map-844": "315e40cc6f532671b21862b0ffbc59c2797c73961dffdd902fdbe3e0fbcdbcf1",
+        "map-320": "c4c175cf3b92a6e3392e181371eff9a41dc6f042c6e654f3920880ee482a966f",
+        "map-568": "d4f9e166e2a1ae3b2a23db346e8cf278a43b91b344a136fe2342c897c5eabfda",
+        "mobile-ccm": "4bda1d81a52960d58397abf17462520dec71eff2422b18ad7f17c6299cd2b0d6",
+        "mobile-lotus": "784cbda5a3ce0c5a155bd029cecf4ccb3824e27cc9f672e241015fd66e9a9fad"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "engine": "chromium",
+      "site": "local",
+      "metres": 100,
+      "timing": {
+        "zoneChanges": [
+          {
+            "frame": 1090,
+            "x": 106.10333657637239,
+            "z": -10.560000000008154,
+            "from": 3,
+            "to": 4,
+            "elapsedMs": 16.299999952316284
+          }
+        ],
+        "observedFps": 60.00666143810357,
+        "p95FrameMs": 18.700000047683716,
+        "worstFrameMs": 25.5,
+        "framesOver33ms": 0,
+        "stalls100ms": [],
+        "physicalDeviceAcceptance": "UNTESTED"
+      },
+      "offlineReload": true
+    },
+    {
+      "engine": "webkit",
+      "site": "local",
+      "metres": 100,
+      "timing": {
+        "zoneChanges": [
+          {
+            "frame": 1075,
+            "x": 106.10333657637239,
+            "z": -10.560000000008154,
+            "from": 3,
+            "to": 4,
+            "elapsedMs": 16
+          }
+        ],
+        "observedFps": 59.95487267648007,
+        "p95FrameMs": 19,
+        "worstFrameMs": 40,
+        "framesOver33ms": 1,
+        "stalls100ms": [],
+        "physicalDeviceAcceptance": "UNTESTED"
+      },
+      "offlineReload": true
+    }
+  ]
+}

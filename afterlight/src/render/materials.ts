@@ -1,0 +1,50 @@
+import {DoubleSide,MeshStandardMaterial,NoColorSpace,RepeatWrapping,SRGBColorSpace,Vector2,type Texture} from 'three'
+import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
+import {lawnTile} from '../roma/plaza-stone.ts'
+import type {Display} from './engine.ts'
+
+interface Finish {color:Texture;normal:Texture;arm:Texture}
+export type Surfaces={grass?:Texture;road:Finish;slab:Finish;walk:Finish;dispose:()=>void}
+
+export async function loadSurfaces(view:Display):Promise<Surfaces>{
+  const loader=new KTX2Loader().setWorkerLimit(2)
+  loader.detectSupport(view.renderer)
+  const maps:Texture[]=[]
+  const dispose=()=>{for(const map of maps)map.dispose();maps.length=0}
+  async function read(id:string,channel:'diff'|'nor_gl'|'arm'){
+    const t=await loader.loadAsync('./assets/'+id+'_'+channel+'_1k.ktx2')
+    t.name=id+' '+channel
+    t.wrapS=t.wrapT=RepeatWrapping
+    t.colorSpace=channel==='diff'?SRGBColorSpace:NoColorSpace
+    t.anisotropy=8
+    t.userData.sharedSurface=true
+    maps.push(t)
+    return t
+  }
+  async function material(id:string){
+    const [color,normal,arm]=await Promise.all([read(id,'diff'),read(id,'nor_gl'),read(id,'arm')])
+    return {color,normal,arm}
+  }
+  try{
+    const [road,slab,walk]=await Promise.all([material('asphalt_03'),material('brushed_concrete_04'),material('concrete_pavement')])
+    const grass=lawnTile()
+    grass.userData.sharedSurface=true;maps.push(grass)
+    return {road,slab,walk,grass,dispose}
+  }catch(e){dispose();throw e}finally{loader.dispose()}
+}
+function stone(f:Finish,scale:number){
+  return new MeshStandardMaterial({map:f.color,normalMap:f.normal,normalScale:new Vector2(scale,scale),
+    roughnessMap:f.arm,aoMap:f.arm,aoMapIntensity:.88,roughness:.96,metalness:0,side:DoubleSide})
+}
+export function asphaltMaterial(f:Finish){
+  const m=stone(f,.56)
+  m.color.setRGB(.53,.65,.78)
+  m.name='Basalt aggregate'
+  return m
+}
+export function pavementMaterial(f:Finish){
+  const m=stone(f,.48)
+  m.color.setRGB(1.21,1.18,1.15)
+  m.name='Brushed granite concrete'
+  return m
+}

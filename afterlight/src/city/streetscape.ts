@@ -1,0 +1,58 @@
+import {Group,Mesh,MeshStandardMaterial} from 'three';
+import {StreetInstances} from './street-instances.ts';
+import {publicWorks} from './street-hardware.ts';
+import type {View} from '../world/stream.ts';
+import type {Obstacle} from '../sim/physics.ts';
+import {StreetPlan,type Light,type Plant} from './street-placement.ts';
+
+export class Streetscape extends Group {
+  private view:View;
+  private plan:StreetPlan;
+  private plants:Plant[]=[];
+  private lights:Light[]=[];
+  private guards:Obstacle[]=[];
+  private built=false;
+  private instances?:StreetInstances;
+  private hardware:Mesh<import('three').BufferGeometry,MeshStandardMaterial>[]=[];
+  constructor(view:View) {
+    super();
+    this.name='Streetscape';
+    this.view=view;
+    this.plan=new StreetPlan(view);
+  }
+  get obstacles(){return this.plan.obstacles;}
+  get lamps(){return this.plan.lamps;}
+  get stops(){return this.plan.stops;}
+  get plaques(){return this.plan.plaques;}
+  get counts(){return {trees:this.plan.trees.length,lamps:this.plan.poles.length,
+    plaques:this.plaques.length,rails:this.plan.rails.length,stops:this.stops.length,
+    shelters:this.stops.filter(s=>s.kind==='shelter').length};}
+  lamp(x:number,z:number,yaw:number,road:Light['road']){this.lights.push({x,z,yaw,road});}
+  tree(x:number,z:number,yaw:number,seed:number){this.plants.push({x,z,yaw,seed});}
+  rail(item:Obstacle){this.guards.push(item);}
+  finish(){
+    if(this.built)return;
+    this.built=true;
+    this.plan.collect(this.view,this.lights,this.plants,this.guards);
+    this.instances=new StreetInstances(this.plan);this.add(this.instances);
+    const works=publicWorks(this.plan);
+    if(!works.body.empty){
+      const m=new Mesh(works.body.geometry(),new MeshStandardMaterial({vertexColors:true,roughness:.51,metalness:.38}));
+      m.castShadow=m.receiveShadow=true;
+      m.name='Street · railings';
+      this.hardware.push(m);this.add(m);
+    }
+    this.update(this.view,0,0);
+    this.plants.length=0;this.lights.length=0;this.guards.length=0;
+  }
+  update(camera:{x:number;z:number;y?:number},night:number,wet:number){
+    this.instances?.update(camera,night,wet);
+  }
+  dispose(){
+    this.instances?.dispose();
+    for(const mesh of this.hardware){mesh.material.dispose();mesh.geometry.dispose();}
+    this.hardware.length=0;
+    this.removeFromParent();
+    this.clear();
+  }
+}

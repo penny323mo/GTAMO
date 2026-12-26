@@ -1,0 +1,34 @@
+[
+  {
+    "title":"MakeHuman Community MPFB2 bundled art data (base, targets and human skeleton)",
+    "source":"https://github.com/makehumancommunity/mpfb2/blob/30c159e4632ce72a6c0c6ec9650987cf432608cc/LICENSE.md",
+    "license":"CC0-1.0 section C",
+    "origin":"https://codeload.github.com/makehumancommunity/mpfb2/zip/30c159e4632ce72a6c0c6ec9650987cf432608cc",
+    "sha256":"baf69086f830150770a4ff4cad5e57adaf5b8be35def8daf9b962b9528acb72a",
+    "prefix":"mpfb"
+  },
+  {
+    "title":"MakeHuman system assets, MakeHuman Community (skin, hair, eye, brow, eyelash and trainer sources)",
+    "source":"https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+    "license":"CC0-1.0",
+    "origin":"https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+    "sha256":"b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+    "prefix":"system"
+  },
+  {
+    "title":"Polo t-shirt by Namuhekam (namuhekam_male_polo_shirt)",
+    "source":"https://static.makehumancommunity.org/assets/assetpacks/shirts01.html",
+    "license":"CC0-1.0",
+    "origin":"https://files1.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip",
+    "sha256":"a5a723b0e84a109bb190fcfeac7f1de4138d875da3e30fe5b3340eac9f38bcd3",
+    "prefix":"clothes/namuhekam_male_polo_shirt"
+  },
+  {
+    "title":"Cargo pants by Cortu Johnstone (cortu_cargo_pants)",
+    "source":"https://static.makehumancommunity.org/assets/assetpacks/pants01.html",
+    "license":"CC0-1.0",
+    "origin":"https://files1.makehumancommunity.org/asset_packs/pants01/pants01_cc0.zip",
+    "sha256":"e4e0ec60db34f279be291a83cfd7b342a7c5cf09bb7676682a5f39f4f6ac4ad9",
+    "prefix":"clothes/cortu_cargo_pants"
+  }
+]

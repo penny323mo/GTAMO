@@ -1,0 +1,208 @@
+import {
+ Color,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,Vector3,
+} from 'three'
+import {streetTree,barkMap,foliageMap} from '../city/street-trees.ts'
+import {contains} from '../world/index.ts'
+import type {Obstacle} from '../sim/physics.ts'
+import {projectToSegment,type Point} from '../world/types.ts'
+import {Form,random,tau,type V} from './furnish-form.ts'
+import {awayFromDeck,lake,basin} from './plaza-profile.ts'
+import {plazaWays} from './plaza-data.ts'
+
+export const parkPaths=Object.entries(plazaWays)
+ .filter(([s])=>![402108664,402108665,692801651,692801652,692801655,1124912240,297728776].includes(+s))
+ .map(([id,points])=>({id:+id,points,width:[405596060,1115724761,1124600581].includes(+id)?6.05:2.34}))
+function space(x:number,z:number,r:number){
+ if(contains(x,z,lake)||contains(x,z,basin)||!awayFromDeck(x,z,r+.3))return false
+ if(z<148&&Math.hypot(x+185.83,z-36.4)<13.3)return false
+ for(const {points,width} of parkPaths)for(let i=1;i<points.length;i++){
+   if(projectToSegment(x,z,points[i-1],points[i]).distance<width/2+r)return false
+ }
+ return true
+}
+export type Tree={x:number;z:number;size:number;phase:number;tint:number;near?:boolean;shown?:boolean}
+export function grove(parent:Group,colliders:Obstacle[],sites:Tree[],range=Infinity){
+ const near=streetTree(true,0),far=streetTree(false,0)
+ const bark=barkMap(),mask=foliageMap()
+ const wood=new MeshStandardMaterial({map:bark,bumpMap:bark,bumpScale:.013,vertexColors:true,roughness:.91,color:0xa18f7a})
+ const leaf=new MeshStandardMaterial({vertexColors:true,map:mask,roughness:.93,color:0x9eac89,alphaTest:.42,alphaToCoverage:true,side:DoubleSide})
+ const batches=[near,far].map(({trunk,leaves},i)=>{
+  const a=new InstancedMesh(trunk,wood,sites.length),b=new InstancedMesh(leaves,leaf,sites.length)
+  for(const m of [a,b]){
+    m.name='park · '+(i?'distant ':'')+(m===a?'bark':'foliage')
+    m.castShadow=!i;m.receiveShadow=true;m.instanceMatrix.setUsage(DynamicDrawUsage)
+    parent.add(m)
+  }
+  return {a,b}
+ })
+ for(const t of sites)colliders.push({x:t.x,z:t.z,width:.325*t.size,depth:.325*t.size,height:2.5*t.size,yaw:t.phase})
+ const m=new Matrix4(),scale=new Vector3(),tint=new Color()
+ let x=Infinity,z=Infinity
+ return (px:number,pz:number)=>{
+  if(Math.abs(px-x)+Math.abs(pz-z)<1.7)return
+  x=px;z=pz
+  let dirty=false
+  for(const t of sites){
+    const close=(t.x-x)**2+(t.z-z)**2 < (t.near?34:31)**2
+    const shown=(t.x-x)**2+(t.z-z)**2<range*range
+    if(close!==t.near||t.shown!==shown)dirty=true
+    t.near=close;t.shown=shown
+  }
+  if(!dirty)return
+  for(const {a,b} of batches)a.count=b.count=0
+  for(const t of sites){
+    if(!t.shown)continue
+    const {a,b}=batches[t.near?0:1]
+    const r=t.size
+    m.makeRotationY(t.phase).scale(scale.set(r*(1.59+.32*t.tint),r*(1.058+.131*Math.cos(t.phase)),
+      r*(1.31+.23*Math.sin(t.phase)))).setPosition(t.x,-.009,t.z)
+    a.setMatrixAt(a.count++,m)
+    tint.setRGB(.72+t.tint*.67,.69+t.tint*.43,.435+t.tint*.25)
+    b.setColorAt(b.count,tint);b.setMatrixAt(b.count++,m)
+  }
+  for(const {a,b} of batches)for(const mesh of [a,b]){
+    mesh.visible=mesh.count>0
+    mesh.instanceMatrix.needsUpdate=true
+    if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+    mesh.boundingSphere=null
+  }
+ }
+}
+
+/** Curved, feathered palm fronds, each cut into individual leaflets. */
+export function palm(){
+ const f=new Form(),rng=random(583403)
+ for(let k=0;k<18;k++){
+   const h=6.1*k/18,w=.177-.065*k/18+(k<2?.07:0)
+   f.pipe([.17*Math.sin(h*.42),h,0],[.17*Math.sin((h+.34)*.42),h+.343,0],w,w*.876,k%3===0?0x807363:0x877c6e,8,false)
+ }
+ f.column(.105,0,[[5.84,.192],[6.4,.23],[6.55,.124]],0x626634)
+ for(let j=0;j<14;j++){
+  const angle=j*2.39996,d=1.77+rng()*1.23,u=Math.sin(angle),v=Math.cos(angle)
+  const h=.69+rng()*1.66,dy=1.46+rng()*2.6
+  const at=(t:number,side:number,drop:number):V=>[.105+u*d*t+side*v,6.46+h*t*1.7-dy*t*t-drop,v*d*t-u*side]
+  const hue=[0x42592b,0x4e6932,0x5d7938,0x537332][j%4]
+  for(let i=0;i<16;i++){
+    const t=i/16,q=(i+1)/16
+    f.pipe(at(t,0,0),at(q,0,0),.038*(1-t)+.008,.038*(1-q)+.008,0x84904a,4,false)
+    const w=(.045+.435*Math.sin(Math.PI*t)**.63)*(.93+.12*rng())
+    for(const s of [-1,1]){
+      const a=at(t,0,0),b=at(t+.044,0,0),c=at(q+.107,s*w*.68,w*.86)
+      f.quad(a,b,c,at(t+.103,s*w,w*.63),hue,.82+.41*rng())
+    }
+  }
+ }
+ return f.geometry()
+}
+
+/** Clumps of broad, arching pond leaves. Their centre ribs curl to different
+ * lengths and tilt each blade independently, including geometry below the lip. */
+export function understory(){
+ const f=new Form(),rng=random(5515)
+ for(let i=0;i<24;i++){
+   const a=2.39996*i,u=Math.sin(a),v=Math.cos(a),h=.38+.61*rng(),r=.27+.48*rng()
+   const l=.073+.072*rng(),hex=[0x395920,0x4c772b,0x6b8c39,0x789143,0x497038][i%5]
+   const droop=.29+rng()*.45,bend=(rng()-.5)*.466,tilt=(rng()-.5)*.16
+   const at=(t:number,side:number):V=>{
+     const f=Math.sin(t*Math.PI)**.73,w=(.009+l*f)*side
+     const s=r*(.61*t*t+.39*t),y=h*(1.52*t-droop*t*t)+f*.16-.027
+     return [s*u+v*(t*t*bend+w),y-.066*f*Math.abs(side)+f*side*tilt,s*v-u*(t*t*bend+w)]
+   }
+   for(const side of [-1,1]){
+     let p=at(0,0),q=at(0,side)
+     for(const t of [.29,.64,.883,1]){
+       const k=at(t,side),n=at(t,0)
+       f.quad(p,q,k,n,hex,(side<0?.89:1.17)*(.5+t*.57))
+       p=n;q=k
+     }
+   }
+ }
+ return f.geometry()
+}
+export function plants(parent:Group,name:string,geometry:ReturnType<typeof palm>,locations:Point[],size:number,rng:()=>number){
+ const mat=new MeshStandardMaterial({vertexColors:true,roughness:.85,side:DoubleSide})
+ const mesh=new InstancedMesh(geometry,mat,locations.length)
+ const m=new Matrix4(),s=new Vector3(),c=new Color()
+ const instanceData:{model:Matrix4;colour:Color;x:number;z:number}[]=[]
+ mesh.receiveShadow=true;mesh.castShadow=name==='palm';mesh.name='park · '+name
+ locations.forEach(([x,z],i)=>{
+   const k=size*(.82+rng()*.36)
+   m.makeRotationY(tau*rng()).scale(s.set(k,k*(.81+.39*rng()),k)).setPosition(x,0,z)
+   c.setScalar(.64+.51*rng())
+   mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)
+   instanceData.push({model:m.clone(),colour:c.clone(),x,z})
+ })
+ parent.add(mesh)
+ let px=Infinity,pz=Infinity
+ const radius=name==='palm'?437:98
+ return (x:number,z:number)=>{
+   if(Math.abs(x-px)+Math.abs(z-pz)<2.4)return
+   px=x;pz=z
+   mesh.count=0
+   for(const t of instanceData){
+     if((x-t.x)**2+(z-t.z)**2>radius*radius)continue
+     mesh.setMatrixAt(mesh.count,t.model);mesh.setColorAt(mesh.count++,t.colour)
+   }
+   mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true
+   if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+   mesh.boundingSphere=null
+ }
+}
+
+export function greenery(parent:Group,colliders:Obstacle[]){
+ const rng=random(168581),sites:Tree[]=[],palms:Point[]=[],ground:Point[]=[]
+ // Paired shade trees overhang the axial walk. The east and west footpaths and diagonal spurs stay clear.
+ for(let j=0;j<=31;j++)for(const side of [-1,1]){
+  const z=-134+j*6.97+rng(),x=-186.2+.0034*z+side*(4.23+.95*rng())
+  if(space(x,z,.58))sites.push({x,z,size:1.26+.64*rng(),phase:tau*rng(),tint:rng()})
+ }
+ // Mature trees close the view above the north landing while the bridge itself stays clear.
+ for(const p of [[-191.53,83.9],[-180.38,85.45],[-191.74,77.84],[-178.7,77.1],[-174.15,97.94],
+  [-174.06,107.7],[-173.4,114.1],[-169.54,129.18],[-198.56,120],[-201.3,91.4]]){
+   const [x,z]=p
+   if(space(x,z,.47)&&!sites.some(t=>Math.hypot(t.x-x,t.z-z)<3.17))sites.push({x,z,size:1.42+.41*rng(),phase:rng()*tau,tint:rng()})
+ }
+ for(let z=-137;z<144;z+=8.67)for(const row of [-212,-202,-197,-173,-162]){
+   const x=row+(rng()-.5)*4.27,t=z+2.7*rng()
+   if(!space(x,t,1.14)||sites.some(p=>Math.hypot(p.x-x,p.z-t)<5.53))continue
+   sites.push({x,z:t,size:.89+rng()*.69,phase:rng()*tau,tint:rng()})
+ }
+ for(let j=0;j<6;j++)for(const side of [-1,1]){
+   const p:Point=[-186.24+side*(13.7+j*.42),171+j*9.21]
+   if(!space(...p,.32))continue
+   palms.push(p);colliders.push({x:p[0],z:p[1],width:.43,depth:.43,yaw:0,height:6.22})
+ }
+ for(let i=0;i<510;i++){
+   const z=rng()*284-143,x=-214+rng()*55
+   if(!space(x,z,.43))continue
+   ground.push([x,z])
+ }
+ for(const sign of [-1,1])for(let i=0;i<215;i++){
+   const z=i*1.022-135+.28*rng(),x=-185.96+.0035*z+sign*(3.95+rng()*.805)
+   if((i%17<3)||!space(x,z,.42)||[19.5,1.4,56.6,80,-127,-102,-62,-24].some(t=>Math.abs(t-z)<1.34))continue
+   ground.push([x,z])
+ }
+ for(const [x,z] of lake){
+   const a=(x+185.6),b=(z-115),r=Math.hypot(a,b)
+   for(let j=0;j<3;j++){
+     const q:Point=[x+a/r*(.71+j*.36)+rng()*.56,z+b/r*(.71+j*.57)+rng()*.39]
+     if(q[1]<140&&space(...q,.23))ground.push(q)
+   }
+ }
+ for(let i=0;i<16;i++){
+   const a=i*2.4,p:Point=[-180.28+Math.cos(a)*1.36,114.3+Math.sin(a)*1.63]
+   if(contains(...p,lake)&&awayFromDeck(...p,.72))ground.push(p)
+ }
+ for(const [x,z] of [[-193.7,110.72],[-191.71,125.4],[-177.27,124.86]]){
+    for(let j=0;j<14;j++){
+      const p:Point=[x+(rng()-.5)*2.54,z+(rng()-.5)*2.28]
+      if(contains(...p,lake)&&awayFromDeck(...p,.71))ground.push(p)
+    }
+ }
+ const trees=grove(parent,colliders,sites)
+ const palmTrees=plants(parent,'palm',palm(),palms,1.05,rng)
+ const shrubs=plants(parent,'broadleaf',understory(),ground,1.041,rng)
+ return {sites,ground,palms,update(x:number,z:number){
+   trees(x,z);palmTrees(x,z);shrubs(x,z)
+ }}
+}

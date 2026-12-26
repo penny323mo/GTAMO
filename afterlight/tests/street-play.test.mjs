@@ -1,0 +1,165 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Group} from 'three'
+import {Walker} from '../src/sim/walk.ts'
+import {Physics} from '../src/sim/physics.ts'
+import {StreetPlay} from '../src/life/street-play.ts'
+import {StreetLife} from '../src/life/street-life.ts'
+import {StreetFleet} from '../src/life/player-fleet.ts'
+import {createParked} from '../src/roma/parked.ts'
+import {createPerson} from '../src/actors/index.ts'
+
+await Physics.init()
+function fixture(t){
+ const world=new Physics(),player=new Walker(world,24,-10.56)
+ const scene=new Group(),hero=createPerson({variant:0}),parked=createParked([{x:0,z:0,yaw:0,kind:'car',seed:441}])
+ const life=new StreetLife(scene,[]),notices=[],msgs=x=>notices.push(x)
+ const play=new StreetPlay(world,player,life,hero,scene,()=>false,msgs)
+ const sync=()=>world.replace(parked.colliders)
+ sync()
+ play.fleet=new StreetFleet(world,player,hero.root,scene,[],parked,sync)
+ scene.add(hero.root,parked)
+ const people=[]
+ let drive
+ const held=new Set(),pressed=new Set()
+ const keys={yaw:Math.PI/2,pitch:.085,down:(...codes)=>codes.some(c=>held.has(c)),
+  take:key=>pressed.delete(key),reset:()=>{held.clear();pressed.clear()}}
+ const tick=(count=1,...tap)=>{
+   for(const k of tap)pressed.add(k)
+   for(let i=0;i<count;i++){
+    drive=play.input(keys,drive)
+    play.advance(1/60,drive,people)
+   }
+ }
+ t.after(()=>{play.dispose();hero.dispose();parked.dispose();world.dispose()})
+ return {play,world,scene,life,tick,people,keys,player,notices,held,get drive(){return drive}}
+}
+test('a low rail screening the nearest can leaves a reachable bin selectable and collectible',t=>{
+ const f=fixture(t),p=f.player
+ p.place(24.7,-9.9,.105)
+ p.yaw=f.keys.yaw=0
+ f.world.replace([{x:24.5,z:-9.42,width:.18,depth:.025,height:.28,yaw:0}])
+ assert.equal(f.play.props.nearest(p)?.id,'N-can-24.48')
+ assert.equal(f.play.props.reachable(p)?.id,'N-bin-25.54')
+ assert.equal(f.play.state().near,'N-bin-25.54')
+ f.tick(1,'KeyE')
+ assert.equal(f.play.props.held?.id,'N-bin-25.54')
+ f.play.cancelActions()
+ assert.equal(f.play.props.held,undefined)
+ f.world.replace([])
+ assert.equal(f.play.state().near,'N-can-24.48')
+})
+
+test('fixed-step throw, recovery, drop and travel never duplicate a carried prop',t=>{
+ const {play,tick,player}=fixture(t)
+ assert.equal(play.state().near,'N-can-24.48')
+ tick(1,'KeyE')
+ assert.equal(play.props.held.id,'N-can-24.48')
+ tick(1,'KeyE')
+ tick(22)
+ assert.ok(play.props.held)
+ assert.equal(play.state().thrown,0)
+ tick()
+ assert.equal(play.props.held,undefined)
+ assert.equal(play.state().thrown,1)
+ tick(5,'KeyE')
+ tick(32)
+ assert.equal(play.state().thrown,1)
+ assert.equal(play.state().pose,null)
+ const bin=play.props.items.find(o=>o.id==='N-bin-25.54')
+ player.place(bin.position.x,bin.position.z-.77)
+ tick(1,'KeyE')
+ assert.equal(play.props.held,bin)
+ tick(1,'KeyH')
+ assert.equal(play.props.held,undefined)
+ tick(90)
+ tick(1,'KeyE')
+ assert.ok(play.props.held)
+ play.leave()
+ assert.equal(play.props.held,undefined)
+ assert.equal(play.state().pose,null)
+})
+test('enter locks out stale movement and attacks, only a stopped motor exits',t=>{
+ const f=fixture(t)
+ f.player.place(-1.51,.16)
+ f.held.add('ShiftLeft')
+ f.tick(1,'KeyE','KeyF','Space')
+ assert.equal(f.drive?.kind,'car')
+ assert.equal(f.held.size,0)
+ assert.equal(f.play.state(f.drive).pose,null)
+ f.drive.speed=3
+ f.tick(1,'KeyE')
+ assert.ok(f.drive.seated&&f.notices.length)
+ f.drive.speed=0
+ f.tick(1,'KeyE')
+ assert.equal(f.drive,undefined)
+ assert.equal(f.play.state().prompt,'上車')
+ f.tick(1,'KeyE')
+ assert.equal(f.drive.kind,'car')
+ f.play.leave(f.drive)
+ assert.ok(!f.drive.seated&&!f.play.fleet.curb)
+})
+test('exit is only offered after decelerating in either direction',t=>{
+ const f=fixture(t)
+ f.player.place(-1.51,.16)
+ f.tick(1,'KeyE')
+ for(const v of [8,-3.25,-1.001,1.001]){
+   f.drive.speed=v
+   assert.equal(f.play.state(f.drive).action,'none')
+   assert.equal(f.play.state(f.drive).prompt,'')
+   f.tick(1,'KeyE')
+   assert.ok(f.drive.seated)
+ }
+ for(const v of [-1,0,.75,1]){
+   f.drive.speed=v
+   assert.equal(f.play.state(f.drive).action,'exit')
+   assert.equal(f.play.state(f.drive).prompt,'落車')
+ }
+})
+test('conversation is stable, attack, guard and counter use a real resident with a pose',t=>{
+ const f=fixture(t)
+ f.player.place(11,-7)
+ f.people.push({id:5,variant:2,x:12.05,y:0,z:-7,yaw:-Math.PI/2,visible:true,activity:'walk'})
+ f.tick()
+ f.tick(2,'KeyE')
+ const first=f.play.encounters.hud.dialogue
+ assert.ok(first)
+ assert.ok(f.life.encounters.holds(5))
+ assert.equal(f.play.state().pose,'talk')
+ f.tick(2,'KeyE')
+ assert.notEqual(f.play.encounters.hud.dialogue,first)
+ f.tick(12,'KeyF')
+ assert.equal(f.play.encounters.hud.hostiles,1)
+ assert.equal(f.play.encounters.hud.targetHp,46)
+ f.held.add('KeyQ')
+ let waited=0
+ while(!f.play.encounters.hud.canCounter&&++waited<132)f.tick()
+ assert.ok(f.play.encounters.hud.canCounter)
+ f.tick(10,'KeyF')
+ assert.equal(f.play.encounters.hud.targetHp,16)
+ assert.equal(f.play.state().pose,'counter')
+ f.play.leave()
+ assert.equal(f.play.encounters.hud.hostiles,0)
+ assert.equal(f.life.encounters.holds(5),false)
+})
+
+test('a nearby conversation partner moving sideways remains in front during a block and counter',t=>{
+ const f=fixture(t)
+ f.player.place(26.897,-10.56,.105)
+ const n={id:1181122989,variant:2,x:27.625,y:.105,z:-9.69,yaw:-Math.PI/2,visible:true,activity:'walk'}
+ f.people.push(n)
+ f.tick();f.tick(2,'KeyE')
+ assert.equal(f.play.state().pose,'talk')
+ f.tick(1,'KeyF')
+ n.x=27.3655
+ f.tick(12)
+ assert.equal(f.play.encounters.hud.targetHp,46)
+ f.held.add('KeyQ')
+ let waited=0
+ while(!f.play.encounters.hud.canCounter&&++waited<110)f.tick()
+ assert.ok(f.play.encounters.hud.canCounter)
+ assert.equal(f.play.encounters.hud.hp,100)
+ f.tick(10,'KeyF')
+ assert.equal(f.play.encounters.hud.targetHp,16)
+ assert.equal(f.keys.yaw,Math.PI/2)
+})

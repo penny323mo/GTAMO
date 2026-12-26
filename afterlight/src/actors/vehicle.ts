@@ -1,0 +1,97 @@
+import { DoubleSide, Group, MeshBasicMaterial, MeshStandardMaterial, Skeleton, SkinnedMesh, Sphere, Vector3 } from 'three'
+import { chassis, designs, wheelGeometry, type Assembly, type Chassis, type VehicleKind, type VehicleState } from './chassis.ts'
+import { steerControl } from './mounts.ts'
+import { Surface } from './mesh.ts'
+import { motorcycle } from './motorcycle.ts'
+import { transit } from './transit.ts'
+import { saloon } from './saloon.ts'
+
+function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number) {
+  const parts: Assembly = { body: new Surface(), windows: new Surface(), lamps: new Surface(), rig, paint }
+  wheelGeometry(parts)
+  if (kind === 'car') saloon(parts)
+  if (kind === 'bike') motorcycle(parts)
+  if (kind === 'bus') transit(parts)
+  const body = parts.body.geometry()
+  const windows = parts.windows.geometry()
+  const lamps = parts.lamps.geometry()
+  const finish = new MeshStandardMaterial({ vertexColors:true, roughness:.43, metalness:.24 })
+  const glazing = new MeshStandardMaterial({
+    vertexColors:true, roughness:.17, metalness:.25, transparent:true, opacity:.53, depthWrite:false, side:DoubleSide
+  })
+  glazing.forceSinglePass = true
+  return { body, windows, lamps, finish, glazing, users: 0 }
+}
+const stock = new Map<string, ReturnType<typeof buildVehicle>>()
+
+export function createVehicle(kind: VehicleKind, color?: number) {
+  const root = new Group()
+  root.name = kind
+  const paint = color ?? designs[kind].colour
+  const rig = chassis(kind)
+  const key = kind + '-' + paint.toString(16)
+  const model = stock.get(key) ?? buildVehicle(kind, rig, paint)
+  stock.set(key, model)
+  model.users++
+  const body = new SkinnedMesh(model.body, model.finish)
+  const glazing = new SkinnedMesh(model.windows, model.glazing)
+  const lamps = new SkinnedMesh(model.lamps, new MeshBasicMaterial({ vertexColors:true, toneMapped:false }))
+  body.name = 'body'
+  glazing.name = 'glazing'
+  lamps.name = 'lights'
+  body.castShadow = body.receiveShadow = true
+  lamps.material.color.setScalar(.3)
+  body.add(rig.root)
+  root.add(body, glazing, lamps, rig.seat)
+  root.updateMatrixWorld(true)
+  const skeleton = new Skeleton(rig.bones)
+  body.bind(skeleton)
+  for (const skin of [glazing, lamps]) skin.bind(skeleton, body.bindMatrix)
+  const clip = new Sphere(new Vector3(0, rig.d.radius * 2, 0), kind === 'bus' ? 5.95 : kind === 'bike' ? 1.57 : 2.95)
+  for (const skin of [body, glazing, lamps]) skin.boundingSphere = clip.clone()
+  let disposed = false
+  return {
+    root,
+    seat: rig.seat,
+    pose(state: VehicleState) {
+      if (disposed) return
+      const spin = state.distance / rig.d.radius % (Math.PI * 2)
+      const yaw = Math.max(-.67, Math.min(.67, state.steer))
+      steerControl(kind, yaw, rig.steering.quaternion)
+      const damage = Math.max(0, Math.min(1, state.damage ?? 0))
+      const open = Math.max(0, Math.min(1, state.door ?? 0))
+      for (const wheel of rig.wheels) {
+        wheel.yaw.rotation.y = wheel.front ? yaw : 0
+        if (kind === 'bike' && wheel.front) {
+          const trail = wheel.point[2] - rig.steering.position.z
+          wheel.yaw.position.x = Math.sin(yaw) * trail
+          wheel.yaw.position.z = rig.steering.position.z + Math.cos(yaw) * trail
+        }
+        wheel.spin.rotation.x = spin
+      }
+      if (kind === 'car') rig.door.rotation.y = 1.14 * open
+      if (kind === 'bus') {
+        rig.door.position.x = rig.d.hinge[0] + .105 * Math.min(1, open * 4)
+        rig.door.position.z = rig.d.hinge[2] - 1.034 * Math.max(0, (open-.25)/.75)
+      }
+      rig.nose.rotation.set(.131 * damage, .069 * damage, -.055 * damage)
+      rig.nose.position.z = rig.d.nose - .16 * damage
+      rig.nose.scale.z = 1 - .22 * damage
+      lamps.material.color.setScalar(state.lights ? 1.66 : .3)
+    },
+    dispose() {
+      if (disposed) return
+      disposed = true
+      root.removeFromParent()
+      skeleton.dispose()
+      lamps.material.dispose()
+      if (--model.users) return
+      stock.delete(key)
+      model.body.dispose()
+      model.windows.dispose()
+      model.lamps.dispose()
+      model.finish.dispose()
+      model.glazing.dispose()
+    }
+  }
+}

@@ -1,0 +1,6 @@
+export { createPerson, type PersonAction, type PersonOptions, type PersonState } from './person.ts'
+export { createVehicle } from './vehicle.ts'
+export type { VehicleKind, VehicleState } from './chassis.ts'
+export { createMotionRig } from './person.ts'
+export { bindHumanoid, type HumanoidOptions, type JointName } from './humanoid.ts'
+export { gaitCadence, type Motion, type MotionInput, type GroundSample } from './locomotion.ts'

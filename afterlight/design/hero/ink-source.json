@@ -1,0 +1,11 @@
+{
+  "name":"HairSample_Male",
+  "author":"VRoid Project (pixiv Inc.)",
+  "source":"https://handy.moe/3d/hair-sample-male/",
+  "download":"https://handy.moe/3d/files/hair-sample-male.vrm",
+  "terms":"https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use",
+  "license":"CC0-1.0",
+  "sha256":"4af2194f90ba846f3b13c00b50b14262419062d2171d17de922bcce2f89979c7",
+  "inspected":"2026-12-26",
+  "scope":"Selected head, eye, hair and ear layers. Re-proportioned, fitted to the Afterlight rig and given custom editable features and haircuts."
+}

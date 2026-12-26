@@ -1,0 +1,189 @@
+import type {PerspectiveCamera,Vector3} from 'three'
+import type {Obstacle,Vec3} from '../sim/physics.ts'
+import {clamp} from '../world/types.ts'
+
+type Target=Readonly<Vec3 & {ground:number;yaw?:number;speed?:number}>
+type Look=Readonly<{yaw:number;pitch:number}>
+export type Solid={x:number;z:number;w:number;d:number;c:number;s:number;low:number;high:number;reachX:number;reachZ:number}
+const angle=(n:number)=>Math.atan2(Math.sin(n),Math.cos(n))
+const turnRate=Math.PI*1.85
+
+// Transform the segment into each box's horizontal frame. The end may be
+// a vertical interval, so the same slab test covers the entire body axis.
+export function intersects(box:Solid,a:Vec3,end:Vec3,low:number,high:number,pad:number){
+  if(Math.min(a.y,low)>box.high+pad||Math.max(a.y,high)<box.low-pad)return false
+  const x=a.x-box.x,z=a.z-box.z,dx=end.x-a.x,dz=end.z-a.z
+  const u=x*box.c-z*box.s,v=z*box.c+x*box.s
+  const du=dx*box.c-dz*box.s,dv=dz*box.c+dx*box.s
+  const w=box.w+pad,d=box.d+pad
+  let start=0,stop=1
+  if(Math.abs(du)<1e-9){if(Math.abs(u)>w)return false}
+  else{
+    const left=(-w-u)/du,right=(w-u)/du
+    start=Math.max(start,Math.min(left,right));stop=Math.min(stop,Math.max(left,right))
+    if(start>stop)return false
+  }
+  if(Math.abs(dv)<1e-9){if(Math.abs(v)>d)return false}
+  else{
+    const front=(-d-v)/dv,back=(d-v)/dv
+    start=Math.max(start,Math.min(front,back));stop=Math.min(stop,Math.max(front,back))
+    if(start>stop)return false
+  }
+  const bottom=a.y+(low-a.y)*(low>a.y?start:stop)
+  const top=a.y+(high-a.y)*(high>a.y?stop:start)
+  return bottom<=box.high+pad&&top>=box.low-pad
+}
+
+export function indexSolids(items:readonly Obstacle[]){
+  const boxes:Solid[]=[]
+  for(const b of items){
+    const w=b.width*.5,d=b.depth*.5,c=Math.cos(b.yaw),s=Math.sin(b.yaw)
+    const low=b.base??0,high=low+(b.height??32)
+    if(w>0&&d>0&&high>low)boxes.push({x:b.x,z:b.z,w,d,c,s,low,high,
+      reachX:Math.abs(c)*w+Math.abs(s)*d,reachZ:Math.abs(c)*d+Math.abs(s)*w})
+  }
+  return boxes
+}
+
+/** Camera state is independent of the heading used by the walker and input.
+ * Supply the same immutable obstacle array as Physics.replace on each load. */
+export class ChaseCamera {
+  yaw=0
+  safe=false
+  private pitch=0
+  private arm=0
+  private source?:readonly Obstacle[]
+  private boxes:Solid[]=[]
+  private nearby:Solid[]=[]
+  private homeX=Infinity
+  private homeZ=Infinity
+  private still=0
+  private lastX=0
+  private lastZ=0
+  private lastYaw=0
+  private lastPitch=0
+  private eye={x:0,y:0,z:0}
+  reset(){this.arm=0;this.safe=false}
+
+  private select(items:readonly Obstacle[],p:Target){
+    if(items!==this.source){
+      this.source=items
+      this.boxes=indexSolids(items)
+      this.homeX=Infinity
+    }
+    if(Math.abs(this.homeX-p.x)<=2&&Math.abs(this.homeZ-p.z)<=2)return
+    this.homeX=p.x;this.homeZ=p.z
+    this.nearby=this.boxes.filter(b=>Math.abs(b.x-p.x)<b.reachX+9&&Math.abs(b.z-p.z)<b.reachZ+9)
+  }
+
+  update(camera:PerspectiveCamera,focus:Vector3,p:Target,look:Look,scale:number,items:readonly Obstacle[],elapsed:number){
+    const changed=items!==this.source
+    this.select(items,p)
+    const dt=clamp(elapsed,0,.1)
+    const height=1.785669*scale,low=p.y+.01*height,high=p.y+1.03*height
+    // Allow the inner portrait toolbar to move without a 42 cm camera jump.
+    const portrait=clamp((.95-camera.aspect)/.17,0,1)
+    const far=(3.88+.42*portrait)*(.35+.65*scale),near=height*1.24
+    const tangent=Math.tan(camera.fov*Math.PI/360)/camera.zoom
+    // Entire near plane fits in this sphere, even on wide screens.
+    const radius=Math.max(.13,camera.near*Math.hypot(1,tangent,camera.aspect*tangent)+.012)
+    const eye=this.eye,last=camera.position
+    // Never sweep from an unrelated part of the world after a teleport or
+    // through newly loaded solids that already enclose the previous eye.
+    if(changed&&this.nearby.some(b=>intersects(b,last,last,last.y,last.y,radius))||
+       Math.hypot(last.x-p.x,last.z-p.z)>6)this.reset()
+    const warm=this.arm>0
+    const resting=warm&&Math.abs(this.lastX-p.x)+Math.abs(this.lastZ-p.z)<.0001&&
+      look.yaw===this.lastYaw&&look.pitch===this.lastPitch
+    this.still=resting?this.still+dt:0
+    this.lastX=p.x;this.lastZ=p.z;this.lastYaw=look.yaw;this.lastPitch=look.pitch
+    const turn=turnRate*dt
+    const wanted=warm?this.yaw+clamp(angle(look.yaw-this.yaw),-turn,turn):look.yaw
+    const tilt=warm?this.pitch+clamp(look.pitch-this.pitch,-3*dt,3*dt):look.pitch
+    const start=warm?Math.min(this.arm+dt*3.2,far):far
+    const end=warm?Math.max(this.arm-dt*7,near):near
+    // Prefer the open side of a post on the first moving frame. This is
+    // only a tie-breaker. An obstructed prediction cannot veto a real pose.
+    const advance=p.yaw??look.yaw
+    let next:Vec3|undefined
+    if(!warm&&(p.speed??0)>.05){
+      next={x:p.x+Math.sin(advance)*.75,y:p.y,z:p.z+Math.cos(advance)*.75}
+      for(const box of this.nearby)if(intersects(box,p,next,low,high,radius)){next=undefined;break}
+    }
+    const normal=p.ground+1.26*scale+(p.y-p.ground)*.42
+    let clearance=.135
+    const attempt=(yaw:number,pitch:number,arm:number)=>{
+      const q=clamp((arm-near)/(far-near),0,1)
+      const shoulder=.39*q
+      const y=normal*q+(p.y+.515*height)*(1-q)
+      const elevation=Math.atan2(Math.sin(pitch)+.08,Math.cos(pitch))
+      const dy=Math.max(Math.sin(elevation)*arm,p.ground+.4-y)
+      const range=Math.sqrt(Math.max(0,arm*arm-dy*dy))
+      const sin=Math.sin(yaw),cos=Math.cos(yaw)
+      const x=p.x-shoulder*cos,z=p.z+shoulder*sin
+      eye.x=x-sin*range;eye.y=y+dy;eye.z=z-cos*range
+      // Endpoints bound the perspective projection of the entire vertical
+      // segment, including the extra 3% above nominal standing height.
+      const bottom=arm-(low-y)*dy/arm,top=arm-(high-y)*dy/arm
+      if(Math.min(bottom,top)<=camera.near||
+         shoulder>.92*tangent*camera.aspect*Math.min(bottom,top)||
+         Math.max(Math.abs(low-y)/bottom,Math.abs(high-y)/top)*range/arm>.92*tangent)return false
+      for(const box of this.nearby){
+        if(intersects(box,eye,p,low,high,clearance)||
+          !warm&&intersects(box,eye,eye,eye.y,eye.y,radius)||
+          next&&intersects(box,eye,next,low,high,radius)||
+          warm&&intersects(box,eye,last,last.y,last.y,radius))return false
+      }
+      this.yaw=yaw;this.pitch=pitch;this.arm=arm;this.safe=true
+      focus.set(x,y,z)
+      last.set(eye.x,eye.y,eye.z)
+      camera.lookAt(focus);camera.updateMatrixWorld()
+      return true
+    }
+    const tryArc=(yaw:number,pitch:number,max:number,min:number)=>{
+      for(let arm=max;arm>min+.00001;arm-=.055){
+        if(arm<this.arm&&arm+.055>=this.arm&&attempt(yaw,pitch,this.arm))return true
+        if(attempt(yaw,pitch,arm))return true
+      }
+      return attempt(yaw,pitch,min)
+    }
+    if(tryArc(wanted,tilt,start,end))return
+    // Keep the larger sight corridor where possible. In a narrow space,
+    // retain a positive clearance around the body line and the full camera
+    // sphere on both passes. Never relax the framing or near-plane checks.
+    if(warm)for(const margin of [.135,.018]){
+      clearance=margin
+      // Continue around a corner by raising the eye and narrowing the
+      // shoulder. Prefer a partial turn to steering the opposite way.
+      // Avoid lifting into the trees while moving. After both input and
+      // actor stop, permit a steeper recovery around a blocked corner.
+      const lift=Math.max(tilt,Math.min(this.still>.28?1.26:.66,this.pitch+dt*3.5))
+      if(clearance<.135&&tryArc(wanted,tilt,start,end))return
+      if(tilt!==this.pitch&&tryArc(wanted,this.pitch,start,end))return
+      if(tryArc(wanted,lift,start,end))return
+      for(let i=5;i>=0;i--){
+        const yaw=this.yaw+(wanted-this.yaw)*i/6
+        if(attempt(yaw,lift,end)||attempt(yaw,this.pitch,end)||attempt(yaw,tilt,end))return
+      }
+      for(let i=1;i<=6;i++){
+        const offset=turn*i/6
+        for(const yaw of [this.yaw+offset,this.yaw-offset]){
+          if(attempt(yaw,lift,end)||attempt(yaw,this.pitch,end)||attempt(yaw,tilt,end))return
+        }
+      }
+    }
+    // A fresh view can search in both directions without a preceding orbit.
+    for(;;){
+      for(let i=0;i<=36;i++){
+        const offset=i*Math.PI/36
+        if(tryArc(wanted+offset,tilt,far,near)||i&&tryArc(wanted-offset,tilt,far,near))return
+      }
+      if(!next)break
+      next=undefined
+    }
+    // In an enclosed passage try an overhead angle before declaring no
+    // valid view. Never substitute an untested eye inside the player.
+    for(let i=0;i<16;i++)if(attempt(wanted+i*Math.PI/8,1.32,near))return
+    this.safe=false
+  }
+}

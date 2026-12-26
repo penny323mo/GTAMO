@@ -1,0 +1,74 @@
+TAP version 13
+# Subtest: 1.55 m applied after binding locks the actual heel, midsole and toe on a tight ramp bend
+ok 1 - 1.55 m applied after binding locks the actual heel, midsole and toe on a tight ramp bend
+  ---
+  duration_ms: 51.074833
+  type: 'test'
+  ...
+# Subtest: 1.55 m applied before binding locks the actual heel, midsole and toe on a tight ramp bend
+ok 2 - 1.55 m applied before binding locks the actual heel, midsole and toe on a tight ramp bend
+  ---
+  duration_ms: 26.697667
+  type: 'test'
+  ...
+# Subtest: 1.98 m applied after binding locks the actual heel, midsole and toe on a tight ramp bend
+ok 3 - 1.98 m applied after binding locks the actual heel, midsole and toe on a tight ramp bend
+  ---
+  duration_ms: 18.637959
+  type: 'test'
+  ...
+# Subtest: 1.98 m applied before binding locks the actual heel, midsole and toe on a tight ramp bend
+ok 4 - 1.98 m applied before binding locks the actual heel, midsole and toe on a tight ramp bend
+  ---
+  duration_ms: 14.465875
+  type: 'test'
+  ...
+# Subtest: combined world size enters cadence, clip time and travelled step length exactly once
+ok 5 - combined world size enters cadence, clip time and travelled step length exactly once
+  ---
+  duration_ms: 32.807625
+  type: 'test'
+  ...
+# Subtest: an uphill stop holds the loaded shoe until the gather step instead of adding the grade twice
+ok 6 - an uphill stop holds the loaded shoe until the gather step instead of adding the grade twice
+  ---
+  duration_ms: 10.691083
+  type: 'test'
+  ...
+# Subtest: changing height during a plant preserves the world footprint, gait phase, identical redraw and clean seek
+ok 7 - changing height during a plant preserves the world footprint, gait phase, identical redraw and clean seek
+  ---
+  duration_ms: 16.116
+  type: 'test'
+  ...
+# Subtest: a second render of the same physics tick cannot advance the recovery leg during a 180-degree reversal
+not ok 8 - a second render of the same physics tick cannot advance the recovery leg during a 180-degree reversal
+  ---
+  duration_ms: 179.621417
+  type: 'test'
+  location: 'WORKSPACE/tests/actors-height.test.mjs:120:1'
+  failureType: 'testCodeFailure'
+  error: 'joint moved on duplicate draw 0.26285848798290523'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file://WORKSPACE/tests/actors-height.test.mjs:145:9)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1397:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+    Test.postRun (node:internal/test_runner/test:1537:19)
+    Test.run (node:internal/test_runner/test:1462:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 636.962958

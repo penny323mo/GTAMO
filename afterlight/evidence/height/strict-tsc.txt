@@ -1,0 +1,1 @@
+Strict tsc --noEmit passed for src/actors/*.ts, src/render/geometry.ts and src/world/types.ts.

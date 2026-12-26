@@ -1,0 +1,186 @@
+{
+  "method": "Independent geometric rescan of earlier Commons catalogue, capped at 190 metres from finite segment plus name-only leads. Geotag is not a visual match.",
+  "catalogue_records": 5679,
+  "ranked_count": 478,
+  "within_m": {
+    "25": 4,
+    "35": 9,
+    "50": 16,
+    "75": 54,
+    "90": 65,
+    "100": 71,
+    "120": 78,
+    "150": 342,
+    "190": 465
+  },
+  "additional_named_outside": 13,
+  "within_190_with_camera_year_2025_or_later": 204,
+  "within_75_with_camera_year_2025_or_later": 0,
+  "checked": [
+    {
+      "source": "ib_left",
+      "page_id": 155937887,
+      "raw_offset_m": [
+        14.74,
+        -25.03
+      ],
+      "distance_to_segment_m": 25.03,
+      "visual_evidence": "國際部入口左側，馬賽克面磚與階梯狀的牆面裝飾。",
+      "exclusions": "兩圖門面連續，原始 GPS 卻相隔約 132 米，不可按 EXIF 放到兩頭。"
+    },
+    {
+      "source": "ib_right",
+      "page_id": 155937888,
+      "raw_offset_m": [
+        142.82,
+        6.74
+      ],
+      "distance_to_segment_m": 8.54,
+      "visual_evidence": "國際部入口右側，深凹灰框玻璃門、細長拉手、右側銀牌及門檻。",
+      "exclusions": "與前圖位置不一致，門牌和可見結構優先。"
+    },
+    {
+      "source": "pink",
+      "page_id": 155937895,
+      "raw_offset_m": [
+        166.14,
+        19.32
+      ],
+      "distance_to_segment_m": 34.49,
+      "visual_evidence": "淡粉住宅、深色窗帶及沿街垃圾設施。",
+      "exclusions": "與中原相簿另一張周邊照可對上。疑為馬濟時另側，未定位，禁作恆基正面。"
+    },
+    {
+      "source": "school_side",
+      "page_id": 156207629,
+      "raw_offset_m": [
+        137.45,
+        50.16
+      ],
+      "distance_to_segment_m": 50.16,
+      "visual_evidence": "校舍另一立面，白色直柱、灰色格板、水平遮陽片及橙磚。",
+      "exclusions": "近校本部的側面證據，勿把直柱中文字移至羅馬街國際部。"
+    },
+    {
+      "source": "museum_side",
+      "page_id": 156207664,
+      "raw_offset_m": [
+        139.4,
+        53.26
+      ],
+      "distance_to_segment_m": 53.29,
+      "visual_evidence": "陳列館短面、廣場水景和校舍另一立面。",
+      "exclusions": "彩色作品可見於館短邊，勿貼至羅馬街正對的長面。"
+    },
+    {
+      "source": "museum_long",
+      "page_id": 156207774,
+      "raw_offset_m": [
+        151.08,
+        31.49
+      ],
+      "distance_to_segment_m": 34.27,
+      "visual_evidence": "陳列館長面上方長條黑玻璃、灰褐色格板、深凹基座。",
+      "exclusions": "屬斜角觀察，未標定建築正面與羅馬街中心視線的遮擋。"
+    },
+    {
+      "source": "museum_sign",
+      "page_id": 156207600,
+      "raw_offset_m": [
+        136.74,
+        -19.86
+      ],
+      "distance_to_segment_m": 19.86,
+      "visual_evidence": "陳列館入口石牆及中葡標示。",
+      "exclusions": "只供材質和字牌的類型核對，地理標記疑偏。"
+    },
+    {
+      "source": "square1",
+      "page_id": 156207586,
+      "raw_offset_m": [
+        109.36,
+        5.56
+      ],
+      "distance_to_segment_m": 5.56,
+      "visual_evidence": "博物館廣場遠景。",
+      "exclusions": "地理標記落在校舍北沿，實際畫面是廣場，不作羅馬街沿街證據。"
+    },
+    {
+      "source": "square2",
+      "page_id": 156207587,
+      "raw_offset_m": [
+        109.36,
+        5.56
+      ],
+      "distance_to_segment_m": 5.56,
+      "visual_evidence": "博物館廣場、陳列館長面和天際線。",
+      "exclusions": "與前張同一記錄位置但內容不在街上，禁作路面。"
+    },
+    {
+      "source": "south_side",
+      "page_id": 139125280,
+      "raw_offset_m": [
+        149.65,
+        112.05
+      ],
+      "distance_to_segment_m": 112.7,
+      "visual_evidence": "校舍另一轉角與藍色交通牌。",
+      "exclusions": "拍攝點在南側，無證據是羅馬街，僅對照材質。"
+    },
+    {
+      "source": "off_university",
+      "page_id": 191175994,
+      "raw_offset_m": [
+        -33.32,
+        73.72
+      ],
+      "distance_to_segment_m": 80.9,
+      "visual_evidence": "聖若瑟大學新口岸校區入口。",
+      "exclusions": "距要求路段約 80.9 米，未見本段，排除。"
+    },
+    {
+      "source": "off_indoor",
+      "page_id": 190803618,
+      "raw_offset_m": [
+        116.31,
+        97.87
+      ],
+      "distance_to_segment_m": 97.87,
+      "visual_evidence": "金龍校區升降機大堂。",
+      "exclusions": "室內照片，排除。"
+    },
+    {
+      "source": "plaque26",
+      "page_id": 204705983,
+      "raw_offset_m": [
+        -136.28,
+        -0.23
+      ],
+      "distance_to_segment_m": 136.28,
+      "visual_evidence": "2026-12-12 羅馬街中葡陶瓷街牌。",
+      "exclusions": "在宋玉生廣場口，供字序和材質類別參照，並非本段。"
+    },
+    {
+      "source": "plaque_corner26",
+      "page_id": 204705981,
+      "raw_offset_m": [
+        -139.45,
+        1.48
+      ],
+      "distance_to_segment_m": 139.46,
+      "visual_evidence": "宋玉生廣場及羅馬街雙向牆牌。",
+      "exclusions": "在相鄰街段，禁直接複用位置。"
+    },
+    {
+      "source": "adjacent26",
+      "page_id": 204705985,
+      "raw_offset_m": [
+        -136.59,
+        -4.02
+      ],
+      "distance_to_segment_m": 136.65,
+      "visual_evidence": "2026-12-12 羅馬街另一街段。",
+      "exclusions": "拍攝點 s 約 −136.6 米，標記方位 318.53° 與本段軸線不符，不能據此複製本段路箭、車位。"
+    }
+  ]
+}

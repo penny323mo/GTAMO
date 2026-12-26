@@ -1,0 +1,126 @@
+[
+  {
+    "id": "asphalt_03",
+    "source": "https://polyhaven.com/a/asphalt_03",
+    "licence": "CC0-1.0",
+    "authors": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "millimetres": [
+      2050,
+      2050
+    ],
+    "files": {
+      "Diffuse": {
+        "filename": "asphalt_03_diff_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_03/asphalt_03_diff_1k.jpg",
+        "size": 788840,
+        "sha256": "95ad02e2631c41cf9fdd6a37596cf75adb4fb8a8b6880567cc78ed1c41dc5681",
+        "output": "asphalt_03_diff_1k.ktx2",
+        "digest": "a812954f736b995c13f40d075fc46ece90eb27413607dc9254a57eae5083eab4",
+        "bytes": 198422
+      },
+      "nor_gl": {
+        "filename": "asphalt_03_nor_gl_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_03/asphalt_03_nor_gl_1k.jpg",
+        "size": 974676,
+        "sha256": "978de8349ce2e9989325099a6fd1f5ea6b2826528e1264606a5c51296b1e2888",
+        "output": "asphalt_03_nor_gl_1k.ktx2",
+        "digest": "45b348c708c7ea2ea746f3d5f76e34d083d8547ad0fb491509e0c407b087673c",
+        "bytes": 1217256
+      },
+      "arm": {
+        "filename": "asphalt_03_arm_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_03/asphalt_03_arm_1k.jpg",
+        "size": 1053867,
+        "sha256": "36e898a43fd828e71f5bc08fa0f86dc2c7338194c87eb6a2b30d7216318b9f31",
+        "output": "asphalt_03_arm_1k.ktx2",
+        "digest": "97f8ee953905cd31f0973cd1f6d4505f68ce99d34c7eb95b693c384eb1776d0a",
+        "bytes": 201193
+      }
+    }
+  },
+  {
+    "id": "brushed_concrete_04",
+    "source": "https://polyhaven.com/a/brushed_concrete_04",
+    "licence": "CC0-1.0",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "millimetres": [
+      2001,
+      2001
+    ],
+    "files": {
+      "Diffuse": {
+        "filename": "brushed_concrete_04_diff_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete_04/brushed_concrete_04_diff_1k.jpg",
+        "size": 864087,
+        "sha256": "5dd957199bdbaa203b04ab39c7e8af02a0cd36013daad995592c53352beded4c",
+        "output": "brushed_concrete_04_diff_1k.ktx2",
+        "digest": "5d6e2c8a015d3c562587f2ac417245c29f0ca2a7c31a65f50c9b3ed469b09cda",
+        "bytes": 217304
+      },
+      "nor_gl": {
+        "filename": "brushed_concrete_04_nor_gl_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete_04/brushed_concrete_04_nor_gl_1k.jpg",
+        "size": 1114382,
+        "sha256": "2b54d6df4c0c07e80d64a0ce55e70e44bc4a55bc375d81d3a89a8b17d502e088",
+        "output": "brushed_concrete_04_nor_gl_1k.ktx2",
+        "digest": "d70cdd1468260615ec5683fb74d8200fa1d891af5b34e511cdaca09c298b1e3c",
+        "bytes": 1281401
+      },
+      "arm": {
+        "filename": "brushed_concrete_04_arm_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete_04/brushed_concrete_04_arm_1k.jpg",
+        "size": 909152,
+        "sha256": "8df1f719a51905cc390d3c2cc686ac05e8d28f8b82d7d002c31a6443915846ad",
+        "output": "brushed_concrete_04_arm_1k.ktx2",
+        "digest": "9d931ee10877c44c8909364e6e74c9cf7fa1e9af83f36742ac62c1cf374aa90f",
+        "bytes": 199373
+      }
+    }
+  },
+  {
+    "id": "concrete_pavement",
+    "source": "https://polyhaven.com/a/concrete_pavement",
+    "licence": "CC0-1.0",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "millimetres": [
+      1800,
+      1800
+    ],
+    "files": {
+      "Diffuse": {
+        "filename": "concrete_pavement_diff_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_diff_1k.jpg",
+        "size": 926197,
+        "sha256": "70d3ff969a7421c7ae057b5d16386d11f5e59c6740db643352e1039413f419c4",
+        "output": "concrete_pavement_diff_1k.ktx2",
+        "digest": "5e231f9bbb3a153e8c5da6139923e76bd222870156b22bbc90adeee12875d9ab",
+        "bytes": 228363
+      },
+      "nor_gl": {
+        "filename": "concrete_pavement_nor_gl_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_nor_gl_1k.jpg",
+        "size": 1184345,
+        "sha256": "a5009e409ff0f7b2d19e1316fe5e2b2b4f28e4a6b79990a664be69d4e8a0e690",
+        "output": "concrete_pavement_nor_gl_1k.ktx2",
+        "digest": "ccbb6dc84d74a241f8a8044bc6e536d8a03cb50134650529df115961776e9f3e",
+        "bytes": 1284515
+      },
+      "arm": {
+        "filename": "concrete_pavement_arm_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_arm_1k.jpg",
+        "size": 802384,
+        "sha256": "2895506708adad25d64c3d7c3d0f922a6df0468af4a9afe3d5d3a0fb35bb3afd",
+        "output": "concrete_pavement_arm_1k.ktx2",
+        "digest": "50fb7e0006583244be12a0fa3330e6f6a3cf625b496a0f00eca17a574a837832",
+        "bytes": 171902
+      }
+    }
+  }
+]

@@ -1,0 +1,45 @@
+import type {City,Point} from './types.ts'
+import {routePoints} from './atlas.ts'
+import {refineMarineRoads,isMarineRoad} from './marine-roads.ts'
+import {CityIndex} from './index.ts'
+import {StreetNetwork,testCircuit} from './network.ts'
+import {napePreload,selectView} from './district.ts'
+import {gradedRoads, type Elevations} from './street.ts'
+
+type Ask={event:'start';preloadStreet:boolean;url:string} | {event:'view';x:number;z:number;id:number} | {event:'route';from:Point;to:Point;id:number}
+let index:CityIndex, graph:StreetNetwork, heights:Elevations
+async function load(url:string,preloadStreet:boolean){
+  const res=await fetch(url)
+  if(!res.ok)throw Error('地圖 '+res.status)
+  const bytes=await res.arrayBuffer(), prefix=new Uint8Array(bytes,0,2)
+  const doc=prefix[0]===31 && prefix[1]===139
+    ?new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')))
+    :new Response(bytes)
+  const data=await doc.json() as City
+  if(preloadStreet)data.roads=refineMarineRoads(data.roads)
+  index=new CityIndex(data)
+  graph=new StreetNetwork(data)
+  heights=gradedRoads(data.roads)
+  const lines:number[]=[]
+  for(const r of data.roads){
+    if(['service','living_street'].includes(r.kind))continue
+    for(let i=1;i<r.points.length;i++)lines.push(...r.points[i-1],...r.points[i])
+  }
+  const network=new Float32Array(lines)
+  const preload=preloadStreet?napePreload(index,heights,data.roads.filter(isMarineRoad)):{}
+  self.postMessage({event:'ready',...preload,circuit:graph.routeThrough(testCircuit),meta:data.meta,network,land:data.land},{transfer:[network.buffer]})
+}
+self.onmessage=async(event:MessageEvent<Ask>)=>{
+  const q=event.data
+  try{
+    if(q.event==='start')await load(q.url,q.preloadStreet)
+    if(q.event==='view'){
+      self.postMessage(selectView(index,heights,q))
+    }
+    if(q.event==='route'){
+      const a=graph.nearestNode(q.from),b=graph.nearestNode(q.to)
+      const edges=a && b?graph.route(a,b):null
+      self.postMessage({event:'route',id:q.id,path:routePoints(edges)})
+    }
+  }catch(e){self.postMessage({event:'failure',message:String(e)})}
+}

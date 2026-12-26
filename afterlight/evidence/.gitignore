@@ -1,0 +1,14 @@
+# Local transcripts may include personal absolute paths. Keep the input logs on the external SSD.
+sdd/
+actors/
+architecture/
+visual/
+intake/initial.json
+
+traffic/
+hero/
+height/*/*.png
+
+/roma/
+
+/gait/

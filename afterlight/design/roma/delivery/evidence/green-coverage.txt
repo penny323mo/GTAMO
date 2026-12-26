@@ -1,0 +1,9 @@
+test_machine_readable_street (__main__.Packet) ... ok
+test_rebuild (__main__.Packet) ... ok
+test_render_team_orientation (__main__.Packet) ... ok
+test_segment_reference_attribution (__main__.Packet) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
