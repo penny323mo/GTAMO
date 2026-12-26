@@ -284,7 +284,9 @@ class Game {
     }else if(result.step==='paid')notice('已修好，收費 MOP '+result.paid+'。')
     else if(result.step==='blocked')notice('維修點有車或者行人，暫時未能拖車。')
     else if(result.step==='decline')notice('去羅馬街維修點，對正斜口停車。')
-    this.serviceHUD()
+    // The car's condition and the wallet must change on the same frame.
+    if(result.step==='paid')this.hud()
+    else this.serviceHUD()
   }
   get current(){return this.drive??this.player}
   nearestCar(){

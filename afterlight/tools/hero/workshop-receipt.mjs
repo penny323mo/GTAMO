@@ -59,6 +59,7 @@ for(const path of reports){
    for(const s of route)assert.ok(s.safeCamera&&s.contacts===0&&s.damage===.25)
    assert.equal(byLabel.get('arrive-by-car').service.inBay,true)
    assert.equal(byLabel.get('desktop-quote').service.price,42)
+   assert.equal(data.repairCondition,'車況 100%')
    cash('desktop-quote',300);cash('desktop-repaired',258)
    assert.equal(byLabel.get('stepped-out').drive,null)
    assert.equal(last.id,'curb:6601');assert.equal(last.damage,0);assert.equal(last.cash,258)

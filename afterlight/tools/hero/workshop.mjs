@@ -190,8 +190,23 @@ async function drive(){
  await waitForTime(.48)
  await bounds('desktop repair confirmation')
  await snap('desktop-quote')
+ // Inspect the first payable frame, before the periodic HUD refresh can
+ // hide a mismatch between the receipt and the actual condition indicator.
+ await page.evaluate(()=>{
+   const wallet=document.querySelector('#wallet')
+   window.firstRepairPaint=new Promise(resolve=>{
+     const observer=new MutationObserver(()=>{
+       if(!wallet.textContent.includes('258'))return
+       observer.disconnect()
+       resolve(document.querySelector('#bodywork').textContent)
+     })
+     observer.observe(wallet,{childList:true,subtree:true,characterData:true})
+   })
+ })
  await page.keyboard.press('r')
  await statusIs('saved')
+ report.repairCondition=await page.evaluate(()=>window.firstRepairPaint)
+ assert.equal(report.repairCondition,'車況 100%')
  const paid=await snap('desktop-repaired')
  assert.equal(paid.service.cash,258)
  assert.equal(paid.service.damage,0)

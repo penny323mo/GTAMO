@@ -125,3 +125,4 @@
 {"utc":"2026-12-26T09:53:51Z","event":"handoff","worker":"finish_furnish","scope":"first delivery core in isolation, outside workshop release","patch":"32e1f3d99f66a0d6f68851569ea649080d5c090403af2dec11969f3adbc3cb7b"}
 {"utc":"2026-12-26T09:53:51Z","event":"review","worker":"garage_sol","role":"sol_reviewer","result":"approved with minor notes","scope":"isolated workshop review, 58 targeted checks and typecheck, accessible label finding reproduced and fixed"}
 {"utc":"2026-12-26T09:53:51Z","event":"reproduction","worker":"street_route_checks","scope":"separate arrival regression when a scooter is parked on the Roma transfer marker, under investigation"}
+{"utc":"2026-12-26T09:57:22Z","event":"visual-review","worker":"finish_parked","scope":"both desktop repair receipts showed stale 75 percent condition, corrected by synchronous payment HUD refresh","build":"20ad03e9fbaa93a7a139","detectedOn":"af09691f2b099085304e"}
