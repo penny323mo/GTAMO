@@ -105,3 +105,6 @@
 {"utc":"2026-12-26T09:14:51Z","event":"review","worker":"streetplay_review","role":"sol_reviewer","result":"approved with minor notes","scope":"4 CPU batches, speed gate UI mismatch reported, reproduced by root and fixed with forward/reverse edge checks"}
 {"utc":"2026-12-26T09:14:51Z","event":"handoff","worker":"street_route_checks","scope":"pickup and return at 12 guide stops, same bike twice","patch":"3b26f04b8d090286e1d3589ce6fb913a7b1f49227b9dd8ee3cd6e04d97750303"}
 {"utc":"2026-12-26T09:14:51Z","event":"assignment","worker":"street_route_checks","scope":"follow-up parking and repair checks","peakIncludingRoot":4}
+{"utc":"2026-12-26T09:20:28Z","event":"integration","worker":"finish_furnish","patch":"9cc92de19841446ec08c35a280de93f6321a6dbf5bfeecc8a0a71243c6112991","scope":"fixed-step pickup, wrist and throw timing at three heights"}
+{"utc":"2026-12-26T09:20:28Z","event":"reproduction","worker":"root","scope":"StreetPlay real rig RED in both ordinary and rapid use, 9.471115 m X divergence. GREEN 41/41 combined checks, 0 through 60 draw Hz and fixed 60Hz input."}
+{"utc":"2026-12-26T09:20:28Z","event":"assignment","worker":"release_interaction_sol","role":"sol_reviewer","scope":"frozen 3efe6b0390c35bc9cf70 vs f6025114dec46a7eee4a CPU review","peakIncludingRoot":4}

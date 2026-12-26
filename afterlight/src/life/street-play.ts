@@ -1,5 +1,6 @@
-import type {Object3D,Vector3} from 'three'
-import {createEncounterPose,THROW_DURATION,THROW_RELEASE,type EncounterCarry} from '../actors/encounter-pose.ts'
+import type {Object3D} from 'three'
+import {createEncounterPose} from '../actors/encounter-pose.ts'
+import {createThrowableAction} from './throwable-action.ts'
 import type {Motor} from '../sim/motor.ts'
 import type {Walker} from '../sim/walk.ts'
 import type {Physics} from '../sim/physics.ts'
@@ -29,8 +30,7 @@ export class StreetPlay{
   private readonly message:(text:string)=>void
   private readonly overlay:ReturnType<typeof createEncounterPose>
   private people:readonly Resident[]=[]
-  private hand?:Vector3
-  private motion?:{kind:EncounterCarry['kind'];age:number;yaw:number;pitch:number}
+  private readonly action:ReturnType<typeof createThrowableAction>
   private command:EncounterInput={}
   private thrown=0
   constructor(physics:Physics,player:Walker,life:StreetLife,hero:Actor,scene:Object3D,
@@ -41,16 +41,17 @@ export class StreetPlay{
     this.props=createThrowables({physics,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater})
     scene.add(this.props)
     this.overlay=createEncounterPose(hero)
+    this.action=createThrowableAction(this.props,this.overlay)
   }
   private focus(drive?:Motor):Focus{
     const p=this.player,life=this.life,h=this.encounters.hud
     if(drive)return drive.stoppedForExit?{action:'exit',prompt:'落車'}:{action:'none',prompt:''}
-    if(this.motion||h.locked||p.action==='jump'||p.action==='vault')return {action:'none',prompt:''}
+    if(this.action.throwing||h.locked||p.action==='jump'||p.action==='vault')return {action:'none',prompt:''}
     const held=this.props.held
     if(held)return {action:'throw',prompt:'掟出',near:held.id}
     if(h.dialogue)return {action:'talk',prompt:'繼續',near:'resident-'+h.targetId}
     if(life.canTake(p,this.physics))return {action:'take',prompt:'上車',near:'ride-'+life.hailing!.id}
-    const door=this.fleet?.nearest(),item=this.props.nearest(p),person=this.encounters.nearest(p,this.people)
+    const door=this.fleet?.nearest(),item=this.action.nearest(p),person=this.encounters.nearest(p,this.people)
     const gap=item?Math.hypot(item.position.x-p.x,item.position.z-p.z):Infinity
     const reach=door?.distance??Infinity
     if(person&&Math.hypot(person.x-p.x,person.z-p.z)<Math.min(gap,reach))
@@ -95,9 +96,9 @@ export class StreetPlay{
       keys.reset();keys.yaw=p.yaw
       return
     }
-    if(p.action==='jump'||p.action==='vault'||this.motion)return
+    if(p.action==='jump'||p.action==='vault'||this.action.throwing)return
     if(other&&!this.encounters.hud.locked){
-      if(this.props.held){this.props.drop();this.hand=undefined}
+      if(this.props.held)this.action.cancel()
       else this.hail()
       return
     }
@@ -105,11 +106,10 @@ export class StreetPlay{
       const choice=this.focus()
       switch(choice.action){
         case 'throw':
-          this.motion={kind:this.props.held!.kind,age:0,yaw:keys.yaw,pitch:-keys.pitch}
-          p.yaw=keys.yaw
+          this.action.throw(p,keys.yaw,-keys.pitch)
           break
         case 'pick':
-          if(this.props.pickup(p))this.life.cancelHail()
+          if(this.action.pickup(p))this.life.cancelHail()
           break
         case 'board':
         case 'take':{
@@ -135,42 +135,33 @@ export class StreetPlay{
       this.command={punch,kick,dodge,guard:keys.down('KeyQ'),yaw}
     }
   }
-  get locked(){return !!this.motion||this.encounters.hud.locked}
+  get locked(){return this.action.busy||this.encounters.hud.locked}
   advance(dt:number,drive?:Motor,people:readonly Resident[]=this.life.traffic?.people??[]){
     this.people=people
     if(!drive){
       this.encounters.step(dt,this.player,people,this.command)
-      const m=this.motion
-      if(m){
-        m.age+=dt
-        if(m.age+1e-9>=THROW_DURATION*THROW_RELEASE&&this.props.held){
-          if(this.props.throw(m.yaw,m.pitch))this.thrown++
-          this.hand=undefined
-        }
-        if(m.age+1e-9>=THROW_DURATION)this.motion=undefined
-      }
-      if(this.encounters.playerPose?.action==='down'){this.props.drop();this.motion=undefined;this.hand=undefined}
+      if(this.encounters.playerPose?.action==='down')this.action.cancel()
     }
-    this.props.step(dt,drive??this.player,people,this.hand)
+    if(this.action.advance(dt,drive??this.player,people))this.thrown++
   }
   pose(dt:number,root:Object3D){
-    const pose=this.encounters.playerPose,m=this.motion,h=this.props.held
-    root.rotation.y=m?.yaw??pose?.yaw??this.player.yaw
-    this.hand=this.overlay.apply(dt,pose,m?{kind:m.kind,phase:m.age/THROW_DURATION}:h?{kind:h.kind}:undefined)
+    const pose=this.encounters.playerPose
+    root.rotation.y=this.action.yaw??pose?.yaw??this.player.yaw
+    this.overlay.apply(dt,pose,this.action.carry)
   }
   leave(drive?:Motor){
     if(drive)this.fleet?.detach(drive)
     this.command={};this.life.cancelHail();this.encounters.cancel()
-    this.overlay.reset();this.hand=undefined;this.props.drop();this.motion=undefined
+    this.action.cancel();this.overlay.reset()
   }
   state(drive?:Motor){
     const f=this.focus(drive),h=this.encounters.hud,p=this.player,request=this.life.hailing
-    const canHail=!drive&&!this.motion&&!this.props.held&&this.life.canHail(p,this.physics)
-    const fight=!drive&&!this.motion&&!this.props.held&&
+    const canHail=!drive&&!this.action.throwing&&!this.props.held&&this.life.canHail(p,this.physics)
+    const fight=!drive&&!this.action.throwing&&!this.props.held&&
       (!!h.hostiles||!!h.dialogue||!!this.encounters.playerPose||!!this.encounters.nearest(p,this.people))
-    const item=f.action==='pick'?this.props.nearest(p):this.props.held
+    const item=f.action==='pick'?this.action.nearest(p):this.props.held
     return {action:f.action,prompt:f.prompt,near:f.near??null,object:item?.label??'',held:this.props.held?.id??null,
-      items:this.props.items.length,thrown:this.thrown,pose:this.motion?'throw':this.encounters.playerPose?.action??null,
+      items:this.props.items.length,thrown:this.thrown,pose:this.action.throwing?'throw':this.encounters.playerPose?.action??null,
       fight,canHail,hail:request??null,curb:this.fleet?.curb?.model.target.seed??null,...h}
   }
   diagnostics(drive?:Motor){

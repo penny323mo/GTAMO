@@ -10,7 +10,7 @@ import type {ThrowKind} from './throwable-model.ts'
 
 export type StreetProp={
   id:string;kind:ThrowKind;mass:number;label:string;mesh:Mesh;half:Vector3
-  size:number;position:Vector3;velocity:Vector3;state:'rest'|'held'|'air'|'rolling'
+  size:number;position:Vector3;velocity:Vector3;reserved?:boolean;state:'rest'|'held'|'air'|'rolling'
 }
 type Ground=(x:number,z:number)=>number|undefined
 const tick=1/120,zero={x:0,y:0,z:0}
@@ -80,7 +80,7 @@ export class ThrowMotion{
     q.seen.clear();q.thrown=false;q.touched=false;q.dryX=q.dryZ=Infinity
     if(!q.active){q.active=item.mesh.visible=true;floor.setEnabled(true)}
     item.position.copy(home);item.mesh.quaternion.copy(homeQ)
-    item.velocity.set(0,0,0);item.state='rest'
+    item.velocity.set(0,0,0);item.state='rest';item.reserved=false
     body.setEnabled(true);body.setTranslation(home,false);body.setRotation(homeQ,false)
     body.setLinvel(zero,false);body.setAngvel(zero,false);body.sleep()
     q.base=home.y-item.half.y
@@ -113,6 +113,11 @@ export class ThrowMotion{
     part.body.setEnabled(false)
     item.state='held';item.velocity.set(0,0,0)
   }
+  unreserve(item:StreetProp){
+    const part=this.parts.find(q=>q.item===item)!
+    part.body.setEnabled(true);part.body.setLinvel(zero,false);part.body.setAngvel(zero,false)
+    part.body.sleep();item.state='rest';item.reserved=false;item.velocity.set(0,0,0)
+  }
   private level(q:ReturnType<ThrowMotion['install']>,p:Vec3){
     const y=this.ground(p.x,p.z)??0,last=q.floor.translation()
     q.base=y
@@ -127,7 +132,7 @@ export class ThrowMotion{
     q.seen.clear();q.thrown=yaw!==undefined;q.dryX=q.dryZ=Infinity
     this.level(q,p)
     b.setEnabled(true);b.setTranslation(p,true);b.setRotation(item.mesh.quaternion,true)
-    item.state='air'
+    item.state='air';item.reserved=false
     item.velocity.set(0,-.21,0)
     let spin=zero
     if(yaw!==undefined){
@@ -179,7 +184,7 @@ export class ThrowMotion{
     let restored=false
     this.remainder+=Math.min(dt,.25)
     if(!this.parts.some(q=>q.active&&q.item.state!=='held'&&q.item.state!=='rest')){
-      this.remainder%=tick;return false
+      this.remainder=0;return false
     }
     while(this.remainder+1e-9>=tick){
       this.remainder-=tick

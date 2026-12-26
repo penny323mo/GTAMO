@@ -1,4 +1,4 @@
-import {Group,Vector3} from 'three'
+import {Group,Vector3,type Quaternion} from 'three'
 import {romaCurb} from '../roma/furnish-layout.ts'
 import {groundHeight} from '../roma/road-profile.ts'
 import type {Physics,Vec3} from '../sim/physics.ts'
@@ -9,6 +9,7 @@ import {ThrowMotion,type StreetProp} from './throwable-motion.ts'
 import {propModels,type ThrowKind} from './throwable-model.ts'
 
 export type ThrowPlayer=Vec3&{yaw:number;speed?:number}
+export type ThrowLift={from:Quaternion;amount:number}
 export type ThrowTarget=Vec3&{id:number}
 export type ThrowHit=Vec3&{id:number;item:string;kind:ThrowKind;speed:number;impulse:number}
 export type ThrowOptions={
@@ -71,21 +72,42 @@ class ThrowableStreet extends Group{
     }
     return best
   }
-  private carry(item:StreetProp,p:ThrowPlayer,hand?:Vec3){
+  /** The chest ray can see over a low barrier. Check the path of the
+   * advancing foot, knee and upper body before reserving a street object. */
+  reachable(p:ThrowPlayer){
+    const item=this.nearest(p)
+    if(!item)return
+    const dx=item.position.x-p.x,dz=item.position.z-p.z
+    const d=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(d/.105))
+    for(let i=1;i<=n;i++){
+      const t=i/n
+      if(!this.physics.isClear(p.x+dx*t,p.y,p.z+dz*t,t<.82?.236:.128))return
+    }
+    return item
+  }
+  private carry(item:StreetProp,p:ThrowPlayer,hand?:Vec3,lift?:ThrowLift){
+    if(lift&&lift.amount<=0)return
+    item.reserved=false
     const reach=item.kind==='bin'?.714:item.kind==='crate'?.584:.46
     const chest=this.chest.set(p.x,p.y+1.065,p.z)
-    const target=hand&&valid(hand)&&Math.hypot(hand.x-p.x,hand.z-p.z)<1.6?hand:
+    const target=hand&&valid(hand)&&Math.hypot(hand.x-p.x,hand.z-p.z)<(lift?2:1.6)?hand:
       {x:p.x+Math.sin(p.yaw)*reach,y:chest.y,z:p.z+Math.cos(p.yaw)*reach}
-    item.position.set(target.x,Math.max(p.y+item.half.y+.06,target.y),target.z)
+    item.position.set(target.x,lift?target.y:Math.max(p.y+item.half.y+.06,target.y),target.z)
     item.mesh.quaternion.setFromAxisAngle(up,p.yaw)
+    if(lift)item.mesh.quaternion.slerp(lift.from,1-lift.amount)
     this.motion.grip(item,chest)
   }
-  pickup(player:ThrowPlayer){
-    const item=this.nearest(player)
+  pickup(player:ThrowPlayer,reserve=false){
+    const item=reserve?this.reachable(player):this.nearest(player)
     if(!item)return false
     if(this.focus)this.motion.focus(this.focus.copy(player))
-    this.carried=item;this.motion.take(item);this.carry(item,player)
+    this.carried=item;this.motion.take(item);item.reserved=reserve
+    if(!reserve)this.carry(item,player)
     return true
+  }
+  unreserve(){
+    if(!this.held?.reserved)return
+    this.motion.unreserve(this.held);this.carried=undefined;this.shade.update()
   }
   throw(yaw:number,pitch=0){
     if(!this.held||!Number.isFinite(yaw+pitch))return false
@@ -97,9 +119,9 @@ class ThrowableStreet extends Group{
     this.motion.release(this.held);this.carried=undefined
     return true
   }
-  step(dt:number,player:ThrowPlayer,people:readonly ThrowTarget[]=[],hand?:Vec3){
+  step(dt:number,player:ThrowPlayer,people:readonly ThrowTarget[]=[],hand?:Vec3,lift?:ThrowLift){
     if(this.disposed||dt<=0||!Number.isFinite(dt))return
-    if(this.held&&valid(player)&&Number.isFinite(player.yaw))this.carry(this.held,player,hand)
+    if(this.held&&valid(player)&&Number.isFinite(player.yaw))this.carry(this.held,player,hand,lift)
     if(this.focus&&valid(player))this.motion.focus(this.focus.copy(player))
     this.motion.brush(player)
     if(this.motion.step(dt,people)&&this.focus)this.motion.focus(this.focus)

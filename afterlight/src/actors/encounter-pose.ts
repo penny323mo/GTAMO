@@ -2,9 +2,8 @@ import {Quaternion,Vector3,type Bone} from 'three'
 import type {EncounterPose} from '../life/encounters-pose.ts'
 import {Arm,Chain,clamp,mix,rotate,smooth,type Body,type Side} from './encounter-pose-ik.ts'
 
-/** Seconds from initial load to relaxed hands. Release is a normalised crossing. */
-export const THROW_DURATION=.8,THROW_RELEASE=.5
-export type EncounterCarry={kind:'bin'|'crate'|'can';phase?:number}
+import {carryPoint,THROW_RELEASE,type EncounterCarry} from './encounter-pose-carry.ts'
+export {THROW_DURATION,THROW_RELEASE,type EncounterCarry} from './encounter-pose-carry.ts'
 const sides=['L','R'] as const
 const axis=new Vector3(1,0,0),pole=new Vector3(),target=new Vector3(),rotation=new Quaternion()
 function limb(a:Body,side:Side){
@@ -110,17 +109,61 @@ export function createEncounterPose(actor:Body){
   // Mesh-centred offsets in physical metres. The 8.9 kg bin and vented
   // carrier need two palms. A can is thrown with the right hand alone.
   const centre=new Vector3(),scale=new Vector3(),world=new Vector3()
+  const leadStep=new Vector3(),backStep=new Vector3()
+  function stoop(item:EncounterCarry){
+    const {phase:t,distance}=item.pickup!
+    const can=item.kind==='can',bin=item.kind==='bin'
+    const down=smooth(.055,.45,t)*(1-smooth(.49,.963,t))
+    const grasp=smooth(.31,.475,t),up=smooth(.475,1,t)
+    const d=distance/scale.z
+    const reach=clamp(d-(bin?.586:can?.721:.649),-.12,1.16)
+    const low=bin?.773:can?.408:.47
+    const anchor=bin?.68:can?.46:.61
+    const step=clamp(reach+.13,.08,1.15)
+    const stride=smooth(.025,.38,t)*(1-smooth(.61,.992,t))
+    leadStep.set(.078*stride,.084*Math.sin(Math.PI*stride),step*.84*stride)
+    const trailing=Math.max(0,reach-anchor)
+    const trail=smooth(.14,.43,t)*(1-smooth(.55,.88,t))
+    backStep.set(-.033*trail,.047*Math.sin(Math.PI*trail),trailing*trail)
+    pelvis.position.y=mix(pelvis.position.y-(bin?.037:can?0:.018)*up,low,down)
+    pelvis.position.z+=reach*down
+    pelvis.position.x+=.042*down
+    const bend=bin?.648:can?1.485:1.305
+    rotate(spine,.03+(bend-.12)*down+(bin?.108:can?0:.052)*up,0,0)
+    rotate(chest,.022+.119*down+(can?0:.02)*up,can?.083*down:0,0)
+    rotate(head,-.73*down,0,0)
+    const flex=smooth(.035,.455,t)
+    for(const {arm,s} of limbs){
+      const right=s<0
+      if(can&&!right){
+        arm.reach(target.set(.249+.117*down,.89-.42*down,.075+(reach+.208)*down),-1.1,.14,.76)
+        continue
+      }
+      const offset=can?-.039:.303*s
+      const elevation=can?.016*(1-up):bin?.286:.102
+      target.copy(centre)
+      target.x+=offset/scale.x;target.y+=elevation/scale.y
+      if(bin)target.z+=.02/scale.z
+      target.x=mix(s*.254,target.x,flex)
+      target.y=mix(.898,target.y,flex)+.079*Math.sin(flex*Math.PI)
+      target.z=mix(.076,target.z,flex)
+      const pitch=can?mix(-1.22,.14,up):mix(-1.18,-.028,flex)
+      arm.reach(target,pitch,(can?.61:bin?.552:.638)*grasp,.68+.31*down)
+    }
+    world.copy(centre).applyMatrix4(pelvis.parent!.matrixWorld)
+    return 1
+  }
   function lift(item:EncounterCarry){
     const t=clamp(item.phase??0),small=item.kind==='can',bin=item.kind==='bin'
     const anchor=1-smooth(.02,.25,actor.motion?.speed??0)
-    const coil=smooth(0,.255,t)*(1-smooth(.255,THROW_RELEASE,t))
-    const thrust=smooth(.265,.553,t)*(1-smooth(.638,.967,t))
-    const follow=smooth(THROW_RELEASE,.654,t)*(1-smooth(.654,1,t))
     const support=pelvis.parent!
     support.updateWorldMatrix(true,false)
     scale.setFromMatrixScale(support.matrixWorld)
     const sy=scale.y,sz=scale.z,sx=scale.x
     const bob=(pelvis.position.y-.955)*.56
+    const {coil,thrust,follow}=carryPoint(centre,item.kind,t,scale,bob)
+    if(item.centre)support.worldToLocal(centre.copy(item.centre))
+    if(item.pickup)return stoop(item)
     if(small){
       rotate(spine,.027-.052*coil+.184*thrust,.256*thrust-.197*coil,0)
       rotate(chest,.022+.087*thrust,.294*thrust-.281*coil,.07*coil)
@@ -128,8 +171,6 @@ export function createEncounterPose(actor:Body){
       // Protract the collarbone with the throwing arm. Locking it down
       // twists the upper arm under the shirt and exposes the shoulder.
       if(j['clavicle.R'])rotate(j['clavicle.R'],0,.526*thrust,0)
-      centre.set(-.219-.069*coil+.119*thrust+.064*follow,1.104+bob+.44*coil+.346*thrust-.296*follow,
-        .347-.398*coil+.436*thrust-.17*follow)
       limbs[1].arm.reach(target.copy(centre).addScaledVector(pole.set(-1,0,0),.039/sx),
         .14+1.03*coil+.214*thrust-.59*follow,.61-.53*follow,.555+1.18*coil)
       if(item.phase!==undefined&&t>0){
@@ -144,9 +185,6 @@ export function createEncounterPose(actor:Body){
       rotate(spine,(bin?.138:.082)+.092*coil+.13*thrust,0,0)
       rotate(chest,.042+.047*thrust,0,0)
       rotate(head,-.13-.096*thrust,0,0)
-      const z=bin?.49/sz+.068+.109*thrust-.011*coil:.308/sz+.111+.218*thrust-.063*coil
-      const raise=bin?1.123-.062*coil+.039*thrust:1.108-.113*coil+.118*thrust
-      centre.set(0,raise+bob-.124*follow-centreLift/sy,z)
       for(const {s,arm} of limbs){
         target.set(s*(.303+.052*follow)/sx,centre.y+centreLift/sy,centre.z+(bin?.02:0)/sz)
         arm.reach(target,-.028+.096*coil-.428*follow,bin?.552:.638,.803)
@@ -187,7 +225,8 @@ export function createEncounterPose(actor:Body){
     else if(p)weight=name==='strike'||name==='kick'||name==='counter'?strike(p):respond(p)
     pelvis.position.lerp(base,1-weight).lerp(from,1-alpha)
     kick.lerp(fromKick,1-legAlpha);pitch=mix(fromPitch,pitch,legAlpha)
-    const assist=carry?.kind==='can'?smooth(0,.144,carry.phase??0):1
+    const free=smooth(0,.144,carry?.phase??0)
+    const assist=carry?.kind!=='can'?1:carry.pickup?mix(1,free,smooth(.77,1,carry.pickup.phase)):free
     for(const b of saved)if(!legs.has(b.bone)){
       const influence=assist<1&&freeArm.has(b.bone)?weight*assist:weight
       if(influence<1)b.bone.quaternion.slerp(b.base,1-influence)
@@ -197,6 +236,7 @@ export function createEncounterPose(actor:Body){
       for(const {leg,s} of limbs){
         const hit=s<0&&kick.lengthSq()>1e-9
         target.copy(leg.point);rotation.copy(leg.rotation)
+        if(carry?.pickup)target.add(s>0?leadStep:backStep)
         if(hit){target.add(kick);rotation.multiply(rotationAux.setFromAxisAngle(axis,pitch))}
         leg.solve(target,rotation,pole.set(s*.045,hit?kick.y*.94:0,1))
       }
@@ -206,5 +246,7 @@ export function createEncounterPose(actor:Body){
     if(carry&&(carry.phase??0)<=THROW_RELEASE)return world
   }
   const rotationAux=new Quaternion()
-  return {apply,reset}
+  // Pose-free scale only. Never read last frame's hand or root position.
+  function measure(out:Vector3){return pelvis.parent!.getWorldScale(out)}
+  return {apply,reset,measure}
 }

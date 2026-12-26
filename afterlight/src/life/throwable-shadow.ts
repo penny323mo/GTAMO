@@ -25,7 +25,7 @@ export function contactShade(items:StreetProp[],ground:(x:number,z:number)=>numb
     for(const item of items){
       if(compact&&!item.mesh.visible)continue
       const k=slots++
-      const {half,position:p,mesh:{quaternion:q}}=item,prev=history[k],held=item.state==='held'
+      const {half,position:p,mesh:{quaternion:q}}=item,prev=history[k],held=item.state==='held'&&!item.reserved
       if(item===prev.item&&held===prev.held&&prev.p.equals(p)&&prev.q.equals(q))continue
       dirty=true;prev.item=item;prev.held=held;prev.p.copy(p);prev.q.copy(q)
       const y=ground(p.x,p.z)??0
