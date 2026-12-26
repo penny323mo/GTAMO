@@ -42,15 +42,20 @@ export class Controls {
       this.pitch=clamp(this.pitch+(e.clientY-this.lastY)*.004,-.25,.88)
       this.lastX=e.clientX;this.lastY=e.clientY;this.lastLook=performance.now()
     },{signal})
+    // A Safari toolbar can move the pad by almost its entire throw under a
+    // stationary thumb. Keep this touch in its original frame until release.
+    let centreX=0,centreY=0,radius=1
     const stick=(e:PointerEvent)=>{
       if(this.stickId!==e.pointerId)return
-      const b=pad.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2
-      const radius=b.width*.345,len=Math.max(radius,Math.hypot(dx,dy))
+      const dx=e.clientX-centreX,dy=e.clientY-centreY
+      const len=Math.max(radius,Math.hypot(dx,dy))
       this.axis.x=dx/len;this.axis.y=-dy/len
       el('stick').style.transform='translate('+this.axis.x*radius+'px,'+(-this.axis.y*radius)+'px)'
     }
     pad.addEventListener('pointerdown',e=>{
       if(!this.active||this.stickId!==-1)return
+      const b=pad.getBoundingClientRect()
+      centreX=b.left+b.width/2;centreY=b.top+b.height/2;radius=Math.max(1,b.width*.345)
       this.stickId=e.pointerId;pad.setPointerCapture(e.pointerId);stick(e)
     },{signal})
     pad.addEventListener('pointermove',stick,{signal})
