@@ -14,6 +14,11 @@ import {brick,wave,border} from './public-stone.ts'
 import {waterCourt} from './ccm-water.ts'
 import {addWynnLake} from './wynn-lake.ts'
 import {passage} from './arts-link.ts'
+import {gardenFit} from './arts-cut.ts'
+import type {RoadKernel} from '../world/street.ts'
+import {paintArtsCrossings} from './arts-crossings.ts'
+import {addLakesideLink} from './lakeside-link.ts'
+import {createOrientWalk} from './orient-walk.ts'
 import {streetPlanting} from './public-green.ts'
 
 function rootShade(points:[number,number,number][]){
@@ -91,24 +96,31 @@ function finish(f:Form,material:MeshStandardMaterial,name:string){
  mesh.receiveShadow=true;mesh.name=name
  return mesh
 }
-export function createPublicWalks(data:Scenery){
+export function createPublicWalks(data:Scenery,kernel?:RoadKernel,orientClaims?:ReadonlySet<number>){
  if(!data.ground)throw Error('缺少街區地面資料')
  const root=new Group(),colliders:Obstacle[]=[]
  root.name='NAPE · public promenades'
  const layout=streetPlanting(data)
+ const link=addLakesideLink(root,data,layout)
  const {trees,leafy,palms}=layout
  const stone=new Form(),brickField=new Form(),stripes=new Form(),iron=new Form(),light=new Form()
- passage(stone,brickField,stripes,iron,light,colliders)
+ passage(stone,brickField,iron,light,colliders,gardenFit(data.roads,data.altitude,kernel))
+ paintArtsCrossings(stripes,data.roads,data.altitude)
  const lake=addWynnLake(root,data,colliders)
  gardens(data,stone,iron,light,colliders,layout.clear,!!lake)
  const pale=finish(stone,calcada(),'NAPE · limestone wave')
+ const court=orientClaims&&createOrientWalk(data,orientClaims,pale.material.map)
+ if(court?.children.length){
+   root.add(court)
+   colliders.push(...court.colliders)
+ }
  const red=finish(brickField,brick(),'藝園 · red pavers')
- const zebra=finish(stripes,new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.74}),'藝園 · crossings')
+ const crossingPaint=finish(stripes,new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.74}),'藝園 · crossings')
  const metal=finish(iron,new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.69,metalness:.254}),'NAPE · public railings')
  const glass=finish(light,new MeshStandardMaterial({vertexColors:true,emissive:0xffdc94,roughness:.42}),'NAPE · garden lights')
  const shade=rootShade([...trees.map(t=>[t.x,t.z,t.size*3.6] as [number,number,number]),...palms.map(([x,z])=>[x,z,2.1] as [number,number,number])])
  metal.castShadow=true
- root.add(pale,red,zebra,metal,glass,shade)
+ root.add(pale,red,crossingPaint,metal,glass,shade)
  const rng=random(542097105)
  const pool=waterCourt(root)
  const crowd=grove(root,colliders,trees,365)
@@ -120,12 +132,14 @@ export function createPublicWalks(data:Scenery){
   colliders,trees,claimed:lake?.claimed??new Set<number>(),
   update(p:Vector3,night:number,wet:number,time=performance.now()*.001){
    if(released)return
+   link?.update(p,night,wet)
+   court?.update(p,night,wet)
    const {x,z}=p
    pool(p,time,wet)
    lake?.update(p,night,wet,time)
    crowd(x,z);fronds(x,z);foliage(x,z)
    const garden=Math.hypot(x+479,z+275)
-   red.visible=zebra.visible=garden<400
+   red.visible=crossingPaint.visible=garden<400
    const d=Math.min(garden,Math.hypot(x+691,z+239),Math.hypot(x-200,z-57))
    pale.visible=d<407
    metal.visible=glass.visible=d<266
@@ -138,7 +152,10 @@ export function createPublicWalks(data:Scenery){
   },
   dispose(){
     if(released)return
-    released=true;freeGroup(root)
+    released=true
+    // Detach the borrower before releasing the shared limestone texture.
+    court?.removeFromParent();court?.dispose()
+    freeGroup(root)
   },
  })
 }

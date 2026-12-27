@@ -1,4 +1,5 @@
 // Fixed-step capture of a real release. Never use these frames to measure performance.
+import {enterGame} from '../hero/enter-game.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {spawn} from 'node:child_process'
@@ -27,6 +28,7 @@ try{
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
  await page.clock.install()
  await page.goto(server.url+'?diagnostics=1&renderer=webgl')
+ await enterGame(page)
  await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:60000})
  const read=async()=>page.evaluate(()=>JSON.parse(document.querySelector('#diagnostics').textContent))
  const start=await read()

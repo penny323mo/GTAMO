@@ -7,14 +7,14 @@
     "url": "https://download.geofabrik.de/asia/china/macau/",
     "streetsAccepted": 0,
     "required": 200,
-    "supplementSha256": "b4bb2159d6bb3e1c94b44fbf16c70baf679140cf801541b7c7df8d4e5d4fdee2",
+    "supplementSha256": "46253150b032dd0106383a514ba48fe343a0b876209fb411da6683866d500556",
     "citySha256": "5cab2d6077ea3fdd4765f80277ede4c770a1020df1407518b52cba96d0c30540"
   },
   "scene": {
     "inventory": {
       "buildings": 1353,
       "roads": 1450,
-      "ordinary": 1279
+      "ordinary": 1272
     },
     "owned": [
       164195448,
@@ -33,8 +33,13 @@
       192179981,
       192179982,
       192179994,
+      192180013,
       192182404,
       192182405,
+      205784373,
+      205784375,
+      205784457,
+      205784478,
       231068755,
       328757027,
       328757029,
@@ -47,6 +52,7 @@
       334133648,
       334133654,
       346900285,
+      347053145,
       356056416,
       376509790,
       378721696,
@@ -54,6 +60,7 @@
       422413327,
       422413328,
       422413329,
+      552850820,
       572077913,
       572077915,
       605485397,
@@ -195,6 +202,25 @@
       "lake": [
         422413328
       ],
+      "forum": [
+        552850820
+      ],
+      "president": [
+        205784478
+      ],
+      "kuong": [
+        347053145
+      ],
+      "clube": [
+        205784457
+      ],
+      "orient": [
+        205784373,
+        205784375
+      ],
+      "court": [
+        192180013
+      ],
       "pavilion": [
         640261101,
         960062015
@@ -207,6 +233,29 @@
         192179979,
         192179966
       ]
+    },
+    "parcels": {
+      "amizadeFuel": {
+        "id": 572077909,
+        "points": [
+          [
+            -415.2,
+            -316.08
+          ],
+          [
+            -398.22,
+            -316.37
+          ],
+          [
+            -397.89,
+            -301.12
+          ],
+          [
+            -414.87,
+            -300.83
+          ]
+        ]
+      }
     },
     "visits": [
       {
@@ -405,6 +454,35 @@
         "x": -1193.18,
         "z": 356.33,
         "yaw": -1.76485182022,
+        "writesStop": false
+      }
+    ],
+    "arrivals": [
+      {
+        "id": "presidente",
+        "zh": "藝園・總統酒店",
+        "pt": "Jardim das Artes · Hotel Presidente",
+        "x": -479.19,
+        "z": -270.94,
+        "yaw": -2.799982955141,
+        "writesStop": false
+      },
+      {
+        "id": "court",
+        "zh": "中級法院大樓",
+        "pt": "Edifício do Tribunal de Segunda Instância",
+        "x": -1428,
+        "z": 222,
+        "yaw": 1.843545626515,
+        "writesStop": false
+      },
+      {
+        "id": "forum",
+        "zh": "中葡綜合體",
+        "pt": "Complexo da Plataforma de Serviços para a Cooperação Comercial entre a China e os Países de Língua Portuguesa",
+        "x": -1552.3,
+        "z": 249,
+        "yaw": 1.862942776336,
         "writesStop": false
       }
     ],
@@ -732,6 +810,44 @@
       "lon": 113.5431115,
       "lat": 22.1822961,
       "azimuth": 259.046
+    }
+  ],
+  "arrivals": [
+    {
+      "id": "presidente",
+      "zh": "藝園・總統酒店",
+      "pt": "Jardim das Artes · Hotel Presidente",
+      "x": -479.19,
+      "z": -270.94,
+      "yaw": -2.799982955141,
+      "writesStop": false,
+      "lon": 113.5472413,
+      "lat": 22.1899688,
+      "azimuth": 318.354
+    },
+    {
+      "id": "court",
+      "zh": "中級法院大樓",
+      "pt": "Edifício do Tribunal de Segunda Instância",
+      "x": -1428,
+      "z": 222,
+      "yaw": 1.843545626515,
+      "writesStop": false,
+      "lon": 113.5405119,
+      "lat": 22.1826232,
+      "azimuth": 52.3
+    },
+    {
+      "id": "forum",
+      "zh": "中葡綜合體",
+      "pt": "Complexo da Plataforma de Serviços para a Cooperação Comercial entre a China e os Países de Língua Portuguesa",
+      "x": -1552.3,
+      "z": 249,
+      "yaw": 1.862942776336,
+      "writesStop": false,
+      "lon": 113.5394934,
+      "lat": 22.1819753,
+      "azimuth": 51.189
     }
   ],
   "sites": [
@@ -1096,6 +1212,24 @@
       "visualApproval": false
     },
     {
+      "id": 192180013,
+      "version": 13,
+      "edited": "2026-09-13T03:27:56Z",
+      "lon": 113.5408134,
+      "lat": 22.1828788,
+      "module": "court",
+      "points": 10,
+      "zh": "中級法院大樓",
+      "pt": "Edifício do Tribunal de Segunda Instância",
+      "heightInputM": 20.8,
+      "heightSource": "height",
+      "from": "macau-tower",
+      "bearing": 285.611,
+      "ref": "court",
+      "gap": "正門相片原拍日期、室外標高及擴建翼現況待覆核",
+      "visualApproval": false
+    },
+    {
       "id": 192182404,
       "version": 14,
       "edited": "2025-01-25T13:19:10Z",
@@ -1129,6 +1263,78 @@
       "bearing": 358.143,
       "ref": "lisboa",
       "gap": "塔冠、入口弧牆及框架需完工後多向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 205784373,
+      "version": 8,
+      "edited": "2026-02-08T15:58:57Z",
+      "lon": 113.5485651,
+      "lat": 22.1912171,
+      "module": "orient",
+      "points": 5,
+      "zh": "新東方置地酒店",
+      "pt": "New Orient Landmark Hotel",
+      "heightInputM": 77.8,
+      "heightSource": "height",
+      "from": "star",
+      "bearing": 49.271,
+      "ref": "orient",
+      "gap": "裙樓 18.4 米、門廊及客房窗格為估值，未有娛樂場停運後正面量測",
+      "visualApproval": false
+    },
+    {
+      "id": 205784375,
+      "version": 5,
+      "edited": "2025-07-29T11:56:17Z",
+      "lon": 113.5485681,
+      "lat": 22.1912297,
+      "module": "orient",
+      "points": 7,
+      "zh": "新東方置地酒店",
+      "pt": "",
+      "heightInputM": 77.8,
+      "heightSource": "height",
+      "from": "star",
+      "bearing": 49.013,
+      "ref": "orient",
+      "gap": "裙樓 18.4 米、門廊及客房窗格為估值，未有娛樂場停運後正面量測",
+      "visualApproval": false
+    },
+    {
+      "id": 205784457,
+      "version": 8,
+      "edited": "2023-11-12T12:05:58Z",
+      "lon": 113.544316,
+      "lat": 22.1916317,
+      "module": "clube",
+      "points": 10,
+      "zh": "陸軍俱樂部",
+      "pt": "Clube militar",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "grand-lisboa",
+      "bearing": 30.992,
+      "ref": "clube",
+      "gap": "西廊後方、山花、側面簷口及各進深未實測，11、12 月工程後欠同角度實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 205784478,
+      "version": 15,
+      "edited": "2025-04-19T00:46:11Z",
+      "lon": 113.5469288,
+      "lat": 22.1903186,
+      "module": "president",
+      "points": 4,
+      "zh": "總統酒店",
+      "pt": "Hotel Presidente",
+      "heightInputM": 76.9,
+      "heightSource": "height",
+      "from": "star",
+      "bearing": 311.915,
+      "ref": "president",
+      "gap": "有蓋車道通視及門廊格距按照片估算，未有十二月份正面量測",
       "visualApproval": false
     },
     {
@@ -1348,6 +1554,24 @@
       "visualApproval": false
     },
     {
+      "id": 347053145,
+      "version": 9,
+      "edited": "2024-10-02T03:59:58Z",
+      "lon": 113.5504035,
+      "lat": 22.1881983,
+      "module": "kuong",
+      "points": 6,
+      "zh": "光輝集團商業中心",
+      "pt": "Centro Comercial do Grupo Brilhantismo",
+      "heightInputM": 86.7,
+      "heightSource": "height",
+      "from": "alameda",
+      "bearing": 208.403,
+      "ref": "kuong",
+      "gap": "西側共牆、門框及地面折角深度未實測，北面被樹冠遮擋",
+      "visualApproval": false
+    },
+    {
       "id": 356056416,
       "version": 8,
       "edited": "2023-08-09T05:03:53Z",
@@ -1471,6 +1695,24 @@
       "bearing": 110.813,
       "ref": "star",
       "gap": "原照定位與凱旋門重疊，不可用於入口定點",
+      "visualApproval": false
+    },
+    {
+      "id": 552850820,
+      "version": 6,
+      "edited": "2025-11-26T01:07:38Z",
+      "lon": 113.5392538,
+      "lat": 22.1823866,
+      "module": "forum",
+      "points": 35,
+      "zh": "中國與葡語國家商貿合作服務平台綜合體",
+      "pt": "Complexo da Plataforma de Serviços para a Cooperação Comercial entre a China e os Países de Língua Portuguesa",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "tower-venue",
+      "bearing": 28.691,
+      "ref": "forum",
+      "gap": "兩翼標高及外地台遮擋待量測，兩張定位照片只作歷史參照",
       "visualApproval": false
     },
     {
@@ -2068,6 +2310,25 @@
       "visualApproval": false
     }
   ],
+  "parcelSites": [
+    {
+      "id": 572077909,
+      "version": 6,
+      "edited": "2023-11-18T12:41:46Z",
+      "lon": 113.5477569,
+      "lat": 22.1905305,
+      "module": "amizadeFuel",
+      "points": 4,
+      "amenity": "fuel",
+      "heightInputM": 6.4,
+      "heightSource": "height",
+      "from": "star",
+      "bearing": 51.723,
+      "ref": "amizadeFuel",
+      "gap": "用地與頂篷輪廓不同，梁底、機位和後場為估算。缺 2026 年同角度近照及永久車流確認",
+      "visualApproval": false
+    }
+  ],
   "bridges": [
     {
       "id": 22988070,
@@ -2502,17 +2763,313 @@
       "bearing": 13.965
     }
   ],
-  "wayCount": 2901,
-  "projectedSha256": "e5e4bd285b8f9f18f995b9ca140ff2b9b3e17415596c28bbe4970235c38b633c",
+  "wayCount": 2912,
+  "projectedSha256": "e9b539654c0f7f43ccc1283d64949d346c0748c348aa3d1c6cf8fa721c28b970",
   "supplement": {
     "ways": 119,
     "marks": 22,
     "landmarks": 1,
     "busBays": 14,
     "approaches": 3,
-    "pedestrianCrossings": 5
+    "pedestrianCrossings": 5,
+    "lakesidePlanting": 4,
+    "lakesideTrees": 6,
+    "lakesideForest": 1,
+    "lakesidePath": 1,
+    "artsCrossings": 2,
+    "cidadeSignals": 2,
+    "cidadeRefuge": 1,
+    "lakeYards": 3,
+    "amizadeFuel": 1
   },
   "references": {
+    "amizadeFuel": {
+      "file": "roma/amizade-fuel.md",
+      "gap": "用地與頂篷輪廓不同，梁底、機位和後場為估算。缺 2026 年同角度近照及永久車流確認",
+      "works": "交通事務局 3075/2026 涉及上海街通往友誼大馬路的臨時管制，未能證明油站改建。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=277255",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=187278055",
+          "captured": "2020-04-28 03:43:14",
+          "uploadedUTC": "2026-03-28T12:19:45Z",
+          "published": null,
+          "lon": 113.547692,
+          "lat": 22.190354,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=143143488",
+          "captured": "2023-12-30 16:18:46",
+          "uploadedUTC": "2023-12-30T14:57:51Z",
+          "published": null,
+          "lon": 113.547614,
+          "lat": 22.190139,
+          "cameraAzimuth": 32.770538330078125,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=143143487",
+          "captured": "2023-12-30 16:18:29",
+          "uploadedUTC": "2023-12-30T14:57:51Z",
+          "published": null,
+          "lon": 113.547592,
+          "lat": 22.190164,
+          "cameraAzimuth": 100.1285506190823,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "orient": {
+      "file": "roma/landmark-plaza.md",
+      "gap": "裙樓 18.4 米、門廊及客房窗格為估值，未有娛樂場停運後正面量測",
+      "works": "博監局確認置地娛樂場在 2025-12-30 停止營運，酒店仍在名錄。交通事務局 3075/2026 涉及 10 月 23 日上海街及置地廣場兩側臨時管制。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=277255",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=187278078",
+          "captured": "2020-04-28 03:43:26",
+          "uploadedUTC": "2026-03-28T12:20:01Z",
+          "published": null,
+          "lon": 113.54850850005,
+          "lat": 22.1906475,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187278088",
+          "captured": "2020-04-28 03:43:30",
+          "uploadedUTC": "2026-03-28T12:20:06Z",
+          "published": null,
+          "lon": 113.548767,
+          "lat": 22.1907675,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187278092",
+          "captured": "2020-04-28 03:43:34",
+          "uploadedUTC": "2026-03-28T12:20:08Z",
+          "published": null,
+          "lon": 113.549036,
+          "lat": 22.190887,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "clube": {
+      "file": "roma/clube-militar.md",
+      "gap": "西廊後方、山花、側面簷口及各進深未實測，11、12 月工程後欠同角度實拍",
+      "works": "交通事務局 3667/2026 及 3445/2026，光纖及分道設施屬臨時工程。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278407",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=195224722",
+          "captured": "2026-07-02 17:17:01",
+          "uploadedUTC": "2026-07-06T09:07Z",
+          "published": null,
+          "lon": 113.543983,
+          "lat": 22.191624,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=151229785",
+          "captured": "2024-08-06 17:20:26",
+          "uploadedUTC": "2024-08-06T14:37Z",
+          "published": null,
+          "lon": 113.543839,
+          "lat": 22.192019,
+          "cameraAzimuth": 145.20417391304,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=137695457",
+          "captured": "2023-09-16 15:19:38",
+          "uploadedUTC": "2023-09-16T14:21Z",
+          "published": null,
+          "lon": 113.544075,
+          "lat": 22.191825,
+          "cameraAzimuth": 142.70809168738,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=137695454",
+          "captured": "2023-09-16 15:21:18",
+          "uploadedUTC": "2023-09-16T14:21Z",
+          "published": null,
+          "lon": 113.543725,
+          "lat": 22.191131,
+          "cameraAzimuth": 349.61962890625,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "kuong": {
+      "file": "roma/kuong-fai.md",
+      "gap": "西側共牆、門框及地面折角深度未實測，北面被樹冠遮擋",
+      "works": "附近候車亭及電纜工程預計至 2027-01-03，未核實實際影響。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278451",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=140954759",
+          "captured": "2023-11-17 16:08:01",
+          "uploadedUTC": "2023-11-17T11:43:14Z",
+          "published": null,
+          "lon": 113.55117,
+          "lat": 22.189033,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=156205850",
+          "captured": "2024-11-12 09:14:22",
+          "uploadedUTC": "2024-12-04T06:36:23Z",
+          "published": null,
+          "lon": 113.551273,
+          "lat": 22.188363,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=204704412",
+          "captured": "2026-12-12 17:19:44",
+          "uploadedUTC": "2026-12-12T15:20:11Z",
+          "published": null,
+          "lon": 113.551492,
+          "lat": 22.188464,
+          "cameraAzimuth": 292.9,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "president": {
+      "file": "roma/president-hotel.md",
+      "gap": "有蓋車道通視及門廊格距按照片估算，未有十二月份正面量測",
+      "works": "藝園路面工程 356 已列 2025-10 進度，最新門前實況仍待覆核。https://www.dsop.gov.mo/construction/4/356/",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=187228631",
+          "captured": "2026-03-20 11:25:05",
+          "uploadedUTC": "2026-03-27T18:12Z",
+          "published": null,
+          "lon": 113.547365,
+          "lat": 22.189938,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187228634",
+          "captured": "2026-03-20 11:25:11",
+          "uploadedUTC": "2026-03-27T18:12Z",
+          "published": null,
+          "lon": 113.547747,
+          "lat": 22.189839,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187228632",
+          "captured": "2026-03-20 11:25:24",
+          "uploadedUTC": "2026-03-27T18:12Z",
+          "published": null,
+          "lon": 113.547747,
+          "lat": 22.189839,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187228639",
+          "captured": "2026-03-20 11:25:36",
+          "uploadedUTC": "2026-03-27T18:12Z",
+          "published": null,
+          "lon": 113.547747,
+          "lat": 22.189839,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "forum": {
+      "file": "roma/lusophone.md",
+      "gap": "兩翼標高及外地台遮擋待量測，兩張定位照片只作歷史參照",
+      "works": "東鄰中級法院擴建工地，未核實完工後通行狀態。https://www.dsop.gov.mo/construction/1/295/",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=128431897",
+          "captured": "2023-02-05 14:54:12",
+          "uploadedUTC": "2023-02-05T14:24Z",
+          "published": null,
+          "lon": 113.538819,
+          "lat": 22.183017,
+          "cameraAzimuth": 173.64,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=129648873",
+          "captured": "2023-03-16 16:41:04",
+          "uploadedUTC": "2023-03-16T15:30Z",
+          "published": null,
+          "lon": 113.536956,
+          "lat": 22.180469,
+          "cameraAzimuth": 52.08,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "court": {
+      "file": "roma/court.md",
+      "gap": "正門相片原拍日期、室外標高及擴建翼現況待覆核",
+      "works": "中級法院大樓擴建工程尚未核實竣工，施工地界不作已建樓宇。https://www.dsop.gov.mo/construction/1/295/",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://www.dsop.gov.mo/uploadfile/file/45b6e3197b55c9ad1af832f926a590a8.jpg",
+          "captured": "2026-03-25 10:15:59",
+          "uploadedUTC": null,
+          "published": null,
+          "lon": 113.542250484,
+          "lat": 22.182212102,
+          "cameraAzimuth": 268.6,
+          "licence": "公共建設局，僅供外觀對照",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=38241211",
+          "captured": "2015-01-29 16:41:10",
+          "uploadedUTC": "2015-02-06T13:01Z",
+          "published": null,
+          "lon": null,
+          "lat": null,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 3.0",
+          "inGame": false
+        }
+      ]
+    },
     "central": {
       "file": "roma/central-audit.md",
       "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",

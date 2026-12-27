@@ -176,7 +176,7 @@ export function portrait(view:Display,lead:Lead,finish:()=>void,edit=false){
     feet.begin(0,0);feet.person({x:0,y:0,z:0,yaw:angle},0,lead.feet);feet.end()
     view.renderer.render(scene,camera)
     if(!frame++){
-      document.body.dataset.ready='yes';el('loading').hidden=true
+      document.body.dataset.ready='yes';el('loading').hidden=true;el('play').inert=false
     }
     if(debug){
       const o=el('diagnostics')

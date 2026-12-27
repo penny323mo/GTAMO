@@ -1,0 +1,71 @@
+/* Full-bleed art. Reserve the dark left side for the title and keep the road visible. */
+#loading{
+  --gutter:max(6.2vw,calc(env(safe-area-inset-left) + 18px));--accent:#ff9953;
+  --title:min(41vw,77dvh,670px);--rail:min(33vw,64dvh,480px);
+  position:fixed;inset:0;z-index:7;isolation:isolate;color:#fff6e7;
+  background:linear-gradient(140deg,#151525,#312031 56%,#b04433);
+}
+#launchArt,#loading::after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#launchArt{object-fit:cover;object-position:68% 26%;z-index:-2}
+#loading::after{
+  content:"";z-index:-1;
+  background:linear-gradient(90deg,#080b16ed,#0d0e1db8 19%,#16132166 39%,#13112000 61%),
+             linear-gradient(0deg,#070a14db,#080a1421 32%,transparent 60%);
+}
+.launchLayout{
+  height:100%;display:grid;grid-template-rows:1fr auto auto;justify-items:start;
+  padding:max(4dvh,env(safe-area-inset-top)) var(--r) max(3.8dvh,var(--b)) var(--gutter);
+}
+.launchIdentity{width:var(--title);align-self:center;transform:translateY(3.2dvh)}
+.launchCity{
+  display:flex;align-items:center;gap:.85em;margin:0 0 3.7% 4.2%;
+  font-weight:700;font-size:clamp(12px,1.35vw,20px);letter-spacing:.3em;
+}
+.launchCity i{
+  background:#ff6536;width:.31em;height:.94em;transform:skewX(-20deg);
+  box-shadow:.49em 0 #ff9947,.98em 0 #ffd276;margin-right:1em;
+}
+.launchCity span{font-size:.7em;font-weight:650;letter-spacing:.45em;color:#ffc58d}
+#launchTitle{margin:0;filter:drop-shadow(0 .09em .52em #0b091258)}
+.gameLogo{display:block;width:100%;height:auto;aspect-ratio:3;letter-spacing:normal;object-fit:contain}
+.launchIdentity{position:relative}
+.launchIdentity .launchCity{position:absolute;left:3%;top:2%;margin:0;text-shadow:0 2px 6px #080916}
+#loading.atTitle .launchCity{margin:0}
+#loading.atTitle .launchIdentity{filter:drop-shadow(0 4px 8px #080c1680)}
+.launchInfo{width:var(--rail);text-shadow:0 1px 4px #080916}
+.launchLocation{display:flex;align-items:center;gap:.55em;font-size:clamp(15px,1.5vw,23px);margin-bottom:clamp(13px,3.1dvh,34px)}
+.launchLocation svg{height:1.08em;width:1.08em;flex:none;stroke:var(--accent)}
+#launchPlace{font-weight:650;letter-spacing:.08em;flex:none}
+#launchPortuguese{color:#f2dcce;font-size:.74em;line-height:1.28;letter-spacing:.025em;border-left:1px solid #ffebd370;padding-left:.86em}
+.launchStatus{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:clamp(7px,1.2dvh,12px)}
+#progress{font-size:clamp(12px,1.06vw,16px);font-weight:500;letter-spacing:.09em;color:#fff3e6;overflow-wrap:anywhere}
+#launchPercent{color:#ffc389;font-size:clamp(13px,1.24vw,18px);font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.04em}
+#launchTrack{height:3px;background:#fff5df45;transform:skewX(-25deg)}
+#launchBar{display:block;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#ff4632,#ffa348 84%,#fff8cd);box-shadow:0 0 10px #ff683990}
+#loading footer{margin-top:clamp(15px,5.3dvh,57px);font-size:clamp(10px,.86vw,13px);color:#d3cbd0;letter-spacing:.015em;text-shadow:0 1px 4px #080916}
+
+@media(max-aspect-ratio:6/5){
+  #loading{--title:min(77vw,46dvh,542px);--rail:min(82vw,470px);--gutter:max(7vw,var(--l))}
+  #launchArt{object-position:75% 32%}
+  #loading::after{background:linear-gradient(0deg,#070915 0%,#090b19ee 14%,#100f1e99 33%,#130f1a00 62%)}
+  .launchIdentity{align-self:end;transform:none;margin-bottom:clamp(23px,6.5dvh,62px)}
+  .launchCity{margin:0 0 3.7% 4%}
+  #launchPortuguese{font-size:.76em}
+  #loading footer{margin-top:clamp(14px,4dvh,40px)}
+}
+@media(max-height:460px) and (orientation:landscape){
+  #loading{--title:min(42vw,83dvh);--rail:42vw}
+  .launchIdentity{transform:translateY(1.7dvh)}
+  .launchLocation{font-size:14px;margin-bottom:11px}
+  #loading footer{margin-top:4.4dvh}
+}
+@media(min-aspect-ratio:23/10){
+  #launchArt{object-position:72% 35%}
+  #loading{--rail:min(34vw,90dvh)}
+}
+#loading.failed .launchIdentity,#loading.failed .launchLocation,#loading.failed #launchTrack,#loading.failed #launchPercent{display:none}
+#loading.failed .launchLayout{grid-template-rows:1fr auto}
+#loading.failed .launchInfo{align-self:center;width:min(100%,490px)}
+#loading.failed::after{background:#070b19d9}
+#loading.failed #progress{max-height:42dvh;overflow:auto;touch-action:pan-y;line-height:1.65;letter-spacing:normal;-webkit-user-select:text;user-select:text}
+#loading #retry{min-height:46px;padding:0 24px;border-radius:8px;background:#ffab64;color:#160f1a;font-size:15px;font-weight:700;margin-top:10px}

@@ -1,15 +1,15 @@
 import {groundHeight} from '../roma/road-profile.ts'
 import {coastSurface} from '../roma/coast-surface.ts'
 import {plazaDeck} from '../roma/plaza-profile.ts'
-import type {Point} from './types.ts'
+import {projectToSegment,type Point} from './types.ts'
 
 export const walkFloor=(x:number,z:number)=>groundHeight(x,z)??plazaDeck(x,z)??coastSurface(x,z)
 export const regions=['皇朝街區','文化海濱','酒店區'] as const
 export type Walk={id:string;region:typeof regions[number];zh:string;pt:string;point:Point;yaw:number;pitch:number}
+// Quantise headings for stable shared starts across JS math libraries.
+const heading=(point:Point,look:Point)=>Number(Math.atan2(look[0]-point[0],look[1]-point[1]).toFixed(12))
 function stop(id:string,area:0|1|2,zh:string,pt:string,point:Point,look:Point,pitch:number):Walk{
-  // Quantise headings for stable shared starts across JS math libraries.
-  const yaw=Number(Math.atan2(look[0]-point[0],look[1]-point[1]).toFixed(12))
-  return {id,region:regions[area],zh,pt,point,yaw,pitch}
+  return {id,region:regions[area],zh,pt,point,yaw:heading(point,look),pitch}
 }
 export const walks:Walk[]=[
   stop('roma',0,'羅馬街','Rua de Roma',[24,-10.56],[70,-10.56],.087),
@@ -27,6 +27,22 @@ export const walks:Walk[]=[
 ]
 export const findWalk=(id:string|null)=>walks.find(stop=>stop.id===id)
 
+// New and continued games face the buildings from an unobstructed approach.
+// Keep the original guide pins, shared views and bus approach in walks.
+function onFoot(id:string,point:Point,look:Point,pitch:number){
+  const yaw=heading(point,look)
+  const end:Point=[point[0]+6*Math.sin(yaw),point[1]+6*Math.cos(yaw)]
+  const walk={...findWalk(id)!,point,yaw,pitch}
+  // Looking north from the Zona B side, not standing at the hotel's entrance.
+  if(id==='mgm'){walk.zh='澳門美高梅遠眺';walk.pt='Vista do MGM Macau'}
+  return {walk,end}
+}
+const arrivals=[
+  onFoot('art',[127.4,67.05],[177,115],-.175),
+  onFoot('mgm',[-464,419],[-554,221],-.177)
+]
+export const journeyStart=(walk:Walk):Walk=>arrivals.find(a=>a.walk.id===walk.id)?.walk??walk
+
 // Shared starting positions leave the player's saved guide stop intact.
 const busTrial=stop('zone-b',2,'新城B區','Zona B dos Novos Aterros Urbanos',[-476.16,399.74],[-478,396],.089)
 const sunTrial=stop('sun-yat-sen',2,'孫逸仙大馬路','Avenida Dr. Sun Yat-Sen',[-445.5,255],[-460.2,247.4],.165)
@@ -42,7 +58,16 @@ export const landmarks:Walk[]=[
   stop('wynn-lake',2,'永利澳門表演湖','Lago de Espectáculos Wynn',[-670.83,-217.47],[-714,-187],-0.093),
   stop('nam-van',2,'南灣湖','Lago Nam Van',[-1193.18,356.33],[-1468,302.32],-0.086)
 ]
-const shared=[busTrial,sunTrial,...landmarks]
+// On-foot approaches. Court and Forum are game coordinates on their
+// forecourts. No mapped footway segment is asserted at either point.
+export const approaches:Walk[]=[
+  stop('presidente',2,'藝園・總統酒店','Jardim das Artes · Hotel Presidente',[-479.19,-270.94],[-491.3,-305],-.161),
+  stop('court',2,'中級法院大樓','Edifício do Tribunal de Segunda Instância',[-1428,222],[-1399.4,214],-.14),
+  stop('forum',2,'中葡綜合體','Complexo da Plataforma de Serviços para a Cooperação Comercial entre a China e os Países de Língua Portuguesa',[-1552.3,249],[-1539,245],-.105),
+]
+const shared=[busTrial,sunTrial,...landmarks,...approaches]
 export const entryPoint=(id:string|null)=>findWalk(id)??shared.find(s=>s.id===id)
-const names=[...walks,...landmarks]
-export const walkAt=(x:number,z:number)=>names.find(({point:[u,v]})=>(u-x)**2+(v-z)**2<196)
+const names=[...walks,...landmarks,...approaches]
+// Limit the extra HUD label to the first six metres, clear of the nearby road.
+export const walkAt=(x:number,z:number)=>names.find(({point:[u,v]})=>(u-x)**2+(v-z)**2<196)??
+  arrivals.find(({walk,end})=>projectToSegment(x,z,walk.point,end).distance<1.5)?.walk

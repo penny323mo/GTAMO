@@ -13,7 +13,10 @@
 .guide-top{grid-column:1/-1;display:flex;align-items:center;gap:30px;padding:20px 23px 18px 27px;border-bottom:1px solid #bcd1e529}
 .guide-top small{font:700 10px/1 system-ui;color:var(--gold);letter-spacing:.225em;display:block}
 #guideTitle{font-size:25px;letter-spacing:.12em;line-height:1.14;margin-top:6px}
-#guideClose{margin-left:auto;display:grid;place-items:center;color:#cadde9;width:44px;height:44px;border-radius:50%;background:#243443}
+#guideFlip{margin-left:auto;flex:none;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 14px;border:1px solid #fbd39d75;border-radius:24px;color:#ffdda7;background:#ffcc7b0b;font-size:15px;font-weight:650}
+#guideFlip svg{width:19px;height:19px;flex:none}
+#map[data-page="1"] #guideSubtitle{letter-spacing:.11em}
+#guideClose{flex:none;display:grid;place-items:center;color:#cadde9;width:44px;height:44px;border-radius:50%;background:#243443}
 #guideRegions{display:flex;align-self:stretch;gap:6px}
 #guideRegions button{min-height:44px;letter-spacing:.03em;color:#b2c5d5;padding:0 13px;font-size:15px;font-weight:650;position:relative}
 #guideRegions [aria-pressed=true]{color:#ffe5bf}
@@ -46,7 +49,7 @@
 #guideGo svg{flex:none}
 @media (hover:hover){
  #guideGo:hover{background:#ffe0b8}
- #guideRegions button:hover,#guideStops button:hover{color:var(--mint)}
+ #guideFlip:hover,#guideRegions button:hover,#guideStops button:hover{color:var(--mint)}
  #guidePins button:hover b{border-color:var(--mint)}
 }
 @media(max-width:800px),(max-height:610px),(pointer:coarse) and (max-width:1000px){
@@ -55,6 +58,8 @@
  .guide-top{padding:5px 12px 5px 18px;gap:16px}
  #guideTitle{font-size:18px;margin-top:2px}
  .guide-top small{font-size:8px}
+ #guideFlip{font-size:14px;gap:4px;padding:0 10px}
+ #guideFlip svg{width:17px;height:17px}
  #guideRegions{gap:1px}
  #guideRegions button{font-size:14px;padding:0 10px;min-height:44px}
  #guideRegions [aria-pressed=true]:after{bottom:-6px;left:10px;right:10px}
@@ -78,8 +83,9 @@
 }
 @media(max-width:600px) and (orientation:portrait),(max-width:489px){
  #map[open]{grid-template-columns:100%;grid-template-rows:auto minmax(130px,1fr) minmax(0,min(44dvh,320px))}
- .guide-top{display:grid;grid-template-columns:1fr auto;gap:1px;padding:4px 12px 0}
+ .guide-top{display:grid;grid-template-columns:1fr auto auto;gap:1px;padding:4px 12px 0}
  .guide-top>div{padding-left:5px}
+ #guideFlip{margin-right:8px}
  #guideRegions{grid-column:1/-1;grid-row:2;justify-content:space-around}
  #guideRegions button{flex:1;padding:0 3px;font-size:14px}
  #guideRegions [aria-pressed=true]:after{bottom:0}
@@ -92,6 +98,11 @@
 }
 @media(max-width:490px) and (orientation:portrait) and (max-height:610px){
  #map[open]{grid-template-rows:auto minmax(130px,1fr) minmax(0,min(49dvh,270px))}
+}
+@media(min-width:490px) and (max-width:640px) and (orientation:landscape){
+ .guide-top{gap:7px;padding-inline:9px}
+ #guideRegions{flex:1}
+ #guideRegions button{flex:1;padding:0 2px;font-size:13px;white-space:nowrap}
 }
 @media(max-width:354px),(max-height:355px){
  #guideHere{display:none}

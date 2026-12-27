@@ -1,5 +1,6 @@
 // Run from the app directory with two sealed, distinct release directories.
 // ENGINE=webkit node tools/hero/upgrade.mjs path/to/old path/to/new [label]
+import {enterGame} from './enter-game.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
@@ -49,11 +50,13 @@ async function stage(page,mode){
     return s.mode===expected&&s.frame>5
   },mode,{timeout:60000})
 }
-async function open(page,hasCreator){
+async function open(page,hasCreator,allowLegacy=false){
   await page.goto(scope+'?diagnostics=1&renderer=webgl'+(hasCreator?'&view=create':''),{waitUntil:'domcontentloaded'})
+  const choice=await enterGame(page,{allowLegacy})
   await page.locator('body[data-ready=yes]').waitFor({timeout:60000})
   await page.waitForFunction(()=>document.body.dataset.offline==='ready',null,{timeout:60000})
   if(hasCreator)await stage(page,'creator')
+  return choice
 }
 async function until(check){
   const end=Date.now()+60000
@@ -132,7 +135,7 @@ try{
   await watcher.goto(observeURL)
   const first=await context.newPage()
   const hasCreator=!!old.files['assets/cuts.glb']
-  await open(first,hasCreator)
+  await open(first,hasCreator,true)
   await serving(first,old)
   let expected
   if(hasCreator){
@@ -155,7 +158,7 @@ try{
   step('old-ready',{payloads:await payloads(first,old,'cache'),save:hasCreator?'creator-ui':'seeded-v1',hair:expected.hair})
   // A second running game tab prevents activation when the first tab closes.
   const second=await context.newPage()
-  await open(second,hasCreator)
+  await open(second,hasCreator,true)
   await serving(second,old)
   origin.use(to)
   await first.evaluate(async()=>{await (await navigator.serviceWorker.ready).update()})
@@ -210,9 +213,15 @@ try{
   await cold.keyboard.up('w');await cold.keyboard.up('Shift')
   await cold.screenshot({path:dir+'/offline-run.png'})
   await cold.reload({waitUntil:'domcontentloaded'})
+  assert.equal(await enterGame(cold),null,'Creator reload must stay in the standalone creator')
   await stage(cold,'creator')
   assert.deepEqual((await read(cold)).look,played.look)
   assert.deepEqual(await wardrobe(cold),played.look)
+  const choice=await open(cold,false)
+  assert.ok(['#newGame','#continueGame'].includes(choice))
+  await stage(cold,'street')
+  await serving(cold,next)
+  step('offline-menu-street',{choice,build:next.build})
   assert.equal(origin.requests.length,requests)
   assert.deepEqual(errors,[])
   step('offline-save-run-reload',{hair:played.look.hair,networkRequests:origin.requests.length-requests})

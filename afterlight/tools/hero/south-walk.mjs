@@ -1,4 +1,5 @@
 // Live controls only. Navigation and screenshots share the same uninterrupted walk.
+import {enterGame} from './enter-game.mjs'
 import {chromium,webkit} from 'playwright'
 import {host} from '../static.mjs'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
@@ -28,7 +29,7 @@ const state=()=>page.evaluate(()=>{
   return {x,y,z,yaw,speed,frame,zoneId,retained,safeCamera,clock,triangles,draws,geo,age,camera,
     zh:document.querySelector('#street strong').textContent,pt:document.querySelector('#street small').textContent}
 })
-const still=async()=>page.waitForFunction(()=>JSON.parse(document.querySelector('#diagnostics').textContent).speed<.035,null,{timeout:8500})
+const still=async()=>page.waitForFunction(()=>Math.abs(JSON.parse(document.querySelector('#diagnostics').textContent).speed)<.035,null,{timeout:8500})
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
 async function aim(heading,lift=0){
   for(let i=0;i<4;i++){
@@ -97,15 +98,26 @@ async function ride(){
   const getDrive=()=>page.evaluate(()=>{
     const s=JSON.parse(document.querySelector('#diagnostics').textContent)
     const {action,near,depot}=s.streetPlay
-    return {x:s.x,y:s.y,z:s.z,frame:s.frame,near,depot,drive:s.drive,action,speed:s.speed,
+    const touch=document.querySelector('#touch'),jump=touch.querySelector('.jump')
+    return {x:s.x,y:s.y,z:s.z,frame:s.frame,age:s.age,near,depot,drive:s.drive,action,speed:s.speed,
+      key:jump.dataset.key,jump:jump.getAttribute('aria-label'),gear:document.querySelector('#gear').textContent,
+      brakeKeys:[...touch.querySelectorAll('.jump,.reverse,[data-key="Space"],[data-key="BrakeReverse"],[data-key="Reverse"]')].map(b=>b.dataset.key),
       condition:document.querySelector('#bodywork').textContent,safe:s.safeCamera,
       label:document.querySelector('#touch .use').getAttribute('aria-label')}
   })
   const trip=report.ride=[]
   const look=async label=>{
-    await shot(label);const r=await getDrive();trip.push({label,...r})
+    await shot(label);const r=await getDrive();trip.push({stage:label,...r})
     console.log(label,r.near,r.depot,r.label,r.drive,r.condition,r.z)
     assert.equal(r.safe,true)
+    assert.deepEqual(r.brakeKeys,[r.drive?'BrakeReverse':'Space'])
+    assert.equal(r.key,r.brakeKeys[0])
+    assert.equal(r.jump,r.drive?'煞車':'跳躍')
+    if(r.drive){
+      assert.equal(r.drive,'bus')
+      assert.equal(r.gear,'N')
+      assert.equal(r.speed,0)
+    }
     return r
   }
   const door=await look('door')
@@ -128,8 +140,38 @@ async function ride(){
   try{
     await page.waitForFunction(()=>JSON.parse(document.querySelector('#diagnostics').textContent).z>=406,null,{timeout:13000})
   }finally{await release('w')}
+  const coasting=await getDrive()
+  assert.ok(coasting.drive==='bus'&&coasting.speed>0&&coasting.gear==='D')
   await press('jump','Space')
-  try{await still()}finally{await release('Space')}
+  try{
+    await page.waitForFunction(direct=>{
+      const d=JSON.parse(document.querySelector('#diagnostics').textContent)
+      const gear=document.querySelector('#gear').textContent
+      if(d.drive!=='bus'||!d.safeCamera||d.speed<0||gear==='R')throw Error('unexpected reverse while stopping')
+      if(direct&&!document.querySelector('#touch .jump.pressed[data-key="BrakeReverse"]'))throw Error('brake did not latch')
+      return d.speed===0&&gear==='N'&&document.querySelector('#speed').textContent==='0'
+    },direct,{timeout:8500})
+  }finally{await release('Space')}
+  const rest=await page.evaluate(()=>new Promise((resolve,reject)=>{
+    let first,last,count=0
+    const timer=setTimeout(()=>reject(Error('bus stop observation timed out')),14000)
+    function observe(){
+      const q=s=>document.querySelector(s)
+      const {drive,safeCamera,speed,x,z,age,frame}=JSON.parse(q('#diagnostics').textContent)
+      first??={x,z,age,frame}
+      if(drive!=='bus'||!safeCamera||speed!==0||Math.hypot(x-first.x,z-first.z)>=.002||
+         q('#gear').textContent!=='N'||q('#speed').textContent!=='0'||q('#touch .pressed')||q('#stick').style.transform){
+        clearTimeout(timer);reject(Error('bus drifted after brake release'));return
+      }
+      if(last!==frame){last=frame;count++}
+      if(age-first.age>=.52&&count>=4){
+        clearTimeout(timer);resolve({first,last:{x,z,age,frame},count});return
+      }
+      requestAnimationFrame(observe)
+    }
+    observe()
+  }))
+  report.braking={input:direct?'BrakeReverse':'Space',coasting,rest}
   const parked=await look('stop')
   assert.ok(parked.z-board.z>=10);assert.equal(parked.condition,'車況 100%')
   await use.tap();await page.waitForFunction(()=>!JSON.parse(document.querySelector('#diagnostics').textContent).drive)
@@ -145,6 +187,8 @@ async function ride(){
 try{
   const response=await page.goto((site??local.url)+'?start='+(direct?'zone-b':'mgm')+'&renderer=webgl&diagnostics=1',{waitUntil:'domcontentloaded'})
   assert.equal(response.status(),200)
+  report.choice=await enterGame(page)
+  assert.equal(report.choice,'#visitGame')
   await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:100000})
   await page.waitForFunction(()=>Number(document.querySelector('#diagnostics')?.dataset.frame)>8)
   assert.equal(await page.evaluate(async()=>(await(await fetch('./version.json')).json()).build),build)

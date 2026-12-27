@@ -1,14 +1,18 @@
+import {kerb,KerbSteps} from './kerb-step.ts'
+import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
 import {createNamVanCrossing} from '../roma/nam-van-crossing.ts'
 import {sunApproach} from '../roma/sun-traffic.ts'
 import {paintSunStop,walkLine,walkLines,type WalkLines,type SunStop} from '../roma/sun-stop.ts'
 import {createSunIsland} from '../roma/sun-island.ts'
 import {createSunGarden} from '../roma/sun-garden.ts'
+import {presidenteStop} from '../roma/presidente-stop.ts'
 import {sunRefugePaths} from '../roma/sun-refuge.ts'
 import {paveSunJunction,sunCrossLink,sunJunction} from '../roma/sun-yat-sen.ts'
 import {createReclaimedLanes} from '../roma/reclaimed-lanes.ts'
 import {isMarineRoad} from '../world/marine-roads.ts'
 import {isGardenPath,isLawn} from '../world/ground-cover.ts'
+import {artsCrossing,crossingClearance,type CrossingOpening} from '../roma/arts-crossings.ts'
 import {paintFerreiraCrossings} from '../roma/ferreira-crossings.ts'
 import {openPlazaDrives} from '../roma/plaza-drives.ts'
 import {lawnTile} from '../roma/plaza-stone.ts'
@@ -27,6 +31,8 @@ import type {Obstacle} from '../sim/physics.ts'
 export const practiceRail:Obstacle={x:72,z:-5.45,width:2.7,depth:.12,height:.86,yaw:Math.PI/2,vault:true}
 type Lamp={x:number;z:number;y:number;deck?:import('../roma/straits-light.ts').DeckLamp['deck']}
 export class Avenue extends Group {
+  private steps=new KerbSteps()
+  readonly footGround=this.steps.ground
   readonly lamps:Lamp[]=[]
   readonly obstacles:Obstacle[]=[]
   private asphalt:MeshStandardMaterial
@@ -38,6 +44,7 @@ export class Avenue extends Group {
   private dressing:Streetscape
   private view:View
   private reclaimed?:ReturnType<typeof createReclaimedLanes>
+  private presidente?:ReturnType<typeof presidenteStop>
   private fullStreet:boolean
   constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false,islets:Feature[]=[]){
     super()
@@ -89,6 +96,8 @@ export class Avenue extends Group {
       if(!r.bridge&&!r.tunnel&&r.layer===0&&r.nodes.every(n=>alt.get(n)===0))flat.set(r,strip)
     }
     paintFerreiraCrossings(streets,this.props,d,alt,replacedWay)
+    const refuge=createCidadeRefuge(d,alt,flat,replacedWay)
+    if(refuge){this.add(refuge.mesh(this.walk));refuge.paint(this.props)}
     const forks=forkNeighbours(flat)
     const square=scienceSquare(d,flat,replacedWay)
     if(square){
@@ -97,7 +106,7 @@ export class Avenue extends Group {
     }
     for(const r of d.roads){
       if(r.id===replacedWay||square?.owns(r)||isGardenPath(r.id)||isMarineRoad(r)||(junction&&sunCrossLink(r.id)))continue
-      this.details(r,crossing,junctions,control?.stop,forks.get(r),square?.arm(r))
+      this.details(r,crossing,junctions,control?.stop,forks.get(r),square?.arm(r),refuge?.opening(r))
     }
     openPlazaDrives(ground,water,d.roads,alt,replacedWay,streets)
     ground.addTo(this,this.sidewalk)
@@ -122,12 +131,18 @@ export class Avenue extends Group {
       this.add(garden.root)
       this.obstacles.push(...garden.obstacles)
     }
+    this.presidente=presidenteStop(d,alt,this.obstacles)
+    if(this.presidente){
+      this.add(this.presidente.root)
+      this.obstacles.push(...this.presidente.obstacles)
+    }
   }
-  private details(r:Road,crossings:WalkLines,junctions:Map<number,number>,stop?:SunStop,fork?:Set<Float32Array>,approach=false){
+  private details(r:Road,crossings:WalkLines,junctions:Map<number,number>,stop?:SunStop,fork?:Set<Float32Array>,approach=false,island?:CrossingOpening){
     const {altitude:alt,x:cx,z:cz}=this.view
     const b=this.view.coverage
     const range=b?(x:number,z:number)=>Math.hypot(Math.max(0,b.west-x,x-b.east),Math.max(0,b.north-z,z-b.south))
       :this.fullStreet?romaDistance:(x:number,z:number)=>Math.hypot(x-cx,z-cz)
+    const art=island??artsCrossing(r,alt)
     const edge=r.width/2
     let travelled=0
     const furniture=r.kind!=='service' && !r.tunnel
@@ -156,7 +171,9 @@ export class Avenue extends Group {
         const skew=Math.abs(u*w.x+v*w.z),normal=Math.abs(u*w.z-v*w.x)
         return normal>.6?(walkLine.edge+(edge+.14)*skew)/normal:0
       }
-      const lo=Math.max(start,opening(r.nodes[i-1])),hi=Math.min(end,len-opening(r.nodes[i]))
+      const clear=art&&crossingClearance(art,a,u,v,len,edge)
+      const lo=Math.max(start,opening(r.nodes[i-1]),clear?.[0]??0)
+      const hi=Math.min(end,len-opening(r.nodes[i]),clear?.[1]??len)
       if(!approach&&hi-lo>.4 && Math.abs(y1-y0)<.16){
         for(const s of [-1,1]){
           const spans=fork?forkSpans(fork,a,u,v,s,edge,lo,hi):[[lo,hi]]
@@ -164,7 +181,9 @@ export class Avenue extends Group {
             const span=to-from,centre=(from+to)/2
             if(span<=.4)continue
             place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
-            place(centre,s*(edge+.07),span,.105,.14,0xb0ada5,.027)
+            const side=s*(edge+kerb.half)
+            place(centre,side,span,kerb.height,kerb.half*2,0xb0ada5,kerb.centre)
+            if(!r.bridge&&!y0&&!y1)this.steps.add(...at(centre,side),u,v,span)
             if(r.bridge)place(centre,s*(edge+.03),span,.91,.21,0x9a9da2,.46)
           }
         }
@@ -174,15 +193,15 @@ export class Avenue extends Group {
           if(l<start || l>end)continue
           const limit=stop&&r.nodes[i]===8676744419?stop.setback+stop.depth/2:walkLine.edge
           const split=r.id===206824232&&r.lanes===3&&crossings.get(8676744420)
-          const lo=crossings.get(r.nodes[i-1])?Math.max(l-1.125,walkLine.edge+.25):l-1.125
-          const hi=crossings.get(r.nodes[i])?Math.min(l+1.125,len-limit-.2):l+1.125
+          const lo=Math.max(l-1.125,clear?.[0]??0,crossings.get(r.nodes[i-1])?walkLine.edge+.25:0)
+          const hi=Math.min(l+1.125,clear?.[1]??len,crossings.get(r.nodes[i])?len-limit-.2:len)
           if(hi-lo>.2){
             const offsets=split?[-r.width/6,r.width/6]:[0]
             for(const offset of offsets)place((lo+hi)/2,offset,hi-lo,.02,.098,0xeeeae1,.014)
           }
         }
       }
-      if(crossings.has(r.nodes[i-1]) && !r.bridge){
+      if(crossings.has(r.nodes[i-1]) && r.nodes[i-1]!==art?.node && !r.bridge){
         const walk=crossings.get(r.nodes[i-1])
         if(walk){
           for(const offset of [-walkLine.halfSpacing,walkLine.halfSpacing]){
@@ -229,6 +248,7 @@ export class Avenue extends Group {
   weather(wet:number,night:number,camera?:Vector3){
     this.squareLights?.(night,wet)
     this.dressing.update(camera??this.view,night,wet)
+    this.presidente?.update(camera??this.view,night,wet)
     this.reclaimed?.update(camera??this.view,wet)
     this.asphalt.roughness=1-.62*wet
     this.asphalt.metalness=.01+wet*.08

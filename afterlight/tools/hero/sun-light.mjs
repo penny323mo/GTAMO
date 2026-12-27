@@ -1,6 +1,7 @@
 // node tools/hero/sun-light.mjs STAGED_DIST NEW_DIRECTORY
 // SITE may be the exact public, versioned Vercel or Pages directory.
 // Observe the ordinary opening camera. No input, interception or game diagnostics.
+import {enterGame} from './enter-game.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -128,6 +129,7 @@ try{
   const live=await context.request.get(entry+'version.json',{maxRedirects:0})
   assert.equal(live.status(),200)
   assert.equal(sha(await live.body()),report.manifest)
+  await enterGame(page)
   await page.locator('body[data-ready=yes]').waitFor({timeout:130000})
   assert.equal(await page.locator('#street strong').textContent(),'孫逸仙大馬路')
   assert.equal(await page.locator('#street small').textContent(),'Avenida Dr. Sun Yat-Sen')

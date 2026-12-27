@@ -1,7 +1,7 @@
 import {serviceBay} from '../life/garage.ts'
 import type {StreetSession} from '../life/street-session.ts'
 import type {Motor} from '../sim/motor.ts'
-import {findWalk} from '../world/walks.ts'
+import {findWalk,journeyStart} from '../world/walks.ts'
 import {el} from './input.ts'
 
 type Status=ReturnType<StreetSession['state']>
@@ -15,7 +15,7 @@ export function updateService(s:Status,v:Motor|undefined,yaw:number,local:boolea
   service.hidden=!available
   el('routeService').hidden=!v
   const saved=s.save==='conflict'?'另一分頁已更新，今次進度未儲存':
-    ['new','loaded','saved','unchanged'].includes(s.save)?'本機進度 · '+findWalk(s.stop)!.zh:'無法儲存今次進度'
+    ['new','loaded','saved','unchanged'].includes(s.save)?'本機進度 · '+journeyStart(findWalk(s.stop)!).zh:'無法儲存今次進度'
   put('localProgress',saved+'　MOP '+s.cash)
   if(!v)return
   const charge=s.canTow?s.towFee:s.price

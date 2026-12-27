@@ -79,8 +79,8 @@ function graphics():Texture{
   }
   const el=document.createElement('canvas');el.width=1536;el.height=640
   const c=el.getContext('2d')!
-  const names=['海上光影','天際之城','河岸劇場','星河夜航','藝遊小城','澳門夜行']
-  const sub=['MARÉ DE LUZ','CÉU DE MACAU','TEATRO','NAVEGAR','VILA DE ARTE','AFTERLIGHT']
+  const names=['海上光影','天際之城','河岸劇場','星河夜航','藝遊小城','GTAmo']
+  const sub=['MARÉ DE LUZ','CÉU DE MACAU','TEATRO','NAVEGAR','VILA DE ARTE','MACAO']
   const tint=['#167783','#294e98','#af4933','#245d80','#136666','#265987']
   const ink=['#84d9d7','#6fa1e5','#ffb571','#56a7d4','#99c88c','#69cad8']
   c.fillStyle='#131d24';c.fillRect(0,0,1536,640)

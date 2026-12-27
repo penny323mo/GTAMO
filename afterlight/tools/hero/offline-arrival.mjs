@@ -1,6 +1,7 @@
 // Exercise a real navigation whose initial response races first activation.
 // The observer and the game share a clean, isolated origin. No controller
 // replacement, fake storage or synthetic readiness flags.
+import {enterGame} from './enter-game.mjs'
 import {chromium,webkit} from 'playwright'
 import {createServer} from 'node:http'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -14,7 +15,7 @@ assert.ok(dist&&dir)
 await mkdir(dir,{recursive:false})
 const engine=process.env.ENGINE==='webkit'?webkit:chromium
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json',
- '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.gz':'application/gzip','.webmanifest':'application/manifest+json',
+ '.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webp':'image/webp','.gz':'application/gzip','.webmanifest':'application/manifest+json',
  '.wasm':'application/wasm','.txt':'text/plain; charset=utf-8','.ktx2':'image/ktx2','.glb':'model/gltf-binary'}
 const {build,files}=JSON.parse(await readFile(join(dist,'version.json')))
 const sha=buf=>createHash('sha256').update(buf).digest('hex')
@@ -36,6 +37,7 @@ if(previous){
 const pending=Promise.withResolvers(),resume=Promise.withResolvers()
 const neighbour=Promise.withResolvers(),deliver=Promise.withResolvers()
 const errors=[],shots={},report={build,engine:engine.name(),scope,peerTest,early,childScope,previousHTML:previousHTML&&sha(previousHTML),physicalDevice:false,errors,shots}
+report.menu=[]
 let hits=0,holding=true
 const server=createServer(async(req,res)=>{
  try{
@@ -112,6 +114,7 @@ try{
  const childIdentity=async()=>child.evaluate(()=>navigator.serviceWorker.controller?.scriptURL)
  if(child){
    await child.goto(base+childScope+'?start=roma',{waitUntil:'domcontentloaded'})
+   report.menu.push({stage:'child',choice:await enterGame(child)})
    await child.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:40000})
    report.childBefore=await childIdentity()
    assert.equal(report.childBefore,base+childScope+'sw.js')
@@ -146,6 +149,7 @@ try{
  }
  holding=false;resume.resolve()
  assert.equal((await nav).status(),200)
+ report.menu.push({stage:'arrival',choice:await enterGame(page)})
  if(peer||previousHTML){
    await page.locator('body[data-ready=yes]:is([data-offline=incomplete],[data-offline=ready])').waitFor({timeout:40000})
    const state=await inspect('blocked')
@@ -159,6 +163,7 @@ try{
    await peer?.close()
    // The next normal, user-initiated navigation may now use the cached build.
    await page.reload({waitUntil:'domcontentloaded'})
+   report.menu.push({stage:'afterClose',choice:await enterGame(page)})
    assert.equal((await check('afterClose')).nav,'reload')
  }else{
    const arrival=await check('arrival')
@@ -175,6 +180,7 @@ try{
  const last=hits
  await context.setOffline(true)
  await page.reload({waitUntil:'domcontentloaded'})
+ report.menu.push({stage:'offline',choice:await enterGame(page)})
  assert.equal((await check('offline')).nav,'reload')
  assert.equal(last,hits)
  report.networkAfterStop=hits-last

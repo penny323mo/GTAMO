@@ -1,5 +1,6 @@
 // Run from afterlight: ENGINE=webkit node tools/hero/scoped-entry.mjs OLD_DIST NEW_DIST LABEL
 // Real loopback workers, multiple live tabs and one persistent wardrobe per fresh browser context.
+import {enterGame} from './enter-game.mjs'
 import assert from 'node:assert/strict'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
@@ -29,12 +30,13 @@ async function release(dir){
  return {build:manifest.build,files}
 }
 const old=await release(previous),next=await release(candidate)
+const predatesMenu=!old.files.get('index.html').includes('id="titleMenu"')
 assert.notEqual(old.build,next.build)
 const play=root+'play/',child=play+next.build+'/'
 const output='evidence/legacy/'+label+'/'+browserType.name()
 await mkdir(output,{recursive:true})
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json',
- '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.gz':'application/gzip','.webmanifest':'application/manifest+json',
+ '.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webp':'image/webp','.gz':'application/gzip','.webmanifest':'application/manifest+json',
  '.wasm':'application/wasm','.txt':'text/plain; charset=utf-8','.ktx2':'image/ktx2','.glb':'model/gltf-binary'}
 let current=old
 const events=[],errors=[],shots={},hits=[]
@@ -52,7 +54,7 @@ await new Promise((ok,no)=>{server.once('error',no);server.listen(0,'127.0.0.1',
 const base='http://127.0.0.1:'+server.address().port
 const stop=async()=>{if(server.listening)await new Promise(done=>{server.close(done);server.closeAllConnections()})}
 const browser=await browserType.launch(browserType===chromium?{channel:'chromium'}:{})
-const report={old:old.build,next:next.build,root,child,engine:browserType.name(),version:browser.version(),physicalDevice:false,events,errors,shots}
+const report={old:old.build,next:next.build,root,child,engine:browserType.name(),version:browser.version(),physicalDevice:false,events,errors,shots,menu:[]}
 const context=await browser.newContext({isMobile:true,hasTouch:true,viewport:{width:1067,height:602},deviceScaleFactor:1.2})
 const args='?start=roma&diagnostics=1&renderer=webgl'
 context.on('page',p=>{
@@ -63,6 +65,8 @@ context.on('page',p=>{
 async function open(page,scope,suffix=args){
  const nav=await page.goto(base+scope+suffix,{waitUntil:'domcontentloaded',timeout:45000})
  assert.equal(nav.status(),200)
+ const choice=await enterGame(page,{allowLegacy:scope!==child&&predatesMenu})
+ if(choice)report.menu.push({scope,choice})
  await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:90000})
  if(!suffix.startsWith('?view=create'))await street(page)
 }

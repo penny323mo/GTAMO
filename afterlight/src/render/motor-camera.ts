@@ -1,3 +1,4 @@
+import {vehicleFootprint} from '../life/traffic.ts'
 import {Vector3,type PerspectiveCamera} from 'three'
 import type {Motor} from '../sim/motor.ts'
 import type {Obstacle} from '../sim/physics.ts'
@@ -6,9 +7,48 @@ import {wrap} from '../sim/walk.ts'
 import {indexSolids,intersects,type Solid} from './chase.ts'
 
 type Car=Pick<Motor,'x'|'y'|'z'|'yaw'|'speed'|'kind'|'length'|'width'>
-type Look={yaw:number;pitch:number}
+type Look={yaw:number;pitch:number;chassis?:boolean}
 const empty:Obstacle[]=[]
 const angles=[0,.09,-.09,.21,-.21,.38,-.38,.58,-.58,.84,-.84,1.17,-1.17,1.55,-1.55,2.1,-2.1,2.7,-2.7,Math.PI]
+
+type Passing=Pick<Car,'x'|'y'|'z'|'kind'|'yaw'|'speed'>
+
+// Trace the horizontal boom through each nearby traffic footprint. Extend
+// only the leading edge, so the lift starts before the vehicle reaches us
+// and can relax as soon as its rear clears. No meshes or per-frame index.
+function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:number,tilt:number){
+  const sx=Math.sin(yaw),sz=Math.cos(yaw),limit=(reach+11)**2,endStop=reach*Math.cos(tilt)
+  const tail=(Math.abs(Math.cos(yaw-v.yaw))*v.length+Math.abs(Math.sin(yaw-v.yaw))*v.width)/2
+  for(const c of cars){
+    const dx=v.x-c.x,dz=v.z-c.z
+    if(dx*dx+dz*dz>limit||Math.abs(c.y-v.y)>2.1)continue
+    const s=Math.sin(c.yaw),k=Math.cos(c.yaw)
+    const side=dx*k-dz*s,along=dx*s+dz*k,du=sz*s-sx*k,dw=-sx*s-sz*k
+    const {side:w,half:h}=vehicleFootprint(c)
+    const closing=c.speed-v.speed*Math.cos(v.yaw-c.yaw)
+    const front=h+clamp(.56*closing,0,5.2)
+    let enter=0,end=endStop
+    if(Math.abs(du)<1e-6){if(Math.abs(side)>w+.33)continue}
+    else{
+      const u=(-side-w-.33)/du,r=(-side+w+.33)/du
+      enter=Math.max(enter,Math.min(u,r));end=Math.min(end,Math.max(u,r))
+    }
+    if(Math.abs(dw)<1e-6){if(along< -h-.33||along>front+.33)continue}
+    else{
+      const u=(-along-h-.33)/dw,r=(-along+front+.33)/dw
+      enter=Math.max(enter,Math.min(u,r));end=Math.min(end,Math.max(u,r))
+    }
+    if(end<=enter||end<=tail)continue
+    // The camera moves on an arc of fixed radius. From the near bumper
+    // (.5 m above the road), extend the ray over the traffic roof to that arc.
+    const rise=c.y-v.y+(c.kind==='bus'?3.18:c.kind==='bike'?1.96:1.61)-.5
+    if(rise<=0)continue
+    const span=Math.max(.01,enter-tail)
+    const angle=Math.atan2(rise,span)-Math.asin(clamp((tail*rise+(aim-.5)*span)/(reach*Math.hypot(span,rise)),0,1))
+    tilt=Math.max(tilt,Math.min(.89,angle))
+  }
+  return tilt
+}
 
 /** Keep the player vehicle in frame. Frame the chassis first, then select
  * a clear boom length. The manual orbit remains independent from steering. */
@@ -23,8 +63,9 @@ export class MotorCamera{
   private yaw=0
   private pitch=0
   private arm=0
+  private lift=0
   safe=false
-  reset(){this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
+  reset(){this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
   private select(items:readonly Obstacle[],extra:readonly Obstacle[],v:Car){
     if(this.items!==items||this.extra!==extra){
       this.all=indexSolids(items).concat(indexSolids(extra))
@@ -34,7 +75,11 @@ export class MotorCamera{
     this.x=v.x;this.z=v.z
     this.near=this.all.filter(b=>Math.abs(b.x-v.x)<b.reachX+19&&Math.abs(b.z-v.z)<b.reachZ+19)
   }
-  update(camera:PerspectiveCamera,focus:Vector3,v:Car,look:Look,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0){
+  // Road mode has no orbit input. Only body heading and clearance can turn the boom.
+  follow(camera:PerspectiveCamera,focus:Vector3,v:Car,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0,traffic?:readonly Passing[]){
+    this.update(camera,focus,v,{yaw:v.yaw,pitch:v.kind==='bus'?.105:.078,chassis:true},items,extra,elapsed,traffic)
+  }
+  update(camera:PerspectiveCamera,focus:Vector3,v:Car,look:Look,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0,traffic?:readonly Passing[]){
     this.select(items,extra,v)
     const bike=v.kind==='bike',bus=v.kind==='bus',dt=clamp(elapsed,0,.15)
     const height=bus?3.36:bike?1.92:v.length>=4.8?1.96:1.57
@@ -50,13 +95,14 @@ export class MotorCamera{
       Math.hypot(radius,.77*height)*Math.hypot(1,1/vertical)+.04)+speed*1.4+backing*(1.26+.19*v.length)
     const eye=this.eye,old=camera.position
     const warm=this.arm>0&&Math.hypot(old.x-v.x,old.z-v.z)<far+4
-    const yaw=warm?this.yaw+clamp(wrap(look.yaw-this.yaw),-5.6*dt,5.6*dt):look.yaw
+    const yaw=warm&&!look.chassis?this.yaw+clamp(wrap(look.yaw-this.yaw),-5.6*dt,5.6*dt):look.yaw
     const wantTilt=clamp(look.pitch+.155+.235*backing,.105,1.035)
-    const tilt=warm?this.pitch+clamp(wantTilt-this.pitch,-2.35*dt,2.35*dt):wantTilt
+    const nominal=this.pitch-this.lift
+    const tilt=warm?nominal+clamp(wantTilt-nominal,-2.35*dt,2.35*dt):wantTilt
     const reach=warm?clamp(far,this.arm-dt*3.2,this.arm+dt*3.1):far
     const pad=Math.max(.18,camera.near*Math.hypot(1,vertical,horizontal)+.055)
-    const aim=height*(bike?.644:.77)
-    const attempt=(a:number,elevation:number,max:number,soft=false)=>{
+    const aim=height*(bike?.644:.77)+(look.chassis?(bus?.24:.32):0)
+    const attempt=(a:number,elevation:number,max:number,soft=false,full=false)=>{
       const sn=Math.sin(a),cs=Math.cos(a),rise=Math.sin(elevation),range=Math.cos(elevation)
       const relative=a-v.yaw
       const c=Math.cos(relative),s=Math.sin(relative)
@@ -80,7 +126,7 @@ export class MotorCamera{
       }
       let arm=max
       if(!free(max)){
-        if(!free(min))return false
+        if(full||!free(min))return false
         for(let n=0;n<8;n++){
           const mid=(min+max)/2
           if(free(mid))min=mid
@@ -94,10 +140,26 @@ export class MotorCamera{
       camera.lookAt(focus);camera.updateMatrixWorld()
       return true
     }
+    // The traffic assist may only raise a full-length boom. Keep both
+    // steering and the original static-solid camera authoritative. If a
+    // canopy caps the arc, hold the last clear angle instead of snapping.
+    if(traffic?.length||this.lift){
+      const target=trafficPitch(traffic??[],v,yaw,reach,aim,tilt)-tilt
+      const smooth=(target-this.lift)*(1-Math.exp(-dt*11))
+      const lift=warm?Math.min(1.035-tilt,this.lift+clamp(smooth,-.74*dt,1.27*dt)):target
+      if(lift>.0001&&attempt(yaw,tilt+lift,reach,warm,true)){
+        this.lift=lift;this.safe=true;return
+      }
+      const held=warm?Math.min(this.lift,this.pitch-tilt):0
+      if(held>.0001&&held<lift&&attempt(yaw,tilt+held,reach,true,true)){
+        this.lift=held;this.safe=true;return
+      }
+      this.lift=0
+    }
     // Prefer the requested bearing. Staying below branches can be better
     // than jumping to the other side of the street.
     this.safe=attempt(yaw,tilt,reach,warm)||
-      warm&&attempt(this.yaw,this.pitch,Math.max(reach,this.arm),true)||
+      warm&&!look.chassis&&attempt(this.yaw,this.pitch,Math.max(reach,this.arm),true)||
       warm&&attempt(yaw,tilt,reach)
     if(this.safe)return
     for(const offset of angles)for(const e of [tilt,.22,.5,.73,.96,1.29]){

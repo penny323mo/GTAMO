@@ -10,6 +10,14 @@ import {MarineMotion} from '../sim/marine-motion.ts'
 import {createStraits} from '../roma/straits-bridges.ts'
 import {createWestDistrict,westIds,westCanopyIds} from '../roma/west-district.ts'
 import {createSeaview} from '../roma/seaview.ts'
+import {createLakeYards} from '../roma/lake-yards.ts'
+import {createLusophone} from '../roma/lusophone.ts'
+import {createPresidentHotel} from '../roma/president-hotel.ts'
+import {createAmizadeFuel} from '../roma/amizade-fuel.ts'
+import {createKuongFai} from '../roma/kuong-fai.ts'
+import {createClubeMilitar} from '../roma/clube-militar.ts'
+import {createLandmarkPlaza} from '../roma/landmark-plaza.ts'
+import {createCourt} from '../roma/court.ts'
 import {createLakePavilions,lakeShell} from '../roma/lake-pavilions.ts'
 import {createLakeHomes} from '../roma/one-central-homes.ts'
 import {createOneCentralDeck} from '../roma/one-central-deck.ts'
@@ -68,6 +76,14 @@ export class Waterfront extends Group{
   readonly station:ReturnType<typeof createFerreiraStation>
   readonly hotel:ReturnType<typeof createLisboaHotel>
   readonly oneCentral:ReturnType<typeof createOneCentral>
+  readonly lakeYards:ReturnType<typeof createLakeYards>
+  readonly forum:ReturnType<typeof createLusophone>
+  readonly president:ReturnType<typeof createPresidentHotel>
+  readonly amizadeFuel:ReturnType<typeof createAmizadeFuel>
+  readonly kuong:ReturnType<typeof createKuongFai>
+  readonly clube:ReturnType<typeof createClubeMilitar>
+  readonly orient:ReturnType<typeof createLandmarkPlaza>
+  readonly court:ReturnType<typeof createCourt>
   readonly pavilions:ReturnType<typeof createLakePavilions>
   readonly homes:ReturnType<typeof createLakeHomes>
   readonly homeWalls:ReturnType<typeof residentWalls>
@@ -94,7 +110,8 @@ export class Waterfront extends Group{
     this.islets=data.ground?.land.filter(p=>islandIds.has(p.id))??[]
     this.yards=createSouthYards(data,materials)
     this.gates=createReclaimedGates(data)
-    this.roma=createRomaSection(data.buildings,materials,true,claimedProps,this.yards.curb)
+    this.lakeYards=createLakeYards(data,materials)
+    this.roma=createRomaSection(data.buildings,materials,true,claimedProps,[...this.yards.curb,...this.lakeYards.curb])
     this.east=createEastDistrict(data.buildings)
     this.west=createWestDistrict(data.buildings)
     this.seaview=createSeaview(data.buildings)
@@ -112,6 +129,13 @@ export class Waterfront extends Group{
     this.homes=createLakeHomes(data.buildings)
     // Facade substitutions retain the base parcels for podiums and walls.
     this.pavilions=createLakePavilions(data.buildings)
+    this.forum=createLusophone(data.buildings)
+    this.president=createPresidentHotel(data.buildings)
+    this.amizadeFuel=createAmizadeFuel(data,kernel)
+    this.kuong=createKuongFai(data.buildings)
+    this.clube=createClubeMilitar(data.buildings)
+    this.orient=createLandmarkPlaza(data.buildings)
+    this.court=createCourt(data.buildings)
     const special=data.buildings.filter(b=>this.pavilions.facades.has(b.id))
     const shed=special.filter(b=>lakeShell(b)==='shed')
     const shedWalls=residentWalls(shed.map(s=>({...s,height:6.97})),this.pavilions.facades)
@@ -122,18 +146,18 @@ export class Waterfront extends Group{
     this.xian=createXianDistrict(data.buildings)
     this.reclaimed=createReclaimedGround(data)
     this.add(this.reclaimed,this.yards,this.gates)
-    if(data.ground)this.gardens=createPublicWalks(data)
+    if(data.ground)this.gardens=createPublicWalks(data,kernel,this.orient.claimed)
     this.promenade=createPromenadeDistrict(data.buildings)
-    this.claimed=new Set([...this.roma.claimed,...shed.map(b=>b.id),...(this.gardens?.claimed??[]),...eastIds,...westIds,...westCanopyIds,...this.seaview.claimed,...this.hotel.claimed,...this.station.claimed,...this.boc.claimed,...this.covers.claimed,...this.lisboa.claimed,...this.oneCentral.claimed,...coastIds,...promenadeIds,...xianIds])
+    this.claimed=new Set([...this.roma.claimed,...this.forum.claimed,...this.president.claimed,...this.kuong.claimed,...this.clube.claimed,...this.orient.claimed,...this.court.claimed,...shed.map(b=>b.id),...(this.gardens?.claimed??[]),...eastIds,...westIds,...westCanopyIds,...this.seaview.claimed,...this.hotel.claimed,...this.station.claimed,...this.boc.claimed,...this.covers.claimed,...this.lisboa.claimed,...this.oneCentral.claimed,...coastIds,...promenadeIds,...xianIds])
     this.bank=createBank(data.taipa)
     this.straits=createStraits(data.marine??[],data.altitude)
     this.motion=new MarineMotion(data.marine??[],data.altitude)
     // The deck has a separate far shell. Homes have their own distant LOD.
     const residentFronts=new Set([...this.claimed,...this.homes.facades])
     this.horizon=new Horizon(data,kernel,residentFronts,new Set([...this.oneCentralDeck.facades,...stage]))
-    this.colliders=[...shedWalls.flatMap(v=>v.walls),...this.plaza.colliders,...this.coast.colliders,...this.east.colliders,...this.west.colliders,...this.seaview.colliders,...this.tower.colliders,...this.science.colliders,...this.venue.colliders,...this.lisboa.colliders,...this.covers.colliders,...this.boc.colliders,...this.station.colliders,...this.hotel.colliders,...this.oneCentral.colliders,...this.promenade.colliders,...this.xian.colliders,
+    this.colliders=[...this.lakeYards.colliders,...this.forum.colliders,...this.president.colliders,...this.amizadeFuel.colliders,...this.kuong.colliders,...this.clube.colliders,...this.orient.colliders,...this.court.colliders,...shedWalls.flatMap(v=>v.walls),...this.plaza.colliders,...this.coast.colliders,...this.east.colliders,...this.west.colliders,...this.seaview.colliders,...this.tower.colliders,...this.science.colliders,...this.venue.colliders,...this.lisboa.colliders,...this.covers.colliders,...this.boc.colliders,...this.station.colliders,...this.hotel.colliders,...this.oneCentral.colliders,...this.promenade.colliders,...this.xian.colliders,
       ...(this.gardens?.colliders??[]),...this.yards.colliders,...this.gates.colliders]
-    this.add(this.roma,this.bank,this.straits,this.horizon,this.plaza,this.coast,this.east,this.west,this.tower,this.science,this.verge,this.venue,this.lisboa,this.covers,this.boc,this.station,this.hotel,this.seaview,this.oneCentral,this.oneCentralDeck,this.homes,this.pavilions,this.promenade,this.xian)
+    this.add(this.roma,this.bank,this.straits,this.horizon,this.plaza,this.coast,this.east,this.west,this.tower,this.science,this.verge,this.venue,this.lisboa,this.covers,this.boc,this.station,this.hotel,this.seaview,this.oneCentral,this.oneCentralDeck,this.homes,this.pavilions,this.lakeYards,this.forum,this.president,this.amizadeFuel,this.kuong,this.clube,this.orient,this.court,this.promenade,this.xian)
     if(this.gardens)this.add(this.gardens)
   }
   update(camera:Vector3,night:number,wet:number){
@@ -158,6 +182,14 @@ export class Waterfront extends Group{
     this.oneCentral.update(camera,night,wet)
     this.homes.update(camera,night,wet)
     this.pavilions.update(camera,night,wet)
+    this.lakeYards.update(camera,night,wet)
+    this.forum.update(camera,night,wet)
+    this.president.update(camera,night,wet)
+    this.amizadeFuel.update(camera,night,wet)
+    this.kuong.update(camera,night,wet)
+    this.clube.update(camera,night,wet)
+    this.orient.update(camera,night,wet)
+    this.court.update(camera,night,wet)
     const deck=this.oneCentralDeck
     for(const id of deck.facades){
       deck.update(camera,night,wet,this.horizon.canTakeFront(id))
@@ -179,7 +211,7 @@ export class Waterfront extends Group{
     }
     this.reclaimed.dispose();this.yards.dispose();this.gates.dispose()
     this.roma.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose();this.straits.dispose()
-    this.west.dispose();this.seaview.dispose();this.tower.dispose();this.science.dispose();this.verge.dispose();this.venue.dispose();this.lisboa.dispose();this.covers.dispose();this.boc.dispose();this.station.dispose();this.hotel.dispose();this.oneCentral.dispose();this.oneCentralDeck.dispose();this.homes.dispose();this.pavilions.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
+    this.west.dispose();this.seaview.dispose();this.tower.dispose();this.science.dispose();this.verge.dispose();this.venue.dispose();this.lisboa.dispose();this.covers.dispose();this.boc.dispose();this.station.dispose();this.hotel.dispose();this.oneCentral.dispose();this.oneCentralDeck.dispose();this.homes.dispose();this.pavilions.dispose();this.lakeYards.dispose();this.forum.dispose();this.president.dispose();this.amizadeFuel.dispose();this.kuong.dispose();this.clube.dispose();this.orient.dispose();this.court.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
     this.removeFromParent();this.clear()
   }
 }

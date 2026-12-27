@@ -1,0 +1,81 @@
+name: GTAmo manual CI
+
+'on':
+  workflow_dispatch:
+    inputs:
+      quota_ok:
+        description: I verified remaining included compute and storage and no additional charges
+        type: boolean
+        default: false
+        required: true
+      expected_sha:
+        description: Reviewed full 40-character commit SHA
+        type: string
+        required: true
+      pr_number:
+        description: Optional open same-repository PR number, blank for the default branch
+        type: string
+        required: false
+        default: ''
+
+permissions: {}
+
+jobs:
+  select:
+    if: >-
+      inputs.quota_ok && github.event.repository.private &&
+      github.repository == 'penny323mo/GTAMO' && github.event.repository.id == 1512046549 &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      sha: ${{ steps.guard.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Resolve the exact reviewed commit using trusted default-branch code
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+          QUOTA_OK: ${{ inputs.quota_ok }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: node .github/afterlight/guard.mjs ci
+
+  check:
+    needs: select
+    concurrency:
+      group: gtamo-ci-${{ needs.select.outputs.sha }}
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.select.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.7.0'
+          package-manager-cache: false
+      - name: Check manual CI policy and case-sensitive inputs
+        run: |
+          node --test .github/afterlight/*.test.mjs
+          node .github/afterlight/release.mjs inputs
+      - name: Install the locked dependencies
+        working-directory: afterlight
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run tests, typecheck, build and verify the release
+        working-directory: afterlight
+        run: npm run ci
+      - name: Read back every sealed payload and print the build ID
+        run: node .github/afterlight/release.mjs verify

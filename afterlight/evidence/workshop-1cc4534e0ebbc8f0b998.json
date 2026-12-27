@@ -1,0 +1,488 @@
+{
+  "build": "1cc4534e0ebbc8f0b998",
+  "physicalDevice": false,
+  "checks": [
+    {
+      "origin": "loopback",
+      "engine": "chromium",
+      "task": "conflict",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:48:22.559Z",
+      "source": "cb814ce1112245613f27987e1aa165bfba8c94d92c61cef480014a2bc876a348",
+      "shots": {
+        "protected-conflict": "860f41b9f377598463b7baddd2afcaa040744cdbfa1a01b299a923b28f681148"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "chromium",
+      "task": "corrupt",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:48:30.075Z",
+      "source": "ede0356fa36e9a880a7b4637864460132d3a3ff5f5fcc3bd97d3d3b508b0e09a",
+      "shots": {
+        "protected-corrupt": "fc66be1a8cf19cabfcc6afc1150707aedb165f9bb08dd0d1a852a60f5c285612"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "chromium",
+      "task": "drive",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:47:23.382Z",
+      "source": "4c96750b65ddfb9320368d74e583e05ead4feb8d340aa96a9be97fc32a654bc2",
+      "shots": {
+        "owner-0": "1402e5b5f3c321b69808c032a332fe23f28926ad7dfd9e327d39136bbb529f95",
+        "arrive-by-car": "cd578028548ae9559ff6159d6adfde1bb37d51577bbaeecae1a631f61871e40b",
+        "desktop-quote": "0b0ab12ddc2522824d0200f2b64fc836d2c7f53bb9b148b264970ad41a318a7b",
+        "desktop-repaired": "39ffa1857659275a91ac53e177699651d832ee36ecc3e66620094e62cbac973e",
+        "stepped-out": "fe9ccb2ea9ef371c96ee63a40add6fe0cc19a7a916846300e1cac52fd2746606",
+        "got-back-in": "91eb5e9f7c91a1825ea2ab838e45fb0decece8648d6c337d316c04a1680f1362"
+      },
+      "drive": {
+        "samples": 290,
+        "metres": 48.07379170419081,
+        "contacts": 0,
+        "charge": 42,
+        "reboarded": true
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "chromium",
+      "task": "future",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:48:25.557Z",
+      "source": "35bcf3ef51905370bf69670ef2d0fc20a3d3a14959029319a3d82329d68f3e99",
+      "shots": {
+        "protected-future": "25b2ecd3bd5a6533cec75624eca6946899de0c6b5afdb4eb9216b36984bce45d"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "chromium",
+      "task": "layouts",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:48:04.162Z",
+      "source": "5f8d44eb7814ec3c4a949cd959335351da05c16b1b81995f015d7f8996c8255f",
+      "shots": {
+        "owner-0": "f6ac53ebbb9b2f6c090dbe93393b268a0b5ba8dc176dd663e851ea850055a892",
+        "tow-outer-upright": "4fff2280c104078382f609d9abcf6cd47ea2575e359e71e299070177d5fb0d98",
+        "tow-outer-wide": "c561da74d06a6588f13df4672fe51ffe1aa571ff8f44b2aff53c9d6ebfb3b099",
+        "tow-inner-wide": "4cb62a660ad9d16c154200919e2f485c0fa998d688402ce8396f21c5328da76f",
+        "tow-paid": "d2a9fcc51f8e1b50fb639d5bd91a5ad0ed94605432d18a353b475154c43d8162",
+        "repair-outer-upright": "c902f7e658026409a1096463212256e48e1edf83eabd44f6f38056039b369794",
+        "repair-outer-wide": "3a952711e34bcbd112205f5ade95f148eb0375e11389e83a516ccb7cac6fc8bc",
+        "repair-inner-wide": "c8c2569cf4926e8a521ac9ae2301d00886d27b8f117095084684b9be7db7e5e8",
+        "repair-paid": "18216696aee8a48c63e002d155eccc4848d6ea4ba6fdb6ab05d208e215d71d2f",
+        "serviced": "fe8eca38736fc06622640c4dbd45573b1bbc01f6734cea554dda0059c44d0353"
+      },
+      "layouts": 52
+    },
+    {
+      "origin": "loopback",
+      "engine": "chromium",
+      "task": "recover",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:47:03.199Z",
+      "source": "3d9dd7e991799585519e1da4910491ff0de5e2470606c14da8a234538faaa799",
+      "shots": {
+        "owner-0": "c0a64b7ffb92897a099d65743c843c8b09a6c910b5cf854ab5f1fd1c35564fae",
+        "paid": "abfd395c386c1c6f05b84df8de4d0009d0989354857e081978709b7d08cf635b",
+        "owner-2": "f1648755f1fe5478e52c3f649803e785b9b0783876de9c904b8e2a18fb272ff7",
+        "paid-again": "8f7c9ec5150901d3ae2477dfaa7c8fb121a2a0fe38bf8b3e0d27e4ad1bb949d2",
+        "redelivered": "2eb4a8b85a232915a221c8e06bd36ee93fddd6a3a818a8e9d4e1c5d81ae624d8",
+        "finished": "1377a4f04f315c9b3fd1b4f6324fa754c38c9e3c46f4c8cd3f2931ae752e00b7"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "chromium",
+      "task": "repair",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:46:43.832Z",
+      "source": "2b276e5c050d8b1cbe16e44d689b1d95d9d30ceb999a821c97d8eb7ae2b3d44d",
+      "shots": {
+        "arrive": "a1ec9aefd7dddf5bd9c0f69cb2658145ec112a0e27a9d1b798a12bf0e2176764",
+        "owner-1": "f6ac53ebbb9b2f6c090dbe93393b268a0b5ba8dc176dd663e851ea850055a892",
+        "tow-quote": "8902decb8c53d8a69cafa6043eeb558db1b77002fa328f01a8bbafd06a262b3a",
+        "fold": "4cacecfed31bcae919df15c1ddb1dcd7a6b1308e831b85f21e3a9048957a937c",
+        "towed": "b5a59b12f6e8c516ae65645643d23503febef96f7c579b3cde4d8a259de59dcd",
+        "repair-offer": "4bafc95ad60bf802fe4ba3fe4ef1905c38f62a578b958488128a2ec2171cf477",
+        "repaired": "9923223835931959c02b98fa3433d1e3bba2f4e562429ddc73031db5e57c313e",
+        "owner-7": "178111443c813a0ad3f7009b34f02e34e1a5bb385a69067bdc82458fc41a0d8c"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "chromium",
+      "task": "travel",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:47:56.839Z",
+      "source": "d27c3163dd83f28c4a23b38c10af52ca5fbe14921c8bfe939c9e074b37311e37",
+      "shots": {
+        "lotus": "db1648f3461922a0f62f4addeab8086a0b82a966ab037dfe2e4979a337b954e1",
+        "restored": "6564f4f175a68c0a809d1db1c322d05d838271109d4bad89d2c04adf1e578715",
+        "home": "c8c75d45c809315b79157288cbbb9ff368046ce4e5b87acdc75502a5c7c03bbc"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "chromium",
+      "task": "unavailable",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:48:34.698Z",
+      "source": "46f1160b3dff78e58dea5f422296a7bfad4c066b5edc73bd201d20eb7095dac6",
+      "shots": {
+        "protected-unavailable": "3101221c5afc4f0f4b2649272e1f768974da23b6058f4602f46d7a4ba1b68e63"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "webkit",
+      "task": "conflict",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:46:24.308Z",
+      "source": "98de3f1b357ed8831f8f86751aaaf240fc7d42e85df05d1fc2d88cf6e336b2e3",
+      "shots": {
+        "protected-conflict": "088e84bbdd65a2befe61ae9608af5b8b793add44491e5c03cb1be19e307870d2"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "webkit",
+      "task": "corrupt",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:46:33.517Z",
+      "source": "637eb79e493ef31ff3eaab31c040ff9f68bec947d1f14156dcc47d58bb531b9e",
+      "shots": {
+        "protected-corrupt": "3956d1bccf603dd36c8a218393e8eb5c3af074684ecc620f33386603b4878b50"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "webkit",
+      "task": "drive",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:45:22.118Z",
+      "source": "09739daac75f8bb991047829134c1acaee60dec3ff10ac6b04815a23b8c1e40f",
+      "shots": {
+        "owner-0": "21640ab1331a5c89d41c5f90879d8d96b3927ac9fb7f9adc7d89bde8d1dea7f3",
+        "arrive-by-car": "1d10e2293aa1e036e955a6eb5c4313457ff8bb9555564cda594c8f62b3d60c71",
+        "desktop-quote": "d46f746b48f1250c5cecd80e47bbf4fe83abb9c6b53906db8416623fa4e67e80",
+        "desktop-repaired": "fc436e12748e5b3961114974cb6b27242e0831ad1ba5c6d8fabd526cc34dec4e",
+        "stepped-out": "d36c4f6504231352bbeec808f9ed4bf3f58e690305cd11c1cb48b4edfb88ce8e",
+        "got-back-in": "e4204f3ba8b928709120c8769d333e554fa4d31282a2fd33fd1338414fdbee65"
+      },
+      "drive": {
+        "samples": 293,
+        "metres": 48.24461313023397,
+        "contacts": 0,
+        "charge": 42,
+        "reboarded": true
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "webkit",
+      "task": "future",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:46:28.543Z",
+      "source": "9c0e90ee3fcf1351bc5846a3d415635e36043742cae80d3b4176bc80f67afd4e",
+      "shots": {
+        "protected-future": "bbae79a83930e7ae193fee59ac446be3e11ec1124911e62383d860fd577e9e89"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "webkit",
+      "task": "layouts",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:46:05.170Z",
+      "source": "373aebb82050a5c0093985cff769ce866f8dd01a6e28a39877b854c1628b5f2d",
+      "shots": {
+        "owner-0": "e8f30c1719256c1bdc30781895f6d3123d4ce0a5792a7562858bcbadf317cdbf",
+        "tow-outer-upright": "c7d678054a996facc6cb6284b6d2e377a8a95499b62bb43b874d9aff7e0c0fab",
+        "tow-outer-wide": "e8ca54d16d2db8c06f88918db9d8e5ef15de6f336e8a5c50072b0c3b0a3ad640",
+        "tow-inner-wide": "fff168e1c8103ea30e0ee6e80f0be54f81aad66d5103e4a3438e99a3ba715755",
+        "tow-paid": "b2adafa5600a20247fc82a6155ca96b3e1bd8b5c5186b19f6620bb50b1d7f357",
+        "repair-outer-upright": "54fcae4608bfd96b6cff2b8861eeb26fe857f84cf8e10c20cd8a8c48784af16f",
+        "repair-outer-wide": "91629134442d6b5784a818c3f871850f9218349b224c033b631a0dd350ff1555",
+        "repair-inner-wide": "50adbe70273e15b5e5b75c59c06d64a8cba8adc3c62f7dd9bf8013ff6de71632",
+        "repair-paid": "87237636af9f40b7a3fd3ec0052d16cf46bd05054d0b03c9744c3a443fa9d7e3",
+        "serviced": "99808ff66f8ba7590b97ca00ce00a46a061370f5ec9caff199d6fde776228780"
+      },
+      "layouts": 52
+    },
+    {
+      "origin": "loopback",
+      "engine": "webkit",
+      "task": "recover",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:45:00.920Z",
+      "source": "3be3f574d759f0c2d0c14e42dd9a46f6fb09e885c94d54cc5b4c14b8ad7ea00a",
+      "shots": {
+        "owner-0": "3147f8b351cf3e344988f6bf0acaf814b62ecee22ecf24f4be8f35c6086e83ea",
+        "paid": "5293a7ed595628ca2b320d472ad9479fb4c469eeec51fdf518e3b26f0001cfc6",
+        "owner-2": "ad879af1f84c69df2f38b9ea06dc5d420d5ccd2048ca58cba43d3fd44432b506",
+        "paid-again": "e5954d3a016a9745aa073da89528789ba6333f4b052951b77c4327559e3dc71d",
+        "redelivered": "03d4b15ab1a2cb96cb6d38af97a965246900425169c7dac8f167fff406dc6b89",
+        "finished": "ebbafd6b664c3f7adcdac7b20ea48aa5ac13c12b1a06e9e205802da45e5ab9f5"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "webkit",
+      "task": "repair",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:44:38.392Z",
+      "source": "272e7e143aab08ecc508b58c66df52f93b11a7195d7d6ed2b2a37f3c77d88dc7",
+      "shots": {
+        "arrive": "164eaa8464bf0fba900c76691c5b5128beaade46a28afde77960e197e43e87e7",
+        "owner-1": "c15d35499641dd5db2149ff465e24aab352366031398942b2371eeb34d57a7c1",
+        "tow-quote": "30539e99c3e67362afbdbe44f63424cbc1f3459f2df01eaecabdec6a2134f741",
+        "fold": "b47bd5b3154200839ea2a2cf88ca330e45b7a1e13c5c9257e52abb066931814f",
+        "towed": "83caf4bb4056e011dfaa5d8e3fde904d8653bbbc64b8f51453ec7a0a26cc5261",
+        "repair-offer": "56b8883cd92dde661b60a87a1f0c24de1efd4c40161a5362079f03066bc14ac9",
+        "repaired": "5547e67eaa10ad3b9cb79699a15381df5fda05774a19f2c8f1023b9ab36d61ae",
+        "owner-7": "b2bd0549f24303795ccd2a7dbcc10d82884c9e3bd6f0097b2cad4b727de88618"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "webkit",
+      "task": "travel",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:45:55.557Z",
+      "source": "8a2dd9995013ed668bd0e595dc73c66da6bd30fb6d008083cb1650e637051192",
+      "shots": {
+        "lotus": "ba27d9cc24c1aca2f2ef4edeb7f89a338c371836bb4bb7f1920069619d7a88d8",
+        "restored": "9424e733c9efc29e6deb5e57dd4a275db62e9615f771cbf17bd1b942d74d25e4",
+        "home": "374773ef0575317b4c5e4edc8c6167145978d5b582209ac1a149b86ee3c3dd21"
+      }
+    },
+    {
+      "origin": "loopback",
+      "engine": "webkit",
+      "task": "unavailable",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:46:38.707Z",
+      "source": "92aef952be81c658b56536d43006f2aef20d43043ebafbf44ed3145c27fbb124",
+      "shots": {
+        "protected-unavailable": "817c76b3f46d97948d0e8c3e0925490f18d5f5d561d56fa6a14a42565cbb2017"
+      }
+    },
+    {
+      "origin": "https://penny323mo.github.io/GTAMO-play/",
+      "engine": "chromium",
+      "task": "drive",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:59:41.461Z",
+      "source": "8540160ef9aa022600bcdd128b6ab228e25f3c79aea3737a98b42d437c5da772",
+      "shots": {
+        "owner-0": "be167128f861bbbc1d105388a7a82060351acdecaed97fa3861527163721d8b7",
+        "arrive-by-car": "72f7cc9481684749a267b6f72baa493d7abf8f8addc7cb8a8c35dd40b48e3ae4",
+        "desktop-quote": "b1d90aab92a5f8531cc747e77fd747ce5a10e01cd6b19a8b408682e4987c390d",
+        "desktop-repaired": "0ad9c8943ea3b19cb493ff278ab00437279da31820ed070ffb47655aa5e94e37",
+        "stepped-out": "96c9a1045e9594fc6a55df0dda17cd69b354a11d02db926213c906a86903142e",
+        "got-back-in": "c1680542e3b3ce8c3a0f49612aed44bff93b38f9f7491070dbf76e7caffcf505"
+      },
+      "drive": {
+        "samples": 216,
+        "metres": 48.132599432809045,
+        "contacts": 0,
+        "charge": 42,
+        "reboarded": true
+      }
+    },
+    {
+      "origin": "https://penny323mo.github.io/GTAMO-play/",
+      "engine": "chromium",
+      "task": "layouts",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T11:00:19.446Z",
+      "source": "13397b956eecc97b2c9fa8dda07f23affa484ca437e1cad096f353c791ac8145",
+      "shots": {
+        "owner-0": "28875d5fea5f02f6caf64d609787a34347742eb2b747c0ea93b3b41fa8eb4ed4",
+        "tow-outer-upright": "e595c3e70f8ce6ec81c383a0104bec11c2cb13f8bd9b7c670632100dd97f68e6",
+        "tow-outer-wide": "9f9a6418044619ae09564a3bdb454bb4da79b108b9898e7a852dae6b0fd4051c",
+        "tow-inner-wide": "23f2f5c8bf70ba9755ad9e2bb19e29f12a6187a4ea20e68cffad603ae6a8c2da",
+        "tow-paid": "34fd42b147b134f64a0a0187bfad9665174a92bf429e8a56d390310cb7722d8c",
+        "repair-outer-upright": "2f91d917c728f4ff3b79ddf57be8810205df98cc55e6ea9ec06af53aa1a5a4e3",
+        "repair-outer-wide": "f89faf19e0bc22996d460b339086ffc17bbe61f67c78edaf35bfad6d04e9d61b",
+        "repair-inner-wide": "ee4c19b11eedcab708424f5afe14f7ad01e384a16972cf048c7664bdef34ab66",
+        "repair-paid": "20557e50c04d7ac16f7138f8029e4a1f4e60acd73fe2b425b0a5097f90225a9f",
+        "serviced": "87396ceece5985aca65357995deee33d4f6efe587615ff9dffe05bd4a77ea7b5"
+      },
+      "layouts": 52
+    },
+    {
+      "origin": "https://penny323mo.github.io/GTAMO-play/",
+      "engine": "chromium",
+      "task": "recover",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:59:10.495Z",
+      "source": "dcfb24f501d569a152192d8eb356713a3149ce0663651efeed247911f2321737",
+      "shots": {
+        "owner-0": "7f6ca93304ec3e71be9d7098b16c76e0db0c58350a206fa1838339b300844ad7",
+        "paid": "ff42cba9f4f6d1a01681f14e7d0de8dc87b3e3d2f1007ba28b2a7f2538ac2490",
+        "owner-2": "aeda059d1463fde4fe44f5a7ffdc2e038e1f0c233da69574c2fb2ba788b7c425",
+        "paid-again": "3128e66266ac90298b14710746c518ba4148b170b2a890e4bc4728730eacd86e",
+        "redelivered": "2f8e84304f170505472210f5a9164ae60345402c52d73e3862032deca5021c0c",
+        "finished": "fac0abe3b83ffd711beeb5ed9b0e2eae0559eaf5478df4791e9d32244fff1863"
+      }
+    },
+    {
+      "origin": "https://penny323mo.github.io/GTAMO-play/",
+      "engine": "chromium",
+      "task": "repair",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T10:58:40.611Z",
+      "source": "b9e1b548798214931e350f92b50a6a0bda8c4fdc7965d7a122dd5789bd451877",
+      "shots": {
+        "arrive": "4c16e8481b24e8de850b8312e703d4540f86ebc8853bc167fd0f60be52170f02",
+        "owner-1": "7a933a2dc1f138fc6282e98ae65e2f2e04fbc6f042ae933a7372dfb1c8afb44a",
+        "tow-quote": "3913b4edbcf9fbea3fdd745d6f608589bdf384ef8b5058a42463b8f83237910b",
+        "fold": "8dd417636f7131dd8a7fc0efb238e0997649df06385059f9765d1db69ecd9684",
+        "towed": "51830710bfbc41936deca6a2b4068e9313f9be80e748682bd538171bb0858d69",
+        "repair-offer": "c0d4528ee00a97e9c1cb506b5955ea714b5492b95bdfe9775693242bc5b4c256",
+        "repaired": "a3f497e6871fe736df4982cc0ec727ce08699e8f0ea0d0c7f969f0899f40ef5b",
+        "owner-7": "5bf1d3fba4454934cb8d75bf30e6319843ae8dc71b4a69193e9d29834d24d6e3"
+      }
+    },
+    {
+      "origin": "https://penny323mo.github.io/GTAMO-play/",
+      "engine": "chromium",
+      "task": "travel",
+      "version": "161.0.8219.4",
+      "renderer": "WebGPU",
+      "at": "2026-12-27T11:00:46.860Z",
+      "source": "4b10c8fc24669f8462ccb5b2ebf1946c48ec6f23461e0a23265b052657ac35e1",
+      "shots": {
+        "lotus": "0466db4027ca1ffe6957f8b1b2f97172452b90c5d9162254ff36a682f9982406",
+        "restored": "d60d3b052ab33d2494f4cb6f207c66076dbfea3550539893fb0575da8f2e8782",
+        "home": "707ec84d174a78d2b88d1cf51124870055d3a60585db1e427e0f1d136e3c223b"
+      }
+    },
+    {
+      "origin": "https://gtamo.vercel.app/",
+      "engine": "webkit",
+      "task": "drive",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:58:17.866Z",
+      "source": "86b1828d0ada1267c21ee1328d9bcd27073392a54c668e6202ee0a669dddde5b",
+      "shots": {
+        "owner-0": "eb93aa1f83fcac67ef0cb9a774da82369e4f441ae49ef692628f2d3c0ab98c8a",
+        "arrive-by-car": "cbcd2e2aae568c88e6ca065fdd404ea8ad72e91ee0dcd697ad6f2c0ae21797cc",
+        "desktop-quote": "81f9425ea071e3de712db6b60407635f58178ee56d33941120416f1d2338650d",
+        "desktop-repaired": "d72e7e35703f682904c651f1adff7a57e65627ae232e283f0cd3e55b7daa169a",
+        "stepped-out": "5474a6a118f36372c8864a39310994b8597f6dfca321dbc6a41a1a8de252c059",
+        "got-back-in": "252189c4f12901281b91caa03579c8e0a253cffb9fca915c6f247e0e8680d39b"
+      },
+      "drive": {
+        "samples": 224,
+        "metres": 48.21624693605436,
+        "contacts": 0,
+        "charge": 42,
+        "reboarded": true
+      }
+    },
+    {
+      "origin": "https://gtamo.vercel.app/",
+      "engine": "webkit",
+      "task": "layouts",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:58:54.920Z",
+      "source": "a2514376c08f6e4ee6148499b7e747564f8a32bde7231dd90f19bc0fd6f6c4e0",
+      "shots": {
+        "owner-0": "d28e44c5337e5c293dbd17d0f7f240fa09719b607d586d6b91da57124b6a16cd",
+        "tow-outer-upright": "0ef1eac0c47b3a6de1fde798c1171bb87611712ed4f1a2c09574898b0e641788",
+        "tow-outer-wide": "daad969f2ff0c3f285b3311d14178e20c8f72a9a6a81c03aa09c0641c2e38204",
+        "tow-inner-wide": "6e83cd61c80dfe8ca68929ce2b6d1f647389befb5541af5c375f500566115d55",
+        "tow-paid": "d1e6a13cb281b06ed678fdbe2a9bb752d22db76fd810647addba28b7fbb82b64",
+        "repair-outer-upright": "0fef6824bb42d3a4ccd2d1db89fb5a53905cee001427948b0715900794f172cd",
+        "repair-outer-wide": "0f9df02b64660a2c93c01a30bcb453a90061cfe0c9f2c0c176139a6fdf8a3fde",
+        "repair-inner-wide": "02a04cc82e322341d78a5eaa481d715afaf72a9acb694449c5064f9319773284",
+        "repair-paid": "c78b9c1b7fdbb85cfab933cc6826d5463b54ddf0da87d2fa766578186e5a6ba5",
+        "serviced": "b8c6cf8e699786ca901723705575afb4cc08624ae1002e1b3e8db5cd36cdb18d"
+      },
+      "layouts": 52
+    },
+    {
+      "origin": "https://gtamo.vercel.app/",
+      "engine": "webkit",
+      "task": "recover",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:57:47.829Z",
+      "source": "6e1d914761d61e90e0f1ec1b759cfb2de5286631c9f2a7e979c6b3b9f2cbb854",
+      "shots": {
+        "owner-0": "785fbbf5d5ee243648acb394da8e8e769c191edf815f071cd52619292f585a34",
+        "paid": "3f293841013d68ca199474a77f414030c9344e12312b7cb60e52fac225906381",
+        "owner-2": "b0e79d5c6a7e3769f7f8ffe9b1db0ed26ce38f02fbb539ab8532a9859f2e1289",
+        "paid-again": "818fee66e20ffb51ee6d58f1efa4c49bec9c124ab3cd3f69d42d6d589fd1e7a7",
+        "redelivered": "e4a4fe58eb9e06b3f866eb75118c374a207a25f34fcd96207668270238722071",
+        "finished": "c1c86f00410950c7a0b318e6530b286e6b59d3704429ddf43d045f5e6cf2c108"
+      }
+    },
+    {
+      "origin": "https://gtamo.vercel.app/",
+      "engine": "webkit",
+      "task": "repair",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:57:19.741Z",
+      "source": "43943a38a8b6c1e7bb318e0af3f34819c5f4772cb82862aa1be272ad45989b35",
+      "shots": {
+        "arrive": "e77dbf5e7724a6166834edf4aaf118d303682c45df1d9888ba7a428f722db072",
+        "owner-1": "c5fe30e8ee2d1db8a53d155ca649c6b4bb563d3ae3b6aaa322f4785759f772b9",
+        "tow-quote": "83e5ab070d46ebf84ed1c106243e04b7650f393ae9e7ea99320d4d3ebc5e4cf2",
+        "fold": "240b68ed11478bb9732c531e246c2e93dab25227b893e3ae9d09730e8a395bc1",
+        "towed": "a076ff0456afb0f74df048715dccb37212a4247cee9d97c292bed524bbf08c4e",
+        "repair-offer": "9c15fe039e68f382be047ee2dbb3130ae1a751553f3a7ab52a42c759747db770",
+        "repaired": "21b381c78922b27294fea73cb6fb12cde89ae546b741991a52c675a0f03e1878",
+        "owner-7": "b2bd0549f24303795ccd2a7dbcc10d82884c9e3bd6f0097b2cad4b727de88618"
+      }
+    },
+    {
+      "origin": "https://gtamo.vercel.app/",
+      "engine": "webkit",
+      "task": "travel",
+      "version": "27.2",
+      "renderer": "WebGL2",
+      "at": "2026-12-27T10:59:21.420Z",
+      "source": "f451dcc6e59c0161a6fc7f4cfc48524c3e12cc1bfb6fb4127bf9a14f5625b8ae",
+      "shots": {
+        "lotus": "411b31a56e87d1ca4d2115fdb6781b52b753eeeb1bf5795e4907b4c054c9495f",
+        "restored": "b35ec2f2ff134f21ccbc7696937321deed37cc6415f861afba8f31f4f16b4a89",
+        "home": "6163b5c8226ff9292ed2376540f2e2634ce9fc11a40b951fbaf8a5549b10c0bd"
+      }
+    }
+  ],
+  "tool": "94d0dcd307c8fa526954cb1b2a21c0611f9f5222389c304ce6c8819a5909abbb",
+  "driver": "88e15e53f3ac463a4ee74882a64aa980df496cbedfe03b63a2fbde6d8026b972"
+}

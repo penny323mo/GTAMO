@@ -1,5 +1,6 @@
 // Street controls on the ten CSS viewports in https://webkit.org/blog/18486/.
 // See design/duo-gestures.md. Reads public diagnostics and WebGL state only.
+import {enterGame} from './enter-game.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -108,6 +109,7 @@ async function boot(id){
   const response=await page.goto(url+'?diagnostics=1&renderer=webgl',{waitUntil:'domcontentloaded'})
   assert.equal(response.status(),200)
   assert.equal(new URL(page.url()).origin,new URL(url).origin)
+  await enterGame(page)
   await page.waitForSelector('body[data-ready=yes]',{timeout:90000})
   await pinBuild(id)
 }
@@ -316,6 +318,22 @@ async function nativeLifecycle(fn){
     await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:10})
     await send('Page.addScriptToEvaluateOnNewDocument',{source:'('+observe.toString()+')()'})
     await send('Page.navigate',{url:url+'?diagnostics=1&renderer=webgl'})
+    // This CDP target has no Playwright Page and uses its own empty profile.
+    // Tap the same two visible controls as New Game on a fresh installation.
+    for(const selector of ['#titleMenu[aria-busy="false"] button#newGame','button#startJourney']){
+      await until(s=>{
+        const button=document.querySelector(s)
+        if(!button||button.matches(':disabled,[aria-disabled="true"]')||button.closest('[hidden],[aria-busy="true"]'))return false
+        const r=button.getBoundingClientRect()
+        return r.width>0&&r.height>0&&button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+      },selector,30000)
+      const point=await evaluate(s=>{
+        const r=document.querySelector(s).getBoundingClientRect()
+        return {x:r.x+r.width/2,y:r.y+r.height/2,id:25}
+      },selector)
+      await input('touchStart',[point])
+      await input('touchEnd',[])
+    }
     await until(()=>document.body?.dataset.ready==='yes',null,90000)
     assert.equal(await evaluate(()=>location.origin),new URL(url).origin)
     await pinBuild('opS')
@@ -364,6 +382,8 @@ async function lifecycle(kind){
     await page.goto('about:blank')
     await input('touchEnd',[])
     await page.goBack({waitUntil:'commit',timeout:15000})
+    // BFCache restores the running game. A fresh document opens at the menu.
+    if(!await page.locator('body[data-ready=yes]').count())await enterGame(page)
     await page.waitForSelector('body[data-ready=yes]',{timeout:90000})
     row.rest=await idle()
     row.navigation=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('duo.history')||'[]'))

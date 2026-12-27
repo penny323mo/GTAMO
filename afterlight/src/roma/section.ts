@@ -1,6 +1,7 @@
 import {Group,type Vector3} from 'three'
 import type {Building} from '../world/types.ts'
 import type {Surfaces} from '../render/materials.ts'
+import {romaOcclusion} from './roma-occlusion.ts'
 import {podiumFront} from './hang-kei-thresholds.ts'
 import {createRomaRoad} from './road.ts'
 import {createHangKei,hangKeiIds} from './hang-kei.ts'
@@ -33,16 +34,19 @@ export function createRomaSection(buildings:Building[],surfaces:Surfaces,indepen
   const parts=[hangKei,school,sightline,furnish,parked]
   const colliders=parts.flatMap(p=>p.colliders)
   root.add(ground,...parts,paint)
+  const cover=independentWest?romaOcclusion(root,[hangKei,school,sightline,paint]):undefined
   let released=false
   return Object.assign(root,{
     ordinary,claimed,ground,paint,hangKei,school,sightline,furnish,parked,colliders,cameraBounds,
     update(camera:Vector3,night:number,wet:number){
       ground.update(camera,night,wet)
       for(const part of parts)part.update(camera,night,wet)
+      cover?.update(camera)
     },
     dispose(){
       if(released)return
       released=true
+      cover?.dispose()
       for(const part of parts)part.dispose()
       paint.dispose();ground.dispose()
       root.removeFromParent();root.clear()

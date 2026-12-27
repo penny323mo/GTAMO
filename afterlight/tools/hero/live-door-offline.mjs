@@ -1,4 +1,5 @@
 // Both anonymous, versioned bus trials. One WebKit process, fresh context per site.
+import {enterGame} from './enter-game.mjs'
 import {webkit} from 'playwright'
 import {join} from 'node:path'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -16,7 +17,10 @@ for(const [name,h] of Object.entries(expected)){
  assert.match(name,/^(?:assets\/)?[A-Za-z0-9_][\w.-]+$/)
  assert.equal(sha(await local(name)),h)
 }
-assert.equal(Object.keys(expected).length,59)
+assert.ok('assets/macao-dusk.webp' in expected)
+assert.ok('assets/gtamo-skyline.webp' in expected)
+assert.ok('assets/gtamo-tc.woff2' in expected)
+assert.equal(Object.keys(expected).length,62)
 const bases={vercel:'https://gtamo.vercel.app/',pages:'https://penny323mo.github.io/GTAMO-play/'}
 const sizes={phone:{width:390,height:844}}
 const query='?start=zone-b'
@@ -25,7 +29,7 @@ assert.ok(hosts.every(v=>Object.hasOwn(bases,v)))
 await mkdir(dest)
 const browser=await webkit.launch()
 const report={build,version:browser.version(),engine:'webkit',physicalDevice:false,script:sha(await readFile(new URL(import.meta.url))),
- created:new Date().toISOString(),input:'Normal public links. Touch taps on board and exit. Mouse pointer hold on accelerator and brake. Browser context in offline mode with a new tab after closing the old one. No state injection, sign-in, debug query or renderer override.',
+ created:new Date().toISOString(),input:'Normal public links. Click the menu destination. Touch taps on board and exit. Mouse pointer hold on accelerator and brake. Browser context in offline mode with a new tab after closing the old one. No state injection, sign-in, debug query or renderer override.',
  sizes,rows:[],complete:false}
 const save=()=>writeFile(join(dest,'report.json'),JSON.stringify(report,null,2)+'\n')
 async function run(site){
@@ -62,13 +66,14 @@ async function run(site){
    const coords=s=>{
      const button=q(s),b=button.getBoundingClientRect(),cx=b.x+b.width/2,cy=b.y+b.height/2
      return {x:b.x,y:b.y,width:b.width,height:b.height,visible:!!button.getClientRects().length&&getComputedStyle(button).visibility==='visible',
-      hit:button.contains(document.elementFromPoint(cx,cy)),label:button.getAttribute('aria-label')}
+      hit:button.contains(document.elementFromPoint(cx,cy)),key:button.dataset.key,label:button.getAttribute('aria-label')}
    }
    const buttons=Object.fromEntries(['.use','.run','.jump','#pad'].map(s=>[s,coords('#touch '+s)]))
    return {viewport:{width:innerWidth,height:innerHeight},mode:q('#play').dataset.controls,
      street:q('#street strong').textContent,translation:q('#street small').textContent,coarse:matchMedia('(pointer:coarse)').matches,
      buttons,pressed:q('#touch').querySelectorAll('.pressed').length,stick:q('#stick').style.transform,
-     drive:q('#driving').hidden?null:{speed:Number(q('#speed').textContent),condition:q('#bodywork').textContent,
+     brakeKeys:[...q('#touch').querySelectorAll('.jump,.reverse,[data-key="Space"],[data-key="BrakeReverse"],[data-key="Reverse"]')].map(b=>b.dataset.key),
+     drive:q('#driving').hidden?null:{speed:Number(q('#speed').textContent),gear:q('#gear').textContent,condition:q('#bodywork').textContent,
         service:q('#serviceDistance').textContent,arrow:q('#repairHeading').hasAttribute('hidden'),
         serviceHidden:q('#service').hidden,meter:coords('#driving'),status:coords('#routeService')}}
   })
@@ -90,6 +95,9 @@ async function run(site){
     assert.ok(dist+.5>=(a.width+b.width)/2,'overlap '+x+' '+y)
   }
   assert.equal(d.buttons['.run'].label,driving?'油門':'跑步')
+  assert.equal(d.buttons['.run'].key,'ShiftLeft')
+  assert.deepEqual(d.brakeKeys,[driving?'BrakeReverse':'Space'])
+  assert.equal(d.buttons['.jump'].key,d.brakeKeys[0])
   assert.equal(d.buttons['.jump'].label,driving?'煞車':'跳躍')
   if(ready)assert.equal(d.buttons['.use'].label,driving?'落車':'揸巴士')
   if(driving){
@@ -101,6 +109,7 @@ async function run(site){
    }
    const {meter,status}=d.drive
    assert.ok(status.x+status.width<=meter.x||meter.y+meter.height<=status.y||status.y+status.height<=meter.y,'driving panels overlap')
+   assert.equal(d.drive.gear,ready?'N':'D')
    if(ready)assert.equal(d.drive.speed,0)
   }
   assert.equal(d.stick,'')
@@ -112,7 +121,7 @@ async function run(site){
      const q=s=>document.querySelector(s)
      return q('#play').dataset.controls===(drive?'drive':'walk')&&
        q('#touch .use').getAttribute('aria-label')===(drive?'落車':'揸巴士')&&
-       (!drive||Number(q('#speed').textContent)===0)&&!q('#touch .pressed')
+       (!drive||(q('#speed').textContent==='0'&&q('#gear').textContent==='N'))&&!q('#touch .pressed')
    },wheel)
  }
  const hold=async name=>{
@@ -132,6 +141,8 @@ async function run(site){
   assert.equal(response.status(),200);assert.equal(p.url(),entry+query)
   assert.equal(session.index,expected['index.html'])
   assert.equal(session.redirect,false)
+  session.choice=await enterGame(p)
+  assert.equal(session.choice,'#visitGame')
   await p.locator('body[data-ready=yes]').waitFor({timeout:100000})
   await p.locator('body[data-offline=ready]').waitFor({timeout:130000})
   await ready(false)
@@ -176,8 +187,29 @@ async function run(site){
   try{
     session.braking=await p.evaluate(()=>({speed:Number(document.querySelector('#speed').textContent),held:document.querySelector('#touch .jump').classList.contains('pressed')}))
     assert.ok(session.braking.held&&session.braking.speed>0&&session.braking.speed<=session.throttle.speed+1)
-    await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)===0)
+    // 0 km/h rounds before neutral. Release on the first N, before the long-hold reversal.
+    await p.waitForFunction(()=>{
+      const gear=document.querySelector('#gear').textContent
+      if(gear==='R'||!document.querySelector('#touch .jump.pressed[data-key="BrakeReverse"]'))throw Error('missed brake release')
+      return gear==='N'&&document.querySelector('#speed').textContent==='0'
+    })
   }finally{await p.mouse.up()}
+  // Public HUD only. Observe consecutive display frames without injecting a game clock.
+  session.braking.rest=await p.evaluate(()=>new Promise((resolve,reject)=>{
+    const start=performance.now(),timer=setTimeout(()=>reject(Error('neutral observation timed out')),14000)
+    let frames=0
+    function observe(){
+      const q=s=>document.querySelector(s),elapsedMs=performance.now()-start
+      const gear=q('#gear').textContent,speed=q('#speed').textContent
+      if(q('#driving').hidden||gear!=='N'||speed!=='0'||q('#touch .pressed')||q('#stick').style.transform){
+        clearTimeout(timer);reject(Error('bus moved or lost neutral after brake release'));return
+      }
+      frames++
+      if(elapsedMs>=520&&frames>=5){clearTimeout(timer);resolve({gear,speed,frames,elapsedMs});return}
+      requestAnimationFrame(observe)
+    }
+    observe()
+  }))
   await ready(true);await capture('stop',true)
   await tap();await ready(false);await capture('alight',false)
   await tap();await ready(true);await capture('again',true)

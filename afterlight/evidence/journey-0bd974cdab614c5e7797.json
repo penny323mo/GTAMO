@@ -1,0 +1,4678 @@
+{
+  "build": "0bd974cdab614c5e7797",
+  "checked": "2026-12-27T14:01:18+00:00",
+  "controls": {
+    "hud-chromium": {
+      "camera": {
+        "afterReverse": 0.0,
+        "driverFreeLook": false,
+        "walkerFreeLook": true
+      },
+      "dpr": 2,
+      "events": [
+        {
+          "gear": "N",
+          "id": "boarded",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "driver-look-before",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "driver-look-held",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "driver-look-end",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "D",
+          "id": "forward",
+          "kmh": 14,
+          "speed": 4.0083
+        },
+        {
+          "gear": "D",
+          "id": "foot-brake",
+          "kmh": 15,
+          "speed": 4.0331
+        },
+        {
+          "gear": "N",
+          "id": "braked",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "brake-released",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "still-braking",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "D",
+          "id": "keyboard-approach",
+          "kmh": 4,
+          "speed": 1.1375
+        },
+        {
+          "gear": "N",
+          "id": "keyboard-braked",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "keyboard-held",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "both-pedals",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "D",
+          "id": "before-reverse",
+          "kmh": 9,
+          "speed": 2.6
+        },
+        {
+          "gear": "N",
+          "id": "direction-change",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "R",
+          "id": "reverse",
+          "kmh": 6,
+          "speed": -1.6326
+        },
+        {
+          "gear": "N",
+          "id": "pedal-released",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "D",
+          "id": "rotation-approach",
+          "kmh": 9,
+          "speed": 2.4375
+        },
+        {
+          "gear": "R",
+          "id": "pre-rotation",
+          "kmh": 4,
+          "speed": -1.0281
+        },
+        {
+          "gear": "N",
+          "id": "rotated",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "old-contacts",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "rotation-stop",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "alight",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "walker-look-before",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "walker-look-held",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "walker-look-end",
+          "kmh": 0,
+          "speed": 0
+        }
+      ],
+      "guides": 2,
+      "navigations": 1,
+      "rows": [
+        {
+          "buffer": [
+            764,
+            1160
+          ],
+          "id": "outer-upright",
+          "markerPixels": 280,
+          "mode": "walk",
+          "viewport": [
+            382,
+            580
+          ]
+        },
+        {
+          "buffer": [
+            764,
+            1236
+          ],
+          "id": "outer-upright-large",
+          "markerPixels": 280,
+          "mode": "walk",
+          "viewport": [
+            382,
+            618
+          ]
+        },
+        {
+          "buffer": [
+            1188,
+            736
+          ],
+          "id": "outer-wide",
+          "markerPixels": 239,
+          "mode": "walk",
+          "viewport": [
+            594,
+            368
+          ]
+        },
+        {
+          "buffer": [
+            1188,
+            812
+          ],
+          "id": "outer-wide-large",
+          "markerPixels": 289,
+          "mode": "walk",
+          "viewport": [
+            594,
+            406
+          ]
+        },
+        {
+          "buffer": [
+            1338,
+            1734
+          ],
+          "id": "inner-upright",
+          "markerPixels": 579,
+          "mode": "walk",
+          "viewport": [
+            669,
+            867
+          ]
+        },
+        {
+          "buffer": [
+            1338,
+            1804
+          ],
+          "id": "inner-upright-large",
+          "markerPixels": 579,
+          "mode": "walk",
+          "viewport": [
+            669,
+            902
+          ]
+        },
+        {
+          "buffer": [
+            1902,
+            1170
+          ],
+          "id": "inner-wide",
+          "markerPixels": 579,
+          "mode": "walk",
+          "viewport": [
+            951,
+            585
+          ]
+        },
+        {
+          "buffer": [
+            1902,
+            1240
+          ],
+          "id": "inner-wide-large",
+          "markerPixels": 579,
+          "mode": "walk",
+          "viewport": [
+            951,
+            620
+          ]
+        },
+        {
+          "buffer": [
+            770,
+            1142
+          ],
+          "id": "split",
+          "markerPixels": 289,
+          "mode": "walk",
+          "viewport": [
+            385,
+            571
+          ]
+        },
+        {
+          "buffer": [
+            770,
+            1218
+          ],
+          "id": "split-large",
+          "markerPixels": 289,
+          "mode": "walk",
+          "viewport": [
+            385,
+            609
+          ]
+        },
+        {
+          "buffer": [
+            764,
+            1160
+          ],
+          "id": "outer-upright",
+          "markerPixels": 273,
+          "mode": "drive",
+          "viewport": [
+            382,
+            580
+          ]
+        },
+        {
+          "buffer": [
+            764,
+            1236
+          ],
+          "id": "outer-upright-large",
+          "markerPixels": 273,
+          "mode": "drive",
+          "viewport": [
+            382,
+            618
+          ]
+        },
+        {
+          "buffer": [
+            1188,
+            736
+          ],
+          "id": "outer-wide",
+          "markerPixels": 237,
+          "mode": "drive",
+          "viewport": [
+            594,
+            368
+          ]
+        },
+        {
+          "buffer": [
+            1188,
+            812
+          ],
+          "id": "outer-wide-large",
+          "markerPixels": 276,
+          "mode": "drive",
+          "viewport": [
+            594,
+            406
+          ]
+        },
+        {
+          "buffer": [
+            1338,
+            1734
+          ],
+          "id": "inner-upright",
+          "markerPixels": 581,
+          "mode": "drive",
+          "viewport": [
+            669,
+            867
+          ]
+        },
+        {
+          "buffer": [
+            1338,
+            1804
+          ],
+          "id": "inner-upright-large",
+          "markerPixels": 581,
+          "mode": "drive",
+          "viewport": [
+            669,
+            902
+          ]
+        },
+        {
+          "buffer": [
+            1902,
+            1170
+          ],
+          "id": "inner-wide",
+          "markerPixels": 581,
+          "mode": "drive",
+          "viewport": [
+            951,
+            585
+          ]
+        },
+        {
+          "buffer": [
+            1902,
+            1240
+          ],
+          "id": "inner-wide-large",
+          "markerPixels": 581,
+          "mode": "drive",
+          "viewport": [
+            951,
+            620
+          ]
+        },
+        {
+          "buffer": [
+            770,
+            1142
+          ],
+          "id": "split",
+          "markerPixels": 276,
+          "mode": "drive",
+          "viewport": [
+            385,
+            571
+          ]
+        },
+        {
+          "buffer": [
+            770,
+            1218
+          ],
+          "id": "split-large",
+          "markerPixels": 276,
+          "mode": "drive",
+          "viewport": [
+            385,
+            609
+          ]
+        }
+      ],
+      "screens": {
+        "after-reverse": "7bb84b558e1d5f21030f6e2add9e8868ad3f395afdd29af418fc4e49e6042f74",
+        "alight": "a8fe0f0de4d774adba9b573272d918a98feadf013ee1ee0ff550938a07ca9479",
+        "brake-held": "54f051cb3ddd04833cc1cd267b165bfc7be2ebdfe856a2fa20e4a1954d5382bc",
+        "guide-drive": "ed5aa5c5e3b4952ae992079f43bc2e4f39019bd243a30e6a891e7434768db5be",
+        "guide-walk": "0d63fad7f56f367ff490967db3f8412e8fe0eb4f2ee5dd621801b0e1589d4f6e",
+        "inner-upright-drive": "21f73bdfd1cb277824e4c338f5dbe7f464e640466712f15e17b83afc35e1c3e3",
+        "inner-upright-large-drive": "9e722be5a9142842f3b551dc740587b1f7cb459e5a28d6e90f7c09a943c4f148",
+        "inner-upright-large-walk": "2027a19ba989d559a8eecb208b79ae94b016fdf9284ee0628ed643ae540bcade",
+        "inner-upright-walk": "ab60ad6386c67b1d43630120d4fa22a78c9851b509e5e2c9b0109b76fb65249c",
+        "inner-wide-drive": "98aabc34cf463ed5725f65a3ab34194c8048cb9fea132101259a27eb279347f2",
+        "inner-wide-large-drive": "6047e3c83236e156c3a4ab6a7f73950d8fbb592dab57750d20126236de6399ee",
+        "inner-wide-large-walk": "c3951e994812691fb577922e717bf3ba27201d053bc9ff8065faba2d1b66dd53",
+        "inner-wide-walk": "287542ef1f844dcb3c728b7f426bb16144aa9be4642a6fa94b82598cdb7da36f",
+        "other-drive": "88c6a01b886471aa56fffc868019738d9a88dba45bb77487ae132cfc4b191290",
+        "other-walk": "df8e19fdcdb97811775c5012f9ea3b4bc2e61597f2c77e2c9bdc409374c95c6f",
+        "outer-upright-drive": "d9f246310567d9a37d403b854c457ce83b4708769dc9ed738be583cf70ff9ff1",
+        "outer-upright-large-drive": "e66ec69c699cbf8b4a505b5e24c285873d97ed3af1a7e6a06f932e7f789142dd",
+        "outer-upright-large-walk": "02ddcb05248321ac00d4d75660a25f554ed98e3c0dc966dcf8bce6956bd8071f",
+        "outer-upright-walk": "38117fbabb4f4e0d63b035e978d8c9d1b16c34e25dac504fdc642d2fd0e30fed",
+        "outer-wide-drive": "5249f1f2130922b9b44445fd8d49ba58e7f856c377f19095fad1f86291a9ac21",
+        "outer-wide-large-drive": "77e96f9dd2631395359b5f182313dd19a16d76e17b4ee30ade4b0acbf06b886d",
+        "outer-wide-large-walk": "4871ff72ef5b0174014f15d95dfee39c10f420b4395f6a469cac82c718810e6c",
+        "outer-wide-walk": "2c0d610740833f373418813ae05a822ea8f0b09ccf9bf6cb4b772ed7745ac8e9",
+        "reversing": "327aa8b065060154ace8df17d65354675ca6c11cfe7e9df9440b119396a41fe5",
+        "rotated": "3d7950819a816096af62cc274241e219909babcbfe05509e9677e250092dc5d3",
+        "split-drive": "d9ebc6150f0f61e807e9cc080f32282ca1d72cf45cda078abd4ee6bc34486208",
+        "split-large-drive": "4d2a56cc57546072903689b41b7461a223d18f9e294564374cef07e96409348a",
+        "split-large-walk": "eb9cebeed37f9e20886be0be59f3230b1dbdc635175968b847225014aaf19aa9",
+        "split-walk": "eb1b1d928003d9f1aac5590b372f93e4987ac5814ec96f5c56df259464991c3b"
+      },
+      "script": "75dbe572c0116c3b3dee608b50314bcc82401375a3697e150111fb360b5e937d",
+      "sha256": "03f33c60400ca5a0101a8dd78f62c90bb517765802593942833ad37888a2d21e",
+      "site": "loopback",
+      "viewportsEmulated": true
+    },
+    "hud-webkit": {
+      "camera": {
+        "afterReverse": 0.0,
+        "driverFreeLook": false,
+        "walkerFreeLook": true
+      },
+      "dpr": 2,
+      "events": [
+        {
+          "gear": "N",
+          "id": "boarded",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "driver-look-before",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "driver-look-held",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "driver-look-end",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "D",
+          "id": "forward",
+          "kmh": 14,
+          "speed": 4.0083
+        },
+        {
+          "gear": "D",
+          "id": "foot-brake",
+          "kmh": 14,
+          "speed": 3.979
+        },
+        {
+          "gear": "N",
+          "id": "braked",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "brake-released",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "still-braking",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "D",
+          "id": "keyboard-approach",
+          "kmh": 4,
+          "speed": 1.1375
+        },
+        {
+          "gear": "N",
+          "id": "keyboard-braked",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "keyboard-held",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "both-pedals",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "D",
+          "id": "before-reverse",
+          "kmh": 9,
+          "speed": 2.6
+        },
+        {
+          "gear": "N",
+          "id": "direction-change",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "R",
+          "id": "reverse",
+          "kmh": 6,
+          "speed": -1.6326
+        },
+        {
+          "gear": "N",
+          "id": "pedal-released",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "D",
+          "id": "rotation-approach",
+          "kmh": 9,
+          "speed": 2.4375
+        },
+        {
+          "gear": "R",
+          "id": "pre-rotation",
+          "kmh": 4,
+          "speed": -1.0281
+        },
+        {
+          "gear": "N",
+          "id": "rotated",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "old-contacts",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "rotation-stop",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "alight",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "walker-look-before",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "walker-look-held",
+          "kmh": 0,
+          "speed": 0
+        },
+        {
+          "gear": "N",
+          "id": "walker-look-end",
+          "kmh": 0,
+          "speed": 0
+        }
+      ],
+      "guides": 2,
+      "navigations": 1,
+      "rows": [
+        {
+          "buffer": [
+            764,
+            1160
+          ],
+          "id": "outer-upright",
+          "markerPixels": 274,
+          "mode": "walk",
+          "viewport": [
+            382,
+            580
+          ]
+        },
+        {
+          "buffer": [
+            764,
+            1236
+          ],
+          "id": "outer-upright-large",
+          "markerPixels": 274,
+          "mode": "walk",
+          "viewport": [
+            382,
+            618
+          ]
+        },
+        {
+          "buffer": [
+            1188,
+            736
+          ],
+          "id": "outer-wide",
+          "markerPixels": 232,
+          "mode": "walk",
+          "viewport": [
+            594,
+            368
+          ]
+        },
+        {
+          "buffer": [
+            1188,
+            812
+          ],
+          "id": "outer-wide-large",
+          "markerPixels": 281,
+          "mode": "walk",
+          "viewport": [
+            594,
+            406
+          ]
+        },
+        {
+          "buffer": [
+            1338,
+            1734
+          ],
+          "id": "inner-upright",
+          "markerPixels": 572,
+          "mode": "walk",
+          "viewport": [
+            669,
+            867
+          ]
+        },
+        {
+          "buffer": [
+            1338,
+            1804
+          ],
+          "id": "inner-upright-large",
+          "markerPixels": 572,
+          "mode": "walk",
+          "viewport": [
+            669,
+            902
+          ]
+        },
+        {
+          "buffer": [
+            1902,
+            1170
+          ],
+          "id": "inner-wide",
+          "markerPixels": 572,
+          "mode": "walk",
+          "viewport": [
+            951,
+            585
+          ]
+        },
+        {
+          "buffer": [
+            1902,
+            1240
+          ],
+          "id": "inner-wide-large",
+          "markerPixels": 572,
+          "mode": "walk",
+          "viewport": [
+            951,
+            620
+          ]
+        },
+        {
+          "buffer": [
+            770,
+            1142
+          ],
+          "id": "split",
+          "markerPixels": 281,
+          "mode": "walk",
+          "viewport": [
+            385,
+            571
+          ]
+        },
+        {
+          "buffer": [
+            770,
+            1218
+          ],
+          "id": "split-large",
+          "markerPixels": 281,
+          "mode": "walk",
+          "viewport": [
+            385,
+            609
+          ]
+        },
+        {
+          "buffer": [
+            764,
+            1160
+          ],
+          "id": "outer-upright",
+          "markerPixels": 272,
+          "mode": "drive",
+          "viewport": [
+            382,
+            580
+          ]
+        },
+        {
+          "buffer": [
+            764,
+            1236
+          ],
+          "id": "outer-upright-large",
+          "markerPixels": 272,
+          "mode": "drive",
+          "viewport": [
+            382,
+            618
+          ]
+        },
+        {
+          "buffer": [
+            1188,
+            736
+          ],
+          "id": "outer-wide",
+          "markerPixels": 232,
+          "mode": "drive",
+          "viewport": [
+            594,
+            368
+          ]
+        },
+        {
+          "buffer": [
+            1188,
+            812
+          ],
+          "id": "outer-wide-large",
+          "markerPixels": 274,
+          "mode": "drive",
+          "viewport": [
+            594,
+            406
+          ]
+        },
+        {
+          "buffer": [
+            1338,
+            1734
+          ],
+          "id": "inner-upright",
+          "markerPixels": 579,
+          "mode": "drive",
+          "viewport": [
+            669,
+            867
+          ]
+        },
+        {
+          "buffer": [
+            1338,
+            1804
+          ],
+          "id": "inner-upright-large",
+          "markerPixels": 579,
+          "mode": "drive",
+          "viewport": [
+            669,
+            902
+          ]
+        },
+        {
+          "buffer": [
+            1902,
+            1170
+          ],
+          "id": "inner-wide",
+          "markerPixels": 579,
+          "mode": "drive",
+          "viewport": [
+            951,
+            585
+          ]
+        },
+        {
+          "buffer": [
+            1902,
+            1240
+          ],
+          "id": "inner-wide-large",
+          "markerPixels": 579,
+          "mode": "drive",
+          "viewport": [
+            951,
+            620
+          ]
+        },
+        {
+          "buffer": [
+            770,
+            1142
+          ],
+          "id": "split",
+          "markerPixels": 274,
+          "mode": "drive",
+          "viewport": [
+            385,
+            571
+          ]
+        },
+        {
+          "buffer": [
+            770,
+            1218
+          ],
+          "id": "split-large",
+          "markerPixels": 274,
+          "mode": "drive",
+          "viewport": [
+            385,
+            609
+          ]
+        }
+      ],
+      "screens": {
+        "after-reverse": "fde943f752c1e7f0bf221aa0c80f2bdc624345776fe59eb5fcace44bca088798",
+        "alight": "1754d31637f301d6daef5d46476c40ac6dcdcc7ef5dec33f6e028c4be4d20b7f",
+        "brake-held": "26ac64510c7e53fce14c471321c09affea6c7e505558a053e5d5e4d03cec53a3",
+        "guide-drive": "2b10e1524cc550ef344261f33561e92cb7b50f5cf44345793d6d78bdcbe0d1a6",
+        "guide-walk": "e6e188db9f6a8d9517774ee1b2d5a12f8b9b2c5e4a2b41fdb3120a29d25f0190",
+        "inner-upright-drive": "de217b5ce9c0fda1735a6a2426cd080a21b07e620ec21863bc0c019a1e3f377e",
+        "inner-upright-large-drive": "94ab0172bd72948b77c044c3b7f10cda27f19e8b84dae6a4eb62b72302d2fc9a",
+        "inner-upright-large-walk": "bd5c46416aea4e066bee557c5cd27945e7dd5ce570ccf2a5d1ad13d82306704a",
+        "inner-upright-walk": "095f1ceef81cdc1621994487d323ac079edfb9d0ea3d808b55d9a082a42a396c",
+        "inner-wide-drive": "7f2075ab204a6d4d7ff8b17bf9d7ad5f0f2cbc44f76fc2e6b8924328ccf2925c",
+        "inner-wide-large-drive": "5d926ea3729e301d196aa150d96f2e6b452a712a73bbd9d19e249550df40ac25",
+        "inner-wide-large-walk": "4895f8993632fae4a963ca5bc8cfa8072334ce5cf89acdcde12ea2ddd67abc11",
+        "inner-wide-walk": "3a585a6a94a7c25f8db3b69c7cd75066a509a36fd5ee3dc7fb9d5e9764c9b4b5",
+        "other-drive": "86928cfd408ce1cccbb156ea5efdb3d5bf66bcf141337bef7f7323c732caf7de",
+        "other-walk": "0aac3c295b90e0dd8a6b808feee3ad0b67814d2f755bc90da977535942fd5a09",
+        "outer-upright-drive": "fed44dff08879a9a46e0a625ae73a961d01838cfad02e0eccbefac06e604f558",
+        "outer-upright-large-drive": "48259ea3bea46cd4ca641e499b0fdf38a87a074d3153b228c98933aef4919ec4",
+        "outer-upright-large-walk": "0cbc7360f247dd74de239ae3507245bf4c068fc25fe721792b836a41c6ae32a5",
+        "outer-upright-walk": "1f51135908635932b0226cf57b412b06bf5ae66242643a8ecf2e4067679b68a1",
+        "outer-wide-drive": "be5d337352c8bb6ca2a530ae09834271efbb488b603308f3a9452abe3c363faf",
+        "outer-wide-large-drive": "85a7f0ef2249d540d42aaa35a6d951d53c52d825b53e44a2f48b46011d2a4778",
+        "outer-wide-large-walk": "569e93dfca736e08e2bc21660ef8807704b5b50a9d50b429c13de4a5104c1be5",
+        "outer-wide-walk": "c6088683a9a0879779dec8c07361b94d942d6031fc65684b6243c9a994a336b1",
+        "reversing": "5354a3e32c4e3c0f7a9a97d17a3ff8e3d1fd96d42b6bc069333329def02d105e",
+        "rotated": "3c507272e9981c1dd293a732ab441c6180ccd7c3738d521626287965620d6cdb",
+        "split-drive": "f17554bdd781568a55d3bac1cacbde068c99d512bc198ab6e40fe49053254ae7",
+        "split-large-drive": "842ba7a9076665b7c20871f0fb74d2af2d2e25c6515e0fe2f996b1a1933deb17",
+        "split-large-walk": "50c4340d7199b72c8f2a4f77f9446b074c0cad1e51cc11a46b4ec3fdb8770b15",
+        "split-walk": "e94818c6762af2f1846c4aeb21037cda97e1a5d3de07fb6c7ee510cb2dd94a95"
+      },
+      "script": "75dbe572c0116c3b3dee608b50314bcc82401375a3697e150111fb360b5e937d",
+      "sha256": "72487a49de41936fc75bc9ce50750f1be6fa17154bedb5fe1c0e92ab3f666a28",
+      "site": "loopback",
+      "viewportsEmulated": true
+    },
+    "stops-chromium": {
+      "dpr": 2,
+      "navigations": 10,
+      "rows": [
+        {
+          "backend": "WebGPU",
+          "forward": 0,
+          "id": "ccm",
+          "label": [
+            "澳門文化中心",
+            "Centro Cultural de Macau"
+          ],
+          "save": "ccm",
+          "status": "saved"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.807,
+          "id": "science",
+          "label": [
+            "澳門科學館",
+            "Centro de Ciência de Macau"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.83,
+          "id": "grand-lisboa",
+          "label": [
+            "新葡京",
+            "Grand Lisboa"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.873,
+          "id": "ferreira",
+          "label": [
+            "亞馬喇前地",
+            "Praça de Ferreira do Amaral"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.815,
+          "id": "lisboa",
+          "label": [
+            "葡京酒店",
+            "Hotel Lisboa"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.83,
+          "id": "macau-tower",
+          "label": [
+            "澳門旅遊塔遠眺",
+            "Vista da Torre de Macau"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.867,
+          "id": "tower-venue",
+          "label": [
+            "旅遊塔會展娛樂中心",
+            "Centro de Convenções da Torre de Macau"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.881,
+          "id": "wynn-lake",
+          "label": [
+            "永利澳門表演湖",
+            "Lago de Espectáculos Wynn"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.85,
+          "id": "nam-van",
+          "label": [
+            "南灣湖",
+            "Lago Nam Van"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 0,
+          "id": "resume",
+          "label": [
+            "澳門文化中心",
+            "Centro Cultural de Macau"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        }
+      ],
+      "screens": {
+        "ccm": "fd0652fee2404cb5bce8dc786860fe8dab3d39785df0f340d5b64d6a90ed2adc",
+        "ferreira": "1dd63515860c240eee4f89efd4652b20f8bb0e83a6adef074a4b8664dcc88787",
+        "grand-lisboa": "d45328893d43649fdd7eaab5a3ba8685190ec04e3e2532c09cadf824664509cd",
+        "lisboa": "7d7372ef3f75d8bc714e46e5a749cdf9e57e26782d7fcb573b376b6775ed02b5",
+        "macau-tower": "35585c8f33689b23296657aad65aca2b06a7ed3b58dee707264cd29aa1232e7d",
+        "nam-van": "f0f4259be3a96b129113ed0e651d14fca4d02ed134c1b7be935ecee43f260ed3",
+        "resume": "849204bb337e9c278a6e8194cba2aec4a8bde7e54a8465d73c95b2b4e0076f53",
+        "science": "4905896d6fd8055d808b796a71bec206eca450b0261b81e6ab652efbf59bedea",
+        "tower-venue": "41ed570317ce683affdd8c335da4ea8b491882224eefcacfaccf5fc8d87b1334",
+        "wynn-lake": "052ad7c7eedac34d2563bc9885dd07670cc5256dc79777dd9f3346d9eea0b1d5"
+      },
+      "script": "d7ccabc79f508ae8b2e99afd5245bad07860166db0b72878e4b1e778cddaf9fd",
+      "sha256": "dd52821cec3acadcb38a9fba66bc3fffdbec625425570cb022f2aa8aa06f2c68",
+      "site": "loopback",
+      "viewportsEmulated": true
+    },
+    "stops-webkit": {
+      "dpr": 2,
+      "navigations": 10,
+      "rows": [
+        {
+          "backend": "WebGPU",
+          "forward": 0,
+          "id": "ccm",
+          "label": [
+            "澳門文化中心",
+            "Centro Cultural de Macau"
+          ],
+          "save": "ccm",
+          "status": "saved"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.807,
+          "id": "science",
+          "label": [
+            "澳門科學館",
+            "Centro de Ciência de Macau"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.83,
+          "id": "grand-lisboa",
+          "label": [
+            "新葡京",
+            "Grand Lisboa"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.873,
+          "id": "ferreira",
+          "label": [
+            "亞馬喇前地",
+            "Praça de Ferreira do Amaral"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.815,
+          "id": "lisboa",
+          "label": [
+            "葡京酒店",
+            "Hotel Lisboa"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.83,
+          "id": "macau-tower",
+          "label": [
+            "澳門旅遊塔遠眺",
+            "Vista da Torre de Macau"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.867,
+          "id": "tower-venue",
+          "label": [
+            "旅遊塔會展娛樂中心",
+            "Centro de Convenções da Torre de Macau"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.881,
+          "id": "wynn-lake",
+          "label": [
+            "永利澳門表演湖",
+            "Lago de Espectáculos Wynn"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 1.85,
+          "id": "nam-van",
+          "label": [
+            "南灣湖",
+            "Lago Nam Van"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        },
+        {
+          "backend": "WebGPU",
+          "forward": 0,
+          "id": "resume",
+          "label": [
+            "澳門文化中心",
+            "Centro Cultural de Macau"
+          ],
+          "save": "ccm",
+          "status": "loaded"
+        }
+      ],
+      "screens": {
+        "ccm": "d18ccadd6af58a234c34a914ff9834661c98a1529424354678e2512b24b789b6",
+        "ferreira": "16f3e549dc442476b0d9e44cf19098290291a59b3c2cb12e9f9ecea0b4a9e8dc",
+        "grand-lisboa": "f0751995f88e7cb8c5eb780106abff41ddd9b1ae0e6e1bfc4faf8f4a65804c0b",
+        "lisboa": "02d0a69d361787e83fb0e521c8291c02ef040e0257e28e61e71686d6cc2d0a01",
+        "macau-tower": "6cd122af78f5e13745d19380c54702597136196fceca4f367f8bb5187726395c",
+        "nam-van": "3836e1d7fae452848879b1390a55de16be8647193580df621dd2287f1f6497c1",
+        "resume": "e38a11f2cac11d2b492067d06383b0d8fac4eecdef5b941e0246e77c18bc6423",
+        "science": "cd5b66a1788f82675683cece5b6dba71c47d8f5f4e1d76da6013e1bcbdc4b2dd",
+        "tower-venue": "1d49dcf42661a95c51887f931a3545ae6e622dda391523f83d53b0d7447a9edc",
+        "wynn-lake": "cdcf4edd961920f8e1b7c6a6c39d71cbdecf8410d9a00d1d8e2516e3959f414a"
+      },
+      "script": "d7ccabc79f508ae8b2e99afd5245bad07860166db0b72878e4b1e778cddaf9fd",
+      "sha256": "c8c4f23464ba7bab73fbbfa1fc5880c0d48016a86050a1a66c55b31d2446148e",
+      "site": "loopback",
+      "viewportsEmulated": true
+    }
+  },
+  "corridor": {
+    "actions": [
+      {
+        "age": 6.633333333333315,
+        "tap": "截車"
+      },
+      {
+        "age": 6.6999999999999815,
+        "drag": [
+          123.15146742800542,
+          174,
+          470.8485325719946,
+          174
+        ]
+      },
+      {
+        "age": 6.866666666666648,
+        "down": "w"
+      },
+      {
+        "age": 9.900000000000071,
+        "up": "w"
+      },
+      {
+        "age": 10.000000000000076,
+        "tap": "上車"
+      },
+      {
+        "age": 95.66666666666252,
+        "down": "Space"
+      },
+      {
+        "age": 96.81666666666246,
+        "up": "Space"
+      },
+      {
+        "age": 96.89999999999579,
+        "tap": "落車"
+      }
+    ],
+    "engine": "webkit",
+    "metresStraightLine": 1133.768,
+    "peakMps": 13.79,
+    "safeCameraSamples": 377,
+    "samples": [
+      {
+        "frame": 1057,
+        "label": "west-520",
+        "street": "孫逸仙大馬路",
+        "x": -520.2451933934178,
+        "z": 270.02207299869144
+      },
+      {
+        "frame": 1524,
+        "label": "west-620",
+        "street": "孫逸仙大馬路",
+        "x": -620.2431125803676,
+        "z": 310.3431101719626
+      },
+      {
+        "frame": 1989,
+        "label": "west-720",
+        "street": "孫逸仙大馬路",
+        "x": -720.116781444737,
+        "z": 348.37169159005964
+      },
+      {
+        "frame": 2436,
+        "label": "west-820",
+        "street": "孫逸仙大馬路",
+        "x": -820.2357597662892,
+        "z": 367.82333089585984
+      },
+      {
+        "frame": 2873,
+        "label": "west-920",
+        "street": "孫逸仙大馬路",
+        "x": -920.3807272477832,
+        "z": 359.92073955726767
+      },
+      {
+        "frame": 3314,
+        "label": "west-1020",
+        "street": "孫逸仙大馬路",
+        "x": -1020.3629603846755,
+        "z": 341.58650210094595
+      },
+      {
+        "frame": 3754,
+        "label": "west-1120",
+        "street": "孫逸仙大馬路",
+        "x": -1120.1202342076983,
+        "z": 323.24707228657746
+      },
+      {
+        "frame": 4197,
+        "label": "west-1220",
+        "street": "孫逸仙大馬路",
+        "x": -1220.4727617516007,
+        "z": 305.72685784441376
+      },
+      {
+        "frame": 4638,
+        "label": "west-1320",
+        "street": "孫逸仙大馬路",
+        "x": -1320.0857574506488,
+        "z": 287.87929912623906
+      },
+      {
+        "frame": 5075,
+        "label": "west-1420",
+        "street": "孫逸仙大馬路",
+        "x": -1420.1744280471291,
+        "z": 277.1101577148303
+      },
+      {
+        "frame": 5510,
+        "label": "west-1520",
+        "street": "孫逸仙大馬路",
+        "x": -1520.1018666638818,
+        "z": 276.84407855689744
+      }
+    ],
+    "script": "b3f4aa9f9ee7261d58af7e3a5c92414fae7f09db2074ae3311ee86d94930e1a7",
+    "sha256": "e38a52216a1e20f52596cbc1c77d2de74aa6a57f314e23eab0651c0b867dc1f6",
+    "shots": {
+      "alight": "4086a493f1cbfb9c884ee421d1b75932e20514cb7d7aa169a35b934f6b59cb37",
+      "approach": "7504756e9a9aefe70cdd913a4c38cd67daad2822f38eeda60a3e3caba4d55681",
+      "door": "5af976593dd8a04ffc9237eaea65ce971de60c83ff3554413853c390c3638921",
+      "entry": "e4aa1dc168456b05b94cdd02c39c884b4025f035dfc733c60636c02c66e4bee4",
+      "offer": "c8e2af6194a19357f330404e793d2ea7c61f4885caa16837c63cc01b91b077df",
+      "seated": "f7e2d06221bb09abdc94b02bc2af75f49437518500e86b596d355c29d32cd8f3",
+      "stopped": "98e7fd7bfc83f25f2d27501109853bbf350e754f59f81fe8ed007905d631eed1",
+      "waiting": "e55a1a7e41560b9583b7566fa1f2b5cbd9d2fed6a1b8041d435dfa03f298d0ac",
+      "west-1020": "531275e2b430eee11fcacf357a91e686090e08d0d00a5e8effcecbe05e5c9725",
+      "west-1120": "6c22581db7cd24f96e55d5d278c8bc65299fc24668e837c5eb8658f34e3b5826",
+      "west-1220": "e2fb454b6278ac2364da8e555eafbd39303da7eb610315231fed2a92dccf0547",
+      "west-1320": "1c6fd27c7a67aba2c2cda359b5a0fcac941bdfea580b02c9df85fc224648a3cf",
+      "west-1420": "42db6d753624509a0c9fffdd046adf6ccf3c5bc9e33e96a2f2d06243c8a44396",
+      "west-1520": "3929a5fb6ce8d57f942a78277c659c39906f313342d1de03f2e96f798913ab9f",
+      "west-520": "e528c79f117e75ce82418960bf8e13a895c7cfc6ce92487966d604d80cb5a780",
+      "west-620": "21de86f5c3611e1bb0dc12259bce16c022b138b6696dd5569ca00e86d2e1c2a5",
+      "west-720": "bddcd02775656a149ffd1c2a85c88255c3f3004cd11b581a56edcbd033e0ec83",
+      "west-820": "ddc6473be23eaeb8acd57609f6b58c3aaab415f26a9f6bbc83a0ed67d80fbdd4",
+      "west-920": "a240b2e347b4e740ef267e72cae6febb95fb21f59924a8b87f6dfd64fafcbdba"
+    },
+    "ways": [
+      562893034,
+      753794122,
+      488299629,
+      488299630,
+      138279930,
+      138279932,
+      377881820,
+      321628336
+    ],
+    "zones": [
+      {
+        "age": 10.450000000000099,
+        "frame": 608,
+        "geo": 288,
+        "id": 1,
+        "textures": 142,
+        "x": -437.053766768059,
+        "z": 249.48739630189183
+      },
+      {
+        "age": 18.400000000000237,
+        "frame": 1082,
+        "geo": 287,
+        "id": 2,
+        "textures": 137,
+        "x": -526.2549178763118,
+        "z": 272.2289987782725
+      },
+      {
+        "age": 24.38333333333323,
+        "frame": 1440,
+        "geo": 277,
+        "id": 3,
+        "textures": 133,
+        "x": -602.4664762778964,
+        "z": 302.99389948498094
+      },
+      {
+        "age": 30.366666666666223,
+        "frame": 1797,
+        "geo": 283,
+        "id": 4,
+        "textures": 144,
+        "x": -679.0564175559964,
+        "z": 332.6715020517596
+      },
+      {
+        "age": 36.34999999999922,
+        "frame": 2154,
+        "geo": 285,
+        "id": 5,
+        "textures": 146,
+        "x": -756.4827091111626,
+        "z": 360.1195394190737
+      },
+      {
+        "age": 42.366666666665544,
+        "frame": 2513,
+        "geo": 286,
+        "id": 6,
+        "textures": 142,
+        "x": -838.5497960164037,
+        "z": 368.31455798598574
+      },
+      {
+        "age": 48.316666666665206,
+        "frame": 2870,
+        "geo": 283,
+        "id": 7,
+        "textures": 139,
+        "x": -919.704883308598,
+        "z": 360.04075445574665
+      },
+      {
+        "age": 54.2999999999982,
+        "frame": 3226,
+        "geo": 284,
+        "id": 8,
+        "textures": 138,
+        "x": -1000.5449490858998,
+        "z": 345.2411285710051
+      },
+      {
+        "age": 60.28333333333119,
+        "frame": 3583,
+        "geo": 291,
+        "id": 9,
+        "textures": 138,
+        "x": -1081.3801345988002,
+        "z": 330.334365021111
+      },
+      {
+        "age": 66.24999999999753,
+        "frame": 3938,
+        "geo": 296,
+        "id": 10,
+        "textures": 147,
+        "x": -1162.065183104464,
+        "z": 315.90009570461655
+      },
+      {
+        "age": 72.28333333333052,
+        "frame": 4299,
+        "geo": 298,
+        "id": 11,
+        "textures": 151,
+        "x": -1243.704738916346,
+        "z": 301.6803893294647
+      },
+      {
+        "age": 78.21666666666351,
+        "frame": 4653,
+        "geo": 307,
+        "id": 12,
+        "textures": 151,
+        "x": -1323.9432142092671,
+        "z": 287.32335175913715
+      },
+      {
+        "age": 84.1999999999965,
+        "frame": 5012,
+        "geo": 307,
+        "id": 13,
+        "textures": 143,
+        "x": -1405.5453883423295,
+        "z": 278.04849335704887
+      },
+      {
+        "age": 90.19999999999617,
+        "frame": 5369,
+        "geo": 302,
+        "id": 14,
+        "textures": 142,
+        "x": -1487.8760922266927,
+        "z": 275.63778481193106
+      }
+    ]
+  },
+  "developmentViews": {
+    "architecture": {
+      "clubeAndOrient": {
+        "club-north": {
+          "backend": "WebGPU",
+          "draws": 146,
+          "eye": [
+            -702.89,
+            1.68,
+            -584.49
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 141,
+            "sha256": "a435b28ada650b7c409fd536d178f184ca240e9467fb5bd97e07c8a5f4986f52",
+            "triangles": 858081
+          },
+          "sha256": "99c9fe7bc6e85cd98e29938966e46d2dd515de33b9244f35dc412483db7c571c",
+          "to": [
+            -703.66,
+            4.88,
+            -555.6
+          ],
+          "triangles": 873409,
+          "wet": 0
+        },
+        "club-south": {
+          "backend": "WebGPU",
+          "draws": 69,
+          "eye": [
+            -713.01,
+            1.68,
+            -519.66
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 66,
+            "sha256": "3fafe99fa0fad00da02cddb5cbbc37c514ed8716cb533c93afe3a453daec3d0e",
+            "triangles": 472495
+          },
+          "sha256": "9569ff7883298bd503f12fa0ea07a4f8079dcd0aa38a88aaae78efbabb48e36c",
+          "to": [
+            -703.66,
+            4.88,
+            -555.6
+          ],
+          "triangles": 489323,
+          "wet": 0
+        },
+        "club-west": {
+          "backend": "WebGPU",
+          "draws": 206,
+          "eye": [
+            -724.64,
+            1.68,
+            -563.38
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 199,
+            "sha256": "fb6b9500526d72947ee2d0f48ab33988de66c5a0e0c4f6ccec992e23d5156ee9",
+            "triangles": 1060986
+          },
+          "sha256": "c3d6ef2bc0f7cdc6d7c07e5a88f06b15ef5b093143f69f304798f31adc4aa51e",
+          "to": [
+            -703.66,
+            4.88,
+            -555.6
+          ],
+          "triangles": 1078595,
+          "wet": 0
+        },
+        "plaza-curb": {
+          "backend": "WebGPU",
+          "draws": 57,
+          "eye": [
+            -287.67,
+            1.68,
+            -311.27
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 55,
+            "sha256": "d1abeadeae118ecafc5b136643e2e9c35568c7029007e550087221168a751d46",
+            "triangles": 401310
+          },
+          "sha256": "2a96cf21f5a3179c4933c4035449be87ff642c8a693c8b7f778dba64d0f0a8a8",
+          "to": [
+            -287.1,
+            4.2,
+            -339
+          ],
+          "triangles": 395520,
+          "wet": 0
+        },
+        "plaza-left": {
+          "backend": "WebGPU",
+          "draws": 66,
+          "eye": [
+            -329.85,
+            1.7,
+            -291.48
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 62,
+            "sha256": "ee46a0d15296be1441560f2914730299e5f7b10eeadd948c7e0e3e01d041700f",
+            "triangles": 435404
+          },
+          "sha256": "c3ec252514724021d28e5ce6d3ea03ef305a6ba5bea666499201f67eb3bef6f5",
+          "to": [
+            -303.44,
+            17.2,
+            -345
+          ],
+          "triangles": 435632,
+          "wet": 0
+        },
+        "plaza-mid": {
+          "backend": "WebGPU",
+          "draws": 61,
+          "eye": [
+            -300.15,
+            1.7,
+            -293.77
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 59,
+            "sha256": "ebea005a7952070b10bed1fb2ae353d73a7c03cd0a682ee8164ed027fee79c87",
+            "triangles": 404732
+          },
+          "sha256": "8af2334251985c69992a2d92fad6fe2e0ed70680a60296eba4c5db57b513ab2c",
+          "to": [
+            -295,
+            14.9,
+            -351
+          ],
+          "triangles": 409284,
+          "wet": 0
+        },
+        "plaza-right": {
+          "backend": "WebGPU",
+          "draws": 68,
+          "eye": [
+            -269.47,
+            1.7,
+            -295.61
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 63,
+            "sha256": "e0541a944223bce47ca9b8fdd67f80ef1f6024c335a77e8ef878b1ba36b7c770",
+            "triangles": 435519
+          },
+          "sha256": "cc00004e62ef692e6048ecf9719287bac331d86254cca9dd0d227de6c9e4c9ce",
+          "to": [
+            -294.3,
+            15.72,
+            -343.28
+          ],
+          "triangles": 441981,
+          "wet": 0
+        }
+      },
+      "kuongFai": {
+        "kf-coimbra": {
+          "backend": "WebGPU",
+          "draws": 103,
+          "eye": [
+            -232.8,
+            1.61,
+            4.22
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 97,
+            "sha256": "ed1960f145380cd3b9ef1d5d351ed6f1ce68196f33643e1fa0facd7e4535eb65",
+            "triangles": 1144502
+          },
+          "sha256": "e1b1e2a891edeebcd0efe985b82589f4659799b486db3297aee53a2a31d657fb",
+          "to": [
+            -252,
+            22,
+            21.5
+          ],
+          "triangles": 1142220,
+          "wet": 0
+        },
+        "kf-porto": {
+          "backend": "WebGPU",
+          "draws": 101,
+          "eye": [
+            -231.6,
+            1.62,
+            65.6
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 97,
+            "sha256": "9dce02e25facf7c2719b0af9f1e4c99b7eba1afcf9169f0de849e8be5df5bdc9",
+            "triangles": 1107648
+          },
+          "sha256": "d18517fe8e27a3d48dc4010266af8dab4659b791e1354ab2135e87da83e1f00e",
+          "to": [
+            -252,
+            21,
+            44.65
+          ],
+          "triangles": 1106392,
+          "wet": 0
+        },
+        "kf-screen": {
+          "backend": "WebGPU",
+          "draws": 134,
+          "eye": [
+            -195,
+            1.7,
+            35.2
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 131,
+            "sha256": "7dd663b6a13c1da7ba39254666838cda936db73f54f46bb13ce727e6eeb5061e",
+            "triangles": 1362988
+          },
+          "sha256": "ab3abb2391fc95812b8db0864b44e4aee4ad9e723e6d34ff595d0aedb08ce08f",
+          "to": [
+            -248,
+            30,
+            32.5
+          ],
+          "triangles": 1371862,
+          "wet": 0
+        }
+      }
+    },
+    "description": "Unsealed comparison cameras, not measured camera orientation. Open sky view high416 shows the far surface. lot416 is occluded at street level. No timing inference.",
+    "hashComparison": {
+      "auto": {
+        "arts-door": {
+          "backend": "WebGPU",
+          "draws": 145,
+          "eye": [
+            -483.43,
+            1.74,
+            -251.17
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 201,
+            "sha256": "9c785f5dee16fe06d1e332b17c97e8c6d9a0e631663b997e5d807467833b59df",
+            "triangles": 1095257
+          },
+          "sha256": "9c785f5dee16fe06d1e332b17c97e8c6d9a0e631663b997e5d807467833b59df",
+          "to": [
+            -473.93,
+            0.35,
+            -235.99
+          ],
+          "triangles": 768268,
+          "wet": 0
+        },
+        "cover-door": {
+          "backend": "WebGPU",
+          "draws": 191,
+          "eye": [
+            -451,
+            1.47,
+            -225
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 191,
+            "sha256": "83139f91db0a3eaadc853827413483aeb2fb192ac85ff5d39922a6b1b63a79dc",
+            "triangles": 945493
+          },
+          "sha256": "83139f91db0a3eaadc853827413483aeb2fb192ac85ff5d39922a6b1b63a79dc",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 945493,
+          "wet": 0
+        },
+        "cover182": {
+          "backend": "WebGPU",
+          "draws": 195,
+          "eye": [
+            -483.43,
+            1.74,
+            -182
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 200,
+            "sha256": "cffd1288a8b1e24e0ff298458dd64653eef345c729ee418b3015c238184b6a85",
+            "triangles": 985047
+          },
+          "sha256": "cffd1288a8b1e24e0ff298458dd64653eef345c729ee418b3015c238184b6a85",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 969971,
+          "wet": 0
+        },
+        "cover187": {
+          "backend": "WebGPU",
+          "draws": 174,
+          "eye": [
+            -483.43,
+            1.74,
+            -187
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 201,
+            "sha256": "a532acfccc19506a60e24cd04187a004995b96b1d06a4d698be08c4249c2b84d",
+            "triangles": 988809
+          },
+          "sha256": "a532acfccc19506a60e24cd04187a004995b96b1d06a4d698be08c4249c2b84d",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 847934,
+          "wet": 0
+        },
+        "cover192": {
+          "backend": "WebGPU",
+          "draws": 159,
+          "eye": [
+            -483.43,
+            1.74,
+            -192
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 203,
+            "sha256": "84c720464f10cd9e8617d0d886ab8a99ea0cb6b850a3e9cb4f6aa66aee421726",
+            "triangles": 996601
+          },
+          "sha256": "84c720464f10cd9e8617d0d886ab8a99ea0cb6b850a3e9cb4f6aa66aee421726",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 795148,
+          "wet": 0
+        },
+        "cover197": {
+          "backend": "WebGPU",
+          "draws": 153,
+          "eye": [
+            -483.43,
+            1.74,
+            -197
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 202,
+            "sha256": "3172655181ef2324ffa6dce2ae7a8f830045d9ca630d9ca652a919e33cbc900f",
+            "triangles": 1012807
+          },
+          "sha256": "3172655181ef2324ffa6dce2ae7a8f830045d9ca630d9ca652a919e33cbc900f",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 735074,
+          "wet": 0
+        },
+        "cover282": {
+          "backend": "WebGPU",
+          "draws": 158,
+          "eye": [
+            -483.43,
+            1.74,
+            -282
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 202,
+            "sha256": "c1cff7bb47d2c9ac476a28a8fddaac0851e75f7acfe96027ac034729e614c899",
+            "triangles": 1113597
+          },
+          "sha256": "c1cff7bb47d2c9ac476a28a8fddaac0851e75f7acfe96027ac034729e614c899",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 885828,
+          "wet": 0
+        },
+        "cover287": {
+          "backend": "WebGPU",
+          "draws": 170,
+          "eye": [
+            -483.43,
+            1.74,
+            -287
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 202,
+            "sha256": "f10b646983d3c2a7145015ddd8a02d731e588f47442657a63dcc4921ebe1b6bc",
+            "triangles": 1100191
+          },
+          "sha256": "f10b646983d3c2a7145015ddd8a02d731e588f47442657a63dcc4921ebe1b6bc",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 979682,
+          "wet": 0
+        },
+        "cover292": {
+          "backend": "WebGPU",
+          "draws": 200,
+          "eye": [
+            -483.43,
+            1.74,
+            -292
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 204,
+            "sha256": "8807803b418b164860ebe45f1387a63e0a62b95c53fc46871c736734aeb97510",
+            "triangles": 1098184
+          },
+          "sha256": "8807803b418b164860ebe45f1387a63e0a62b95c53fc46871c736734aeb97510",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 1096504,
+          "wet": 0
+        }
+      },
+      "webgl": {
+        "arts-door": {
+          "backend": "WebGL2",
+          "draws": 144,
+          "eye": [
+            -483.43,
+            1.74,
+            -251.17
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 200,
+            "sha256": "697bb027746ef0809b0b07a20647a57d79c854f10d868cfb8f19a2a097485e45",
+            "triangles": 1095256
+          },
+          "sha256": "697bb027746ef0809b0b07a20647a57d79c854f10d868cfb8f19a2a097485e45",
+          "to": [
+            -473.93,
+            0.35,
+            -235.99
+          ],
+          "triangles": 768267,
+          "wet": 0
+        },
+        "cover-door": {
+          "backend": "WebGL2",
+          "draws": 190,
+          "eye": [
+            -451,
+            1.47,
+            -225
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 190,
+            "sha256": "6ee37f8d4d28961725c30ea5b0899a88289823f7f15c96b0332c1ffbcae8d278",
+            "triangles": 945492
+          },
+          "sha256": "6ee37f8d4d28961725c30ea5b0899a88289823f7f15c96b0332c1ffbcae8d278",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 945492,
+          "wet": 0
+        },
+        "cover182": {
+          "backend": "WebGL2",
+          "draws": 194,
+          "eye": [
+            -483.43,
+            1.74,
+            -182
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 199,
+            "sha256": "4b4bbbaae0839300e8bafb9ee11352a580f5e9572fd4cc646f41618cd4dccc56",
+            "triangles": 985046
+          },
+          "sha256": "4b4bbbaae0839300e8bafb9ee11352a580f5e9572fd4cc646f41618cd4dccc56",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 969970,
+          "wet": 0
+        },
+        "cover187": {
+          "backend": "WebGL2",
+          "draws": 173,
+          "eye": [
+            -483.43,
+            1.74,
+            -187
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 200,
+            "sha256": "3730a484aa83d673600a0da897d285e2604213949a49b262df24904fe47c31c1",
+            "triangles": 988808
+          },
+          "sha256": "3730a484aa83d673600a0da897d285e2604213949a49b262df24904fe47c31c1",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 847933,
+          "wet": 0
+        },
+        "cover192": {
+          "backend": "WebGL2",
+          "draws": 158,
+          "eye": [
+            -483.43,
+            1.74,
+            -192
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 202,
+            "sha256": "d22e039af7d717f46a987d65df02ee067db788cf86f9885a0075eb569fd9057d",
+            "triangles": 996600
+          },
+          "sha256": "d22e039af7d717f46a987d65df02ee067db788cf86f9885a0075eb569fd9057d",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 795147,
+          "wet": 0
+        },
+        "cover197": {
+          "backend": "WebGL2",
+          "draws": 152,
+          "eye": [
+            -483.43,
+            1.74,
+            -197
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 201,
+            "sha256": "23c06ead6fc785addc0fa743a2197d7e7f4373bc52cea2ff957306caef51ad21",
+            "triangles": 1012806
+          },
+          "sha256": "23c06ead6fc785addc0fa743a2197d7e7f4373bc52cea2ff957306caef51ad21",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 735073,
+          "wet": 0
+        },
+        "cover282": {
+          "backend": "WebGL2",
+          "draws": 157,
+          "eye": [
+            -483.43,
+            1.74,
+            -282
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 201,
+            "sha256": "a52a8d6dca119389a135d24f84fd3636c3e1353af71857e42c5f9495b5e609c7",
+            "triangles": 1113596
+          },
+          "sha256": "a52a8d6dca119389a135d24f84fd3636c3e1353af71857e42c5f9495b5e609c7",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 885827,
+          "wet": 0
+        },
+        "cover287": {
+          "backend": "WebGL2",
+          "draws": 169,
+          "eye": [
+            -483.43,
+            1.74,
+            -287
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 201,
+            "sha256": "3754bb43c21bb3d41ea95dd3ff670f6cb16a20e3a40184a524681019269b135f",
+            "triangles": 1100190
+          },
+          "sha256": "3754bb43c21bb3d41ea95dd3ff670f6cb16a20e3a40184a524681019269b135f",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 979681,
+          "wet": 0
+        },
+        "cover292": {
+          "backend": "WebGL2",
+          "draws": 199,
+          "eye": [
+            -483.43,
+            1.74,
+            -292
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 203,
+            "sha256": "105032e35a2cec46a6ad8861f150e76307e86d89a977f90114130bae7342d229",
+            "triangles": 1098183
+          },
+          "sha256": "105032e35a2cec46a6ad8861f150e76307e86d89a977f90114130bae7342d229",
+          "to": [
+            65,
+            12,
+            0
+          ],
+          "triangles": 1096503,
+          "wet": 0
+        }
+      }
+    },
+    "namVan": {
+      "auto": {
+        "bank489": {
+          "backend": "WebGPU",
+          "draws": 91,
+          "eye": [
+            -747,
+            3,
+            342
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 91,
+            "sha256": "f4c476d9d411640162c72d8bbd076cfc2202066894faf3d3967fd00e3a05806b",
+            "triangles": 580163
+          },
+          "sha256": "50b51346df2d6db33df709ea5fbd6444aadc860bd783ca295cfb2a83d5047e4e",
+          "to": [
+            -1236,
+            0.4,
+            342
+          ],
+          "triangles": 580163,
+          "wet": 0
+        },
+        "bank491": {
+          "backend": "WebGPU",
+          "draws": 91,
+          "eye": [
+            -745,
+            3,
+            342
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 88,
+            "sha256": "c3b093cc5617689bc88f60844da8427c8c5408b3859095b12ae186ceb4b7bd4a",
+            "triangles": 576664
+          },
+          "sha256": "d13893e47e5536c42a58bc920ebee80e8cb5c2b12c08c5e7c70942a2d31e35b2",
+          "to": [
+            -1236,
+            0.4,
+            342
+          ],
+          "triangles": 584637,
+          "wet": 0
+        },
+        "deck414": {
+          "backend": "WebGPU",
+          "draws": 201,
+          "eye": [
+            -1911,
+            13.5,
+            430
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 198,
+            "sha256": "21706836c88bfb8b89f4a7ca3d4ca7d48582cbb43bc0a7c49daf23afe305a5d0",
+            "triangles": 786351
+          },
+          "sha256": "a06e444cf499f25d85bef16a7867a07ef0324056549ff2cf3b02d5405d4e5ca8",
+          "to": [
+            -1308,
+            0.01,
+            430
+          ],
+          "triangles": 794324,
+          "wet": 0
+        },
+        "deck416": {
+          "backend": "WebGPU",
+          "draws": 201,
+          "eye": [
+            -1913,
+            13.5,
+            430
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 194,
+            "sha256": "a0fdd3f56ece4ead10fd0c29b9522668d15a131ebe5297010e75736378b19c89",
+            "triangles": 774873
+          },
+          "sha256": "5c0a22e17deae4606073eda24a197899e17eec1d3222319976a8e302aeda7952",
+          "to": [
+            -1308,
+            0.01,
+            430
+          ],
+          "triangles": 794614,
+          "wet": 0
+        },
+        "east-414": {
+          "backend": "WebGPU",
+          "draws": 103,
+          "eye": [
+            -716,
+            5,
+            356
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 100,
+            "sha256": "344cf2a8f46dfce0ae4e367cba4cfb1a29b1d1001912de7aa0280ed0ee694609",
+            "triangles": 642027
+          },
+          "sha256": "8c3ac2a4e2ce52bfd3256f28249198a41d73d38f15093fc868cad4583a75c60b",
+          "to": [
+            -1291,
+            1.31,
+            405
+          ],
+          "triangles": 650000,
+          "wet": 0
+        },
+        "east-416": {
+          "backend": "WebGPU",
+          "draws": 106,
+          "eye": [
+            -714,
+            5,
+            356
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 99,
+            "sha256": "01ba28373c4620ebb127eb9dc9d4416d6babe7991e4ae9bb7e142b523aaa73af",
+            "triangles": 634209
+          },
+          "sha256": "db9f1a380eedd58fc05c701bfe2d684c4c75a018845e5b5407c62c7c74c99c65",
+          "to": [
+            -1291,
+            1.31,
+            405
+          ],
+          "triangles": 653950,
+          "wet": 0
+        },
+        "far-next": {
+          "backend": "WebGPU",
+          "draws": 150,
+          "eye": [
+            -1377,
+            56,
+            1321
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 147,
+            "sha256": "1f67c405820a52f2bbf66ce8123308a42a4f1a32ca45177e4dc29f8c15058603",
+            "triangles": 663010
+          },
+          "sha256": "e45d497e1febd9545278459f35e7222939509472cfb776217ec6b3be4ccb4e2a",
+          "to": [
+            -1250,
+            1.42,
+            438
+          ],
+          "triangles": 666668,
+          "wet": 0
+        },
+        "far-stage": {
+          "backend": "WebGPU",
+          "draws": 150,
+          "eye": [
+            -1377,
+            56,
+            1319
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 147,
+            "sha256": "3f816c859e5f7ee04bc16a8f1efffc30b62d3bb7f0958f877cc4d1248bc14764",
+            "triangles": 663010
+          },
+          "sha256": "9bc57ea58f4a8c9163d699bdf7735b14cc9dcc298fc2fa1eddcf9c2cdd6311b9",
+          "to": [
+            -1250,
+            1.42,
+            438
+          ],
+          "triangles": 666668,
+          "wet": 0
+        },
+        "high416": {
+          "backend": "WebGPU",
+          "draws": 73,
+          "eye": [
+            -1380,
+            80,
+            972
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 66,
+            "sha256": "408b474121c551efc54310f782c4d3f3a59d9ff1b8e110a5dfc678ced96511bf",
+            "triangles": 312309
+          },
+          "sha256": "72bd8cb1c9134dc3a1bcd32f2fbb086a12c4a630d243027f952f03d8ccb4e0ac",
+          "to": [
+            -1310,
+            1.32,
+            422
+          ],
+          "triangles": 332050,
+          "wet": 0
+        },
+        "lot414": {
+          "backend": "WebGPU",
+          "draws": 213,
+          "eye": [
+            -1911,
+            1.5,
+            330
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 210,
+            "sha256": "cf1bff4d25e6c378247bccc778051cb6e5be4fc30d286143e04b76b26a241abe",
+            "triangles": 855185
+          },
+          "sha256": "e33044fd181a758681816d0a8271d46ddd410dbeb9ba616fd75ee486ddc4aebd",
+          "to": [
+            -1308,
+            0.01,
+            430
+          ],
+          "triangles": 863158,
+          "wet": 0
+        },
+        "lot416": {
+          "backend": "WebGPU",
+          "draws": 212,
+          "eye": [
+            -1913,
+            1.5,
+            330
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 205,
+            "sha256": "92559153754ef9a917eb422c7a7801e9022ff17d594e6ff883360ab7f2931f3e",
+            "triangles": 842151
+          },
+          "sha256": "affe37f7bda523cb6050fdf4313523ca24b84e4d9597cea2b4ca4148cedfeaa8",
+          "to": [
+            -1308,
+            0.01,
+            430
+          ],
+          "triangles": 861892,
+          "wet": 0
+        },
+        "pres-cross": {
+          "backend": "WebGPU",
+          "draws": 97,
+          "eye": [
+            -459.17,
+            1.62,
+            -260.82
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 97,
+            "sha256": "558984e900382bbee628ff64adcb4cc1f0d6682538a3f5fa4f01f8235c5f6d1b",
+            "triangles": 668586
+          },
+          "sha256": "558984e900382bbee628ff64adcb4cc1f0d6682538a3f5fa4f01f8235c5f6d1b",
+          "to": [
+            -493,
+            30,
+            -315
+          ],
+          "triangles": 668586,
+          "wet": 0
+        },
+        "pres-garden": {
+          "backend": "WebGPU",
+          "draws": 95,
+          "eye": [
+            -476.21,
+            1.68,
+            -213.35
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 95,
+            "sha256": "b6124c6a70f63e8e88848b21b06391bc5a9b53571190af666062b49416aada74",
+            "triangles": 651420
+          },
+          "sha256": "b6124c6a70f63e8e88848b21b06391bc5a9b53571190af666062b49416aada74",
+          "to": [
+            -493,
+            29,
+            -315
+          ],
+          "triangles": 651420,
+          "wet": 0
+        },
+        "pres-march": {
+          "backend": "WebGPU",
+          "draws": 93,
+          "eye": [
+            -468.65,
+            1.59,
+            -262.99
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 93,
+            "sha256": "3d7a623e6b268d952d1e276f2f727197c0f77979557d1c405ce7eda84536f0ac",
+            "triangles": 679187
+          },
+          "sha256": "3d7a623e6b268d952d1e276f2f727197c0f77979557d1c405ce7eda84536f0ac",
+          "to": [
+            -493,
+            25,
+            -315
+          ],
+          "triangles": 679187,
+          "wet": 0
+        },
+        "pres-turn": {
+          "backend": "WebGPU",
+          "draws": 101,
+          "eye": [
+            -442.45,
+            1.66,
+            -278.39
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 101,
+            "sha256": "ee19eeb35eeaa69519ea1f2f28dfae811fe28821613f683303e47b419a3e0084",
+            "triangles": 675066
+          },
+          "sha256": "ee19eeb35eeaa69519ea1f2f28dfae811fe28821613f683303e47b419a3e0084",
+          "to": [
+            -492,
+            21,
+            -315
+          ],
+          "triangles": 675066,
+          "wet": 0
+        },
+        "south414": {
+          "backend": "WebGPU",
+          "draws": 71,
+          "eye": [
+            -1359,
+            3.5,
+            970
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 68,
+            "sha256": "ae26ff6e49f75ce827c9894dacf162ae83ea4e57992c645cc45ffbf1b55a98ee",
+            "triangles": 327107
+          },
+          "sha256": "26e1ca8db050a0902a546e80a018a78697a9dc2081de2c32b7ca9a4ddaf59147",
+          "to": [
+            -1320,
+            1.32,
+            424
+          ],
+          "triangles": 335080,
+          "wet": 0
+        },
+        "south416": {
+          "backend": "WebGPU",
+          "draws": 71,
+          "eye": [
+            -1359,
+            3.5,
+            972
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 64,
+            "sha256": "c61fc66670383b487f8ebc6ead4aa13a42e8891f0b884f30b073f64120427af9",
+            "triangles": 315339
+          },
+          "sha256": "717edd80822527b07fb6982a2a35a0e51995ebc64988ab0a422db565e146bd81",
+          "to": [
+            -1320,
+            1.32,
+            424
+          ],
+          "triangles": 335080,
+          "wet": 0
+        },
+        "tower416": {
+          "backend": "WebGPU",
+          "draws": 205,
+          "eye": [
+            -1913,
+            53,
+            372
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 198,
+            "sha256": "e48d242b878153615042f3abb4b23a1e4893aaf980a9a817c22772a1efc154bb",
+            "triangles": 782207
+          },
+          "sha256": "4f3ea06e54cc5397fce6f3faa8bf55b5a9eab9914c7e40bafe6d78a4fb7db445",
+          "to": [
+            -1320,
+            1.32,
+            424
+          ],
+          "triangles": 801948,
+          "wet": 0
+        }
+      },
+      "webgl": {
+        "bank489": {
+          "backend": "WebGL2",
+          "draws": 90,
+          "eye": [
+            -747,
+            3,
+            342
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 90,
+            "sha256": "b33840cd80f74560ba67ed6cc138ff0791092852a74c37e5cf5b2dd32ba7e4c0",
+            "triangles": 580162
+          },
+          "sha256": "d7f4fbffe9b0cf7f06f8f542b5fb77d6b26791c5641888fa22344c882e65e3fb",
+          "to": [
+            -1236,
+            0.4,
+            342
+          ],
+          "triangles": 580162,
+          "wet": 0
+        },
+        "bank491": {
+          "backend": "WebGL2",
+          "draws": 90,
+          "eye": [
+            -745,
+            3,
+            342
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 87,
+            "sha256": "711e1e632d125e5eb5114a1c6ef5724dee75fd214a8b82defe742d2e515a2102",
+            "triangles": 576663
+          },
+          "sha256": "11d0df8a06104bedf3d25eef5fde18063f6abbe9761c406447f92fb4f402c48a",
+          "to": [
+            -1236,
+            0.4,
+            342
+          ],
+          "triangles": 584636,
+          "wet": 0
+        },
+        "deck414": {
+          "backend": "WebGL2",
+          "draws": 200,
+          "eye": [
+            -1911,
+            13.5,
+            430
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 197,
+            "sha256": "412495e755290b9e6644dfc8586f9a424675fa112dc4805d917c3b6404e76451",
+            "triangles": 786350
+          },
+          "sha256": "cc2469af6dbff371b56f45321a1231510e2108571545656404ad1694628ff1df",
+          "to": [
+            -1308,
+            0.01,
+            430
+          ],
+          "triangles": 794323,
+          "wet": 0
+        },
+        "deck416": {
+          "backend": "WebGL2",
+          "draws": 200,
+          "eye": [
+            -1913,
+            13.5,
+            430
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 193,
+            "sha256": "117d378f484b996bc39aa8aa478f6d2134f05bf39a65d9c551a6a0e6ce96b7c5",
+            "triangles": 774872
+          },
+          "sha256": "a4c1813f6f0f26cfbf49d80857e8bc1662819d58de9e9403393d45502d1e1a4f",
+          "to": [
+            -1308,
+            0.01,
+            430
+          ],
+          "triangles": 794613,
+          "wet": 0
+        },
+        "east-414": {
+          "backend": "WebGL2",
+          "draws": 102,
+          "eye": [
+            -716,
+            5,
+            356
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 99,
+            "sha256": "1dd3c4d29fb4efb559caadb3be80f3c4aa5a802c3635860ad215a410c14f0ce9",
+            "triangles": 642026
+          },
+          "sha256": "87d61008d04af7a264e8fdf8f0d1d926504c3a20d0825575fb99a90a92f2bbb9",
+          "to": [
+            -1291,
+            1.31,
+            405
+          ],
+          "triangles": 649999,
+          "wet": 0
+        },
+        "east-416": {
+          "backend": "WebGL2",
+          "draws": 105,
+          "eye": [
+            -714,
+            5,
+            356
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 98,
+            "sha256": "4dcb6a0c8515cc5d72b5dd730e005508a1e1c066a36a7a416803a8f071f672aa",
+            "triangles": 634208
+          },
+          "sha256": "132ccaeb3d828f779e8119e405463eddbc45025c6102b29d01664833b7f9e459",
+          "to": [
+            -1291,
+            1.31,
+            405
+          ],
+          "triangles": 653949,
+          "wet": 0
+        },
+        "far-next": {
+          "backend": "WebGL2",
+          "draws": 149,
+          "eye": [
+            -1377,
+            56,
+            1321
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 146,
+            "sha256": "0893e0c406b0c043b133e3ee76190fbef766c365252304b0be95b107b8852922",
+            "triangles": 663009
+          },
+          "sha256": "4501ebb800fba79bbded8cb5276b51d836e31f98f7a3d1cebd33cb5ac3c997a4",
+          "to": [
+            -1250,
+            1.42,
+            438
+          ],
+          "triangles": 666667,
+          "wet": 0
+        },
+        "far-stage": {
+          "backend": "WebGL2",
+          "draws": 149,
+          "eye": [
+            -1377,
+            56,
+            1319
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 146,
+            "sha256": "38d28f31e95689d9daa3519a820e3f1b351834251e7c817e9025f43a846ba87b",
+            "triangles": 663009
+          },
+          "sha256": "8643c9c63a57ca6500db1ab8f24bafef0d4a1be00f7b1b5addc1e38d2066633a",
+          "to": [
+            -1250,
+            1.42,
+            438
+          ],
+          "triangles": 666667,
+          "wet": 0
+        },
+        "high416": {
+          "backend": "WebGL2",
+          "draws": 72,
+          "eye": [
+            -1380,
+            80,
+            972
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 65,
+            "sha256": "a659f454b7f08a3c701125253d3d8b3602e73d1c6c6ad1ce1b74775c91ca59a6",
+            "triangles": 312308
+          },
+          "sha256": "3714fb63963b9138baf733b903cdfe441fb4dd302b2359704ac8cbb09852c14e",
+          "to": [
+            -1310,
+            1.32,
+            422
+          ],
+          "triangles": 332049,
+          "wet": 0
+        },
+        "lot414": {
+          "backend": "WebGL2",
+          "draws": 212,
+          "eye": [
+            -1911,
+            1.5,
+            330
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 209,
+            "sha256": "f5b0e94852a99c9f4a0871472d410866ecd5c33cb93bc1414fa483d40ce98c70",
+            "triangles": 855184
+          },
+          "sha256": "e3e2d8965c0c502394cdb6d9450ae81c26eb5c03010045a4834d55387b918862",
+          "to": [
+            -1308,
+            0.01,
+            430
+          ],
+          "triangles": 863157,
+          "wet": 0
+        },
+        "lot416": {
+          "backend": "WebGL2",
+          "draws": 211,
+          "eye": [
+            -1913,
+            1.5,
+            330
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 204,
+            "sha256": "347d63499f8dd9d03de80fc01cee90d9b32a6dc1e9647c0966f73a4acc3f6121",
+            "triangles": 842150
+          },
+          "sha256": "6cb83b500207d1f43d3a9c71139e30d02f19804c06df9653ddadaaeac6771f0e",
+          "to": [
+            -1308,
+            0.01,
+            430
+          ],
+          "triangles": 861891,
+          "wet": 0
+        },
+        "pres-cross": {
+          "backend": "WebGL2",
+          "draws": 96,
+          "eye": [
+            -459.17,
+            1.62,
+            -260.82
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 96,
+            "sha256": "efe585f1c04227141c9837f27e11021b046b53abdc9ef8286a8472f0319d6cbd",
+            "triangles": 668585
+          },
+          "sha256": "efe585f1c04227141c9837f27e11021b046b53abdc9ef8286a8472f0319d6cbd",
+          "to": [
+            -493,
+            30,
+            -315
+          ],
+          "triangles": 668585,
+          "wet": 0
+        },
+        "pres-garden": {
+          "backend": "WebGL2",
+          "draws": 94,
+          "eye": [
+            -476.21,
+            1.68,
+            -213.35
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 94,
+            "sha256": "1ca95eb427e7853b42e9c4710ecfad0b3afc24f2ff5342b4809baea64b8312f5",
+            "triangles": 651419
+          },
+          "sha256": "1ca95eb427e7853b42e9c4710ecfad0b3afc24f2ff5342b4809baea64b8312f5",
+          "to": [
+            -493,
+            29,
+            -315
+          ],
+          "triangles": 651419,
+          "wet": 0
+        },
+        "pres-march": {
+          "backend": "WebGL2",
+          "draws": 92,
+          "eye": [
+            -468.65,
+            1.59,
+            -262.99
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 92,
+            "sha256": "07f6954374c4c580d7c26bcd49e992bd1febb28bb0cfffee9ad01ea53d217f31",
+            "triangles": 679186
+          },
+          "sha256": "07f6954374c4c580d7c26bcd49e992bd1febb28bb0cfffee9ad01ea53d217f31",
+          "to": [
+            -493,
+            25,
+            -315
+          ],
+          "triangles": 679186,
+          "wet": 0
+        },
+        "pres-turn": {
+          "backend": "WebGL2",
+          "draws": 100,
+          "eye": [
+            -442.45,
+            1.66,
+            -278.39
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 100,
+            "sha256": "e8fe2a85a1f93d9e1c39ae9e9107bac213449cf720ced305fccd60ad1054284e",
+            "triangles": 675065
+          },
+          "sha256": "e8fe2a85a1f93d9e1c39ae9e9107bac213449cf720ced305fccd60ad1054284e",
+          "to": [
+            -492,
+            21,
+            -315
+          ],
+          "triangles": 675065,
+          "wet": 0
+        },
+        "south414": {
+          "backend": "WebGL2",
+          "draws": 70,
+          "eye": [
+            -1359,
+            3.5,
+            970
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 67,
+            "sha256": "16aa22a90f9359da41cef92b37eab1d07d7ece3b65cd9e904c5062ae301d7953",
+            "triangles": 327106
+          },
+          "sha256": "0c5c05918ba8fd521adb326ee960922021026698345c679b283317c245f63a73",
+          "to": [
+            -1320,
+            1.32,
+            424
+          ],
+          "triangles": 335079,
+          "wet": 0
+        },
+        "south416": {
+          "backend": "WebGL2",
+          "draws": 70,
+          "eye": [
+            -1359,
+            3.5,
+            972
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 63,
+            "sha256": "d26c849f7569604e07870c44fd7acc3f86a3e2ef69933881f139dafbcdc0d88d",
+            "triangles": 315338
+          },
+          "sha256": "c0074a41a6a9e981ef079eb4e17e9129747796eeba5b73ecfce0eb33b3707cab",
+          "to": [
+            -1320,
+            1.32,
+            424
+          ],
+          "triangles": 335079,
+          "wet": 0
+        },
+        "tower416": {
+          "backend": "WebGL2",
+          "draws": 204,
+          "eye": [
+            -1913,
+            53,
+            372
+          ],
+          "hour": 15.9,
+          "previous": {
+            "draws": 197,
+            "sha256": "4a1f27d8c4919dd6b41bc12fc8385104e0443ae3d7f87e164be6c232d9ddb4e8",
+            "triangles": 782206
+          },
+          "sha256": "0c100aeefc2d611960d4fddc9b811fa69e9d207d1eaeceaed72cd0aff89e3cc0",
+          "to": [
+            -1320,
+            1.32,
+            424
+          ],
+          "triangles": 801947,
+          "wet": 0
+        }
+      }
+    },
+    "physicalDevice": false,
+    "verifiedStreetViews": 0,
+    "wet": {
+      "club-north": {
+        "backend": "WebGL2",
+        "draws": 164,
+        "eye": [
+          -702.89,
+          1.68,
+          -584.49
+        ],
+        "hour": 18.3,
+        "sha256": "73d2648a09c404297ea626c69c55e4503019e592831558fb340fc1539329c9c3",
+        "to": [
+          -703.66,
+          4.88,
+          -555.6
+        ],
+        "triangles": 887402,
+        "wet": 0.47
+      },
+      "club-south": {
+        "backend": "WebGL2",
+        "draws": 85,
+        "eye": [
+          -713.01,
+          1.68,
+          -519.66
+        ],
+        "hour": 18.3,
+        "sha256": "a4ad17fb8dfbc9f645cf219b863bbc5cf2912be046b4c4aef6a33fd2ed8a351d",
+        "to": [
+          -703.66,
+          4.88,
+          -555.6
+        ],
+        "triangles": 484146,
+        "wet": 0.47
+      },
+      "club-west": {
+        "backend": "WebGL2",
+        "draws": 223,
+        "eye": [
+          -724.64,
+          1.68,
+          -563.38
+        ],
+        "hour": 18.3,
+        "sha256": "412075bbbbe015f96e75a2484f1aa7f11892bb3186e3e0e829b5766ca8504bca",
+        "to": [
+          -703.66,
+          4.88,
+          -555.6
+        ],
+        "triangles": 1083838,
+        "wet": 0.47
+      },
+      "plaza-curb": {
+        "backend": "WebGL2",
+        "draws": 72,
+        "eye": [
+          -287.67,
+          1.68,
+          -311.27
+        ],
+        "hour": 18.3,
+        "sha256": "91500c9e5fda984407f0c40d997c66427815c3f34894268cd567d4d672dbadfd",
+        "to": [
+          -287.1,
+          4.2,
+          -339
+        ],
+        "triangles": 395593,
+        "wet": 0.47
+      },
+      "plaza-left": {
+        "backend": "WebGL2",
+        "draws": 80,
+        "eye": [
+          -329.85,
+          1.7,
+          -291.48
+        ],
+        "hour": 18.3,
+        "sha256": "0b8cb35d3d12be60d174575b3ff8b4035fa83658d99eec6fd808bdd7a2934209",
+        "to": [
+          -303.44,
+          17.2,
+          -345
+        ],
+        "triangles": 432509,
+        "wet": 0.47
+      },
+      "plaza-mid": {
+        "backend": "WebGL2",
+        "draws": 74,
+        "eye": [
+          -300.15,
+          1.7,
+          -293.77
+        ],
+        "hour": 18.3,
+        "sha256": "1838a8bcf38d9b655561f9f47f1d742d66cb60a6a82923c69b208189d145acff",
+        "to": [
+          -295,
+          14.9,
+          -351
+        ],
+        "triangles": 409351,
+        "wet": 0.47
+      },
+      "plaza-right": {
+        "backend": "WebGL2",
+        "draws": 82,
+        "eye": [
+          -269.47,
+          1.7,
+          -295.61
+        ],
+        "hour": 18.3,
+        "sha256": "6f5103ef7f24958ffd6cd3c48e5a90597347de453b0b7d4ce31bc4ed605346c7",
+        "to": [
+          -294.3,
+          15.72,
+          -343.28
+        ],
+        "triangles": 443952,
+        "wet": 0.47
+      }
+    }
+  },
+  "engine": "desktop WebKit",
+  "evidenceBoundary": "Local loopback, no live release or device claim. Visual trials use the measured UI, keyboard and touch paths.",
+  "extraChecks": {
+    "chromium": {
+      "curbDevelopmentViews": {
+        "pictures": {
+          "fuel-corner-day": "bc24a7dabf3770a4dfa8dc005581bbd3b6193323cbd7299cd0029af1d810442d",
+          "fuel-corner-rain-night": "19edd02aa49e0f13796b759ca3b07348966fc9ec60426ac4fc817d42d6287799",
+          "fuel-far-day": "c004e2a07d9e6daa3980ebf23a48c5f7ca59ea88fc9b6d80ba7b3e07157974df",
+          "fuel-far-rain-night": "635726d9cd2aea3170c0d0989620db7067d3fd5712d88048e270e0acaf116816",
+          "fuel-front-day": "7c22199b4d4b3f532150d41423ec057f3f8740277ce74de0b9b02714702534d5",
+          "fuel-front-rain-night": "48a2ef2985ba1b132162f103a2a9b7ea63f9915ea4802a8df14b7c2080964704",
+          "m159-day": "74d4a033b81397eb1e16f290d52fdd0c5e2cb2cdf44c4e363350d69c9e71c1fd",
+          "m159-rain-night": "06a2c69ccdacb858fd480a39e3acc1aec11d3a5ac7c906b982ef506c5e2a7416",
+          "orient-day": "a96168c15b1cf65aee63115adabb37adf53a3c1456638d00c312621ce8fc00de",
+          "orient-rain-night": "e1a96c0a04ebee723a8eccc4cc11b9d2474ec373df7105ac2ff883087213c895"
+        },
+        "releaseCredit": false,
+        "sha256": "6c90c0be767d9f90bd683a9520c64c723c7aceb19f7d3712d5ae8c6c73090016",
+        "source": {
+          "public/macao.json.gz": "5cab2d6077ea3fdd4765f80277ede4c770a1020df1407518b52cba96d0c30540",
+          "public/ribbon.wasm": "1bd99bca469140b054c999804b61a2a12a840cbb9db5b18843ac706788689f94",
+          "src/render/avenue.ts": "d63bd3442bb2d149d8c7c6df4a5a0e0c109dfbd23cad9c4e11cfecb5ea735ad8",
+          "src/render/zone.ts": "245ce8841d60fc6ab59776f8b84ea8af15aee10280a36dacb906d422449c6d77",
+          "src/roma/amizade-fuel.ts": "116f4f8ab9c943049602c57b4fd71e2281aae87f9494b7d663c812afc5f186db",
+          "src/roma/orient-walk.ts": "33af0e4c47797a49ead97b8d7945349cee9b877aa0b0b8ca15a61bdb584fdb27",
+          "src/roma/presidente-stop.ts": "6b5091b3946dcb1abc7d541bdc33271e1ac1d6fe8599c5716cb55ba260490779",
+          "src/roma/public-walks.ts": "8573f84526be0816242326b4ca815579b44419820823a339afbbfef6b951b510",
+          "tools/roma/lenses.ts": "7516fdf33219a8f1fce2e0344cda19c18957624ed2d6174cee25f45049d511b5"
+        }
+      },
+      "guide": {
+        "rows": 15,
+        "screens": {
+          "alameda.png": "d3568c0173db113c5dc15c2c393130a29ba7fb25a6280e8318765f6d55e6d239",
+          "arc.png": "f260ae96670b932a0f4a55d2644e2f7e0dceb52588162db7efe3c71713a2693b",
+          "art.png": "b291c6edc321e3980fcbc2dab869d47a2cbac5a8acf682a35df5e82d5f5949be",
+          "ccm.png": "57f2d5047dc1bee861f5179783df0165b417435035eb4fefecae670fa83ce47e",
+          "garden.png": "4fc4aebed041ab9c401b465ee4a0830671fbf57d330862bee1dca4bceb196d56",
+          "guide-lotus.png": "e801d4142886f5ab204c2ed6d78b108f474fb259d19f70da7968434c37aa0eb5",
+          "guide-roma.png": "48a88235cc32b778f8f66c4e7f0f2aaff29ae4677bf4a02d5240a6fce88f5e41",
+          "guide-star.png": "69986e68ee64c63b5e14fcafa46261ea5e462d613b8d5e1ac5560053fd293ea3",
+          "lotus.png": "d23a88cd915ad9e719ebc12b76f08c09727de2700389b7e26988b53677bdbfd6",
+          "map-320.png": "7afe809d62326a0c7b4d390a8931500ed4cf1044f4dd65d0df094eeb50ad945c",
+          "map-390.png": "4f6539d5dfed7c919c74fd98c1b42b8bb4530a9579bd7d739a12c50c3b0f964a",
+          "map-568.png": "fead0a41b7e9882bbfcb4beb7a100d01630e3f4bcdfdadc50e9a2c143b0142e1",
+          "map-844.png": "b71ed414d4bfd70e34d421d7573834e39d035d60e75bbde8b59d7b76a76a4c60",
+          "mgm.png": "50a9aa5d763fc368e96f27578831b2d10495c4079f3cf4c203e2cce385e10b3e",
+          "mobile-ccm.png": "8e5c55a2cd78c7918dce99de6156a09a63671f666dbcf4c373230a961535b15a",
+          "mobile-lotus.png": "c6876beb74feafbc116706b5a2e2ca083b1bdfdc285986b4aa40014ac288b96b",
+          "play.png": "2adaff4d75d8d919964ad3b645690451c75e67db866dff05274308615f63ae88",
+          "roma-night.png": "0a3e5efd15dcd6fa59e116ccf5008ff1af587eded33a937e589533ca6ec9c8e3",
+          "roma.png": "f1247241db2b67dfc761830084bfd6921eed375bf0e0e44e425dc4959dca51c4",
+          "star.png": "1a9a52270c67e49ddae0a7d1cedab7cad38e8dd706267917427975920ccbcd16",
+          "wynn.png": "d81349917ac58737bb19c66be6f9c5862dfdbea39c97a6b7d5eb14e5ef9b10da",
+          "xian.png": "614da253ffbbbdf79e0f68665ad355a2dd9a95d308b714e50d438c7d4edddced"
+        },
+        "sha256": "73eb2a71a897d3bf52b3c4213f569b9038abb2c180c4aae5efcad8e2edd403d2"
+      },
+      "layout": {
+        "rows": 70,
+        "screens": {
+          "inner-upright-creator.png": "12a26cfe75b7eb459b3b74056a8e9e05b94822241d4f1b78a1d5aef642d89d48",
+          "inner-upright-guide-1.png": "910c33ac3c66c664178a0247dc227f14a5c0c20e2b10f33cef637517e148514a",
+          "inner-upright-guide-3.png": "ca89e0184b9900ec55265e0480483da172fe84b887419f8c3fe5451733af816d",
+          "inner-upright-guide.png": "a62f3dd18aeb4be60937e5bb0e164875a802e0266643c76e1ebb2bc7f202a1dc",
+          "inner-upright-pause.png": "22804ffc1aee0002c4c9db14c147ffc6566b5a3a5afbb94c74846b3d92548906",
+          "inner-upright-portrait.png": "c530d07d9fbba5fa9aacf06f917383092ec9852e08466bba2e876c0f066d95c8",
+          "inner-upright-street.png": "0cc0df9073b4f21b06a913127edce233828000bbcb9ecc2cb76036f9251f9581",
+          "inner-wide-creator.png": "55e20cfb8561ee06afce0270aca2a9f77cba29585e99f437eb9f3834ec2dfffd",
+          "inner-wide-guide-1.png": "b39a6b01b399383e007d22169eb1e045b101c15e8f2e1a7eeae1e1e46bfd8355",
+          "inner-wide-guide-3.png": "25d2c3fd35f47726be50e468e141411a95646f93d5f2eb5cbc73d6cade52caa3",
+          "inner-wide-guide.png": "a7ac3f7767efdde392c157db8d64b920787eae21e4ef287c43bcce044f10dd51",
+          "inner-wide-pause.png": "56232da640c12ddbc538100130db152c11aa686cc9c1672870c903be779226cf",
+          "inner-wide-portrait.png": "c2054ccfe6d84c297a02e1a93bb430fb8c5416607d41254ab95e1b1011a1b6d0",
+          "inner-wide-street.png": "835a0c85df9fb3e0906a488d68568ace082c649ce70e226517104af59e125e2d",
+          "outer-upright-creator.png": "813546e199a6a8001c7f5dfd295b3f69c53caa96cbbdd939a82355ab444adc98",
+          "outer-upright-guide-1.png": "17abd5c47edbbbd53221eb74d3dbda69c5bb953f32b4d0f2e066cb6a7555856c",
+          "outer-upright-guide-3.png": "6d641c3d2a0d04deb6786f66ddd12b1eca194fe124c8c919ad516f560e68a023",
+          "outer-upright-guide.png": "d692f2c3a7f500fa6a5dffcce352573b2ed7193c58c9fc7aee1c13399b95f118",
+          "outer-upright-pause.png": "9637ab33db6fff922b99cc2cbb0cf9766bd05c2130d16b9b6f5a4a934b4a8621",
+          "outer-upright-portrait.png": "59af8d134b2af807070edc3633c63d08af84670cdc80a22aca699df5b1deeb9b",
+          "outer-upright-street.png": "1780a37432d51b1aca9c2fc537ed55c40290f75bd098eaa671827c4baf3b4c07",
+          "outer-wide-creator.png": "5cda20b95450632508be8d92e428212c538ab499776bf19e783847dbeb4c33a6",
+          "outer-wide-guide-1.png": "b8692401c18af2e1558907a9e4366de0efd086e69ee7d8a8485e57be8e87a928",
+          "outer-wide-guide-3.png": "386a0c158f5e58195deb4810749eb173cb3cb3e6ce709e757f83007c9308369f",
+          "outer-wide-guide.png": "b26c456d6e66cf5c6ceb9d4584ba08dc98173d4a2c1e895e20c353ba9e4002dd",
+          "outer-wide-pause.png": "d8cd9ee6094c6f65cf387dc2e60f5d57b489f68fbd669556f8c8a2fa11723e4d",
+          "outer-wide-portrait.png": "1b9198154228d22a70fc06c4bffa1a1d55bc6991809c3f4380dacf4aa0f33f85",
+          "outer-wide-street.png": "bcb096d019a6f2e9c64ab496f2768cd93cbc4460a6188b99d7c721dcf55f60ef",
+          "split-creator.png": "95c0512b934b9506d01d513cb9d676c7d550742656dfc0daf32e53bda6f21139",
+          "split-guide-1.png": "f011d14b8ccad8abbc55fbf735c742e82137a3ebe979b894875e6e9c59c8a26f",
+          "split-guide-3.png": "e9f453f79ce902db9386965a9248df177a9bae2b5701487530b6deb9705cc056",
+          "split-guide.png": "a88f2ea3550a3a360953814a9e964291a47575351a8c8fcb52ebeec930a33148",
+          "split-pause.png": "399bb453662838ca91c2bbf70b98fad22f23c4d3b5a4d8d721170a90fb0789a8",
+          "split-portrait.png": "8dafc76df54b8411f45833ead43397b3b869701e01d66ea2d03b9d14f42d3292",
+          "split-street.png": "c3c1eca02565c4318b96b4d29f13afe0847af601c670232ea38fcee30560a231"
+        },
+        "sha256": "111529b51e72f6e89e13adb79205af50d4c45e8c787f0e676b323fa68955889d"
+      },
+      "pictures": {
+        "aisle": "f816951771ec4ba8a49455513322f22bc3fa37b32bf3617c8a2c0b912a02ec40",
+        "alight": "41ad0eddf2b3137bd0c4468a9a39bf5349a1c61382b7b5cb40f00dbdae6800e1",
+        "driver": "cf5fc4cd5f1fbb31f3025e4502348f374768c82a0e68efc87cdbb4f483dc80c9",
+        "lake": "ccc9904d2c75308965f3254f998bf496339351a86db4c9e2639d0e70dd1a2c4b",
+        "opening": "1a53e8c8521f5d00e628bc5d4a01d5de865e50a49fe930164b94a157a160d916",
+        "recovered": "0d70de357c81dcc2b2fa712c678fbe9fc04b859065733609d59ea0931b2dc22c",
+        "seated": "4ee430a9ca2f37af46abb8e99e0061007835f6522723232b5f92d1a485779ecd"
+      },
+      "rows": 8,
+      "sha256": "4563e97bb504276add35043a0d4e29d3f645ac2746cd38ed38b0af1caf23bee8",
+      "startup": {
+        "passed": 2,
+        "sha256": "e4b546ca918ccebb7d99fa71e663e02545e323e0bcafa79a24ab679ee0a9e51d"
+      },
+      "storageErrors": {
+        "denied": 4,
+        "events": 38,
+        "screens": {
+          "pause-options-denied": "fa1d4bc267b8e770fc0336d041aa14c5cf4eea77b4e40cb42af583b8904b112e",
+          "pause-options-restored": "882237e0a526e5f9f745151ecaf462f10475365cee90c64986b8cc529b5b33d1",
+          "persisted-after-reload": "5c4e7d31164c4981e788cf9faadbfdab0cd4563d036f80f50cb2f53ec4fe411e",
+          "time-denied": "fa1d4bc267b8e770fc0336d041aa14c5cf4eea77b4e40cb42af583b8904b112e",
+          "time-restored": "01cd1a45096886142afd0055aa61fac049f408b186f2f8d32cf920d4085404c2",
+          "title-denied": "cbda33e11050d1ce6c6c7497dcb8dd8838299aed85433dfa1aa0735753ac724c",
+          "title-restored": "64b94d8759f83fc2ce9d8f21b31d5efc86d78a7088b14dd6cd15fea5a3379323",
+          "weather-denied": "6ef4a40ffdb7a69bb93e753fc6a51053d529dde34d8bae3210e12b4b1cf0f5c9",
+          "weather-restored": "68a862559511faa4a5a5cb9840b6f0eb0723ca71eedbb8f7d6dbc09dc69eb371"
+        },
+        "script": "18d7998ed663f42bea894d7eb77cb777b76a04acc0dc1c7d5521ad9e3e75a320",
+        "sha256": "cd37e11c06f9cc06998b59456c1dfc7d409f1d4869de9ca0b2e690df0914b76b"
+      },
+      "upgrade": {
+        "events": {
+          "activated-after-last-close": {
+            "active": "0bd974cdab614c5e7797",
+            "retired": "1cc4534e0ebbc8f0b998"
+          },
+          "offline-menu-street": {
+            "build": "0bd974cdab614c5e7797",
+            "choice": "#newGame"
+          },
+          "offline-new-creator": {
+            "digests": {
+              "assets/cuts.glb": "8062a1d9fba36f2e01f985ca5c09760895932d9ef78a1311d517a130f7eaa2a9",
+              "assets/long.glb": "16c0a90e481ad9b02d2bfdf9e329d286c2f7507372e83238a2c00eac6ecfeecc"
+            },
+            "hair": 2,
+            "payloads": 62
+          },
+          "offline-save-run-reload": {
+            "hair": 4,
+            "networkRequests": 0
+          },
+          "old-ready": {
+            "hair": 2,
+            "payloads": 59,
+            "save": "creator-ui"
+          },
+          "one-old-document-left": {
+            "controller": "1cc4534e0ebbc8f0b998",
+            "waiting": "0bd974cdab614c5e7797"
+          },
+          "waiting-with-two-documents": {
+            "old": "1cc4534e0ebbc8f0b998",
+            "oldPayloads": 59,
+            "stagedPayloads": 62,
+            "waiting": "0bd974cdab614c5e7797"
+          }
+        },
+        "sha256": "279e02fd939755180918057e7af1e44e1c9b257ac404688ad66f2fb3c0ac3a05"
+      }
+    },
+    "webkit": {
+      "curbDevelopmentViews": {
+        "pictures": {
+          "fuel-corner-day": "4e5f93837de5256abbfa3f1c8fa8841d8335d25ad8fb8fa202decb61a8cd13f3",
+          "fuel-corner-rain-night": "a034bf70f855c70368b861fead6b7973d401138887e3694b3ddc0c47e950381f",
+          "fuel-far-day": "9ebd0645a0a9e2d4884d160a2ec9a024eb26bd529f4ddf155399e0d0231ed7ce",
+          "fuel-far-rain-night": "00b9600fbce36da4c1212cb696382656e2e17b7bcb0f08ecd86ab369c71c8b36",
+          "fuel-front-day": "db01d200411f8507fc3bac898edd08df5a3ca305e6684b8961ddfe65d973869e",
+          "fuel-front-rain-night": "52b8ef2d6e2f94e7fd31509ddac9d9363f11066865be1dbf0d3edbf9bc14bb56",
+          "m159-day": "5f7e8647b768220eb44096be50062af08f36f2d137bb1fbf8f09a55eaa0e52e6",
+          "m159-rain-night": "8b4451863ee5ed134c51dafc87097d9022892864a5adc94abf2ca3bf85372cbd",
+          "orient-day": "a37c4e0e60072ebaa2e3d46f4480bea2b8c51eaf6287e8d63512de02772cc21d",
+          "orient-rain-night": "14e113d553bbb019d5a763e16c788058e0c035d4f9ebb044636bd1699b205014"
+        },
+        "releaseCredit": false,
+        "sha256": "656d482ccd516d3a2a8a8d1c9d8b64f6134bbbb6ca1a55693ba1e2fac61be427",
+        "source": {
+          "public/macao.json.gz": "5cab2d6077ea3fdd4765f80277ede4c770a1020df1407518b52cba96d0c30540",
+          "public/ribbon.wasm": "1bd99bca469140b054c999804b61a2a12a840cbb9db5b18843ac706788689f94",
+          "src/render/avenue.ts": "d63bd3442bb2d149d8c7c6df4a5a0e0c109dfbd23cad9c4e11cfecb5ea735ad8",
+          "src/render/zone.ts": "245ce8841d60fc6ab59776f8b84ea8af15aee10280a36dacb906d422449c6d77",
+          "src/roma/amizade-fuel.ts": "116f4f8ab9c943049602c57b4fd71e2281aae87f9494b7d663c812afc5f186db",
+          "src/roma/orient-walk.ts": "33af0e4c47797a49ead97b8d7945349cee9b877aa0b0b8ca15a61bdb584fdb27",
+          "src/roma/presidente-stop.ts": "6b5091b3946dcb1abc7d541bdc33271e1ac1d6fe8599c5716cb55ba260490779",
+          "src/roma/public-walks.ts": "8573f84526be0816242326b4ca815579b44419820823a339afbbfef6b951b510",
+          "tools/roma/lenses.ts": "7516fdf33219a8f1fce2e0344cda19c18957624ed2d6174cee25f45049d511b5"
+        }
+      },
+      "guide": {
+        "rows": 15,
+        "screens": {
+          "alameda.png": "d7adc7c40b642e8b0b7e66c2cacfdb10e9cb1b3e52ff6e10f011fa40071bd9e9",
+          "arc.png": "b5ee73c8e3594666d295c3bf8fc5287f21ea98eb72fdeb3f6f30898b5965398e",
+          "art.png": "0ebf10b073270f19548e71b304339443b5e566eb1d451cd5b8ba5797bf17befd",
+          "ccm.png": "e75b5360ce44aedbdfb22e3769bce73df40d801b78087ba724b923ef4a290792",
+          "garden.png": "25fabc1e3836dcc62f3a054d83d34d10a5a9888c738f9a2f6e233577daa713ae",
+          "guide-lotus.png": "6bc9d77bd48606fcf4351a3e2ba4448a25155802b5f26245c5d5173e7da015c9",
+          "guide-roma.png": "a1ce05653e0065f40ef6440ee78f0cd542e6b713a7f3f63bbcaec62bad6d01c0",
+          "guide-star.png": "f1ef6cf9c490e8e17486c065a8dc23a06d1c0ab3d212cfa01037a3529aa77da6",
+          "lotus.png": "6051fe8ff101942ca3c9fc0f7c2512253847db33ecf44812af203bc60d2ba7af",
+          "map-320.png": "51860741563aac41dec40cc6adb3e63c6a1ef53dac521d96751ae7e220fe768c",
+          "map-390.png": "c607058f32288ad229422167f466d8d86f9df0e5aa7a0f27f53a5948efe34e64",
+          "map-568.png": "e415d53d0401dc560be7fd69b8679ec4c2a43803c91e2dbbee33bf279eff5e0f",
+          "map-844.png": "9e2cd154d2d405aa3e73e4be46785981a08822c7896b47d3dc0396e18a73dfe5",
+          "mgm.png": "4cadd80e7807cc4836b13ad2e732254f6bcd041d74059e57e69e20f08b167ec5",
+          "mobile-ccm.png": "bdd19d81f9d1b585583676f3fe464d1afd8593055e1129a432e6a7ba22467f30",
+          "mobile-lotus.png": "52f8ec62797af4c22ad244799f91ef5c42563f7f277204f0b7038a4ab7185609",
+          "play.png": "639e0b766a1a1ccecb97cfeaa0a514a83504b076e42fa5bbf05a7c312056be2f",
+          "roma-night.png": "de4cfb06f40fd642c816dda485ebff394d48ad457183c71b430f67d8b97128f9",
+          "roma.png": "e33777e31bbb3ce0e5d63c807937f3c28efba30858c008affba41c91788a0c6b",
+          "star.png": "b24e5c566ad9e7e96c10a6cad01adf5ab4f66a497fdf4c28a82c3958081438c7",
+          "wynn.png": "37d3b39fde055cac9097931118bfb5139cc2c1ed8116846490c01ec047d69fa5",
+          "xian.png": "e5048383b129fa00a5f64f71038d94b2e1f9bb9d2f2bc83780fd89ab332b8fe9"
+        },
+        "sha256": "547a324289c523cd585c29792424667aab0c158de85079c580cae921686953c9"
+      },
+      "layout": {
+        "rows": 70,
+        "screens": {
+          "inner-upright-creator.png": "3dbf30617257697a96bef023dd0105b75e528b5b19b622d9a4235418d609cb66",
+          "inner-upright-guide-1.png": "89a83eef3a6e3dade79c717b2e8801c94275b14f56b96eca35eb0dba232a794b",
+          "inner-upright-guide-3.png": "4e9bccf65cacbe6e5abf1481ff8361ea35472a05ac69f60107bb7555ee6a3252",
+          "inner-upright-guide.png": "b94f68d5eff43f2e196b795b6229343695d9ac2df60c3c2c873d93999cada8a1",
+          "inner-upright-pause.png": "9575bff14413923fb184dcbacd25a2b22c90958b6714926196a2be859c03ccbf",
+          "inner-upright-portrait.png": "8700d97a2cd2f93095b6f599d552877a644e415b58d875c3190b29a9f7d203e9",
+          "inner-upright-street.png": "3fd2a52f903c9bf53b8644f7ffee6acc7a1e22a2d559805b7aaca8ea4e380943",
+          "inner-wide-creator.png": "fda3400d48fc92b4be46140ec46e5805eea83c897ce66307d8e1f48924931bf4",
+          "inner-wide-guide-1.png": "d405c4012d2f70a79c624b01c3d78cf267099d322264d61a090f2637b4a7ad78",
+          "inner-wide-guide-3.png": "429bbdfc04ac97a6285eb7dac248172ead8852b815dbe7635977a9a99f6a2905",
+          "inner-wide-guide.png": "7c55fb2dcf82b9ae847e4f6130919b21c2e3ac3a3569731ceddcfcceb1d0a291",
+          "inner-wide-pause.png": "dd97e10d39dd79e45accba0a14a65039467e49a97408b59e71579805a6fef27f",
+          "inner-wide-portrait.png": "c5cabd4298fb4a144a431c3c7ac0b06d67e5a67b87f5db5e0acba8f24827207b",
+          "inner-wide-street.png": "8bd56f838d7677191fa729123047b09ea02b630a1998b9c09f3ec04c3fa1349b",
+          "outer-upright-creator.png": "f7295e819bd575c87bc735ee2bf30650f11cf4c74045ea14609315d9c6a59966",
+          "outer-upright-guide-1.png": "4879389b96d155887b77399d07e6a3c1ed399a932a12897ed210baefe827bed0",
+          "outer-upright-guide-3.png": "0475d54e6071f6617f84a3ae0d2cc3bde175e7ec833cfa449a3b969b69a21241",
+          "outer-upright-guide.png": "e586593f9b10188c3c5ffadfb5ed3b487392dcdd673447a9e05fe18d8ac345a9",
+          "outer-upright-pause.png": "b5069f8305427ab522727414023fb75361ee32c25712e4dbb25ec231ca4506c9",
+          "outer-upright-portrait.png": "69f6ea64f889c89e339dd171a40c3fbb5b9849f1585ff5bfc768bef4f8bf905f",
+          "outer-upright-street.png": "4688cfff03455314ad4b7555690b98f7e1c38b00418ab942964d2aabf053a379",
+          "outer-wide-creator.png": "2ba2649ec7e9d734508a98505ec67f28f89a8ca18744a75557a0a6580917ab88",
+          "outer-wide-guide-1.png": "544e7f2b3f0b861deac3c80fa78913d41f8dee9e408f62ed3d959047312e3d9e",
+          "outer-wide-guide-3.png": "acc1f1788b60734144b10ce0143c914a941b1e73058bdd4825a0cbcb1d0935bb",
+          "outer-wide-guide.png": "64c169ac199ea871b1183332b715d03d46754031441aeb7728250a8824914d97",
+          "outer-wide-pause.png": "834d396a2dda3f5542cd2136099600209289888dda3bf65ed298ae9ff64cb3a9",
+          "outer-wide-portrait.png": "0f186a3badc6873426bfc91e5af903cbc6cd03c507722d56dd90b67686b46286",
+          "outer-wide-street.png": "8b388fb2de78fc2836fe156931cb2effd73bd3535ed72fbd4d852dbde4d3b5c0",
+          "split-creator.png": "40adb7d5949046d482b896829ada7facc6db6ff6ac3c0d6b5c45745dc9795ee6",
+          "split-guide-1.png": "13dacdade0c736f98930aecf6aae5217bd9c00490280a46d101ae8b2e3800a3a",
+          "split-guide-3.png": "769cda37bca27a3587e6b68bc2494ac389911fbed10226be38208f47a94f49c2",
+          "split-guide.png": "9697986285dd62743ade47b9b0a26e3a635eb73359b19dd75cd7f87e44586892",
+          "split-pause.png": "e0dafa665f3fd38a3df5b5ee01b992b8a8bea8f50e8f5ce413e174417f063e85",
+          "split-portrait.png": "f8f5aa21fe9da82b40fd8575c47779af9f26f9cb35f172b32dbd9b455a7b91f1",
+          "split-street.png": "28d935c98aed04b09756b451b89bf344c1524737695716c0ca903af5d69a5924"
+        },
+        "sha256": "3f1c8bf3912827b92749fcdde0c14e9036dc0ffba9f6be36b5589e4684d4f507"
+      },
+      "pictures": {
+        "aisle": "e13b82dfbabc0d8a408bca88b4612cbd7d5ebf6ad592ac85fcfecd6eb7426256",
+        "alight": "7c4699061e87cdca4eaabfb012a9b7866a0404cb67ecaaf3b7d2fa7d6e5a2e4b",
+        "driver": "018678303373bf3df709f5b6bbd191cbc4b05665d839192e04026009215d2990",
+        "lake": "b95c9298860c6d5bb04d55aa6a57ee3ac4e3a57893147463ccbd9a95aa5b7ce1",
+        "opening": "8c7697965aa3a6a744ddf7d3ec70d301c32e42722f7394354124066e4d3c4acc",
+        "recovered": "ae4f8dfeb109a09dfaf9dca741dcef5fbb9b6cf34d3042345ad9df7cdb4a91c7",
+        "seated": "6efcb5079e6b33c29eabcfce69fefe1725e1ffa605c6002f87b9b253c5de4e14"
+      },
+      "rows": 8,
+      "sha256": "7d4d0322498b8087db0ad89f59b6d3f5022793336510801b898b79d20efc7653",
+      "startup": {
+        "passed": 2,
+        "sha256": "f5f48e8ab295d3fed5ae92b3668935001f97cf06a247c686564be47997f982cd"
+      },
+      "storageErrors": {
+        "denied": 4,
+        "events": 38,
+        "screens": {
+          "pause-options-denied": "e25509508cd66fc670f88aca36da6b1a4870a2b43acff9a46f2a1d97b2cc5a09",
+          "pause-options-restored": "84d4982ea133c8ce9d5102c40cab81953740d09144dbb4be091b69f6cbc3d8c5",
+          "persisted-after-reload": "652f4b5d77c629545cef500d89ee89410cdc5ec4a266adb8c1e859b45629bdd4",
+          "time-denied": "e25509508cd66fc670f88aca36da6b1a4870a2b43acff9a46f2a1d97b2cc5a09",
+          "time-restored": "9babdf01f941f44de40f4cae64a98b2d939447e1d8846addd2ec15fb22a35329",
+          "title-denied": "578cc0a457a399a6023b2aacd4a9bfff2a36a3709a228f55d286fa85cecc44fc",
+          "title-restored": "56830ba777d6a43f36356f7ec891c6442cdeb1b31f9c776a5fc3dda98283e762",
+          "weather-denied": "0932c78d96d7b4a60bd24bc407ffaa4b1927e1864cd46e63ea885f3cd0ec1e68",
+          "weather-restored": "f9e560655be4d1f4ea1039c1c3ab9774af24b723ece429589cbb3eb178253055"
+        },
+        "script": "18d7998ed663f42bea894d7eb77cb777b76a04acc0dc1c7d5521ad9e3e75a320",
+        "sha256": "f43c139d31aac72535af5891699e08e6afcaf4ce74096bff61d281371550741b"
+      },
+      "upgrade": {
+        "events": {
+          "activated-after-last-close": {
+            "active": "0bd974cdab614c5e7797",
+            "retired": "1cc4534e0ebbc8f0b998"
+          },
+          "offline-menu-street": {
+            "build": "0bd974cdab614c5e7797",
+            "choice": "#newGame"
+          },
+          "offline-new-creator": {
+            "digests": {
+              "assets/cuts.glb": "8062a1d9fba36f2e01f985ca5c09760895932d9ef78a1311d517a130f7eaa2a9",
+              "assets/long.glb": "16c0a90e481ad9b02d2bfdf9e329d286c2f7507372e83238a2c00eac6ecfeecc"
+            },
+            "hair": 2,
+            "payloads": 62
+          },
+          "offline-save-run-reload": {
+            "hair": 4,
+            "networkRequests": 0
+          },
+          "old-ready": {
+            "hair": 2,
+            "payloads": 59,
+            "save": "creator-ui"
+          },
+          "one-old-document-left": {
+            "controller": "1cc4534e0ebbc8f0b998",
+            "waiting": "0bd974cdab614c5e7797"
+          },
+          "waiting-with-two-documents": {
+            "old": "1cc4534e0ebbc8f0b998",
+            "oldPayloads": 59,
+            "stagedPayloads": 62,
+            "waiting": "0bd974cdab614c5e7797"
+          }
+        },
+        "sha256": "279e02fd939755180918057e7af1e44e1c9b257ac404688ad66f2fb3c0ac3a05"
+      }
+    }
+  },
+  "facades": {
+    "after": "0bd974cdab614c5e7797",
+    "before": "1cc4534e0ebbc8f0b998",
+    "comparisonScript": "de8d830dd83d10e584758dfecc13f1e4011b91583405967ff188288eeec2e318",
+    "engine": "webkit",
+    "physicalDevice": false,
+    "pixelsIncludeLiveMotion": true,
+    "reportSha256": "5703cb4162091716f4cd5f07b1393f63101e84ab059490f14c649dfcb355accb",
+    "script": "525664d656f753a814003ab36cf3c2b2e5091e5b02cab41575c2ade3a54608da",
+    "views": [
+      {
+        "backend": "WebGPU",
+        "draws": [
+          184,
+          193
+        ],
+        "images": [
+          "724c0c4caab330b0d9ff4c651cb0663dc2ef102608cff56e4d2bf8a08ceffeb7",
+          "136b15d7e2c02625f7b3bec640773a5733fc6dfb1b2ebad88a181ac5070d358f"
+        ],
+        "label": "junction",
+        "meanAbsoluteByteError": 1.1654131898697115,
+        "over24Fraction": 0.010934755160298638,
+        "seconds": [
+          1.3000000000000003,
+          0.8833333333333344
+        ],
+        "triangles": [
+          924061,
+          947951
+        ]
+      },
+      {
+        "backend": "WebGPU",
+        "draws": [
+          188,
+          197
+        ],
+        "images": [
+          "aac0afc71249abc1e5db483564a47ef1f605e9c7fe20f6920649062dcef2480a",
+          "8ecf954b59d9a2641d7e40cd765b0b00abf9586e4cd3268aa3374aaffb39b60d"
+        ],
+        "label": "hotel",
+        "meanAbsoluteByteError": 1.0105157858781049,
+        "over24Fraction": 0.009999222295417947,
+        "seconds": [
+          2.249999999999997,
+          1.816666666666665
+        ],
+        "triangles": [
+          961621,
+          971855
+        ]
+      },
+      {
+        "backend": "WebGPU",
+        "draws": [
+          185,
+          198
+        ],
+        "images": [
+          "c1a03a78dfe101349c5c4aa76940def720610519f0cae3b308dd75e256d19783",
+          "0cb82718733fb3b2bdd396fbb0272f3eeef53c601c72d159c5b637725853d8f3"
+        ],
+        "label": "avenue",
+        "meanAbsoluteByteError": 2.6942004586932122,
+        "over24Fraction": 0.029617964060898845,
+        "seconds": [
+          3.3166666666666598,
+          2.749999999999995
+        ],
+        "triangles": [
+          958609,
+          983563
+        ]
+      },
+      {
+        "backend": "WebGPU",
+        "draws": [
+          279,
+          290
+        ],
+        "images": [
+          "c0b36982355d3bab012d69a96b59cf97375d1c574e6131f1dd81d7a4d1003e85",
+          "4548e8d3bcf23362ed94d1c2c7a13f259093ec0fc82509eb4740fbb58d1975a9"
+        ],
+        "label": "housing",
+        "meanAbsoluteByteError": 1.8952649227785097,
+        "over24Fraction": 0.02018029022105109,
+        "seconds": [
+          4.516666666666656,
+          3.7499999999999916
+        ],
+        "triangles": [
+          1324705,
+          1345361
+        ]
+      }
+    ]
+  },
+  "homeScreen": {
+    "hashes": {
+      "index.html": "2a2e3c33f6a209602aa4ca1d92c1374eca998db96479a893b0b5a0e164f70682",
+      "lantern-192.png": "398758f7c01c51096fbeae73b2ad040df6d87c53b40a373506128efff95ee3eb",
+      "lantern-512.png": "480170833c6a80915a3db6c5a61fc229105eac8fc2594b6eabc25670d97808fa",
+      "lantern-mask.png": "0b3672c302d37d0aa4be25582558833e476384af0cfb0b82de267aff9cdeed3a",
+      "manifest.webmanifest": "6028752d5120d5c0e6d8084376edf094d34dc51106e3e3aefcaa8662834ea5be",
+      "mark.svg": "a370be5e610f0c88bb65c5ca56fd9fefc961475fdf92e97d8b6d4dc5ecc0b43c",
+      "touch.png": "e197363f4abb06758673e6c72b72bced7285148e6a04c2ef9eb2e8613174a57e"
+    },
+    "icons": [
+      {
+        "circleLoss": 0,
+        "ink": 7601,
+        "iou": 0.9771,
+        "maxRadius": 0.4722,
+        "n": 180,
+        "name": "touch.png",
+        "rgb8": true,
+        "road": 1628,
+        "roadRatio": 5.22,
+        "roundLoss": 0,
+        "skyRatio": 9.47,
+        "sun": 4226
+      },
+      {
+        "circleLoss": 0,
+        "ink": 8639,
+        "iou": 0.974,
+        "maxRadius": 0.4721,
+        "n": 192,
+        "name": "lantern-192.png",
+        "rgb8": true,
+        "road": 1860,
+        "roadRatio": 5.24,
+        "roundLoss": 0,
+        "skyRatio": 9.53,
+        "sun": 4757
+      },
+      {
+        "circleLoss": 0,
+        "ink": 62285,
+        "iou": 1,
+        "maxRadius": 0.4773,
+        "n": 512,
+        "name": "lantern-512.png",
+        "rgb8": true,
+        "road": 13401,
+        "roadRatio": 5.22,
+        "roundLoss": 0,
+        "skyRatio": 9.53,
+        "sun": 35210
+      },
+      {
+        "circleLoss": 0,
+        "ink": 35683,
+        "iou": 0.947,
+        "maxRadius": 0.3611,
+        "n": 512,
+        "name": "lantern-mask.png",
+        "rgb8": true,
+        "road": 7634,
+        "roadRatio": 5.24,
+        "roundLoss": 0,
+        "skyRatio": 9.53,
+        "sun": 20276
+      }
+    ],
+    "sha256": "24fe96e08c74813f56011ce73253e56ce1a9d3148fdca913502567a10ca0699d"
+  },
+  "inventory": {
+    "approvedSites": 0,
+    "bridgeSections": 24,
+    "counts": {
+      "buildings": 1353,
+      "ordinary": 1272,
+      "roads": 1450
+    },
+    "parcelSites": 1,
+    "relations": 8,
+    "sha256": "e5be8cd1747e6808e80d80c939dcdee6a0aed7fd11b459e708bbb634e0f600fc",
+    "sites": 81,
+    "source": {
+      "asOf": "2026-12-25T21:21:35Z",
+      "citySha256": "5cab2d6077ea3fdd4765f80277ede4c770a1020df1407518b52cba96d0c30540",
+      "credit": "© OpenStreetMap contributors",
+      "licence": "ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/",
+      "required": 200,
+      "sha256": "6e71567d04fb55ea667bf888b5b48dd37f9074f6d6e4afcd6f952420bf8ff175",
+      "streetsAccepted": 0,
+      "supplementSha256": "46253150b032dd0106383a514ba48fe343a0b876209fb411da6683866d500556",
+      "url": "https://download.geofabrik.de/asia/china/macau/"
+    },
+    "visits": 22,
+    "ways": 2912
+  },
+  "layouts": {
+    "labels-chromium": {
+      "passed": 36,
+      "sha256": "6157cd6812b87d2a90a1796bcb742ab1fa9dfb85237ba6d8e823e97b8837d752"
+    },
+    "labels-webkit": {
+      "passed": 36,
+      "sha256": "da4b41c23a1824613510dd5c40aa1045c955553025a3a4579599c04a777af4a7"
+    },
+    "webkit-rotation": {
+      "passed": 12,
+      "sha256": "78ef4bd1cbdd4245e85104ccc20d22df06d4cd6f7ab617e4555cac660f2ecd5d"
+    }
+  },
+  "menus": {
+    "journey": {
+      "result": {
+        "build": "0bd974cdab614c5e7797",
+        "complete": true,
+        "counts": {
+          "engines": {
+            "completed": 2,
+            "required": 2
+          },
+          "failedSaveProtections": {
+            "completed": 2,
+            "required": 2
+          },
+          "idleTitleChecks": {
+            "completed": 6,
+            "required": 6
+          },
+          "journeyVisits": {
+            "completed": 6,
+            "required": 6
+          },
+          "launchFailuresHandled": {
+            "completed": 8,
+            "required": 8
+          },
+          "loadingLayouts": {
+            "completed": 30,
+            "required": 30
+          },
+          "menuActions": {
+            "completed": 94,
+            "required": 94
+          },
+          "missingArtFallbacks": {
+            "completed": 2,
+            "required": 2
+          },
+          "openingAssets": {
+            "completed": 20,
+            "required": 20
+          },
+          "optionStates": {
+            "completed": 10,
+            "required": 10
+          },
+          "playableWalks": {
+            "completed": 2,
+            "required": 2
+          },
+          "progressTraces": {
+            "completed": 2,
+            "required": 2
+          },
+          "reloadRecoveries": {
+            "completed": 6,
+            "required": 6
+          },
+          "replacementActions": {
+            "completed": 80,
+            "required": 80
+          },
+          "replacementVisits": {
+            "completed": 14,
+            "required": 14
+          },
+          "reports": {
+            "completed": 8,
+            "required": 8
+          },
+          "retryLayouts": {
+            "completed": 28,
+            "required": 28
+          },
+          "screenshots": {
+            "completed": 172,
+            "required": 172
+          },
+          "sealedAssets": {
+            "completed": 61,
+            "required": 61
+          },
+          "staleTabProtections": {
+            "completed": 2,
+            "required": 2
+          },
+          "stopSelections": {
+            "completed": 24,
+            "required": 24
+          },
+          "titleLayouts": {
+            "completed": 30,
+            "required": 30
+          }
+        },
+        "dpr": 2,
+        "engines": {
+          "chromium": "161.0.8219.4",
+          "webkit": "27.2"
+        },
+        "game": "GTAmo",
+        "manifest": "06989d7b265f17204723f949e45a97b781d98a5e73548851ecf27906589d9a1c",
+        "physicalDevice": false,
+        "site": "loopback",
+        "suites": {
+          "journey": {
+            "reports": {
+              "chromium": {
+                "screenshots": 35,
+                "sha256": "82ef79958c6e115c1c175aeaa5d4c2b8f47868f7011c407d4505050f827a813f"
+              },
+              "webkit": {
+                "screenshots": 35,
+                "sha256": "e240aa6bc47fc2bf1df7351d147a7b5b09350d8686b66409ce8a703110f06eb9"
+              }
+            },
+            "script": "16ce387decf696c3eaac68ff90c3b851f0b3fef44a372c1ff255fb1f3c83ed2a"
+          },
+          "launch-retry": {
+            "reports": {
+              "chromium": {
+                "screenshots": 19,
+                "sha256": "cae2b4bf4dd5869175e45cc0f58022f72d910eeaa7a364bd45d290fda0f025a8"
+              },
+              "webkit": {
+                "screenshots": 19,
+                "sha256": "211fc701ca4eeabd20e1c91b0276d65ac9f36eaaa587e959254aabe67984d2f4"
+              }
+            },
+            "script": "feadf95e0e1207d29dd46cf7291a46c8845a1920c1ef9b0dd79f948f1e9c9871"
+          },
+          "opening": {
+            "reports": {
+              "chromium": {
+                "screenshots": 16,
+                "sha256": "ee9ad2d2a454984176a115e91bfe54cab27e05fe1d506812fae541f74aa2a0a8"
+              },
+              "webkit": {
+                "screenshots": 16,
+                "sha256": "14ba07346957f09c7e58c0fa851fefba578922bbb627070777d04a4fbfaca976"
+              }
+            },
+            "script": "8c54d38696e4e742ffa0abfe4c0be57a43acc39569bab2dcef428c4eb5c867be"
+          },
+          "replace-start": {
+            "reports": {
+              "chromium": {
+                "screenshots": 16,
+                "sha256": "16f1400b87621ef495189a5e64500abcdbe2ddc2cbe08f686f03f039bd9a751e"
+              },
+              "webkit": {
+                "screenshots": 16,
+                "sha256": "82cfeb6618697fd4905d20811af8b232904203e1de181c5136e879d9de1a1c94"
+              }
+            },
+            "script": "21d39ca03f350c4cef1c7deab9cfe3cc678b715f536aed31d5cd6956c3f2d23b"
+          }
+        },
+        "verifier": "185afe0cebd2f56b65f33fb6e46383c9d2a7f814540aa2c4b1960dbda080371a",
+        "version": "0.1.0",
+        "viewportEmulation": true,
+        "worker": "4e7f5ffadc812d5e01dc916d5d024c26703128def09ae348395e6f08d67ee93e"
+      },
+      "sha256": "e6c8c01b4718d17450e616301ca62f9498b4cc5132b9127c0630aee4e135cc03"
+    },
+    "locations": {
+      "result": {
+        "build": "0bd974cdab614c5e7797",
+        "complete": true,
+        "counts": {
+          "continueAfterVisit": {
+            "completed": 4,
+            "required": 4
+          },
+          "engines": {
+            "completed": 2,
+            "required": 2
+          },
+          "fourMetreRuns": {
+            "completed": 24,
+            "required": 24
+          },
+          "reloadContinueLabels": {
+            "completed": 24,
+            "required": 24
+          },
+          "reports": {
+            "completed": 4,
+            "required": 4
+          },
+          "screenshots": {
+            "completed": 140,
+            "required": 140
+          },
+          "sealedAssets": {
+            "completed": 61,
+            "required": 61
+          },
+          "sharedDestinations": {
+            "completed": 4,
+            "required": 4
+          },
+          "sharedMenuLayouts": {
+            "completed": 48,
+            "required": 48
+          },
+          "spawnPoints": {
+            "completed": 24,
+            "required": 24
+          },
+          "spawnRadarAndCamera": {
+            "completed": 24,
+            "required": 24
+          },
+          "streetSlotReceipts": {
+            "completed": 10,
+            "required": 10
+          },
+          "streetVisits": {
+            "completed": 10,
+            "required": 10
+          },
+          "unchangedSlotChecks": {
+            "completed": 16,
+            "required": 16
+          }
+        },
+        "dpr": 2,
+        "engines": {
+          "chromium": "161.0.8219.4",
+          "webkit": "27.2"
+        },
+        "game": "GTAmo",
+        "manifest": "06989d7b265f17204723f949e45a97b781d98a5e73548851ecf27906589d9a1c",
+        "physicalDevice": false,
+        "sharedDestinations": [
+          "mgm",
+          "presidente"
+        ],
+        "site": "loopback",
+        "spawnIds": [
+          "roma",
+          "xian",
+          "alameda",
+          "garden",
+          "lotus",
+          "play",
+          "art",
+          "ccm",
+          "star",
+          "arc",
+          "wynn",
+          "mgm"
+        ],
+        "suites": {
+          "launch-spawns": {
+            "reports": {
+              "chromium": {
+                "byRegion": [
+                  4,
+                  4,
+                  4
+                ],
+                "maxLateralMetres": 0.10719328251933868,
+                "minForwardMetres": 4.000343879812679,
+                "screenshots": 37,
+                "sha256": "539831bf9431d0bb723c122bb3ef66529632cfa69c2d7b6f5d07707b93314099"
+              },
+              "webkit": {
+                "byRegion": [
+                  4,
+                  4,
+                  4
+                ],
+                "maxLateralMetres": 0.10719328251933868,
+                "minForwardMetres": 4.000343879812679,
+                "screenshots": 37,
+                "sha256": "28cc63c9960b8d81841d41d17df5655eabf7ada1335b37a26f3f19e3b42c7240"
+              }
+            },
+            "script": "aa84b0c3776c7136765365aaa7bb018489655afb639c7a379209f47918ddc5a7"
+          },
+          "visit-resume": {
+            "reports": {
+              "chromium": {
+                "backends": [
+                  "WebGPU"
+                ],
+                "layouts": 24,
+                "saveChecks": 8,
+                "screenshots": 33,
+                "sha256": "ce4757ca032e4e3dc758b7bac8a3b98f086e345d57f694c487f1a56f7cd7c0b6",
+                "visits": 5
+              },
+              "webkit": {
+                "backends": [
+                  "WebGPU"
+                ],
+                "layouts": 24,
+                "saveChecks": 8,
+                "screenshots": 33,
+                "sha256": "96c1ae3e01bcae14b7fc4c41813efb5ff361ddd9f3d4bb51667d9e6f5513e5fc",
+                "visits": 5
+              }
+            },
+            "script": "a9511a527c1fe1c24afda9b4d531c19a8edd98db3add6c1f392a9e39cf620efc"
+          }
+        },
+        "verifier": "d5ebfba6dd3b2fa90d00b236d61a105be0c1a515f3c5a2c512357fbe18f660d1",
+        "version": "0.1.0",
+        "viewportEmulation": true,
+        "viewports": "4373c43ab8b41020bfcbe4f2a04e0d009645202fcc70c912c4c815cf148dbbc0",
+        "walks": "efa986f84732f07cea87add6b7a2d23987a0415c764b2a9dcf21c0cb15c76e3e",
+        "worker": "4e7f5ffadc812d5e01dc916d5d024c26703128def09ae348395e6f08d67ee93e"
+      },
+      "sha256": "59aa54206a0f1c731dbd4a942d1bae110e6622415465294abc6b0ce426f2f8c7"
+    },
+    "pause": {
+      "result": {
+        "build": "0bd974cdab614c5e7797",
+        "complete": true,
+        "counts": {
+          "activatedControls": {
+            "completed": 18,
+            "required": 18
+          },
+          "engines": {
+            "completed": 2,
+            "required": 2
+          },
+          "frozenSamples": {
+            "completed": 26,
+            "required": 26
+          },
+          "helpAndLicensePanels": {
+            "completed": 52,
+            "required": 52
+          },
+          "pauseLayouts": {
+            "completed": 26,
+            "required": 26
+          },
+          "reports": {
+            "completed": 2,
+            "required": 2
+          },
+          "resumedWalks": {
+            "completed": 2,
+            "required": 2
+          },
+          "screenshots": {
+            "completed": 56,
+            "required": 56
+          },
+          "sealedAssets": {
+            "completed": 61,
+            "required": 61
+          },
+          "trialHits": {
+            "completed": 234,
+            "required": 234
+          },
+          "wordmarkRegions": {
+            "completed": 28,
+            "required": 28
+          }
+        },
+        "dpr": 2,
+        "engines": {
+          "chromium": {
+            "backend": "WebGPU",
+            "finished": "2026-12-27T13:59:05.991Z",
+            "frozen": {
+              "age": 0.8166666666666675,
+              "clock": 15.907424242424236,
+              "frame": 43
+            },
+            "images": 28,
+            "ink": {
+              "pause-inner-upright": {
+                "area": 97380,
+                "cream": 11444,
+                "orange": 14315
+              },
+              "pause-inner-upright-large": {
+                "area": 97380,
+                "cream": 11358,
+                "orange": 14218
+              },
+              "pause-inner-wide": {
+                "area": 118008,
+                "cream": 14145,
+                "orange": 17235
+              },
+              "pause-inner-wide-large": {
+                "area": 132720,
+                "cream": 15930,
+                "orange": 19476
+              },
+              "pause-outer-upright": {
+                "area": 56444,
+                "cream": 6628,
+                "orange": 8127
+              },
+              "pause-outer-upright-large": {
+                "area": 56444,
+                "cream": 6628,
+                "orange": 8128
+              },
+              "pause-outer-wide": {
+                "area": 46376,
+                "cream": 5718,
+                "orange": 6580
+              },
+              "pause-outer-wide-large": {
+                "area": 56581,
+                "cream": 6865,
+                "orange": 8125
+              },
+              "pause-safari": {
+                "area": 97380,
+                "cream": 11443,
+                "orange": 14320
+              },
+              "pause-short": {
+                "area": 35100,
+                "cream": 4372,
+                "orange": 4838
+              },
+              "pause-split": {
+                "area": 57270,
+                "cream": 6755,
+                "orange": 8331
+              },
+              "pause-split-large": {
+                "area": 57270,
+                "cream": 6755,
+                "orange": 8330
+              },
+              "pause-upright": {
+                "area": 37407,
+                "cream": 4434,
+                "orange": 5307
+              },
+              "title": {
+                "area": 366101,
+                "cream": 44666,
+                "orange": 55522
+              }
+            },
+            "report": "7615b0b93085e1f1f72b2c0c13e03d32f51b49938dfe0828c7d246c9ae552b9b",
+            "started": "2026-12-27T13:58:36.040Z",
+            "version": "161.0.8219.4",
+            "walkMetres": 1.0306467402588029
+          },
+          "webkit": {
+            "backend": "WebGPU",
+            "finished": "2026-12-27T14:00:41.538Z",
+            "frozen": {
+              "age": 0.4333333333333333,
+              "clock": 15.90393939393939,
+              "frame": 14
+            },
+            "images": 28,
+            "ink": {
+              "pause-inner-upright": {
+                "area": 97380,
+                "cream": 12002,
+                "orange": 14780
+              },
+              "pause-inner-upright-large": {
+                "area": 97380,
+                "cream": 12002,
+                "orange": 14780
+              },
+              "pause-inner-wide": {
+                "area": 118008,
+                "cream": 14648,
+                "orange": 17784
+              },
+              "pause-inner-wide-large": {
+                "area": 132720,
+                "cream": 16395,
+                "orange": 20070
+              },
+              "pause-outer-upright": {
+                "area": 56444,
+                "cream": 6950,
+                "orange": 8510
+              },
+              "pause-outer-upright-large": {
+                "area": 56444,
+                "cream": 6950,
+                "orange": 8511
+              },
+              "pause-outer-wide": {
+                "area": 46376,
+                "cream": 6037,
+                "orange": 7062
+              },
+              "pause-outer-wide-large": {
+                "area": 56581,
+                "cream": 7307,
+                "orange": 8612
+              },
+              "pause-safari": {
+                "area": 97380,
+                "cream": 11480,
+                "orange": 14017
+              },
+              "pause-short": {
+                "area": 35100,
+                "cream": 4691,
+                "orange": 5339
+              },
+              "pause-split": {
+                "area": 57270,
+                "cream": 7071,
+                "orange": 8618
+              },
+              "pause-split-large": {
+                "area": 57270,
+                "cream": 7071,
+                "orange": 8618
+              },
+              "pause-upright": {
+                "area": 37407,
+                "cream": 4755,
+                "orange": 5719
+              },
+              "title": {
+                "area": 366101,
+                "cream": 44497,
+                "orange": 54744
+              }
+            },
+            "report": "a8cf527edf38775e8016217935eba2ec8dd51aaf677179cbc3e2c7f3f75820bb",
+            "started": "2026-12-27T14:00:19.418Z",
+            "version": "27.2",
+            "walkMetres": 1.0062050334750874
+          }
+        },
+        "game": "GTAmo",
+        "manifest": "06989d7b265f17204723f949e45a97b781d98a5e73548851ecf27906589d9a1c",
+        "physicalDevice": false,
+        "script": "88c4912b9f3c58c4efbbe0fd3e6054cbed6e73845c019025253e4c62f9e0abd4",
+        "site": "loopback",
+        "verifier": "72e444bfc77e7ca97969c6af48d3a0f001297bb76ca901d15f3e96cc7d1d18e3",
+        "version": "0.1.0",
+        "viewportEmulation": true,
+        "worker": "4e7f5ffadc812d5e01dc916d5d024c26703128def09ae348395e6f08d67ee93e"
+      },
+      "sha256": "6604a86603ed63986db8be8d21d6964e66d361c1dd468c68b9912cc4ff5f491b"
+    }
+  },
+  "offline": {
+    "chromium": [
+      {
+        "case": "sky2-chromium-0-_",
+        "sha256": "778df336b6776211cf957356ce903b6fb194766f64ed28a4ea22de8b5af58852"
+      },
+      {
+        "case": "sky2-chromium-0-_GTAMO-play_",
+        "sha256": "aa7af86d3ed8ea5b02fc90fa14e4081fa78a7943f2aaadee79cc935886cf2004"
+      },
+      {
+        "case": "sky2-chromium-0-_GTAMO-play_play_",
+        "sha256": "f25dd6358f89f2fa1061ceb728dca33e5bf3efc2f488b2eb45b8162cab0cdc0d"
+      },
+      {
+        "case": "sky2-chromium-0-_GTAMO-play_play_0bd974cdab614c5e7797_",
+        "sha256": "b62b26a1d39d611f5fc0271c30776fb3cd5e5ba3e255da31b36f54ce4623ca63"
+      },
+      {
+        "case": "sky2-chromium-0-_play_",
+        "sha256": "a404c885bf3743244173d7080f453a48f5db9272dcf3a85d7e8d6e218d787791"
+      },
+      {
+        "case": "sky2-chromium-0-_play_0bd974cdab614c5e7797_",
+        "sha256": "afd4250059a3950bcb1b938a9ad2b01f35c0fe1e599dcca8a08b137991a9fa66"
+      },
+      {
+        "case": "sky2-chromium-1-_",
+        "sha256": "9536ea762712cdea0dee3e6ef052ea86e93f06a43ad4ee6de6f2ab40c8a587a6"
+      },
+      {
+        "case": "sky2-chromium-1-_GTAMO-play_",
+        "sha256": "d0c4caa772a56aae62ca901c31a007f8a6f6a54bdab5113ba0156a59d8fb4426"
+      },
+      {
+        "case": "sky2-chromium-1-_GTAMO-play_play_",
+        "sha256": "7b0f75e6426c5c3ac80f13464579199d9c4371f85ef7649d9a93beda1f6ba74e"
+      },
+      {
+        "case": "sky2-chromium-1-_GTAMO-play_play_0bd974cdab614c5e7797_",
+        "sha256": "7c1a6cce2f54293d987dcbef932cdcbf3da2d537b1f00a418caff87291e34b12"
+      },
+      {
+        "case": "sky2-chromium-1-_play_",
+        "sha256": "7d86bc58eece804e9a1a50911edb57ea03ef6769e57ffd0e51726959410f68a2"
+      },
+      {
+        "case": "sky2-chromium-1-_play_0bd974cdab614c5e7797_",
+        "sha256": "53501a995d00072b105c47f96ddc5536360e67a1e5d1c52f662a6b4a1bf581e2"
+      },
+      {
+        "case": "sky2-chromium-child-_",
+        "sha256": "4db2164f7346062100ad15da79a8d62f22e55d12172b5d5bc4bf52b1f5fc89af"
+      },
+      {
+        "case": "sky2-chromium-child-_GTAMO-play_",
+        "sha256": "49f866118deb6a07808ab0635b0d6caaef5178b2b689eb00c407028d8f32e9db"
+      },
+      {
+        "case": "sky2-chromium-early-_",
+        "sha256": "367a42520be5e3e7a75d06bbab0452fee361faf18c4bca3aafe82bdab766a41f"
+      },
+      {
+        "case": "sky2-chromium-early-_GTAMO-play_",
+        "sha256": "c6769e581598359ec4791309494e66cc1062583a9c70842297e2bb0c0267f476"
+      },
+      {
+        "case": "sky2-chromium-mixed-_",
+        "sha256": "aff53dbc4c2938f3c24838dfdddf04c588345ff50d7049932ea6b9df6aa8ab6d"
+      },
+      {
+        "case": "sky2-chromium-mixed-_GTAMO-play_",
+        "sha256": "baf493126be00ab4f46525f5cdf9ebf0b3397ebab7c1102f83b32905dbc17e08"
+      },
+      {
+        "case": "early-parent",
+        "sha256": "c475a7402f29e2bf564e5973f311aa4c39bcde4bef362f5c3dc802b223674cf0"
+      }
+    ],
+    "webkit": [
+      {
+        "case": "sky2-webkit-0-_",
+        "sha256": "b1ec8a518375902dddd394f283f3b4d26a87d25efce9ea0708f58f229744d267"
+      },
+      {
+        "case": "sky2-webkit-0-_GTAMO-play_",
+        "sha256": "8be3d880c9590b8ccb13c0bf4a3541945ef0605e7e163a1ac91ca59cf06f1502"
+      },
+      {
+        "case": "sky2-webkit-0-_GTAMO-play_play_",
+        "sha256": "e82b39a50e71b6d711eb7343d6780828cd885a0a1aeb0b2af408d8af4c32ad7b"
+      },
+      {
+        "case": "sky2-webkit-0-_GTAMO-play_play_0bd974cdab614c5e7797_",
+        "sha256": "e5c362964a0bf8171e650b7dc1acdd69e917837717d7ac2a5a6cf843718e69d8"
+      },
+      {
+        "case": "sky2-webkit-0-_play_",
+        "sha256": "5d45c02368b8369f0f0460c1fbc31ec166579cafe2216bf6507b87dd3c7900e6"
+      },
+      {
+        "case": "sky2-webkit-0-_play_0bd974cdab614c5e7797_",
+        "sha256": "078908014b997d5e1a2c3d48316c66ab6ec065d9f556ea0d6f30705992c0455d"
+      },
+      {
+        "case": "sky2-webkit-1-_",
+        "sha256": "05e8730893fffa2e17f34c25007ddd46fc9f4136d1dca518cdd3bb3e5b8890e8"
+      },
+      {
+        "case": "sky2-webkit-1-_GTAMO-play_",
+        "sha256": "90a9900c497f030c4a722e185df1ca99b55b7752734a61472ec1c79236018d5e"
+      },
+      {
+        "case": "sky2-webkit-1-_GTAMO-play_play_",
+        "sha256": "7d65e63e83c72e4891e9707f8ab275958e7447d9e959ee6e854c9dcac0c5d834"
+      },
+      {
+        "case": "sky2-webkit-1-_GTAMO-play_play_0bd974cdab614c5e7797_",
+        "sha256": "c82a2210b63d7795c4a66877db1177ca517a173dcfd59334d1cb9f06efc8b51e"
+      },
+      {
+        "case": "sky2-webkit-1-_play_",
+        "sha256": "59ea157226bd11e76a1543766911a6d96bd1e6fa137d436bf5a175722fa49c29"
+      },
+      {
+        "case": "sky2-webkit-1-_play_0bd974cdab614c5e7797_",
+        "sha256": "7dcf35b1aceb088362d24ce65655bd2169631be4c76ac955705d39a9b467b566"
+      },
+      {
+        "case": "sky2-webkit-child-_",
+        "sha256": "7540a5e8a5919f4a4ff942f90021e61e8f17e114dff800ae7414e3899959f079"
+      },
+      {
+        "case": "sky2-webkit-child-_GTAMO-play_",
+        "sha256": "7f41374aab2138c699b242a7bae61c25cd48352ff3ccafaf6c9cc754476498f2"
+      },
+      {
+        "case": "sky2-webkit-early-_",
+        "sha256": "8d46bd839276f80115652009600c85e4ac15fce364ce66e4fac3d82079c877f4"
+      },
+      {
+        "case": "sky2-webkit-early-_GTAMO-play_",
+        "sha256": "9181c2f357645db43e1955d3f41b328845367429f70bd2b10848a01da4a6a699"
+      },
+      {
+        "case": "sky2-webkit-mixed-_",
+        "sha256": "f7b68a0f7e726c3afa08c7691d0e9da3435ea72873576f04dec1beda9b98a5f6"
+      },
+      {
+        "case": "sky2-webkit-mixed-_GTAMO-play_",
+        "sha256": "82163d9c1ea10d9f30874d84fd1d8f9effb96e6a336f6a274d410f23d88e5707"
+      },
+      {
+        "case": "early-parent",
+        "sha256": "b8512fc36899e6ad31604189fd8369dd71a2efd4bd6c4ae863f03a901f952989"
+      }
+    ]
+  },
+  "physicalDevice": false,
+  "playback": [
+    {
+      "build": "1cc4534e0ebbc8f0b998",
+      "districts": 3,
+      "engine": "chromium",
+      "reportSha": "194533980735902f4f44b4236f4f11b50522f4bba301dd60c59c6d384ee30f37",
+      "segments": 20,
+      "shots": [
+        {
+          "camera": [
+            -402.6827,
+            1.7417,
+            243.8535
+          ],
+          "sha256": "7ba8ded3f836285d59240696759dc20a0da08325a6a87295672a536b7590e97a",
+          "triangles": 1006766,
+          "view": "far",
+          "x": -406.504,
+          "z": 244.501
+        },
+        {
+          "camera": [
+            -425.2259,
+            2.1638,
+            246.4939
+          ],
+          "sha256": "e3722e8ef679494f95eee2c676e8184e47eadb88fb1aa596dc294e63c49b5aaa",
+          "triangles": 938123,
+          "view": "middle",
+          "x": -428.992,
+          "z": 247.001
+        },
+        {
+          "camera": [
+            -447.5326,
+            3.0009,
+            251.9573
+          ],
+          "sha256": "58010974bb8a26d536e31dbbdc75d958ff8ad71023cf01b494a2f7086739c44c",
+          "triangles": 985683,
+          "view": "near",
+          "x": -450.897,
+          "z": 251.0
+        }
+      ],
+      "version": "161.0.8219.4"
+    },
+    {
+      "build": "0bd974cdab614c5e7797",
+      "districts": 3,
+      "engine": "chromium",
+      "reportSha": "83c956b3ed695b4d1b6799caa032922e3ba563a418f245d9fbde28a69f55da29",
+      "segments": 20,
+      "shots": [
+        {
+          "camera": [
+            -402.6827,
+            1.7417,
+            243.8535
+          ],
+          "sha256": "5e7fb2a7382cf69598bd981b06441e12f44db2c6641b635f228c53c3c097989a",
+          "triangles": 1015964,
+          "view": "far",
+          "x": -406.504,
+          "z": 244.501
+        },
+        {
+          "camera": [
+            -425.2259,
+            2.1638,
+            246.4939
+          ],
+          "sha256": "5538a139d09f18edac646ff250e5301deeb285028fe018744ed26f26b16c7020",
+          "triangles": 916633,
+          "view": "middle",
+          "x": -428.992,
+          "z": 247.001
+        },
+        {
+          "camera": [
+            -447.5326,
+            3.0009,
+            251.9573
+          ],
+          "sha256": "93c63c374e286ed81db4ae20a0751bbc5f4bdcf005d6007d36f8998787199fee",
+          "triangles": 996247,
+          "view": "near",
+          "x": -450.897,
+          "z": 251.0
+        }
+      ],
+      "version": "161.0.8219.4"
+    }
+  ],
+  "regression": {
+    "failed": 0,
+    "logSha256": "c99d91188146a780a4fdb56e77227f4a3ec5b73136120eca20ad09fbbe3168cb",
+    "passed": 1247,
+    "skipped": 0,
+    "tests": 1247
+  },
+  "sightlines": {
+    "contours": {
+      "required": 720,
+      "visible": 720
+    },
+    "glassCoverage": {
+      "blocked": 4,
+      "required": 504,
+      "unobstructed": false,
+      "visible": 500
+    },
+    "map": "5cab2d6077ea3fdd4765f80277ede4c770a1020df1407518b52cba96d0c30540",
+    "runs": 8,
+    "script": "796ec6c06d7093e091e5cbf748ffc3d207f4c943c14608e07f6b537c014d92b4",
+    "sha256": "6558717be0b234cdae1dc38b4a82dd92ff03e429f4a9097a78843503fc667b32",
+    "sharedViews": 25,
+    "streetReleaseCredit": 0,
+    "wasm": "1bd99bca469140b054c999804b61a2a12a840cbb9db5b18843ac706788689f94"
+  },
+  "site": "local",
+  "streetReleaseViews": {
+    "required": 200,
+    "verified": 0
+  },
+  "tests": {
+    "sun-entry": {
+      "script": "a7c01d828f6ea36fb413e350bfd98421770a3cfccb4e21ca3df39b2a75ae5402",
+      "sha256": "6531cd38bbbec7185ac9047417963040519cb67df1fd1511ac915823e2664fa3",
+      "version": "27.2",
+      "viewports": [
+        {
+          "height": 580,
+          "id": "outer-upright",
+          "sessions": [
+            {
+              "afterRun": "4d449db701f73b70461ab078f3b15e663af8eb4c373dab183201624e4217857c",
+              "change": 0.9021,
+              "entry": "3954bf6b2638f4226032e38bd9e496d6b75645f9e34861dc2d496e2e7ceceb54",
+              "phase": "online",
+              "verified": 62
+            },
+            {
+              "afterRun": "e268bc1f0cae9b5b258ce9437f7e58cd5e4dea9179e4ff9dba32ec30a205bada",
+              "change": 0.9024,
+              "entry": "3043065b5028da1e2f92ccbeae48628bf5fb01ec8f0fc9b7ff8c1eda1fcdc266",
+              "phase": "offline",
+              "verified": 62
+            }
+          ],
+          "width": 382
+        },
+        {
+          "height": 368,
+          "id": "outer-wide",
+          "sessions": [
+            {
+              "afterRun": "baf40d67ddce6a88c7493ea17051992cd381a2d9ab3873423a5abda0a8a11139",
+              "change": 0.8975,
+              "entry": "25243f8d7371832bd28e5307f26069a7b73bf4949391acb16469213b424405bb",
+              "phase": "online",
+              "verified": 62
+            },
+            {
+              "afterRun": "8cfb2bb6c85b5ee1f84c981a8e2575aa21f9752c1ee8268302ebf01529ac43e3",
+              "change": 0.8974,
+              "entry": "c0ce8186a6b0990003db462e3b22a8dd7b64b415cbce425270bfeb3465f0142a",
+              "phase": "offline",
+              "verified": 62
+            }
+          ],
+          "width": 594
+        },
+        {
+          "height": 867,
+          "id": "inner-upright",
+          "sessions": [
+            {
+              "afterRun": "d0803f4d84cd78b7ac4816a9b29883f75cb833fa5a74cd009fb30ed3c25b3a0d",
+              "change": 0.9106,
+              "entry": "bbfcaacd24a3df3817c5ef3ad7841e6da6187ed0fa62dcc2de09e1f731e425e2",
+              "phase": "online",
+              "verified": 62
+            },
+            {
+              "afterRun": "c36383e2787d7b0e55852fd06df1b808a42072f043713c4722c3772a70d36d50",
+              "change": 0.9106,
+              "entry": "bbfcaacd24a3df3817c5ef3ad7841e6da6187ed0fa62dcc2de09e1f731e425e2",
+              "phase": "offline",
+              "verified": 62
+            }
+          ],
+          "width": 669
+        },
+        {
+          "height": 585,
+          "id": "inner-wide",
+          "sessions": [
+            {
+              "afterRun": "2844c1564b4960ed75d9869e628c2872c64c9d2d7a9c0ea0a7230f898dffed19",
+              "change": 0.9063,
+              "entry": "dad5d68ee57ce3f049dbfe08a832c6ca7105aa85630bdb3e1ba6fe26830593c7",
+              "phase": "online",
+              "verified": 62
+            },
+            {
+              "afterRun": "16fed8423c27888e38a32e7eb55a61bc744d91228bba1c4be861d161f4f8ac51",
+              "change": 0.9103,
+              "entry": "6dbbbda3abf21603dddd4cda7970a3a60c150557c59267f5b400cde6805bfb10",
+              "phase": "offline",
+              "verified": 62
+            }
+          ],
+          "width": 951
+        },
+        {
+          "height": 844,
+          "id": "phone",
+          "sessions": [
+            {
+              "afterRun": "51b290896a3c7482f884be60be1d8be3c1ee16b2d8c8054f8bce8d5f34e26837",
+              "change": 0.9156,
+              "entry": "5897e6e9226016529b4360c1d1424c949ce9e1fb22eec51f4e110bf8c3383e6e",
+              "phase": "online",
+              "verified": 62
+            },
+            {
+              "afterRun": "998c735cdefdd64c9302967a518000135f97cb2cec53b4f82248cd54da3261ed",
+              "change": 0.9119,
+              "entry": "85d1269cf75c005b8e57e8ba7f51e8faabdbcfd07d6ac4a8dea032913bfdd06d",
+              "phase": "offline",
+              "verified": 62
+            }
+          ],
+          "width": 390
+        },
+        {
+          "height": 390,
+          "id": "phone-wide",
+          "sessions": [
+            {
+              "afterRun": "c0a354e54e1ea8eb2bd729ffc121cb843b8e72d7cb44d8e65dc09af379bac0dd",
+              "change": 0.9053,
+              "entry": "0bbd5bb2a012881b213429674cfacdd5f62108934cdf66175c5a962fae514da3",
+              "phase": "online",
+              "verified": 62
+            },
+            {
+              "afterRun": "ef51741e9c8fa24cbf0eedf5214f4ae9f197ea51160454ac2cd54bffaf514819",
+              "change": 0.9059,
+              "entry": "e71bd6496044c2225763cfed057c3721fe0468b14d19187a79fb55f67357ad8a",
+              "phase": "offline",
+              "verified": 62
+            }
+          ],
+          "width": 844
+        }
+      ]
+    },
+    "sun-light": {
+      "frames": 88,
+      "green": 59,
+      "red": 29,
+      "script": "10bc709323ff6cf81bce4e7914009ef4256daf06162c8c80f32e5c2caf3c278e",
+      "sha256": "46557cf9eb65d98fba237ec63143d1a05686aeac609cab510a13f7c491a24f04",
+      "shots": {
+        "clear": "63424801661399b23b8a84f01f6877e52573709a8f3f512c8c69516f10d3b80f",
+        "east": "1ab80a4e7d7627df5b651bb221571317466f760c0ec6ef45d4e1b2d12fcaa201",
+        "entry": "f4adcc960c551756823df6641e7f210b44f051c95c15d62abafefc076bd36e1e",
+        "green": "05701923a9eea0de7218ca31e7141f5464d181de90ce42f82a56ae393d446ba6",
+        "middle": "df5fffc9f64539130c7a35d00a8815df3835810051816257bf5f47a65e46e538",
+        "red": "ba6dad3321fc6d3fa32f794994f88750c753997b19a8b52cf7043ca26f99c23b",
+        "west": "155b4fef6937ef505be49479411c183f06379145ba15d69d0b52f8380708097f"
+      },
+      "version": "27.2",
+      "visibleHailFrames": 2
+    },
+    "sun-ride": {
+      "actions": [
+        "截車",
+        "上車",
+        "落車"
+      ],
+      "backend": "WebGL2 with read-only diagnostics",
+      "metres": 59.253,
+      "script": "920337aad2c4bd869cf46ed5eea019b9819cf43787bcc479a0e73547a6d56e98",
+      "sha256": "cc9c367dd0c7a15af9a3e77d0016ca56428c916f401991b771b9a2a0a586234b",
+      "shots": {
+        "alight": "c6c0b7b3137175d2bcd6589d8a043a959ce0c648ffaccb96aa1d4abd49aa9893",
+        "approach": "1da8fc64954b29b1887d836b37dab39ffd098fc783f5210ad866ef80a5018bfb",
+        "door": "2e3e08e1550256dc94b2b7e5a1f6efef0bb626a06dfa9f42af6125a3350e0db6",
+        "driving": "2f1927ff5650b3d8ad8b61b431a966528be93c9bab8addfd2dbd8f6bc1a853f9",
+        "entry": "e4aa1dc168456b05b94cdd02c39c884b4025f035dfc733c60636c02c66e4bee4",
+        "offer": "b360d95ede0ffd156e9072a12edf4e903984d644014ed4400482d762c7df61b9",
+        "seated": "a1c761b1d90f16a7e923b03e5a6618fe853a88d63259f6f134a7e9c6949ca0de",
+        "stopped": "1e6ba63d7da6089f48310ba02035f4a5ef081bdf79229785c3721c28ddc4128d",
+        "waiting": "a9385b629cce5fc1953ca8952f7988c05147551c4c9abe37e33a102a40bc358d"
+      },
+      "version": "27.2"
+    }
+  },
+  "versionSha": "06989d7b265f17204723f949e45a97b781d98a5e73548851ecf27906589d9a1c"
+}

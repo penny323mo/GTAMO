@@ -1,4 +1,5 @@
 // Only a fresh, isolated test context is seeded. No writes to saved user profiles.
+import {enterGame} from './enter-game.mjs'
 import {chromium,webkit} from 'playwright'
 import assert from 'node:assert/strict'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
@@ -57,6 +58,7 @@ const view='?diagnostics=1&renderer='+(engine===chromium?'auto':'webgl')
 async function open(dest=''){
  const r=await page.goto(origin.url+view+dest,{waitUntil:'domcontentloaded'})
  assert.equal(r.status(),200)
+ await enterGame(page)
  await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:110000})
  assert.equal(await page.evaluate(async()=>(await (await fetch('./version.json')).json()).build),build)
 }

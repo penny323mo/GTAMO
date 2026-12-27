@@ -33,9 +33,19 @@ export function gradedRoads(roads:Road[]):Elevations {
   return alt
 }
 
+// A closed underground service connection with just two shared ground
+// portals has no interior node to carry its depth. Do not turn that chord
+// into a street-level surface. Keep the OSM graph and portal heights intact.
+// A 2D street-name lookup has no deck to select.
+export function closedServiceTunnel(r:Road,alt?:Elevations){
+  return r.tunnel&&!r.bridge&&r.layer<0&&r.kind==='service'&&r.access==='no'&&r.foot==='no'&&
+    r.nodes.length===2&&r.points.length===2&&(!alt||(alt.get(r.nodes[0])===0&&alt.get(r.nodes[1])===0))
+}
+
 export function roadAt(d:Pick<District,'roads'>,x:number,z:number){
   let nearest:{road:Road;distance:number;index:number;t:number;heading:number}|undefined
   for(const road of d.roads){
+    if(closedServiceTunnel(road))continue
     for(let i=1;i<road.points.length;i++){
       const a=road.points[i-1],b=road.points[i]
       const p=projectToSegment(x,z,a,b)
@@ -49,6 +59,7 @@ export type Ground={kind:'road'|'land'|'sea';y:number;road?:Road}
 export function surface(d:Pick<District,'roads'|'water'|'land'>,alt:Elevations,x:number,z:number,y:number):Ground{
   let ground:Ground|undefined,score=Infinity
   for(const road of d.roads){
+    if(closedServiceTunnel(road,alt))continue
     const half=road.width/2
     for(let i=1;i<road.points.length;i++){
       const a=road.points[i-1],b=road.points[i]
@@ -96,6 +107,7 @@ export async function makeKernel(source:BufferSource):Promise<KernelAPI>{
   return instance.exports as unknown as KernelAPI
 }
 export function ribbonData(w:KernelAPI,r:Road,heights:Elevations,left:number,right:number){
+  if(closedServiceTunnel(r,heights))return new Float32Array(0)
   const n=r.points.length
   if(n>8192)throw Error('Road exceeds WebAssembly capacity')
   const p=w.input_buffer(),out=w.output_buffer()

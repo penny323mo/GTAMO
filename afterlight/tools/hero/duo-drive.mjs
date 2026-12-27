@@ -8,6 +8,7 @@ import {join} from 'node:path'
 import {chromium,webkit} from 'playwright'
 import {host} from '../static.mjs'
 import {duo} from './duo-sizes.mjs'
+import {enterGame} from './enter-game.mjs'
 
 const [dist,out]=process.argv.slice(2),{ENGINE='webkit',SITE,BUILD}=process.env
 assert.ok(dist&&out&&process.argv.length===4,'Supply a sealed build and an unused output directory')
@@ -27,8 +28,8 @@ assert.equal(duo.length,10)
 const multi=ENGINE==='chromium',dpr=2
 const report={build,manifest:sha(manifest),script:sha(await readFile(new URL(import.meta.url))),assets:Object.keys(files).length,
   engine:ENGINE,physicalDevice:false,viewportEmulation:true,dpr,site:SITE??'loopback',query,started:new Date().toISOString(),
-  input:'Touch taps, viewport changes and '+(multi?'CDP multi-touch with asymmetric simulated safe areas':'Playwright mouse holds')+'. Public diagnostics only.',
-  rows:[],guides:[],events:[],screens:{},errors:[],navigations:0,complete:false}
+  input:'Touch taps, viewport changes, keyboard brake and steering, right-side drags and '+(multi?'CDP multi-touch with asymmetric simulated safe areas':'Playwright mouse holds')+'. Public diagnostics only.',
+  rows:[],guides:[],events:[],stops:[],drags:[],screens:{},errors:[],navigations:0,complete:false}
 await mkdir(out)
 const save=()=>writeFile(join(out,'report.json'),JSON.stringify(report,null,2)+'\n')
 const local=SITE?null:await host(dist,'/GTAMO-play'+path),entry=SITE??local.url
@@ -43,8 +44,10 @@ async function shot(id){
   report.screens[id]={width,height,sha256:sha(png)}
 }
 const state=()=>page.evaluate(()=>{
-  const q=s=>document.querySelector(s),{frame,age,x,z,speed,drive,heading,safeCamera,backend}=JSON.parse(q('#diagnostics').textContent)
-  return {frame,age,x,z,speed,drive,heading,safeCamera,backend,gear:q('#gear')?.textContent,kmh:Number(q('#speed').textContent),
+  const q=s=>document.querySelector(s),{frame,age,x,z,speed,drive,heading,yaw,camera,target,safeCamera,backend}=JSON.parse(q('#diagnostics').textContent)
+  const [dx,dy,dz]=target.map((n,i)=>n-camera[i])
+  const bearing=Math.atan2(dx,dz),tilt=Math.atan2(-dy,Math.hypot(dx,dz))
+  return {frame,age,x,z,speed,drive,heading,yaw,camera,target,bearing,tilt,safeCamera,backend,gear:q('#gear')?.textContent,kmh:Number(q('#speed').textContent),
     bodywork:q('#bodywork').textContent,pressed:[...document.querySelectorAll('#touch .pressed')].map(b=>b.dataset.key),
     stick:q('#stick').style.transform}
 })
@@ -122,10 +125,12 @@ async function layout(size,driving){
       const b=q('#touch '+s)
       check(visible(b)&&b.getAttribute('aria-label')===label,s+' label')
     }
-    const reverse=q('#touch .reverse[data-key="Reverse"]')
-    check(visible(reverse)===driving,'reverse visibility')
+    check(!q('#touch .reverse,#touch [data-key="Reverse"]'),'separate reverse control')
+    const jump=q('#touch .jump'),key=driving?'BrakeReverse':'Space'
+    check(document.querySelectorAll('#touch .jump').length===1&&jump?.dataset.key===key,'jump/brake binding')
+    check(document.querySelectorAll('#touch [data-key="BrakeReverse"]').length===Number(driving),'combined brake count')
     if(driving){
-      check(reverse?.getAttribute('aria-label')==='倒車','reverse label')
+      check(!q('#touch [data-key="Space"]'),'unexpected touch foot brake')
       check(visible(q('#gear'))&&q('#gear').textContent==='N','neutral gear')
       check(q('#bodywork').textContent==='車況 100%','bodywork')
     }
@@ -181,6 +186,18 @@ async function guide(mode){
   assert.ok(changed.region&&changed.chosen)
   assert.notEqual(current.region,changed.region)
   assert.notEqual(current.chosen,changed.chosen)
+  if(process.env.PLACES==='1'){
+    const {guideGuard}=await import('./visit-places.mjs')
+    await guideGuard(page)
+    await tap('#guideFlip')
+    const other=await inspect()
+    assert.ok(other.open&&other.region&&other.chosen&&!other.overflow)
+    assert.equal(other.hidden,mode==='drive')
+    assert.equal(other.visible,mode==='walk')
+    await shot('other-'+mode)
+    await tap('#guideFlip')
+    assert.deepEqual(await inspect(),changed)
+  }
   await shot('guide-'+mode)
   await tap('#guideClose')
   await page.locator('#map[open]').waitFor({state:'hidden'})
@@ -236,61 +253,185 @@ async function throttle(id,floor){
     return move
   }finally{await release()}
 }
+// Read every displayed frame. In particular, a vehicle that rolls back and
+// stops again before the end of the interval must not pass as stationary.
+async function observeStop(id,start,reverse=false){
+  const both=id==='both-pedals'
+  const trace=await page.evaluate(({start,reverse,both,multi})=>new Promise((resolve,reject)=>{
+    const q=s=>document.querySelector(s),began=performance.now()
+    let frames=0,frame=-1,lastN=start.age
+    function poll(){
+      const d=JSON.parse(q('#diagnostics').textContent),gear=q('#gear').textContent
+      const fail=why=>reject(Error(why+' at '+d.frame+' / '+d.speed+' / '+gear))
+      if(performance.now()-began>16000)return fail('stationary observation timed out')
+      if(d.drive!=='bus'||!d.safeCamera)return fail('lost driver or camera')
+      const pressed=!!q('#touch .jump.pressed[data-key="BrakeReverse"]')
+      if(pressed!==(reverse||both))return fail('unexpected brake contact')
+      if(both&&multi&&!q('#touch .run.pressed[data-key="ShiftLeft"]'))return fail('lost throttle contact')
+      if(reverse&&d.speed<0){
+        if(gear!=='R')return fail('reverse without R')
+        return resolve({frames,lastN,age:d.age,firstR:d.frame})
+      }
+      if(d.speed!==0||gear!=='N'||Number(q('#speed').textContent)!==0||
+        Math.hypot(d.x-start.x,d.z-start.z)>=.002)return fail('vehicle moved while stopped')
+      if(frame!==d.frame){frames++;frame=d.frame;lastN=d.age}
+      if(!reverse&&d.age-start.age>=.52)return resolve({frames,lastN,age:d.age})
+      requestAnimationFrame(poll)
+    }
+    poll()
+  }),{start,reverse,both,multi})
+  report.stops.push({id,from:start.age,...trace})
+  // Physics runs at 60 Hz. The two visible transition edges are sampled at
+  // display cadence, which can be up to .15 s apart under heavy rendering.
+  if(reverse)assert.ok(trace.age-start.age>=.11&&trace.frames>=1,'no sustained neutral before R')
+  else assert.ok(trace.age-start.age>=.52&&trace.frames>=3,'incomplete stop observation')
+}
+
+const angle=n=>Math.atan2(Math.sin(n),Math.cos(n))
+function following(d){
+  assert.equal(d.drive,'bus')
+  assert.ok(Math.abs(angle(d.bearing-d.heading))<.08,'camera no longer behind bus')
+  const [x,,z]=d.camera
+  assert.ok((d.x-x)*Math.sin(d.heading)+(d.z-z)*Math.cos(d.heading)>4.6,'eye in front of rear bumper')
+}
+async function rightDrag(driving){
+  const id=driving?'driver':'walker'
+  const [p,q]=await page.evaluate(()=>{
+    const canvas=document.querySelector('#world')
+    for(const row of [.36,.43,.32,.48]){
+      const x=Math.round(innerWidth*.73),y=Math.round(innerHeight*row)
+      const a={x,y,id:21},b={x:x-58,y:y+24,id:21}
+      if(b.x>innerWidth*.5&&[0,.25,.5,.75,1].every(t=>document.elementFromPoint(x-58*t,y+24*t)===canvas))return [a,b]
+    }
+    throw Error('no clear right-side canvas drag')
+  })
+  const before=await checkPoint(id+'-look-before')
+  if(cdp)await input('touchStart',[p])
+  else{await page.mouse.move(p.x,p.y);await page.mouse.down()}
+  let during
+  try{
+    if(cdp){
+      for(let i=1;i<=4;i++)await input('touchMove',[{x:p.x+(q.x-p.x)*i/4,y:p.y+(q.y-p.y)*i/4,id:p.id}])
+    }else await page.mouse.move(q.x,q.y,{steps:4})
+    const moved=await state()
+    await wait(t=>JSON.parse(document.querySelector('#diagnostics').textContent).age>=t+.28,moved.age)
+    during=await checkPoint(id+'-look-held')
+  }finally{await release()}
+  await wait(f=>Number(document.querySelector('#diagnostics').dataset.frame)>=f+4,during.frame)
+  const after=await checkPoint(id+'-look-end')
+  report.drags.push({id,from:p,to:q,before,during,after})
+  for(const d of [during,after]){
+    assert.equal(d.drive,driving?'bus':null)
+    assert.ok(Math.hypot(d.x-before.x,d.z-before.z)<.002&&d.speed===0,'drag moved the subject')
+    const turn=angle(d.bearing-before.bearing)
+    if(driving){
+      following(d)
+      assert.ok(Math.abs(turn)<.012&&Math.abs(d.tilt-before.tilt)<.012,'driver drag changed camera angle')
+      assert.ok(Math.abs(angle(d.heading-before.heading))<.001,'driver drag steered the bus')
+    }else{
+      assert.ok(Math.abs(angle(d.yaw-before.yaw)-.348)<.015,'free-look input lost after alighting')
+      assert.ok(turn>.12,'actual camera did not orbit after alighting')
+    }
+  }
+}
 async function exercise(){
   const boarded=await checkPoint('boarded')
+  following(boarded)
+  await rightDrag(true)
   const first=await throttle('forward',4)
   const advance=(a,b)=>(b.x-a.x)*Math.sin(a.heading)+(b.z-a.z)*Math.cos(a.heading)
   assert.ok(advance(boarded,first)>2,'no free space for reversing')
   await hold('jump')
+  let parked
   try{
     const braking=await checkPoint('foot-brake')
-    assert.ok(braking.speed>=0&&braking.speed<first.speed+.7&&braking.pressed.includes('Space'))
-    const parked=await stop('braked')
-    await wait(age=>JSON.parse(document.querySelector('#diagnostics').textContent).age>=age+.52,parked.age)
-    const held=await checkPoint('still-braking')
-    assert.equal(held.speed,0);assert.equal(held.gear,'N');assert.ok(held.pressed.includes('Space'))
-    assert.ok(Math.hypot(held.x-parked.x,held.z-parked.z)<.002)
-    await shot('brake-held')
+    assert.ok(braking.speed>=0&&braking.speed<first.speed+.7&&braking.pressed.includes('BrakeReverse'))
+    parked=await stop('braked')
   }finally{await release()}
+  const released=await checkPoint('brake-released')
+  assert.equal(released.speed,0);assert.deepEqual(released.pressed,[])
+  await observeStop('released',released)
+  const held=await checkPoint('still-braking')
+  assert.equal(held.speed,0);assert.equal(held.gear,'N');assert.deepEqual(held.pressed,[])
+  assert.ok(Math.hypot(held.x-parked.x,held.z-parked.z)<.002)
 
-  // Reverse is held while still travelling forward. Capture the actual stopped
-  // frame in between, independent of the slower text updates in the HUD.
-  const second=await throttle('before-reverse',2.6)
-  await hold('reverse',multi)
+  // Space alone has to stop a moving bus and stay in N beyond the entire
+  // touch delay. Keeping W down until the stop excludes coasting as a pass.
+  await page.keyboard.down('KeyW')
   try{
-    await wait(()=>JSON.parse(document.querySelector('#diagnostics').textContent).speed===0)
-    const neutral=await checkPoint('direction-change')
+    await wait(()=>JSON.parse(document.querySelector('#diagnostics').textContent).speed>=1.1)
+    const approach=await checkPoint('keyboard-approach')
+    assert.equal(approach.gear,'D')
+    await page.keyboard.down('Space')
+    const stopped=await stop('keyboard-braked')
+    await page.keyboard.up('KeyW')
+    await observeStop('keyboard',stopped)
+    const foot=await checkPoint('keyboard-held')
+    assert.equal(foot.gear,'N');assert.deepEqual(foot.pressed,[])
+  }finally{
+    await page.keyboard.up('KeyW');await page.keyboard.up('Space')
+  }
+
+  // Give both pedals a full stationary interval, long enough that either
+  // accidental acceleration or a leaked reverse timer would move the bus.
+  if(cdp)await input('touchStart',[await point('#touch .jump',11),await point('#touch .run',12)])
+  else{await hold('jump');await page.keyboard.down('ShiftLeft')}
+  try{
+    await page.locator('#touch .jump.pressed').waitFor()
+    const pair=await checkPoint('both-pedals')
+    assert.equal(pair.speed,0)
+    assert.deepEqual(pair.pressed.sort(),multi?['BrakeReverse','ShiftLeft']:['BrakeReverse'])
+    await observeStop('both-pedals',pair)
+    await shot('brake-held')
+  }finally{
+    if(!multi)await page.keyboard.up('ShiftLeft')
+    await release()
+  }
+
+  // Keep one uninterrupted touch through D, a visible N and then R.
+  const second=await throttle('before-reverse',2.6)
+  await hold('jump',multi)
+  try{
+    if(!multi)await page.keyboard.down('KeyD')
+    const neutral=await stop('direction-change')
     assert.equal(neutral.speed,0)
-    assert.ok(neutral.pressed.includes('Reverse'))
+    assert.ok(neutral.pressed.includes('BrakeReverse'))
     assert.ok(advance(second,neutral)>0)
+    await observeStop('direction-change',neutral,true)
     await wait(()=>{
       const q=s=>document.querySelector(s)
       return JSON.parse(q('#diagnostics').textContent).speed< -1.6&&q('#gear').textContent==='R'&&Number(q('#speed').textContent)>0
     })
     const back=await checkPoint('reverse')
-    assert.equal(back.gear,'R');assert.ok(back.speed<0&&back.pressed.includes('Reverse'))
+    assert.equal(back.gear,'R');assert.ok(back.speed<0&&back.pressed.includes('BrakeReverse'))
     assert.ok(advance(neutral,back)<-.35,'vehicle did not actually back up')
     if(multi){
       assert.ok(back.stick,'multi-touch lost steering input')
       const [x,y]=(back.stick.match(/-?[\d.]+/g)??[]).map(Number)
       assert.ok(x>0&&y<0&&Math.abs(x/-y-14/26)<.06,'steering thumb in wrong quadrant')
-      const difference=back.heading-neutral.heading
-      assert.ok(Math.atan2(Math.sin(difference),Math.cos(difference))>.005,'right thumb steering was ignored in reverse')
     }
+    const difference=angle(back.heading-neutral.heading)
+    assert.ok(difference>.005,'right steering was ignored in reverse')
+    following(neutral);following(back)
+    const turn=angle(back.bearing-neutral.bearing)
+    assert.ok(turn>.003&&Math.abs(turn-difference)<.04,'camera failed to follow the reversing turn')
     await shot('reversing')
-  }finally{await release()}
+  }finally{
+    if(!multi)await page.keyboard.up('KeyD')
+    await release()
+  }
   const rest=await stop('pedal-released')
   assert.deepEqual(rest.pressed,[]);assert.equal(rest.stick,'')
   await shot('after-reverse')
   // Cross from portrait split to a landscape cover viewport while actually
   // reversing. Subsequent moves from the old contacts must not re-engage.
   await throttle('rotation-approach',2.4)
-  const points=await hold('reverse',multi)
+  const points=await hold('jump',multi)
   try{
     await wait(()=>JSON.parse(document.querySelector('#diagnostics').textContent).speed< -1&&document.querySelector('#gear').textContent==='R')
     const before=await checkPoint('pre-rotation')
     assert.equal(before.gear,'R')
-    assert.ok(before.pressed.includes('Reverse'))
+    assert.ok(before.pressed.includes('BrakeReverse'))
     const to=duo.find(s=>s.id==='outer-wide')
     assert.ok(page.viewportSize().width<page.viewportSize().height)
     await resize(to)
@@ -310,8 +451,10 @@ async function exercise(){
   await ready(true);await tap('#touch .use');await ready(false)
   const exit=await checkPoint('alight')
   assert.equal(exit.drive,null)
-  assert.equal(await page.locator('#touch .reverse').isVisible(),false)
+  assert.equal(await page.locator('#touch .reverse,#touch [data-key="Reverse"],#touch [data-key="BrakeReverse"]').count(),0)
+  assert.equal(await page.locator('#touch .jump').getAttribute('data-key'),'Space')
   await shot('alight')
+  await rightDrag(false)
 }
 async function pin(){
   const result=await page.evaluate(async()=>{
@@ -342,6 +485,7 @@ try{
   page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,250))})
   const response=await page.goto(entry+query,{waitUntil:'domcontentloaded'})
   assert.equal(response.status(),200);assert.equal(page.url(),entry+query)
+  await enterGame(page)
   await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:90000})
   report.release=await pin()
   await ready(false)

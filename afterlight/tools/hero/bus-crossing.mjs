@@ -1,6 +1,7 @@
 // Live controls only. No gameplay state writes, internal commands, clock changes or teleports.
 // ENGINE=chromium node tools/hero/bus-crossing.mjs LABEL STAGED_DIST
 // Optional SITE=https://gtamo.vercel.app/play/<build>/ BUILD=<build> (dist then optional).
+import {enterGame} from './enter-game.mjs'
 import {chromium,webkit} from 'playwright'
 import {host} from '../static.mjs'
 import {readFile,writeFile,mkdir,mkdtemp} from 'node:fs/promises'
@@ -164,6 +165,7 @@ try{
  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000})
  assert.equal(page.url(),url)
  assert.equal(response.status(),200)
+ await enterGame(page)
  await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:100000})
  await page.waitForFunction(()=>Number(document.querySelector('#diagnostics')?.dataset.frame)>8)
  report.release=await page.evaluate(async()=>{

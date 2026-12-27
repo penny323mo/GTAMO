@@ -1,5 +1,6 @@
 // Hold an original, pin-only client open while proving the separate play entry.
 // Only the isolated loopback run seeds a wardrobe through that version's own controls.
+import {enterGame} from './enter-game.mjs'
 import {chromium,webkit} from 'playwright'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -28,6 +29,7 @@ const args='?start=roma&diagnostics=1&renderer=webgl'
 async function go(p,target){
  const response=await p.goto(target,{waitUntil:'domcontentloaded',timeout:38000})
  assert.equal(response.status(),200)
+ await enterGame(p,{allowLegacy:!!local&&new URL(target).pathname===new URL(root).pathname})
  await p.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:100000})
  await p.waitForFunction(()=>Number(document.querySelector('#diagnostics')?.dataset.frame)>4,null,{timeout:22000})
 }

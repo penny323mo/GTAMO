@@ -1,4 +1,5 @@
 // Read only. Both hosts are tested in fresh, uncredentialed browser contexts.
+import {enterGame} from '../hero/enter-game.mjs'
 import {chromium,webkit} from 'playwright'
 import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -34,6 +35,7 @@ try{
  assert.equal(main.request().redirectedFrom(),null)
  assert.equal(sha(await main.body()),payload['index.html'])
  console.log(host,driver,'no sign-in or redirect',main.status(),ver.build)
+ await enterGame(page)
  await page.locator('body[data-ready=yes]').waitFor({timeout:90000})
  console.log('entered street scene',await page.locator('body').getAttribute('data-ready'))
  const st=await page.locator('#street').textContent()
@@ -60,6 +62,7 @@ try{
  }
  console.log('matched',fingerprints.length,'files')
  await page.goto(origin+'?diagnostics=1',{waitUntil:'domcontentloaded'})
+ await enterGame(page)
  await page.locator('body[data-ready=yes]').waitFor({timeout:60000})
  const readState=async()=>JSON.parse(await page.locator('#diagnostics').textContent())
  async function shot(name){
@@ -80,6 +83,7 @@ try{
  await page.keyboard.up('w');await page.keyboard.up('ShiftLeft')
  await context.setOffline(true)
  await page.reload({waitUntil:'domcontentloaded',timeout:60000})
+ await enterGame(page)
  await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:60000})
  await shot('offline')
  assert.deepEqual(report.errors,[]);report.passed=true

@@ -1,5 +1,6 @@
 // RELEASE=dist ENGINE=chromium node tools/hero/touch-pairs.mjs current
 // Use WebKit for single-finger taps and resize coverage only. Neither is iPhone hardware.
+import {enterGame} from './enter-game.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -200,6 +201,7 @@ async function gesture(name){
 try{
   if(cdp)await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5})
   await page.goto(origin.url+'?diagnostics=1&renderer=webgl')
+  await enterGame(page)
   await page.locator('body[data-ready=yes]').waitFor({timeout:60000})
   await wait('street','idle',3)
   assert.equal(await page.evaluate(async()=>(await (await fetch('./version.json')).json()).build),build)

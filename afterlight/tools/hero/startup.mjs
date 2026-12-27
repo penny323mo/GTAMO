@@ -1,5 +1,6 @@
 // Run against a sealed build. The real game, Service Worker and navigation
 // run in fresh contexts on loopback. Only the test server controls delivery.
+import {enterGame} from './enter-game.mjs'
 import {strict as assert} from 'node:assert'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
@@ -10,7 +11,7 @@ const root=process.env.RELEASE??'dist'
 const {build,files}=JSON.parse(await readFile(resolve(root,'version.json')))
 const engine=process.env.ENGINE==='chromium'?chromium:webkit
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json',
- '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.gz':'application/gzip','.webmanifest':'application/manifest+json',
+ '.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webp':'image/webp','.gz':'application/gzip','.webmanifest':'application/manifest+json',
  '.wasm':'application/wasm','.txt':'text/plain; charset=utf-8','.ktx2':'image/ktx2','.glb':'model/gltf-binary'}
 const browser=await engine.launch(engine===chromium?{channel:'chromium'}:{})
 const expected=['assets/cuts.glb','assets/long.glb']
@@ -71,6 +72,9 @@ async function exercise(leave){
      const toStreet=page.goto(url+'?diagnostics=1&renderer=webgl&next=1',{waitUntil:'domcontentloaded'})
      await toStreet
      release.resolve()
+     const choice=await enterGame(page)
+     assert.equal(choice,'#newGame')
+     log('menu',choice)
      assert.deepEqual(consoleErrors,[])
      assert.ok(!events.some(([,e])=>e==='retry-shown'))
    }else{
@@ -81,7 +85,12 @@ async function exercise(leave){
      assert.ok(consoleErrors.some(t=>/TypeError/.test(t)))
      log('retry')
      release.resolve()
-     await page.locator('#retry').tap()
+     await Promise.all([
+       page.waitForEvent('framenavigated',{predicate:f=>f===page.mainFrame()}),
+       page.locator('#retry').tap()
+     ])
+     await page.waitForLoadState('domcontentloaded')
+     assert.equal(await enterGame(page),null,'Creator retry must stay in the standalone creator')
    }
    await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:70000})
    const final=await page.evaluate(async()=>({

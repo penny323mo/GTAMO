@@ -1,3 +1,4 @@
+import {cidadePickup} from './cidade-flow.ts'
 import type {Walker} from './contacts.ts'
 import {vehicleFootprint,type ParkedVehicle,type Traffic,type TrafficCar} from './traffic.ts'
 import type {Physics} from '../sim/physics.ts'
@@ -66,6 +67,7 @@ function gap(p:Walker,c:TrafficCar){
   const sample=lane.samples[lane.index(at)]
   if(Math.abs(sample.bend)>.07||Math.abs(sample.y-p.y)>1.16||
      Math.hypot(sample.x-p.x,sample.z-p.z)>11.5)return 0
+  if(lane.cidade&&!cidadePickup(lane.cidade,at,vehicleFootprint(c)))return 0
   const loop=lane.loop?lane.metres:Infinity
   for(const crossing of lane.crosswalks.values())if(closeTo(at,crossing,4.05,loop))return 0
   for(const stop of lane.stops)if(closeTo(at,stop.at,6.5,loop))return 0
@@ -124,6 +126,7 @@ export class Hail {
   }
   canTake(p:Walker,physics:Sight,sim:Traffic,parked:readonly ParkedVehicle[]){
     const c=this.car
+    if(c.lane.cidade&&!cidadePickup(c.lane.cidade,c.offset,vehicleFootprint(c)))return false
     return this.waiting&&grounded(p)&&c.id===this.id&&sim.cars.includes(c)&&c.kind!=='bus'&&
       c.speed===0&&c.stoppedFor==='hail'&&Math.abs(c.y-p.y)<=1.16&&
       (p.x-c.x)**2+(p.z-c.z)**2<=3.48**2&&visible(p,c,physics,sim,parked)

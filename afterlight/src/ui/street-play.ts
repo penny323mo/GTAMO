@@ -7,7 +7,7 @@ const modes={
   walk:'<kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑步 <kbd>空白</kbd> 跳躍 <kbd>E</kbd> 互動 <kbd>H</kbd> 截車 <kbd>M</kbd> 導覽',
   carry:'<kbd>WASD</kbd> 移動 <kbd>E</kbd> 掟出 <kbd>H</kbd> 放低',
   fight:'<kbd>E</kbd> 互動 <kbd>F</kbd> 出拳 <kbd>G</kbd> 踢腿 <kbd>Q</kbd> 格擋 <kbd>C</kbd> 閃避',
-  drive:'<kbd>W S</kbd> 前進／倒車 <kbd>A D</kbd> 轉向 <kbd>空白</kbd> 煞車 <kbd>E</kbd> 落車'
+  drive:'<kbd>W S</kbd> 油門／倒車 <kbd>A D</kbd> 轉向 <kbd>空白</kbd> 煞車 <kbd>E</kbd> 落車'
 }
 function button(name:string,label:string,glyph?:string){
   const b=touch(name)
@@ -35,7 +35,9 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
     for(const key of ['attack','kick','guard','evade'])touch(key).hidden=!s.fight
     button('run',drive?'油門':'跑步',drive?undefined:'run')
     button('jump',drive?'煞車':'跳躍',drive?undefined:'jump')
-    touch('reverse').hidden=!drive
+    const brake=touch('jump')
+    brake.dataset.key=drive?brake.dataset.driveKey!:'Space'
+    brake.title=drive?'停定後長按倒車':'跳躍'
     el('driving').hidden=!drive
     if(drive)el('gear').hidden=false
   }
