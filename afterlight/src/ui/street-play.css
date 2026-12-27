@@ -61,3 +61,13 @@ body[data-focus=street] #play.in-car #touch .jump.pressed{color:#fff;background:
   body[data-focus=street] #compass{top:calc(var(--t) + 55px)}
   body[data-focus=street] #play.in-car #toast{top:auto;bottom:calc(var(--b) + 68px)}
 }
+/* On a narrow upright display keep receipts beside the radar, below
+   the speed digits. Reserve two lines before the repair panel begins. */
+@media(max-width:539.98px) and (orientation:portrait){
+  body[data-focus=street] #play #toast{
+    left:calc(var(--l) + var(--chart) + 11px);transform:none;
+    top:calc(var(--t) + 116px);padding:5px 9px;line-height:1.25;
+    max-width:calc(100vw - var(--l) - var(--r) - var(--chart) - 11px)
+  }
+  body[data-focus=street] #routeService{top:calc(var(--t) + max(166px,var(--chart) + 69px))}
+}

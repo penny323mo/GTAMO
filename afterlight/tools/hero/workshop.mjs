@@ -82,10 +82,10 @@ const waitForTime=async delta=>wait(t=>JSON.parse(document.querySelector('#diagn
 const v1={cash:155,damage:1,stop:'roma',version:1,revision:1,ownerSeed:6601}
 const pressService=()=>page.locator('#service').tap({timeout:5000})
 const confirming=()=>wait(()=>JSON.parse(document.querySelector('#diagnostics').textContent).service.confirming===true)
-async function bounds(label){
+async function bounds(label,rec=(report.layouts??=[])){
  const bad=await page.evaluate(safe=>{
    const fail=[],boxes=[]
-   for(const selector of ['#guidePin','#openCreator','#heroView','#menu','#driving','#routeService','#toast','#pad','#touch button']){
+   for(const selector of ['#guidePin','#openCreator','#heroView','#menu','#mapButton','#driving','#routeService','#toast','#pad','#touch button']){
      for(const n of document.querySelectorAll(selector)){
        const r=n.getBoundingClientRect()
        if(!r.width||getComputedStyle(n).visibility==='hidden')continue
@@ -108,7 +108,6 @@ async function bounds(label){
    }
    return fail
  },safe)
- const rec=report.layouts??=[]
  rec.push({label,safe,...page.viewportSize(),bad})
  assert.deepEqual(bad,[],label+': '+bad.join(', '))
 }
@@ -267,6 +266,17 @@ async function quoteLayouts(){
    await wait(m=>JSON.parse(document.querySelector('#diagnostics').textContent).service.cash===m,phase==='tow'?120:0)
    await waitForTime(.15)
    await bounds(phase+' paid')
+   await snap(phase+'-paid')
+   // Preserve the original checks and check the live receipt next to the
+   // radar after reflow. Do not pause the toast timer or alter the amount.
+   for(const {id,width,height} of duo.filter(v=>v.width<540)){
+     await page.setViewportSize({width,height})
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+     const notice=page.locator('#toast')
+     assert.ok(await notice.isVisible(),phase+' '+id+' missing payment receipt')
+     assert.match(await notice.textContent(),phase==='tow'?/已拖到維修點 · MOP 35/:/已修好，收費 MOP 120/)
+     await bounds(phase+' '+id+' receipt',report.paidLayouts??=[])
+   }
  }
  await snap('serviced')
 }
