@@ -4,6 +4,7 @@ import type {Physics,Vec3} from '../sim/physics.ts'
 import type {StreetProp} from './throwable-motion.ts'
 import {vehicleFootprint,type ParkedVehicle,type Resident} from './traffic.ts'
 
+type BodySource=ParkedVehicle|{readonly motor:ParkedVehicle}
 type Sight=Pick<Physics,'sight'>
 type Target=Pick<Resident,'id'|'x'|'y'|'z'|'visible'|'activity'>&Partial<Pick<Resident,'speed'|'yaw'>>&{onCamera?:boolean}
 type Item=Pick<StreetProp,'kind'|'mass'|'half'>
@@ -31,25 +32,27 @@ function clipCar(a:Vec3,dx:number,dy:number,dz:number,car:ParkedVehicle){
 
 /** Scope moving traffic to throws and encounters. Door queries still use the
  * original Physics. Read the current fleet on each cast, including after release. */
-export function withTrafficSight<T extends Sight & Partial<Pick<Physics,'visitSolids'>>>(physics:T,cars:()=>readonly ParkedVehicle[]|undefined):T{
+export function withTrafficSight<T extends Sight & Partial<Pick<Physics,'visitSolids'>>>(physics:T,cars:()=>readonly BodySource[]|undefined):T{
   function sight(a:Vec3,b:Vec3){
     let room=physics.sight(a,b)
     const fleet=cars()
     if(!fleet?.length||room<=0)return room
     const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z
-    for(const car of fleet){
+    for(const body of fleet){
+      const car='motor' in body?body.motor:body
       const t=clipCar(a,dx,dy,dz,car)
       if(t!==undefined)room=Math.min(room,t*Math.hypot(dx,dy,dz))
     }
     return room
   }
   const visitSolids:Physics['visitSolids']=(centre,extent,visit)=>{
-    // The district already owns the static bodies. Only add live traffic,
-    // whose poses can change in-place without changing the array identity.
+    // The district owns static bodies. Traffic and transferred motors can
+    // change position in-place without changing the array identity.
     physics.visitSolids?.(centre,extent,visit)
     const fleet=cars()
     if(!fleet?.length)return
-    for(const car of fleet){
+    for(const body of fleet){
+      const car='motor' in body?body.motor:body
       const base=car.y+.13,top=car.y+roofs[car.kind]
       if(base>centre.y+extent.y||top<centre.y-extent.y)continue
       const {side,half}=vehicleFootprint(car)

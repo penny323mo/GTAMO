@@ -43,7 +43,11 @@ export class StreetPlay{
   constructor(physics:Physics,player:Walker,life:StreetLife,hero:Actor,scene:Object3D,
       isWater:ThrowOptions['isWater'],message:(text:string)=>void){
     this.physics=physics;this.player=player;this.life=life;this.message=message
-    this.sight=withTrafficSight(physics,()=>life.traffic?.cars)
+    // An occupied traffic car leaves Traffic as soon as its driver
+    // surrenders it. Keep its live footprint until it leaves StreetFleet.
+    // Leave door and boarding queries on the original Physics instance.
+    const street=withTrafficSight(physics,()=>life.traffic?.cars)
+    this.sight=withTrafficSight(street,()=>this.fleet?.roadVehicles)
     this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y})
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater})
