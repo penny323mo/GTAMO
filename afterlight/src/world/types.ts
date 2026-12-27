@@ -12,9 +12,10 @@ export interface Building extends Feature,Label {
   height:number|null; base:number; levels:number|null; kind:string
   heightSource:'height'|'levels'|'unknown'
 }
-export interface Marker extends Label { id:number;p:Point }
+export interface Marker extends Label { id:number;p:Point;crossing?:'traffic_signals'|'marked' }
 export interface Restriction { id:number;rule:string;except:string;members:[string,string,number][] }
 export interface District {
+  restrictions?:Restriction[]
   roads:Road[]; paths:Road[]; buildings:Building[]; water:Feature[]; parks:Feature[]
   land:Feature[]; coast:Feature[]; stops:Marker[]; lights:Marker[]; crossings:Marker[]
 }

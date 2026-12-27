@@ -1,3 +1,5 @@
+import {croppedSunApproach,retainSunPath,sunApproach,sunWestbound} from '../roma/sun-traffic.ts'
+import { onSunJunction, sunBox, sunJunction } from '../roma/sun-yat-sen.ts'
 import { furnishingPlan } from '../roma/furnish-layout.ts'
 import { cuts,facadeZ,groundHeight,roadEdge } from '../roma/road-profile.ts'
 import { contains } from '../world/index.ts'
@@ -7,13 +9,22 @@ import { clamp, mix, projectToSegment, type District, type Edge, type Marker, ty
 
 type Kind = 'car' | 'bike' | 'bus'
 interface Pose { x:number; y:number; z:number; yaw:number; speed:number }
-export type ParkedVehicle=Omit<Pose,'speed'> & {kind:Kind;seated?:boolean}
-export interface RoadUser extends Pose { driving:boolean; kind?:Kind }
+export type VehicleFit={width?:number;length?:number}
+export type ParkedVehicle=Omit<Pose,'speed'> & VehicleFit & {kind:Kind;seated?:boolean}
+export interface RoadUser extends Pose,VehicleFit { driving:boolean; kind?:Kind }
 const wrap = (a:number) => Math.atan2(Math.sin(a),Math.cos(a))
 const dimensions = {
   car: { half:2.25, side:.935, axle:2.654, cruise:9.8 },
   bike:{ half:1.04, side:.43, axle:1.402, cruise:8.9 },
   bus: { half:4.65, side:1.202, axle:5.132, cruise:7.8 },
+}
+
+// Curb vans and saloons both use the car motor but have longer bumpers.
+// Keep the traffic envelope as a minimum for unmeasured or narrower rigs.
+export function vehicleFootprint(car:VehicleFit & {kind?:Kind},body:{side:number;half:number}=dimensions[car.kind??'car']){
+  const side=(car.width??0)/2,half=(car.length??0)/2
+  if(!(side>body.side||half>body.half))return body
+  return {side:side>body.side?side:body.side,half:half>body.half?half:body.half}
 }
 
 interface Sample {
@@ -25,6 +36,7 @@ interface Sample {
 class Lane {
   readonly samples:Sample[]=[]
   readonly controls:Control[]=[]
+  box?:{bar:number;first:number;exit:number}
   readonly crosswalks=new Map<number,number>()
   readonly stops:ShuttleStop[]=[]
   readonly metres:number
@@ -80,6 +92,21 @@ class Lane {
       }
     }
   }
+  /** Preserve a local vehicle's identity, pose, odometer and velocity
+   * when its single-way route becomes part of a longer valid path. */
+  adopt(car:TrafficCar){
+    let error=.45,offset=-1
+    for(let i=1;i<this.samples.length;i++){
+      const a=this.samples[i-1],b=this.samples[i]
+      if(a.edge.road.id!==car.roadId||Math.abs(a.y-car.y)>.1||Math.abs(wrap(a.yaw-car.yaw))>.12)continue
+      const p=projectToSegment(car.x,car.z,[a.x,a.z],[b.x,b.z])
+      if(p.distance<error){error=p.distance;offset=mix(a.s,b.s,p.t)}
+    }
+    if(offset<0)return false
+    car.lane=this
+    car.offset=offset
+    return true
+  }
   index(s:number) {
     let lo=0,hi=this.samples.length-1
     while(hi-lo>1) {
@@ -103,13 +130,14 @@ class Lane {
 
 export type Halt = 'stop'|'signal'|'player'|'pedestrian'|'vehicle'|'junction'|'end'|'hail'
 export interface TrafficSignal {
+  phase?:number; crossingId?:number
   id:number; markerId:number; source:'osm'|'scenario'; roadId:number
   x:number; y:number; z:number; yaw:number; state:'green'|'amber'|'red'; walk:boolean
 }
 export interface ShuttleStop {
   id:number; source:'scenario'; x:number; y:number; z:number; yaw:number; at:number
 }
-type Control={at:number; signal:TrafficSignal}
+type Control={at:number; signal:TrafficSignal; margin?:number}
 const modulo=(value:number,size:number)=>((value%size)+size)%size
 const hash=(a:number,b:number)=>{
   let h=(a^Math.imul(b,0x9e3779b1))>>>0
@@ -118,10 +146,14 @@ const hash=(a:number,b:number)=>{
   return (h^(h>>>16))>>>0
 }
 
-function setPhase(signal:TrafficSignal,time:number) {
-  // The marker is geographic. These alternating 18 s phases are simulated.
+// Drivers and pedestrians use the same simulated 36 s cycle.
+function signalClock(signal:TrafficSignal,time:number){
   const alongX=Math.abs(Math.sin(signal.yaw))>.7071
-  const t=(time+(alongX?0:18))%36
+  return (time+(signal.phase??0)+(alongX?0:18))%36
+}
+
+function setPhase(signal:TrafficSignal,time:number) {
+  const t=signalClock(signal,time)
   signal.state=t<14?'green':t<17?'amber':'red'
   signal.walk=t>=18 && t<27.5
 }
@@ -142,7 +174,7 @@ function signalAt(lane:Lane,marker:Marker,source:'osm'|'scenario') {
   lane.controls.push({at:p.s,signal})
 }
 
-function configureLane(lane:Lane,d:District,service:boolean) {
+function configureLane(lane:Lane,d:District,service:boolean,assigned?:TrafficSignal) {
   lane.controls.length=0
   lane.crosswalks.clear()
   const markers=new Map(d.crossings.map(c=>[c.id,c.p]))
@@ -157,7 +189,7 @@ function configureLane(lane:Lane,d:District,service:boolean) {
     }
   }
   for(const p of lane.samples){record(p.edge.from,p);record(p.edge.to,p)}
-  for(const marker of d.lights)signalAt(lane,marker,'osm')
+  for(const marker of d.lights)if(marker.id!==assigned?.markerId)signalAt(lane,marker,'osm')
   if(!service)return
   lane.stops.length=0
   // Use the two longest straight road runs, without representing game stops as mapped stops.
@@ -205,6 +237,7 @@ export class TrafficCar implements Pose {
   private dwell=0
   private clear=Infinity
   private reason:Halt|null=null
+  private amber=new Map<number,boolean>()
   constructor(id:number,kind:Kind,lane:Lane,offset:number) {
     this.slot=this.id=id;this.kind=kind;this.lane=lane;this.offset=offset
     const next=lane.stops.findIndex(t=>t.at>=offset)
@@ -234,7 +267,7 @@ export class TrafficCar implements Pose {
       if(dx*dx+dz*dz>1600)continue
       const gap=dx*ux+dz*uz,lateral=dx*uz-dz*ux
       const relative=object.yaw-this.yaw,cos=Math.abs(Math.cos(relative)),sin=Math.abs(Math.sin(relative))
-      const other=dimensions[object.kind]
+      const other=vehicleFootprint(object)
       const along=Math.abs(gap)-body.half-other.half*cos-other.side*sin
       if(along>29 || along<0 && gap<0 && Math.abs(lateral)>width)continue
       const side=body.side+other.side*cos+other.half*sin+.115
@@ -332,6 +365,35 @@ export class TrafficCar implements Pose {
       return
     }
   }
+  /** A green signal does not reserve space in a blocked exit. Sample the
+   * actual tyre path through the box up to a full vehicle length beyond it.
+   * Once committed, ordinary obstacle and pedestrian braking still wins. */
+  private holdForExit(player:RoadUser,fleet:TrafficCar[],parked:readonly ParkedVehicle[]){
+    const box=this.lane.box
+    if(!box)return
+    const body=dimensions[this.kind],gap=box.bar-this.offset-body.half
+    if(gap<-.06||gap>30)return
+    const samples=this.lane.samples
+    const last=this.lane.index(box.exit+2*body.half+1.4)
+    const p=samples[box.first]
+    const occupied=(v:Omit<Pose,'speed'>,size:{half:number;side:number})=>{
+      const dx=v.x-p.x,dz=v.z-p.z
+      if(dx*dx+dz*dz>55*55||Math.abs(v.y-p.y)>1.67)return false
+      for(let i=box.first;i<=last;i++){
+        const q=samples[i],x=v.x-q.x,z=v.z-q.z
+        if(x*x+z*z>49)continue
+        const ux=Math.sin(q.yaw),uz=Math.cos(q.yaw),angle=v.yaw-q.yaw
+        const u=Math.abs(Math.cos(angle)),w=Math.abs(Math.sin(angle))
+        if(Math.abs(x*ux+z*uz)<=u*size.half+w*size.side+.35&&
+           Math.abs(x*uz-z*ux)<=u*size.side+w*size.half+body.side+.22)return true
+      }
+      return false
+    }
+    if((player.driving&&Math.abs(player.speed)<1.25&&occupied(player,vehicleFootprint(player)))||
+       fleet.some(c=>c!==this&&c.speed<1.25&&occupied(c,dimensions[c.kind]))||
+       parked.some(c=>!c.seated&&occupied(c,vehicleFootprint(c))))this.stop(gap,'junction')
+  }
+
   advance(dt:number,player:RoadUser,people:Resident[],fleet:TrafficCar[],parked:readonly ParkedVehicle[]) {
     // A parked pickup still blocks all other road users. Its own steering and
     // reason to stop must stay latched as the player walks around the bonnet.
@@ -350,12 +412,19 @@ export class TrafficCar implements Pose {
     if(this.junctionGap<Infinity)this.stop(this.junctionGap,'junction')
     if(!this.lane.loop)this.stop(this.lane.metres-this.offset-body.half-5.1,'end')
     for(const control of this.lane.controls) {
-      const gap=this.ahead(control.at)-body.half-2.12
-      const light=control.signal.state
+      const gap=this.ahead(control.at)-body.half-(control.margin??2.12)
+      const {state:light,id}=control.signal
+      if(light!=='amber'||gap<-.06)this.amber.delete(id)
       if(gap<-.06 || light==='green')continue
-      if(light==='amber' && gap<this.speed*this.speed/7.6+.16*this.speed)continue
+      if(light==='amber'){
+        // Decide once at the onset. Recomputing as the driver approaches
+        // can turn a comfortable stop into a dash through a late amber.
+        if(!this.amber.has(id))this.amber.set(id,gap<this.speed*this.speed/7.6+.16*this.speed)
+        if(this.amber.get(id)&&this.speed>.1)continue
+      }
       this.stop(gap,'signal')
     }
+    this.holdForExit(player,fleet,parked)
     for(const leader of fleet) {
       if(leader===this)continue
       if(leader.lane!==this.lane){this.yieldAlongPath(leader);continue}
@@ -364,7 +433,7 @@ export class TrafficCar implements Pose {
       // Reserve the swept length of both vehicles, including oblique junction turns.
       this.stop(ahead-1.29*(body.half+dimensions[leader.kind].half)-2.15,'vehicle')
     }
-    const other=dimensions[player.kind??'car']
+    const other=vehicleFootprint(player)
     this.obstacle(player,player.driving?other.side:.29,player.driving?other.half:.29,'player')
     for(const person of people){
       if(person.activity!=='cross')continue
@@ -455,6 +524,7 @@ function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,a
   // Index only the active area. Some OSM ways extend kilometres beyond the camera tile.
   type Block=(x:number,z:number,exception?:number)=>boolean
   const grid=new Map<number,Block[]>(), onLand=shoreline(d,focus)
+  const pavedJunction=sunJunction(d.roads,alt)
   const cell=(n:number)=>Math.floor(n/12)
   function add(x0:number,z0:number,x1:number,z1:number,blocked:Block) {
     const loX=cell(Math.max(x0,focus.x-240)), hiX=cell(Math.min(x1,focus.x+240))
@@ -503,6 +573,9 @@ function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,a
   }
   return (x:number,z:number,exception?:number)=>{
     if(Math.abs(x-focus.x)>240 || Math.abs(z-focus.z)>240 || !onLand(x,z))return false
+    // The four one-way ribbons enclose asphalt, not a walkable median.
+    // A mapped crossing still gets its normal single-road exemption.
+    if(pavedJunction&&exception===undefined&&onSunJunction(x,z))return false
     const list=grid.get(cell(x)*65536+cell(z))
     if(list)for(const blocked of list)if(blocked(x,z,exception))return false
     return true
@@ -548,7 +621,7 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
       if(marker && !found.has(marker.id) && r.width<=11.5) {
         const h=r.width/2+1.53
         const x=marker.p[0]-uz*h,z=marker.p[1]+ux*h
-        const signal=signals.find(s=>s.markerId===marker.id)
+        const signal=signals.find(s=>(s.crossingId??s.markerId)===marker.id)
         if(clear(x,z) && clear(x+uz*h*2,z-ux*h*2) && clear(...marker.p,r.id)){
           found.add(marker.id)
           routes.push({id:hash(marker.id,47),kind:'cross',x,z,ux:uz,uz:-ux,length:h*2,min:0,max:0,signal,
@@ -608,6 +681,30 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
   return routes
 }
 
+// A handover can change the parked fleet between district rebuilds. Check the
+// remaining segment against each oriented footprint, padded for a pedestrian.
+// The separating axes are the two vehicle axes and the segment's normal.
+function vehicleAcross(parked:readonly ParkedVehicle[],player:RoadUser,x:number,y:number,z:number,dx=0,dz=0){
+  const hx=dx*.5,hz=dz*.5
+  // Check the driver separately from the parked proxies. The proxy with
+  // seated=true is inactive, but the moving player's vehicle still has a body.
+  for(let i=player.driving?-1:0;i<parked.length;i++){
+    const car=i<0?player:parked[i]
+    if((i>=0&&parked[i].seated)||Math.abs(car.y-y)>1.67)continue
+    const a=x+hx-car.x,b=z+hz-car.z
+    if(Math.abs(a)>Math.abs(hx)+5.5||Math.abs(b)>Math.abs(hz)+5.5)continue
+    const c=Math.cos(car.yaw),s=Math.sin(car.yaw),body=vehicleFootprint(car)
+    const w=body.side+.38,h=body.half+.38
+    const u=a*c-b*s,v=a*s+b*c,p=hx*c-hz*s,q=hx*s+hz*c
+    if(Math.abs(u)>w+Math.abs(p)||Math.abs(v)>h+Math.abs(q))continue
+    // A newly parked car can touch the safety margin without touching the
+    // pedestrian. Permit movement away from that face, including a retreat.
+    if((Math.abs(u-p)>body.side+.315&&(u-p)*p>1e-9)||(Math.abs(v-q)>body.half+.315&&(v-q)*q>1e-9))continue
+    if(Math.abs(u*q-v*p)<=w*Math.abs(q)+h*Math.abs(p))return true
+  }
+  return false
+}
+
 export class Resident implements Pose {
   id:number;variant:number;plan:WalkPlan;crossingId?:number
   x=0;y=0;z=0;yaw=0;speed=0
@@ -641,8 +738,7 @@ export class Resident implements Pose {
   private canCross(cars:TrafficCar[],player:RoadUser,time:number){
     const r=this.plan
     if(r.signal) {
-      const alongX=Math.abs(Math.sin(r.signal.yaw))>.7071
-      const clock=(time+(alongX?0:18))%36
+      const clock=signalClock(r.signal,time)
       if(!r.signal.walk || 36-clock<r.length/this.pace+.65)return false
     }
     const x=r.x+r.ux*r.length*.5,z=r.z+r.uz*r.length*.5
@@ -666,11 +762,12 @@ export class Resident implements Pose {
       if(car.lane.loop && car.lane.metres-d<half+1.22)return false
       if(d>=-half-1.22 && d<half+1.48+car.speed*.28+car.speed**2/7.3)return false
     }
-    return !player.driving || !conflict(player,dimensions[player.kind??'car'].half)
+    return !player.driving || !conflict(player,vehicleFootprint(player).half)
   }
-  private platform(dt:number,cars:TrafficCar[]) {
+  private platform(dt:number,cars:TrafficCar[],player:RoadUser,parked:readonly ParkedVehicle[]) {
     const bus=cars.find(c=>c.kind==='bus' && c.stopId===this.plan.stopId)
     if(this.pause>0){
+      if(this.pause<=dt&&vehicleAcross(parked,player,this.plan.x,this.y,this.plan.z))return
       this.pause=Math.max(0,this.pause-dt)
       if(this.pause===0) {
         this.variant=(this.variant+3)%8;this.progress=0;this.place();this.visible=true
@@ -678,22 +775,42 @@ export class Resident implements Pose {
       }
       return
     }
-    if(!bus || bus.door<.78)return
-    this.activity='board'
-    const ux=Math.sin(bus.yaw),uz=Math.cos(bus.yaw)
-    const dx=bus.x+3.74*ux+1.4*uz-this.x, dz=bus.z+3.74*uz-1.4*ux-this.z
+    // If the door closes or a vehicle arrives mid-step, walk back along
+    // the clear part of the platform. Queue in place only while both ways
+    // are blocked. Re-check each step, including after the bus has gone.
+    let dx=this.plan.x-this.x,dz=this.plan.z-this.z
+    this.activity='queue'
+    if(bus&&bus.door>=.78){
+      const ux=Math.sin(bus.yaw),uz=Math.cos(bus.yaw)
+      const toX=bus.x+3.74*ux+1.4*uz-this.x,toZ=bus.z+3.74*uz-1.4*ux-this.z
+      if(!vehicleAcross(parked,player,this.x,this.y,this.z,toX,toZ)){
+        this.activity='board';dx=toX;dz=toZ
+      }
+    }
+    if(this.activity==='queue'&&((!dx&&!dz)||vehicleAcross(parked,player,this.x,this.y,this.z,dx,dz)))return
     const remaining=Math.hypot(dx,dz),step=Math.min(1,(this.plan.roma?1.9:1.42)*dt/Math.max(.001,remaining))
     this.x+=dx*step;this.z+=dz*step
     if(this.plan.roma)this.y=groundHeight(this.x,this.z)??0
-    if(step>=1){
+    if(step>=1&&this.activity==='board'&&bus){
       this.visible=false
       this.pause=24
       bus.boardings++
     }
   }
-  private cross(dt:number,cars:TrafficCar[],player:RoadUser,time:number) {
+  private cross(dt:number,cars:TrafficCar[],player:RoadUser,time:number,parked:readonly ParkedVehicle[]) {
     if(this.pause>0){this.pause-=dt;return}
     if(this.activity==='wait' && !this.canCross(cars,player,time))return
+    if(parked.length||player.driving){
+      const r=this.plan
+      const ahead=(this.direction>0?r.length:0)-this.progress
+      if(vehicleAcross(parked,player,this.x,this.y,this.z,r.ux*ahead,r.uz*ahead)){
+        if(this.activity==='wait')return
+        // Retain the zebra's reservation until back on a clear kerb.
+        const back=ahead-this.direction*r.length
+        if(vehicleAcross(parked,player,this.x,this.y,this.z,r.ux*back,r.uz*back))return
+        this.direction*=-1
+      }
+    }
     this.activity='cross'
     this.progress=clamp(this.progress+this.direction*this.pace*dt,0,this.plan.length)
     this.place()
@@ -724,15 +841,15 @@ export class Resident implements Pose {
         free=Math.min(free,Math.max(0,ahead-front))
       }
     }
-    const avoidCar=(car:Position & {y:number;yaw:number},kind:Kind)=>{
+    const avoidCar=(car:ParkedVehicle|RoadUser)=>{
       if(Math.abs(car.x-this.x)>12 || Math.abs(car.z-this.z)>12)return
-      const body=dimensions[kind],x=Math.sin(car.yaw),z=Math.cos(car.yaw)
+      const body=vehicleFootprint(car),x=Math.sin(car.yaw),z=Math.cos(car.yaw)
       const cos=Math.abs(x*r.ux+z*r.uz),sin=Math.abs(x*r.uz-z*r.ux)
       avoid(car,cos*body.side+sin*body.half+.4,cos*body.half+sin*body.side+.4)
     }
-    if(player.driving)avoidCar(player,player.kind??'car')
+    if(player.driving)avoidCar(player)
     else avoid(player,.775)
-    for(const car of parked)if(!car.seated)avoidCar(car,car.kind)
+    for(const car of parked)if(!car.seated)avoidCar(car)
     for(const other of neighbours)if(other!==this && other.visible)avoid(other,.72)
     this.drift+=clamp(aim-this.drift,-1.46*dt,1.46*dt)
     this.activity=aim!==0 || free<.1?'avoid':'walk'
@@ -747,8 +864,8 @@ export class Resident implements Pose {
   }
   advance(dt:number,time:number,player:RoadUser,cars:TrafficCar[],neighbours:Resident[],parked:readonly ParkedVehicle[]) {
     const x=this.x,z=this.z,wasVisible=this.visible
-    if(this.plan.kind==='platform')this.platform(dt,cars)
-    else if(this.plan.kind==='cross')this.cross(dt,cars,player,time)
+    if(this.plan.kind==='platform')this.platform(dt,cars,player,parked)
+    else if(this.plan.kind==='cross')this.cross(dt,cars,player,time,parked)
     else this.walk(dt,player,neighbours,parked)
     const dx=this.x-x,dz=this.z-z
     this.speed=wasVisible?Math.hypot(dx,dz)/dt:0
@@ -911,6 +1028,7 @@ export class Traffic {
   }
 
   updateDistrict(district:District,altitude:Elevations,fixtures:readonly StreetObstacle[]=[],focus?:Position) {
+    const streaming=this.cars.length>0&&!!focus&&Math.hypot(focus.x-this.focus.x,focus.z-this.focus.z)<132
     this.focus=focus?{x:focus.x,z:focus.z}:centre(district,this.focus)
     const known=new Map(this.cars.map(c=>[c.slot,c]))
     this.cars.length=0;this.signals.length=0;this.stops.length=0
@@ -923,11 +1041,14 @@ export class Traffic {
       this.signals.push(...serviceLane.controls.map(c=>c.signal))
       this.stops.push(...serviceLane.stops)
     }
-    const candidates=localWays(district,this.focus,this.onRoute?this.routeWays:new Set())
+    const excluded=new Set(this.onRoute?this.routeWays:[])
+    this.westbound(district,altitude,known,excluded,streaming)
+    const candidates=localWays(district,this.focus,excluded)
     for(const c of candidates) {
       if(this.cars.length>=9)break
       if(this.transferred.has(c.id))continue
       let car=known.get(c.id)
+      if(car?.lane.box)car=undefined
       if(!car){
         const lane=localLane(c.road,c.back,altitude)
         const offset=clamp(c.near/c.distance*lane.metres+(c.near<43?23:-34),8,lane.metres-10)
@@ -942,6 +1063,63 @@ export class Traffic {
     for(const signal of this.signals)setPhase(signal,this.time)
     this.junctions=intersections(this.cars)
     this.populate(district,fixtures,altitude)
+  }
+
+  private westbound(d:District,alt:Elevations,known:Map<number,TrafficCar>,excluded:Set<number>,streaming:boolean){
+    const approach=sunApproach(d,alt)
+    const slots=[7,17].map(seed=>10_000_000_000+hash(708078919,seed))
+    const prior=[...known.values()].filter(c=>c.lane.box)
+    const previous=prior[0]?.lane
+    const nearby=prior.some(c=>Math.hypot(c.x-this.focus.x,c.z-this.focus.z)<132)
+    const current=approach&&Math.hypot(approach.x-this.focus.x,approach.z-this.focus.z)<=185?
+      sunWestbound(d,alt):undefined
+    if(!current&&nearby&&previous){
+      const edges=[...new Set(previous.samples.map(s=>s.edge))]
+      if((approach||croppedSunApproach(this.focus))&&!edges.some(e=>excluded.has(e.road.id))&&retainSunPath(d,alt,this.focus,edges)){
+        for(const e of edges)excluded.add(e.road.id)
+        this.cars.push(...prior)
+        this.signals.push(...previous.controls.map(c=>c.signal))
+        return
+      }
+    }
+    if(!approach)return
+    const {markerId,x,z,yaw,stop}=approach
+    const signal:TrafficSignal={id:hash(markerId,708078919),markerId,x,z,y:0,yaw,
+      roadId:708078919,source:'osm',state:'red',walk:false,crossingId:8676744419,phase:26}
+    this.signals.push(signal)
+    if(!current||current.some(e=>excluded.has(e.road.id)))return
+    for(const e of current)excluded.add(e.road.id)
+    const lane=previous??new Lane(current,alt,false)
+    configureLane(lane,d,false,signal)
+    // Intersect the smoothed tyre path with the rendered bar. Reserve
+    // space ahead of the leading bumper on the upstream side.
+    const along=(p:Sample)=>(p.x-stop.x)*stop.ux+(p.z-stop.z)*stop.uz
+    const i=lane.samples.findIndex(p=>p.edge.road.id===signal.roadId&&along(p)>=0)
+    if(i<1)return
+    const a=lane.samples[i-1],b=lane.samples[i]
+    const line=mix(a.s,b.s,-along(a)/(along(b)-along(a)))
+    this.signals.push(...lane.controls.map(c=>c.signal))
+    const margin=stop.depth/2+.56
+    lane.controls.push({at:line,signal,margin})
+    const last=lane.samples.findLastIndex(p=>contains(p.x,p.z,sunBox))
+    if(last>=0)lane.box={bar:line-margin,first:lane.index(line)+1,exit:lane.samples[last+1].s}
+    for(const car of prior)this.cars.push(car)
+    let count=prior.length
+    for(const car of known.values()){
+      if(count>=2||this.cars.length>=9)break
+      if(car.lane.box||car.lane.loop||!current.some(e=>e.road.id===car.roadId)||
+         Math.hypot(car.x-this.focus.x,car.z-this.focus.z)>132)continue
+      if(lane.adopt(car)){this.cars.push(car);count++}
+    }
+    for(const [j,id] of slots.entries()){
+      if(count>=2||this.cars.length>=9)break
+      if(this.transferred.has(id)||known.has(id))continue
+      const car=new TrafficCar(id,j?'bike':'car',lane,line-(j?124:30))
+      if(streaming&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<115)continue
+      if(this.cars.some(c=>Math.hypot(c.x-car.x,c.z-car.z)<7))continue
+      this.cars.push(car)
+      count++
+    }
   }
 
   private populate(d:District,fixtures:readonly StreetObstacle[],alt:Elevations) {

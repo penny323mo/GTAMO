@@ -179,6 +179,26 @@ test('direct bus trial keeps its door-side point, can board, and never replaces 
   assert.equal(f.writes.length,0)
 })
 
+test('the Sun Yat-Sen link starts on the south kerb, can run and preserves guide progress',async t=>{
+  const f=await fixture(t)
+  const w=entryPoint('sun-yat-sen')
+  assert.ok(w)
+  const [x,z]=w.point
+  assert.ok(Math.hypot(x+460.2,z-247.4)<20)
+  assert.equal(w.zh,'孫逸仙大馬路')
+  assert.equal(w.pt,'Avenida Dr. Sun Yat-Sen')
+  f.travel(w)
+  const {district,altitude}=f.zone.data
+  assert.deepEqual([f.player.x,f.player.z],[x,z])
+  assert.equal(surface(district,altitude,x,z,0).kind,'land')
+  assert.ok(f.clear())
+  assert.equal(f.state().stop,'roma')
+  f.tick(60,{run:true,forward:1})
+  assert.ok(Math.hypot(f.player.x-x,f.player.z-z)>4,'The path from the kerb is blocked')
+  assert.equal(f.state().stop,'roma')
+  assert.equal(f.writes.length,0)
+})
+
 test('current resident, parked footprint and same-height traffic block arrival while a higher deck does not',async t=>{
   const f=await fixture(t)
   const v=f.zone.data,stop=walks[0]

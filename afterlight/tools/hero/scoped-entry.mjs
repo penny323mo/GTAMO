@@ -128,7 +128,16 @@ try{
  await open(fresh,play,args+'&v='+next.build)
  const stale=await snapshot(fresh,'query-pinned',play,old,look)
  assert.equal(stale.waiting,'installed')
+ // A diagnostic or another component may have awaited ready before
+ // the child registration existed. Reading it must not strand the child.
+ if(process.env.READ_PARENT==='1')await fresh.addInitScript(path=>{
+   if(location.pathname===path)window.initialScope=navigator.serviceWorker.ready.then(reg=>new URL(reg.scope).pathname)
+ },child)
  await open(fresh,child)
+ if(process.env.READ_PARENT==='1'){
+   report.initialScope=await fresh.evaluate(()=>window.initialScope)
+   assert.equal(report.initialScope,play)
+ }
  const joined=await snapshot(fresh,'new-child',child,next,look)
  assert.equal(joined.x,24);assert.equal(joined.z,-10.56)
  assert.equal(hits.some(([s,f])=>s===child&&f==='sw.js'),true)

@@ -58,21 +58,43 @@ export class Physics {
     if(!this.isClear(from.x+ray.dir.x*dist,from.y,from.z+ray.dir.z*dist))return
     return {handle:hit.collider.handle,dist}
   }
-  move(p:Vec3,delta:Vec3,ignore?:number,vehicle?:{width:number;length:number;yaw:number}){
-    const kind=vehicle?vehicle.width+'-'+vehicle.length:'person'
+  move(p:Vec3,delta:Vec3,ignore?:number,vehicle?:{width:number;length:number;yaw:number;roof?:number;grade?:number}){
+    // Roof is measured from the road, not from the underside of the chassis.
+    // Preserve the original 13 cm clearance and short-vehicle sweep by default.
+    const roof=vehicle?.roof??1.41,clearance=.13
+    const kind=vehicle?vehicle.width+'-'+vehicle.length+'-'+roof:'person'
     if(this.shape!==kind){
-      this.person.setShape(vehicle?new R.Cuboid(vehicle.width/2,.64,vehicle.length/2):this.body())
-      this.shape=kind; this.center=vehicle?.width ? .77 : this.standing
+      const half=(roof-clearance)/2
+      this.person.setShape(vehicle?new R.Cuboid(vehicle.width/2,half,vehicle.length/2):this.body())
+      this.shape=kind;this.center=vehicle?half+clearance:this.standing
     }
-    this.person.setRotation(rotation(vehicle?.yaw??0))
-    this.person.setTranslation({x:p.x,y:p.y+this.center,z:p.z})
+    const yaw=vehicle?.yaw??0,q=rotation(yaw)
+    if(vehicle?.grade){
+      // Rotate around the road contact in local YXZ order. In particular
+      // the roof shifts back on an ascent and forward on a descent.
+      const pitch=-Math.atan(vehicle.grade),s=Math.sin(pitch/2),c=Math.cos(pitch/2)
+      const dz=this.center*Math.sin(pitch)
+      this.person.setRotation({x:q.w*s,y:q.y*c,z:-q.y*s,w:q.w*c})
+      this.person.setTranslation({x:p.x+dz*Math.sin(yaw),y:p.y+this.center*Math.cos(pitch),z:p.z+dz*Math.cos(yaw)})
+    }else{
+      this.person.setRotation(q)
+      this.person.setTranslation({x:p.x,y:p.y+this.center,z:p.z})
+    }
     this.motor.computeColliderMovement(this.person,delta,undefined,undefined,
       ignore===undefined?undefined:b=>b.handle!==ignore)
     const v=this.motor.computedMovement()
     let normalLoss=0
     if(vehicle)for(let i=0;i<this.motor.numComputedCollisions();i++){
-      const n=this.motor.computedCollision(i)?.normal1
-      if(n)normalLoss=Math.max(normalLoss,-(delta.x*n.x+delta.z*n.z))
+      const hit=this.motor.computedCollision(i)
+      if(!hit)continue
+      const n=hit.normal1
+      // The bridge restores road height after the cast. A bus climbing
+      // into a soffit cannot take Rapier's downward slide under the beam.
+      if(vehicle.grade&&delta.y>0&&n.y<-.5){
+        const t=hit.translationDeltaApplied
+        return {x:t.x,y:t.y,z:t.z,normalLoss:Math.hypot(delta.x,delta.z)}
+      }
+      normalLoss=Math.max(normalLoss,-(delta.x*n.x+delta.z*n.z))
     }
     return {x:v.x,y:v.y,z:v.z,normalLoss}
   }

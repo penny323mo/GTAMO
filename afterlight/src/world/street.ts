@@ -1,3 +1,4 @@
+import {onSunJunction,sunJunction} from '../roma/sun-yat-sen.ts'
 import {distance, mix, projectToSegment,type District, type Road} from './types.ts'
 import {contains} from './index.ts'
 import {marineHeight,isMarineRoad} from './marine-roads.ts'
@@ -76,6 +77,9 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>,alt:Elevations,x
     }
   }
   if(ground)return ground
+  // The gap between the four one-way ribbons is part of the junction.
+  // It does not add a new road or an extra navigable edge.
+  if(Math.abs(y)<1.25&&onSunJunction(x,z)&&sunJunction(d.roads,alt))return {kind:'road',y:0}
   const deck=plazaDeck(x,z)??coastSurface(x,z)
   if(deck!==undefined)return {kind:'land',y:deck}
   if(inBasin(x,z))return {kind:'sea',y:-.18}

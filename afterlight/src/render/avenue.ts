@@ -1,3 +1,7 @@
+import {sunApproach} from '../roma/sun-traffic.ts'
+import {paintSunStop,walkLine,walkLines,type WalkLines,type SunStop} from '../roma/sun-stop.ts'
+import {createSunIsland} from '../roma/sun-island.ts'
+import {paveSunJunction,sunCrossLink,sunJunction} from '../roma/sun-yat-sen.ts'
 import {createReclaimedLanes} from '../roma/reclaimed-lanes.ts'
 import {isMarineRoad} from '../world/marine-roads.ts'
 import {isGardenPath,isLawn} from '../world/ground-cover.ts'
@@ -41,7 +45,22 @@ export class Avenue extends Group {
     for(const p of d.land)ground.polygon(p.points,-.024,2.001)
     for(const p of d.water)water.polygon(p.points,-.016,8)
     for(const p of d.parks)if(isLawn(p.id))parks.polygon(p.points,-.019,1)
-    const crossing=new Set(d.crossings.map(p=>p.id))
+    const junction=sunJunction(d.roads,alt,replacedWay)
+    const control=junction&&replacedWay!==708078919?sunApproach(d,alt):undefined
+    if(junction){
+      paveSunJunction(streets,this.props)
+      if(control){
+        const {x,z,yaw,stop}=control
+        paintSunStop(this.props,stop)
+        this.obstacles.push({x,z,yaw,width:.30,depth:.30,height:3.83})
+      }
+      const island=createSunIsland(d.parks)
+      if(island){
+        this.add(island.root)
+        this.obstacles.push(...island.obstacles)
+      }
+    }
+    const crossing=walkLines(d.crossings,d.paths)
     const junctions=new Map<number,number>()
     for(const r of d.roads)for(const id of r.nodes)junctions.set(id,(junctions.get(id)??0)+1)
     for(const r of d.paths){
@@ -57,7 +76,7 @@ export class Avenue extends Group {
         continue
       }
       streets.strip(strip,-.008+Math.max(-.001,Math.min(.001,r.layer*.0007)),2.05)
-      if(!isMarineRoad(r))this.details(r,crossing,junctions)
+      if(!isMarineRoad(r)&&!(junction&&sunCrossLink(r.id)))this.details(r,crossing,junctions,control?.stop)
     }
     ground.addTo(this,this.sidewalk)
     paths.addTo(this,this.walk)
@@ -75,7 +94,7 @@ export class Avenue extends Group {
     this.lamps.push(...this.dressing.lamps)
     this.obstacles.push(...this.dressing.obstacles)
   }
-  private details(r:Road,crossings:Set<number>,junctions:Map<number,number>){
+  private details(r:Road,crossings:WalkLines,junctions:Map<number,number>,stop?:SunStop){
     const {altitude:alt,x:cx,z:cz}=this.view
     const b=this.view.coverage
     const range=b?(x:number,z:number)=>Math.hypot(Math.max(0,b.west-x,x-b.east),Math.max(0,b.north-z,z-b.south))
@@ -100,21 +119,44 @@ export class Avenue extends Group {
       const start=(junctions.get(r.nodes[i-1])??0)>1?Math.min(len,5.8):0
       const end=len-((junctions.get(r.nodes[i])??0)>1?5.8:0)
       const room=end-start
-      if(room>.4 && Math.abs(y1-y0)<.16){
+      // Cut both edges back from the walk lines, including the extra
+      // projection of the outer kerb corner at a skewed crossing.
+      const opening=(id:number)=>{
+        const w=crossings.get(id)
+        if(!w||r.bridge)return 0
+        const skew=Math.abs(u*w.x+v*w.z),normal=Math.abs(u*w.z-v*w.x)
+        return normal>.6?(walkLine.edge+(edge+.14)*skew)/normal:0
+      }
+      const lo=Math.max(start,opening(r.nodes[i-1])),hi=Math.min(end,len-opening(r.nodes[i]))
+      const span=hi-lo,centre=(lo+hi)/2
+      if(span>.4 && Math.abs(y1-y0)<.16){
         for(const s of [-1,1]){
-          place((start+end)/2,s*(edge-.15),room,.016,.091,0xf7c555,.008)
-          place((start+end)/2,s*(edge+.07),room,.105,.14,0xb0ada5,.027)
-          if(r.bridge)place((start+end)/2,s*(edge+.03),room,.91,.21,0x9a9da2,.46)
+          place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
+          place(centre,s*(edge+.07),span,.105,.14,0xb0ada5,.027)
+          if(r.bridge)place(centre,s*(edge+.03),span,.91,.21,0x9a9da2,.46)
         }
       }
       if(!r.oneway||r.lanes>1){
         for(let l=2+((5.6-travelled%5.6)%5.6);l<len-1.2;l+=5.6){
           if(l<start || l>end)continue
-          place(l,0,2.25,.02,.098,0xeeeae1,.014)
+          const limit=stop&&r.nodes[i]===8676744419?stop.setback+stop.depth/2:walkLine.edge
+          const split=r.id===206824232&&r.lanes===3&&crossings.get(8676744420)
+          const lo=crossings.get(r.nodes[i-1])?Math.max(l-1.125,walkLine.edge+.25):l-1.125
+          const hi=crossings.get(r.nodes[i])?Math.min(l+1.125,len-limit-.2):l+1.125
+          if(hi-lo>.2){
+            const offsets=split?[-r.width/6,r.width/6]:[0]
+            for(const offset of offsets)place((lo+hi)/2,offset,hi-lo,.02,.098,0xeeeae1,.014)
+          }
         }
       }
       if(crossings.has(r.nodes[i-1]) && !r.bridge){
-        for(let q=-edge+.54;q<edge-.14;q+=.76)place(0,q,2.74,.021,.39,0xebece2,.014)
+        const walk=crossings.get(r.nodes[i-1])
+        if(walk){
+          for(const offset of [-walkLine.halfSpacing,walkLine.halfSpacing]){
+            this.props.stripe(a[0]+offset*walk.z,y0+.003,a[1]-offset*walk.x,
+              r.width-.70,walkLine.depth,0xebece2,Math.atan2(-walk.z,walk.x))
+          }
+        }else for(let q=-edge+.54;q<edge-.14;q+=.76)place(0,q,2.74,.021,.39,0xebece2,.014)
       }
       if(room>26 && r.oneway){
         const mid=start+room*.42

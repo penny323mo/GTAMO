@@ -27,6 +27,7 @@ export const walks:Walk[]=[
 ]
 export const findWalk=(id:string|null)=>walks.find(stop=>stop.id===id)
 
-// Share a fixed door-side start without replacing the player's saved guide stop.
+// Shared starting positions leave the player's saved guide stop intact.
 const busTrial=stop('zone-b',2,'新城B區','Zona B dos Novos Aterros Urbanos',[-476.16,399.74],[-478,396],.089)
-export const entryPoint=(id:string|null)=>id==='zone-b'?busTrial:findWalk(id)
+const sunTrial=stop('sun-yat-sen',2,'孫逸仙大馬路','Avenida Dr. Sun Yat-Sen',[-445.5,255],[-460.2,247.4],.165)
+export const entryPoint=(id:string|null)=>id==='zone-b'?busTrial:id==='sun-yat-sen'?sunTrial:findWalk(id)

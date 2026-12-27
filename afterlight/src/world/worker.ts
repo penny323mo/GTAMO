@@ -1,3 +1,4 @@
+import {attachCrossingTags} from './crossing-tags.ts'
 import type {City,Point} from './types.ts'
 import {routePoints} from './atlas.ts'
 import {refineMarineRoads,isMarineRoad} from './marine-roads.ts'
@@ -16,6 +17,7 @@ async function load(url:string,preloadStreet:boolean){
     ?new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')))
     :new Response(bytes)
   const data=await doc.json() as City
+  attachCrossingTags(data)
   if(preloadStreet)data.roads=refineMarineRoads(data.roads)
   index=new CityIndex(data)
   graph=new StreetNetwork(data)
