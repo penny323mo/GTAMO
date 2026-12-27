@@ -1,18 +1,25 @@
+import {scienceSquare} from '../roma/science-square.ts'
+import {createNamVanCrossing} from '../roma/nam-van-crossing.ts'
 import {sunApproach} from '../roma/sun-traffic.ts'
 import {paintSunStop,walkLine,walkLines,type WalkLines,type SunStop} from '../roma/sun-stop.ts'
 import {createSunIsland} from '../roma/sun-island.ts'
+import {createSunGarden} from '../roma/sun-garden.ts'
+import {sunRefugePaths} from '../roma/sun-refuge.ts'
 import {paveSunJunction,sunCrossLink,sunJunction} from '../roma/sun-yat-sen.ts'
 import {createReclaimedLanes} from '../roma/reclaimed-lanes.ts'
 import {isMarineRoad} from '../world/marine-roads.ts'
 import {isGardenPath,isLawn} from '../world/ground-cover.ts'
+import {paintFerreiraCrossings} from '../roma/ferreira-crossings.ts'
+import {openPlazaDrives} from '../roma/plaza-drives.ts'
 import {lawnTile} from '../roma/plaza-stone.ts'
 import {estuary} from './estuary.ts'
+import {forkNeighbours,forkSpans} from './fork-edges.ts'
 import {Streetscape} from '../city/streetscape.ts'
 import {DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
 import type {View} from '../world/stream.ts'
 import {romaDistance} from '../world/district.ts'
 import {ribbonData, type RoadKernel} from '../world/street.ts'
-import {distance,mix,type Point,type Road} from '../world/types.ts'
+import {distance,mix,type Feature,type Point,type Road} from '../world/types.ts'
 import {Faces,freeGroup,Props} from './geometry.ts'
 import {asphaltMaterial,pavementMaterial,type Surfaces} from './materials.ts'
 import type {Obstacle} from '../sim/physics.ts'
@@ -25,13 +32,14 @@ export class Avenue extends Group {
   private asphalt:MeshStandardMaterial
   private sidewalk:MeshStandardMaterial
   private walk:MeshStandardMaterial
+  private squareLights?:(night:number,wet:number)=>void
   private sea=estuary()
   private props=new Props()
   private dressing:Streetscape
   private view:View
   private reclaimed?:ReturnType<typeof createReclaimedLanes>
   private fullStreet:boolean
-  constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false){
+  constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false,islets:Feature[]=[]){
     super()
     this.view=view;this.fullStreet=fullStreet
     this.dressing=new Streetscape({...view,district:{...view.district,stops:[]}})
@@ -43,6 +51,7 @@ export class Avenue extends Group {
     const ground=new Faces(),water=new Faces(),parks=new Faces(),streets=new Faces(),paths=new Faces()
     water.polygon([[-20000,-20000],[-20000,20000],[20000,20000],[20000,-20000]],-1.7,10)
     for(const p of d.land)ground.polygon(p.points,-.024,2.001)
+    for(const p of islets)if(!d.land.some(l=>l.id===p.id))ground.polygon(p.points,-.024,2.001)
     for(const p of d.water)water.polygon(p.points,-.016,8)
     for(const p of d.parks)if(isLawn(p.id))parks.polygon(p.points,-.019,1)
     const junction=sunJunction(d.roads,alt,replacedWay)
@@ -63,10 +72,11 @@ export class Avenue extends Group {
     const crossing=walkLines(d.crossings,d.paths)
     const junctions=new Map<number,number>()
     for(const r of d.roads)for(const id of r.nodes)junctions.set(id,(junctions.get(id)??0)+1)
-    for(const r of d.paths){
+    for(const r of sunRefugePaths(d,alt,replacedWay)){
       if(r.tunnel||r.bridge||r.layer!==0)continue
       paths.strip(ribbonData(kernel,r,alt,-r.width/2,r.width/2),-.014,1.8)
     }
+    const flat=new Map<Road,Float32Array>()
     for(const r of d.roads){
       if(r.id===replacedWay)continue
       const half=r.width/2
@@ -76,8 +86,20 @@ export class Avenue extends Group {
         continue
       }
       streets.strip(strip,-.008+Math.max(-.001,Math.min(.001,r.layer*.0007)),2.05)
-      if(!isMarineRoad(r)&&!(junction&&sunCrossLink(r.id)))this.details(r,crossing,junctions,control?.stop)
+      if(!r.bridge&&!r.tunnel&&r.layer===0&&r.nodes.every(n=>alt.get(n)===0))flat.set(r,strip)
     }
+    paintFerreiraCrossings(streets,this.props,d,alt,replacedWay)
+    const forks=forkNeighbours(flat)
+    const square=scienceSquare(d,flat,replacedWay)
+    if(square){
+      this.add(square.root);this.obstacles.push(...square.obstacles)
+      this.squareLights=square.weather;this.lamps.push(...square.lamps)
+    }
+    for(const r of d.roads){
+      if(r.id===replacedWay||square?.owns(r)||isGardenPath(r.id)||isMarineRoad(r)||(junction&&sunCrossLink(r.id)))continue
+      this.details(r,crossing,junctions,control?.stop,forks.get(r),square?.arm(r))
+    }
+    openPlazaDrives(ground,water,d.roads,alt,replacedWay,streets)
     ground.addTo(this,this.sidewalk)
     paths.addTo(this,this.walk)
     water.addTo(this,this.sea.material)
@@ -85,6 +107,8 @@ export class Avenue extends Group {
     parks.addTo(this,new MeshStandardMaterial({map:turf,bumpMap:turf,bumpScale:.024,
       color:0xd0c6a1,side:DoubleSide,roughness:1})).name='NAPE · planted ground'
     streets.addTo(this,this.asphalt)
+    const margins=createNamVanCrossing(d.roads,alt,kernel,replacedWay)
+    if(margins)this.add(margins)
     if(replacedWay===undefined)this.localProps()
     this.props.emit(this)
     this.reclaimed=createReclaimedLanes(view,materials)
@@ -93,8 +117,13 @@ export class Avenue extends Group {
     this.add(this.dressing)
     this.lamps.push(...this.dressing.lamps)
     this.obstacles.push(...this.dressing.obstacles)
+    const garden=createSunGarden(d,alt,this.obstacles)
+    if(garden){
+      this.add(garden.root)
+      this.obstacles.push(...garden.obstacles)
+    }
   }
-  private details(r:Road,crossings:WalkLines,junctions:Map<number,number>,stop?:SunStop){
+  private details(r:Road,crossings:WalkLines,junctions:Map<number,number>,stop?:SunStop,fork?:Set<Float32Array>,approach=false){
     const {altitude:alt,x:cx,z:cz}=this.view
     const b=this.view.coverage
     const range=b?(x:number,z:number)=>Math.hypot(Math.max(0,b.west-x,x-b.east),Math.max(0,b.north-z,z-b.south))
@@ -128,12 +157,16 @@ export class Avenue extends Group {
         return normal>.6?(walkLine.edge+(edge+.14)*skew)/normal:0
       }
       const lo=Math.max(start,opening(r.nodes[i-1])),hi=Math.min(end,len-opening(r.nodes[i]))
-      const span=hi-lo,centre=(lo+hi)/2
-      if(span>.4 && Math.abs(y1-y0)<.16){
+      if(!approach&&hi-lo>.4 && Math.abs(y1-y0)<.16){
         for(const s of [-1,1]){
-          place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
-          place(centre,s*(edge+.07),span,.105,.14,0xb0ada5,.027)
-          if(r.bridge)place(centre,s*(edge+.03),span,.91,.21,0x9a9da2,.46)
+          const spans=fork?forkSpans(fork,a,u,v,s,edge,lo,hi):[[lo,hi]]
+          for(const [from,to] of spans){
+            const span=to-from,centre=(from+to)/2
+            if(span<=.4)continue
+            place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
+            place(centre,s*(edge+.07),span,.105,.14,0xb0ada5,.027)
+            if(r.bridge)place(centre,s*(edge+.03),span,.91,.21,0x9a9da2,.46)
+          }
         }
       }
       if(!r.oneway||r.lanes>1){
@@ -194,6 +227,7 @@ export class Avenue extends Group {
     }
   }
   weather(wet:number,night:number,camera?:Vector3){
+    this.squareLights?.(night,wet)
     this.dressing.update(camera??this.view,night,wet)
     this.reclaimed?.update(camera??this.view,wet)
     this.asphalt.roughness=1-.62*wet

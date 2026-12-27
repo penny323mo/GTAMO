@@ -1,0 +1,13 @@
+# Avenida 24 de Junho and the Sun Yat-Sen return
+
+## Requirement
+At the westbound start the south-east hotel corner must read as one curved architectural frontage. Preserve the OSM ring, canopy and collision walls. Avoid the repeated generic dark storefront modules at this crossing. No signage, imagery or invented entrances. The lift above the kerb and the depth of the stone and glazing should remain legible from both main approaches.
+
+## Survey and limits
+- Reviewed 2026-12-27 (Macau). [OSM 192179915](https://www.openstreetmap.org/way/192179915) supplies the plan. The south return runs from (-500.55,232.67) to (-492.31,232.59), followed by five segments to (-478.10,224.23) and two east-facing edges. Snapshot database time 2026-12-25 21:21:35 UTC. Mapping dates are not photo dates. © OpenStreetMap contributors, ODbL 1.0, see GEODATA.txt.
+- [Street-level building reference](https://mo.centanet.com/CentalineMacauImage/BuildingImg/2018090510433643.jpg?w=400), linked from the [neighbouring estate](https://mo.centanet.com/EstatesHandBook/details?id=60f4f7a1-8377-48e8-8b38-06310cc4e26d). Large warm panels, vertical divisions, dark horizontal inserts and circular metal accents. This view is not a frontal survey of all eight edges. Capture time, exact viewpoint, heading, publication, upload and database update unknown. No date inferred from the filename. Visual study only, no reproduction.
+- [DSAT 98](https://www.dsat.gov.mo/realtime_core4.aspx?cam_id=98&lang=tc) confirms the junction. See [the junction record](sun-yat-sen.md) for roadworks, signal uncertainty and the image survey. The camera is not a facade survey.
+- Design estimates include glazing placement, sizes, colour, lights, panel rhythm and position of the ornamental bands. Roundels use an original geometric arrangement. No current sign, tenancy or entrance inferred. No release credit towards the 200 checks.
+
+## Decision and acceptance
+Replace the generic surfaces on edges 8–15. Use the existing three levels of detail, shared weather materials and merged geometry. The coarse layer must already contain the whole shell with its recessed ground plane and reveals. Mitre every continuous course to the surveyed turns. The projecting upper moulding must have a visible underside. Set-back glazing, alternating solid pier bases, returns, warm panel relief and at least three recessed dark inlays must be detectable by raycast. No obstruction on either road. Preserve every earlier west-district regression, including the 120,000 triangle, 32 draw and 22 MiB ceilings. Compare the same public spawn, approach from the other side and a view north in actual browser frames.

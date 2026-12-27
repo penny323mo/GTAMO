@@ -1,6 +1,7 @@
 // Real worker, camera, cross-street stream transitions and renderer. No scene hooks in the release.
 import {chromium,webkit} from 'playwright'
 import {createServer} from 'vite'
+import {landmarkEyes} from './landmark-eyes.mjs'
 import {hotelEyes} from './hotel-eyes.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -93,6 +94,7 @@ const shots=[
  ['lotus-west',[-186,1.74,289],[-1408,21,782]],
  ['coast-east',[195,1.74,303],[922,21,1058]],
  ...hotelEyes,
+ ...(process.env.POINTS?landmarkEyes:[]),
  ['garden-exit',[-185.71,1.64,91.1],[-190,.2,93.4]],
  ['return',[19.84,2.03,-10.56],[49,1,-10.56]],
 ]

@@ -1,0 +1,3125 @@
+{
+  "source": {
+    "sha256": "6e71567d04fb55ea667bf888b5b48dd37f9074f6d6e4afcd6f952420bf8ff175",
+    "asOf": "2026-12-25T21:21:35Z",
+    "credit": "© OpenStreetMap contributors",
+    "licence": "ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/",
+    "url": "https://download.geofabrik.de/asia/china/macau/",
+    "streetsAccepted": 0,
+    "required": 200,
+    "supplementSha256": "b4bb2159d6bb3e1c94b44fbf16c70baf679140cf801541b7c7df8d4e5d4fdee2",
+    "citySha256": "5cab2d6077ea3fdd4765f80277ede4c770a1020df1407518b52cba96d0c30540"
+  },
+  "scene": {
+    "inventory": {
+      "buildings": 1353,
+      "roads": 1450,
+      "ordinary": 1279
+    },
+    "owned": [
+      164195448,
+      192179909,
+      192179913,
+      192179915,
+      192179917,
+      192179922,
+      192179929,
+      192179930,
+      192179934,
+      192179943,
+      192179954,
+      192179960,
+      192179976,
+      192179981,
+      192179982,
+      192179994,
+      192182404,
+      192182405,
+      231068755,
+      328757027,
+      328757029,
+      328757031,
+      328757034,
+      328757037,
+      328757044,
+      328757047,
+      334133641,
+      334133648,
+      334133654,
+      346900285,
+      356056416,
+      376509790,
+      378721696,
+      404194489,
+      422413327,
+      422413328,
+      422413329,
+      572077913,
+      572077915,
+      605485397,
+      605485398,
+      640261101,
+      667429625,
+      699456294,
+      807699986,
+      807699987,
+      807699988,
+      823044815,
+      823044818,
+      823044821,
+      826813133,
+      826813134,
+      826813135,
+      826813136,
+      826813158,
+      1024726900,
+      1024726904,
+      1024726905,
+      1024726906,
+      1024726907,
+      1024726908,
+      1026990111,
+      1026990112,
+      1026990113,
+      1026990114,
+      1026990115,
+      1026990116,
+      1026990117,
+      1201888817
+    ],
+    "fronts": [
+      192179923,
+      192179966,
+      192179979,
+      192180002,
+      960062015
+    ],
+    "modules": {
+      "school": [
+        192179930
+      ],
+      "hangKei": [
+        328757029,
+        328757034,
+        328757031,
+        192179960,
+        328757037
+      ],
+      "streets": [
+        192179909,
+        328757047,
+        328757044,
+        192179943,
+        328757027,
+        192179954,
+        334133641,
+        192179976,
+        192179982,
+        164195448,
+        667429625,
+        1201888817
+      ],
+      "xian": [
+        192179981
+      ],
+      "east": [
+        192179917
+      ],
+      "coast": [
+        231068755,
+        346900285,
+        376509790,
+        1024726900,
+        1024726904,
+        1024726905,
+        1024726906,
+        1024726907,
+        1024726908
+      ],
+      "promenade": [
+        404194489,
+        1026990111,
+        1026990112,
+        1026990113,
+        1026990114,
+        1026990115,
+        1026990116,
+        1026990117
+      ],
+      "casino": [
+        192179913,
+        192179915,
+        192179929,
+        192179934,
+        192179994,
+        378721696,
+        422413327,
+        422413329,
+        605485397,
+        605485398
+      ],
+      "lisboa": [
+        192182404,
+        192182405
+      ],
+      "hotel": [
+        807699986,
+        807699987,
+        807699988,
+        823044818,
+        823044821
+      ],
+      "boc": [
+        356056416,
+        699456294
+      ],
+      "covers": [
+        572077913,
+        572077915,
+        823044815,
+        826813135,
+        826813136,
+        826813158
+      ],
+      "station": [
+        826813133,
+        826813134
+      ],
+      "seaView": [
+        334133654,
+        334133648
+      ],
+      "oneCentral": [
+        192179922
+      ],
+      "lake": [
+        422413328
+      ],
+      "pavilion": [
+        640261101,
+        960062015
+      ],
+      "deck": [
+        192179923
+      ],
+      "homes": [
+        192180002,
+        192179979,
+        192179966
+      ]
+    },
+    "visits": [
+      {
+        "id": "roma",
+        "zh": "羅馬街",
+        "pt": "Rua de Roma",
+        "x": 24,
+        "z": -10.56,
+        "yaw": 1.570796326795,
+        "writesStop": true
+      },
+      {
+        "id": "xian",
+        "zh": "冼星海大馬路",
+        "pt": "Avenida Xian Xing Hai",
+        "x": 161.5,
+        "z": 28.52,
+        "yaw": -0.455877104895,
+        "writesStop": true
+      },
+      {
+        "id": "alameda",
+        "zh": "宋玉生公園北段",
+        "pt": "Parque Dr. Carlos d’Assumpção · Norte",
+        "x": -185.96,
+        "z": -20.1,
+        "yaw": 0.001662706306,
+        "writesStop": true
+      },
+      {
+        "id": "garden",
+        "zh": "宋玉生公園",
+        "pt": "Parque Dr. Carlos d’Assumpção",
+        "x": -185.45,
+        "z": 145.07,
+        "yaw": -3.139276167216,
+        "writesStop": true
+      },
+      {
+        "id": "lotus",
+        "zh": "觀音蓮花苑",
+        "pt": "Centro Ecuménico Kun Iam",
+        "x": -185.54,
+        "z": 272,
+        "yaw": 0.004681979054,
+        "writesStop": true
+      },
+      {
+        "id": "play",
+        "zh": "觀音像海濱休憩區",
+        "pt": "Zona de Lazer da Marginal da Estátua de Kun Iam",
+        "x": -104,
+        "z": 254,
+        "yaw": 0.950546840812,
+        "writesStop": true
+      },
+      {
+        "id": "art",
+        "zh": "澳門藝術博物館",
+        "pt": "Museu de Arte de Macau",
+        "x": 132.66,
+        "z": 70.657,
+        "yaw": 0.897651633389,
+        "writesStop": true
+      },
+      {
+        "id": "ccm",
+        "zh": "澳門文化中心",
+        "pt": "Centro Cultural de Macau",
+        "x": 197.785,
+        "z": 75.66,
+        "yaw": 0.548094258968,
+        "writesStop": true
+      },
+      {
+        "id": "star",
+        "zh": "星際酒店",
+        "pt": "Hotel Mundo de Estrelas",
+        "x": -479.15,
+        "z": -287.5,
+        "yaw": 0.298460532078,
+        "writesStop": true
+      },
+      {
+        "id": "arc",
+        "zh": "澳門凱旋門",
+        "pt": "L’Arc Macau",
+        "x": -464,
+        "z": -12,
+        "yaw": 2.75609878666,
+        "writesStop": true
+      },
+      {
+        "id": "wynn",
+        "zh": "永利澳門",
+        "pt": "Wynn Macau",
+        "x": -713.492,
+        "z": -270.026,
+        "yaw": 0.400373741801,
+        "writesStop": true
+      },
+      {
+        "id": "mgm",
+        "zh": "澳門美高梅",
+        "pt": "MGM Macau",
+        "x": -460.334,
+        "z": 381.08,
+        "yaw": -2.583680274636,
+        "writesStop": true
+      },
+      {
+        "id": "zone-b",
+        "zh": "新城B區",
+        "pt": "Zona B dos Novos Aterros Urbanos",
+        "x": -476.16,
+        "z": 399.74,
+        "yaw": -2.684382723894,
+        "writesStop": false
+      },
+      {
+        "id": "sun-yat-sen",
+        "zh": "孫逸仙大馬路",
+        "pt": "Avenida Dr. Sun Yat-Sen",
+        "x": -445.5,
+        "z": 255,
+        "yaw": -2.047956626809,
+        "writesStop": false
+      },
+      {
+        "id": "science",
+        "zh": "澳門科學館",
+        "pt": "Centro de Ciência de Macau",
+        "x": 317.59,
+        "z": 423.48,
+        "yaw": -0.750042548799,
+        "writesStop": false
+      },
+      {
+        "id": "grand-lisboa",
+        "zh": "新葡京",
+        "pt": "Grand Lisboa",
+        "x": -836.51,
+        "z": -444.47,
+        "yaw": 2.719173447035,
+        "writesStop": false
+      },
+      {
+        "id": "ferreira",
+        "zh": "亞馬喇前地",
+        "pt": "Praça de Ferreira do Amaral",
+        "x": -859.03,
+        "z": -360.1,
+        "yaw": 2.868442383642,
+        "writesStop": false
+      },
+      {
+        "id": "lisboa",
+        "zh": "葡京酒店",
+        "pt": "Hotel Lisboa",
+        "x": -810.69,
+        "z": -293.15,
+        "yaw": 2.764692411496,
+        "writesStop": false
+      },
+      {
+        "id": "macau-tower",
+        "zh": "澳門旅遊塔遠眺",
+        "pt": "Vista da Torre de Macau",
+        "x": -1258.03,
+        "z": 308.28,
+        "yaw": -1.480787927253,
+        "writesStop": false
+      },
+      {
+        "id": "tower-venue",
+        "zh": "旅遊塔會展娛樂中心",
+        "pt": "Centro de Convenções da Torre de Macau",
+        "x": -1737.26,
+        "z": 343.84,
+        "yaw": -1.018868725428,
+        "writesStop": false
+      },
+      {
+        "id": "wynn-lake",
+        "zh": "永利澳門表演湖",
+        "pt": "Lago de Espectáculos Wynn",
+        "x": -670.83,
+        "z": -217.47,
+        "yaw": -0.956178848848,
+        "writesStop": false
+      },
+      {
+        "id": "nam-van",
+        "zh": "南灣湖",
+        "pt": "Lago Nam Van",
+        "x": -1193.18,
+        "z": 356.33,
+        "yaw": -1.76485182022,
+        "writesStop": false
+      }
+    ],
+    "crossings": {
+      "carvalho": {
+        "main": [
+          22988070
+        ],
+        "bikes": [],
+        "lower": [],
+        "links": []
+      },
+      "amizade": {
+        "main": [
+          241886409,
+          317670569
+        ],
+        "bikes": [],
+        "lower": [],
+        "links": []
+      },
+      "saiVan": {
+        "main": [
+          138279939,
+          698529420,
+          164166938,
+          46510094
+        ],
+        "bikes": [
+          983838949,
+          983838954
+        ],
+        "lower": [
+          404512917,
+          404563703
+        ],
+        "links": [
+          138279940,
+          404512916
+        ]
+      },
+      "macau": {
+        "main": [
+          1319410181,
+          1319410182,
+          851359758,
+          635696593,
+          1319410178,
+          1319920280,
+          1319410180
+        ],
+        "bikes": [
+          635696635,
+          635696636
+        ],
+        "lower": [],
+        "links": [
+          867611259,
+          867611257
+        ]
+      }
+    }
+  },
+  "visits": [
+    {
+      "id": "roma",
+      "zh": "羅馬街",
+      "pt": "Rua de Roma",
+      "x": 24,
+      "z": -10.56,
+      "yaw": 1.570796326795,
+      "writesStop": true,
+      "lon": 113.552712,
+      "lat": 22.1894974,
+      "azimuth": 67.927
+    },
+    {
+      "id": "xian",
+      "zh": "冼星海大馬路",
+      "pt": "Avenida Xian Xing Hai",
+      "x": 161.5,
+      "z": 28.52,
+      "yaw": -0.455877104895,
+      "writesStop": true,
+      "lon": 113.55409,
+      "lat": 22.189637,
+      "azimuth": 184.047
+    },
+    {
+      "id": "alameda",
+      "zh": "宋玉生公園北段",
+      "pt": "Parque Dr. Carlos d’Assumpção · Norte",
+      "x": -185.96,
+      "z": -20.1,
+      "yaw": 0.001662706306,
+      "writesStop": true,
+      "lon": 113.5507905,
+      "lat": 22.1888647,
+      "azimuth": 157.832
+    },
+    {
+      "id": "garden",
+      "zh": "宋玉生公園",
+      "pt": "Parque Dr. Carlos d’Assumpção",
+      "x": -185.45,
+      "z": 145.07,
+      "yaw": -3.139276167216,
+      "writesStop": true,
+      "lon": 113.5513969,
+      "lat": 22.1874842,
+      "azimuth": 337.795
+    },
+    {
+      "id": "lotus",
+      "zh": "觀音蓮花苑",
+      "pt": "Centro Ecuménico Kun Iam",
+      "x": -185.54,
+      "z": 272,
+      "yaw": 0.004681979054,
+      "writesStop": true,
+      "lon": 113.5518587,
+      "lat": 22.1864216,
+      "azimuth": 157.659
+    },
+    {
+      "id": "play",
+      "zh": "觀音像海濱休憩區",
+      "pt": "Zona de Lazer da Marginal da Estátua de Kun Iam",
+      "x": -104,
+      "z": 254,
+      "yaw": 0.950546840812,
+      "writesStop": true,
+      "lon": 113.5525258,
+      "lat": 22.186849,
+      "azimuth": 103.465
+    },
+    {
+      "id": "art",
+      "zh": "澳門藝術博物館",
+      "pt": "Museu de Arte de Macau",
+      "x": 132.66,
+      "z": 70.657,
+      "yaw": 0.897651633389,
+      "writesStop": true,
+      "lon": 113.5539844,
+      "lat": 22.1891865,
+      "azimuth": 106.496
+    },
+    {
+      "id": "ccm",
+      "zh": "澳門文化中心",
+      "pt": "Centro Cultural de Macau",
+      "x": 197.785,
+      "z": 75.66,
+      "yaw": 0.548094258968,
+      "writesStop": true,
+      "lon": 113.5545879,
+      "lat": 22.1893656,
+      "azimuth": 126.524
+    },
+    {
+      "id": "star",
+      "zh": "星際酒店",
+      "pt": "Hotel Mundo de Estrelas",
+      "x": -479.15,
+      "z": -287.5,
+      "yaw": 0.298460532078,
+      "writesStop": true,
+      "lon": 113.5471813,
+      "lat": 22.1901075,
+      "azimuth": 140.827
+    },
+    {
+      "id": "arc",
+      "zh": "澳門凱旋門",
+      "pt": "L’Arc Macau",
+      "x": -464,
+      "z": -12,
+      "yaw": 2.75609878666,
+      "writesStop": true,
+      "lon": 113.5483215,
+      "lat": 22.1878533,
+      "azimuth": 0.014
+    },
+    {
+      "id": "wynn",
+      "zh": "永利澳門",
+      "pt": "Wynn Macau",
+      "x": -713.492,
+      "z": -270.026,
+      "yaw": 0.400373741801,
+      "writesStop": true,
+      "lon": 113.5451392,
+      "lat": 22.1891659,
+      "azimuth": 134.988
+    },
+    {
+      "id": "mgm",
+      "zh": "澳門美高梅",
+      "pt": "MGM Macau",
+      "x": -460.334,
+      "z": 381.08,
+      "yaw": -2.583680274636,
+      "writesStop": true,
+      "lon": 113.5497868,
+      "lat": 22.1845762,
+      "azimuth": 305.961
+    },
+    {
+      "id": "zone-b",
+      "zh": "新城B區",
+      "pt": "Zona B dos Novos Aterros Urbanos",
+      "x": -476.16,
+      "z": 399.74,
+      "yaw": -2.684382723894,
+      "writesStop": false,
+      "lon": 113.5497126,
+      "lat": 22.1843663,
+      "azimuth": 311.731
+    },
+    {
+      "id": "sun-yat-sen",
+      "zh": "孫逸仙大馬路",
+      "pt": "Avenida Dr. Sun Yat-Sen",
+      "x": -445.5,
+      "z": 255,
+      "yaw": -2.047956626809,
+      "writesStop": false,
+      "lon": 113.5494607,
+      "lat": 22.1856817,
+      "azimuth": 275.267
+    },
+    {
+      "id": "science",
+      "zh": "澳門科學館",
+      "pt": "Centro de Ciência de Macau",
+      "x": 317.59,
+      "z": 423.48,
+      "yaw": -0.750042548799,
+      "writesStop": false,
+      "lon": 113.5569318,
+      "lat": 22.1868613,
+      "azimuth": 200.902
+    },
+    {
+      "id": "grand-lisboa",
+      "zh": "新葡京",
+      "pt": "Grand Lisboa",
+      "x": -836.51,
+      "z": -444.47,
+      "yaw": 2.719173447035,
+      "writesStop": false,
+      "lon": 113.543398,
+      "lat": 22.1902083,
+      "azimuth": 2.13
+    },
+    {
+      "id": "ferreira",
+      "zh": "亞馬喇前地",
+      "pt": "Praça de Ferreira do Amaral",
+      "x": -859.03,
+      "z": -360.1,
+      "yaw": 2.868442383642,
+      "writesStop": false,
+      "lon": 113.5435031,
+      "lat": 22.1894258,
+      "azimuth": 353.578
+    },
+    {
+      "id": "lisboa",
+      "zh": "葡京酒店",
+      "pt": "Hotel Lisboa",
+      "x": -810.69,
+      "z": -293.15,
+      "yaw": 2.764692411496,
+      "writesStop": false,
+      "lon": 113.5441815,
+      "lat": 22.1890296,
+      "azimuth": 359.522
+    },
+    {
+      "id": "macau-tower",
+      "zh": "澳門旅遊塔遠眺",
+      "pt": "Vista da Torre de Macau",
+      "x": -1258.03,
+      "z": 308.28,
+      "yaw": -1.480787927253,
+      "writesStop": false,
+      "lon": 113.5423536,
+      "lat": 22.1824781,
+      "azimuth": 242.76999999999998
+    },
+    {
+      "id": "tower-venue",
+      "zh": "旅遊塔會展娛樂中心",
+      "pt": "Centro de Convenções da Torre de Macau",
+      "x": -1737.26,
+      "z": 343.84,
+      "yaw": -1.018868725428,
+      "writesStop": false,
+      "lon": 113.5381771,
+      "lat": 22.1805538,
+      "azimuth": 216.304
+    },
+    {
+      "id": "wynn-lake",
+      "zh": "永利澳門表演湖",
+      "pt": "Lago de Espectáculos Wynn",
+      "x": -670.83,
+      "z": -217.47,
+      "yaw": -0.956178848848,
+      "writesStop": false,
+      "lon": 113.5457141,
+      "lat": 22.1888709,
+      "azimuth": 212.712
+    },
+    {
+      "id": "nam-van",
+      "zh": "南灣湖",
+      "pt": "Lago Nam Van",
+      "x": -1193.18,
+      "z": 356.33,
+      "yaw": -1.76485182022,
+      "writesStop": false,
+      "lon": 113.5431115,
+      "lat": 22.1822961,
+      "azimuth": 259.046
+    }
+  ],
+  "sites": [
+    {
+      "id": 164195448,
+      "version": 22,
+      "edited": "2025-04-09T03:52:06Z",
+      "lon": 113.5548608,
+      "lat": 22.1917182,
+      "module": "streets",
+      "points": 49,
+      "zh": "澳門金沙",
+      "pt": "",
+      "heightInputM": 46.7,
+      "heightSource": "height",
+      "from": "xian",
+      "bearing": 19.028,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192179909,
+      "version": 11,
+      "edited": "2025-04-17T01:37:55Z",
+      "lon": 113.5541527,
+      "lat": 22.1899608,
+      "module": "streets",
+      "points": 5,
+      "zh": "澳門回歸賀禮陳列館",
+      "pt": "Museu das Ofertas sobre a Transferência de Soberania de Macau",
+      "heightInputM": 20.8,
+      "heightSource": "height",
+      "from": "xian",
+      "bearing": 10.219,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192179913,
+      "version": 11,
+      "edited": "2025-04-21T22:51:20Z",
+      "lon": 113.5486384,
+      "lat": 22.188565,
+      "module": "casino",
+      "points": 9,
+      "zh": "澳門凱旋門",
+      "pt": "",
+      "heightInputM": 52.0,
+      "heightSource": "height",
+      "from": "arc",
+      "bearing": 22.525,
+      "ref": "arc",
+      "gap": "短側主拱和落客入口須重拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192179915,
+      "version": 11,
+      "edited": "2025-04-23T00:02:09Z",
+      "lon": 113.5483361,
+      "lat": 22.1861796,
+      "module": "casino",
+      "points": 28,
+      "zh": "澳門美高梅",
+      "pt": "",
+      "heightInputM": 20.3,
+      "heightSource": "height",
+      "from": "sun-yat-sen",
+      "bearing": 295.428,
+      "ref": "mgm",
+      "gap": "入口雨篷、高度基準及轉角色溫需補拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192179917,
+      "version": 12,
+      "edited": "2025-04-17T01:37:55Z",
+      "lon": 113.5554863,
+      "lat": 22.1888342,
+      "module": "east",
+      "points": 24,
+      "zh": "澳門文化中心",
+      "pt": "Centro Cultural de Macau",
+      "heightInputM": 25.6,
+      "heightSource": "height",
+      "from": "ccm",
+      "bearing": 122.42,
+      "ref": "east",
+      "gap": "需確認上層連接、樓梯出入口、地面淨高及最新行人動線",
+      "visualApproval": false
+    },
+    {
+      "id": 192179922,
+      "version": 6,
+      "edited": "2023-11-12T12:05:58Z",
+      "lon": 113.5470092,
+      "lat": 22.1842328,
+      "module": "oneCentral",
+      "points": 7,
+      "zh": "澳門文華東方酒店",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "zone-b",
+      "bearing": 266.96500000000003,
+      "ref": "oneCentral",
+      "gap": "幕牆角度、燈帶及落客位需近照",
+      "visualApproval": false
+    },
+    {
+      "id": 192179923,
+      "version": 15,
+      "edited": "2025-04-23T00:02:09Z",
+      "lon": 113.5468241,
+      "lat": 22.1848678,
+      "module": "deck",
+      "points": 24,
+      "zh": "壹號湖畔",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "sun-yat-sen",
+      "bearing": 251.664,
+      "ref": "deck",
+      "gap": "店面、地台折角及服務口尺度未實測",
+      "visualApproval": false
+    },
+    {
+      "id": 192179929,
+      "version": 11,
+      "edited": "2025-07-29T11:56:17Z",
+      "lon": 113.5459651,
+      "lat": 22.1882797,
+      "module": "casino",
+      "points": 15,
+      "zh": "永利",
+      "pt": "",
+      "heightInputM": 94.5,
+      "heightSource": "height",
+      "from": "wynn-lake",
+      "bearing": 158.43,
+      "ref": "wynn",
+      "gap": "永利、萬利塔冠及簷篷標高未實測",
+      "visualApproval": false
+    },
+    {
+      "id": 192179930,
+      "version": 8,
+      "edited": "2023-08-25T09:35:01Z",
+      "lon": 113.5532802,
+      "lat": 22.1893116,
+      "module": "school",
+      "points": 6,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 24.6,
+      "heightSource": "height",
+      "from": "roma",
+      "bearing": 109.344,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192179934,
+      "version": 5,
+      "edited": "2025-04-23T00:02:09Z",
+      "lon": 113.5477496,
+      "lat": 22.1878993,
+      "module": "casino",
+      "points": 13,
+      "zh": "萬利酒店",
+      "pt": "",
+      "heightInputM": 177.5,
+      "heightSource": "height",
+      "from": "arc",
+      "bearing": 274.93399999999997,
+      "ref": "wynn",
+      "gap": "永利、萬利塔冠及簷篷標高未實測",
+      "visualApproval": false
+    },
+    {
+      "id": 192179943,
+      "version": 9,
+      "edited": "2023-08-25T09:35:01Z",
+      "lon": 113.5524009,
+      "lat": 22.1887704,
+      "module": "streets",
+      "points": 11,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 55.1,
+      "heightSource": "height",
+      "from": "roma",
+      "bearing": 201.729,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192179954,
+      "version": 9,
+      "edited": "2025-04-21T02:11:37Z",
+      "lon": 113.5520831,
+      "lat": 22.1894213,
+      "module": "streets",
+      "points": 10,
+      "zh": "建興龍廣場(興海閣)",
+      "pt": "",
+      "heightInputM": 55.1,
+      "heightSource": "height",
+      "from": "roma",
+      "bearing": 262.597,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192179960,
+      "version": 10,
+      "edited": "2023-12-18T05:12:02Z",
+      "lon": 113.5525967,
+      "lat": 22.1899035,
+      "module": "hangKei",
+      "points": 10,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 54.5,
+      "heightSource": "height",
+      "from": "roma",
+      "bearing": 345.194,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192179966,
+      "version": 2,
+      "edited": "2016-03-17T07:10:14Z",
+      "lon": 113.5471709,
+      "lat": 22.1846694,
+      "module": "homes",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "sun-yat-sen",
+      "bearing": 244.60899999999998,
+      "ref": "homes",
+      "gap": "分座轉角、平台後退與第七座平面仍有差異",
+      "visualApproval": false
+    },
+    {
+      "id": 192179976,
+      "version": 11,
+      "edited": "2024-10-02T03:59:58Z",
+      "lon": 113.5515928,
+      "lat": 22.1886165,
+      "module": "streets",
+      "points": 6,
+      "zh": "東南亞商業中心",
+      "pt": "Tong Nam Ah Central Comércio",
+      "heightInputM": 87.2,
+      "heightSource": "height",
+      "from": "alameda",
+      "bearing": 108.38,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192179979,
+      "version": 3,
+      "edited": "2017-08-10T07:46:00Z",
+      "lon": 113.5470158,
+      "lat": 22.1852226,
+      "module": "homes",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 139.8,
+      "heightSource": "levels",
+      "from": "sun-yat-sen",
+      "bearing": 258.602,
+      "ref": "homes",
+      "gap": "分座轉角、平台後退與第七座平面仍有差異",
+      "visualApproval": false
+    },
+    {
+      "id": 192179981,
+      "version": 12,
+      "edited": "2025-04-17T01:37:55Z",
+      "lon": 113.5539872,
+      "lat": 22.1887653,
+      "module": "xian",
+      "points": 8,
+      "zh": "金龍中心",
+      "pt": "Centro Golden Dragon",
+      "heightInputM": 91.4,
+      "heightSource": "height",
+      "from": "art",
+      "bearing": 179.646,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192179982,
+      "version": 10,
+      "edited": "2025-04-21T02:11:37Z",
+      "lon": 113.5512696,
+      "lat": 22.1892712,
+      "module": "streets",
+      "points": 6,
+      "zh": "建興龍廣場",
+      "pt": "Praça Kin Heng Long",
+      "heightInputM": 84.5,
+      "heightSource": "height",
+      "from": "alameda",
+      "bearing": 47.667,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192179994,
+      "version": 12,
+      "edited": "2025-04-21T22:51:20Z",
+      "lon": 113.5486689,
+      "lat": 22.1885844,
+      "module": "casino",
+      "points": 4,
+      "zh": "澳門凱旋門酒店",
+      "pt": "Hotel L'Arc Macau",
+      "heightInputM": 213.8,
+      "heightSource": "height",
+      "from": "arc",
+      "bearing": 23.875,
+      "ref": "arc",
+      "gap": "短側主拱和落客入口須重拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192180002,
+      "version": 3,
+      "edited": "2017-08-10T07:46:00Z",
+      "lon": 113.5464972,
+      "lat": 22.1858497,
+      "module": "homes",
+      "points": 7,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 139.8,
+      "heightSource": "levels",
+      "from": "arc",
+      "bearing": 220.298,
+      "ref": "homes",
+      "gap": "分座轉角、平台後退與第七座平面仍有差異",
+      "visualApproval": false
+    },
+    {
+      "id": 192182404,
+      "version": 14,
+      "edited": "2025-01-25T13:19:10Z",
+      "lon": 113.5434086,
+      "lat": 22.1907222,
+      "module": "lisboa",
+      "points": 26,
+      "zh": "新葡京",
+      "pt": "",
+      "heightInputM": 54.0,
+      "heightSource": "height",
+      "from": "grand-lisboa",
+      "bearing": 1.11,
+      "ref": "lisboa",
+      "gap": "塔冠、入口弧牆及框架需完工後多向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 192182405,
+      "version": 9,
+      "edited": "2024-12-04T04:02:53Z",
+      "lon": 113.5433705,
+      "lat": 22.1909966,
+      "module": "lisboa",
+      "points": 4,
+      "zh": "新葡京酒店",
+      "pt": "Hotel Grand Lisboa",
+      "heightInputM": 211.5,
+      "heightSource": "height",
+      "from": "grand-lisboa",
+      "bearing": 358.143,
+      "ref": "lisboa",
+      "gap": "塔冠、入口弧牆及框架需完工後多向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 231068755,
+      "version": 7,
+      "edited": "2022-07-25T07:43:13Z",
+      "lon": 113.5521429,
+      "lat": 22.1857795,
+      "module": "coast",
+      "points": 24,
+      "zh": "觀音蓮花苑",
+      "pt": "Centro de Ecuménico Kun Iam",
+      "heightInputM": 20.0,
+      "heightSource": "height",
+      "from": "lotus",
+      "bearing": 157.596,
+      "ref": "coast",
+      "gap": "雕塑側背、廊架密度和島身標高仍需多角度校準",
+      "visualApproval": false
+    },
+    {
+      "id": 328757027,
+      "version": 7,
+      "edited": "2025-04-21T02:11:37Z",
+      "lon": 113.5516272,
+      "lat": 22.1894062,
+      "module": "streets",
+      "points": 11,
+      "zh": "建興龍廣場",
+      "pt": "Praça Kin Heng Long",
+      "heightInputM": 13.5,
+      "heightSource": "height",
+      "from": "alameda",
+      "bearing": 55.207,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 328757029,
+      "version": 8,
+      "edited": "2023-08-25T09:35:01Z",
+      "lon": 113.5533415,
+      "lat": 22.1901754,
+      "module": "hangKei",
+      "points": 11,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 54.5,
+      "heightSource": "height",
+      "from": "xian",
+      "bearing": 307.679,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 328757031,
+      "version": 7,
+      "edited": "2023-12-18T05:12:02Z",
+      "lon": 113.552719,
+      "lat": 22.1896421,
+      "module": "hangKei",
+      "points": 10,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 54.5,
+      "heightSource": "height",
+      "from": "roma",
+      "bearing": 2.59,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 328757034,
+      "version": 7,
+      "edited": "2023-08-25T09:35:01Z",
+      "lon": 113.5534649,
+      "lat": 22.1898954,
+      "module": "hangKei",
+      "points": 11,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 54.5,
+      "heightSource": "height",
+      "from": "xian",
+      "bearing": 293.93600000000004,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 328757037,
+      "version": 4,
+      "edited": "2023-12-18T05:12:02Z",
+      "lon": 113.5531049,
+      "lat": 22.1899326,
+      "module": "hangKei",
+      "points": 12,
+      "zh": "恆基花園",
+      "pt": "Jardim Hang Kei",
+      "heightInputM": 13.5,
+      "heightSource": "height",
+      "from": "roma",
+      "bearing": 40.06,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 328757044,
+      "version": 7,
+      "edited": "2023-08-25T09:35:01Z",
+      "lon": 113.5522723,
+      "lat": 22.1890226,
+      "module": "streets",
+      "points": 10,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 55.1,
+      "heightSource": "height",
+      "from": "roma",
+      "bearing": 220.775,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 328757047,
+      "version": 5,
+      "edited": "2024-10-02T03:59:58Z",
+      "lon": 113.5522374,
+      "lat": 22.1888334,
+      "module": "streets",
+      "points": 8,
+      "zh": "東南亞花園",
+      "pt": "Tong Nam Ah Jardim",
+      "heightInputM": 13.6,
+      "heightSource": "height",
+      "from": "roma",
+      "bearing": 213.647,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 334133641,
+      "version": 7,
+      "edited": "2025-04-21T02:11:37Z",
+      "lon": 113.5519735,
+      "lat": 22.1896724,
+      "module": "streets",
+      "points": 10,
+      "zh": "建興龍廣場(建富閣)",
+      "pt": "Kin Fu Kuok",
+      "heightInputM": 55.1,
+      "heightSource": "height",
+      "from": "roma",
+      "bearing": 284.276,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 334133648,
+      "version": 9,
+      "edited": "2023-08-25T09:35:01Z",
+      "lon": 113.549599,
+      "lat": 22.1863266,
+      "module": "seaView",
+      "points": 23,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 55.4,
+      "heightSource": "height",
+      "from": "sun-yat-sen",
+      "bearing": 11.298,
+      "ref": "seaView",
+      "gap": "高低差有據，騎樓底及入口仍需同一輪量度",
+      "visualApproval": false
+    },
+    {
+      "id": 334133654,
+      "version": 7,
+      "edited": "2023-08-25T09:35:01Z",
+      "lon": 113.5495535,
+      "lat": 22.1863801,
+      "module": "seaView",
+      "points": 9,
+      "zh": "海景花園",
+      "pt": "Hoi Keng Jardim",
+      "heightInputM": 13.8,
+      "heightSource": "height",
+      "from": "sun-yat-sen",
+      "bearing": 7.058,
+      "ref": "seaView",
+      "gap": "高低差有據，騎樓底及入口仍需同一輪量度",
+      "visualApproval": false
+    },
+    {
+      "id": 346900285,
+      "version": 3,
+      "edited": "2023-08-25T09:35:01Z",
+      "lon": 113.5534121,
+      "lat": 22.1872155,
+      "module": "coast",
+      "points": 10,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 8.5,
+      "heightSource": "height",
+      "from": "play",
+      "bearing": 66.055,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 356056416,
+      "version": 8,
+      "edited": "2023-08-09T05:03:53Z",
+      "lon": 113.5428384,
+      "lat": 22.1898895,
+      "module": "boc",
+      "points": 9,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 166.0,
+      "heightSource": "height",
+      "from": "grand-lisboa",
+      "bearing": 238.55,
+      "ref": "boc",
+      "gap": "大堂轉角和地形基準需現地核實",
+      "visualApproval": false
+    },
+    {
+      "id": 376509790,
+      "version": 3,
+      "edited": "2022-01-26T04:40:52Z",
+      "lon": 113.5528614,
+      "lat": 22.1869954,
+      "module": "coast",
+      "points": 13,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "play",
+      "bearing": 64.905,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 378721696,
+      "version": 4,
+      "edited": "2025-04-23T00:02:09Z",
+      "lon": 113.547866,
+      "lat": 22.1877578,
+      "module": "casino",
+      "points": 7,
+      "zh": "萬利大樓",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "arc",
+      "bearing": 257.306,
+      "ref": "wynn",
+      "gap": "永利、萬利塔冠及簷篷標高未實測",
+      "visualApproval": false
+    },
+    {
+      "id": 404194489,
+      "version": 2,
+      "edited": "2025-01-13T08:23:13Z",
+      "lon": 113.5572189,
+      "lat": 22.187642,
+      "module": "promenade",
+      "points": 4,
+      "zh": "科學館前地廣場公廁",
+      "pt": "Sanitário Público do Largo do Centro de Ciências de Macau",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "science",
+      "bearing": 18.904,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 422413327,
+      "version": 6,
+      "edited": "2023-08-25T09:35:01Z",
+      "lon": 113.5480509,
+      "lat": 22.1897805,
+      "module": "casino",
+      "points": 14,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 162.5,
+      "heightSource": "height",
+      "from": "star",
+      "bearing": 111.99,
+      "ref": "star",
+      "gap": "原照定位與凱旋門重疊，不可用於入口定點",
+      "visualApproval": false
+    },
+    {
+      "id": 422413328,
+      "version": 1,
+      "edited": "2016-06-02T11:57:34Z",
+      "lon": 113.5450744,
+      "lat": 22.1885515,
+      "module": "lake",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "wynn",
+      "bearing": 185.609,
+      "ref": "lake",
+      "gap": "噴泉時間、招牌定位及燈飾需現場確認",
+      "visualApproval": false
+    },
+    {
+      "id": 422413329,
+      "version": 12,
+      "edited": "2025-04-19T00:46:11Z",
+      "lon": 113.5480579,
+      "lat": 22.1897972,
+      "module": "casino",
+      "points": 17,
+      "zh": "星際酒店",
+      "pt": "Hotel Mundo de Estrelas",
+      "heightInputM": 88.3,
+      "heightSource": "height",
+      "from": "star",
+      "bearing": 110.813,
+      "ref": "star",
+      "gap": "原照定位與凱旋門重疊，不可用於入口定點",
+      "visualApproval": false
+    },
+    {
+      "id": 572077913,
+      "version": 1,
+      "edited": "2018-03-22T13:41:29Z",
+      "lon": 113.5442469,
+      "lat": 22.1891096,
+      "module": "covers",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "lisboa",
+      "bearing": 37.279,
+      "ref": "covers",
+      "gap": "玻璃上蓋伸入估算車道處需量度，未開地下通行",
+      "visualApproval": false
+    },
+    {
+      "id": 572077915,
+      "version": 3,
+      "edited": "2025-01-12T09:50:13Z",
+      "lon": 113.5437901,
+      "lat": 22.1893835,
+      "module": "covers",
+      "points": 5,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "ferreira",
+      "bearing": 98.993,
+      "ref": "covers",
+      "gap": "玻璃上蓋伸入估算車道處需量度，未開地下通行",
+      "visualApproval": false
+    },
+    {
+      "id": 605485397,
+      "version": 5,
+      "edited": "2025-03-15T01:47:59Z",
+      "lon": 113.5483006,
+      "lat": 22.185584,
+      "module": "casino",
+      "points": 33,
+      "zh": "澳門美高梅",
+      "pt": "",
+      "heightInputM": 120.0,
+      "heightSource": "height",
+      "from": "sun-yat-sen",
+      "bearing": 264.839,
+      "ref": "mgm",
+      "gap": "入口雨篷、高度基準及轉角色溫需補拍",
+      "visualApproval": false
+    },
+    {
+      "id": 605485398,
+      "version": 1,
+      "edited": "2018-07-06T05:43:40Z",
+      "lon": 113.5484021,
+      "lat": 22.1854029,
+      "module": "casino",
+      "points": 21,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "sun-yat-sen",
+      "bearing": 254.213,
+      "ref": "mgm",
+      "gap": "入口雨篷、高度基準及轉角色溫需補拍",
+      "visualApproval": false
+    },
+    {
+      "id": 640261101,
+      "version": 1,
+      "edited": "2018-11-02T10:54:45Z",
+      "lon": 113.5412329,
+      "lat": 22.1813045,
+      "module": "pavilion",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "macau-tower",
+      "bearing": 221.656,
+      "ref": "pavilion",
+      "gap": "車棚方向及白碗相符，柱網、入口和平台標高未有竣工圖",
+      "visualApproval": false
+    },
+    {
+      "id": 667429625,
+      "version": 6,
+      "edited": "2025-04-17T01:37:55Z",
+      "lon": 113.5553494,
+      "lat": 22.1905,
+      "module": "streets",
+      "points": 14,
+      "zh": "澳門金沙酒店",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "ccm",
+      "bearing": 32.013,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 699456294,
+      "version": 8,
+      "edited": "2025-04-23T23:04:52Z",
+      "lon": 113.5428633,
+      "lat": 22.1898723,
+      "module": "boc",
+      "points": 11,
+      "zh": "中國銀行大廈",
+      "pt": "Edifício Banco da China",
+      "heightInputM": 116.3,
+      "heightSource": "height",
+      "from": "grand-lisboa",
+      "bearing": 235.995,
+      "ref": "boc",
+      "gap": "大堂轉角和地形基準需現地核實",
+      "visualApproval": false
+    },
+    {
+      "id": 807699986,
+      "version": 5,
+      "edited": "2024-09-05T02:48:53Z",
+      "lon": 113.5440712,
+      "lat": 22.189821,
+      "module": "hotel",
+      "points": 19,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 37.4,
+      "heightSource": "height",
+      "from": "ferreira",
+      "bearing": 53.243,
+      "ref": "hotel",
+      "gap": "兩翼翻新外觀與門廊高度未確認",
+      "visualApproval": false
+    },
+    {
+      "id": 807699987,
+      "version": 2,
+      "edited": "2023-08-09T05:03:53Z",
+      "lon": 113.5447842,
+      "lat": 22.1898431,
+      "module": "hotel",
+      "points": 9,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 37.3,
+      "heightSource": "height",
+      "from": "wynn",
+      "bearing": 333.985,
+      "ref": "hotel",
+      "gap": "兩翼翻新外觀與門廊高度未確認",
+      "visualApproval": false
+    },
+    {
+      "id": 807699988,
+      "version": 3,
+      "edited": "2024-09-05T02:48:53Z",
+      "lon": 113.5443761,
+      "lat": 22.1900728,
+      "module": "hotel",
+      "points": 8,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 76.8,
+      "heightSource": "height",
+      "from": "grand-lisboa",
+      "bearing": 98.463,
+      "ref": "hotel",
+      "gap": "兩翼翻新外觀與門廊高度未確認",
+      "visualApproval": false
+    },
+    {
+      "id": 823044815,
+      "version": 1,
+      "edited": "2020-07-05T05:23:44Z",
+      "lon": 113.5433013,
+      "lat": 22.1902366,
+      "module": "covers",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "grand-lisboa",
+      "bearing": 287.475,
+      "ref": "covers",
+      "gap": "玻璃上蓋伸入估算車道處需量度，未開地下通行",
+      "visualApproval": false
+    },
+    {
+      "id": 823044818,
+      "version": 1,
+      "edited": "2020-07-05T05:23:44Z",
+      "lon": 113.5441062,
+      "lat": 22.1892737,
+      "module": "hotel",
+      "points": 15,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "lisboa",
+      "bearing": 343.976,
+      "ref": "hotel",
+      "gap": "兩翼翻新外觀與門廊高度未確認",
+      "visualApproval": false
+    },
+    {
+      "id": 823044821,
+      "version": 1,
+      "edited": "2020-07-05T05:23:44Z",
+      "lon": 113.5450845,
+      "lat": 22.1895722,
+      "module": "hotel",
+      "points": 19,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "wynn",
+      "bearing": 352.864,
+      "ref": "hotel",
+      "gap": "兩翼翻新外觀與門廊高度未確認",
+      "visualApproval": false
+    },
+    {
+      "id": 826813133,
+      "version": 1,
+      "edited": "2020-07-16T03:58:02Z",
+      "lon": 113.5435577,
+      "lat": 22.1892641,
+      "module": "station",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "ferreira",
+      "bearing": 162.543,
+      "ref": "station",
+      "gap": "站位及連續雨篷寬度需竣工後實測",
+      "visualApproval": false
+    },
+    {
+      "id": 826813134,
+      "version": 1,
+      "edited": "2020-07-16T03:58:02Z",
+      "lon": 113.5432678,
+      "lat": 22.1893736,
+      "module": "station",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "ferreira",
+      "bearing": 256.604,
+      "ref": "station",
+      "gap": "站位及連續雨篷寬度需竣工後實測",
+      "visualApproval": false
+    },
+    {
+      "id": 826813135,
+      "version": 1,
+      "edited": "2020-07-16T03:58:02Z",
+      "lon": 113.5433433,
+      "lat": 22.1897314,
+      "module": "covers",
+      "points": 5,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "ferreira",
+      "bearing": 334.046,
+      "ref": "covers",
+      "gap": "玻璃上蓋伸入估算車道處需量度，未開地下通行",
+      "visualApproval": false
+    },
+    {
+      "id": 826813136,
+      "version": 1,
+      "edited": "2020-07-16T03:58:02Z",
+      "lon": 113.5433647,
+      "lat": 22.1897018,
+      "module": "covers",
+      "points": 5,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "ferreira",
+      "bearing": 334.981,
+      "ref": "covers",
+      "gap": "玻璃上蓋伸入估算車道處需量度，未開地下通行",
+      "visualApproval": false
+    },
+    {
+      "id": 826813158,
+      "version": 1,
+      "edited": "2020-07-16T03:58:02Z",
+      "lon": 113.5439947,
+      "lat": 22.1905697,
+      "module": "covers",
+      "points": 8,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "grand-lisboa",
+      "bearing": 56.962,
+      "ref": "covers",
+      "gap": "玻璃上蓋伸入估算車道處需量度，未開地下通行",
+      "visualApproval": false
+    },
+    {
+      "id": 960062015,
+      "version": 1,
+      "edited": "2021-07-01T10:23:32Z",
+      "lon": 113.5382446,
+      "lat": 22.181117,
+      "module": "pavilion",
+      "points": 19,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "tower-venue",
+      "bearing": 6.379,
+      "ref": "pavilion",
+      "gap": "車棚方向及白碗相符，柱網、入口和平台標高未有竣工圖",
+      "visualApproval": false
+    },
+    {
+      "id": 1024726900,
+      "version": 1,
+      "edited": "2022-01-26T04:40:52Z",
+      "lon": 113.5536903,
+      "lat": 22.1871721,
+      "module": "coast",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "play",
+      "bearing": 73.411,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1024726904,
+      "version": 1,
+      "edited": "2022-01-26T04:40:52Z",
+      "lon": 113.5549,
+      "lat": 22.1874355,
+      "module": "coast",
+      "points": 8,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "art",
+      "bearing": 154.034,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1024726905,
+      "version": 1,
+      "edited": "2022-01-26T04:40:52Z",
+      "lon": 113.5549594,
+      "lat": 22.1874438,
+      "module": "coast",
+      "points": 9,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "science",
+      "bearing": 287.593,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1024726906,
+      "version": 1,
+      "edited": "2022-01-26T04:40:52Z",
+      "lon": 113.5552278,
+      "lat": 22.1875471,
+      "module": "coast",
+      "points": 6,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "science",
+      "bearing": 293.372,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1024726907,
+      "version": 1,
+      "edited": "2022-01-26T04:40:52Z",
+      "lon": 113.555259,
+      "lat": 22.1875481,
+      "module": "coast",
+      "points": 5,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "science",
+      "bearing": 293.791,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1024726908,
+      "version": 1,
+      "edited": "2022-01-26T04:40:52Z",
+      "lon": 113.5555154,
+      "lat": 22.1877334,
+      "module": "coast",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "science",
+      "bearing": 303.469,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1026990111,
+      "version": 1,
+      "edited": "2022-02-02T11:10:28Z",
+      "lon": 113.5569817,
+      "lat": 22.18861,
+      "module": "promenade",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "science",
+      "bearing": 1.52,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1026990112,
+      "version": 1,
+      "edited": "2022-02-02T11:10:28Z",
+      "lon": 113.5569435,
+      "lat": 22.1883846,
+      "module": "promenade",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "science",
+      "bearing": 0.405,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1026990113,
+      "version": 1,
+      "edited": "2022-02-02T11:10:28Z",
+      "lon": 113.5504318,
+      "lat": 22.1836904,
+      "module": "promenade",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "zone-b",
+      "bearing": 135.26,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1026990114,
+      "version": 1,
+      "edited": "2022-02-02T11:10:28Z",
+      "lon": 113.5504999,
+      "lat": 22.1839062,
+      "module": "promenade",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "zone-b",
+      "bearing": 122.113,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1026990115,
+      "version": 1,
+      "edited": "2022-02-02T11:10:28Z",
+      "lon": 113.550575,
+      "lat": 22.1841508,
+      "module": "promenade",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "zone-b",
+      "bearing": 105.02,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1026990116,
+      "version": 1,
+      "edited": "2022-02-02T11:10:28Z",
+      "lon": 113.5506501,
+      "lat": 22.1843927,
+      "module": "promenade",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "mgm",
+      "bearing": 102.859,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1026990117,
+      "version": 1,
+      "edited": "2022-02-02T11:10:28Z",
+      "lon": 113.5507135,
+      "lat": 22.1846157,
+      "module": "promenade",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "mgm",
+      "bearing": 87.378,
+      "ref": "play",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 1201888817,
+      "version": 1,
+      "edited": "2023-08-25T09:35:01Z",
+      "lon": 113.5550305,
+      "lat": 22.1909128,
+      "module": "streets",
+      "points": 6,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 116.7,
+      "heightSource": "height",
+      "from": "xian",
+      "bearing": 34.47,
+      "ref": "central",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    }
+  ],
+  "bridges": [
+    {
+      "id": 22988070,
+      "version": 58,
+      "edited": "2026-12-18T07:00:11Z",
+      "bridge": "carvalho",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 2435.83,
+      "first": {
+        "lon": 113.5487172,
+        "lat": 22.1652405
+      },
+      "last": {
+        "lon": 113.5439073,
+        "lat": 22.1867769
+      },
+      "bearing": 348.252
+    },
+    {
+      "id": 46510094,
+      "version": 32,
+      "edited": "2025-01-01T12:30:19Z",
+      "bridge": "saiVan",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 1404.98,
+      "first": {
+        "lon": 113.5339039,
+        "lat": 22.1770447
+      },
+      "last": {
+        "lon": 113.5396476,
+        "lat": 22.1655418
+      },
+      "bearing": 155.064
+    },
+    {
+      "id": 138279939,
+      "version": 29,
+      "edited": "2025-05-07T03:44:02Z",
+      "bridge": "saiVan",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 637.74,
+      "first": {
+        "lon": 113.5337749,
+        "lat": 22.1769902
+      },
+      "last": {
+        "lon": 113.5301263,
+        "lat": 22.1813629
+      },
+      "bearing": 322.155
+    },
+    {
+      "id": 138279940,
+      "version": 20,
+      "edited": "2023-03-13T14:50:27Z",
+      "bridge": "saiVan",
+      "role": "links",
+      "ref": "bridges",
+      "metres": 461.12,
+      "first": {
+        "lon": 113.5352158,
+        "lat": 22.1796581
+      },
+      "last": {
+        "lon": 113.5339039,
+        "lat": 22.1770447
+      },
+      "bearing": 205.065
+    },
+    {
+      "id": 164166938,
+      "version": 27,
+      "edited": "2025-05-07T03:44:02Z",
+      "bridge": "saiVan",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 1404.26,
+      "first": {
+        "lon": 113.5395102,
+        "lat": 22.1654907
+      },
+      "last": {
+        "lon": 113.5337749,
+        "lat": 22.1769902
+      },
+      "bearing": 335.09
+    },
+    {
+      "id": 241886409,
+      "version": 26,
+      "edited": "2025-03-06T03:02:18Z",
+      "bridge": "amizade",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 3474.12,
+      "first": {
+        "lon": 113.5634474,
+        "lat": 22.1668969
+      },
+      "last": {
+        "lon": 113.5630457,
+        "lat": 22.198262
+      },
+      "bearing": 359.313
+    },
+    {
+      "id": 317670569,
+      "version": 22,
+      "edited": "2025-03-06T03:02:18Z",
+      "bridge": "amizade",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 3321.46,
+      "first": {
+        "lon": 113.5631985,
+        "lat": 22.1978439
+      },
+      "last": {
+        "lon": 113.5635183,
+        "lat": 22.1678534
+      },
+      "bearing": 179.427
+    },
+    {
+      "id": 404512916,
+      "version": 15,
+      "edited": "2020-02-09T08:27:16Z",
+      "bridge": "saiVan",
+      "role": "links",
+      "ref": "bridges",
+      "metres": 169.75,
+      "first": {
+        "lon": 113.5337749,
+        "lat": 22.1769902
+      },
+      "last": {
+        "lon": 113.5329413,
+        "lat": 22.178312
+      },
+      "bearing": 329.578
+    },
+    {
+      "id": 404512917,
+      "version": 13,
+      "edited": "2025-01-01T12:30:19Z",
+      "bridge": "saiVan",
+      "role": "lower",
+      "ref": "bridges",
+      "metres": 1845.0,
+      "first": {
+        "lon": 113.539514,
+        "lat": 22.165639
+      },
+      "last": {
+        "lon": 113.5316399,
+        "lat": 22.1805001
+      },
+      "bearing": 333.74
+    },
+    {
+      "id": 404563703,
+      "version": 15,
+      "edited": "2025-01-01T12:30:19Z",
+      "bridge": "saiVan",
+      "role": "lower",
+      "ref": "bridges",
+      "metres": 1847.86,
+      "first": {
+        "lon": 113.5316436,
+        "lat": 22.1805229
+      },
+      "last": {
+        "lon": 113.5395418,
+        "lat": 22.1656462
+      },
+      "bearing": 153.695
+    },
+    {
+      "id": 635696593,
+      "version": 23,
+      "edited": "2025-12-24T13:51:19Z",
+      "bridge": "macau",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 2267.81,
+      "first": {
+        "lon": 113.5727452,
+        "lat": 22.1912646
+      },
+      "last": {
+        "lon": 113.5731969,
+        "lat": 22.1708659
+      },
+      "bearing": 178.811
+    },
+    {
+      "id": 635696635,
+      "version": 20,
+      "edited": "2026-01-16T08:44:01Z",
+      "bridge": "macau",
+      "role": "bikes",
+      "ref": "bridges",
+      "metres": 3328.32,
+      "first": {
+        "lon": 113.5721928,
+        "lat": 22.1674739
+      },
+      "last": {
+        "lon": 113.5697062,
+        "lat": 22.1966373
+      },
+      "bearing": 355.453
+    },
+    {
+      "id": 635696636,
+      "version": 21,
+      "edited": "2026-01-16T08:44:01Z",
+      "bridge": "macau",
+      "role": "bikes",
+      "ref": "bridges",
+      "metres": 3343.14,
+      "first": {
+        "lon": 113.5697594,
+        "lat": 22.1966384
+      },
+      "last": {
+        "lon": 113.5721833,
+        "lat": 22.1673535
+      },
+      "bearing": 175.585
+    },
+    {
+      "id": 698529420,
+      "version": 9,
+      "edited": "2025-05-07T03:44:02Z",
+      "bridge": "saiVan",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 617.46,
+      "first": {
+        "lon": 113.5303798,
+        "lat": 22.1812769
+      },
+      "last": {
+        "lon": 113.5339039,
+        "lat": 22.1770447
+      },
+      "bearing": 142.214
+    },
+    {
+      "id": 851359758,
+      "version": 15,
+      "edited": "2025-12-22T13:12:28Z",
+      "bridge": "macau",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 1952.07,
+      "first": {
+        "lon": 113.5729208,
+        "lat": 22.170693
+      },
+      "last": {
+        "lon": 113.5731673,
+        "lat": 22.1883129
+      },
+      "bearing": 0.739
+    },
+    {
+      "id": 867611257,
+      "version": 7,
+      "edited": "2025-05-26T01:52:27Z",
+      "bridge": "macau",
+      "role": "links",
+      "ref": "bridges",
+      "metres": 215.6,
+      "first": {
+        "lon": 113.5731673,
+        "lat": 22.1883129
+      },
+      "last": {
+        "lon": 113.5727641,
+        "lat": 22.1902214
+      },
+      "bearing": 348.86
+    },
+    {
+      "id": 867611259,
+      "version": 6,
+      "edited": "2025-05-26T01:52:27Z",
+      "bridge": "macau",
+      "role": "links",
+      "ref": "bridges",
+      "metres": 165.92,
+      "first": {
+        "lon": 113.5722537,
+        "lat": 22.1926912
+      },
+      "last": {
+        "lon": 113.5727452,
+        "lat": 22.1912646
+      },
+      "bearing": 162.203
+    },
+    {
+      "id": 983838949,
+      "version": 4,
+      "edited": "2025-05-07T03:44:02Z",
+      "bridge": "saiVan",
+      "role": "bikes",
+      "ref": "bridges",
+      "metres": 2045.93,
+      "first": {
+        "lon": 113.5395325,
+        "lat": 22.1654905
+      },
+      "last": {
+        "lon": 113.5301277,
+        "lat": 22.181394
+      },
+      "bearing": 331.161
+    },
+    {
+      "id": 983838954,
+      "version": 5,
+      "edited": "2025-05-07T03:44:02Z",
+      "bridge": "saiVan",
+      "role": "bikes",
+      "ref": "bridges",
+      "metres": 2023.4,
+      "first": {
+        "lon": 113.530345,
+        "lat": 22.1812653
+      },
+      "last": {
+        "lon": 113.5396305,
+        "lat": 22.165538
+      },
+      "bearing": 151.2
+    },
+    {
+      "id": 1319410178,
+      "version": 8,
+      "edited": "2026-01-03T19:28:20Z",
+      "bridge": "macau",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 366.82,
+      "first": {
+        "lon": 113.5716189,
+        "lat": 22.1664294
+      },
+      "last": {
+        "lon": 113.5726298,
+        "lat": 22.1696038
+      },
+      "bearing": 16.515
+    },
+    {
+      "id": 1319410180,
+      "version": 8,
+      "edited": "2026-01-03T19:28:20Z",
+      "bridge": "macau",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 288.11,
+      "first": {
+        "lon": 113.5731969,
+        "lat": 22.1708659
+      },
+      "last": {
+        "lon": 113.5727433,
+        "lat": 22.1683038
+      },
+      "bearing": 189.356
+    },
+    {
+      "id": 1319410181,
+      "version": 4,
+      "edited": "2026-01-03T19:28:20Z",
+      "bridge": "macau",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 1009.53,
+      "first": {
+        "lon": 113.5731673,
+        "lat": 22.1883129
+      },
+      "last": {
+        "lon": 113.5696486,
+        "lat": 22.1966362
+      },
+      "bearing": 338.503
+    },
+    {
+      "id": 1319410182,
+      "version": 4,
+      "edited": "2026-01-03T19:28:20Z",
+      "bridge": "macau",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 676.41,
+      "first": {
+        "lon": 113.5698144,
+        "lat": 22.1966395
+      },
+      "last": {
+        "lon": 113.5727452,
+        "lat": 22.1912646
+      },
+      "bearing": 153.072
+    },
+    {
+      "id": 1319920280,
+      "version": 3,
+      "edited": "2025-12-22T13:12:28Z",
+      "bridge": "macau",
+      "role": "main",
+      "ref": "bridges",
+      "metres": 124.31,
+      "first": {
+        "lon": 113.5726298,
+        "lat": 22.1696038
+      },
+      "last": {
+        "lon": 113.5729208,
+        "lat": 22.170693
+      },
+      "bearing": 13.965
+    }
+  ],
+  "wayCount": 2901,
+  "projectedSha256": "e5e4bd285b8f9f18f995b9ca140ff2b9b3e17415596c28bbe4970235c38b633c",
+  "supplement": {
+    "ways": 119,
+    "marks": 22,
+    "landmarks": 1,
+    "busBays": 14,
+    "approaches": 3,
+    "pedestrianCrossings": 5
+  },
+  "references": {
+    "central": {
+      "file": "roma/central-audit.md",
+      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "works": "缺少竣工後同角度核實",
+      "reviewed": "2026-12-27",
+      "photos": []
+    },
+    "east": {
+      "file": "roma/east-audit.md",
+      "gap": "需確認上層連接、樓梯出入口、地面淨高及最新行人動線",
+      "works": "缺少竣工後同角度核實",
+      "reviewed": "2026-12-27",
+      "photos": []
+    },
+    "park": {
+      "file": "roma/plaza-drives.md",
+      "gap": "地庫車口淨距、坡度及完工後鋪面未有實測",
+      "works": "市政署改善四處車口和步道。https://www.gov.mo/zh-hant/news/1010912/",
+      "reviewed": "2026-12-27",
+      "photos": []
+    },
+    "coast": {
+      "file": "roma/kun-iam.md",
+      "gap": "雕塑側背、廊架密度和島身標高仍需多角度校準",
+      "works": "缺少竣工後同角度核實",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:20260724_Centro_Ecum%C3%A9nico_Kun_Iam.jpg",
+          "captured": "2026-07-24 15:45:13",
+          "uploadedUTC": "2026-09-21T07:55Z",
+          "published": null,
+          "lon": 113.5518722,
+          "lat": 22.1865278,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "play": {
+      "file": "roma-promenade.md",
+      "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "works": "缺少竣工後同角度核實",
+      "reviewed": "2026-12-27",
+      "photos": []
+    },
+    "science": {
+      "file": "roma/science-centre.md",
+      "gap": "欠側背近照與前地天幕標高",
+      "works": "十月拍攝後圍封狀態未知",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Macao_Science_Center_01-10-2026%281%29.jpg",
+          "captured": "2026-10-01 21:14:32",
+          "uploadedUTC": "2026-10-02T03:04Z",
+          "published": null,
+          "lon": 113.556886,
+          "lat": 22.18685,
+          "cameraAzimuth": 191.85,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Macao_Science_Center_01-10-2026%282%29.jpg",
+          "captured": "2026-10-01 21:14:16",
+          "uploadedUTC": "2026-10-02T03:04Z",
+          "published": null,
+          "lon": 113.556581,
+          "lat": 22.187311,
+          "cameraAzimuth": 155.56,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "tower": {
+      "file": "roma/macau-tower.md",
+      "gap": "結構剖面優先，舊機艙照片缺可靠方位及現況",
+      "works": "缺少竣工後同角度核實",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://marchouliston.com/SE_Asia_2012/Fullsize_pics/2012_10_01/IMG_1267_edited-1.jpg",
+          "captured": "2012-10-01 12:07:14",
+          "uploadedUTC": null,
+          "published": null,
+          "lon": null,
+          "lat": null,
+          "cameraAzimuth": null,
+          "licence": "study only, no reuse",
+          "inGame": false
+        }
+      ]
+    },
+    "venue": {
+      "file": "roma/tower-venue.md",
+      "gap": "欠近期廣場實拍，展板為原創",
+      "works": "缺少竣工後同角度核實",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Macau_Tower_exterior_16-03-2023.jpg",
+          "captured": "2023-03-16 17:48:12",
+          "uploadedUTC": "2023-03-16T15:17Z",
+          "published": null,
+          "lon": 113.538064,
+          "lat": 22.180594,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "namVan": {
+      "file": "roma/zone-b/nam-van-crossing.md",
+      "gap": "橋台、排水及防撞欄實物待查",
+      "works": "交通事務局 1709/2026 · 綠化保養。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=274543",
+      "reviewed": "2026-12-27",
+      "photos": []
+    },
+    "bridges": {
+      "file": "straits.md",
+      "gap": "通道中心線可以重投影，縱斷面、車道闊度和現地通行規則需分橋核實",
+      "works": "缺少竣工後同角度核實",
+      "reviewed": "2026-12-27",
+      "photos": []
+    },
+    "seaView": {
+      "file": "roma/zone-b/seaview.md",
+      "gap": "高低差有據，騎樓底及入口仍需同一輪量度",
+      "works": "交通事務局 3548/2026 · 12 月 16 至 31 日 18C01 附近重鋪行人路，未核實圍封及完工。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278191",
+      "reviewed": "2026-12-27",
+      "photos": []
+    },
+    "mgm": {
+      "file": "roma/west-audit.md",
+      "gap": "入口雨篷、高度基準及轉角色溫需補拍",
+      "works": "交通事務局 3548/2026 · 12 月 16 至 31 日 18C01 附近重鋪行人路，未核實圍封及完工。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278191",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=186969705",
+          "captured": "2026-03-20 11:29:43",
+          "uploadedUTC": "2026-03-25T06:10Z",
+          "published": null,
+          "lon": 113.549215,
+          "lat": 22.18568,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "wynn": {
+      "file": "roma/west-audit.md",
+      "gap": "永利、萬利塔冠及簷篷標高未實測",
+      "works": "交通事務局 2882/2026 · 仙德麗街等照明維修及 12 月 29 至 31 日夜間改道安排，未有完工相。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=276855",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=194331422",
+          "captured": "2026-06-22 20:12:21",
+          "uploadedUTC": "2026-06-22T12:14Z",
+          "published": null,
+          "lon": 113.543533,
+          "lat": 22.189458,
+          "cameraAzimuth": 154.04,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=191794990",
+          "captured": "2026-05-11 19:28:30",
+          "uploadedUTC": "2026-05-11T16:13Z",
+          "published": null,
+          "lon": 113.548339,
+          "lat": 22.187631,
+          "cameraAzimuth": 285.11,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "arc": {
+      "file": "roma/west-audit.md",
+      "gap": "短側主拱和落客入口須重拍",
+      "works": "缺少竣工後同角度核實",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=191794935",
+          "captured": "2026-05-11 19:28:23",
+          "uploadedUTC": "2026-05-11T16:12Z",
+          "published": null,
+          "lon": 113.548211,
+          "lat": 22.187669,
+          "cameraAzimuth": 36.82,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "star": {
+      "file": "roma/west-audit.md",
+      "gap": "原照定位與凱旋門重疊，不可用於入口定點",
+      "works": "缺少竣工後同角度核實",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=191794987",
+          "captured": "2026-05-11 19:29:54",
+          "uploadedUTC": "2026-05-11T16:13Z",
+          "published": null,
+          "lon": 113.548403,
+          "lat": 22.188461,
+          "cameraAzimuth": 349.17,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "lake": {
+      "file": "roma/wynn-lake.md",
+      "gap": "噴泉時間、招牌定位及燈飾需現場確認",
+      "works": "交通事務局 2882/2026 · 仙德麗街等照明維修及 12 月 29 至 31 日夜間改道安排，未有完工相。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=276855",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=187223579",
+          "captured": "2026-03-20 11:01:18",
+          "uploadedUTC": "2026-03-27T16:56Z",
+          "published": null,
+          "lon": 113.543767,
+          "lat": 22.189131,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=186390583",
+          "captured": "2026-03-18 14:59:26",
+          "uploadedUTC": "2026-03-18T08:04Z",
+          "published": null,
+          "lon": 113.542883,
+          "lat": 22.187296,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "deck": {
+      "file": "roma/zone-b/one-central-deck.md",
+      "gap": "店面、地台折角及服務口尺度未實測",
+      "works": "交通事務局 3548/2026 · 12 月 16 至 31 日 18C01 附近重鋪行人路，未核實圍封及完工。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278191",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=186351860",
+          "captured": "2026-03-17 18:40:52",
+          "uploadedUTC": "2026-03-17T15:19Z",
+          "published": null,
+          "lon": 113.54598,
+          "lat": 22.186265,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "oneCentral": {
+      "file": "roma/zone-b/one-central.md",
+      "gap": "幕牆角度、燈帶及落客位需近照",
+      "works": "交通事務局 3548/2026 · 12 月 16 至 31 日 18C01 附近重鋪行人路，未核實圍封及完工。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278191",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=186969705",
+          "captured": "2026-03-20 11:29:43",
+          "uploadedUTC": "2026-03-25T06:10Z",
+          "published": null,
+          "lon": 113.549215,
+          "lat": 22.18568,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "homes": {
+      "file": "roma/one-central-homes.md",
+      "gap": "分座轉角、平台後退與第七座平面仍有差異",
+      "works": "交通事務局 3548/2026 · 12 月 16 至 31 日 18C01 附近重鋪行人路，未核實圍封及完工。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278191",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=186969705",
+          "captured": "2026-03-20 11:29:43",
+          "uploadedUTC": "2026-03-25T06:10Z",
+          "published": null,
+          "lon": 113.549215,
+          "lat": 22.18568,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=157397088",
+          "captured": "2016-06-20 07:19",
+          "uploadedUTC": "2025-01-01T02:50Z",
+          "published": null,
+          "lon": 113.544777,
+          "lat": 22.183136,
+          "cameraAzimuth": null,
+          "licence": "CC BY 2.0",
+          "inGame": false
+        }
+      ]
+    },
+    "lisboa": {
+      "file": "roma/grand-lisboa.md",
+      "gap": "塔冠、入口弧牆及框架需完工後多向實拍",
+      "works": "未核實站位改動及行人隧道工程完工後的白線和實際通行淨空",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=186390581",
+          "captured": "2026-03-18 14:59:29",
+          "uploadedUTC": "2026-03-18T08:04Z",
+          "published": null,
+          "lon": 113.542883,
+          "lat": 22.187296,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "hotel": {
+      "file": "roma/lisboa-hotel.md",
+      "gap": "兩翼翻新外觀與門廊高度未確認",
+      "works": "酒店公告東翼翻新。https://hotelisboa.com/media/",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=186390581",
+          "captured": "2026-03-18 14:59:29",
+          "uploadedUTC": "2026-03-18T08:04Z",
+          "published": null,
+          "lon": 113.542883,
+          "lat": 22.187296,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "station": {
+      "file": "roma/ferreira-station.md",
+      "gap": "站位及連續雨篷寬度需竣工後實測",
+      "works": "未核實站位改動及行人隧道工程完工後的白線和實際通行淨空",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=186390581",
+          "captured": "2026-03-18 14:59:29",
+          "uploadedUTC": "2026-03-18T08:04Z",
+          "published": null,
+          "lon": 113.542883,
+          "lat": 22.187296,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "covers": {
+      "file": "roma/largo-covers.md",
+      "gap": "玻璃上蓋伸入估算車道處需量度，未開地下通行",
+      "works": "未核實站位改動及行人隧道工程完工後的白線和實際通行淨空",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=186390581",
+          "captured": "2026-03-18 14:59:29",
+          "uploadedUTC": "2026-03-18T08:04Z",
+          "published": null,
+          "lon": 113.542883,
+          "lat": 22.187296,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "pavilion": {
+      "file": "roma/lake-pavilions.md",
+      "gap": "車棚方向及白碗相符，柱網、入口和平台標高未有竣工圖",
+      "works": "缺少竣工後同角度核實",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=193588901",
+          "captured": "2026-06-09 15:15:09",
+          "uploadedUTC": "2026-06-09T14:11Z",
+          "published": null,
+          "lon": 113.541411,
+          "lat": 22.182286,
+          "cameraAzimuth": 194.98,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=129648873",
+          "captured": "2023-03-16 16:41:04",
+          "uploadedUTC": "2023-03-16T15:30Z",
+          "published": null,
+          "lon": 113.536956,
+          "lat": 22.180469,
+          "cameraAzimuth": 52.08,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "boc": {
+      "file": "roma/boc-macau.md",
+      "gap": "大堂轉角和地形基準需現地核實",
+      "works": "未核實站位改動及行人隧道工程完工後的白線和實際通行淨空",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=186390581",
+          "captured": "2026-03-18 14:59:29",
+          "uploadedUTC": "2026-03-18T08:04Z",
+          "published": null,
+          "lon": 113.542883,
+          "lat": 22.187296,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    }
+  },
+  "relations": [
+    {
+      "id": 2590433,
+      "version": 9,
+      "edited": "2022-12-28T13:09:43Z",
+      "ref": "science",
+      "members": [
+        [
+          192180039,
+          "inner"
+        ],
+        [
+          192179996,
+          "outer"
+        ]
+      ],
+      "name": "澳門科學館 Centro de Ciência de Macau",
+      "visualApproval": false
+    },
+    {
+      "id": 6279959,
+      "version": 6,
+      "edited": "2025-07-29T11:56:17Z",
+      "ref": "wynn",
+      "members": [
+        [
+          422413308,
+          "outer"
+        ],
+        [
+          422413309,
+          "inner"
+        ]
+      ],
+      "name": "永利澳門渡假村 Wynn Macau",
+      "visualApproval": false
+    },
+    {
+      "id": 7588101,
+      "version": 6,
+      "edited": "2025-04-20T01:30:12Z",
+      "ref": "namVan",
+      "members": [
+        [
+          484211669,
+          "outer"
+        ],
+        [
+          655072301,
+          "inner"
+        ],
+        [
+          655139190,
+          "inner"
+        ],
+        [
+          655139192,
+          "inner"
+        ],
+        [
+          655139194,
+          "inner"
+        ]
+      ],
+      "name": "南灣湖 Lago Nam Van",
+      "visualApproval": false
+    },
+    {
+      "id": 10366309,
+      "version": 4,
+      "edited": "2024-08-20T08:19:39Z",
+      "ref": "venue",
+      "members": [
+        [
+          64933979,
+          "outer"
+        ]
+      ],
+      "name": "澳門旅遊塔會展娛樂中心 Macau Tower Convention and Entertainment Centre",
+      "visualApproval": false
+    },
+    {
+      "id": 10677169,
+      "version": 6,
+      "edited": "2023-10-18T17:15:04Z",
+      "ref": "east",
+      "members": [
+        [
+          192179918,
+          "outer"
+        ],
+        [
+          770372402,
+          "outer"
+        ]
+      ],
+      "name": "澳門藝術博物館 Museu de Arte de Macau",
+      "visualApproval": false
+    },
+    {
+      "id": 11551012,
+      "version": 4,
+      "edited": "2025-04-21T02:11:37Z",
+      "ref": "park",
+      "members": [
+        [
+          192179902,
+          "outer"
+        ],
+        [
+          192179905,
+          "outer"
+        ]
+      ],
+      "name": "宋玉生公園 Parque Dr. Carlos D'Assumpção",
+      "visualApproval": false
+    },
+    {
+      "id": 13857747,
+      "version": 4,
+      "edited": "2024-09-05T02:48:53Z",
+      "ref": "hotel",
+      "members": [
+        [
+          192182406,
+          "outer"
+        ],
+        [
+          1035510714,
+          "outer"
+        ],
+        [
+          1035510715,
+          "outer"
+        ]
+      ],
+      "name": null,
+      "visualApproval": false
+    },
+    {
+      "id": 21176879,
+      "version": 1,
+      "edited": "2026-08-02T07:43:20Z",
+      "ref": "tower",
+      "members": [
+        [
+          1546674399,
+          "outer"
+        ],
+        [
+          848199020,
+          "outer"
+        ],
+        [
+          848284268,
+          "outer"
+        ]
+      ],
+      "name": "澳門旅遊塔 Macau Tower",
+      "visualApproval": false
+    }
+  ]
+}

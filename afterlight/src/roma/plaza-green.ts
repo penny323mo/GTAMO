@@ -1,3 +1,4 @@
+import {cullRigidInstances} from '../render/instance-frustum.ts'
 import {
  Color,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,Vector3,
 } from 'three'
@@ -7,6 +8,7 @@ import type {Obstacle} from '../sim/physics.ts'
 import {projectToSegment,type Point} from '../world/types.ts'
 import {Form,random,tau,type V} from './furnish-form.ts'
 import {awayFromDeck,lake,basin} from './plaza-profile.ts'
+import {besideDriveWalk} from './plaza-drives.ts'
 import {plazaWays} from './plaza-data.ts'
 
 export const parkPaths=Object.entries(plazaWays)
@@ -125,6 +127,7 @@ export function plants(parent:Group,name:string,geometry:ReturnType<typeof palm>
  const m=new Matrix4(),s=new Vector3(),c=new Color()
  const instanceData:{model:Matrix4;colour:Color;x:number;z:number}[]=[]
  mesh.receiveShadow=true;mesh.castShadow=name==='palm';mesh.name='park · '+name
+ if(name==='palm')cullRigidInstances(mesh)
  locations.forEach(([x,z],i)=>{
    const k=size*(.82+rng()*.36)
    m.makeRotationY(tau*rng()).scale(s.set(k,k*(.81+.39*rng()),k)).setPosition(x,0,z)
@@ -198,6 +201,22 @@ export function greenery(parent:Group,colliders:Obstacle[]){
       const p:Point=[x+(rng()-.5)*2.54,z+(rng()-.5)*2.28]
       if(contains(...p,lake)&&awayFromDeck(...p,.71))ground.push(p)
     }
+ }
+ // Move only the trees touching the rerouted paths. Do this after
+ // deterministic planting so unrelated tree colours and positions stay fixed.
+ for(const t of sites){
+   if(!besideDriveWalk(t.x,t.z,.45))continue
+   let placed=false
+   for(let n=1;n<=22&&!placed;n++)for(const shift of [0,-1,1,-2,2]){
+     const x=t.x+Math.sign(-186-t.x)*n*.51,z=t.z+shift*.91
+     if(!space(x,z,.74)||besideDriveWalk(x,z,.54))continue
+     if(sites.some(q=>q!==t&&Math.hypot(x-q.x,z-q.z)<3.1))continue
+     t.x=x;t.z=z;placed=true;break
+   }
+ }
+ for(let i=ground.length-1;i>=0;i--){
+   const [x,z]=ground[i]
+   if(besideDriveWalk(x,z,.4))ground.splice(i,1)
  }
  const trees=grove(parent,colliders,sites)
  const palmTrees=plants(parent,'palm',palm(),palms,1.05,rng)

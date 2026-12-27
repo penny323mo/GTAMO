@@ -77,7 +77,7 @@ export function makeGuide(data:MapData,cancel:()=>void,go:(s:Walk)=>void){
     }
   }
   jump.onclick=()=>{
-    if(jump.disabled||!dialog.open)return
+    if(jump.hidden||jump.disabled||!dialog.open)return
     jump.disabled=close.disabled=true
     dialog.setAttribute('aria-busy','true')
     jump.querySelector('span')!.textContent='前往中…'
@@ -86,11 +86,12 @@ export function makeGuide(data:MapData,cancel:()=>void,go:(s:Walk)=>void){
   function finish(){
     resize.disconnect()
     if(dialog.open)dialog.close()
-    jump.disabled=close.disabled=false
+    jump.hidden=jump.disabled=close.disabled=false
     dialog.removeAttribute('aria-busy')
   }
   return {
-    open(p:Position){
+    open(p:Position,viewOnly=false){
+      jump.hidden=viewOnly
       player={x:p.x,z:p.z}
       const current=asPoint(p)
       const closest=walks.reduce((a,b)=>distance(b.point,current)<distance(a.point,current)?b:a)

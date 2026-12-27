@@ -2,7 +2,7 @@ import {type Forms,type XYZ,turn} from './coast-kit.ts'
 
 // Original bronze study. Crown and scarf turn towards the same side. The
 // bowed head, folded wrists and flared mantle retain a centre-facing stance.
-const amber=0xb77c35,glint=0xe1ad5d,dark=0x56331a,ochre=0x7a471d
+const amber=0x81542e,glint=0xc2975c,dark=0x382416,ochre=0x543521
 type Row=[number,number,number,number,number]
 const robe:Row[]=[
   [12,.0,.0,2.74,2.28],[12.25,.0,.0,2.65,2.17],[12.5,.0,.0,2.27,2.04],
@@ -34,22 +34,22 @@ export function figure(b:Forms,x:number,z:number,near:boolean,mid=false){
     const [y,cx,cz,w,d]=sample(robe,t)
     const phase=a*12+2.1*Math.sin(3.83*t)+Math.cos(a*3+t*5)*.65
     const pleat=(.115*Math.cos(phase)+.035*Math.sin(phase*2))*(1-t*.73)+lift
-    const waist=.94-.157*Math.sin(t*Math.PI)
+    const waist=.94-.126*Math.sin(t*Math.PI)
     return p(cx+Math.sin(a)*(w+pleat)*waist,y,cz+Math.cos(a)*(d+pleat)*.97)
   }
   b.patch(near?96:mid?58:18,near?52:mid?33:18,(u,v)=>field(u*turn,v),amber,'gold',true,
-    (u,v)=>.88+.10*Math.cos(u*turn*12+Math.sin(v*4)*2)+.045*Math.sin(v*18))
+    (u,v)=>.8+.215*Math.cos(u*turn*12+Math.sin(v*4)*2)+.057*Math.sin(v*18))
   b.patch(near?58:mid?26:12,near?43:mid?16:10,(u,v)=>{
     const [y,cx,cz,w,d]=sample(head,v),a=turn*u,q=Math.cos(a)
     const nose=q<0?.248*Math.exp(-Math.pow(Math.sin(a)/.148,2)-Math.pow((y-27.78)/.329,2)):0
     return face(cx+w*Math.sin(a),y,cz+d*q-nose)
-  },glint,'gold',true)
+  },amber,'gold',true,(_,v)=>.6+.35*Math.sin(v*Math.PI))
   // The crest leans away from the forehead, then bends back in at the tip.
   b.patch(near?46:mid?25:12,near?20:mid?11:7,(u,v)=>{
     const a=u*turn,r=Math.max(.021,Math.pow(1-v*v,.338))
     const t=Math.cos(a),w=1-.22*v+.044*Math.sin(5*a+v)
     const h=28.99-1.78*Math.pow((t+1)*.5,1.18)
-    return p(-.073-1.24*v*v+.21*Math.pow(v,6)+.29*(1-v)*t+r*w*Math.sin(a),
+    return p(-.073-1.6*v*v+.74*Math.pow(v,9)+.29*(1-v)*t+r*w*Math.sin(a),
       h+(32-h)*v,.028-.66*v+r*(1.213-.379*v)*t)
   },ochre,'gold',true,(u,v)=>.71+.34*v+.052*Math.cos(u*turn*7))
   for(const side of [-1,1]){
@@ -135,13 +135,13 @@ export function mantle(b:Forms,x:number,z:number,detail:boolean){
     const drape=(u:number,v:number):XYZ=>{
       const q=Math.PI*2*u,fold=Math.sin(v*Math.PI)
       const width=.83+.51*fold+1.87*v*v+(wind?2.46*Math.pow(v,8):0)
-      const thick=.127+.298*fold+.089*v
+      const thick=.128+.35*fold+.095*v
       const lip=wind?Math.pow(v,16)*.98:.105*v*v
       const drop=9.39*v-.47*v*v*v
       const extension=Math.pow(v,wind?6:3)
       const depth=.945-.767*v+.226*fold
       const drape=(1-extension)*Math.sin(q),curl=extension*Math.sin(q)
-      return [x+side*(width+(.446+.257*fold-.272*v)*drape+.113*curl)+.246*Math.cos(4*v),
+      return [x+side*(width+(.51+.325*fold-.299*v)*drape+.113*curl)+.246*Math.cos(4*v),
         24.22-drop+.221*Math.cos(q)+lip+.183*Math.sin(v*5)+.29*curl,
         z-1.272+2.07*v*v+.416*Math.sin(5*v)+depth*Math.cos(q)+thick*Math.sin(2*q)*.42]
     }

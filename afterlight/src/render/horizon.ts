@@ -3,6 +3,8 @@
  */
 import {DoubleSide,DynamicDrawUsage,Group,Mesh,MeshStandardMaterial,type BufferGeometry} from 'three'
 import {Envelope,facadeStyle,findPodiums,normalize} from '../city/footprint.ts'
+import {addBowl,lakeShell} from '../roma/lake-pavilions.ts'
+import {distantDeck} from '../roma/one-central-deck.ts'
 import {FacadeSheets} from '../city/facade-surface.ts'
 import type {District} from '../world/types.ts'
 import type {Scenery} from '../world/district.ts'
@@ -37,13 +39,14 @@ export class Horizon extends Group{
   private buildings=new Set<number>()
   private roads=new Set<number>()
   private hideBuildings=new Set<number>()
+  private detailed=new Set<number>()
   private hideRoads=new Set<number>()
   private elevations:Coarse
   private road:Coarse
   private roofs:(set:Set<number>)=>void
   private fronts:(set:Set<number>)=>void
   private surface:(set:Set<number>)=>void
-  constructor(data:Scenery,kernel:RoadKernel,claimed:ReadonlySet<number>){
+  constructor(data:Scenery,kernel:RoadKernel,claimed:ReadonlySet<number>,customFronts?:ReadonlySet<number>){
     super()
     this.name='皇朝區 · 遠景'
     const shells=new Envelope(),windows=new FacadeSheets(),tarmac=new Faces()
@@ -53,6 +56,16 @@ export class Horizon extends Group{
     findPodiums(solids)
     for(let j=0;j<solids.length;j++){
       const source=buildings[j],solid=solids[j],{id,base,height,points}=solid
+      if(customFronts?.has(id)){
+        const start=shells.count
+        const stage=lakeShell(source)==='bowl'
+        if(stage)addBowl(shells,points)
+        else distantDeck(shells,points,height)
+        caps.push({id,start,end:shells.count})
+        this.buildings.add(id)
+        if(!stage)this.detailed.add(id)
+        continue
+      }
       const {civic,color}=facadeStyle(source,solid)
       const span=height-base,raw=source.levels?span/source.levels:0
       const rows=Math.max(1,Math.round(span/(raw>2.45&&raw<5.2?raw:civic?3.85:3.25)))
@@ -94,13 +107,24 @@ export class Horizon extends Group{
     this.fronts=layer(this.elevations,faces)
     this.surface=layer(this.road,ways)
     this.add(roof,this.elevations,this.road)
+    if(this.detailed.size)this.roofs(this.detailed)
   }
-  visibleBuilding(id:number){return this.buildings.has(id)&&!this.hideBuildings.has(id)}
+  private refreshShells(){
+    this.roofs(this.detailed.size?new Set([...this.hideBuildings,...this.detailed]):this.hideBuildings)
+  }
+  canTakeFront(id:number){return this.buildings.has(id)&&!this.hideBuildings.has(id)}
+  setDetailed(id:number,active:boolean){
+    if(this.detailed.has(id)===active)return
+    if(active)this.detailed.add(id)
+    else this.detailed.delete(id)
+    this.refreshShells()
+  }
+  visibleBuilding(id:number){return this.canTakeFront(id)&&!this.detailed.has(id)}
   visibleRoad(id:number){return this.roads.has(id)&&!this.hideRoads.has(id)}
   replace(d:District){
     this.hideBuildings=new Set(d.buildings.map(b=>b.id))
     this.hideRoads=new Set(d.roads.map(r=>r.id))
-    this.roofs(this.hideBuildings)
+    this.refreshShells()
     this.fronts(this.hideBuildings)
     this.surface(this.hideRoads)
   }

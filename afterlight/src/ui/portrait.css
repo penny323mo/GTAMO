@@ -40,7 +40,7 @@
  #backToStreet{font-size:13px}
  .orbit-hint{left:var(--l);bottom:var(--b)}
 }
-body[data-focus=street] :is(#objective,#cash,#waypoint,#compass,#sound,.world-lab){display:none!important}
+body[data-focus=street] :is(#objective,#cash,#waypoint,#sound,.world-lab){display:none!important}
 @media(pointer:coarse),(max-width:780px){
  #heroView{width:44px;height:44px}
  body[data-focus=street] #touch .run{left:auto;right:var(--r);width:70px;height:70px;bottom:calc(var(--b) + 8px);background:#12272e85}

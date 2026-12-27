@@ -48,14 +48,21 @@ export function napePreload(index:CityIndex,heights:Elevations,marine:Road[]=[])
   const core=index.select(x,z,radius+(coverage.east-coverage.west)/2,radius+(coverage.south-coverage.north)/2)
   const resident={...pack(core,heights,{x,z,id:0}),coverage}
   const wide=index.select(-188,0,1230,930)
+  // Follow the westbound avenue to the Sai Van Bridge turn. Its 400 m
+  // sightline extends past x=-2100. Stop beyond the west shore, and keep
+  // the northern city out of this extra strip (x -2700..-1418, z -200..930).
+  const saiVan=index.select(-2059,365,641,565)
+  const buildings=new Map(wide.buildings.map(b=>[b.id,b]))
+  for(const b of saiVan.buildings)buildings.set(b.id,b)
   // Keep all bridge legs and heights in the one-time backdrop packet.
   // The navigation window still owns only the roads near the player.
   const lanes=new Map(wide.roads.map(r=>[r.id,r]))
+  for(const r of saiVan.roads)lanes.set(r.id,r)
   for(const r of marine)lanes.set(r.id,r)
   const roads=[...lanes.values()]
   const {altitude}=pack({...wide,roads},heights,{x,z,id:0})
   const {parks,paths,land,water}=wide
-  const scenery:Scenery={buildings:wide.buildings,roads,marine,altitude,taipa:taipaBackdrop(index),ground:{parks,paths,land,water}}
+  const scenery:Scenery={buildings:[...buildings.values()],roads,marine,altitude,taipa:taipaBackdrop(index),ground:{parks,paths,land,water}}
   return {resident,scenery}
 }
 export function romaDistance(x:number,z:number){

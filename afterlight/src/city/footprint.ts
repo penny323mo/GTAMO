@@ -8,6 +8,7 @@ import {
 } from 'three';
 import { Batch, ComponentPool, balcony, condenser, emitArcade, sample, type BuildingCollider, type BuildingPlacement, type Detail, type PackedPart } from './architecture.ts';
 import { SignAtlas, SignFaces, type ShopAnchor } from './shop-signs.ts';
+import { addBowl, lakeShell } from '../roma/lake-pavilions.ts';
 import { FacadeSheets } from './facade-surface.ts';
 
 type Point = [number, number];
@@ -384,13 +385,13 @@ export function facadeStyle(source:MappedBuilding,solid:MappedCollider){
   return {civic,color};
 }
 
-function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollider[], roads: RoadEdge[]): Parcel {
+function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollider[], roads: RoadEdge[], trade = true): Parcel {
   const roof = solid.points;
   const support=roofSupport(roof,solid);
   const deck=solid.height-(support?1.92:0);
   const ring: Point[] = [], faces:Face[] = [], shops:BuildingPlacement[] = [], cuts:Notch[] = [];
   const {civic,color} = facadeStyle(source,solid);
-  const allow = !civic && solid.base === 0 && solid.height >= 8.2;
+  const allow = trade && !civic && solid.base === 0 && solid.height >= 8.2;
   const neighbors = all.filter(other => other.id !== solid.id &&
     Math.abs(other.x-solid.x) < (solid.width+other.width)/2 + 5 &&
     Math.abs(other.z-solid.z) < (solid.depth+other.depth)/2 + 5);
@@ -618,6 +619,21 @@ class DetailCell {
   active() { return this.ranges[this.current!]!; }
 }
 
+/**
+ * A multipart skyline can straddle the edge of a worker query. Build its
+ * wall profiles once with the complete support plane. Only permanent upper
+ * parcels are carried, never the simulation's road graph or shop fronts.
+ */
+export function residentWalls(site: readonly MappedBuilding[], keep: ReadonlySet<number>) {
+  const parcels = site.map(normalize);
+  findPodiums(parcels);
+  return parcels.filter(p => keep.has(p.id)).map(solid => {
+    const walls: MappedCollider[] = [];
+    collisionWalls(walls,solid,solid.points,solid.base,solid.height);
+    return {solid,walls};
+  });
+}
+
 type Luminaire = {material: MeshStandardMaterial; power: number; base?: number};
 class FootprintBlock extends Group {
   readonly colliders: MappedCollider[];
@@ -632,14 +648,15 @@ class FootprintBlock extends Group {
   private lastY = Infinity;
   private lastZ = Infinity;
 
-  constructor(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera) {
+  constructor(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera, customFronts?: ReadonlySet<number>) {
     super();
     this.solids = buildings.map(normalize);
     findPodiums(this.solids);
     this.colliders = [];
     const original = this.solids.map(s => ({...s}));
     const streets = roadEdges(roads);
-    const parcels = this.solids.map((solid,i) => layout(buildings[i]!,solid,original,streets));
+    const parcels = this.solids.map((solid,i) => layout(buildings[i]!,solid,original,streets,
+      !(customFronts?.has(solid.id) && lakeShell(buildings[i]!) === 'bowl')));
     this.atlas = new SignAtlas(parcels.flatMap(p => p.shops));
     if (!this.solids.length) return;
     const envelope = new Envelope();
@@ -649,6 +666,13 @@ class FootprintBlock extends Group {
     const signs = new SignFaces(this.atlas);
     for (const parcel of parcels) {
       const {solid,roof,shops} = parcel;
+      // Keep this podium in the support pass and collision map. The resident
+      // frontage supplies its own roof and walls, but no interactive shops.
+      if (!shops.length && customFronts?.has(solid.id)) {
+        if (lakeShell(parcel.source) === 'bowl') addBowl(envelope,roof);
+        collisionWalls(this.colliders, solid, roof, solid.base, solid.height);
+        continue;
+      }
       for (const face of parcel.faces) {
         const ix=Math.floor(face.x/cellMetres), iz=Math.floor(face.z/cellMetres);
         const key=ix+'/'+iz;
@@ -722,6 +746,6 @@ class FootprintBlock extends Group {
   }
 }
 
-export function createFootprintBlock(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera) {
-  return new FootprintBlock(buildings, roads, camera);
+export function createFootprintBlock(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera, customFronts?: ReadonlySet<number>) {
+  return new FootprintBlock(buildings, roads, camera, customFronts);
 }

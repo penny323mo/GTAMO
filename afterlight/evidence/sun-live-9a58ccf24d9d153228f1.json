@@ -1,0 +1,370 @@
+[
+  {
+    "build": "9a58ccf24d9d153228f1",
+    "versionSha": "b893d379e13b96563a45fde599e1047058ed4fd340e270efc808e30aef110f57",
+    "checked": "2026-12-27T03:05:11+00:00",
+    "site": "https://penny323mo.github.io/GTAMO-play/play/9a58ccf24d9d153228f1/",
+    "engine": "desktop WebKit",
+    "physicalDevice": false,
+    "tests": {
+      "sun-entry": {
+        "sha256": "7356e61be72342eed199f8de3aba221f36e2e6c0596a8d9becda163a016af0ec",
+        "script": "90a7f0e17a2038d01ed03c0a05701588b503fd7dff5c6d52fd2f9b129e8cf11b",
+        "version": "27.2",
+        "viewports": [
+          {
+            "id": "outer-upright",
+            "width": 382,
+            "height": 580,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "e5dc46d325db79e1dc5595488301429df5263f04910130e39fa92a4ac1955c01",
+                "afterRun": "c52307a24b49bc9fe4f302512754513dd47e3f8ff71da628b0ea3e4b87827912",
+                "change": 0.9009
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "7c8479f54acb9e46ee15645a51de53be053f6de47d0cf985dae557f85e92b1cd",
+                "afterRun": "4ed98e5640eec059aec45d50b09974363fc9d838f824e6d0e6c86b5481a8fb79",
+                "change": 0.903
+              }
+            ]
+          },
+          {
+            "id": "outer-wide",
+            "width": 594,
+            "height": 368,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "681095308a750cc3ad85325c8b080af92c67011649731b470685121bfcc7104d",
+                "afterRun": "317d5f0077524c41e9459b91b61aac7c717f5192c5780a7c0f2d59a373a2db04",
+                "change": 0.8979
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "00ca5ff8a76d38520e6894ec81ae386c5c84d40c4a7361a408476404f45970ff",
+                "afterRun": "b5420f73d4ac5fe3cf83137b7882df124f2a537884a3c7881c56cd5b148e0921",
+                "change": 0.8981
+              }
+            ]
+          },
+          {
+            "id": "inner-upright",
+            "width": 669,
+            "height": 867,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "2cfa49e314b11f42931782947a0a7c804e03f4cdb4f5ca725ad932e282aaa6a1",
+                "afterRun": "900054b369c87a6993ddb5237a42fbe7c5fc9404fc0cb16b02e1e0c2eb5ca64a",
+                "change": 0.9091
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "36e142cee95d44a602cabb0ab1f7848030c1b70e84b19ea6ebed98e35d8bc957",
+                "afterRun": "19eb0dd83dc53a8b6808eba918f9279a28462d6fb2a01bec9396a618cc626b06",
+                "change": 0.909
+              }
+            ]
+          },
+          {
+            "id": "inner-wide",
+            "width": 951,
+            "height": 585,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "61fff9c600582819377b6b36bade659cc106b19617112ce472e61ec5f493c5a0",
+                "afterRun": "4d7bebb1aa6a6993eddcfac86ab5292a1a38a34b9d04df51edaa186992560bf7",
+                "change": 0.9049
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "b26dcbff3f38e72cb7e3a06c475cfd203feb1e6788c0cbc98ac1913df3dafc32",
+                "afterRun": "a0ae056220031314520a2d9670cfa6a80283eb366bf18c4207f3c897e5bf28e5",
+                "change": 0.9086
+              }
+            ]
+          },
+          {
+            "id": "phone",
+            "width": 390,
+            "height": 844,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "dfa86cd9f533b9ad5d90c1294546dfa8763c83e8ad659afe212b9802dd1ce3b1",
+                "afterRun": "9604a71a410b92e9318f05071ded910a4d7cf298bd483d026afa824039b4c165",
+                "change": 0.9111
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "7677ee6c2fba284b21b6e56b5dfc578e6cca5bd7e8cdee72f196abe7eec9d300",
+                "afterRun": "f97a99e87a7b057c9ffc99b97539238098a1d81d84ac330266e86ee709280999",
+                "change": 0.9109
+              }
+            ]
+          },
+          {
+            "id": "phone-wide",
+            "width": 844,
+            "height": 390,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "c9e4175a788d64b91c5028d648aa86a9ab2045bf48a8a4db74e53c1fd7ba7492",
+                "afterRun": "9b0b0e01cdb179c3e594b60e83aa70a91da38dbb75e0c1a5436f224f118a91dc",
+                "change": 0.9072
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "058eb76755042906d8d144a2fe366690716100987c8d1a4c32e91396704b16e2",
+                "afterRun": "1f7ae300c9924283a49f861702c6b23964dba41d7f93d372c96f3d3bc9620369",
+                "change": 0.9054
+              }
+            ]
+          }
+        ]
+      },
+      "sun-light": {
+        "sha256": "b6b9f411acc163fdb0e1704fb04a6738556ce6cdc8b92c27e2a4538228130e92",
+        "script": "94556c7bd8bfe448c4df24b40951055055f456fdd74bf43eaf86dd497792d781",
+        "version": "27.2",
+        "shots": {
+          "entry": "00ca5ff8a76d38520e6894ec81ae386c5c84d40c4a7361a408476404f45970ff",
+          "red": "d9bfd422d583e93706c003db077ea91152a3384acec25500bca5b9ef0bcf6c93",
+          "green": "c67a6f14ab9faf589a95dfe9ab5f1f0360f82a4b678755450ab6434b8c3f91fc",
+          "east": "12c02f7ad41f1cac0d00be6b55118512584d077c1e9ca95036eb9112e62e0ac2",
+          "middle": "eca426b0f7f3354f8ee348e482adf9744b31871b7d243184b630f21326361454",
+          "west": "3e4048e8018cf8afbb8f52f537a1a69234fca23bc87b26f63cc910ca1c776328",
+          "clear": "762d7b18866c73903a0d1bcad6c415dc6ff9ff18f3f805768ff5c26e387094a3"
+        },
+        "frames": 88,
+        "red": 28,
+        "green": 60,
+        "visibleHailFrames": 2
+      },
+      "sun-ride": {
+        "sha256": "0d98cc8b6dd354533e7f0b7205c2369e29289b9ee6209c38514287e8c8cfe37e",
+        "script": "5fe592230d9825f27f25061ce808a52637ab40ed5bd31ffe91238c2fbce88c4b",
+        "version": "27.2",
+        "shots": {
+          "entry": "e0f182510ceed1b36747079ebf84105b1b3d908e8cd0c40338fe85097718c228",
+          "offer": "fe2dcab9ba43ec730093dd98dc91b17ae97e82d3389cc7e06077be9fd6ec44fd",
+          "waiting": "e3571aaf893f4bcf1b1c9bac7b133b8518bbedb65b024d43add20a49a58f2ec0",
+          "approach": "1adf9d487f449f2e363a3ef7ab4cde1c634ea880c46da24a2cf9d4787ac55dbc",
+          "door": "4cd12d8f475ed91bbab2c0a59332f1ed4407982d2ac2ae3183cfe5cfafd140e8",
+          "seated": "d93eff9920f5eaf5a4e81d8622e767c033bbeb007f9c0b9f769b8e709a88f538",
+          "driving": "d01cadee5465f5f5b22ded599a3d0b2130831cb2cf38730ad7008e0c2236741d",
+          "stopped": "b70144e17ef0c88923ee8de6e45cf41f26e1b4e5439095c2becfd835491a59fa",
+          "alight": "09514f2bf8d0358889bfc6e885f00e9e9ec6d53e3dfd7b3349a534d6773e555e"
+        },
+        "backend": "WebGL2 with read-only diagnostics",
+        "metres": 59.253,
+        "actions": [
+          "截車",
+          "上車",
+          "落車"
+        ]
+      }
+    }
+  },
+  {
+    "build": "9a58ccf24d9d153228f1",
+    "versionSha": "b893d379e13b96563a45fde599e1047058ed4fd340e270efc808e30aef110f57",
+    "checked": "2026-12-27T03:05:11+00:00",
+    "site": "https://gtamo.vercel.app/play/9a58ccf24d9d153228f1/",
+    "engine": "desktop WebKit",
+    "physicalDevice": false,
+    "tests": {
+      "sun-entry": {
+        "sha256": "11218967fa5f0d20d1697303954925de42166b2f95aef5e3a07e9ae0d79f1b4b",
+        "script": "90a7f0e17a2038d01ed03c0a05701588b503fd7dff5c6d52fd2f9b129e8cf11b",
+        "version": "27.2",
+        "viewports": [
+          {
+            "id": "outer-upright",
+            "width": 382,
+            "height": 580,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "772bd66c2d0a1f3d9c4b782142bde844380950e5103ab5406c45a5e9d20e7c14",
+                "afterRun": "bcd9ee9118b4a6b0c0b707f77d0e6a8c36723ba2df8da659639236cafa458382",
+                "change": 0.9017
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "d44b84119cfaf0243849645311d69c145cf5d2c818c85641d09518fdf9c1284d",
+                "afterRun": "3f547b1153bd476c15e3f2510eebb07b161df37aa5f6e8f9ca389b7bab5c46a7",
+                "change": 0.9011
+              }
+            ]
+          },
+          {
+            "id": "outer-wide",
+            "width": 594,
+            "height": 368,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "6f57c375240db905eca274cb61db8380a616c0d90e97639f25ec3d7a8f9fada9",
+                "afterRun": "2b282461a232686265ab1919a0dea602bd24329778d8760e11e7cecea2719051",
+                "change": 0.8975
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "00ca5ff8a76d38520e6894ec81ae386c5c84d40c4a7361a408476404f45970ff",
+                "afterRun": "eacb6d5d91fe395556e89104c189a8cabd4abda1f2963b52716b38404ac2e9ba",
+                "change": 0.8981
+              }
+            ]
+          },
+          {
+            "id": "inner-upright",
+            "width": 669,
+            "height": 867,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "5b6ca0bc36dcd606d19b556caaea5a19a007f97e0d56f41d2b085b6c2161f400",
+                "afterRun": "00a4fd5c4ae663ca4a78add76d4c33fd20564b876b448259855c8f893c3f8837",
+                "change": 0.9095
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "7478bdfd3147bb310cee30bbed63b9cdfae274de3e19bb70d9f37740d6b876fb",
+                "afterRun": "12a1d12024a6c6dab26bdb88ebd61269c00da06f449f61de4936484d5fbf4bf1",
+                "change": 0.909
+              }
+            ]
+          },
+          {
+            "id": "inner-wide",
+            "width": 951,
+            "height": 585,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "7e05506d43f139c8d741f4f6a5b31020b39be7cd4ef240e7c16cc4f50a2c0992",
+                "afterRun": "b6dd9b5deba10378d9c7db5a2467a655c48c44661bb5338d351169fd021683ab",
+                "change": 0.9048
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "98e517269f68385474ead0ea918ae083e0b907702763b0eb69cdf664b9edeb7a",
+                "afterRun": "a012f6181f87c375b699906b62417b94db636477bf4ea5be3e689bbdff98c1af",
+                "change": 0.9052
+              }
+            ]
+          },
+          {
+            "id": "phone",
+            "width": 390,
+            "height": 844,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "0c4c8346885caa5048285c03a6a22c5ccda2c847945d7dc9074414b1573a5910",
+                "afterRun": "8138cf889667ac1cbf57e1fd230d5e78ded07034420f08256ba79f42e98aaa96",
+                "change": 0.9123
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "dea2cb46beb1a991361224ad26f2ff203e48f36aa15fff435933ea7726b330e7",
+                "afterRun": "b446db14541fa97894e105a8f147a429a20468af357c5cc38a4ba1f25e129cc9",
+                "change": 0.9109
+              }
+            ]
+          },
+          {
+            "id": "phone-wide",
+            "width": 844,
+            "height": 390,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "7c1ca0c6129825c479c3e555df02dc1da3dc7eb38ef12c950fd7a32ad2e391fb",
+                "afterRun": "56c7f81de3f0c50aa7625dcdfc217e5137917e7a6d414bc710533895f737ef3c",
+                "change": 0.9067
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "058eb76755042906d8d144a2fe366690716100987c8d1a4c32e91396704b16e2",
+                "afterRun": "d0fb812ed4dc008634b368c4c2143bdb93961ee7977b925fa5932c0a028b9029",
+                "change": 0.9054
+              }
+            ]
+          }
+        ]
+      },
+      "sun-light": {
+        "sha256": "b67ac2574aba7ca32abb7a34bb22211b4e75907bb28b3dbea0fe1ab7c205be94",
+        "script": "94556c7bd8bfe448c4df24b40951055055f456fdd74bf43eaf86dd497792d781",
+        "version": "27.2",
+        "shots": {
+          "entry": "eb97e87d30195eccdccf97adb60c660b39931c27f62f1400f3e9c517eb61265c",
+          "red": "9a42344a26c7231d15e4eb581247a9301ea72714b7a37b2398c638a6dcb21bde",
+          "green": "88d4fa8c585f82da87409429768adb179d9d91ae6309f744210362a9a32c4825",
+          "east": "c50d40cf409b0ccf5939f10c9ed7c90e98cc4a490b5b9759b9ac9037d1d83cfa",
+          "middle": "fb3e5fbedd1e9b33f0c10fde26ff3cb35646411294c95ff1ed57de0fb96b6c03",
+          "west": "85c6249131e525f5cfcddbf85bfb019e8c52a0956c8e9509dbde4e9ed034409f",
+          "clear": "25b748c902ffc88a2a680ab80095224bb76a8fd0d2c3d59008442a2a95aedd9a"
+        },
+        "frames": 89,
+        "red": 29,
+        "green": 60,
+        "visibleHailFrames": 3
+      },
+      "sun-ride": {
+        "sha256": "a9eb153a2b5537298359700289876d503c742570f0cf823857d716cee98c39ef",
+        "script": "5fe592230d9825f27f25061ce808a52637ab40ed5bd31ffe91238c2fbce88c4b",
+        "version": "27.2",
+        "shots": {
+          "entry": "2f133be5824452b00c58737fc4fc3e983d8b01c99f3c62d3dbffaef71e4e5cc9",
+          "offer": "ed3f513a4d293bdde9141dfaaf0cf577577302debb70153985522463a548a055",
+          "waiting": "b760f2c587745f1d36c7f1836f43bf7365ae3723486fdd8b396ad53e5f04e1e6",
+          "approach": "1ee2e00cbde298ef668334a9e3883a94ce24feccaf074aa040f9126742c7d851",
+          "door": "bbab5b45eda940bb85c1f0f06329d246c3e3be50f745ffd6edbb540bc8e672c9",
+          "seated": "0f697304e67cb781653b2ead16907455dc4a94760002c559d5a9ae265171c8e4",
+          "driving": "8a4db038f8eccccec589ecb424b68e7f9ec405d8cbd75d107c43a6e696bff287",
+          "stopped": "e0b12249386b35edb6220ebd2671b5e46ae3a01ed13722f24483256bc08b677b",
+          "alight": "070d6366c73fc9e9f6c1e640c721877178259bb36491162216f3223ad0c9cb86"
+        },
+        "backend": "WebGL2 with read-only diagnostics",
+        "metres": 59.465,
+        "actions": [
+          "截車",
+          "上車",
+          "落車"
+        ]
+      }
+    }
+  }
+]

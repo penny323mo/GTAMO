@@ -19,7 +19,7 @@ export const lerp=(x:number,y:number,t:number)=>x+(y-x)*t
 export const pc=(x:number,z:number,y:number,r:number,a:number):XYZ=>[x+Math.sin(a)*r,y,z+Math.cos(a)*r]
 export const dist=(a:Point,b:Point)=>Math.hypot(b[0]-a[0],b[1]-a[1])
 const metal:Record<Skin,number>={stone:.035,gold:.71,glass:.37,lamp:.11,iron:.42,mosaic:.08,plant:.01,board:.13}
-const rough:Record<Skin,number>={stone:.77,gold:.31,glass:.21,lamp:.34,iron:.45,mosaic:.8,plant:.86,board:.63}
+const rough:Record<Skin,number>={stone:.77,gold:.389,glass:.21,lamp:.34,iron:.45,mosaic:.8,plant:.86,board:.63}
 const tint=new Color()
 const yAxis=new Vector3(0,1,0),zAxis=new Vector3(0,0,1)
 const aAxis=new Vector3(),uAxis=new Vector3(),vAxis=new Vector3()
@@ -33,14 +33,20 @@ function tesserae(){
   const cells=Array.from({length:24*24},()=>roll())
   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
     const x=(i+.5)*24/size,z=(j+.5)*24/size,k=4*(i+j*size)
-    const tx=(x+(Math.floor(z)%2)*.5)%24,edge=Math.min(tx%1,z%1,1-tx%1,1-z%1)
-    const v=174+cells[Math.floor(tx)+24*Math.floor(z)]*65+roll()*13
-    bytes[k]=edge<.046?104:v;bytes[k+1]=bytes[k]*.977;bytes[k+2]=bytes[k]*.93;bytes[k+3]=255
+    // Smooth staggered seams that tile across the 24-sett repeat.
+    const tz=(24+z+.092*Math.sin(x*turn/3)+.076*Math.cos((x+z)*turn/8))%24
+    const row=Math.floor(tz),offset=cells[row]
+    const tx=(24+x+offset+.118*Math.sin(tz*turn/3)+.08*Math.cos((z-x)*turn/6))%24
+    const dx=Math.abs(tx%1-.5),dz=Math.abs(tz%1-.5)
+    const edge=.5-Math.max(dx,dz)-Math.max(0,dx+dz-.83)*.56
+    const v=176+cells[Math.floor(tx)+24*row]*67+roll()*12
+    const grout=Math.max(0,Math.min(1,(edge+roll()*.046-.026)*15))
+    bytes[k]=74+(v-74)*grout;bytes[k+1]=bytes[k]*.978;bytes[k+2]=bytes[k]*.902;bytes[k+3]=255
   }
   const t=new DataTexture(bytes,size,size)
   t.wrapS=t.wrapT=RepeatWrapping
   t.colorSpace=SRGBColorSpace;t.generateMipmaps=true;t.minFilter=LinearMipmapLinearFilter;t.magFilter=LinearFilter
-  t.anisotropy=4;t.needsUpdate=true
+  t.repeat.set(1.64,1.64);t.anisotropy=4;t.needsUpdate=true
   return t
 }
 function signage():Texture{
@@ -98,7 +104,7 @@ export class CoastKit{
     m=new MeshStandardMaterial({metalness:metal[s],roughness:rough[s],vertexColors:true,
       side:DoubleSide,emissiveIntensity:0})
     m.name='coast:material:'+s
-    if(s==='mosaic'){m.map=tesserae();m.bumpMap=m.map;m.bumpScale=.018}
+    if(s==='mosaic'){m.map=tesserae();m.bumpMap=m.map;m.bumpScale=.009}
     if(s==='stone'){m.map=mineral();m.bumpMap=m.map;m.bumpScale=.025}
     if(s==='gold'){m.bumpMap=mineral();m.bumpScale=.021;m.roughnessMap=m.bumpMap}
     if(s==='plant'){m.map=foliageMap();m.alphaTest=.41;m.alphaToCoverage=true}
@@ -132,7 +138,7 @@ export class CoastKit{
           m.emissive.g*=1-.96*gleam
           m.emissive.b*=1-gleam
         }
-        m.emissiveIntensity=s==='lamp'?.05+n*1.85:s==='gold'?.048+n*.32+gleam*2.6:s==='board'?n*.047:n*.21
+        m.emissiveIntensity=s==='lamp'?.05+n*1.85:s==='gold'?.005+n*.26+gleam*2.6:s==='board'?n*.047:n*.21
       }
     }
   }

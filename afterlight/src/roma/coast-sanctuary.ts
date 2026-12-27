@@ -10,16 +10,16 @@ function lotus(b:Forms,x:number,z:number,near:boolean){
   const N=near?72:20
   b.rod([x,.07,z],[x,1.8,z],9.48,0x7c7b78,'stone',N,9.38)
   b.rod([x,1.8,z],[x,7.19,z],9.4,0xd2cebf,'stone',N,5.54)
-  b.rod([x,7.16,z],[x,10.46,z],5.59,0xafa385,'stone',N,4.04)
-  b.rod([x,10.4,z],[x,11.6,z],4.14,0xb08b56,'stone',N,3.23)
+  b.rod([x,7.16,z],[x,10.46,z],5.59,0x62574d,'stone',N,4.04)
+  b.rod([x,10.4,z],[x,11.6,z],4.14,0x4f4134,'stone',N,3.23)
   b.rod([x,11.55,z],[x,12.03,z],3.22,0x926f40,'stone',N,2.82)
   b.disc(x,z,12.03,2.83,0x926f40,'stone',N)
   for(let i=0;i<16;i++){
-    const side=turn/16,base=(i+.5)*side
+    const side=turn/16,base=i*side
     const petal=(u:number,v:number,offset=0):XYZ=>{
-      const flank=u*2-1,tip=(i%2?9.53:10.79)-.41*flank*flank
-      const a=base+flank*side*.647*(1-.965*Math.pow(v,4.81))
-      const r=9.62-4.83*Math.pow(v,1.68)+.55*Math.sin(Math.PI*v)-.36*flank*flank+.16*(i%2)+offset
+      const flank=u*2-1,tip=(i%2?8.93:10.38)-.24*flank*flank
+      const a=base+flank*side*.728*(1-.958*Math.pow(v,3.34))
+      const r=9.92-5.14*Math.pow(v,1.31)-.52*Math.abs(flank)*(1-v)+.19*(i%2)+offset
       return pc(x,z,lerp(1.65,tip,v),r,a)
     }
     b.patch(near?10:4,near?14:5,petal,cream,'stone',false,(u,v)=>.80+.18*v+.08*Math.sin(Math.PI*u))
@@ -33,23 +33,23 @@ function lotus(b:Forms,x:number,z:number,near:boolean){
   if(!near)return
   // Recess the entry behind a vaulted stone arch. No rectangular cut-out artwork.
   const front=(u:number,v:number):XYZ=>{
-    const a=u*Math.PI,r=2.21+v*.36
-    return [x+r*Math.cos(a),1.56+r*Math.sin(a)*1.11,z-9.94-.22*v]
+    const a=2*u-1,r=2.28+v*.44
+    return [x+r*a,1.43+r*1.12*Math.pow(1-Math.abs(a),.68),z-10.01-.22*v]
   }
   b.patch(32,3,front,0xdfdfd5)
   b.patch(32,1,(u,v)=>{
     const [xx,y,zz]=front(u,0);return [xx,y,zz+v*.56]
   },0x655f56)
-  b.patch(24,1,(u,v)=>[x+(2*u-1)*2.24,.09+v*(1.47+Math.sin(Math.acos(2*u-1))*2.40),z-9.79],
+  b.patch(24,1,(u,v)=>[x+(2*u-1)*2.26,.09+v*(1.4+2.55*Math.pow(1-Math.abs(2*u-1),.68)),z-9.946],
     0x183337,'glass')
   for(const side of [-1,1]){
     b.box(x+side*2.39,.82,z-9.83,.37,1.67,.72,0xdfdfd5)
-    b.box(x+side*.91,1.31,z-9.846,.075,2.59,.105,0x555044)
+    b.box(x+side*.91,1.31,z-9.997,.075,2.59,.105,0x555044)
     b.rod([x+side*.16,.86,z-9.97],[x+side*.16,1.36,z-9.97],.035,0xe7ce93,'stone')
   }
-  b.box(x,1.38,z-9.84,.062,2.76,.097,0x413c36)
-  b.box(x,2.57,z-9.91,3.93,.085,.068,0x474741)
-  b.sign(x,2.99,z-9.898,2.59,.35,2)
+  b.box(x,1.38,z-10.008,.062,2.76,.097,0x413c36)
+  b.box(x,2.57,z-10.01,2.16,.085,.068,0x474741)
+  b.sign(x,2.32,z-10.086,2.33,.307,2)
   for(let j=0;j<24;j++){
     const a=j*turn/24
     const pt=(t:number):Point=>[x+9.5*Math.sin(t),z+9.5*Math.cos(t)]
@@ -96,7 +96,21 @@ function promenade(b:Forms,x:number,z:number){
       if(l>4){
         b.rod(at(q,.046,-.21),at(q,1.105,.19),.034,cream,'iron',6)
         const [px,,pz]=at(q,.45,-.07)
-        b.box(px,.45,pz,.055,.68,.117,0xeec576,'lamp')
+        b.box(px,.45,pz,.056,.68,.22,0xc79648,'lamp')
+        // Folded guard on the lamp face. Keep hardware outside the walk.
+        const edge=px-.043*side
+        for(let row=0;row<5;row++){
+          // A three-sided channel. The back rests against the lamp and the
+          // outer stiles cap both ends. Nothing faces into the lens.
+          const h=.18+row*.135,c=0xe0dbcb
+          const a:XYZ=[edge-.012*side,h-.011,pz-.104],b0:XYZ=[a[0],a[1],pz+.104]
+          const d:XYZ=[a[0],h+.011,a[2]],e:XYZ=[a[0],d[1],b0[2]]
+          const back=(q:XYZ):XYZ=>[edge+.015*side,q[1],q[2]]
+          b.quad(a,b0,e,d,c,'iron')
+          b.quad(d,e,back(e),back(d),cream,'iron')
+          b.quad(b0,a,back(a),back(b0),0x9c917f,'iron')
+        }
+        for(const dz of [-.102,0,.102])b.box(edge,.45,pz+dz,.022,.69,.018,cream,'iron')
       }
     }
   }
@@ -113,12 +127,20 @@ function promenade(b:Forms,x:number,z:number){
     b.rod([u,.035,v],[u,.28,v],.21,0x625a54,'iron',10,.18)
     b.disc(u,v,.292,.174,0xe7bb76,'lamp',12)
   }
-  // Geometric inset compass motif in the pale cobbles, kept clear of the rails.
+  // Concentric dark limestone bands around a warm central rosette.
   for(const k of [279.8,298.43,317.14]){
     const x0=-185.59+.004*(k-268)
-    b.patch(45,1,(u,v)=>pc(x0,k,.054,1.114+v*.092,turn*u),0x5a5c5d,'stone',true)
-    for(let i=0;i<8;i++)b.patch(2,1,(u,v)=>pc(x0,k,.055,.105+v*(.935-.76*Math.abs(u-.5)*2),(i+u*.76)*turn/8),0x5e6162)
-    b.disc(x0,k,.058,.131,0x6a6257)
+    const ring=(r:number,d:number,col:number,n=44)=>
+      b.patch(n,1,(u,v)=>pc(x0,k,.051,r+v*d,turn*u),col,r>.28?'stone':'mosaic',true)
+    b.disc(x0,k,.051,.143,0x423c36,'stone')
+    ring(.143,.046,0xab8265,30);ring(.189,.065,0x403e3a,30)
+    ring(.254,.033,0x986f4c,30);ring(.287,.091,0x444441,36)
+    ring(1.121,.102,0x383d3a,60)
+    for(let i=0;i<16;i++){
+      const a=i*turn/16
+      b.quad(pc(x0,k,.054,.19,a),pc(x0,k,.054,.231,a+.025),
+        pc(x0,k,.054,.26,a+.092),pc(x0,k,.054,.216,a+.111),0x926941,'mosaic')
+    }
   }
 }
 export function sanctuary(k:CoastKit,p:Point[]){

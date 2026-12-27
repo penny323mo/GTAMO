@@ -8,7 +8,7 @@ import {StreetSession} from './life/street-session.ts'
 import {arrivalFixtures,resolveArrival} from './life/arrival.ts'
 import {createServiceMarker} from './ui/service-marker.ts'
 import {updateService} from './ui/service.ts'
-import {streetHUD} from './ui/street-play.ts'
+import {driveReadout,streetHUD} from './ui/street-play.ts'
 import {StreetPlay} from './life/street-play.ts'
 import {StreetFleet} from './life/player-fleet.ts'
 import {proportions} from './actors/appearance.ts'
@@ -26,7 +26,7 @@ import {loadSurfaces,type Surfaces} from './render/materials.ts'
 import {Sky,nightFactor} from './render/sky.ts'
 import {makeGuide} from './ui/guide.ts'
 import {placeAt} from './roma/south-layout.ts'
-import {entryPoint,findWalk,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
+import {entryPoint,findWalk,walkAt,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
 import {Waterfront,Zone} from './render/zone.ts'
 import {VehicleSupport} from './sim/vehicle-support.ts'
 import {MotorCamera} from './render/motor-camera.ts'
@@ -36,6 +36,9 @@ import {Walker,wrap} from './sim/walk.ts'
 import {Motor,type VehicleKind} from './sim/motor.ts'
 import {Controls,el} from './ui/input.ts'
 import {radar} from './ui/radar.ts'
+import {StreetRadar} from './ui/street-radar.ts'
+import {Pedals} from './ui/pedals.ts'
+import {serviceBay} from './life/garage.ts'
 import {Stream,type MapData,type View} from './world/stream.ts'
 import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
 import {type Point} from './world/types.ts'
@@ -43,6 +46,7 @@ import {type Point} from './world/types.ts'
 const params=new URLSearchParams(location.search)
 const lab=params.get('mode')==='lab'
 document.body.dataset.focus=lab?'lab':'street'
+const repairPoint:Point=[serviceBay.x,serviceBay.z]
 const dt=1/60,spawn:Point=lab?[24,-5.65]:[24,-10.56]
 const start=lab?undefined:entryPoint(params.get('start'))
 const spawnY=lab?0:streetGround(...spawn)??0
@@ -68,6 +72,9 @@ el('retry').onclick=()=>location.reload()
 class Game {
   view:Display
   session?:StreetSession
+  private mini=lab?undefined:new StreetRadar(el<HTMLCanvasElement>('radar'))
+  private pedals=new Pedals()
+  private braking=false
   serviceMarker=lab?undefined:createServiceMarker(el('routeService'))
   input=new Controls(()=>{this.session?.cancel();if(!this.drive)this.player.stopOnSurfaceChange()})
   physics=new Physics()
@@ -154,7 +161,7 @@ class Game {
       this.player.place(...spawn,spawnY)
       this.input.yaw=Math.PI/2;this.input.pitch=.087
       el('time').querySelector('span')!.textContent='日間'
-      el('manual').innerHTML='左手控制方向，拖動畫面轉鏡。行近車門、物件或街坊按互動。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低 · R 維修 · M 導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
+      el('manual').innerHTML='左手控制方向，拖動畫面轉鏡。按住倒車掣後退，鬆手停車。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低 · R 維修 · M 導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
     }
     if(!lab&&data.scenery&&data.resident){
       const atlas=el('atlas')
@@ -164,7 +171,10 @@ class Game {
         this.input.active=true
         this.pause(!el('pause').hidden||document.hidden)
       },s=>this.travel(s))
-      pin.onclick=atlas.onclick=()=>this.openGuide()
+      const map=el<HTMLButtonElement>('mapButton')
+      map.setAttribute('aria-label','小地圖，打開街區導覽')
+      map.setAttribute('aria-haspopup','dialog');map.setAttribute('aria-controls','map')
+      pin.onclick=atlas.onclick=map.onclick=()=>this.openGuide()
     }
     el('openCreator').onclick=el('showCreator').onclick=()=>this.inspect(true)
     el('heroView').onclick=el('showPortrait').onclick=()=>this.inspect()
@@ -207,11 +217,10 @@ class Game {
   }
   openGuide(){
     if(this.paused&&el('pause').hidden||this.inspection||this.pendingWalk||!this.guide||this.guide.active)return
-    if(this.drive){notice('停車落車後可以選擇起步地點');return}
     this.play?.cancelActions();this.session?.cancel()
     this.input.reset();this.input.active=false
     this.paused=true;this.accumulator=0
-    this.guide.open(this.player)
+    this.guide.open(this.current,!!this.drive)
   }
   travel(stop:Walk){
     if(this.pendingWalk)return
@@ -335,6 +344,7 @@ class Game {
       if(prior!==this.drive){
         if(this.drive)this.session?.board(this.drive,this.curbSeed)
         else this.session?.cancel()
+        this.pedals.reset();this.braking=false
         this.chase.reset();this.carCamera.reset()
         this.hero.reset()
         this.hud()
@@ -347,8 +357,9 @@ class Game {
       this.player.step({yaw:ctrl.yaw,forward:locked?0:ctrl.forward,right:locked?0:ctrl.right,
         run:ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held},dt)
     }
-    const cmd={forward:this.drive&&this.play&&ctrl.down('ShiftLeft','ShiftRight')?1:ctrl.forward,
-      right:ctrl.right,brake:ctrl.down('Space')}
+    const cmd=this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt):
+      {forward:ctrl.forward,right:ctrl.right,brake:ctrl.down('Space')}
+    this.braking=!!cmd.brake
     for(const {motor} of this.cars)motor.step(cmd,dt,scene)
     this.play?.fleet?.curb?.motor.step(cmd,dt,scene)
     const ground=surface(scene.district,scene.altitude,a.x,a.z,this.drive?a.y:this.player.ground)
@@ -388,7 +399,7 @@ class Game {
     this.lastPose=this.age
     const curb=this.play?.fleet?.curb
     if(curb){
-      curb.model.sync(curb.motor,ctrl.down('Space'))
+      curb.model.sync(curb.motor,this.braking)
       this.support.apply(curb.motor,curb.model.root)
     }
     this.friend?.pose({time:this.age+.7,speed:0,action:'idle'})
@@ -404,11 +415,11 @@ class Game {
     }else if(!this.chase.safe){
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
     }
-    this.life?.draw(camera,this.age,night)
     this.pools.begin(night,this.wet)
     if(!driving)this.pools.person(p,p.ground,this.hero.feet)
     for(const c of this.cars)this.pools.atBody(c.motor,night>.32)
     if(curb)this.pools.atBody(curb.motor,night>.32)
+    this.life?.draw(camera,this.age,night,this.pools)
     this.pools.street(this.zone!.street,this.zone!.block.shops,this.zone!.block.colliders,this.focus)
     this.pools.end()
     this.zone!.update(camera.position,night,this.wet)
@@ -418,7 +429,13 @@ class Game {
     if(this.frames===1){
       document.body.dataset.ready='yes';el('loading').hidden=true
     }
+    if(this.mini){
+      const bearing=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
+      this.mini.draw(this.zone!.data.district,a,a.yaw,bearing,!!driving,performance.now(),
+        driving?.kind==='car'&&this.session?repairPoint:undefined)
+    }
     if(this.frames%4===1)this.hud()
+    else if(driving&&this.play)driveReadout(driving.speed)
     const ndc=new Vector3(this.target[0],2.43,this.target[1]).project(camera)
     const mark=el('waypoint')
     mark.hidden=!lab||ndc.z>1||Math.abs(ndc.x)>.96||Math.abs(ndc.y)>.9
@@ -438,7 +455,7 @@ class Game {
   }
   hud(){
     const d=this.zone!.data.district,p=this.current
-    const stop=!lab&&!this.drive&&walks.find(({point:[x,z]})=>Math.hypot(x-p.x,z-p.z)<14)
+    const stop=!lab&&!this.drive&&walkAt(p.x,p.z)
     const road=stop||placeAt(p.x,p.z,roadAt(d,p.x,p.z))
     // WebKit can cancel a click when its text target is replaced between
     // pointerdown and pointerup. Preserve the original nodes while held.
@@ -473,7 +490,7 @@ class Game {
     this.request=requestAnimationFrame(this.loop)
   }
   dispose(){
-    this.serviceMarker?.dispose()
+    this.mini?.dispose();this.serviceMarker?.dispose()
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
     this.guide?.dispose();this.inspection?.();this.play?.dispose();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
     for(const c of this.cars)c.model.dispose()
