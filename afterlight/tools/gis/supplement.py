@@ -26,8 +26,20 @@ APPROACH={3761479450,7029028733,4063022887}
 COVERED={676039937,676039938}
 NEEDED=PLAZA|WEST|EAST|SOUTH|NAM_VAN|TOWER|SCIENCE|LISBOA|FERREIRA|COVERED|{1072953222,192179902,192179905}
 RELATIONS={6279959,10677169,7588101,21176879,10366309,2590433,11551012,13857747}
+ARTS={2917006405,518471408}
+CIDADE={1942291770,3761482572}
+SIGNALS=ARTS|CIDADE
+LAKE_TREES={9459090236,9459090237,9459090238,9459090239,9459090246,9459090247}
+LAKE_ROWS={1025960468,1025960469,1025960470}
+LAKE_SCRUB=1312959441
+LAKE_GEOMETRY={**{i:('natural','tree_row',False) for i in LAKE_ROWS},
+               LAKE_SCRUB:('natural','scrub',True),1300555546:('landuse','forest',True),
+               1461842507:('highway','footway',False)}
+ISLAND=1065579453
+YARDS={1265047723,1265047725,275266744}
+AMIZADE_FUEL=572077909
 CROSSINGS={1942291743,8676728116,8676744418,8676744419,8676744420}
-HEADER="""澳門夜行 • 地圖及地形來源
+HEADER="""GTAmo • 地圖及地形來源
 
 © OpenStreetMap contributors
 https://www.openstreetmap.org/copyright
@@ -55,6 +67,12 @@ of ll and nodes. The metric rings omit that repeated node. reclaimedContours hol
 clipped ground cover polygons in metres, with estimated road and building setbacks.
 busBays records the fourteen mapped A to E boarding points on the surveyed platforms.
 approaches records venue parking portals and a crossing of unknown marking type.
+artsCrossings distinguishes the northern traffic signal from the southern crossing.
+cidadeRefuge links the island outline to two separate signal crossings.
+lakesideLink preserves three tree rows, six tree locations and scrub and forest boundaries and a footway.
+lakeYards identifies the three mapped lots near the tower, preserving access tags.
+amizadeFuel records the service lot boundary. The canopy dimensions are estimates.
+These complete metric rings omit the repeated closing node recorded in ll and nodes.
 editTime and edited record OSM edits only. Neither establishes a photography date.
 
 氹仔北岸地形 • Taipa ridge study
@@ -93,7 +111,49 @@ def main(path):
     reader.close()
     ways,relations,marks,crossings,landmarks={},{},{},{},{}
     bays,approaches={},{}
+    planting,trees={},{}
+    arts,signals,island,yards,fuel={},{},{},{},{}
     for o in osm.FileProcessor(str(path)).with_locations():
+        if o.is_node() and o.id in LAKE_TREES:
+            if o.tags.get('natural')!='tree':raise ValueError('Changed tree '+str(o.id))
+            ll=(o.location.lon,o.location.lat)
+            trees[o.id]=dict(ll=ll,point=project(*ll),version=o.version,
+                             editTime=o.timestamp.isoformat().replace('+00:00','Z'),tags=dict(o.tags))
+        if o.is_way() and o.id in LAKE_GEOMETRY:
+            ll=[(n.lon,n.lat) for n in o.nodes]
+            nodes=[n.ref for n in o.nodes]
+            closed=nodes[0]==nodes[-1]
+            key,value,is_ring=LAKE_GEOMETRY[o.id]
+            if closed!=is_ring or o.tags.get(key)!=value:
+                raise ValueError('Changed planting '+str(o.id))
+            planting[o.id]=dict(ll=ll,nodes=nodes,points=[project(*p) for p in (ll[:-1] if closed else ll)],
+                                partial=False,closed=closed,version=o.version,editTime=str(o.timestamp),tags=dict(o.tags))
+        if o.is_node() and o.id in SIGNALS:
+            ll=(o.location.lon,o.location.lat)
+            tags=dict(o.tags)
+            if o.id==2917006405:
+                if tags.get('highway')!='traffic_signals':raise ValueError('Changed Arts signal')
+            elif (tags.get('highway'),tags.get('crossing'))!=('crossing','traffic_signals'):
+                raise ValueError('Changed crossing '+str(o.id))
+            group=arts if o.id in ARTS else signals
+            group[o.id]=dict(ll=ll,point=project(*ll),version=o.version,
+                             editTime=o.timestamp.isoformat().replace('+00:00','Z'),tags=tags)
+        if o.is_way() and (o.id in (ISLAND,AMIZADE_FUEL) or o.id in YARDS):
+            ll=[(n.lon,n.lat) for n in o.nodes]
+            nodes=[n.ref for n in o.nodes]
+            tags=dict(o.tags)
+            if o.id==ISLAND:
+                group,key,value=island,'area:highway','traffic_island'
+            elif o.id==AMIZADE_FUEL:
+                group,key,value=fuel,'amenity','fuel'
+                if tags.get('height')!='6.4' or 'building' in tags:
+                    raise ValueError('Changed Amizade fuel parcel')
+            else:
+                group,key,value=yards,'amenity','parking'
+            if tags.get(key)!=value or nodes[0]!=nodes[-1] or len(nodes)<4:
+                raise ValueError('Unexpected parcel '+str(o.id))
+            group[o.id]=dict(ll=ll,nodes=nodes,points=[project(*p) for p in ll[:-1]],
+                             partial=False,closed=True,version=o.version,editTime=str(o.timestamp),tags=tags)
         if o.is_node() and (o.id in BAYS or o.id in APPROACH):
             ll=(o.location.lon,o.location.lat)
             keys={'name','highway','public_transport','amenity','local_ref','asset_ref','shelter','crossing'}
@@ -145,7 +205,14 @@ def main(path):
     if landmarks.keys()!={7914304898}:raise ValueError('Missing Macau Tower')
     if marks.keys()!=MARKS:raise ValueError('Unresolved navigation mark')
     if crossings.keys()!=CROSSINGS:raise ValueError('Unresolved pedestrian crossing')
-    payload=dict(meta=dict(sha256=SOURCE,asOf=stamp,crs=CRS,rotation=[C,S],licence=LICENCE,attribution=CREDIT),
+    if arts.keys()!=ARTS or signals.keys()!=CIDADE or island.keys()!={ISLAND} or yards.keys()!=YARDS:
+        raise ValueError('Missing Arts, Cidade or lake record')
+    if fuel.keys()!={AMIZADE_FUEL}:raise ValueError('Missing Amizade fuel parcel')
+    if trees.keys()!=LAKE_TREES or planting.keys()!=LAKE_GEOMETRY.keys():
+        raise ValueError('Missing lakeside planting')
+    meta=dict(sha256=SOURCE,asOf=stamp,crs=CRS,rotation=[C,S],licence=LICENCE,attribution=CREDIT)
+    payload=dict(meta=meta,artsCrossings=arts,cidadeRefuge=dict(meta=meta,signals=signals,ways=island),lakeYards=yards,amizadeFuel=fuel,
+                 lakesideLink=dict(ways=planting,nodes=trees),
                  landUse=extract(path),marks=marks,landmarks=landmarks,channels=CHANNELS,ways=ways,relations=relations,
                  busBays=bays,approaches=approaches,
                  pedestrianCrossings=crossings,zoneB=zone_b(stamp),reclaimedContours=contours(Path(__file__).resolve().parents[2]))

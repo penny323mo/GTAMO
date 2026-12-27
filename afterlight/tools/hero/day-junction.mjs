@@ -1,5 +1,6 @@
 // node tools/hero/day-junction.mjs LABEL STAGED_DIST [PRIOR_REPORT]
 // One continuous walk from MGM. Read diagnostics only, drive through real key and pointer events.
+import {enterGame} from './enter-game.mjs'
 import {chromium} from 'playwright'
 import {host} from '../static.mjs'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
@@ -124,6 +125,7 @@ try{
   page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname])})
   const url=local.url+'?start=mgm&renderer=webgl&diagnostics=1'
   assert.equal((await page.goto(url,{waitUntil:'domcontentloaded'})).status(),200)
+  await enterGame(page,{allowLegacy:build==='1cc4534e0ebbc8f0b998'})
   await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:100000})
   await page.waitForFunction(()=>Number(document.querySelector('#diagnostics')?.dataset.frame)>8)
   assert.equal(await page.evaluate(async()=>(await(await fetch('./version.json')).json()).build),build)

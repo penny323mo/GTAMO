@@ -1,5 +1,6 @@
 // ENGINE=webkit node tools/hero/sun-entry.mjs STAGED_DIST NEW_DIRECTORY
 // Optional SITE is an exact, public, versioned game URL. No diagnostics, renderer override or saved profile.
+import {enterGame} from './enter-game.mjs'
 import assert from 'node:assert/strict'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
@@ -22,7 +23,10 @@ if(BUILD)assert.equal(build,BUILD)
 const path='/play/'+build+'/'
 if(SITE!==undefined)assert.ok(['https://gtamo.vercel.app'+path,'https://penny323mo.github.io/GTAMO-play'+path].includes(SITE),'Unapproved SITE or wrong build')
 const expected={...files,'version.json':sha(manifest)}
-assert.equal(Object.keys(expected).length,59)
+assert.ok('assets/macao-dusk.webp' in expected)
+assert.ok('assets/gtamo-skyline.webp' in expected)
+assert.ok('assets/gtamo-tc.woff2' in expected)
+assert.equal(Object.keys(expected).length,62)
 for(const [name,h] of Object.entries(expected)){
   assert.match(name,/^(?:assets\/)?[A-Za-z0-9_][\w.-]+$/)
   assert.equal(sha(await readFile(join(dist,name))),h,'Damaged release file '+name)
@@ -160,6 +164,7 @@ async function run(browser,size){
       assert.equal(session.status,200);assert.equal(session.index,expected['index.html'])
       assert.equal(response.request().redirectedFrom(),null);assert.equal(page.url(),url)
       if(offline)assert.equal(session.viaWorker,true,'Offline document did not come from the worker')
+      await enterGame(page)
       await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:130000})
       session.cache=await checkWorker(page,offline,entry)
       session.hud=await hud(page,size)

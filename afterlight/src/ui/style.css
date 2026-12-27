@@ -1,5 +1,9 @@
+@font-face{
+  font-family:"GTAmo UI TC";src:url("/assets/gtamo-tc.woff2") format("woff2");
+  font-weight:600 850;font-style:normal;font-display:swap;
+}
 :root {
-  font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif;
+  font-family:"GTAmo UI TC","PingFang TC","Noto Sans TC",system-ui,sans-serif;
   color:#fff9eb;background:#111b2a;font-synthesis:none;
   --mint:#88f1d0;--gold:#ffc481;--ink:#111d2b;--edge:rgba(255,255,255,.27);
   --l:max(24px,env(safe-area-inset-left));--r:max(24px,env(safe-area-inset-right));
@@ -62,24 +66,20 @@ kbd{font:600 11px system-ui;background:#111d2b88;border:1px solid #f6f1e872;bord
 #context{bottom:calc(var(--b) + 46px);color:var(--mint)}
 #toast{top:calc(var(--t) + 9px);color:#fff0d5;max-width:60%;z-index:3}
 #touch{display:none}
-.overlay,#loading{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#08102091;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);padding:var(--t) var(--r) var(--b) var(--l)}
+.overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#08102091;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);padding:var(--t) var(--r) var(--b) var(--l)}
 .panel{background:#101d2df7;max-height:100%;overflow:auto;touch-action:pan-y;width:min(405px,100%);padding:26px;box-shadow:0 24px 90px #040c1a66;border-radius:22px;border:1px solid #fbf4e630}
 header{display:flex;gap:13px;align-items:center;margin-bottom:22px}
 h1,h2,p{margin:0}
 h1{font-weight:750;font-size:26px;letter-spacing:.2em}
-header small,#loading small{color:var(--gold);font-size:10px;letter-spacing:.27em;font-weight:700}
+header small{color:var(--gold);font-size:10px;letter-spacing:.27em;font-weight:700}
 .options{display:grid;gap:7px}
+#optionsWarning{grid-column:1/-1;color:var(--gold);font-size:13px;text-align:center;scroll-margin:8px}
 .options button,#retry{padding:13px 16px;text-align:left;border-radius:8px;background:#233244;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;letter-spacing:.06em}
 .options span{color:#bfcde1;font-size:13px}
 .options .solid,.options button:hover,#retry{background:var(--mint);color:var(--ink)}
 .options .solid span,.options button:hover span{color:inherit}
 #manual{font-size:12px;line-height:1.8;color:#b5c4d1;margin:16px 0}
 footer{font:11px/1.5 system-ui;color:#a4b6c6}
-#loading{background:#0e1b2b;display:flex;flex-direction:column;justify-content:center;gap:8px;align-items:center}
-#loading h1{margin:8px 0 0;font-size:36px;text-indent:.2em}
-#loading footer{position:absolute;bottom:var(--b)}
-#progress{margin-top:22px;max-width:440px;text-align:center;color:#c1cee0;font-size:14px}
-#diagnostics{pointer-events:none;position:fixed;top:42%;right:10px;font:10px monospace;white-space:pre-wrap;max-width:220px;background:#030915ae;z-index:9}
 @media (pointer:coarse),(max-width:780px){
  :root{--l:max(15px,calc(env(safe-area-inset-left) + 6px));--r:max(15px,calc(env(safe-area-inset-right) + 6px));--t:max(14px,calc(env(safe-area-inset-top) + 6px));--b:max(19px,calc(env(safe-area-inset-bottom) + 5px))}
  #keyboard{display:none}
@@ -107,7 +107,7 @@ footer{font:11px/1.5 system-ui;color:#a4b6c6}
  #street strong,#street small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  /* On the street the left-hand label can grow down without moving the controls. */
  body[data-focus=street] #street :is(strong,small){white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
- body[data-focus=street] #street strong{line-height:1.36}
+ body[data-focus=street] #street strong{line-height:1.45}
  body[data-focus=street] #street small{font-size:10px;line-height:1.18;text-transform:none;letter-spacing:.025em}
  .location{gap:8px;min-height:40px}
  .location-mark{width:28px;height:28px;border-radius:7px;margin:4px}

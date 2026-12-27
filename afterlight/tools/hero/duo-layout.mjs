@@ -1,4 +1,5 @@
 // Device-size layout verification. Uses real buttons and never writes game state.
+import {enterGame} from './enter-game.mjs'
 import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright'
 import {createHash} from 'node:crypto'
@@ -28,6 +29,7 @@ try{
  p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname])})
  const initial=await p.goto(origin+'?diagnostics=1&renderer='+backend+'&start=play',{waitUntil:'domcontentloaded'})
  assert.equal(initial.status(),200)
+ await enterGame(p)
  await p.locator('body[data-ready=yes]').waitFor({timeout:90000})
  assert.equal(await p.evaluate(async()=>(await (await fetch('./version.json')).json()).build),build)
  report.actualBackend=await p.locator('#diagnostics').evaluate(o=>JSON.parse(o.textContent).backend)
@@ -111,7 +113,7 @@ try{
    await sweep('guide-'+index,guide)
  }
  await tap('#guideClose');await tap('#menu')
- await sweep('pause',['#resume','#showCreator','#showPortrait','#atlas','#weather','#time','#homeStreet'])
+ await sweep('pause',['#resume','#showCreator','#showPortrait','#atlas','#weather','#time','#pauseOptions','#returnTitle','#homeStreet'])
  await tap('#resume');await tap('#openCreator')
  await p.waitForSelector('#creator:not([hidden])')
  const creatorPanels=['#creatorRandom','#creatorReset','#category-face','#category-hair','#category-body','#category-clothes',

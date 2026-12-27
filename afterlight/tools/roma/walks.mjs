@@ -1,4 +1,5 @@
 // Exercises the actual PWA, without injected poses, renderer hooks or GPU overrides.
+import {enterGame} from '../hero/enter-game.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -56,6 +57,7 @@ async function session(mobile){
   const boot=async id=>{
     const start=await page.goto(url+'?diagnostics=1&renderer='+backend+'&start='+id,{waitUntil:'domcontentloaded'})
     assert.equal(start.status(),200)
+    await enterGame(page)
     await page.waitForSelector('body[data-ready=yes]',{timeout:90000})
     const loaded=await page.evaluate(async()=>await (await fetch('./version.json')).json())
     assert.equal(loaded.build,build)
@@ -119,8 +121,8 @@ async function session(mobile){
   }
   const travel=async(s,i)=>{
     await region(s)
-    await touch((i%2?'[data-pin=':'[data-walk=')+s.id+']')
-    const picked=page.locator('[data-walk='+s.id+']')
+    await touch('#map[open] '+(i%2?'[data-pin=':'[data-walk=')+s.id+']')
+    const picked=page.locator('#map[open] #guideStops [data-walk='+s.id+']')
     assert.equal(await picked.getAttribute('aria-pressed'),'true')
     if(!mobile&&i%4===0)await shot(page,'guide-'+s.id)
     const old=await state()

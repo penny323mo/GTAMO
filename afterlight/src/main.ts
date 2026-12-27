@@ -3,6 +3,10 @@ import './ui/portrait.css'
 import './ui/creator.css'
 import './ui/street-play.css'
 import './ui/service.css'
+import './ui/opening.css'
+import './ui/journey.css'
+import {chooseJourney,freshProgress,optionsDialog,readOptions,rememberRoma,settingsMessage,storeOptions,type Options} from './ui/journey.ts'
+import {trackOpening,retryAfterInstall} from './ui/opening.ts'
 import {StreetSave} from './persistence/street-save.ts'
 import {StreetSession} from './life/street-session.ts'
 import {arrivalFixtures,resolveArrival} from './life/arrival.ts'
@@ -32,7 +36,7 @@ import {VehicleSupport} from './sim/vehicle-support.ts'
 import {MotorCamera} from './render/motor-camera.ts'
 import {ChaseCamera} from './render/chase.ts'
 import {Physics} from './sim/physics.ts'
-import {Walker,wrap} from './sim/walk.ts'
+import {Walker} from './sim/walk.ts'
 import {Motor,type VehicleKind} from './sim/motor.ts'
 import {Controls,el} from './ui/input.ts'
 import {radar} from './ui/radar.ts'
@@ -48,7 +52,22 @@ const lab=params.get('mode')==='lab'
 document.body.dataset.focus=lab?'lab':'street'
 const repairPoint:Point=[serviceBay.x,serviceBay.z]
 const dt=1/60,spawn:Point=lab?[24,-5.65]:[24,-10.56]
-const start=lab?undefined:entryPoint(params.get('start'))
+const shared=lab?undefined:entryPoint(params.get('start'))
+let start=shared
+const save=lab?undefined:new StreetSave()
+let preferences=readOptions()
+let afterRender:(()=>void)|undefined
+const opening=trackOpening(percent=>{
+  if(!el('retry').hidden)return
+  el('launchTrack').setAttribute('aria-valuenow',String(percent))
+  el('launchBar').style.transform='scaleX('+percent/100+')'
+  el('launchPercent').textContent=percent+'%'
+})
+function showDestination(stop=walks[0]){
+  el('launchPlace').textContent=stop.zh
+  el('launchPortuguese').textContent=stop.pt
+}
+showDestination(start)
 const spawnY=lab?0:streetGround(...spawn)??0
 const initialFleet:[VehicleKind,number,number,number,number][]=[
   ['car',29,2.02,Math.PI/2,0x2e747e],['bike',34,-2.44,1.12,0xf3ad49],
@@ -64,11 +83,19 @@ function notice(message:string){
 let noticeTimer=0
 function fail(e:unknown){
   console.error(e)
-  el('loading').hidden=false
+  el('loading').hidden=false;el('play').inert=true
+  el('loading').classList.remove('atTitle','selecting')
+  el('loading').classList.add('failed')
+  el('titleMenu').hidden=el('journeySelect').hidden=true
+  el('launchInfo').hidden=false
   el('progress').textContent='未能啟動遊戲。'+(e instanceof Error?e.message:String(e))
   el('retry').hidden=false
 }
-el('retry').onclick=()=>location.reload()
+const retry=el<HTMLButtonElement>('retry')
+retry.onclick=()=>{
+  retry.disabled=true;retry.textContent='重新載入中…'
+  void retryAfterInstall(offline,()=>location.reload())
+}
 class Game {
   view:Display
   session?:StreetSession
@@ -160,8 +187,8 @@ class Game {
     }else{
       this.player.place(...spawn,spawnY)
       this.input.yaw=Math.PI/2;this.input.pitch=.087
-      el('time').querySelector('span')!.textContent='日間'
-      el('manual').innerHTML='左手控制方向，拖動畫面轉鏡。按住倒車掣後退，鬆手停車。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低 · R 維修 · M 導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
+      this.applyOptions(preferences)
+      el('manual').innerHTML='步行時拖動畫面轉鏡。駕駛時鏡頭跟車，停定後繼續按住煞車就會倒車。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低 · R 維修 · M 導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
     }
     if(!lab&&data.scenery&&data.resident){
       const atlas=el('atlas')
@@ -187,20 +214,54 @@ class Game {
     el('engine').textContent=view.backend+' · 工程試景'
     el('menu').onclick=()=>this.pause(true)
     el('resume').onclick=()=>this.pause(false)
+    const reportOptions=(stored:boolean)=>{
+      const warning=el('optionsWarning')
+      warning.textContent=settingsMessage(true,stored)
+      warning.hidden=stored
+      if(!stored)warning.scrollIntoView({block:'nearest'})
+    }
+    el('pauseOptions').onclick=()=>{
+      this.input.reset();this.input.active=false
+      optionsDialog({time:this.hour>=18||this.hour<6?19.2:this.hour>=14?15.9:11,rain:this.wet,look:this.input.lookSpeed},
+        (value,stored)=>{
+          preferences=value;this.applyOptions(value)
+          reportOptions(stored)
+        },()=>{this.input.reset();this.input.active=true})
+    }
+    el('returnTitle').onclick=async()=>{
+      this.input.active=false
+      await save?.flush()
+      const url=new URL(location.href)
+      for(const key of ['start','mode','view'])url.searchParams.delete(key)
+      location.replace(url)
+    }
+    const quickSetting=(change:Partial<Options>)=>{
+      preferences={...preferences,...change}
+      if(!lab)reportOptions(storeOptions(preferences))
+    }
     el('time').onclick=()=>{
-      this.hour=this.hour>=6 && this.hour<18?19.2:11
+      this.hour=this.hour>=6&&this.hour<18?19.2:11
+      quickSetting({time:this.hour})
       el('time').querySelector('span')!.textContent=this.hour>18?'入夜':'日間'
     }
     el('weather').onclick=()=>{
       this.wet=1-this.wet
+      quickSetting({rain:this.wet})
       el('weather').querySelector('span')!.textContent=this.wet?'下雨':'晴天'
     }
     el('homeStreet').onclick=()=>this.home()
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.pause(true)})
-    const saved=!params.has('start')&&session?.stop!=='roma'?findWalk(session?.stop??null):undefined
+    document.addEventListener('visibilitychange',this.visibility)
+    const saved=!start&&session?.stop!=='roma'?findWalk(session?.stop??null):undefined
     const first=start??saved
+    showDestination(first)
+    opening.done('scene')
     if(first)this.travel(first)
     else this.stream.focus(...spawn)
+  }
+  applyOptions(options:Options){
+    this.hour=options.time;this.wet=options.rain;this.input.lookSpeed=options.look
+    el('time').querySelector('span')!.textContent=this.hour>18?'入夜':'日間'
+    el('weather').querySelector('span')!.textContent=this.wet?'下雨':'晴天'
   }
   fitPerson(){
     const {height,radius}=proportions(this.hero.look)
@@ -224,7 +285,7 @@ class Game {
   }
   travel(stop:Walk){
     if(this.pendingWalk)return
-    this.play?.leave(this.drive);this.drive=undefined;this.session?.cancel()
+    this.play?.leave(this.drive);this.drive=undefined;this.input.driving=false;this.session?.cancel()
     this.input.reset();this.input.active=false
     this.pendingWalk=stop
     this.paused=true
@@ -254,7 +315,8 @@ class Game {
         throw Error('起步位置受阻，請重試。')
       }
       this.player.place(at.x,at.z,at.y)
-      this.session?.arrive(destination.id)
+      // Only guide travel updates an existing checkpoint. A shared initial view is a visit.
+      if(!this.firstFrame||!save?.revision)this.session?.arrive(destination.id)
       this.input.yaw=this.player.yaw=destination.yaw;this.input.pitch=destination.pitch
       this.hero.reset();this.chase.reset()
       this.pendingWalk=undefined;this.guide?.finish()
@@ -262,6 +324,7 @@ class Game {
       this.hud()
     }
     if(this.firstFrame){
+      opening.done('district')
       this.firstFrame=false
       this.loop(performance.now())
     }
@@ -274,13 +337,19 @@ class Game {
     this.input.yaw=this.player.yaw=Math.PI/2-(lab?.115:0);this.input.pitch=lab?.15:.087
     this.stream.focus(...spawn,true);this.pause(false)
   }
+  private visibility=()=>{
+    if(document.hidden)this.pause(true)
+    else this.view.backdrop.invalidate()
+  }
   pause(value:boolean){
     if(this.inspection||this.pendingWalk||this.guide?.active)return
+    if(value)this.view.backdrop.invalidate()
     if(value&&!this.paused){
       this.play?.cancelActions();this.session?.cancel()
       if(this.session)this.serviceHUD()
     }
     this.paused=value
+    this.pedals.reset()
     el('pause').hidden=!value
     this.input.reset()
     this.last=performance.now();this.accumulator=0
@@ -350,6 +419,7 @@ class Game {
         this.hud()
       }
     }
+    ctrl.driving=!!this.drive
     const a=this.current
     const x=a.x,z=a.z
     if(!this.drive){
@@ -378,8 +448,7 @@ class Game {
     }
     this.play?.advance(dt,this.drive)
     this.session?.tick(dt,this.drive,this.curbSeed)
-    if(this.drive && Math.abs(this.drive.speed)>.5 && performance.now()-ctrl.lastLook>1450)
-      ctrl.yaw+=wrap(this.drive.yaw-ctrl.yaw)*(1-Math.exp(-dt*3.7))
+    if(this.drive)ctrl.yaw=this.drive.yaw
     this.stream.focus(a.x,a.z)
     this.age+=dt;this.hour=(this.hour+dt/110)%24
   }
@@ -391,7 +460,7 @@ class Game {
     if(driving)this.hero.pose({time:this.age,speed:driving.speed,vehicle:driving.kind,action:'drive',steer:driving.steer})
     else{
       root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw
-      this.hero.pose({time:this.age,speed:p.speed,action:p.action,ground:lab?undefined:streetGround,
+      this.hero.pose({time:this.age,speed:p.speed,action:p.action,ground:lab?undefined:this.zone!.street.footGround,
         phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})
       this.play?.pose(this.age-this.lastPose,root)
     }
@@ -411,7 +480,7 @@ class Game {
     const yaw=ctrl.yaw
     if(driving){
       this.chase.reset()
-      this.carCamera.update(camera,this.focus,driving,ctrl,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed)
+      this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed,this.life?.traffic?.cars)
     }else if(!this.chase.safe){
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
     }
@@ -427,7 +496,10 @@ class Game {
     renderer.render(scene,camera)
     this.frames++
     if(this.frames===1){
-      document.body.dataset.ready='yes';el('loading').hidden=true
+      opening.done('frame')
+      afterRender?.();afterRender=undefined
+      document.body.dataset.ready='yes';el('loading').hidden=true;el('play').inert=false
+      if(!document.hidden&&!this.paused)el('world').focus({preventScroll:true})
     }
     if(this.mini){
       const bearing=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
@@ -486,10 +558,16 @@ class Game {
       this.accumulator+=elapsed
       while(this.accumulator>=dt){this.step();this.accumulator-=dt}
       this.draw()
+    }else if(this.view.backdrop.take(!document.hidden&&!this.inspection&&!this.pendingWalk&&!!this.zone)){
+      // A first arrival can finish loading while Safari is in the background.
+      // Once ready, repaint only the frozen scene. Never step the simulation.
+      if(!this.frames)this.draw()
+      else this.view.renderer.render(this.view.scene,this.view.camera)
     }
     this.request=requestAnimationFrame(this.loop)
   }
   dispose(){
+    document.removeEventListener('visibilitychange',this.visibility)
     this.mini?.dispose();this.serviceMarker?.dispose()
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
     this.guide?.dispose();this.inspection?.();this.play?.dispose();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
@@ -499,19 +577,45 @@ class Game {
 }
 
 async function boot(){
-  const [view,hero]=await Promise.all([display(el<HTMLCanvasElement>('world')),loadLead()])
+  const entry=params.get('view')
+  const portraitFirst=entry==='lead'||entry==='create'
+  let fresh=false
+  if(!portraitFirst&&save){
+    const choice=await chooseJourney(await save.load(),shared)
+    preferences=choice.options;fresh=choice.fresh;start=choice.start
+    showDestination(start)
+  }else{
+    el('loading').classList.remove('atTitle')
+    el('titleMenu').hidden=true
+    el('launchInfo').hidden=false
+    if(portraitFirst)el('progress').textContent='正在準備角色…'
+  }
+  const [view,hero]=await Promise.all([
+    opening.wait('renderer',display(el<HTMLCanvasElement>('world'))),
+    opening.wait('model',loadLead())
+  ])
   let game:Game|undefined,close:(()=>void)|undefined,done=false
   async function street(){
     close=undefined
     delete document.body.dataset.ready
-    el('loading').hidden=false
-    el('progress').textContent=(start?.zh??'羅馬街')+'　正在載入街道…'
+    el('loading').hidden=false;el('play').inert=true
+    el('progress').textContent='正在載入街道…'
     const stream=new Stream(!lab)
-    const save=lab?undefined:new StreetSave()
-    const [data,kernel,materials,receipt]=await Promise.all([stream.open(),
-      fetch('./ribbon.wasm').then(r=>r.arrayBuffer()).then(makeKernel),loadSurfaces(view),save?.load(),Physics.init()])
+    const [data,kernel,materials,receipt]=await Promise.all([
+      opening.wait('city',stream.open()),
+      opening.wait('roads',fetch('./ribbon.wasm').then(r=>r.arrayBuffer()).then(makeKernel)),
+      opening.wait('surface',loadSurfaces(view)),
+      opening.wait('save',Promise.resolve(save?.load())),
+      opening.wait('physics',Physics.init())
+    ])
     if(done){stream.dispose();materials.dispose();return}
-    const session=save&&receipt?new StreetSession(save,receipt.progress):undefined
+    const first=fresh&&start?freshProgress(start):undefined
+    const session=save&&receipt?new StreetSession(save,first??receipt.progress):undefined
+    // A cancelled menu or a rejected model load must never replace the prior slot.
+    if(save&&save.enabled&&first)afterRender=()=>{
+      if(first.stop==='roma'&&save.status==='new')rememberRoma()
+      else void save.save(first)
+    }
     game=new Game(view,kernel,stream,data,materials,hero,session)
   }
   function dispose(){
@@ -522,9 +626,8 @@ async function boot(){
   }
   window.addEventListener('pagehide',e=>{if(!e.persisted)dispose()})
   if(import.meta.hot)import.meta.hot.dispose(dispose)
-  const entry=params.get('view')
-  if(entry==='lead'||entry==='create')close=portrait(view,hero,()=>watchStartup(street(),fail),entry==='create')
+  if(portraitFirst)close=portrait(view,hero,()=>watchStartup(street(),fail),entry==='create')
   else await street()
 }
 watchStartup(boot(),fail)
-void enableOffline()
+const offline=enableOffline()

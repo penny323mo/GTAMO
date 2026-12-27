@@ -1,3 +1,5 @@
+import {cidadeApproach,cidadeDriver,cidadeGap,cidadeLeg,cidadeLimits,cidadeNext,cidadeNode,cidadePickup,
+  cidadeRange,cidadeRoute,cidadeWalk,type CidadeLimits} from './cidade-flow.ts'
 import {westRuns,westWays} from './sun-west.ts'
 import {croppedSunApproach,retainSunPath,sunApproach,sunWestbound} from '../roma/sun-traffic.ts'
 import { onSunJunction, sunBox, sunJunction } from '../roma/sun-yat-sen.ts'
@@ -38,6 +40,9 @@ class Lane {
   readonly samples:Sample[]=[]
   readonly controls:Control[]=[]
   box?:{bar:number;first:number;exit:number}
+  cidade?:CidadeLimits
+  cidadeTail=false
+  endBuffer=5.1
   readonly crosswalks=new Map<number,number>()
   readonly stops:ShuttleStop[]=[]
   readonly metres:number
@@ -337,6 +342,7 @@ export class TrafficCar implements Pose {
     }
     const at=Math.max(6,nearest-168)
     const p=this.lane.samples[this.lane.index(at)]
+    if(this.lane.cidade&&!cidadePickup(this.lane.cidade,at,dimensions[this.kind]))return
     if(this.offset-at<118 || Math.hypot(p.x-player.x,p.z-player.z)<115 ||
       fleet.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<13))return
     // This is a new vehicle identity. Neither end of the handoff is in the near field.
@@ -439,7 +445,7 @@ export class TrafficCar implements Pose {
     if(arrival)this.stop(this.ahead(arrival.at),'stop')
     if(this.parkedGap<Infinity)this.stop(this.parkedGap,'vehicle')
     if(this.junctionGap<Infinity)this.stop(this.junctionGap,'junction')
-    if(!this.lane.loop)this.stop(this.lane.metres-this.offset-body.half-5.1,'end')
+    if(!this.lane.loop)this.stop(this.lane.metres-this.offset-body.half-this.lane.endBuffer,'end')
     for(const control of this.lane.controls) {
       const gap=this.ahead(control.at)-body.half-(control.margin??2.12)
       const {state:light,id}=control.signal
@@ -467,7 +473,11 @@ export class TrafficCar implements Pose {
     for(const person of people){
       if(person.activity!=='cross')continue
       const crossing=this.lane.crosswalks.get(person.crossingId!)
-      if(crossing===undefined)this.obstacle(person,.34,.34,'pedestrian')
+      if(this.lane.cidade&&person.plan.cidade){
+        const gap=cidadeGap(this.lane.cidade,this.offset,body)
+        if(gap>=-.06)this.stop(gap,'pedestrian')
+        else this.obstacle(person,.34,.34,'pedestrian')
+      }else if(crossing===undefined)this.obstacle(person,.34,.34,'pedestrian')
       else {
         // Reserve the entire zebra, including when a turning driver's present
         // heading does not yet intersect the pedestrian.
@@ -509,6 +519,7 @@ type WalkPlan={
   id:number; kind:'walk'|'cross'|'platform'; x:number; z:number
   ux:number; uz:number; length:number; min:number; max:number; score:number
   crossingId?:number; stopId?:number; signal?:TrafficSignal; roma?:boolean
+  cidade?:boolean; blockedExits?:[boolean,boolean]
 }
 export interface StreetObstacle {
   x:number;z:number;width:number;depth:number;yaw:number;base?:number;height?:number
@@ -551,7 +562,7 @@ function shoreline(d:District,focus:Position) {
 
 function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,alt:Elevations) {
   // Index only the active area. Some OSM ways extend kilometres beyond the camera tile.
-  type Block=(x:number,z:number,exception?:number)=>boolean
+  type Block=(x:number,z:number,exception?:number,flatStart?:number)=>boolean
   const grid=new Map<number,Block[]>(), onLand=shoreline(d,focus)
   const pavedJunction=sunJunction(d.roads,alt)
   const cell=(n:number)=>Math.floor(n/12)
@@ -584,9 +595,12 @@ function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,a
       if(Math.min(ya,yb)>2.2 || Math.max(ya,yb)<-2.2)continue
       const x0=Math.min(a[0],b[0])-radius,x1=Math.max(a[0],b[0])+radius
       const z0=Math.min(a[1],b[1])-radius,z1=Math.max(a[1],b[1])+radius
-      add(x0,z0,x1,z1,(x,z,exception)=>{
+      add(x0,z0,x1,z1,(x,z,exception,flatStart)=>{
         if(r.id===exception || x<x0 || x>x1 || z<z0 || z>z1)return false
         const p=projectToSegment(x,z,a,b)
+        // Only a validated continuation may use its actual flat road end.
+        // The general capsule cap otherwise covers the preceding crosswalk.
+        if(i===1&&r.id===flatStart&&p.t===0)return false
         return p.distance<radius && Math.abs(mix(ya,yb,p.t))<2.2
       })
     }
@@ -600,18 +614,18 @@ function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,a
       return Math.abs(dx*cos-dz*sin)<side && Math.abs(dx*sin+dz*cos)<half
     })
   }
-  return (x:number,z:number,exception?:number)=>{
+  return (x:number,z:number,exception?:number,flatStart?:number)=>{
     if(Math.abs(x-focus.x)>240 || Math.abs(z-focus.z)>240 || !onLand(x,z))return false
     // The four one-way ribbons enclose asphalt, not a walkable median.
     // A mapped crossing still gets its normal single-road exemption.
     if(pavedJunction&&exception===undefined&&onSunJunction(x,z))return false
     const list=grid.get(cell(x)*65536+cell(z))
-    if(list)for(const blocked of list)if(blocked(x,z,exception))return false
+    if(list)for(const blocked of list)if(blocked(x,z,exception,flatStart))return false
     return true
   }
 }
 
-function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Position,fixtures:readonly StreetObstacle[],alt:Elevations) {
+function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Position,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean,prior?:Resident) {
   const local=d.roads.some(r=>r.id===roma)
   // Older views supply only generic avenue obstacles. Recover the small
   // furniture footprints from the same placement plan, without a renderer.
@@ -629,6 +643,25 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
   const crossingIds=new Map(d.crossings.map(c=>[c.id,c]))
   const found=new Set<number>()
   const ranking=(x:number,z:number)=>Math.hypot(x-focus.x,z-focus.z)
+  if(cidade){
+    const {x,z,ux,uz,length}=cidadeWalk
+    // A newly streamed fixture cannot make someone disappear from a live
+    // crossing. Mark which shore is still reachable from their current pose.
+    const inFlight=prior?.plan.cidade&&prior.activity==='cross'
+    const at=prior?(prior.x-x)*ux+(prior.z-z)*uz:0
+    let west=!clear(x,z),east=!clear(x+ux*length,z+uz*length)
+    for(let i=0;i<=180;i++){
+      const s=length*i/180
+      if(clear(x+ux*s,z+uz*s,cidadeApproach,cidadeNext))continue
+      if(s<=at+.05)west=true
+      if(s>=at-.05)east=true
+    }
+    if(inFlight||!west&&!east){
+      found.add(cidadeNode)
+      routes.push({...cidadeWalk,cidade:true,id:hash(cidadeNode,47),kind:'cross',crossingId:cidadeNode,
+        blockedExits:west||east?[west,east]:undefined,min:0,max:0,score:ranking(x,z)-300})
+    }
+  }
   for(const stop of stops) {
     // The default queue would be inside bay B7. Wait just beyond the row
     // on the lowered kerb and board the same bus at its unmodified stop.
@@ -781,6 +814,13 @@ export class Resident implements Pose {
       return at<half+1.25+Math.abs(car.speed)*(r.length/this.pace+.4)
     }
     for(const car of cars) {
+      if(r.cidade&&car.lane.cidade){
+        // Never command a late stop. Let a committed vehicle's tail clear
+        // the far line before taking the whole opening for this resident.
+        const gap=cidadeGap(car.lane.cidade,car.offset,dimensions[car.kind])
+        if(gap<(car.speed>0?car.speed**2/6.7+.16*car.speed+.12:-.01))return false
+        continue
+      }
       const s=car.lane.crosswalks.get(r.crossingId!)
       const half=dimensions[car.kind].half
       if(s===undefined){
@@ -791,6 +831,8 @@ export class Resident implements Pose {
       if(car.lane.loop && car.lane.metres-d<half+1.22)return false
       if(d>=-half-1.22 && d<half+1.48+car.speed*.28+car.speed**2/7.3)return false
     }
+    if(player.driving&&r.cidade)
+      return !cidadeDriver(player,vehicleFootprint(player),r.length/this.pace+.4)
     return !player.driving || !conflict(player,vehicleFootprint(player).half)
   }
   private platform(dt:number,cars:TrafficCar[],player:RoadUser,parked:readonly ParkedVehicle[]) {
@@ -828,12 +870,17 @@ export class Resident implements Pose {
   }
   private cross(dt:number,cars:TrafficCar[],player:RoadUser,time:number,parked:readonly ParkedVehicle[]) {
     if(this.pause>0){this.pause-=dt;return}
+    const blocked=this.plan.blockedExits
+    if(blocked){
+      if(this.activity==='wait'||blocked[0]&&blocked[1])return
+      if(blocked[this.direction>0?1:0])this.direction*=-1
+    }
     if(this.activity==='wait' && !this.canCross(cars,player,time))return
     if(parked.length||player.driving){
       const r=this.plan
       const ahead=(this.direction>0?r.length:0)-this.progress
       if(vehicleAcross(parked,player,this.x,this.y,this.z,r.ux*ahead,r.uz*ahead)){
-        if(this.activity==='wait')return
+        if(this.activity==='wait'||blocked?.[this.direction>0?0:1])return
         // Retain the zebra's reservation until back on a clear kerb.
         const back=ahead-this.direction*r.length
         if(vehicleAcross(parked,player,this.x,this.y,this.z,r.ux*back,r.uz*back))return
@@ -1072,6 +1119,7 @@ export class Traffic {
     }
     const excluded=new Set(this.onRoute?this.routeWays:[])
     this.westbound(district,altitude,known,excluded,streaming)
+    const cidade=this.cidadeTraffic(district,altitude,known,excluded,streaming)
     // A short OSM split is not a parking place. The streamed group owns
     // one tyre path and one set of lights, but the usual per-way car slots.
     const west=new Map<number,Lane>(),active=new Set<Lane>()
@@ -1118,7 +1166,7 @@ export class Traffic {
     }
     for(const signal of this.signals)setPhase(signal,this.time)
     this.junctions=intersections(this.cars)
-    this.populate(district,fixtures,altitude)
+    this.populate(district,fixtures,altitude,cidade)
   }
 
   private westbound(d:District,alt:Elevations,known:Map<number,TrafficCar>,excluded:Set<number>,streaming:boolean){
@@ -1178,12 +1226,74 @@ export class Traffic {
     }
   }
 
-  private populate(d:District,fixtures:readonly StreetObstacle[],alt:Elevations) {
-    const choices=plans(d,this.signals,this.stops,this.focus,fixtures,alt)
+  /** Preserve the existing Sintra and 24 de Junho slots, including after
+   * a pickup. A previously joined path is used only after fresh validation. */
+  private cidadeTraffic(d:District,alt:Elevations,known:Map<number,TrafficCar>,excluded:Set<number>,streaming:boolean){
+    const slots=[208241185,753347554].map(way=>10_000_000_000+hash(way,7))
+    const previous=slots.map(id=>known.get(id)).find(c=>c?.lane.cidade)?.lane
+    const close=cidadeRange(this.focus)<=(previous?190:170)
+    const edges=close?cidadeRoute(d,alt,excluded):undefined
+    if(!edges){
+      // The slot belongs to its original street, not necessarily the one
+      // under the tyres. Keep both drivers on a shared, verified last way.
+      const tails=new Map<number,Lane>()
+      for(const id of slots){
+        const car=known.get(id)
+        if(!car||!car.lane.cidade&&!car.lane.cidadeTail)continue
+        known.delete(id)
+        if(this.cars.length>=9||Math.hypot(car.x-this.focus.x,car.z-this.focus.z)>=132)continue
+        let lane=tails.get(car.roadId)
+        if(!lane){
+          const end=cidadeLeg(d,alt,car.roadId,excluded)
+          if(!end)continue
+          lane=new Lane(end,alt,false)
+          lane.cidadeTail=true
+          if(end.at(-1)?.road.id===208241185)lane.endBuffer=13
+        }
+        if(!lane.adopt(car))continue
+        if(!tails.has(car.roadId)){
+          configureLane(lane,d,false)
+          this.signals.push(...lane.controls.map(c=>c.signal))
+          for(const s of lane.samples){
+            tails.set(s.edge.road.id,lane);excluded.add(s.edge.road.id)
+          }
+        }
+        this.cars.push(car)
+        known.set(id,car)
+      }
+      return false
+    }
+    const same=previous&&previous.samples.at(-1)?.edge.road.id===edges.at(-1)?.road.id
+    const lane=same?previous:new Lane(edges,alt,false)
+    // If the exit is closed or cropped, wait before the downstream zebra.
+    if(edges.at(-1)?.road.id===208241185)lane.endBuffer=13
+    lane.cidade=cidadeLimits(lane.samples)
+    if(!lane.cidade)return false
+    configureLane(lane,d,false)
+    for(const e of edges)excluded.add(e.road.id)
+    for(const [i,id] of slots.entries()){
+      if(this.cars.length>=9||this.transferred.has(id))continue
+      let car=known.get(id)
+      if(car&&car.lane!==lane&&!lane.adopt(car))car=undefined
+      if(!car){
+        car=new TrafficCar(id,i?'bike':'car',lane,lane.cidade.before-(i?104:27))
+        if(streaming&&!lane.admit(car,this.focus,this.cars))continue
+        if(!cidadePickup(lane.cidade,car.offset,dimensions[car.kind])||
+           this.cars.some(other=>Math.hypot(other.x-car!.x,other.z-car!.z)<7))continue
+      }
+      this.cars.push(car)
+    }
+    this.signals.push(...lane.controls.map(c=>c.signal))
+    return true
+  }
+
+  private populate(d:District,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean) {
     const previous=new Map(this.residents.map(p=>[p.id,p]))
+    const choices=plans(d,this.signals,this.stops,this.focus,fixtures,alt,cidade,previous.get(hash(cidadeNode,47)))
     // Prefer an existing nearby trajectory when a camera tile is refreshed.
     for(const candidate of choices) {
       const old=previous.get(candidate.id)
+      if(old&&candidate.cidade&&old.activity==='cross')candidate.score-=500
       if(old && Math.hypot(old.x-this.focus.x,old.z-this.focus.z)<86)candidate.score-=55
     }
     choices.sort((a,b)=>a.score-b.score || a.id-b.id)
@@ -1191,6 +1301,9 @@ export class Traffic {
     let crossing=0
     // Reserve a held resident's slot before ranking fresh district plans.
     for(const p of previous.values())if(p.visible&&this.encounters?.holds(p.id)){
+      // Keep the held actor stationary, but refresh its retreat constraints
+      // for the tick on which an encounter releases it.
+      if(p.plan.cidade)p.plan=choices.find(c=>c.id===p.id)??p.plan
       this.residents.push(p);this.people.push(p)
       if(p.plan.kind==='cross')crossing++
     }
@@ -1214,6 +1327,7 @@ export class Traffic {
   release(car:TrafficCar){
     const i=this.cars.indexOf(car)
     if(i<0||car.kind==='bus'||car.speed!==0||car.stoppedFor!=='hail'||!car.pickup)return false
+    if(car.lane.cidade&&!cidadePickup(car.lane.cidade,car.offset,vehicleFootprint(car)))return false
     this.cars.splice(i,1)
     const service=this.service.indexOf(car)
     if(service>=0)this.service.splice(service,1)

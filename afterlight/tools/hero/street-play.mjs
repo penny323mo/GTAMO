@@ -1,4 +1,5 @@
 // End-to-end public controls. Read diagnostics, never move a player or object by script.
+import {enterGame} from './enter-game.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {chromium,webkit} from 'playwright'
@@ -16,7 +17,8 @@ const local=process.env.SITE?null:await host(root,'/GTAMO-play/'),url=local?.url
 const browser=await driver.launch(driver===chromium?{channel:'chromium'}:{})
 const errors=[],events=[]
 const task=process.env.TASK??'prop'
-const report={build,origin:local?'loopback':url,driver:driver.name(),version:browser.version(),
+const script=createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex')
+const report={build,script,origin:local?'loopback':url,driver:driver.name(),version:browser.version(),
  task,backend,at:new Date().toISOString(),offline:false,mobileEmulation:true,physicalDevice:false,events,errors}
 const p=await browser.newPage({viewport:{width:669,height:867},hasTouch:true,isMobile:true,deviceScaleFactor:1})
 p.on('pageerror',e=>errors.push(e.message.slice(0,180)))
@@ -36,6 +38,8 @@ const wait=async(test,arg,timeout=12500)=>p.waitForFunction(test,arg,{timeout})
 async function ready(){
  const response=await p.goto(url+'?diagnostics=1&renderer='+backend,{waitUntil:'domcontentloaded'})
  assert.equal(response.status(),200)
+ report.start=await enterGame(p)
+ assert.equal(report.start,'#newGame')
  await p.locator('body[data-ready=yes]').waitFor({timeout:90000})
  assert.equal(await p.evaluate(async()=>(await (await fetch('./version.json')).json()).build),build)
  if(process.env.OFFLINE==='1'){
@@ -43,6 +47,8 @@ async function ready(){
    await p.context().setOffline(true)
    const offline=await p.reload({waitUntil:'domcontentloaded',timeout:60000})
    assert.equal(offline.status(),200)
+   report.restart=await enterGame(p)
+   assert.equal(report.restart,'#continueGame')
    await p.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:60000})
    assert.ok(await p.evaluate(()=>!!navigator.serviceWorker.controller))
    assert.equal(await p.evaluate(async()=>(await (await fetch('./version.json')).json()).build),build)
@@ -83,9 +89,12 @@ async function layouts(name){
        boxes.push({control,left,right,top,bottom})
      }
      const keys=boxes.map(b=>b.control)
-     for(const key of ['pad','KeyE','ShiftLeft',...(name==='carry'?['KeyH']:['Space']),
+     for(const key of ['pad','KeyE','ShiftLeft',...(name==='carry'?['KeyH']:[name==='drive'?'BrakeReverse':'Space']),
         ...(name==='talk'?['KeyF','KeyG','KeyQ','KeyC']:[])])if(!keys.includes(key))invalid.push('no '+key)
      if(name==='drive'&&(!d.drive||!d.safeCamera||document.querySelector('#driving').hidden))invalid.push('driver state')
+     if(name==='drive'&&(document.querySelectorAll('#touch .jump[data-key="BrakeReverse"][aria-label="煞車"]').length!==1||
+        document.querySelector('#touch .reverse,#touch [data-key="Reverse"],#touch [data-key="Space"]')||
+        keys.filter(k=>k==='BrakeReverse').length!==1))invalid.push('driver brake binding')
      if(name==='talk'&&!d.streetPlay.dialogue)invalid.push('lost conversation')
      if(name==='carry'&&!d.streetPlay.held)invalid.push('lost grip')
      if(document.querySelectorAll('#touch .pressed').length||document.querySelector('#stick').style.transform)invalid.push('residual input')
@@ -102,6 +111,57 @@ async function layouts(name){
  console.log(name,'Duo checks',batches.filter(b=>b.name===name).length)
 }
 
+const angle=n=>Math.atan2(Math.sin(n),Math.cos(n))
+// The controller can agree with the chassis while the rendered eye still orbits.
+async function chase(){
+ const {frame,age,drive,speed,x,z,heading,yaw,camera,target,safeCamera}=await read()
+ assert.equal(drive,task)
+ assert.equal(safeCamera,true)
+ const dx=target[0]-camera[0],dz=target[2]-camera[2]
+ const bearing=Math.atan2(dx,dz),tilt=Math.atan2(camera[1]-target[1],Math.hypot(dx,dz))
+ assert.ok(Math.hypot(target[0]-x,target[2]-z)<.002&&Math.hypot(dx,dz)>1,'camera lost vehicle')
+ assert.ok(Math.abs(angle(yaw-heading))<1e-6&&Math.abs(angle(bearing-heading))<.08,'vehicle chase lost')
+ return {frame,age,drive,speed,x,z,heading,yaw,camera,target,safeCamera,bearing,tilt}
+}
+async function driveLock(){
+ await wait(f=>Number(document.querySelector('#diagnostics').dataset.frame)>=f+6,(await read()).frame)
+ const path=await p.evaluate(()=>{
+   const world=document.querySelector('#world')
+   for(const row of [.36,.43,.32,.48]){
+     const x=Math.round(innerWidth*.73),y=Math.round(innerHeight*row)
+     const points=Array.from({length:5},(_,i)=>({x:x-58*i/4,y:y+24*i/4,id:21}))
+     if(points.every(a=>a.x>innerWidth/2&&document.elementFromPoint(a.x,a.y)===world))
+       return {points,width:innerWidth,height:innerHeight}
+   }
+   throw Error('no clear right-side canvas drag')
+ })
+ const before=await chase(),[from,...steps]=path.points
+ assert.equal(before.speed,0)
+ const cdp=driver===chromium?await p.context().newCDPSession(p):null
+ const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+ let held
+ try{
+   if(cdp)await send('touchStart',[from])
+   else{await p.mouse.move(from.x,from.y);await p.mouse.down()}
+   for(const point of steps){
+     if(cdp)await send('touchMove',[point])
+     else await p.mouse.move(point.x,point.y)
+   }
+   await wait(t=>JSON.parse(document.querySelector('#diagnostics').textContent).age>=t+.28,(await read()).age)
+   held=await chase()
+ }finally{
+   if(cdp){try{await send('touchEnd',[])}finally{await cdp.detach()}}
+   else await p.mouse.up()
+ }
+ await wait(f=>Number(document.querySelector('#diagnostics').dataset.frame)>=f+4,held.frame)
+ const after=await chase()
+ report.driveLock={...path,input:cdp?'cdp-touch':'mouse',before,held,after}
+ for(const d of [held,after]){
+   assert.ok(d.speed===0&&Math.hypot(d.x-before.x,d.z-before.z)<.002,'driver drag moved vehicle')
+   assert.ok(Math.abs(angle(d.heading-before.heading))<.001,'driver drag steered vehicle')
+   assert.ok(Math.abs(angle(d.bearing-before.bearing))<.012&&Math.abs(d.tilt-before.tilt)<.012,'driver drag orbited eye')
+ }
+}
 async function foldDrive(){
  assert.equal(driver,chromium)
  const session=await p.context().newCDPSession(p)
@@ -112,27 +172,27 @@ async function foldDrive(){
    return {id:11+i,x,y}
  }))
  const send=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
- const base=await read()
+ const base=await chase()
  await send('touchStart',points)
  points[0].x+=18;points[2].x-=20
  await send('touchMove',points)
  await wait(()=>JSON.parse(document.querySelector('#diagnostics').textContent).speed>1)
- const moving=await read()
- assert.ok(moving.speed>base.speed)
- assert.ok(Math.abs(moving.yaw-base.yaw)>.085)
- assert.ok(Math.abs(moving.heading-base.heading)>.001)
+ const moving=await chase()
+ assert.ok(moving.speed>1&&moving.speed>base.speed)
+ // A drag must not orbit the car. Only the steering finger can turn the view.
+ const turn=angle(moving.heading-base.heading),look=angle(moving.bearing-base.bearing)
+ assert.ok(Math.abs(turn)>.001&&Math.abs(look)>.001&&Math.abs(angle(look-turn))<.012,'eye did not follow steering')
  assert.ok(await p.locator('#touch .run.pressed').isVisible())
  await p.setViewportSize({width:382,height:580})
  await wait(()=>!document.querySelector('#touch .pressed')&&!document.querySelector('#stick').style.transform)
- const first=await read()
+ const first=await chase()
  await wait(f=>Number(document.querySelector('#diagnostics').dataset.frame)>f,first.frame+10)
- const after=await read()
- assert.ok(Math.abs(after.speed)<Math.abs(first.speed),'accelerator remained live after a fold')
- assert.equal(after.yaw,first.yaw)
+ const after=await chase()
+ assert.ok(after.speed>=0&&after.speed<first.speed,'accelerator remained live after a fold')
+ assert.ok(Math.abs(angle(after.heading-first.heading))<.085,'old stick kept steering after folding')
  await send('touchEnd',[])
  await session.detach()
- report.foldDrive={before:base.speed,first:first.speed,after:after.speed,turn:moving.heading-base.heading,
-  look:moving.yaw-base.yaw}
+ report.foldDrive={before:base.speed,first:first.speed,after:after.speed,turn,look,samples:{base,moving,first,after}}
  await see('drive-folded')
 }
 const tap=s=>p.locator('#touch .'+s).tap({timeout:5500})
@@ -324,6 +384,9 @@ async function driveParking(bike){
  assert.ok(await p.locator('#touch .run').isVisible())
  assert.equal(await p.locator('#touch .run').getAttribute('aria-label'),'油門')
  assert.equal(await p.locator('#touch .jump').getAttribute('aria-label'),'煞車')
+ assert.equal(await p.locator('#touch .jump').getAttribute('data-key'),'BrakeReverse')
+ assert.equal(await p.locator('#touch .reverse,#touch [data-key="Reverse"],#touch [data-key="Space"]').count(),0)
+ assert.equal(await p.locator('#touch [data-key="BrakeReverse"]').count(),1)
  await p.locator('#menu').tap()
  await p.locator('#resume').tap()
  await wait(f=>Number(document.querySelector('#diagnostics').dataset.frame)>f+5,ride.frame)
@@ -331,6 +394,7 @@ async function driveParking(bike){
  assert.equal(retained.drive,label)
  assert.equal(retained.streetPlay.curb,ride.streetPlay.curb)
  if(process.env.LAYOUTS)await layouts('drive')
+ await driveLock()
  if(process.env.FOLD){await foldDrive();return}
  const throttle=await p.locator('#touch .run').boundingBox()
  await p.mouse.move(throttle.x+throttle.width/2,throttle.y+throttle.height/2)
@@ -353,6 +417,8 @@ async function driveParking(bike){
  await tap('use')
  await wait(()=>!JSON.parse(document.querySelector('#diagnostics').textContent).drive)
  const exit=await see(label+'-exit')
+ assert.equal(await p.locator('#touch .jump').getAttribute('data-key'),'Space')
+ assert.equal(await p.locator('#touch .jump').getAttribute('aria-label'),'跳躍')
  assert.equal(exit.streetPlay.near,'bay-'+ride.streetPlay.curb)
  await tap('use')
  await wait(kind=>JSON.parse(document.querySelector('#diagnostics').textContent).drive===kind,label)

@@ -1,6 +1,8 @@
 import { Euler, Quaternion, Vector3, type Bone, type Object3D } from 'three'
 
-export type GroundSample=(x:number,z:number)=>number|undefined|null
+export type GroundSample=((x:number,z:number)=>number|undefined|null)&{
+  step?:(x:number,z:number,yaw:number,size:number,stance:number)=>number
+}
 export type MotionInput={
   time:number;speed:number;phase?:number
   /** Absolute, continuous ground height in metres. Undefined excludes a missing tile. */
@@ -22,7 +24,7 @@ const approach=(a:number,b:number,step:number)=>a+clamp(b-a,-step,step)
 
 function foot(){
   return {
-    planted:false,phase:0,locked:false,stance:0,earlyRelease:1,
+    onStep:false,planted:false,phase:0,locked:false,stance:0,earlyRelease:1,
     sole:new Vector3(),ankle:new Vector3(),normal:new Vector3(0,1,0),
     orientation:new Quaternion(),anchor:new Vector3(),
     anchorYaw:0,releaseX:0,releaseZ:0,releaseYaw:0,toe:0,
@@ -50,7 +52,7 @@ export function resetMotion(m:Motion){
   m.time=NaN;m.moving=m.running=m.standing=false;m.speed=m.turnRate=m.bank=0
   m.activity=m.runMix=m.yawOffset=m.elapsed=0
   for(const f of [m.L,m.R]){
-    f.locked=f.planted=false;f.earlyRelease=1
+    f.onStep=f.locked=f.planted=false;f.earlyRelease=1
     f.releaseX=f.releaseZ=f.releaseYaw=0
   }
 }
@@ -223,6 +225,8 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
     if(f.locked)f.anchorYaw=m.yaw+heading
   }
   const wx=m.root.x+v*x*scale.x+u*z*scale.z,wz=m.root.z-u*x*scale.x+v*z*scale.z
+  const lastStep=f.onStep
+  f.onStep=false
   let h=0,slope=0,crossfall=0
   if(state.ground) {
     const ground=state.ground,centre=ground(wx,wz)
@@ -232,6 +236,25 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
       const l=ground(wx+v*.072,wz-u*.072),r=ground(wx-v*.072,wz+u*.072)
       if(a!=null && b!=null && Number.isFinite(a-b))slope=clamp((a-b)/.23,-.47,.47)
       if(l!=null && r!=null && Number.isFinite(l-r))crossfall=clamp((l-r)/.144,-.47,.47)
+    }else if(centre==null&&ground.step&&Math.abs(m.root.y)<.001){
+      h=ground.step(wx,wz,m.yaw+heading,scale.z,f.planted?side:0)/scale.y
+      if(!f.planted&&m.elapsed>0&&h>0){
+        // The heel may be just off the lip at toe-off. Ease into the
+        // swing margin without ever relaxing actual tread contact.
+        const rise=f.previous.y+2.7*m.elapsed/scale.y
+        if(h>rise)h=Math.max(rise,ground.step(wx,wz,m.yaw+heading,scale.z,side)/scale.y)
+      }
+      // Only lift the portion of the swing which the lip would obstruct.
+      lift=Math.max(0,lift-h)
+      // A heel just beyond the far edge can be one whole kerb lower than
+      // the preceding swing. Finish descending before declaring the plant.
+      const falling=lastStep&&m.elapsed>0?f.previous.y-2.7*m.elapsed/scale.y:0
+      f.onStep=h>0
+      if(falling>lift+h){
+        lift=falling-h
+        f.planted=f.locked=false
+        f.onStep=true
+      }
     }
   }
   f.normal.set(-crossfall*scale.x,scale.y,-slope*scale.z).normalize()

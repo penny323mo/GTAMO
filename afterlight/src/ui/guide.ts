@@ -1,9 +1,10 @@
 import './guide.css'
 import {el} from './input.ts'
 import {drawChart} from './chart.ts'
-import {asPoint,distance,type Position} from '../world/types.ts'
+import {asPoint,type Position} from '../world/types.ts'
 import type {MapData} from '../world/stream.ts'
-import {regions,walks,type Walk} from '../world/walks.ts'
+import {walks,type Walk} from '../world/walks.ts'
+import {closestGuide,guidePages,numberOfStop} from './guide-index.ts'
 
 function button(parent:HTMLElement,press:()=>void){
   const target=document.createElement('button')
@@ -12,13 +13,14 @@ function button(parent:HTMLElement,press:()=>void){
   parent.appendChild(target)
   return target
 }
-const index=(walk:Walk)=>String(walks.indexOf(walk)+1).padStart(2,'0')
 const mark=(b:Element,on:boolean)=>b.setAttribute('aria-pressed',String(on))
 
 export function makeGuide(data:MapData,cancel:()=>void,go:(s:Walk)=>void){
   const dialog=el<HTMLDialogElement>('map'),canvas=el<HTMLCanvasElement>('guideChart')
   const pins=el('guidePins'),list=el('guideStops'),regionsBar=el('guideRegions')
   const jump=el<HTMLButtonElement>('guideGo'),close=el<HTMLButtonElement>('guideClose')
+  const flip=el<HTMLButtonElement>('guideFlip')
+  let page=0,bookmarks:Walk[]=[]
   let player:Position={x:0,z:0},chosen=walks[0],stops:Walk[]=[]
   const paint=()=>{
     if(!dialog.open||!canvas.clientWidth||!canvas.clientHeight)return
@@ -33,9 +35,17 @@ export function makeGuide(data:MapData,cancel:()=>void,go:(s:Walk)=>void){
     bar.style.width=layout.metres*layout.scale+'px'
   }
   const resize=new ResizeObserver(paint)
+  // Reserve the actual heading height for captions that reflow after a
+  // rotation, font load or language change. Never measure in the game loop.
+  const pin=el('guidePin'),hud=el('hud')
+  const caption=new ResizeObserver(()=>{
+    const height=Math.ceil(pin.getBoundingClientRect().height)
+    hud.style.setProperty('--pin-extra',Math.max(0,height-47)+'px')
+  })
+  caption.observe(pin)
   function select(s:Walk){
     if(jump.disabled)return
-    chosen=s
+    chosen=bookmarks[page]=s
     stops.forEach((p,i)=>{
       mark(list.children[i],p===s)
       mark(pins.children[i],p===s)
@@ -46,12 +56,14 @@ export function makeGuide(data:MapData,cancel:()=>void,go:(s:Walk)=>void){
   function show(s:Walk){
     if(jump.disabled)return
     list.replaceChildren();pins.replaceChildren()
-    regions.forEach((r,i)=>mark(regionsBar.children[i],r===s.region))
-    stops=walks.filter(t=>t.region===s.region)
+    const groups=guidePages[page]
+    const section=groups.find(g=>g.stops.includes(s))!
+    groups.forEach((g,i)=>mark(regionsBar.children[i],g===section))
+    stops=section.stops
     for(const p of stops){
       const item=button(list,()=>select(p))
       item.dataset.walk=p.id
-      const n=index(p)
+      const n=numberOfStop(p)
       item.innerHTML='<b>'+n+'</b><span>'+p.zh+'<small lang="pt">'+p.pt+'</small></span>'
       const pin=button(pins,()=>{
         select(p);item.scrollIntoView({block:'nearest'})
@@ -63,7 +75,21 @@ export function makeGuide(data:MapData,cancel:()=>void,go:(s:Walk)=>void){
     select(s)
     list.children[stops.indexOf(s)].scrollIntoView({block:'nearest'})
   }
-  for(const r of regions)button(regionsBar,()=>show(walks.find(s=>s.region===r)!)).textContent=r
+  function openPage(i:number){
+    if(jump.disabled)return
+    page=i
+    dialog.dataset.page=String(i)
+    const label=i===1?'街區':'地標'
+    el('guideTitle').textContent=i===1?'地標導覽':'街區導覽'
+    el('guideSubtitle').textContent=i===1?'保留已存起點':'MACAO · NAPE'
+    flip.setAttribute('aria-label','切換至'+label+'導覽')
+    flip.querySelector('span')!.textContent=label
+    flip.querySelector('use')!.setAttribute('href',i===1?'#i-map':'#i-pin')
+    regionsBar.replaceChildren()
+    for(const g of guidePages[i])button(regionsBar,()=>show(g.stops[0])).textContent=g.name
+    show(bookmarks[i])
+  }
+  flip.onclick=()=>openPage(1-page)
   function exit(){
     if(!jump.disabled&&dialog.open){
       finish();cancel()
@@ -78,7 +104,7 @@ export function makeGuide(data:MapData,cancel:()=>void,go:(s:Walk)=>void){
   }
   jump.onclick=()=>{
     if(jump.hidden||jump.disabled||!dialog.open)return
-    jump.disabled=close.disabled=true
+    jump.disabled=close.disabled=flip.disabled=true
     dialog.setAttribute('aria-busy','true')
     jump.querySelector('span')!.textContent='前往中…'
     go(chosen)
@@ -86,7 +112,7 @@ export function makeGuide(data:MapData,cancel:()=>void,go:(s:Walk)=>void){
   function finish(){
     resize.disconnect()
     if(dialog.open)dialog.close()
-    jump.hidden=jump.disabled=close.disabled=false
+    jump.hidden=jump.disabled=close.disabled=flip.disabled=false
     dialog.removeAttribute('aria-busy')
   }
   return {
@@ -94,16 +120,18 @@ export function makeGuide(data:MapData,cancel:()=>void,go:(s:Walk)=>void){
       jump.hidden=viewOnly
       player={x:p.x,z:p.z}
       const current=asPoint(p)
-      const closest=walks.reduce((a,b)=>distance(b.point,current)<distance(a.point,current)?b:a)
+      const closest=closestGuide(current)
+      bookmarks=guidePages.map(groups=>closestGuide(current,groups.flatMap(g=>g.stops)))
       dialog.showModal()
-      show(closest);resize.observe(canvas)
+      openPage(bookmarks.indexOf(closest));resize.observe(canvas)
     },
     get active(){return dialog.open},
     finish,
     dispose(){
       finish()
+      caption.disconnect();hud.style.removeProperty('--pin-extra')
       for(const group of [regionsBar,pins,list])group.replaceChildren()
-      dialog.onkeydown=dialog.oncancel=jump.onclick=close.onclick=null
+      dialog.onkeydown=dialog.oncancel=jump.onclick=close.onclick=flip.onclick=null
     }
   }
 }

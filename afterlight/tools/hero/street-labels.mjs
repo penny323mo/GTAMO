@@ -1,4 +1,5 @@
 // Require both lines of the street HUD to fit on narrow screens and folded layouts.
+import {enterGame} from './enter-game.mjs'
 import {chromium,webkit} from 'playwright'
 import {host} from '../static.mjs'
 import {duo} from './duo-sizes.mjs'
@@ -21,6 +22,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message.slice(0,180)))
  for(const [entry,expected] of [['sun-yat-sen','孫逸仙大馬路'],['zone-b','新城B區'],['play','觀音像海濱休憩區']]){
    assert.equal((await page.goto(local.url+'?start='+entry,{waitUntil:'domcontentloaded'})).status(),200)
+   await enterGame(page)
    await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:90000})
    assert.equal(await page.evaluate(async()=>(await (await fetch('./version.json')).json()).build),build)
    for(const {width,height,id} of cases){

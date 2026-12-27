@@ -1,6 +1,7 @@
 // ENGINE=webkit|chromium node tools/hero/landmark-starts.mjs STAGED_DIST NEW_DIRECTORY
 // One clean mobile context. Traverse public links and reopen without a stop.
 // No state injection, clock override, location edits or storage manipulation.
+import {enterGame} from './enter-game.mjs'
 import {findWalk,landmarks} from '../../src/world/walks.ts'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
@@ -84,6 +85,7 @@ try{
     const response=await page.goto(url,{waitUntil:'domcontentloaded'})
     assert.equal(response.status(),200)
     assert.equal(page.url(),url)
+    await enterGame(page)
     await page.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:90000})
     const release=await pin()
     const status=walk===ccm?'saved':'loaded'
@@ -102,6 +104,10 @@ try{
     assert.ok(start.map.visible&&start.map.solid>5000&&start.map.ink>200,id+' empty radar')
     assert.ok(Math.hypot(start.x-x,start.z-z)<.35,id+' displaced')
     assert.ok(Math.cos(start.heading-dest.yaw)>.995,id+' heading')
+    if(walk===ccm&&process.env.PLACES==='1'){
+      const {visitPlaces}=await import('./visit-places.mjs')
+      await visitPlaces({page,out,build,driver:ENGINE,state})
+    }
     if(walk&&walk!==ccm){
       await page.keyboard.down('Shift')
       await page.keyboard.down('w')

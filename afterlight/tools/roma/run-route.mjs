@@ -1,5 +1,6 @@
 // RELEASE=dist ENGINE=chromium ROUTE_KIND=candidate node tools/roma/run-route.mjs roma-r1
 // A fixture run is always explicitly non-release. One local desktop browser at a time.
+import {enterGame} from '../hero/enter-game.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -376,6 +377,7 @@ async function reload(item){
   const previous=await sample()
   await saveTrace()
   await page.reload({waitUntil:'domcontentloaded'})
+  await enterGame(page)
   item.street=await loaded()
   item.rest=await idle();spawn(item.rest)
   item.start=flash(await since(0),item.rest,'street')
@@ -401,6 +403,7 @@ try{
   context.on('requestfailed',r=>errors.push('failed '+r.method()+' '+new URL(r.url()).pathname+' '+r.failure()?.errorText))
   context.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+' '+new URL(r.url()).pathname)})
   await page.goto(scope+'?diagnostics=1&renderer=webgl',{waitUntil:'domcontentloaded'})
+  await enterGame(page)
   await runCase('spawn',async item=>{
     item.street=await loaded();item.rest=await idle();spawn(item.rest)
     item.start=flash(await since(0),item.rest,'street')

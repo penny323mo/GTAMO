@@ -7,6 +7,8 @@ export function el<T extends HTMLElement=HTMLElement>(id:string){
 }
 export class Controls {
   active=true
+  driving=false
+  lookSpeed=1
   held=new Set<string>()
   pressed=new Set<string>()
   yaw=Math.PI/2-.115
@@ -33,13 +35,13 @@ export class Controls {
     },signal)
     canvas.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
     canvas.addEventListener('pointerdown',e=>{
-      if(!this.active||this.lookId!==-1)return
+      if(!this.active||this.driving||this.lookId!==-1)return
       this.lookId=e.pointerId;this.lastX=e.clientX;this.lastY=e.clientY;canvas.setPointerCapture(e.pointerId)
     },{signal})
     canvas.addEventListener('pointermove',e=>{
-      if(e.pointerId!==this.lookId)return
-      this.yaw-=(e.clientX-this.lastX)*.006
-      this.pitch=clamp(this.pitch+(e.clientY-this.lastY)*.004,-.25,.88)
+      if(this.driving||e.pointerId!==this.lookId)return
+      this.yaw-=(e.clientX-this.lastX)*.006*this.lookSpeed
+      this.pitch=clamp(this.pitch+(e.clientY-this.lastY)*.004*this.lookSpeed,-.25,.88)
       this.lastX=e.clientX;this.lastY=e.clientY;this.lastLook=performance.now()
     },{signal})
     // A Safari toolbar can move the pad by almost its entire throw under a
@@ -74,9 +76,9 @@ export class Controls {
     },{signal})
     pad.addEventListener('pointermove',stick,{signal})
     for(const button of document.querySelectorAll<HTMLButtonElement>('[data-key]')){
-      const key=button.dataset.key!
       button.addEventListener('pointerdown',e=>{
         if(!this.active)return
+        const key=button.dataset.key!
         e.preventDefault();button.setPointerCapture(e.pointerId);this.pointerKeys.set(e.pointerId,key)
         this.held.add(key);this.pressed.add(key);button.classList.add('pressed')
       },{signal})

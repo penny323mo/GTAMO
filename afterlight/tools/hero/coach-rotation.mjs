@@ -1,6 +1,7 @@
 // Run from afterlight: node tools/hero/coach-rotation.mjs dist NEW_DIRECTORY [case ids...]
 // WebKit first-paint check. A correct HUD can be composited over a stretched
 // canvas while the CSS box and drawing buffer briefly have different aspects.
+import {enterGame} from './enter-game.mjs'
 import {webkit} from 'playwright'
 import {join} from 'node:path'
 import {createRequire} from 'node:module'
@@ -100,13 +101,14 @@ async function run(from,to){
    const coords=s=>{
      const button=q(s),b=button.getBoundingClientRect(),cx=b.x+b.width/2,cy=b.y+b.height/2
      return {x:b.x,y:b.y,width:b.width,height:b.height,visible:!!button.getClientRects().length&&getComputedStyle(button).visibility==='visible',
-      hit:button.contains(document.elementFromPoint(cx,cy)),label:button.getAttribute('aria-label')}
+      hit:button.contains(document.elementFromPoint(cx,cy)),key:button.dataset.key,label:button.getAttribute('aria-label')}
    }
    const buttons=Object.fromEntries(['.use','.run','.jump','#pad'].map(s=>[s,coords('#touch '+s)]))
    return {viewport:{width:innerWidth,height:innerHeight},mode:q('#play').dataset.controls,
      street:q('#street strong').textContent,translation:q('#street small').textContent,coarse:matchMedia('(pointer:coarse)').matches,
      buttons,pressed:q('#touch').querySelectorAll('.pressed').length,stick:q('#stick').style.transform,
-     drive:q('#driving').hidden?null:{speed:Number(q('#speed').textContent),condition:q('#bodywork').textContent,
+     brakeKeys:[...q('#touch').querySelectorAll('.jump,.reverse,[data-key="Space"],[data-key="BrakeReverse"],[data-key="Reverse"]')].map(b=>b.dataset.key),
+     drive:q('#driving').hidden?null:{speed:Number(q('#speed').textContent),gear:q('#gear').textContent,condition:q('#bodywork').textContent,
         service:q('#serviceDistance').textContent,arrow:q('#repairHeading').hasAttribute('hidden'),
         serviceHidden:q('#service').hidden,meter:coords('#driving'),status:coords('#routeService')}}
   })
@@ -128,6 +130,9 @@ async function run(from,to){
     assert.ok(dist+.5>=(a.width+b.width)/2,'overlap '+x+' '+y)
   }
   assert.equal(d.buttons['.run'].label,driving?'油門':'跑步')
+  assert.equal(d.buttons['.run'].key,'ShiftLeft')
+  assert.deepEqual(d.brakeKeys,[driving?'BrakeReverse':'Space'])
+  assert.equal(d.buttons['.jump'].key,d.brakeKeys[0])
   assert.equal(d.buttons['.jump'].label,driving?'煞車':'跳躍')
   if(ready)assert.equal(d.buttons['.use'].label,driving?'落車':'揸巴士')
   if(driving){
@@ -139,6 +144,7 @@ async function run(from,to){
    }
    const {meter,status}=d.drive
    assert.ok(status.x+status.width<=meter.x||meter.y+meter.height<=status.y||status.y+status.height<=meter.y,'driving panels overlap')
+   assert.equal(d.drive.gear,ready?'N':'D')
    if(ready)assert.equal(d.drive.speed,0)
   }
   assert.equal(d.stick,'')
@@ -150,7 +156,7 @@ async function run(from,to){
      const q=s=>document.querySelector(s)
      return q('#play').dataset.controls===(drive?'drive':'walk')&&
        q('#touch .use').getAttribute('aria-label')===(drive?'落車':'揸巴士')&&
-       (!drive||Number(q('#speed').textContent)===0)&&!q('#touch .pressed')
+       (!drive||(q('#speed').textContent==='0'&&q('#gear').textContent==='N'))&&!q('#touch .pressed')
    },wheel)
  }
  const hold=async name=>{
@@ -165,6 +171,8 @@ async function run(from,to){
  try{
   const response=await p.goto(entry+query,{waitUntil:'domcontentloaded'})
   assert.equal(response.status(),200);assert.equal(p.url(),entry+query)
+  record.choice=await enterGame(p)
+  assert.equal(record.choice,'#visitGame')
   await p.locator('body[data-ready=yes][data-offline=ready]').waitFor({timeout:90000})
   await ready(false)
   record.release=await p.evaluate(async()=>{
@@ -208,8 +216,29 @@ async function run(from,to){
   try{
     record.braking=await p.evaluate(()=>({speed:Number(document.querySelector('#speed').textContent),held:document.querySelector('#touch .jump').classList.contains('pressed')}))
     assert.ok(record.braking.held&&record.braking.speed>0&&record.braking.speed<=record.throttle.speed+1)
-    await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)===0)
+    // 0 km/h rounds before neutral. Release on the first N, before the long-hold reversal.
+    await p.waitForFunction(()=>{
+      const gear=document.querySelector('#gear').textContent
+      if(gear==='R'||!document.querySelector('#touch .jump.pressed[data-key="BrakeReverse"]'))throw Error('missed brake release')
+      return gear==='N'&&document.querySelector('#speed').textContent==='0'
+    })
   }finally{await p.mouse.up()}
+  // Public HUD only. Observe consecutive display frames without injecting a game clock.
+  record.braking.rest=await p.evaluate(()=>new Promise((resolve,reject)=>{
+    const start=performance.now(),timer=setTimeout(()=>reject(Error('neutral observation timed out')),14000)
+    let frames=0
+    function observe(){
+      const q=s=>document.querySelector(s),elapsedMs=performance.now()-start
+      const gear=q('#gear').textContent,speed=q('#speed').textContent
+      if(q('#driving').hidden||gear!=='N'||speed!=='0'||q('#touch .pressed')||q('#stick').style.transform){
+        clearTimeout(timer);reject(Error('bus moved or lost neutral after brake release'));return
+      }
+      frames++
+      if(elapsedMs>=520&&frames>=5){clearTimeout(timer);resolve({gear,speed,frames,elapsedMs});return}
+      requestAnimationFrame(observe)
+    }
+    observe()
+  }))
   await ready(true);await check('stop',to,true);await snap('stop')
   await tap();await ready(false);await check('alight',to,false);await snap('alight')
   await tap();await ready(true);await check('again',to,true);await snap('again')

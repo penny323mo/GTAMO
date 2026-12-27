@@ -1,6 +1,7 @@
 // node tools/hero/sun-ride.mjs STAGED_DIST NEW_DIRECTORY
 // Optional SITE is the complete versioned public directory. Read the game's
 // diagnostics for measurements only. Every action uses ordinary WebKit input.
+import {enterGame} from './enter-game.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -83,6 +84,7 @@ try{
   const live=await context.request.get(entry+'version.json',{maxRedirects:0})
   assert.equal(live.status(),200)
   assert.equal(sha(await live.body()),report.manifest)
+  await enterGame(page)
   await page.locator('body[data-ready=yes]').waitFor({timeout:130000})
   assert.equal(await page.locator('#street strong').textContent(),'孫逸仙大馬路')
   assert.equal(await page.locator('#street small').textContent(),'Avenida Dr. Sun Yat-Sen')

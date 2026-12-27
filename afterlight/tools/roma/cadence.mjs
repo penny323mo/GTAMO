@@ -1,4 +1,5 @@
 // Uninterrupted keyboard run. Independent of the route witness with photographs and skeleton inspection.
+import {enterGame} from '../hero/enter-game.mjs'
 import {chromium,webkit} from 'playwright'
 import {host} from '../static.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -17,6 +18,7 @@ try{
   const p=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1})
   p.on('pageerror',e=>errors.push(e.message))
   await p.goto(origin.url+'?diagnostics=1&renderer=webgl',{waitUntil:'domcontentloaded'})
+  await enterGame(p)
   await p.waitForFunction(()=>+document.querySelector('#diagnostics').dataset.frame>=28,null,{timeout:60000})
   await p.keyboard.down('Shift');await p.keyboard.down('w')
   const route=await p.evaluate(()=>new Promise((resolve,reject)=>{

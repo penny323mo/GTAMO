@@ -1,5 +1,26 @@
 import {PCFShadowMap, SRGBColorSpace, WebGLRenderer, PerspectiveCamera, Scene, ACESFilmicToneMapping} from 'three'
 import type {WebGPURenderer} from 'three/webgpu'
+
+// setSize invalidates the drawing buffer. Coalesce toolbar, viewport and
+// observer notifications until the paused street owns the canvas again.
+export function pausedFrame(){
+  let width=0,height=0,density=0,pending=false
+  return {
+    get density(){return density},
+    resize(w:number,h:number,ratio:number){
+      if(!w||!h||(width===w&&height===h&&density===ratio))return false
+      width=w;height=h;density=ratio;pending=true
+      return true
+    },
+    invalidate(){pending=true},
+    take(ready:boolean){
+      if(!pending||!ready)return false
+      pending=false
+      return true
+    }
+  }
+}
+
 export async function display(canvas:HTMLCanvasElement){
   const request=new URLSearchParams(location.search).get('renderer')
   let renderer:WebGLRenderer|WebGPURenderer
@@ -18,23 +39,27 @@ export async function display(canvas:HTMLCanvasElement){
   renderer.shadowMap.type=PCFShadowMap
   const scene=new Scene()
   const camera=new PerspectiveCamera(60,1,.055,6200)
-  let width=0,height=0,density=0
+  const backdrop=pausedFrame()
   const resize=()=>{
     const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio,2)
-    if(!w||!h||(width===w&&height===h&&ratio===density))return
-    width=w;height=h
+    const density=backdrop.density
+    if(!backdrop.resize(w,h,ratio))return
     camera.aspect=w/h
     camera.fov=w/h<.78?69:w/h>1.85?56:59
     camera.updateProjectionMatrix()
-    if(density!==ratio){renderer.setPixelRatio(ratio);density=ratio}
+    if(density!==ratio)renderer.setPixelRatio(ratio)
     renderer.setSize(w,h,false)
   }
   window.addEventListener('resize',resize)
   window.visualViewport?.addEventListener('resize',resize)
+  window.addEventListener('pageshow',backdrop.invalidate)
+  canvas.addEventListener('webglcontextrestored',backdrop.invalidate)
   const observer=new ResizeObserver(resize)
   observer.observe(canvas)
   resize()
-  return {scene,camera,renderer,backend,dispose(){
+  return {scene,camera,renderer,backend,backdrop,dispose(){
+    window.removeEventListener('pageshow',backdrop.invalidate)
+    canvas.removeEventListener('webglcontextrestored',backdrop.invalidate)
     observer.disconnect();window.removeEventListener('resize',resize)
     window.visualViewport?.removeEventListener('resize',resize);renderer.dispose()
   }}

@@ -1,3 +1,4 @@
+import {enterGame} from './hero/enter-game.mjs'
 import {chronometre} from './timing.mjs'
 import {host} from './static.mjs'
 import {chromium,webkit} from 'playwright'
@@ -17,6 +18,7 @@ try{
   p.on('pageerror',err=>errors.push(err.message))
   p.on('console',m=>{if(m.type()==='error')console.log('browser',m.text().slice(0,300))})
   await p.goto(url,{waitUntil:'domcontentloaded'})
+  await enterGame(p)
   await p.locator('body[data-ready=yes]').waitFor({timeout:60000})
   await p.waitForFunction(()=>+document.querySelector('#diagnostics').dataset.frame>6)
   await p.waitForFunction(()=>document.body.dataset.offline==='ready',null,{timeout:24000})
@@ -49,6 +51,7 @@ try{
  await cold.keyboard.up('w')
  await cold.screenshot({path:output+'/offline.png'})
  await cold.reload({waitUntil:'domcontentloaded'})
+ await enterGame(cold)
  await cold.locator('body[data-ready=yes]').waitFor({timeout:45000})
  await cold.waitForFunction(()=>document.body.dataset.offline==='ready')
  const privateResponse=await cold.evaluate(()=>fetch('./private/profile').then(r=>r.status).catch(()=>0))

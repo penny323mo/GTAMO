@@ -12,7 +12,7 @@ for(const path of (await readdir(dir,{recursive:true})).sort()){
   files[name]=digest(await readFile(file))
 }
 const worker=await readFile('tools/service-worker.js','utf8')
-const release={game:'Macao Afterlight',version:JSON.parse(await readFile('package.json','utf8')).version,files}
+const release={game:'GTAmo',version:JSON.parse(await readFile('package.json','utf8')).version,files}
 // The entry bundle can be identical across releases with different models,
 // styles or worker logic. Bind the live document to the entire unstamped
 // payload first. The ordinary build hash still covers the final HTML bytes.

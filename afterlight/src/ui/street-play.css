@@ -13,7 +13,7 @@ body[data-focus=street] #touch button.pressed{border-color:var(--mint);backgroun
 body[data-focus=street] #play.in-car #touch .run{display:grid;background:#113d3fc9;border-color:#a5ffe2ac;font-size:15px}
 body[data-focus=street] #play.in-car #touch .jump{background:#672e2cc2}
 body[data-focus=street] #play[data-controls=carry] #touch .jump{visibility:hidden}
-body[data-focus=street] #condition{position:absolute;top:calc(var(--t) + 56px);left:var(--l);padding:4px 9px;border-radius:20px;font-size:11px;background:#0b1829c9;display:flex;align-items:center;gap:6px}
+body[data-focus=street] #condition{position:absolute;top:calc(var(--t) + var(--pin-extra,0px) + 56px);left:var(--l);padding:4px 9px;border-radius:20px;font-size:11px;background:#0b1829c9;display:flex;align-items:center;gap:6px}
 #condition meter{width:65px;height:12px}
 body[data-focus=street] #toast{top:calc(var(--t) + 56px)}
 @media (pointer:coarse),(max-width:780px){
@@ -37,28 +37,31 @@ body[data-focus=street] #mapButton{
 body[data-focus=street] #radar{min-width:0;min-height:0;pointer-events:none;align-self:stretch}
 #gear{font:750 13px/1 system-ui;display:inline-grid;place-items:center;min-width:19px;height:21px;
   color:#e5fcf7;background:#0414218c;border:1px solid #b6d4e575;border-radius:5px;margin-right:6px;vertical-align:4px}
-body[data-focus=street] #play.in-car #touch .reverse{
-  right:calc(var(--r) + 76px);bottom:calc(var(--b) + 10px);width:53px;height:53px;
-  color:#ffe9c2;background:#553e24d9;border-color:#ffc686c2
+body[data-focus=street] #play.in-car #world{cursor:default}
+body[data-focus=street] #play.in-car #touch .jump{
+  right:calc(var(--r) + 81px);bottom:calc(var(--b) + 10px);width:64px;height:64px;
+  color:#fff3e4;border-color:#ffb99ccf;font-size:14px;align-content:center;gap:1px
+}
+body[data-focus=street] #play.in-car #touch .jump::after{
+  content:"長按倒車";font-size:10px;line-height:1.05;color:#ffdfc9;font-weight:550
 }
 body[data-focus=street] #play.in-car #touch button.pressed{background:#296855e8;border-color:#b1ffdf}
-body[data-focus=street] #play.in-car #touch .reverse.pressed{color:#34271b;background:#ffcc82}
 body[data-focus=street] #play.in-car #touch .jump.pressed{color:#fff;background:#b44037ed}
 @media(pointer:coarse),(max-width:780px){
   body[data-focus=street] #play{--chart:clamp(86px,23vw,121px)}
-  body[data-focus=street] #compass{--chart:inherit;top:calc(var(--t) + 59px);bottom:auto}
+  body[data-focus=street] #compass{--chart:inherit;top:calc(var(--t) + var(--pin-extra,0px) + 59px);bottom:auto}
   body[data-focus=street] #condition{left:calc(var(--l) + var(--chart) + 10px)}
-  body[data-focus=street] #routeService{top:calc(var(--t) + var(--chart) + 69px);max-width:calc(100vw - var(--l) - var(--r) - 8px)}
+  body[data-focus=street] #routeService{top:calc(var(--t) + var(--pin-extra,0px) + var(--chart) + 69px);max-width:calc(100vw - var(--l) - var(--r) - 8px)}
   body[data-focus=street] #context{top:auto;bottom:calc(var(--b) + 213px);max-width:calc(100vw - var(--l) - var(--r) - 12px)}
 }
 @media(pointer:coarse) and (min-width:540px),(min-width:540px) and (max-width:780px),(orientation:landscape) and (max-height:520px){
   body[data-focus=street] #play{--chart:clamp(76px,22dvh,124px)}
-  body[data-focus=street] #routeService{top:calc(var(--t) + 57px);left:calc(var(--l) + var(--chart) + 11px);
+  body[data-focus=street] #routeService{top:calc(var(--t) + var(--pin-extra,0px) + 57px);left:calc(var(--l) + var(--chart) + 11px);
     max-width:calc(100vw - var(--l) - var(--r) - var(--chart) - 126px)}
   body[data-focus=street] #context{bottom:calc(var(--b) + 16px);max-width:calc(100vw - var(--l) - var(--r) - 279px)}
 }
 @media(orientation:landscape) and (max-height:520px){
-  body[data-focus=street] #compass{top:calc(var(--t) + 55px)}
+  body[data-focus=street] #compass{top:calc(var(--t) + var(--pin-extra,0px) + 55px)}
   body[data-focus=street] #play.in-car #toast{top:auto;bottom:calc(var(--b) + 68px)}
 }
 /* On a narrow upright display keep receipts beside the radar, below
@@ -69,5 +72,5 @@ body[data-focus=street] #play.in-car #touch .jump.pressed{color:#fff;background:
     top:calc(var(--t) + 116px);padding:5px 9px;line-height:1.25;
     max-width:calc(100vw - var(--l) - var(--r) - var(--chart) - 11px)
   }
-  body[data-focus=street] #routeService{top:calc(var(--t) + max(166px,var(--chart) + 69px))}
+  body[data-focus=street] #routeService{top:calc(var(--t) + var(--pin-extra,0px) + max(166px,var(--chart) + 69px))}
 }

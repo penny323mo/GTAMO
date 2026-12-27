@@ -61,6 +61,24 @@ def report(pbf):
     extras={int(i):row for i,row in sup['ways'].items()}
     nodes={int(i):row for group in ['marks','landmarks','busBays','approaches','pedestrianCrossings']
            for i,row in sup[group].items()}
+    parcel_groups=(sup['cidadeRefuge']['ways'],sup['lakeYards'],sup['amizadeFuel'])
+    extra_parcels={int(i):row for group in parcel_groups for i,row in group.items()}
+    require(len(extra_parcels)==sum(map(len,parcel_groups)),'duplicate lot in supplement')
+    extra_signals={int(i):row for group in (sup['cidadeRefuge']['signals'],sup['artsCrossings'])
+                   for i,row in group.items()}
+    require(set(extra_parcels)=={1065579453,1265047723,1265047725,275266744,572077909},'parcel identities')
+    require(set(extra_signals)=={2917006405,518471408,1942291770,3761482572},'signal identities')
+    require(not (extras.keys()&extra_parcels.keys() or nodes.keys()&extra_signals.keys()),'duplicate supplement')
+    plant={int(i):row for i,row in sup['lakesideLink']['ways'].items()}
+    trees={int(i):row for i,row in sup['lakesideLink']['nodes'].items()}
+    require(set(plant)=={1025960468,1025960469,1025960470,1312959441,1300555546,1461842507},'lakeside polygons and rows')
+    require(set(trees)=={9459090236,9459090237,9459090238,9459090239,9459090246,9459090247},'tree locations')
+    require(not ((extras.keys()|extra_parcels.keys())&plant.keys() or
+                 (nodes.keys()|extra_signals.keys())&trees.keys()),'duplicate lakeside source')
+    extras.update(plant)
+    nodes.update(trees)
+    extras.update(extra_parcels)
+    nodes.update(extra_signals)
     stamps={}
     verified=set()
     relations=[]
@@ -71,6 +89,8 @@ def report(pbf):
             xy=list(project(o.location.lon,o.location.lat))
             require(xy==rec['point'] and rec['version']==o.version,('node',o.id))
             require(rec['editTime'] in (str(o.timestamp),stamp(o)['edited']),('date',o.id))
+            if o.id in extra_signals or o.id in trees:
+                require(rec['ll']==[o.location.lon,o.location.lat] and rec['tags']==dict(o.tags),('node source',o.id))
             verified.add(o.id)
         if o.is_relation() and o.id in themes:
             rec=sup['relations'][str(o.id)]
@@ -83,6 +103,15 @@ def report(pbf):
         pts=[list(project(n.lon,n.lat)) for n in o.nodes]
         if o.id in extras:
             rec=extras[o.id]
+            if o.id in plant:
+                require(rec['nodes']==[n.ref for n in o.nodes] and rec['ll']==[[n.lon,n.lat] for n in o.nodes],
+                        ('lakeside references',o.id))
+                require(rec['tags']==dict(o.tags) and not rec['partial'] and rec['closed']==(pts[0]==pts[-1]),
+                        ('lakeside shape or tags',o.id))
+            if o.id in extra_parcels:
+                require(rec['nodes']==[n.ref for n in o.nodes] and rec['ll']==[[n.lon,n.lat] for n in o.nodes],
+                        ('parcel references',o.id))
+                require(rec['tags']==dict(o.tags) and not rec['partial'] and rec['closed'],('parcel tags',o.id))
             closed=pts[0]==pts[-1]
             check=pts[:-1] if closed else pts
             if rec['partial']:
@@ -108,6 +137,8 @@ def report(pbf):
     for v in scene['visits']:
         dx,dz=math.sin(v['yaw']),math.cos(v['yaw'])
         visits.append(dict(**v,**coordinate(v['x'],v['z']),azimuth=north(dx,dz)))
+    arrivals=[dict(**v,**coordinate(v['x'],v['z']),azimuth=north(math.sin(v['yaw']),math.cos(v['yaw'])))
+              for v in scene['arrivals']]
     sites=[]
     for i,name in sorted(owners.items()):
         b=buildings[i]
@@ -118,6 +149,19 @@ def report(pbf):
                       'zh':b['zh'],'pt':b['pt'],'heightInputM':b['height'],'heightSource':b['heightSource'],
                       'from':v['id'],'bearing':north(x-v['x'],z-v['z']),'ref':ref,
                       'gap':sources[ref]['gap'],'visualApproval':False})
+    parcel_sites=[]
+    require(set(scene['parcels'])=={'amizadeFuel'},'missing mounted lot')
+    for name,mount in sorted(scene['parcels'].items()):
+        i=mount['id']
+        require(set(sup[name])=={str(i)} and i not in buildings and i not in roads,('parcel ownership',i))
+        lot=extra_parcels[i]
+        require(lot['points']==mount['points'] and lot['tags']['amenity']=='fuel',('mounted parcel',i))
+        x,z=spot(lot['points'])
+        v=min(visits,key=lambda q:math.hypot(x-q['x'],z-q['z']))
+        parcel_sites.append({**stamps[i],**coordinate(x,z),'module':name,'points':len(lot['points']),
+                             'amenity':lot['tags']['amenity'],'heightInputM':float(lot['tags']['height']),
+                             'heightSource':'height','from':v['id'],'bearing':north(x-v['x'],z-v['z']),
+                             'ref':name,'gap':sources[name]['gap'],'visualApproval':False})
     marine=[]
     for i,(bridge,role) in sorted(bridges.items()):
         line=roads[i]['points']
@@ -126,8 +170,14 @@ def report(pbf):
         marine.append(dict(**stamps[i],bridge=bridge,role=role,ref='bridges',metres=measure(line),
                            first=coordinate(*a),last=coordinate(*b),bearing=north(b[0]-a[0],b[1]-a[1])))
     counts={k:len(sup[k]) for k in ['ways','marks','landmarks','busBays','approaches','pedestrianCrossings']}
+    counts.update(lakesidePlanting=sum('natural' in w['tags'] for w in plant.values()),
+                  lakesideTrees=len(trees),lakesideForest=sum(w['tags'].get('landuse')=='forest' for w in plant.values()),
+                  lakesidePath=sum(w['tags'].get('highway')=='footway' for w in plant.values()))
+    counts.update(artsCrossings=len(sup['artsCrossings']),cidadeSignals=len(sup['cidadeRefuge']['signals']),
+                  cidadeRefuge=len(sup['cidadeRefuge']['ways']),lakeYards=len(sup['lakeYards']),
+                  amizadeFuel=len(sup['amizadeFuel']))
     digest=hashlib.sha256(json.dumps(sorted(ledgers.items()),separators=(',',':')).encode()).hexdigest()
-    return dict(source=source,scene=scene,visits=visits,sites=sites,bridges=marine,
+    return dict(source=source,scene=scene,visits=visits,arrivals=arrivals,sites=sites,parcelSites=parcel_sites,bridges=marine,
                 wayCount=len(stamps),projectedSha256=digest,supplement=counts,references=sources,
                 relations=sorted(relations,key=lambda r:r['id']))
 

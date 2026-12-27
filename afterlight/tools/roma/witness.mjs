@@ -1,4 +1,5 @@
 // Reference frames of the actual game through normal keyboard, drag and menu actions.
+import {enterGame} from '../hero/enter-game.mjs'
 import {chromium,webkit} from 'playwright'
 import {host} from '../static.mjs'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
@@ -19,6 +20,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,320))})
   await page.goto(origin.url+'?diagnostics=1&renderer='+renderer,{waitUntil:'domcontentloaded'})
+  await enterGame(page)
   await page.locator('body[data-ready=yes]').waitFor({timeout:60000})
   const diag=async()=>JSON.parse(await page.locator('#diagnostics').textContent())
   const wait=async n=>page.waitForFunction(f=>+document.querySelector('#diagnostics').dataset.frame>=f,(await diag()).frame+n,{timeout:40000})

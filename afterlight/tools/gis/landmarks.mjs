@@ -10,7 +10,7 @@ import {xianIds} from '../../src/roma/xian-district.ts'
 import {eastIds} from '../../src/roma/east-district.ts'
 import {westIds,westCanopyIds} from '../../src/roma/west-district.ts'
 import {promenadeIds} from '../../src/roma/promenade-district.ts'
-import {walks,entryPoint,landmarks} from '../../src/world/walks.ts'
+import {walks,entryPoint,landmarks,approaches} from '../../src/world/walks.ts'
 import {crossings} from '../../src/world/marine-roads.ts'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
@@ -33,7 +33,12 @@ const modules={
   lisboa:[...root.lisboa.claimed],hotel:[...root.hotel.claimed],boc:[...root.boc.claimed],
   covers:[...root.covers.claimed],station:[...root.station.claimed],seaView:[...root.seaview.claimed],
   oneCentral:[...root.oneCentral.claimed],lake:[...root.gardens.claimed],
-  pavilion:[...root.pavilions.facades],deck:[...root.oneCentralDeck.facades],homes:[...root.homes.facades],
+  forum:[...root.forum.claimed],
+  president:[...root.president.claimed],
+  kuong:[...root.kuong.claimed],
+  clube:[...root.clube.claimed],
+  orient:[...root.orient.claimed],
+  court:[...root.court.claimed],pavilion:[...root.pavilions.facades],deck:[...root.oneCentralDeck.facades],homes:[...root.homes.facades],
 }
 const order=(a,b)=>a-b
 const owned=[...root.claimed].sort(order),fronts=[...root.customFronts].sort(order)
@@ -41,14 +46,22 @@ const groups=Object.values(modules).flat().sort(order)
 assert.deepEqual(groups,[...owned,...fronts].sort(order),'unregistered or double-drawn parcel')
 assert.equal(new Set(groups).size,groups.length)
 assert.ok(Object.values(modules).every(g=>g.length>0))
-const visits=[...walks,entryPoint('zone-b'),entryPoint('sun-yat-sen'),...landmarks].map(v=>({
+const describe=v=>({
   id:v.id,zh:v.zh,pt:v.pt,x:v.point[0],z:v.point[1],yaw:v.yaw,writesStop:walks.includes(v)
-}))
-assert.equal(new Set(visits.map(s=>s.id)).size,visits.length)
+})
+const visits=[...walks,entryPoint('zone-b'),entryPoint('sun-yat-sen'),...landmarks].map(describe)
+const arrivals=approaches.map(describe)
+assert.equal(new Set([...visits,...arrivals].map(s=>s.id)).size,visits.length+arrivals.length)
 const inventory={buildings:scenery.buildings.length,roads:scenery.roads.length,
   ordinary:scenery.buildings.filter(b=>!groups.includes(b.id)).length}
 assert.equal(inventory.ordinary+groups.length,inventory.buildings)
-export const manifest={inventory,owned,fronts,modules,visits,crossings}
+// Surveyed lots have their own runtime record and must not claim an ordinary building.
+const fuel=root.amizadeFuel
+assert.ok(fuel.parent===root&&fuel.sourceParcel&&fuel.children.length&&fuel.colliders.length)
+for(const c of fuel.colliders)assert.equal(root.colliders.filter(v=>v===c).length,1)
+const parcels={amizadeFuel:fuel.sourceParcel}
+assert.ok(!scenery.buildings.some(b=>b.id===fuel.sourceParcel.id))
+export const manifest={inventory,owned,fronts,modules,parcels,visits,arrivals,crossings}
 const sample={
   buildings:scenery.buildings.map(b=>b.id).sort(order),
   roads:scenery.roads.map(r=>r.id).sort(order),

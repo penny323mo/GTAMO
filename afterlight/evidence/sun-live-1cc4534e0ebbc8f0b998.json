@@ -1,0 +1,2470 @@
+[
+  {
+    "build": "1cc4534e0ebbc8f0b998",
+    "versionSha": "d7eb330199cb91da91abf08659d74acbaab27269f066f0d162d4b288ca665d72",
+    "checked": "2026-12-27T10:57:43+00:00",
+    "site": "https://penny323mo.github.io/GTAMO-play/play/1cc4534e0ebbc8f0b998/",
+    "engine": "desktop WebKit",
+    "physicalDevice": false,
+    "tests": {
+      "sun-entry": {
+        "sha256": "4893e3efd9ba1261e6500842c49ed211bc1b9b10e6a3dc0fe10dad87e398d124",
+        "script": "90a7f0e17a2038d01ed03c0a05701588b503fd7dff5c6d52fd2f9b129e8cf11b",
+        "version": "27.2",
+        "viewports": [
+          {
+            "id": "outer-upright",
+            "width": 382,
+            "height": 580,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "aa2126696dcbdadb702727b0932f51d765f5699ee9037a0f435dd115ec7e8daa",
+                "afterRun": "95b4920f82f97a35443c8e610cc87e6e6f59931aa39c332bd3460bcf67564fde",
+                "change": 0.902
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "d1f974742ab99c90422505f21ebe3c375a22e815d88e2f9666cc2043c265bc17",
+                "afterRun": "1aa2e01700d1b85260317d42ae72eab97832ce93274bd15ca3d3c4025ec402dd",
+                "change": 0.9023
+              }
+            ]
+          },
+          {
+            "id": "outer-wide",
+            "width": 594,
+            "height": 368,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "2a3dc3042f9962e5f9668fafc9dab6db8b955fcd743bf39bb234fb7fecbdfc03",
+                "afterRun": "9df716de0a690e66530da4d9719e09dfecc7db4317e58f5136bb8604737f28b5",
+                "change": 0.8965
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "a582349943b2f2732ddbb5950684fb5d8bd128004d85dbe1c1617153749153ca",
+                "afterRun": "1e3f70cbd93114ae592eed7ba07be2f0ca24a174df9b5e2ba1ab1a7b7ab1ef35",
+                "change": 0.8974
+              }
+            ]
+          },
+          {
+            "id": "inner-upright",
+            "width": 669,
+            "height": 867,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "df5bf4bea2140cb43b72506d3998ab4348301292d2b08568adc28a90313974a2",
+                "afterRun": "13cd7e9bcd231dcba10907091c9e1944e7126c68d5d29d5febb2b8e8fc4967d3",
+                "change": 0.9105
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "8fa4fb17d69af5dbe168854e1d9ad30098dbc6f67f9ac0acf68479bc414c7725",
+                "afterRun": "d6bc6ea469f84a2aa400c83e7c70541f322cd9cb5309a353513a7ce6f9260105",
+                "change": 0.9099
+              }
+            ]
+          },
+          {
+            "id": "inner-wide",
+            "width": 951,
+            "height": 585,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "47eb9fc30b72a3b8d4934560036f0a7fd9c7ff254bf499f4b8e3f1e5bc750ab6",
+                "afterRun": "9ca4cd75bd92e7cef3b9354d099f3e8bd66400b1df2aa817dc104b613191e1d9",
+                "change": 0.906
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "261406eaaf4f6a9023bcd6f2e78049bf55b3379b2c496bc450ccb2196275584a",
+                "afterRun": "dc2bdcdcb06c275624765a748267a5ab34b4261dcd61d00355dd11daedd25a1a",
+                "change": 0.9062
+              }
+            ]
+          },
+          {
+            "id": "phone",
+            "width": 390,
+            "height": 844,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "670194a135190585d512999aff28960fea0c59518fe62aaf0478d5577f06f511",
+                "afterRun": "d9fc365915db565ab66fce7c803655b6c1139bb1c075467414828318cc5a789d",
+                "change": 0.9131
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "1836ef929bb975287893b9f137483acf141716ca8bd58ba2788a856e53cdeeb1",
+                "afterRun": "7ca15d45b86818514964e29d861b23402c179cfc1556d8e0ad02acaee3a2d3c4",
+                "change": 0.9119
+              }
+            ]
+          },
+          {
+            "id": "phone-wide",
+            "width": 844,
+            "height": 390,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "2558b6c480e8ef379cd558f7ca263e4214292327fd4a1d6c0ced274b12078a91",
+                "afterRun": "a9bdd276ee00d3c02c75f54ca6a3a4db62bb816ae819d83cb1b448b11bda5ae3",
+                "change": 0.9072
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "467aa5cb7fce5a4a4de79e106c2086f8632497b27e922ab975b5fd20b239438d",
+                "afterRun": "1d10c8028b981e7b46ace2855e1e6050dafad99ab6830403007a9857859aacb7",
+                "change": 0.9058
+              }
+            ]
+          }
+        ]
+      },
+      "sun-light": {
+        "sha256": "29518cc3c035a4442f3ad91e32dcb695517837ad1b5265523371ab86b8780be9",
+        "script": "94556c7bd8bfe448c4df24b40951055055f456fdd74bf43eaf86dd497792d781",
+        "version": "27.2",
+        "shots": {
+          "entry": "286544e00618a06a3b9b232e7eeef0c5e3a4ce3694d47bd40cbb1a91f1867c6b",
+          "red": "900e1c3c150753ffe39b5a86d3f603f32780f63478227364823db3731c9f6e8b",
+          "green": "cb78bc734d9d5ea1af4428c09e9790194e2cacfb1bb8cfb032be63e700acc6df",
+          "east": "e71a593f6452a0ab82ec772faa637b9f31f36616a928f17dcfb688693b6de60c",
+          "middle": "66cc1fa25bffb3e11f6a8a4e8f0c5c6f3e4ad6bdb99af43e323c9b931904b61a",
+          "west": "1dbac01aafbf0c5ca4c02f4ca6fac4b24790434b52aa3203d619596089a283b4",
+          "clear": "4c31d436576ac3fdefd07f0b3add792cab87b63677a1861f634cbcdd61db614e"
+        },
+        "frames": 86,
+        "red": 29,
+        "green": 57,
+        "visibleHailFrames": 3
+      },
+      "sun-ride": {
+        "sha256": "35cb3eca48deb7c394b0c6ae1ab711086764c7a7f421fb1f9246cdc21bfe3c47",
+        "script": "5fe592230d9825f27f25061ce808a52637ab40ed5bd31ffe91238c2fbce88c4b",
+        "version": "27.2",
+        "shots": {
+          "entry": "f8335d805b78520f0e946731ce5d4899c729cbf1381abc02fa305863d74a16e4",
+          "offer": "e21336d137d21d5c58583b9edc63984721137828d05496a40acafb708c8847c9",
+          "waiting": "608a24c9b74df4f761389aa463f81f01f819e743b794226c8909b76bbf287ef3",
+          "approach": "a588f00631d72d16e996cf2fc81b69bd040bb1253da2c8eb44c79f83d747ebb6",
+          "door": "da3e60d7a9ac7f7d83ba8198e30f27c3018bf56b2958b7648295ad819cfbe99c",
+          "seated": "81bd9f9d4ac118fcffc7f5ac79af3d54ba8e77092e3c8255cd849825c7910ab9",
+          "driving": "cf8cc2767273ffd94dcd9fe3da4b9620758b2446f0f869f484eccf9cf09cff8f",
+          "stopped": "32576897708575a0c92ad03d15a8c021905a5ede666b7efc3f3740d5b961863b",
+          "alight": "fc69f8fe141c16df1c8c3ff3073ae04592c9670351506575245bc523096ac617"
+        },
+        "backend": "WebGL2 with read-only diagnostics",
+        "metres": 59.253,
+        "actions": [
+          "截車",
+          "上車",
+          "落車"
+        ]
+      }
+    },
+    "controls": {
+      "hud-webkit": {
+        "sha256": "227485f274a32677034415bf78581879d58c20204fa33ca84f8c8d53c0931d50",
+        "script": "9a7382502a67609a89f8ba22b5635e653c7377e256d378d8e99cfba69eea8279",
+        "site": "https://penny323mo.github.io/GTAMO-play/play/1cc4534e0ebbc8f0b998/",
+        "navigations": 1,
+        "dpr": 2,
+        "viewportsEmulated": true,
+        "screens": {
+          "outer-upright-walk": "ab123b7a1ca8c63a1dcacede3d56aa4592d7ac9b4571066f2208bd22b18e7fe2",
+          "outer-upright-large-walk": "6e151a06d4ea75ef33ec55dd749dd2c5d972321b6a7de95c47a7fa7c42803934",
+          "outer-wide-walk": "0edd5a99eb1fb3b0917e5fcc47fd0c3bbcd0c6fac94f276d14b189c795009169",
+          "outer-wide-large-walk": "153c092c27f0d6be1b6397b9ed328020b30159b6ce9bc5c48eb3a76a7545ce5f",
+          "inner-upright-walk": "0032f77cb1af6bf8e25c959c3109bef3c4c899477d56adc8de6d9220def52e13",
+          "inner-upright-large-walk": "37de8e53582a3357606758810ffacbd915f4506c366d540c10707277de15bb5b",
+          "inner-wide-walk": "1543d0620212cd9e4a31fe08d5ca8782dccfca95ad3c1cfd69430d11e329df3f",
+          "inner-wide-large-walk": "40f0f5f96ca64ff5d6f9b94efb67b93dcfb35c1e153359f3436f5d1784d6d5f5",
+          "split-walk": "91c486bdf989f2a395feec604d23bd6a2e06c2413c6a265385e612b8b4a3bc7d",
+          "split-large-walk": "2ea178196933b4dc9be3b9aa8eb35136b5f60b0f5c867a76751fa501994a4373",
+          "guide-walk": "3826ff8c985d7777eaa7956be997357be0803ce30f273f172346a7f6d464e6f2",
+          "outer-upright-drive": "5144ccd73e70a8173a228e0aa1b5f893cb70089ecaec4c275fc78808730112ce",
+          "outer-upright-large-drive": "53fd461b27f127d8c73fcfe0a9dbe2a4b75eb6287ea779d2c5e64959e3d77208",
+          "outer-wide-drive": "031754910085ec143beace8e031bcca5b62ea40bdbb1514dc7d10023058931e0",
+          "outer-wide-large-drive": "05db9f8cedc82ad0ee551f9702e7de301dc1753e2d73284bf85837b354f40159",
+          "inner-upright-drive": "4a66bff8ef03428cb014269c7ad17ea6a4653aff01e70501716106d0cbcb5ad6",
+          "inner-upright-large-drive": "d3086230d379ae4e51c650b75accce0fe9ece74ce4a5567eea77a98134f3712a",
+          "inner-wide-drive": "8f322240cefa13ff68f4dce019e7077a22eb2c937908ec94d66d9d039f4edc34",
+          "inner-wide-large-drive": "ec47a3c2050ca1ef0ff67cfe7c6e07b5d5b60ba9c8e924ac849f9caf4362ee58",
+          "split-drive": "c841052ab7f56a7ff3093515dfd0e3deb750ebbc125165533b0c17c1775e3769",
+          "split-large-drive": "96149001e5d6256f69b5c20cdd40b84c32ee34ff7f33393cfa5a1da9717a89c8",
+          "guide-drive": "3d70263099348e0b844ad4b39811f862c2af125a127dc0cccfd4d94fd1653d8b",
+          "brake-held": "e2f3d1daa76b9c758c12f7f48abc8771c801637d61ec934a1d0522226c2fd3b6",
+          "reversing": "c483ac7e5cc93e6995e54513bf02217a69dfc4686f5bd2ab9ef51ef2b09b2287",
+          "after-reverse": "f6a07c2e4cae6eca9c92a437cc1d348083735012a746d8e03749966a15ca2895",
+          "rotated": "78b1590d50458010bb007fa8e3ad22e756db064c908840dce0b7c0d1bd1e6026",
+          "alight": "72c9b0ffa2439aa719ce3264d117efabaf920cdc5366f93d9a783d21367aeb24"
+        },
+        "rows": [
+          {
+            "id": "outer-upright",
+            "mode": "walk",
+            "viewport": [
+              382,
+              580
+            ],
+            "buffer": [
+              764,
+              1160
+            ],
+            "markerPixels": 274
+          },
+          {
+            "id": "outer-upright-large",
+            "mode": "walk",
+            "viewport": [
+              382,
+              618
+            ],
+            "buffer": [
+              764,
+              1236
+            ],
+            "markerPixels": 274
+          },
+          {
+            "id": "outer-wide",
+            "mode": "walk",
+            "viewport": [
+              594,
+              368
+            ],
+            "buffer": [
+              1188,
+              736
+            ],
+            "markerPixels": 232
+          },
+          {
+            "id": "outer-wide-large",
+            "mode": "walk",
+            "viewport": [
+              594,
+              406
+            ],
+            "buffer": [
+              1188,
+              812
+            ],
+            "markerPixels": 281
+          },
+          {
+            "id": "inner-upright",
+            "mode": "walk",
+            "viewport": [
+              669,
+              867
+            ],
+            "buffer": [
+              1338,
+              1734
+            ],
+            "markerPixels": 572
+          },
+          {
+            "id": "inner-upright-large",
+            "mode": "walk",
+            "viewport": [
+              669,
+              902
+            ],
+            "buffer": [
+              1338,
+              1804
+            ],
+            "markerPixels": 572
+          },
+          {
+            "id": "inner-wide",
+            "mode": "walk",
+            "viewport": [
+              951,
+              585
+            ],
+            "buffer": [
+              1902,
+              1170
+            ],
+            "markerPixels": 572
+          },
+          {
+            "id": "inner-wide-large",
+            "mode": "walk",
+            "viewport": [
+              951,
+              620
+            ],
+            "buffer": [
+              1902,
+              1240
+            ],
+            "markerPixels": 572
+          },
+          {
+            "id": "split",
+            "mode": "walk",
+            "viewport": [
+              385,
+              571
+            ],
+            "buffer": [
+              770,
+              1142
+            ],
+            "markerPixels": 281
+          },
+          {
+            "id": "split-large",
+            "mode": "walk",
+            "viewport": [
+              385,
+              609
+            ],
+            "buffer": [
+              770,
+              1218
+            ],
+            "markerPixels": 281
+          },
+          {
+            "id": "outer-upright",
+            "mode": "drive",
+            "viewport": [
+              382,
+              580
+            ],
+            "buffer": [
+              764,
+              1160
+            ],
+            "markerPixels": 272
+          },
+          {
+            "id": "outer-upright-large",
+            "mode": "drive",
+            "viewport": [
+              382,
+              618
+            ],
+            "buffer": [
+              764,
+              1236
+            ],
+            "markerPixels": 272
+          },
+          {
+            "id": "outer-wide",
+            "mode": "drive",
+            "viewport": [
+              594,
+              368
+            ],
+            "buffer": [
+              1188,
+              736
+            ],
+            "markerPixels": 232
+          },
+          {
+            "id": "outer-wide-large",
+            "mode": "drive",
+            "viewport": [
+              594,
+              406
+            ],
+            "buffer": [
+              1188,
+              812
+            ],
+            "markerPixels": 274
+          },
+          {
+            "id": "inner-upright",
+            "mode": "drive",
+            "viewport": [
+              669,
+              867
+            ],
+            "buffer": [
+              1338,
+              1734
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-upright-large",
+            "mode": "drive",
+            "viewport": [
+              669,
+              902
+            ],
+            "buffer": [
+              1338,
+              1804
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-wide",
+            "mode": "drive",
+            "viewport": [
+              951,
+              585
+            ],
+            "buffer": [
+              1902,
+              1170
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-wide-large",
+            "mode": "drive",
+            "viewport": [
+              951,
+              620
+            ],
+            "buffer": [
+              1902,
+              1240
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "split",
+            "mode": "drive",
+            "viewport": [
+              385,
+              571
+            ],
+            "buffer": [
+              770,
+              1142
+            ],
+            "markerPixels": 274
+          },
+          {
+            "id": "split-large",
+            "mode": "drive",
+            "viewport": [
+              385,
+              609
+            ],
+            "buffer": [
+              770,
+              1218
+            ],
+            "markerPixels": 274
+          }
+        ],
+        "events": [
+          {
+            "id": "boarded",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "forward",
+            "speed": 4.0083,
+            "kmh": 14,
+            "gear": "D"
+          },
+          {
+            "id": "foot-brake",
+            "speed": 3.979,
+            "kmh": 14,
+            "gear": "D"
+          },
+          {
+            "id": "braked",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "still-braking",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "before-reverse",
+            "speed": 2.6,
+            "kmh": 9,
+            "gear": "D"
+          },
+          {
+            "id": "direction-change",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "reverse",
+            "speed": -1.6326,
+            "kmh": 6,
+            "gear": "R"
+          },
+          {
+            "id": "pedal-released",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "rotation-approach",
+            "speed": 2.4375,
+            "kmh": 9,
+            "gear": "D"
+          },
+          {
+            "id": "pre-rotation",
+            "speed": -1.0281,
+            "kmh": 4,
+            "gear": "R"
+          },
+          {
+            "id": "rotated",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "old-contacts",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "rotation-stop",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "alight",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          }
+        ],
+        "guides": 2
+      },
+      "stops-webkit": {
+        "sha256": "ba10e5e8031d3a3937d19176b7ba6aefc06e8346f518f7bc7f07f29105408ea4",
+        "script": "53a44a96ca990d14c281d54f86077c0f9aaed54a4e5a3693e23df2190c61a9b0",
+        "site": "https://penny323mo.github.io/GTAMO-play/play/1cc4534e0ebbc8f0b998/",
+        "navigations": 10,
+        "dpr": 2,
+        "viewportsEmulated": true,
+        "screens": {
+          "ccm": "861b69210d0bf3ac603f6bc58cd0910efcad508e466bbeb94d24cea303848d67",
+          "science": "afe8637e72cf5337bd4e5896ff43df0b46349e5aee640c76cea8031400c48e5a",
+          "grand-lisboa": "c1b347600ad412aba8cb1ad06e794d7fc75b3b8498d2cbd9c04cc2c822ca278b",
+          "ferreira": "80a5f28ed7f03a1551f383ff5c0fa9938de43874b13223109e14a320b9229724",
+          "lisboa": "d569fcc213f097656d6a8247adf69061b4266602451317052b5cdd7cfd3ab357",
+          "macau-tower": "0099734d4d1242960175fd42808d5ed6e69bec2e43ea19a35d6be63778404270",
+          "tower-venue": "8258ddaddfef7b71ac65f61e4666e41042f515e72b77a8192c116faaaa6b08c3",
+          "wynn-lake": "9a6f825a7f062893b0fd66fd2633f176d7652221b05e8e1f65c1f6a601f775b8",
+          "nam-van": "7ec9a713105a288e56273d70a05388bca54b7e76db7c0e58546a16728cba26ff",
+          "resume": "d0c3a54e4f2ce3aca5d41dc9b8d9900a6bc913af5e3642bdbf534ad21aee5885"
+        },
+        "rows": [
+          {
+            "id": "ccm",
+            "label": [
+              "澳門文化中心",
+              "Centro Cultural de Macau"
+            ],
+            "save": "ccm",
+            "status": "saved",
+            "backend": "WebGPU",
+            "forward": 0
+          },
+          {
+            "id": "science",
+            "label": [
+              "澳門科學館",
+              "Centro de Ciência de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.807
+          },
+          {
+            "id": "grand-lisboa",
+            "label": [
+              "新葡京",
+              "Grand Lisboa"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.83
+          },
+          {
+            "id": "ferreira",
+            "label": [
+              "亞馬喇前地",
+              "Praça de Ferreira do Amaral"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.873
+          },
+          {
+            "id": "lisboa",
+            "label": [
+              "葡京酒店",
+              "Hotel Lisboa"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.815
+          },
+          {
+            "id": "macau-tower",
+            "label": [
+              "澳門旅遊塔遠眺",
+              "Vista da Torre de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.83
+          },
+          {
+            "id": "tower-venue",
+            "label": [
+              "旅遊塔會展娛樂中心",
+              "Centro de Convenções da Torre de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.867
+          },
+          {
+            "id": "wynn-lake",
+            "label": [
+              "永利澳門表演湖",
+              "Lago de Espectáculos Wynn"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.881
+          },
+          {
+            "id": "nam-van",
+            "label": [
+              "南灣湖",
+              "Lago Nam Van"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.85
+          },
+          {
+            "id": "resume",
+            "label": [
+              "澳門文化中心",
+              "Centro Cultural de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 0
+          }
+        ]
+      },
+      "hud-chromium": {
+        "sha256": "635a032602256e4be263022442240bf60dce143ae717336d80d35623d1f3777b",
+        "script": "9a7382502a67609a89f8ba22b5635e653c7377e256d378d8e99cfba69eea8279",
+        "site": "https://penny323mo.github.io/GTAMO-play/play/1cc4534e0ebbc8f0b998/",
+        "navigations": 1,
+        "dpr": 2,
+        "viewportsEmulated": true,
+        "screens": {
+          "outer-upright-walk": "9eff3a00799c0b77614e30f294b7742a6a119fb22b5b857794a71faa780432ec",
+          "outer-upright-large-walk": "3aeea6502995c83852059bf3167f4b825775a8a8e2e42d7f940dbd251b4decb0",
+          "outer-wide-walk": "bea19fae867a16a1e4c58158180faee6f3087be91acde55c72cf39dada861467",
+          "outer-wide-large-walk": "c7e1f00dc8a661788058b263e03c02f0a4f8e9a42d7a87106b08c657fa25c6f0",
+          "inner-upright-walk": "fadcccde35186e7aabcae6abfeb4565c325ad6163ba2bcc549745df679355b2a",
+          "inner-upright-large-walk": "f8b7a32d62c4a1666df3d0197bfaab1908ad890ab3cd51aaae3b7332b8a17a5d",
+          "inner-wide-walk": "7744b57f3b2a1bc287cb7bb7eda02d492add33f91f29be45f46322d5ebd80be9",
+          "inner-wide-large-walk": "c9108b22696d47585d77d49aca47f17432358ba9f55cfcba3ed9a05f2c666f5b",
+          "split-walk": "9911190b30c76cddf5017efcc262d4c2f539bcde1987136cec063748eaea7c58",
+          "split-large-walk": "99a746244cf2b840aa44f4723639617e0fb2b91d503f09030bc66adbb19ce117",
+          "guide-walk": "b92ec4c5d96af894c1d223f39db3d00d119b7d7dfaeb847d456212dbd5888d80",
+          "outer-upright-drive": "8d0f402dd68fb177029920838587c5f25c70bce11efd960e7dd8cb2d8f1abed5",
+          "outer-upright-large-drive": "57c72139901a7952d125cd1c6cf3d66ae2d663f14f437e30fceff33083bbe529",
+          "outer-wide-drive": "f3d14bb5346139096d67317383b0869fd3f8789db327280f0ae54463625bae44",
+          "outer-wide-large-drive": "9c35709f6e5cfce67e48a0e6e6b2cad3eb325369865ed15aa36a54866deae34d",
+          "inner-upright-drive": "f6c7164e12730342a6de85f7ae37d7c33532d0f3d49a5e820259df540368e10e",
+          "inner-upright-large-drive": "c47840974311652bc78d2940d7b3196786cfe40227fb4e7adf1f4aaa6a6731cf",
+          "inner-wide-drive": "207558c524482b51b267280f00e189779d2b552431243c4f9512aab7f0ac3da9",
+          "inner-wide-large-drive": "3f88443c5bbd8b3bc7c38251e24f3758291ffb97f75a8b7de8aa24c0c7194e70",
+          "split-drive": "18c0006abe78442d8f55987779722ff66aaeaa1886553dd3860bf7968c8ea275",
+          "split-large-drive": "96e8b37229ce1040053e2c6a86dcf39efd07cb112401125fd76daa142410ca09",
+          "guide-drive": "f5c1d7855ebf0d594e9ef8b8c2cf9db98ca61201144840509c1ee52ba6c5b689",
+          "brake-held": "eb683cab1306f2a6ec787e27531feb46918ac08f2b1b50e3db2e52a15ae7e39b",
+          "reversing": "a534abaea93fda9ca4198f5acf1b37e1cd21b14dc70c7f40e87febae24e9d709",
+          "after-reverse": "fc1166f8c161312024544dba8eec38d2775ec90e2c2236e0f175d8e05b6a02ac",
+          "rotated": "9ae0bdc6b3c800244eabf902e5dcc477187380cdcc86e1e7d1f5a0a0d3c12106",
+          "alight": "54f6fd3e683606774f8b3476f02a247a2a1838923633ec95a212f3bc6b8b029e"
+        },
+        "rows": [
+          {
+            "id": "outer-upright",
+            "mode": "walk",
+            "viewport": [
+              382,
+              580
+            ],
+            "buffer": [
+              764,
+              1160
+            ],
+            "markerPixels": 280
+          },
+          {
+            "id": "outer-upright-large",
+            "mode": "walk",
+            "viewport": [
+              382,
+              618
+            ],
+            "buffer": [
+              764,
+              1236
+            ],
+            "markerPixels": 280
+          },
+          {
+            "id": "outer-wide",
+            "mode": "walk",
+            "viewport": [
+              594,
+              368
+            ],
+            "buffer": [
+              1188,
+              736
+            ],
+            "markerPixels": 239
+          },
+          {
+            "id": "outer-wide-large",
+            "mode": "walk",
+            "viewport": [
+              594,
+              406
+            ],
+            "buffer": [
+              1188,
+              812
+            ],
+            "markerPixels": 289
+          },
+          {
+            "id": "inner-upright",
+            "mode": "walk",
+            "viewport": [
+              669,
+              867
+            ],
+            "buffer": [
+              1338,
+              1734
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-upright-large",
+            "mode": "walk",
+            "viewport": [
+              669,
+              902
+            ],
+            "buffer": [
+              1338,
+              1804
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-wide",
+            "mode": "walk",
+            "viewport": [
+              951,
+              585
+            ],
+            "buffer": [
+              1902,
+              1170
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-wide-large",
+            "mode": "walk",
+            "viewport": [
+              951,
+              620
+            ],
+            "buffer": [
+              1902,
+              1240
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "split",
+            "mode": "walk",
+            "viewport": [
+              385,
+              571
+            ],
+            "buffer": [
+              770,
+              1142
+            ],
+            "markerPixels": 289
+          },
+          {
+            "id": "split-large",
+            "mode": "walk",
+            "viewport": [
+              385,
+              609
+            ],
+            "buffer": [
+              770,
+              1218
+            ],
+            "markerPixels": 289
+          },
+          {
+            "id": "outer-upright",
+            "mode": "drive",
+            "viewport": [
+              382,
+              580
+            ],
+            "buffer": [
+              764,
+              1160
+            ],
+            "markerPixels": 273
+          },
+          {
+            "id": "outer-upright-large",
+            "mode": "drive",
+            "viewport": [
+              382,
+              618
+            ],
+            "buffer": [
+              764,
+              1236
+            ],
+            "markerPixels": 273
+          },
+          {
+            "id": "outer-wide",
+            "mode": "drive",
+            "viewport": [
+              594,
+              368
+            ],
+            "buffer": [
+              1188,
+              736
+            ],
+            "markerPixels": 237
+          },
+          {
+            "id": "outer-wide-large",
+            "mode": "drive",
+            "viewport": [
+              594,
+              406
+            ],
+            "buffer": [
+              1188,
+              812
+            ],
+            "markerPixels": 276
+          },
+          {
+            "id": "inner-upright",
+            "mode": "drive",
+            "viewport": [
+              669,
+              867
+            ],
+            "buffer": [
+              1338,
+              1734
+            ],
+            "markerPixels": 581
+          },
+          {
+            "id": "inner-upright-large",
+            "mode": "drive",
+            "viewport": [
+              669,
+              902
+            ],
+            "buffer": [
+              1338,
+              1804
+            ],
+            "markerPixels": 581
+          },
+          {
+            "id": "inner-wide",
+            "mode": "drive",
+            "viewport": [
+              951,
+              585
+            ],
+            "buffer": [
+              1902,
+              1170
+            ],
+            "markerPixels": 581
+          },
+          {
+            "id": "inner-wide-large",
+            "mode": "drive",
+            "viewport": [
+              951,
+              620
+            ],
+            "buffer": [
+              1902,
+              1240
+            ],
+            "markerPixels": 581
+          },
+          {
+            "id": "split",
+            "mode": "drive",
+            "viewport": [
+              385,
+              571
+            ],
+            "buffer": [
+              770,
+              1142
+            ],
+            "markerPixels": 276
+          },
+          {
+            "id": "split-large",
+            "mode": "drive",
+            "viewport": [
+              385,
+              609
+            ],
+            "buffer": [
+              770,
+              1218
+            ],
+            "markerPixels": 276
+          }
+        ],
+        "events": [
+          {
+            "id": "boarded",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "forward",
+            "speed": 4.0083,
+            "kmh": 14,
+            "gear": "D"
+          },
+          {
+            "id": "foot-brake",
+            "speed": 4.0331,
+            "kmh": 15,
+            "gear": "D"
+          },
+          {
+            "id": "braked",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "still-braking",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "before-reverse",
+            "speed": 2.6,
+            "kmh": 9,
+            "gear": "D"
+          },
+          {
+            "id": "direction-change",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "reverse",
+            "speed": -1.6326,
+            "kmh": 6,
+            "gear": "R"
+          },
+          {
+            "id": "pedal-released",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "rotation-approach",
+            "speed": 2.4375,
+            "kmh": 9,
+            "gear": "D"
+          },
+          {
+            "id": "pre-rotation",
+            "speed": -1.0281,
+            "kmh": 4,
+            "gear": "R"
+          },
+          {
+            "id": "rotated",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "old-contacts",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "rotation-stop",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "alight",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          }
+        ],
+        "guides": 2
+      },
+      "stops-chromium": {
+        "sha256": "1b760d39e94e807e93bbbd09de7e69e17c9bba6698fa634dc8466ef47deae726",
+        "script": "53a44a96ca990d14c281d54f86077c0f9aaed54a4e5a3693e23df2190c61a9b0",
+        "site": "https://penny323mo.github.io/GTAMO-play/play/1cc4534e0ebbc8f0b998/",
+        "navigations": 10,
+        "dpr": 2,
+        "viewportsEmulated": true,
+        "screens": {
+          "ccm": "fc75c612aac2d5e97563201eeba0178350f13e45f77d5f6024e544117886b3cf",
+          "science": "43f0810234f545320eae6d296b61233b4cb2b8e9b2432f39b45fbacad56cdf7b",
+          "grand-lisboa": "8d5280afff6fb3dcc65f6ed98e9e8a118f9288498cc5ec99b4998b9a9c27181d",
+          "ferreira": "b07d0962ced9d248f44bad8daafe84c022198f022881371b9f8a6129981b1cd0",
+          "lisboa": "f8071d229b80dc14df04ffbd39ae428c98dfa99919c6eaca5dee32763390172e",
+          "macau-tower": "1474cbf533e53a47d1cdcbd682d63a159dd8ca8914eba2fc2f97a6d64f0f278d",
+          "tower-venue": "8bcfe2a5eb5698ad0b55588da0161189bb135fdd83d6d7c2760551e2104a09ac",
+          "wynn-lake": "c1d5ad529a804e101f6509b901810c8065139bf5407202a4c1d9b916d291cebe",
+          "nam-van": "c852d934d5866c7051acde24e16e90320ffd1dfabfe6859fdc48416de5a7b3d2",
+          "resume": "65c3b1395e53816d6dca25e70f203a6ec08077f91b1419bc08320aeb7175d61b"
+        },
+        "rows": [
+          {
+            "id": "ccm",
+            "label": [
+              "澳門文化中心",
+              "Centro Cultural de Macau"
+            ],
+            "save": "ccm",
+            "status": "saved",
+            "backend": "WebGPU",
+            "forward": 0
+          },
+          {
+            "id": "science",
+            "label": [
+              "澳門科學館",
+              "Centro de Ciência de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.807
+          },
+          {
+            "id": "grand-lisboa",
+            "label": [
+              "新葡京",
+              "Grand Lisboa"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.83
+          },
+          {
+            "id": "ferreira",
+            "label": [
+              "亞馬喇前地",
+              "Praça de Ferreira do Amaral"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.873
+          },
+          {
+            "id": "lisboa",
+            "label": [
+              "葡京酒店",
+              "Hotel Lisboa"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.815
+          },
+          {
+            "id": "macau-tower",
+            "label": [
+              "澳門旅遊塔遠眺",
+              "Vista da Torre de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.83
+          },
+          {
+            "id": "tower-venue",
+            "label": [
+              "旅遊塔會展娛樂中心",
+              "Centro de Convenções da Torre de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.867
+          },
+          {
+            "id": "wynn-lake",
+            "label": [
+              "永利澳門表演湖",
+              "Lago de Espectáculos Wynn"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.881
+          },
+          {
+            "id": "nam-van",
+            "label": [
+              "南灣湖",
+              "Lago Nam Van"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.85
+          },
+          {
+            "id": "resume",
+            "label": [
+              "澳門文化中心",
+              "Centro Cultural de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "build": "1cc4534e0ebbc8f0b998",
+    "versionSha": "d7eb330199cb91da91abf08659d74acbaab27269f066f0d162d4b288ca665d72",
+    "checked": "2026-12-27T10:57:44+00:00",
+    "site": "https://gtamo.vercel.app/play/1cc4534e0ebbc8f0b998/",
+    "engine": "desktop WebKit",
+    "physicalDevice": false,
+    "tests": {
+      "sun-entry": {
+        "sha256": "ba80403634c9c44618cf0a74757000fa981381f0f21fb6dba81f060b6b75aa79",
+        "script": "90a7f0e17a2038d01ed03c0a05701588b503fd7dff5c6d52fd2f9b129e8cf11b",
+        "version": "27.2",
+        "viewports": [
+          {
+            "id": "outer-upright",
+            "width": 382,
+            "height": 580,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "34a3261ea569678aa17bf79dbf212a5db9396b4c4e57f405391aa60b52b161fb",
+                "afterRun": "347f661552852500a6120f7ce5f8fb0cc1dd85d1de4bf37cc2483608aed4ac4e",
+                "change": 0.9027
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "7f6c32e43abfc17a48765d99ea7f90ca3f67b1e9e7a4d79e4505630110e59620",
+                "afterRun": "a10493df351a8a9f2ef592bfc71302889d9017f95c9002cad62a54b35fe04cc0",
+                "change": 0.9024
+              }
+            ]
+          },
+          {
+            "id": "outer-wide",
+            "width": 594,
+            "height": 368,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "5feb2b800cbf4bd66fec9dc628781606a3b16dcfdf8132b1268c2481a7dde6cf",
+                "afterRun": "4195a12593fb1392aa0dbd9c06c3463bf410d4f0036bc61e965cf3959447912a",
+                "change": 0.8966
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "c5e2dd51faacde7babfb5d8b0242903c9a4085c5930519336277611f88a9da26",
+                "afterRun": "adab0a9775492185e7fe3a834b4fd54ec183b93e8a3045154f81a1e85ff952ec",
+                "change": 0.8973
+              }
+            ]
+          },
+          {
+            "id": "inner-upright",
+            "width": 669,
+            "height": 867,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "e4223d99696372027f49bc81e08702ff3821366327d0ad4d414637cb26777694",
+                "afterRun": "b7b3d23a35550a960e628eb3eb20bd9ab5417ed832f3b6297db74812e0e946cb",
+                "change": 0.9104
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "ed4c01d07ae6eda3c25c1b8d069595064f6d33c76bfb72f01708b39541cf8059",
+                "afterRun": "f9d5f1f02755b48c551a88e18019784b9c5b5527ba10b1d591eeb545a877afad",
+                "change": 0.9098
+              }
+            ]
+          },
+          {
+            "id": "inner-wide",
+            "width": 951,
+            "height": 585,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "f21cd334d2f97b46c7a1bc95a8cef0066b346c99e5cc33b2818318fdee3be4fd",
+                "afterRun": "bb03cf8eda34dfc6f19d487ca4386374a9067b988fbccd57a013a1aa49a6b46d",
+                "change": 0.9059
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "b81b587490911bfdd046bc1dcf1aaf8bdd1b0a24b1d0c771670527fcf85d4b14",
+                "afterRun": "22c55bacacae733aff117312917785adbed184fa33a2d0d587c201d339680caf",
+                "change": 0.9103
+              }
+            ]
+          },
+          {
+            "id": "phone",
+            "width": 390,
+            "height": 844,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "3211815936d05bd00167271da7ced2dbe3b77fb1a5815a9cc99c0a6e42d2322c",
+                "afterRun": "3dc15a71af1ac2765d0d24f0a0b7715e750126b2ece98718cedbe8c6441c4fc3",
+                "change": 0.9134
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "2efdb7c909d881e079932ac834e6fb53510e3fdaac7cb48bacfd64d44c72fb6d",
+                "afterRun": "8508cdb1f956b1d5f0eecf43168e1085a1cd1d05580300e8ef416f8145603cfd",
+                "change": 0.9119
+              }
+            ]
+          },
+          {
+            "id": "phone-wide",
+            "width": 844,
+            "height": 390,
+            "sessions": [
+              {
+                "phase": "online",
+                "verified": 59,
+                "entry": "37c9d4aba9ba51fe4933aa66dda0b166954faf9a3a3c2d3e0d835ad988bf6a64",
+                "afterRun": "c03b81bad772b13273faf950ff11d8c4990b660076aef4acfedf00fcdbee821f",
+                "change": 0.9074
+              },
+              {
+                "phase": "offline",
+                "verified": 59,
+                "entry": "7576a8c8503efe809f5c9b54330275f7d4142ea71c8f56c87c6b30ec4863412c",
+                "afterRun": "b4c3a064aeeb8c510945a676e20eddccefccd3970f8beb9ad17a1194400847e8",
+                "change": 0.9071
+              }
+            ]
+          }
+        ]
+      },
+      "sun-light": {
+        "sha256": "fb9bb5fe0ac85774e615154a7af9da56c254a27d2a95dbe64580351356f5ee7d",
+        "script": "94556c7bd8bfe448c4df24b40951055055f456fdd74bf43eaf86dd497792d781",
+        "version": "27.2",
+        "shots": {
+          "entry": "286544e00618a06a3b9b232e7eeef0c5e3a4ce3694d47bd40cbb1a91f1867c6b",
+          "red": "32a55755c400938179cfaddb414f3c82d5b55788c52a0d7afe7fdde16b60fecb",
+          "green": "f78f654fd5d21b5608928d87419f0e57f4a53245d8c6b021abe2f66b2f2056a6",
+          "east": "733b6412d03b37c41aeb3bce3f22cadbfce1e66efdd989333779b2bbfa7240f9",
+          "middle": "cf7bede5ae271894501463f5416f20269cc224e6503c2869a40dc8e32c9e937b",
+          "west": "ddb1187b8b6fea45d15bccf88ec0a660318446276e0c4e675b691217cd32cb77",
+          "clear": "acf51966a2db7e89a66d42d66146c9db0508d95cd714e254afcc4c16874794a5"
+        },
+        "frames": 86,
+        "red": 28,
+        "green": 58,
+        "visibleHailFrames": 3
+      },
+      "sun-ride": {
+        "sha256": "724bac007620d4ebd2d0c81df4cf0471552b12cdec4ac63ad46337c077553c50",
+        "script": "5fe592230d9825f27f25061ce808a52637ab40ed5bd31ffe91238c2fbce88c4b",
+        "version": "27.2",
+        "shots": {
+          "entry": "65e718a45bfbad6eab66854e8f69af8c90efe49e78674c7410efd6fb71e6f3ba",
+          "offer": "241d2a5b46aadd4329170cf0c09493b2a4e1bc19f34c8d653ea2915cb4eb9823",
+          "waiting": "b3490dfaef228ce2c79f4f4930c7bde6162a0583a18c0da8c43bc2ff708b7a58",
+          "approach": "37369ae4fc9e126b1938e4ac9ac2eccab01df43f834a741f10587b19091d5022",
+          "door": "0a04bcf7c8852ab8a6adf02ab22ec0b20ad5023ceabf60e2a465f8b45373b8dc",
+          "seated": "856aab6bfe5c975354da5cec3e8736c53fab3ac9b09fea5010bf5974574dcc15",
+          "driving": "5472cb8590905c73cef4d9f59bec256f4e2852788570e944d21aa79e38d5ee7d",
+          "stopped": "32576897708575a0c92ad03d15a8c021905a5ede666b7efc3f3740d5b961863b",
+          "alight": "fc69f8fe141c16df1c8c3ff3073ae04592c9670351506575245bc523096ac617"
+        },
+        "backend": "WebGL2 with read-only diagnostics",
+        "metres": 59.253,
+        "actions": [
+          "截車",
+          "上車",
+          "落車"
+        ]
+      }
+    },
+    "controls": {
+      "hud-webkit": {
+        "sha256": "9eaafc3abd26b33df2198e48433b69ad3ceb8017971714463b4337ce13a2649d",
+        "script": "9a7382502a67609a89f8ba22b5635e653c7377e256d378d8e99cfba69eea8279",
+        "site": "https://gtamo.vercel.app/play/1cc4534e0ebbc8f0b998/",
+        "navigations": 1,
+        "dpr": 2,
+        "viewportsEmulated": true,
+        "screens": {
+          "outer-upright-walk": "c27d961ff7b6520d88a54a168e753214152823efc16ceea5e6a050e9dc9c4a01",
+          "outer-upright-large-walk": "0d828572a1fc103fd1798fac0c21bb0520f6fed3dcb87966b89c6eb86ce003fc",
+          "outer-wide-walk": "f48c3cbae73a8619a63ffb73de2595af7867eb3626d191afb161ec8c43314aa1",
+          "outer-wide-large-walk": "a8a720770ef9e9d5206e9514ca9bffc5836bdb64dab656bcc5632e434f7b5326",
+          "inner-upright-walk": "d9e7d8ac900bf7215267a6240a33e82d771cbfee41cea6493950301c8941d883",
+          "inner-upright-large-walk": "dec101dc8e307716413602aace0aea7420d608beb156516383218e010b0d6bf0",
+          "inner-wide-walk": "c42c32139bdc09cc0ba50b690f88bc9ec9ea02ced0cd96f13312ec404c5f304b",
+          "inner-wide-large-walk": "ed9e3cab122fa50e7a8006210c7e99a31a42bc1ad26c3f86da028a1537267248",
+          "split-walk": "28c3f3e66901b94e49d38ab9fe8d46342a25b5c6bba5c473235f7489d329ad3c",
+          "split-large-walk": "6fe57659ee0be203365f2e60367e870e545b2ec77b5ed06253f92615ec4ab897",
+          "guide-walk": "3826ff8c985d7777eaa7956be997357be0803ce30f273f172346a7f6d464e6f2",
+          "outer-upright-drive": "8cbdb5a15dd04e3443e72827f2a869cddf0e51fe2841ebb19a3a79d6b7747a56",
+          "outer-upright-large-drive": "682b1703843c3f546a83c9b345bfb3300d260aec5cfca4cf4afd36e34bb310a8",
+          "outer-wide-drive": "1b2b7971402059835e8180f9187f7d6e4eddd6418da2e9eb9ad52f553972ee38",
+          "outer-wide-large-drive": "38db65067e0590d51f8bd4f0482f4d737ac35c69394e3e62282d79eeb9756b78",
+          "inner-upright-drive": "5731b296c82ac152a7d3583bed0475ea99ba55657f317b9cae5e2b235894a393",
+          "inner-upright-large-drive": "ce13248af3f4bcadd50b3ebd198839b882ac59dee55809b872043e65c61e9347",
+          "inner-wide-drive": "f549bdeec1250de266712db6f5a8246d3ea98be4d67bbc4c91a500c47b4c5013",
+          "inner-wide-large-drive": "13db52cd4444e082c8450e425e2c4dfcc2bf4dc8fcc7efe50cf16c515c6ca7d6",
+          "split-drive": "557ef2db6487f9302ddf0f9b13c2d9fbe35651de59b01ebc510b27b774a6967c",
+          "split-large-drive": "abf4d932ecfd89e53794de0232525ec16f1e0be4ee694e65945276ee2853d7df",
+          "guide-drive": "3d70263099348e0b844ad4b39811f862c2af125a127dc0cccfd4d94fd1653d8b",
+          "brake-held": "ed0c90f7fd39d22078c1711ddf79d05380d2916486a060105fd404caa5dbdf52",
+          "reversing": "c2305028249bb29375e449e1cf087ac5a272a85cc696edbe673de8a715780804",
+          "after-reverse": "8ed4fdf4e7c3bc1db4d2ed072ec2f2873450d39ddfc70d978f840a7e861e3fde",
+          "rotated": "09d697bc96d3fa996a921390cb68ae78daa7aee3d6bf452beb74d717e10cadf6",
+          "alight": "75ee4cdee21375d7257bcd63888709fe37454482f01477c6f33cd92782471ed1"
+        },
+        "rows": [
+          {
+            "id": "outer-upright",
+            "mode": "walk",
+            "viewport": [
+              382,
+              580
+            ],
+            "buffer": [
+              764,
+              1160
+            ],
+            "markerPixels": 274
+          },
+          {
+            "id": "outer-upright-large",
+            "mode": "walk",
+            "viewport": [
+              382,
+              618
+            ],
+            "buffer": [
+              764,
+              1236
+            ],
+            "markerPixels": 274
+          },
+          {
+            "id": "outer-wide",
+            "mode": "walk",
+            "viewport": [
+              594,
+              368
+            ],
+            "buffer": [
+              1188,
+              736
+            ],
+            "markerPixels": 232
+          },
+          {
+            "id": "outer-wide-large",
+            "mode": "walk",
+            "viewport": [
+              594,
+              406
+            ],
+            "buffer": [
+              1188,
+              812
+            ],
+            "markerPixels": 281
+          },
+          {
+            "id": "inner-upright",
+            "mode": "walk",
+            "viewport": [
+              669,
+              867
+            ],
+            "buffer": [
+              1338,
+              1734
+            ],
+            "markerPixels": 572
+          },
+          {
+            "id": "inner-upright-large",
+            "mode": "walk",
+            "viewport": [
+              669,
+              902
+            ],
+            "buffer": [
+              1338,
+              1804
+            ],
+            "markerPixels": 572
+          },
+          {
+            "id": "inner-wide",
+            "mode": "walk",
+            "viewport": [
+              951,
+              585
+            ],
+            "buffer": [
+              1902,
+              1170
+            ],
+            "markerPixels": 572
+          },
+          {
+            "id": "inner-wide-large",
+            "mode": "walk",
+            "viewport": [
+              951,
+              620
+            ],
+            "buffer": [
+              1902,
+              1240
+            ],
+            "markerPixels": 572
+          },
+          {
+            "id": "split",
+            "mode": "walk",
+            "viewport": [
+              385,
+              571
+            ],
+            "buffer": [
+              770,
+              1142
+            ],
+            "markerPixels": 281
+          },
+          {
+            "id": "split-large",
+            "mode": "walk",
+            "viewport": [
+              385,
+              609
+            ],
+            "buffer": [
+              770,
+              1218
+            ],
+            "markerPixels": 281
+          },
+          {
+            "id": "outer-upright",
+            "mode": "drive",
+            "viewport": [
+              382,
+              580
+            ],
+            "buffer": [
+              764,
+              1160
+            ],
+            "markerPixels": 272
+          },
+          {
+            "id": "outer-upright-large",
+            "mode": "drive",
+            "viewport": [
+              382,
+              618
+            ],
+            "buffer": [
+              764,
+              1236
+            ],
+            "markerPixels": 272
+          },
+          {
+            "id": "outer-wide",
+            "mode": "drive",
+            "viewport": [
+              594,
+              368
+            ],
+            "buffer": [
+              1188,
+              736
+            ],
+            "markerPixels": 232
+          },
+          {
+            "id": "outer-wide-large",
+            "mode": "drive",
+            "viewport": [
+              594,
+              406
+            ],
+            "buffer": [
+              1188,
+              812
+            ],
+            "markerPixels": 274
+          },
+          {
+            "id": "inner-upright",
+            "mode": "drive",
+            "viewport": [
+              669,
+              867
+            ],
+            "buffer": [
+              1338,
+              1734
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-upright-large",
+            "mode": "drive",
+            "viewport": [
+              669,
+              902
+            ],
+            "buffer": [
+              1338,
+              1804
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-wide",
+            "mode": "drive",
+            "viewport": [
+              951,
+              585
+            ],
+            "buffer": [
+              1902,
+              1170
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-wide-large",
+            "mode": "drive",
+            "viewport": [
+              951,
+              620
+            ],
+            "buffer": [
+              1902,
+              1240
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "split",
+            "mode": "drive",
+            "viewport": [
+              385,
+              571
+            ],
+            "buffer": [
+              770,
+              1142
+            ],
+            "markerPixels": 274
+          },
+          {
+            "id": "split-large",
+            "mode": "drive",
+            "viewport": [
+              385,
+              609
+            ],
+            "buffer": [
+              770,
+              1218
+            ],
+            "markerPixels": 274
+          }
+        ],
+        "events": [
+          {
+            "id": "boarded",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "forward",
+            "speed": 4.0083,
+            "kmh": 14,
+            "gear": "D"
+          },
+          {
+            "id": "foot-brake",
+            "speed": 3.979,
+            "kmh": 14,
+            "gear": "D"
+          },
+          {
+            "id": "braked",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "still-braking",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "before-reverse",
+            "speed": 2.6,
+            "kmh": 9,
+            "gear": "D"
+          },
+          {
+            "id": "direction-change",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "reverse",
+            "speed": -1.6326,
+            "kmh": 6,
+            "gear": "R"
+          },
+          {
+            "id": "pedal-released",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "rotation-approach",
+            "speed": 2.4375,
+            "kmh": 9,
+            "gear": "D"
+          },
+          {
+            "id": "pre-rotation",
+            "speed": -1.0281,
+            "kmh": 4,
+            "gear": "R"
+          },
+          {
+            "id": "rotated",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "old-contacts",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "rotation-stop",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "alight",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          }
+        ],
+        "guides": 2
+      },
+      "stops-webkit": {
+        "sha256": "7d9ec73fbb43c89886b08191bdc405f1e99cbe82ce00a6081bf2f413489b5ece",
+        "script": "53a44a96ca990d14c281d54f86077c0f9aaed54a4e5a3693e23df2190c61a9b0",
+        "site": "https://gtamo.vercel.app/play/1cc4534e0ebbc8f0b998/",
+        "navigations": 10,
+        "dpr": 2,
+        "viewportsEmulated": true,
+        "screens": {
+          "ccm": "0acdf7e2fcb707df3dc52b720bd99a021ce63876593543e0064c2a77ce20c343",
+          "science": "a01c5f898cd195c6f141c819d272a6f712b2d11e0e9050ebd92e7e4bb23915cf",
+          "grand-lisboa": "1802a117bc658762d0d9c68a6405eb50ef5299e0a1867354ba8d0ef6ed2d16d7",
+          "ferreira": "a608f4cbd66fc548503ae7cd75efc19822bcb866afc7a687bacd518083cd7634",
+          "lisboa": "1a937dbe3b30e47cb9004259442507965578836545f698cb85d73c18ec1f5cc0",
+          "macau-tower": "f7594fb80fabe385496abdb86aa2b02bb73d027d3d761f97236a69f6d989ac99",
+          "tower-venue": "df6633434defecb4b83381c1a4e3fe47cd3f11ab6cc8efd93fb13cae66c22527",
+          "wynn-lake": "97ca3532e7cb4b5faaaf35b4a8baf20d8e1adbdeb1c1a9b66cb606424045e098",
+          "nam-van": "64a66de70843e411c354b96121a23211d88a1fcd4b2901c900afe3e2c4f1baea",
+          "resume": "5df355c95d1c560897f20a7f3c5b131fb24ad8621c0b91e0aad104a6dd6ea6ad"
+        },
+        "rows": [
+          {
+            "id": "ccm",
+            "label": [
+              "澳門文化中心",
+              "Centro Cultural de Macau"
+            ],
+            "save": "ccm",
+            "status": "saved",
+            "backend": "WebGPU",
+            "forward": 0
+          },
+          {
+            "id": "science",
+            "label": [
+              "澳門科學館",
+              "Centro de Ciência de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.807
+          },
+          {
+            "id": "grand-lisboa",
+            "label": [
+              "新葡京",
+              "Grand Lisboa"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.83
+          },
+          {
+            "id": "ferreira",
+            "label": [
+              "亞馬喇前地",
+              "Praça de Ferreira do Amaral"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.873
+          },
+          {
+            "id": "lisboa",
+            "label": [
+              "葡京酒店",
+              "Hotel Lisboa"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.815
+          },
+          {
+            "id": "macau-tower",
+            "label": [
+              "澳門旅遊塔遠眺",
+              "Vista da Torre de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.83
+          },
+          {
+            "id": "tower-venue",
+            "label": [
+              "旅遊塔會展娛樂中心",
+              "Centro de Convenções da Torre de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.867
+          },
+          {
+            "id": "wynn-lake",
+            "label": [
+              "永利澳門表演湖",
+              "Lago de Espectáculos Wynn"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.881
+          },
+          {
+            "id": "nam-van",
+            "label": [
+              "南灣湖",
+              "Lago Nam Van"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.85
+          },
+          {
+            "id": "resume",
+            "label": [
+              "澳門文化中心",
+              "Centro Cultural de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 0
+          }
+        ]
+      },
+      "hud-chromium": {
+        "sha256": "762017b1f9628236f6df7b8c953c3509f26e9ccab36a391449cf7b3efdc0e0be",
+        "script": "9a7382502a67609a89f8ba22b5635e653c7377e256d378d8e99cfba69eea8279",
+        "site": "https://gtamo.vercel.app/play/1cc4534e0ebbc8f0b998/",
+        "navigations": 1,
+        "dpr": 2,
+        "viewportsEmulated": true,
+        "screens": {
+          "outer-upright-walk": "ef279d402568f570e91c0de8f53aa59401397029fa3e21a133c02ed7d50cf812",
+          "outer-upright-large-walk": "83af0053a5743c5b4bee42a3417fe39750729b9226d06e2274ddaf83fb3d977f",
+          "outer-wide-walk": "89684ab8225077e682c3ef908065d6c7795d9950cb46da992d4fb9c162b311c6",
+          "outer-wide-large-walk": "c65aca9e38019a3b2ad5cf0c85f7fc3a9687f0b10751b439ee31a7135d893c4e",
+          "inner-upright-walk": "aec77b7e156923c43b63fef45dc114ddeffdc096850f6e10eb9c81b490573b4c",
+          "inner-upright-large-walk": "3605c53f82c86be6d8cf7e5959b3ad0ec82b9a0770bf6b94a3748df48e42b600",
+          "inner-wide-walk": "d3d00aa02f658d1887cf3442bbce4192e8d358f45672ff7953b93896534defd7",
+          "inner-wide-large-walk": "58a26d367e7747af3d7b213da52ce931e0c1ed4e03a0f04b47a61c4ede552dae",
+          "split-walk": "5969b960d1860ed3691646d666d4469c0517ca20603d7d3f62c6b684f28b6e5b",
+          "split-large-walk": "e621d434f69739df4502d62f4859ceda79c5aa9f2ed59eea9aabd93ccc5e949d",
+          "guide-walk": "b92ec4c5d96af894c1d223f39db3d00d119b7d7dfaeb847d456212dbd5888d80",
+          "outer-upright-drive": "ad8e446c7b4e4d2b6dc9b0df35df174d9f83d67de923e13262ab5f49dab386e4",
+          "outer-upright-large-drive": "a4c0eb8ac201fe6c13a4f260039623ac32f43bdcefd0ecb6e54a99c7b83140ef",
+          "outer-wide-drive": "748fc79ac33d2722480943593d732fcf4cfd799c30429745f1186667c0831bde",
+          "outer-wide-large-drive": "334f8960ece117c4a6086e1b30848838005c4e921426e6d08fdc54bdc708768d",
+          "inner-upright-drive": "a7b030def65985d5cc354fb9a489fd4fe28f72b15df5004f31bc9eff884c4b44",
+          "inner-upright-large-drive": "af871f4b678656d8c21c79a44e87314dfd69ae1d6de27a759413de79f4f0a67c",
+          "inner-wide-drive": "a323761b3fdea94fde2581dc25ba69f309ec36a30af193c7a193f9c75c5f4ccc",
+          "inner-wide-large-drive": "dbc802a85a016112a8639186fbf17189682ed6c6f65dc8ff2cef840f0e6c9e56",
+          "split-drive": "794319a57857d5f0d2dc7cfe6952de05e6b2da58ee8ba45b22598bd35542783d",
+          "split-large-drive": "4f8be4f51dbc7ad48d3fd929462e9a06092c375d853d02f30882fecf21d8d01d",
+          "guide-drive": "f5c1d7855ebf0d594e9ef8b8c2cf9db98ca61201144840509c1ee52ba6c5b689",
+          "brake-held": "4b42398ab3b4e8063ac02cc7bfb207de0c534c781e5acc977a2896df8069dd49",
+          "reversing": "0aadc311e05bc493267393cdb90502736bce6b822605329e5a5806b585040c54",
+          "after-reverse": "21bac1edb6052024e3a440e4788530972be55f4fb4db3c47be0fe1e576fb4437",
+          "rotated": "93533486af6a902935db62530d4241445e3f034c55c336a80982e77f4a70978c",
+          "alight": "e52c2a909dd9c5eaee66aae2cc07f5fc331f733ae80198a588f0653b3161befc"
+        },
+        "rows": [
+          {
+            "id": "outer-upright",
+            "mode": "walk",
+            "viewport": [
+              382,
+              580
+            ],
+            "buffer": [
+              764,
+              1160
+            ],
+            "markerPixels": 280
+          },
+          {
+            "id": "outer-upright-large",
+            "mode": "walk",
+            "viewport": [
+              382,
+              618
+            ],
+            "buffer": [
+              764,
+              1236
+            ],
+            "markerPixels": 280
+          },
+          {
+            "id": "outer-wide",
+            "mode": "walk",
+            "viewport": [
+              594,
+              368
+            ],
+            "buffer": [
+              1188,
+              736
+            ],
+            "markerPixels": 239
+          },
+          {
+            "id": "outer-wide-large",
+            "mode": "walk",
+            "viewport": [
+              594,
+              406
+            ],
+            "buffer": [
+              1188,
+              812
+            ],
+            "markerPixels": 289
+          },
+          {
+            "id": "inner-upright",
+            "mode": "walk",
+            "viewport": [
+              669,
+              867
+            ],
+            "buffer": [
+              1338,
+              1734
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-upright-large",
+            "mode": "walk",
+            "viewport": [
+              669,
+              902
+            ],
+            "buffer": [
+              1338,
+              1804
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-wide",
+            "mode": "walk",
+            "viewport": [
+              951,
+              585
+            ],
+            "buffer": [
+              1902,
+              1170
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "inner-wide-large",
+            "mode": "walk",
+            "viewport": [
+              951,
+              620
+            ],
+            "buffer": [
+              1902,
+              1240
+            ],
+            "markerPixels": 579
+          },
+          {
+            "id": "split",
+            "mode": "walk",
+            "viewport": [
+              385,
+              571
+            ],
+            "buffer": [
+              770,
+              1142
+            ],
+            "markerPixels": 289
+          },
+          {
+            "id": "split-large",
+            "mode": "walk",
+            "viewport": [
+              385,
+              609
+            ],
+            "buffer": [
+              770,
+              1218
+            ],
+            "markerPixels": 289
+          },
+          {
+            "id": "outer-upright",
+            "mode": "drive",
+            "viewport": [
+              382,
+              580
+            ],
+            "buffer": [
+              764,
+              1160
+            ],
+            "markerPixels": 273
+          },
+          {
+            "id": "outer-upright-large",
+            "mode": "drive",
+            "viewport": [
+              382,
+              618
+            ],
+            "buffer": [
+              764,
+              1236
+            ],
+            "markerPixels": 273
+          },
+          {
+            "id": "outer-wide",
+            "mode": "drive",
+            "viewport": [
+              594,
+              368
+            ],
+            "buffer": [
+              1188,
+              736
+            ],
+            "markerPixels": 237
+          },
+          {
+            "id": "outer-wide-large",
+            "mode": "drive",
+            "viewport": [
+              594,
+              406
+            ],
+            "buffer": [
+              1188,
+              812
+            ],
+            "markerPixels": 276
+          },
+          {
+            "id": "inner-upright",
+            "mode": "drive",
+            "viewport": [
+              669,
+              867
+            ],
+            "buffer": [
+              1338,
+              1734
+            ],
+            "markerPixels": 581
+          },
+          {
+            "id": "inner-upright-large",
+            "mode": "drive",
+            "viewport": [
+              669,
+              902
+            ],
+            "buffer": [
+              1338,
+              1804
+            ],
+            "markerPixels": 581
+          },
+          {
+            "id": "inner-wide",
+            "mode": "drive",
+            "viewport": [
+              951,
+              585
+            ],
+            "buffer": [
+              1902,
+              1170
+            ],
+            "markerPixels": 581
+          },
+          {
+            "id": "inner-wide-large",
+            "mode": "drive",
+            "viewport": [
+              951,
+              620
+            ],
+            "buffer": [
+              1902,
+              1240
+            ],
+            "markerPixels": 581
+          },
+          {
+            "id": "split",
+            "mode": "drive",
+            "viewport": [
+              385,
+              571
+            ],
+            "buffer": [
+              770,
+              1142
+            ],
+            "markerPixels": 276
+          },
+          {
+            "id": "split-large",
+            "mode": "drive",
+            "viewport": [
+              385,
+              609
+            ],
+            "buffer": [
+              770,
+              1218
+            ],
+            "markerPixels": 276
+          }
+        ],
+        "events": [
+          {
+            "id": "boarded",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "forward",
+            "speed": 4.0083,
+            "kmh": 14,
+            "gear": "D"
+          },
+          {
+            "id": "foot-brake",
+            "speed": 4.0331,
+            "kmh": 15,
+            "gear": "D"
+          },
+          {
+            "id": "braked",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "still-braking",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "before-reverse",
+            "speed": 2.6,
+            "kmh": 9,
+            "gear": "D"
+          },
+          {
+            "id": "direction-change",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "reverse",
+            "speed": -1.6326,
+            "kmh": 6,
+            "gear": "R"
+          },
+          {
+            "id": "pedal-released",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "rotation-approach",
+            "speed": 2.4375,
+            "kmh": 9,
+            "gear": "D"
+          },
+          {
+            "id": "pre-rotation",
+            "speed": -1.0281,
+            "kmh": 4,
+            "gear": "R"
+          },
+          {
+            "id": "rotated",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "old-contacts",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "rotation-stop",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          },
+          {
+            "id": "alight",
+            "speed": 0,
+            "kmh": 0,
+            "gear": "N"
+          }
+        ],
+        "guides": 2
+      },
+      "stops-chromium": {
+        "sha256": "fd763174c1147854bf925eec62235b48585df017f7e2504c826bb7e067ad47a9",
+        "script": "53a44a96ca990d14c281d54f86077c0f9aaed54a4e5a3693e23df2190c61a9b0",
+        "site": "https://gtamo.vercel.app/play/1cc4534e0ebbc8f0b998/",
+        "navigations": 10,
+        "dpr": 2,
+        "viewportsEmulated": true,
+        "screens": {
+          "ccm": "2470d77d80ef0eb41462147414fd0d2b2478b6a3f5c05c0dbf82b56359e8e0c0",
+          "science": "ff8c93af3945fbdd5aeabe36094939c17dc3cffac3d34d063039f65423096bc7",
+          "grand-lisboa": "7d55af185aae29fa04a4ac15396cc245c5e9e916e2d0ee1e5eba7aa5da18dc4c",
+          "ferreira": "8d989dd760a6951c419196f2c46c2bbe420bb93d0c7b848aa2328827f60e8381",
+          "lisboa": "f8071d229b80dc14df04ffbd39ae428c98dfa99919c6eaca5dee32763390172e",
+          "macau-tower": "1474cbf533e53a47d1cdcbd682d63a159dd8ca8914eba2fc2f97a6d64f0f278d",
+          "tower-venue": "5f191d551f32f8720b13f3791c0e1519d1f795394a1c3f09fcd0b1840de036e1",
+          "wynn-lake": "bae48b4050d9c4ad8e4bc2a4fc362c69d9323b6c51fb1029c0f43490220da474",
+          "nam-van": "9fb3849cb80f6cd85e767d3ff6389cb18c19f718cac4f6b76625cf2418ad9034",
+          "resume": "1263a132ba4b1929ba96b6b22d9b3964c6ba075d11c4bba4d2cf667ae3a92386"
+        },
+        "rows": [
+          {
+            "id": "ccm",
+            "label": [
+              "澳門文化中心",
+              "Centro Cultural de Macau"
+            ],
+            "save": "ccm",
+            "status": "saved",
+            "backend": "WebGPU",
+            "forward": 0
+          },
+          {
+            "id": "science",
+            "label": [
+              "澳門科學館",
+              "Centro de Ciência de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.807
+          },
+          {
+            "id": "grand-lisboa",
+            "label": [
+              "新葡京",
+              "Grand Lisboa"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.83
+          },
+          {
+            "id": "ferreira",
+            "label": [
+              "亞馬喇前地",
+              "Praça de Ferreira do Amaral"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.873
+          },
+          {
+            "id": "lisboa",
+            "label": [
+              "葡京酒店",
+              "Hotel Lisboa"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.815
+          },
+          {
+            "id": "macau-tower",
+            "label": [
+              "澳門旅遊塔遠眺",
+              "Vista da Torre de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.83
+          },
+          {
+            "id": "tower-venue",
+            "label": [
+              "旅遊塔會展娛樂中心",
+              "Centro de Convenções da Torre de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.867
+          },
+          {
+            "id": "wynn-lake",
+            "label": [
+              "永利澳門表演湖",
+              "Lago de Espectáculos Wynn"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.881
+          },
+          {
+            "id": "nam-van",
+            "label": [
+              "南灣湖",
+              "Lago Nam Van"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 1.85
+          },
+          {
+            "id": "resume",
+            "label": [
+              "澳門文化中心",
+              "Centro Cultural de Macau"
+            ],
+            "save": "ccm",
+            "status": "loaded",
+            "backend": "WebGPU",
+            "forward": 0
+          }
+        ]
+      }
+    }
+  }
+]
