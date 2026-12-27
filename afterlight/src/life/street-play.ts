@@ -57,6 +57,7 @@ export class StreetPlay{
     if(person&&Math.hypot(person.x-p.x,person.z-p.z)<Math.min(gap,reach))
       return {action:'talk',prompt:'傾偈',near:'resident-'+person.id}
     if(door&&reach<gap){
+      if(door.kind==='depot')return {action:'board',prompt:'揸巴士',near:'depot-'+door.seed,door}
       const target=door.kind==='curb'?door.target:undefined
       const bike=target?.motorKind==='bike'||(door.kind==='car'&&door.ride.motor.kind==='bike')
       return {action:'board',prompt:bike?'騎車':'上車',near:target?'bay-'+target.seed:'parked',door}
@@ -166,7 +167,7 @@ export class StreetPlay{
     const item=f.action==='pick'?this.action.nearest(p):this.props.held
     return {action:f.action,prompt:f.prompt,near:f.near??null,object:item?.label??'',held:this.props.held?.id??null,
       items:this.props.items.length,thrown:this.thrown,pose:this.action.throwing?'throw':this.encounters.playerPose?.action??null,
-      fight,canHail,hail:request??null,curb:this.fleet?.curb?.model.target.seed??null,...h}
+      fight,canHail,hail:request??null,depot:this.fleet?.depot?.seed??null,curb:this.fleet?.curb?.model.target.seed??null,...h}
   }
   diagnostics(drive?:Motor){
     const state=this.state(drive),p=this.player

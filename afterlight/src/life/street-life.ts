@@ -82,7 +82,7 @@ export class StreetLife {
       this.parked.push(pose)
     }
   }
-  doorFree(x:number,y:number,z:number,own:Motor){
+  doorFree(x:number,y:number,z:number,own?:Motor){
     const clear=(car:ParkedVehicle)=>{
       if(car===own||Math.abs(car.y-y)>1.6)return true
       const dx=x-car.x,dz=z-car.z,s=Math.sin(car.yaw),c=Math.cos(car.yaw)

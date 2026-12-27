@@ -1,0 +1,691 @@
+{
+  "build": "b1695632022f45f315ab",
+  "scope": "Loopback mobile browser contexts plus CPU scene geometry. No physical phone, no survey acceptance.",
+  "physicalDevice": false,
+  "streetRelease": [
+    0,
+    200
+  ],
+  "ci": {
+    "passed": 713,
+    "total": 713,
+    "skipped": 0,
+    "immutableFiles": 58,
+    "sha256": "01d067044aea364bd738688b9215aa17b5cc2816b449c1c1978b8c9cc3aff282"
+  },
+  "initialFailure": "MGM can height 0.020 m from new grass. Updated fixture offset. Unchanged 0.005 m threshold.",
+  "startup": {
+    "webkit": 2,
+    "chromium": 2,
+    "scriptSHA256": "bfb60d24509e2489c8ee6b6803c8f03ac7a7d4a15e94a232a0840f44879bcdec"
+  },
+  "walkingScriptSHA256": "21ad2b52495bc132c403b39d558b202dad7197b4d8ccee5ea7a71bb92b6108a6",
+  "scenes": {
+    "before-b": {
+      "build": "20ad03e9fbaa93a7a139",
+      "engine": "chromium",
+      "sha256": "158d09744c9adf871be8fa5319ab8cffe54cd81f72ac356c782c99abb9222785",
+      "shots": {
+        "departure": {
+          "sha256": "fc6f8e16e0f34bb5240045e0eaa7ff0f9dc9b988b6a97b77a56dd41f363ceecf",
+          "x": -460.334,
+          "y": 0,
+          "z": 381.08,
+          "yaw": -2.583680274636,
+          "zh": "澳門美高梅",
+          "pt": "MGM Macau",
+          "frame": 66,
+          "triangles": 802738,
+          "draws": 132
+        },
+        "east": {
+          "sha256": "fd86b92902b57067fd1f2fc02321d110453ae670868cec3498dab1c0b5a94ac8",
+          "x": -515.9959513548795,
+          "y": 0,
+          "z": 431.98271607009343,
+          "yaw": 0.7823197253640001,
+          "zh": "澳門",
+          "pt": "MACAU",
+          "frame": 1192,
+          "triangles": 686884,
+          "draws": 94
+        },
+        "back-to-mgm": {
+          "sha256": "6acd045de0a57798c5246025f86031c0ac644743d28e8d0751d00e4cc759382b",
+          "x": -515.9959513548795,
+          "y": 0,
+          "z": 431.98271607009343,
+          "yaw": 3.2603197253639995,
+          "zh": "澳門",
+          "pt": "MACAU",
+          "frame": 1269,
+          "triangles": 760596,
+          "draws": 119
+        },
+        "middle": {
+          "sha256": "42b70f23e28a5fd94e5aed7d8ddf54811c13e2636898e51b487339ef50c5a1b7",
+          "x": -635.9748982325812,
+          "y": 0,
+          "z": 479.9991531186516,
+          "yaw": 5.222319725364001,
+          "zh": "澳門",
+          "pt": "MACAU",
+          "frame": 2818,
+          "triangles": 585339,
+          "draws": 76
+        },
+        "west": {
+          "sha256": "fd9ec4c51121c9eac01d181d9d509e620ba87ccb806dd54802a5d61bd172e523",
+          "x": -900.0450476843082,
+          "y": 0,
+          "z": 527.817970979564,
+          "yaw": 4.970319725364,
+          "zh": "澳門",
+          "pt": "MACAU",
+          "frame": 5908,
+          "triangles": 460546,
+          "draws": 67
+        }
+      }
+    },
+    "s6a-chromium-walk": {
+      "build": "b1695632022f45f315ab",
+      "engine": "chromium",
+      "sha256": "813e431e7b8663d96eeafa1d4785f8351bd9afcacd493215c1537b81308e3343",
+      "shots": {
+        "departure": {
+          "sha256": "2311b63da96e2c5b63d1e7648b60920f0e0fc93ded7c23d0f46c9e005f8610ef",
+          "x": -460.334,
+          "y": 0,
+          "z": 381.08,
+          "yaw": -2.583680274636,
+          "zh": "澳門美高梅",
+          "pt": "MGM Macau",
+          "frame": 66,
+          "triangles": 847847,
+          "draws": 165
+        },
+        "east": {
+          "sha256": "ea001cac4aaa05204d96fa4672221f8e506966c72eeb78374a5d06de583588d5",
+          "x": -515.9959513548795,
+          "y": 0,
+          "z": 431.98271607009343,
+          "yaw": 0.7823197253640001,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 1193,
+          "triangles": 789427,
+          "draws": 116
+        },
+        "back-to-mgm": {
+          "sha256": "3036725a76c6c78006fa6ae89c6b6835ebafb2ad84395f061f16a81d0f2cd432",
+          "x": -515.9959513548795,
+          "y": 0,
+          "z": 431.98271607009343,
+          "yaw": 3.2603197253639995,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 1272,
+          "triangles": 910667,
+          "draws": 145
+        },
+        "middle": {
+          "sha256": "fbd37d5f5fe7aea16518652e6b550b499a60b0b6403d45347d522cc55e2a1869",
+          "x": -635.9748982325812,
+          "y": 0,
+          "z": 479.9991531186516,
+          "yaw": 5.222319725364001,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 2823,
+          "triangles": 728330,
+          "draws": 104
+        },
+        "west": {
+          "sha256": "8f0e7e07890fe5293c715da304a7b6e68914c79f83742fd571b9a5533d160bef",
+          "x": -900.1318779650294,
+          "y": 0,
+          "z": 527.8436422167124,
+          "yaw": 4.970319725364,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 5912,
+          "triangles": 595483,
+          "draws": 85
+        }
+      },
+      "observedZones": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "sampledFrames": 5412,
+      "longestStep": 0.35999999315449915
+    },
+    "s6a-webkit-ride": {
+      "build": "b1695632022f45f315ab",
+      "engine": "webkit",
+      "sha256": "7e358f6eb12c83a1919a0c82b253a5de0f1d24020435c7784b57f105057d5e74",
+      "shots": {
+        "departure": {
+          "sha256": "a6eaba529d11d2b46f35efd66cf622d25e53e77dce048e2544678da1a66090fc",
+          "x": -460.334,
+          "y": 0,
+          "z": 381.08,
+          "yaw": -2.583680274636,
+          "zh": "澳門美高梅",
+          "pt": "MGM Macau",
+          "frame": 86,
+          "triangles": 847847,
+          "draws": 165
+        },
+        "door": {
+          "sha256": "5fef097d3d07f546f8b939a90ef699f06c312bf6fc38f63c26d46f7a9bbb1090",
+          "x": -476.11159959560354,
+          "y": 0,
+          "z": 399.73058015682733,
+          "yaw": -2.6856802746360002,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 582,
+          "triangles": 891831,
+          "draws": 170
+        },
+        "board": {
+          "sha256": "8c7a1b1c6d96b15d71ebffab70eea5c4f918eb6e17bdd1780b7b0904f88c5e94",
+          "x": -478,
+          "y": 0,
+          "z": 396,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 648,
+          "triangles": 894748,
+          "draws": 132
+        },
+        "stop": {
+          "sha256": "221f4b434fb4e862b347d35c127008a660e9f871e6e86520ca441e863a87377c",
+          "x": -478,
+          "y": 0,
+          "z": 408.7357638756512,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 897,
+          "triangles": 862502,
+          "draws": 125
+        },
+        "alight": {
+          "sha256": "be5d04f16b2c5c529868f59f48346e28fda49e7e991cbb2c99daa4a3468f4c3a",
+          "x": -476.16,
+          "y": 0,
+          "z": 412.4757638756512,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 961,
+          "triangles": 841594,
+          "draws": 125
+        },
+        "again": {
+          "sha256": "542e000c4ccaf868d0767e989e003b0acafbe63cdfb55207f4d209793b14bf0d",
+          "x": -478,
+          "y": 0,
+          "z": 408.7357638756512,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 1027,
+          "triangles": 867070,
+          "draws": 126
+        }
+      },
+      "trial": false,
+      "driveMetres": 12.735763875651173,
+      "condition": "車況 100%",
+      "reboarded": 220050
+    },
+    "s6a-chromium-direct": {
+      "build": "b1695632022f45f315ab",
+      "engine": "chromium",
+      "sha256": "7aa4baf8779beb373c0e65db2e3b8bcbbc4b5cafa7f982d0ed06885805e2ea3b",
+      "shots": {
+        "departure": {
+          "sha256": "a844e1d890308e50f4fc479a61b7a46cd0bd569e720bdd25a199466a694a4e5d",
+          "x": -476.16,
+          "y": 0,
+          "z": 399.74,
+          "yaw": -2.684382723894,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 92,
+          "triangles": 883191,
+          "draws": 166
+        },
+        "door": {
+          "sha256": "d7096b84aa2c9381b3af63720ad205ce92282e83d5e9cb8c99e51ed0279ad062",
+          "x": -476.16,
+          "y": 0,
+          "z": 399.74,
+          "yaw": -2.6903827238940003,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 165,
+          "triangles": 883191,
+          "draws": 166
+        },
+        "board": {
+          "sha256": "2de389a79156a72c7fd2dd475628ede614a9cbd01cf56a04d713840813c66ef6",
+          "x": -478,
+          "y": 0,
+          "z": 396,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 242,
+          "triangles": 910182,
+          "draws": 143
+        },
+        "stop": {
+          "sha256": "19178a32d4e148f74387f4994ca4db13deff7569e340abc70c11fd5f488c4bb1",
+          "x": -478,
+          "y": 0,
+          "z": 408.8462931321119,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 503,
+          "triangles": 873436,
+          "draws": 137
+        },
+        "alight": {
+          "sha256": "72948bc5916774ef4382203a15a9f05d4702ef79001deeb4f043cc4470a39f58",
+          "x": -476.16,
+          "y": 0,
+          "z": 412.5862931321119,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 574,
+          "triangles": 866694,
+          "draws": 134
+        },
+        "again": {
+          "sha256": "5465ad92384bf143889ca66bfcd55b59b6e29fb0d7ba84da7c7ca88ac846bb7a",
+          "x": -478,
+          "y": 0,
+          "z": 408.8462931321119,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 645,
+          "triangles": 871288,
+          "draws": 136
+        }
+      },
+      "trial": true,
+      "driveMetres": 12.846293132111896,
+      "condition": "車況 100%",
+      "reboarded": 220050
+    },
+    "s6a-webkit-direct": {
+      "build": "b1695632022f45f315ab",
+      "engine": "webkit",
+      "sha256": "3cc00206d875f38f94a7ed5a4070af6043526b4dd770a87f8409ab7caa072f56",
+      "shots": {
+        "departure": {
+          "sha256": "187a32c90be30b1f9b378dba3983cfcb366c108396877604ec9153a5d97a3189",
+          "x": -476.16,
+          "y": 0,
+          "z": 399.74,
+          "yaw": -2.684382723894,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 84,
+          "triangles": 883191,
+          "draws": 166
+        },
+        "door": {
+          "sha256": "3304e34c64004145debadfd1ea2df26ede12b1990c3f5e75308c816473a08058",
+          "x": -476.16,
+          "y": 0,
+          "z": 399.74,
+          "yaw": -2.690382723894,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 146,
+          "triangles": 883191,
+          "draws": 166
+        },
+        "board": {
+          "sha256": "24a9b8102866c25e335f59e0794a74b1a01e47ce5736a0c5a313286c81cc787e",
+          "x": -478,
+          "y": 0,
+          "z": 396,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 212,
+          "triangles": 910182,
+          "draws": 143
+        },
+        "stop": {
+          "sha256": "804feb68e01f70d8b45ebcf15dac761538c3c7b58b4ad5a8aa03af1b00b8910a",
+          "x": -478,
+          "y": 0,
+          "z": 408.8462931321119,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 466,
+          "triangles": 873436,
+          "draws": 137
+        },
+        "alight": {
+          "sha256": "9b1418b993e93965d3c664e78cc2ff10e1aca0d77733cba2e502479d86e820f0",
+          "x": -476.16,
+          "y": 0,
+          "z": 412.5862931321119,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 532,
+          "triangles": 878222,
+          "draws": 136
+        },
+        "again": {
+          "sha256": "911dbedbadcf1cd6f4aef76c88ee4d495f1e8c800358fe50c9026c047c8bc703",
+          "x": -478,
+          "y": 0,
+          "z": 408.8462931321119,
+          "yaw": 0,
+          "zh": "新城B區",
+          "pt": "Zona B dos Novos Aterros Urbanos",
+          "frame": 598,
+          "triangles": 871288,
+          "draws": 136
+        }
+      },
+      "trial": true,
+      "driveMetres": 12.846293132111896,
+      "condition": "車況 100%",
+      "reboarded": 220050
+    }
+  },
+  "crossing": {
+    "script": "tools/hero/bus-crossing.mjs",
+    "scriptSHA256": "7b2fdc7f959ba5fc325d8634d36432ff753e50c751f4a7eb47d8386c274756fc",
+    "engines": {
+      "webkit": {
+        "version": "27.2",
+        "data": "evidence/south/south6-2255/webkit/report.json",
+        "sha256": "8bb161467abb1fa1a23632f02eee982591dd2628d8cfec1870c77605d7d83e1b",
+        "observed": 299,
+        "distanceM": 90.6439,
+        "crossing": {
+          "frame": 1441,
+          "age": 24.249999999999904,
+          "x": -481.762569802237,
+          "y": 0,
+          "z": 460.96762466290966,
+          "speed": 5.643881925436482,
+          "heading": -0.4320650597193299,
+          "zone": 2,
+          "retained": false,
+          "depot": 220050,
+          "cam": true,
+          "body": "車況 100%",
+          "keys": []
+        },
+        "groundToDoorM": 4.1681,
+        "reboardDeltaM": 0.0,
+        "picturesVerified": 6,
+        "navigations": 1,
+        "release": {
+          "worker": "/GTAMO-play/sw.js",
+          "controller": "b1695632022f45f315ab",
+          "manifest": "b1695632022f45f315ab"
+        },
+        "physicalDevice": false,
+        "site": "loopback"
+      },
+      "chromium": {
+        "version": "161.0.8219.4",
+        "data": "evidence/south/south6-2255/chromium/report.json",
+        "sha256": "6f165abe5c395ed51201a6620591ec9374f8870d98dcc3efceae0856e5e72c66",
+        "observed": 302,
+        "distanceM": 90.8594,
+        "crossing": {
+          "frame": 1450,
+          "age": 24.26666666666657,
+          "x": -481.51932685083807,
+          "y": 0,
+          "z": 460.42589904693887,
+          "speed": 5.321095440740313,
+          "heading": -0.4222312132959744,
+          "zone": 2,
+          "retained": false,
+          "depot": 220050,
+          "cam": true,
+          "body": "車況 100%",
+          "keys": [
+            "w"
+          ]
+        },
+        "groundToDoorM": 4.1681,
+        "reboardDeltaM": 0.0,
+        "picturesVerified": 6,
+        "navigations": 1,
+        "release": {
+          "worker": "/GTAMO-play/sw.js",
+          "controller": "b1695632022f45f315ab",
+          "manifest": "b1695632022f45f315ab"
+        },
+        "physicalDevice": false,
+        "site": "loopback"
+      }
+    }
+  },
+  "upgrade": {
+    "script": "tools/hero/scoped-entry.mjs",
+    "scriptSHA256": "82643e850b4f6a1299b7e3d9ebc6d01b27729489d1acc2ae61b2b02ff1cd176c",
+    "records": [
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "data": "evidence/legacy/south6-2255-pages/webkit/report.json",
+        "sha256": "e1c80037f5baf1d8883eaa27c60e8ffeac259394dfe418d903656826d33eeed8",
+        "scope": "/GTAMO-play/",
+        "child": "/GTAMO-play/play/b1695632022f45f315ab/",
+        "events": 8,
+        "lookFields": 18,
+        "stored": 59,
+        "queryPinned": "20ad03e9fbaa93a7a139",
+        "offlineController": "b1695632022f45f315ab",
+        "networkAfterStop": 0,
+        "walkedM": 10.0083,
+        "picturesVerified": 6,
+        "physicalDevice": false,
+        "site": "loopback"
+      },
+      {
+        "engine": "chromium",
+        "version": "161.0.8219.4",
+        "data": "evidence/legacy/south6-2255-pages/chromium/report.json",
+        "sha256": "7cc2496d61add2a4b25918c399329dc36e5c947ace05142f13f1211c86d91cd1",
+        "scope": "/GTAMO-play/",
+        "child": "/GTAMO-play/play/b1695632022f45f315ab/",
+        "events": 8,
+        "lookFields": 18,
+        "stored": 59,
+        "queryPinned": "20ad03e9fbaa93a7a139",
+        "offlineController": "b1695632022f45f315ab",
+        "networkAfterStop": 0,
+        "walkedM": 10.0378,
+        "picturesVerified": 6,
+        "physicalDevice": false,
+        "site": "loopback"
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "data": "evidence/legacy/south6-2255-vercel/webkit/report.json",
+        "sha256": "b9d19c408ca964b0265329313f8d0527974e285382fc1f85ad243e79cae899a2",
+        "scope": "/",
+        "child": "/play/b1695632022f45f315ab/",
+        "events": 8,
+        "lookFields": 18,
+        "stored": 59,
+        "queryPinned": "20ad03e9fbaa93a7a139",
+        "offlineController": "b1695632022f45f315ab",
+        "networkAfterStop": 0,
+        "walkedM": 10.0083,
+        "picturesVerified": 6,
+        "physicalDevice": false,
+        "site": "loopback"
+      },
+      {
+        "engine": "chromium",
+        "version": "161.0.8219.4",
+        "data": "evidence/legacy/south6-2255-vercel/chromium/report.json",
+        "sha256": "a9edc7f2a6d9e6049dc4fd9ab243a8e4d7d441d2e89f438a1164cd4602b06860",
+        "scope": "/",
+        "child": "/play/b1695632022f45f315ab/",
+        "events": 8,
+        "lookFields": 18,
+        "stored": 59,
+        "queryPinned": "20ad03e9fbaa93a7a139",
+        "offlineController": "b1695632022f45f315ab",
+        "networkAfterStop": 0,
+        "walkedM": 10.0378,
+        "picturesVerified": 6,
+        "physicalDevice": false,
+        "site": "loopback"
+      }
+    ]
+  },
+  "coachBudget": {
+    "reportSHA256": "c5ee9827e4c2815535fdda94953b9c2ab89ee2caf24932c59934245fc9da5346",
+    "scriptSHA256": "464902150f586b92ec4ef7d3fa961f12bf8c66d0b899660ae3c8fdbce9dea280",
+    "samples": {
+      "samples": 9702,
+      "peak": {
+        "triangles": 225762,
+        "draws": 13,
+        "point": [
+          -624.68,
+          2,
+          453
+        ],
+        "seed": 220412,
+        "levels": [
+          7,
+          38,
+          152
+        ],
+        "sample": 6245
+      },
+      "triangles": {
+        "min": 69192,
+        "p50": 140256,
+        "p95": 185376,
+        "p99": 202628
+      },
+      "maxDraws": 13,
+      "high": [
+        7,
+        61,
+        180
+      ],
+      "transitions": {},
+      "cameraArc": 0,
+      "maxCameraStep": 0
+    },
+    "release": [
+      {
+        "roundTrips": 100,
+        "meshCount": 13,
+        "buffers": 63,
+        "typedBytes": 2277792,
+        "owned": 34,
+        "releasedOnce": 34,
+        "shared": 1,
+        "sharedReleased": 0,
+        "farDraws": 0
+      },
+      {
+        "roundTrips": 100,
+        "meshCount": 13,
+        "buffers": 63,
+        "typedBytes": 2277792,
+        "owned": 34,
+        "releasedOnce": 34,
+        "shared": 1,
+        "sharedReleased": 0,
+        "farDraws": 0
+      },
+      {
+        "roundTrips": 100,
+        "meshCount": 13,
+        "buffers": 63,
+        "typedBytes": 2277792,
+        "owned": 34,
+        "releasedOnce": 34,
+        "shared": 1,
+        "sharedReleased": 0,
+        "farDraws": 0
+      },
+      {
+        "roundTrips": 100,
+        "meshCount": 13,
+        "buffers": 63,
+        "typedBytes": 2277792,
+        "owned": 34,
+        "releasedOnce": 34,
+        "shared": 1,
+        "sharedReleased": 0,
+        "farDraws": 0
+      },
+      {
+        "roundTrips": 100,
+        "meshCount": 13,
+        "buffers": 63,
+        "typedBytes": 2277792,
+        "owned": 34,
+        "releasedOnce": 34,
+        "shared": 1,
+        "sharedReleased": 0,
+        "farDraws": 0
+      }
+    ],
+    "ratios": [
+      [
+        1067,
+        602
+      ],
+      [
+        602,
+        1067
+      ],
+      [
+        430,
+        932
+      ],
+      [
+        932,
+        430
+      ],
+      [
+        768,
+        900
+      ],
+      [
+        900,
+        768
+      ]
+    ]
+  }
+}

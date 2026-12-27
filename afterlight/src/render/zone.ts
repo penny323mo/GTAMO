@@ -11,6 +11,9 @@ import {createStraits} from '../roma/straits-bridges.ts'
 import {createWestDistrict,westIds,westCanopyIds} from '../roma/west-district.ts'
 import {createEastDistrict,eastIds} from '../roma/east-district.ts'
 import {createCoastDistrict,coastIds} from '../roma/coast-district.ts'
+import {createReclaimedGates} from '../roma/reclaimed-gates.ts'
+import {createSouthYards} from '../roma/south-yards.ts'
+import {createReclaimedGround} from '../roma/reclaimed-ground.ts'
 import {createPublicWalks} from '../roma/public-walks.ts'
 import {createPlaza} from '../roma/plaza.ts'
 import {Avenue} from './avenue.ts'
@@ -30,6 +33,9 @@ export class Waterfront extends Group{
   readonly straits:ReturnType<typeof createStraits>
   readonly motion:MarineMotion
   readonly plaza=createPlaza()
+  readonly yards:ReturnType<typeof createSouthYards>
+  readonly gates:ReturnType<typeof createReclaimedGates>
+  readonly reclaimed:ReturnType<typeof createReclaimedGround>
   readonly gardens?:ReturnType<typeof createPublicWalks>
   readonly xian:ReturnType<typeof createXianDistrict>
   readonly promenade:ReturnType<typeof createPromenadeDistrict>
@@ -51,11 +57,15 @@ export class Waterfront extends Group{
   private released=false
   constructor(data:Scenery,kernel:RoadKernel,materials:Surfaces,claimedProps?:ReadonlySet<string>){
     super()
-    this.roma=createRomaSection(data.buildings,materials,true,claimedProps)
+    this.yards=createSouthYards(data,materials)
+    this.gates=createReclaimedGates(data)
+    this.roma=createRomaSection(data.buildings,materials,true,claimedProps,this.yards.curb)
     this.east=createEastDistrict(data.buildings)
     this.west=createWestDistrict(data.buildings)
     this.coast=createCoastDistrict(data.buildings)
     this.xian=createXianDistrict(data.buildings)
+    this.reclaimed=createReclaimedGround(data)
+    this.add(this.reclaimed,this.yards,this.gates)
     if(data.ground)this.gardens=createPublicWalks(data)
     this.promenade=createPromenadeDistrict(data.buildings)
     this.claimed=new Set([...this.roma.claimed,...eastIds,...westIds,...westCanopyIds,...coastIds,...promenadeIds,...xianIds])
@@ -64,7 +74,7 @@ export class Waterfront extends Group{
     this.motion=new MarineMotion(data.marine??[],data.altitude)
     this.horizon=new Horizon(data,kernel,this.claimed)
     this.colliders=[...this.plaza.colliders,...this.coast.colliders,...this.east.colliders,...this.west.colliders,...this.promenade.colliders,...this.xian.colliders,
-      ...(this.gardens?.colliders??[])]
+      ...(this.gardens?.colliders??[]),...this.yards.colliders,...this.gates.colliders]
     this.add(this.roma,this.bank,this.straits,this.horizon,this.plaza,this.coast,this.east,this.west,this.promenade,this.xian)
     if(this.gardens)this.add(this.gardens)
   }
@@ -73,6 +83,8 @@ export class Waterfront extends Group{
     this.bank.update(camera,night,wet)
     this.straits.update(camera,night,wet)
     this.plaza.update(camera,night,wet)
+    this.reclaimed.update(camera,night,wet)
+    this.yards.update(camera,night,wet);this.gates.update(camera,night,wet)
     this.gardens?.update(camera,night,wet)
     this.west.update(camera,night,wet)
     this.east.update(camera,night,wet)
@@ -89,6 +101,7 @@ export class Waterfront extends Group{
       street.dispose();block.dispose()
       this.resident=undefined
     }
+    this.reclaimed.dispose();this.yards.dispose();this.gates.dispose()
     this.roma.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose();this.straits.dispose()
     this.west.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
     this.removeFromParent();this.clear()
@@ -116,6 +129,9 @@ export class Zone extends Group {
     const build=():RenderBatch=>{
       const street=new Avenue(source,kernel,materials,this.roma?romaWay:undefined,!!this.resident)
       if(this.waterfront)for(const lamp of this.waterfront.straits.lamps){
+        if(Math.abs(lamp.x-source.x)<226&&Math.abs(lamp.z-source.z)<226)street.lamps.push(lamp)
+      }
+      if(this.waterfront)for(const lamp of this.waterfront.yards.lamps){
         if(Math.abs(lamp.x-source.x)<226&&Math.abs(lamp.z-source.z)<226)street.lamps.push(lamp)
       }
       if(this.roma)street.lamps.push(...this.roma.furnish.lamps)

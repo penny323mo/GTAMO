@@ -28,13 +28,14 @@ export function updateService(s:Status,v:Motor|undefined,yaw:number,local:boolea
   }
   const arrow=el('repairHeading')
   const dx=serviceBay.x-v.x,dz=serviceBay.z-v.z
-  arrow.toggleAttribute('hidden',s.inBay||s.confirming)
+  arrow.toggleAttribute('hidden',s.inBay||s.confirming||s.status==='unsupported')
   arrow.style.transform='rotate('+(yaw-Math.atan2(dx,dz))+'rad)'
   put('wallet',(s.ownership==='owned'?'自用':'借用')+'  ·  MOP '+s.cash)
   const metres=Math.round(s.distance??0)
   const direction=metres>999?(metres/1000).toFixed(1)+' km':metres+' m'
   let tip='流動維修 · '+direction
-  if(s.inBay)tip=s.status==='moving'?'停定先檢查':s.status==='clean'?'車況良好':
+  if(s.status==='unsupported')tip=(v.kind==='bus'?'巴士':'車輛')+' · '+(v.stoppedForExit?'可落車':'停定先落車')
+  else if(s.inBay)tip=s.status==='moving'?'停定先檢查':s.status==='clean'?'車況良好':
     s.status==='funds'?'維修費不足':'維修 · MOP '+charge
   else if(v.damage>=1)tip=s.canTow&&local?(s.towFee?'拖車 '+s.towFee:'拖車已付')+' · 維修 '+s.price:
     (local&&s.cash<s.price+s.towFee?'拖車費不足':'拖車範圍以外')
