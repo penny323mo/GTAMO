@@ -1,5 +1,7 @@
 import {distance, mix, type Edge, type Point, type Road, type RoadGraph} from './types.ts'
 
+import {laneOffset} from './lane-position.ts'
+
 export const testCircuit=[1816987771,518488395,518485384,1816987763,1816987771]
 export function drivable(r:Road){
   return !['private','no','agricultural','forestry','permit','delivery','emergency'].includes(r.access)
@@ -8,7 +10,7 @@ export function drivable(r:Road){
 
 export function leftLane(e:Edge,t:number):Point {
   const {a,b,length,road}=e
-  const shift=road.oneway && road.width<4.6 ? 0 : Math.min(road.width*0.235,1.68)
+  const shift=laneOffset(road)
   return [mix(a[0],b[0],t)+(b[1]-a[1])/length*shift,
           mix(a[1],b[1],t)-(b[0]-a[0])/length*shift]
 }

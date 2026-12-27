@@ -3,7 +3,8 @@ import {
   type KeyframeTrack, type Mesh, type Object3D
 } from 'three'
 import { createMotionRig,type PersonState } from './person.ts'
-import { gaitCadence } from './locomotion.ts'
+import {bindTreads} from './tread-contact.ts'
+import { gaitCadence,kneePole } from './locomotion.ts'
 
 type LimbPart='thigh'|'knee'|'foot'|'toes'|'clavicle'|'shoulder'|'elbow'|'hand'
 type Side='L'|'R'
@@ -233,11 +234,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       base.copy(leg.offset).applyQuaternion(pelvis.delta).add(hip)
       const d=clamp(direction.subVectors(leg.ankle,base).length(),Math.abs(a-b)+.001,a+b-.0001)
       direction.normalize()
-      pole.set(leg.s*(standing?.054:.009),0,1)
-      if(!standing) {
-        const yaw=src.motion[leg.side].heading-leg.s*.064
-        pole.x+=clamp(yaw*.36,-.25,.25)
-      }
+      pole.set(standing?leg.s*.054:kneePole(leg.s,src.motion[leg.side].heading),0,1)
       // Carry the residual heading through both leg segments. A shortest
       // swing alone discards twist around an almost vertical thigh.
       q2.setFromAxisAngle(upAxis,src.motion.yawOffset)
@@ -289,9 +286,14 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(open>0)leg.shoulder.bone.quaternion.premultiply(q.setFromAxisAngle(zAxis,leg.s*Math.min(.44,open*1.08)))
   }
 
+  const fitTreads=bindTreads(root)
   const affected=[...basis.values()]
   let disposed=false
   function apply(src:Source,state:PersonState){
+    // A traffic sweep can stop Walker after it classified this tick as
+    // running. Gather the feet instead of playing the preview speed in place.
+    if(state.clearance&&state.speed===0&&state.phase===undefined&&(state.action==='run'||state.action==='walk'))
+      state={...state,action:'idle'}
     src.pose(state)
     const moving=src.motion.moving
     const action=state.action??(moving?(src.motion.running?'run':'walk'):'idle')
@@ -311,6 +313,11 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     }
     pelvis.bone.position.copy(hip).sub(pelvis.origin).applyQuaternion(pelvis.inverseParent)
       .divide(pelvis.parentScale).add(pelvis.bindPosition)
+    if((moving||idle)&&state.ground?.step&&fitTreads?.(src.motion,state.ground)){
+      feet(src,idle)
+      pelvis.bone.position.copy(hip).sub(pelvis.origin).applyQuaternion(pelvis.inverseParent)
+        .divide(pelvis.parentScale).add(pelvis.bindPosition)
+    }
     copyJoint(src,spine)
     if(ribs){
       q.copy(spine.delta).slerp(q2.setFromRotationMatrix(src.joints.chest.matrixWorld),.54)
@@ -386,12 +393,14 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
   // draw has no integration interval and must not consume the first draw's
   // release offsets. A scale change, a seek or a new input still gets posed.
   const lastWorld=new Matrix4()
+  let lastClearance:number|undefined
   const last:PersonState={time:NaN,speed:NaN}
   function pose(state:PersonState){
     if(disposed)return
     if(state.phase===undefined && last.phase===undefined && state.time===motion.time &&
        state.time===last.time && state.action===last.action && state.speed===last.speed &&
-       state.turnRate===last.turnRate && state.lockFeet===last.lockFeet && state.ground===last.ground){
+       state.turnRate===last.turnRate && state.lockFeet===last.lockFeet && state.ground===last.ground &&
+       state.clearance===last.clearance && state.clearance?.version===lastClearance){
       root.updateWorldMatrix(true,false)
       if(lastWorld.equals(root.matrixWorld))return
     }
@@ -400,6 +409,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       lastWorld.copy(root.matrixWorld)
       last.time=state.time;last.action=state.action;last.speed=state.speed;last.phase=state.phase
       last.turnRate=state.turnRate;last.lockFeet=state.lockFeet;last.ground=state.ground
+      last.clearance=state.clearance;lastClearance=state.clearance?.version
     }
   }
   return {

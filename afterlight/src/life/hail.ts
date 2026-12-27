@@ -1,3 +1,4 @@
+import {doorRoute} from './door-route.ts'
 import {cidadePickup} from './cidade-flow.ts'
 import type {Walker} from './contacts.ts'
 import {vehicleFootprint,type ParkedVehicle,type Traffic,type TrafficCar} from './traffic.ts'
@@ -48,12 +49,12 @@ function closeTo(at:number,marker:number,margin:number,loop:number){
 }
 /** Odometer distance to a safe stop alongside the caller. Never summon a car
  * already receding, stop across a zebra or use a lane on a different deck. */
-function gap(p:Walker,c:TrafficCar){
+function gap(p:Walker,c:TrafficCar,adjust=0){
   const x=p.x-c.x,z=p.z-c.z,u=Math.sin(c.yaw),w=Math.cos(c.yaw)
   const along=x*u+z*w
   if(along<=0||Math.abs(x*w-z*u)>10.5)return 0
   const brake=c.speed*c.speed/6.7,lane=c.lane
-  let d=Math.max(.44,brake,along-.36)
+  let d=Math.max(.44,brake,along-.36+adjust)
   if(lane.box){
     const half=vehicleFootprint(c).half
     if(c.offset+d-half<lane.box.exit+.45&&c.offset+d+half>lane.box.bar){
@@ -94,7 +95,7 @@ export class Hail {
   private readonly id:number
   private remaining=10
   private waiting=false
-  constructor(c:TrafficCar,p:Walker){
+  constructor(c:TrafficCar,p:Walker,physics?:Pick<Physics,'isClear'>){
     this.id=c.id;this.car=c
     if(waitingAtBar(c)){
       c.pickup={at:c.distance,rate:6.7}
@@ -103,7 +104,21 @@ export class Hail {
       this.remaining=waitingSeconds
       return
     }
-    const d=gap(p,c)
+    let d=gap(p,c)
+    if(physics&&c.kind==='car'){
+      // Fit the passenger approach and the full open-door envelope between
+      // occupied parking bays. Never move a stopped car or its real lane.
+      const clear=(x:number,y:number,z:number)=>physics.isClear(x,y,z,.36)
+      const sample:TrafficCar=Object.create(c)
+      sample.speed=0
+      for(const offset of [0,.45,-.45,.9,-.9,1.35,-1.35,1.8,-1.8,2.25]){
+        const distance=gap(p,c,offset)
+        if(!distance)continue
+        sample.offset=(c.offset+distance)%c.lane.metres
+        c.lane.place(sample)
+        if(doorRoute(p,sample,clear)){d=distance;break}
+      }
+    }
     c.pickup={at:c.distance+d,rate:Math.min(6.7,c.speed*c.speed/d)}
   }
   get status():HailStatus{

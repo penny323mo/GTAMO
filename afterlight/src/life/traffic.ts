@@ -3,9 +3,11 @@ import {cidadeApproach,cidadeDriver,cidadeGap,cidadeLeg,cidadeLimits,cidadeNext,
 import {westRuns,westWays} from './sun-west.ts'
 import {croppedSunApproach,retainSunPath,sunApproach,sunWestbound} from '../roma/sun-traffic.ts'
 import { onSunJunction, sunBox, sunJunction } from '../roma/sun-yat-sen.ts'
+import { mappedWest,westEdge } from '../roma/roma-west-profile.ts'
 import { furnishingPlan } from '../roma/furnish-layout.ts'
 import { cuts,facadeZ,groundHeight,roadEdge } from '../roma/road-profile.ts'
 import { contains } from '../world/index.ts'
+import {laneOffset} from '../world/lane-position.ts'
 import { drivable, leftLane } from '../world/network.ts'
 import type { Elevations } from '../world/street.ts'
 import { clamp, mix, projectToSegment, type District, type Edge, type Marker, type Position, type Road } from '../world/types.ts'
@@ -289,7 +291,7 @@ export class TrafficCar implements Pose {
     if(!parked.length && this.shift===0)return
     const {edge}=this.lane.samples[this.lane.index(this.offset)]
     const width=edge.road.width, body=dimensions[this.kind]
-    const normal=edge.road.oneway && width<4.6?0:Math.min(width*.235,1.68)
+    const normal=laneOffset(edge.road)
     const right=(edge.road.oneway?-width/2:0)-normal+body.side+.08
     const left=width/2-normal-body.side-.08
     const ux=Math.sin(this.yaw),uz=Math.cos(this.yaw)
@@ -671,26 +673,50 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
     routes.push({id:hash(stop.id,98),kind:'platform',stopId:stop.id,x,z,
       ux:-Math.cos(stop.yaw),uz:Math.sin(stop.yaw),length:1.56,min:0,max:0,score:-500})
   }
+  function westShopWalks(r:Road,side:number){
+    // Four clear runs retain the shoulder beside each door. Use the same
+    // aisle as a player on foot, not the traffic centreline plus an offset.
+    const line=side>0?-14.39:7.04
+    for(const [a,b] of [[-131,-109],[-106,-94],[-89,-67],[-63,-47],[-46,-29]]){
+      const gap=ranking((a+b)/2,line)
+      if(gap>178)continue
+      let first=a,lo=a,hi=a
+      for(let x=a;x<=b;x+=.125){
+        if(!clear(x,line))first=x+.125
+        else if(x-first>hi-lo){lo=first;hi=x}
+      }
+      if(hi-lo<6.5)continue
+      const drift=(offset:number)=>{
+        for(let at=lo;at<=hi;at+=.25)if(!clear(at,line-offset))return 0
+        return offset
+      }
+      routes.push({id:hash(r.id,hash(-a,side+2)),kind:'walk',x:lo,z:line,ux:1,uz:0,length:hi-lo,
+        min:drift(-.39),max:drift(.39),score:gap<15?gap-30:gap+3,roma:true})
+    }
+  }
   function segments(r:Road,side:number) {
     if(r.bridge || r.tunnel || r.layer!==0 || ['no','private','use_sidepath'].includes(r.foot) ||
       ['no','private','permit','agricultural'].includes(r.access) ||
       ['construction','proposed','trunk','motorway','steps','cycleway','busway'].includes(r.kind))return
+    const west=side!==0&&mappedWest(r)
+    if(west)westShopWalks(r,side)
     for(let i=1;i<r.points.length;i++) {
       const a=r.points[i-1],b=r.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1])
       if(len<.01 || projectToSegment(focus.x,focus.z,a,b).distance>180)continue
       const ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len
       const marker=side>0?crossingIds.get(r.nodes[i-1]):undefined
       if(marker && !found.has(marker.id) && r.width<=11.5) {
-        const h=r.width/2+1.53
+        const h=west?Math.max(3.89,westEdge(a[0],'south')+1.56):r.width/2+1.53
+        const length=west?h+westEdge(a[0],'north')+1.67:h*2
         const x=marker.p[0]-uz*h,z=marker.p[1]+ux*h
         const signal=signals.find(s=>(s.crossingId??s.markerId)===marker.id)
-        if(clear(x,z) && clear(x+uz*h*2,z-ux*h*2) && clear(...marker.p,r.id)){
+        if(clear(x,z) && clear(x+uz*length,z-ux*length) && clear(...marker.p,r.id)){
           found.add(marker.id)
-          routes.push({id:hash(marker.id,47),kind:'cross',x,z,ux:uz,uz:-ux,length:h*2,min:0,max:0,signal,
+          routes.push({id:hash(marker.id,47),kind:'cross',x,z,ux:uz,uz:-ux,length,min:0,max:0,signal,
             crossingId:marker.id,score:ranking(x,z)-(signal?350:200)})
         }
       }
-      if(len<10)continue
+      if(west||len<10)continue
       const span=len/Math.ceil(len/36), offset=side*(r.width/2+1.91)
       for(let j=0;j<len-.01;j+=span) {
         const id=hash(r.id,hash(i,Math.round(j)*3+side+1))

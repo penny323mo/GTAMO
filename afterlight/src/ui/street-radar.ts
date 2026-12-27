@@ -1,3 +1,4 @@
+import {romaRadar} from './street-radar-roma.ts'
 import {AtlasPlane} from '../world/atlas.ts'
 import {isGardenPath,isLawn} from '../world/ground-cover.ts'
 import type {District,Point,Position,Road} from '../world/types.ts'
@@ -37,8 +38,10 @@ function paint(g:CanvasRenderingContext2D,d:District,plane:AtlasPlane){
     patch(p.points,'#29394a');line('#72b3c5',1.5)
   }
   for(const p of d.parks)if(isLawn(p.id))patch(p.points,'#39735d')
-  for(const p of d.water)patch(p.points,'#104360')
-  for(const p of [lake,basin])patch(p,'#104360')
+  const local=romaRadar(g,d,plane)
+  local?.ground()
+  for(const p of d.water)patch(p.points,p.id===402296680||p.id===402296681?'#166e91':'#104360')
+  for(const p of [lake,basin])patch(p,'#166e91')
   for(const p of [bridge,apron])patch(p,'#a5bcc1')
   for(const b of d.buildings){
     patch(b.points,'#485e71');line('#1b2d3d',1)
@@ -46,16 +49,19 @@ function paint(g:CanvasRenderingContext2D,d:District,plane:AtlasPlane){
   for(const r of d.paths){
     if(!r.tunnel){path(r.points);line('#84c6ae',1.35)}
   }
+  local?.paths()
   function lane(r:Road,edge:boolean){
     if(r.tunnel||isGardenPath(r.id))return
-    path(r.points)
     const ink=r.bridge?'#fff0c5':r.kind==='service'?'#879dab':'#c0ccd1'
-    line(edge?'#122636':ink,Math.max(3,r.width)+(edge?2.4:0))
+    const color=edge?'#122636':ink,width=Math.max(3,r.width)+(edge?2.4:0)
+    if(local?.ends(r,color,width))return
+    path(r.points);line(color,width)
   }
   // Stroke all casings before the interiors so ordinary junctions connect.
   // A bridge's own casing must still mask the street below it.
   for(const raised of [false,true])for(const edge of [true,false]){
     for(const road of d.roads)if(Boolean(road.bridge)===raised)lane(road,edge)
+    if(!raised&&!edge)local?.surface()
   }
   g.restore()
 }

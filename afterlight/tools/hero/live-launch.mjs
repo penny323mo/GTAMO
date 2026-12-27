@@ -206,12 +206,14 @@ async function run(site,entry){
       const q=s=>document.querySelector(s),canvas=q('#world')
       return {label:[q('#street strong').textContent,q('#street small').textContent],time:q('#clock').textContent,
         canvas:[canvas.width,canvas.height],engine:q('#engine').textContent,save:q('#localProgress').textContent,
+        credit:[q('#credit').textContent.trim(),q('#credit a').href],
         offline:q('#offline').textContent,move:q('#pad').getBoundingClientRect().width}
     })
     assert.deepEqual(hud.label,[ccm.zh,ccm.pt])
     assert.match(hud.time,/^19:[1-5]\d$/)
     assert.ok(hud.canvas.every(n=>n>0)&&hud.move>=44)
-    assert.match(hud.engine,/^(WebGL2|WebGPU) · 工程試景$/)
+    assert.match(hud.engine,/^(WebGL2|WebGPU)$/)
+    assert.deepEqual(hud.credit,['© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'])
     assert.equal(hud.save,'本機進度 · '+ccm.zh+'　MOP 300')
     assert.equal(hud.offline,'可離線遊玩 · '+build.slice(0,8))
     assert.ok(await q('#world').isVisible()&&await q('#menu').isVisible()&&await q('#loading').isHidden())

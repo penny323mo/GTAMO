@@ -1,0 +1,62 @@
+// Only the permanent play entry may advance while older windows stay open.
+// A running game, a picker, an open dialog and a hidden tab never reload.
+export function followRelease(registration:ServiceWorkerRegistration,root:URL,build:string,notice:HTMLElement){
+  if(!root.pathname.endsWith('/play/')||registration.scope!==root.href||
+    (location.href!==root.href&&location.href!==new URL('index.html',root).href))return
+  const home=document.getElementById('loading'),menu=document.getElementById('titleMenu')
+  if(!home||!menu)return
+  const key='gtamo.menu-update:'+root.pathname
+  try{if(sessionStorage.getItem(key)===build)sessionStorage.removeItem(key)}catch{}
+  const idle=()=>document.visibilityState==='visible'&&!home.hidden&&home.classList.contains('atTitle')&&
+    !menu.hidden&&menu.getAttribute('aria-busy')==='false'&&!document.body.dataset.ready&&
+    !document.querySelector('dialog[open]')
+  notice.textContent='新版本已準備好，返回主選單會自動更新。'
+  let checking=false,reloading=false,timer=0,confirmed:ServiceWorker|undefined
+  async function check(){
+    const waiting=registration.waiting,active=navigator.serviceWorker.controller
+    if(checking||reloading||!waiting||waiting===confirmed||waiting.state!=='installed'||!active||!idle())return
+    checking=true
+    try{
+      const next=await new Promise<unknown>(resolve=>{
+        const ch=new MessageChannel()
+        const end=(value:unknown)=>{clearTimeout(deadline);ch.port1.close();resolve(value)}
+        const deadline=window.setTimeout(()=>end(null),15000)
+        ch.port1.onmessage=e=>end(e.data)
+        active.postMessage('menu-update',[ch.port2])
+      })
+      if(!idle()||waiting!==registration.waiting||active!==navigator.serviceWorker.controller)return
+      if(typeof next!=='string'||!/^[a-f0-9]{20}$/.test(next))return
+      if(next===build){confirmed=waiting;notice.hidden=true;return}
+      // A broken navigation or a browser missing resultingClientId may have
+      // returned the old document. Never create a reload loop on that device.
+      if(sessionStorage.getItem(key)===next)return
+      sessionStorage.setItem(key,next)
+      reloading=true
+      location.reload()
+    }catch{/* A denied storage write leaves the current menu fully usable. */}
+    finally{checking=false}
+  }
+  function watch(){
+    clearTimeout(timer)
+    if(!idle()||reloading)return
+    void check()
+    // Only an idle, visible title screen polls for a deployment.
+    timer=window.setTimeout(()=>{
+      if(idle()&&navigator.onLine)void registration.update().catch(()=>{})
+      watch()
+    },90000)
+  }
+  function installing(){
+    const worker=registration.installing
+    worker?.addEventListener('statechange',()=>{if(worker.state==='installed')watch()})
+  }
+  installing()
+  registration.addEventListener('updatefound',installing)
+  const observer=new MutationObserver(watch)
+  observer.observe(menu,{attributes:true,attributeFilter:['hidden','aria-busy']})
+  observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']})
+  document.addEventListener('visibilitychange',watch)
+  window.addEventListener('pageshow',watch)
+  window.addEventListener('online',()=>{if(idle())void registration.update().catch(()=>{})})
+  watch()
+}

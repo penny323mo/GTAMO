@@ -43,6 +43,23 @@ export function refineMarineRoads(roads:Road[]):Road[]{
   })
 }
 
+
+/** The source abutment way has one lane despite two-way traffic. Continue
+ * the modelled deck cross section only between the two known junctions.
+ * Keep every access tag, graph node and original horizontal coordinate. */
+export function refineAmaralApproach(roads:Road[]):Road[]{
+  const id=1463993665,r=roads.find(b=>b.id===id)
+  if(!r||r.lanes!==1||r.width!==3.8||r.widthSource!=='lanes'||r.oneway||r.kind!=='secondary'
+    ||r.layer||r.tunnel||r.bridge||r.nodes.length!==2||r.points.length!==2
+    ||r.nodes[0]!==8527090224||r.nodes[1]!==594810780||r.points[0][0]!==-930.64||r.points[0][1]!==-72.62
+    ||r.points[1][0]!==-922.2||r.points[1][1]!==-121)return roads
+  const span=roads.find(b=>b.id===22988070),west=roads.find(b=>b.id===173871927),east=roads.find(b=>b.id===183958886)
+  if(!span?.bridge||span.width!==6.8||span.lanes!==2||span.oneway||span.nodes.at(-1)!==r.nodes[0]
+    ||west?.nodes[0]!==r.nodes[1]||east?.nodes.at(-1)!==r.nodes[1]
+    ||![east,west].every(b=>b.oneway&&b.lanes===2&&b.width===6.95&&!b.bridge&&!b.layer&&!b.tunnel&&b.access==='no'))return roads
+  return roads.map(b=>b===r?{...r,width:6.8,lanes:2}:b)
+}
+
 // Station Z increases towards Taipa. One monotone cubic per interval avoids
 // a sharp kink at either crest and any overshoot between the height controls.
 function curve(keys:Point[]){

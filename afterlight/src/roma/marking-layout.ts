@@ -1,6 +1,7 @@
 /** Roma road coordinates © OpenStreetMap contributors, ODbL 1.0.
  * Parking layout and physical dimensions are estimates. See design/roma-markings.md.
  */
+import {paintWest,westBays} from './roma-west-layout.ts'
 import {romaCurb} from './furnish-layout.ts'
 import {romaBays,type RomaBay} from './parked-layout.ts'
 
@@ -123,9 +124,9 @@ function roadPaint(paint:Paint[]){
   }
 }
 
-export function markingLayout(){
+export function markingLayout(west=false){
   const paint:Paint[]=[],groups=new Map<string,RomaBay[]>()
-  for(const b of romaBays(romaCurb)){
+  for(const b of [...romaBays(romaCurb),...(west?westBays():[])]){
     const row=b.id[0]
     if(!groups.has(row))groups.set(row,[])
     groups.get(row)!.push(b)
@@ -149,5 +150,12 @@ export function markingLayout(){
     {kind:'utility',id:'lobby-2',x:106.67,z:-9.87,y:.105,width:.813,depth:.68,yaw:0},
     {kind:'utility',id:'east-corner',x:132.14,z:-8.54,y:.105,width:1.12,depth:.713,yaw:0},
   )
+  if(west){
+    paintWest(paint,drainage)
+    signs.push(
+      {kind:'straight',x:-133.24,z:-7.26,zh:'直行',pt:''},
+      {kind:'street',x:-139.78,z:3.83,zh:'羅馬街',pt:'RUA DE ROMA'}
+    )
+  }
   return {paint,rows,signs,drainage}
 }

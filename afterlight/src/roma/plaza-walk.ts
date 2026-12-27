@@ -2,6 +2,7 @@ import {Group,Mesh,ShapeUtils,Vector2} from 'three'
 import type {Point} from '../world/types.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import {Form,tau,random,type V} from './furnish-form.ts'
+import {gardenPaving} from './plaza-garden-ground.ts'
 import {driveWalks} from './plaza-drives.ts'
 import {parkPaths} from './plaza-green.ts'
 import {groundUV,calcada,lawnMaterial,type Patch} from './plaza-stone.ts'
@@ -80,7 +81,7 @@ export function gardens(parent:Group,metal:Form,lens:Form,colliders:Obstacle[],p
  path(stone,[[-185.45,141.61],[-185.45,145.47]],6.36,.007,0xf6efe2)
  for(const side of [-1,1])path(stone,[[-185.45+side*2.72,141.78],[-185.45+side*2.72,145.47]],.104,.012,0x65635b)
  driveWalks(stone,metal,lens,colliders)
- plaza(stone,.001,-185.83,36.4,11.7)
+ gardenPaving(stone)
  plaza(stone,.001,-186.23,-78.01,7.22)
  for(const side of [-1,1]){
    for(const z of [-127,-102,-62,-24,1.4,19.5,56.6,80]){
@@ -100,7 +101,9 @@ export function gardens(parent:Group,metal:Form,lens:Form,colliders:Obstacle[],p
    const z=-141.3+2*k
    if(Math.abs(z)>40&&Math.abs(z)<131)continue
    if([36,94,133,-41,-78,-101].some(p=>Math.abs(z-p)<3.11))continue
-   metal.block(x,.093,z,.318,.19,1.987,rng()>.5?0x9e9889:0x898783,.305,1.98)
+   const colour=rng()>.5?0x9e9889:0x898783
+   if(x===-159.12&&z> -37.8&&z<40)continue
+   metal.block(x,.093,z,.318,.19,1.987,colour,.305,1.98)
  }
  const grassMesh=new Mesh(groundUV(grass.geometry()),lawnMaterial(planting))
  grassMesh.name='park · lawns';grassMesh.receiveShadow=true

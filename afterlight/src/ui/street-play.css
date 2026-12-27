@@ -1,3 +1,16 @@
+/* Projected from the same world-space target as the hit test. */
+#contactMark{position:absolute;pointer-events:none;display:grid;justify-items:center;transform:translate(-50%,-100%);color:#fff6dd;filter:drop-shadow(0 2px 2px #000b);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#contactMark b:not(:empty){padding:3px 8px;margin-bottom:4px;background:#111421e6;border-radius:5px;letter-spacing:.04em}
+#contactMark i{display:block;width:54px;height:6px;background:#161622d9;padding:1px;border-radius:2px}
+#contactMark i::before{content:"";display:block;background:linear-gradient(90deg,#ff703c,#ffd47f);height:100%;transform-origin:left;transform:scaleX(var(--remaining));transition:transform 110ms ease-out}
+#contactMark.impact b{color:#ffe491;transform:scale(1.1)}
+#contactMark[data-kind=counter] b{background:#ffd26a;color:#211824}
+#contactMark[data-kind=aim]{width:29px;height:29px;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffe1a2;background:#25171431;box-sizing:border-box}
+#contactMark[data-kind=aim] i{width:4px;height:4px;background:#fff6dd;border-radius:50%;padding:0}
+#contactMark[data-kind=aim] b,#contactMark[data-kind=aim] i::before{display:none}
+body[data-focus=street] #touch .attack:not(.counter){color:#ffebd2;background:linear-gradient(145deg,#9e4726d6,#48190be0);border-color:#ffba75}
+body[data-focus=street] #touch .attack.pressed{color:#171d28;background:var(--gold)}
+body[data-focus=street] #touch :is(.guard,.evade,.kick){color:#fff6ee}
 /* Keep the stick and the two locomotion contacts in their original positions.
    New actions fit the same empty quadrants on either side of the hinge. */
 body[data-focus=street] #touch button{font-weight:650;font-size:13px;letter-spacing:.02em}
@@ -5,6 +18,9 @@ body[data-focus=street] #touch .use{right:calc(var(--r) + 5px);bottom:calc(var(-
 body[data-focus=street] #touch .use.ready{background:#103e40cc;border-color:#8bf4d9cd;color:#c7ffea}
 body[data-focus=street] #touch .attack{right:calc(var(--r) + 77px);bottom:calc(var(--b) + 10px);width:53px;height:53px}
 body[data-focus=street] #touch .kick{right:calc(var(--r) + 75px);bottom:calc(var(--b) + 132px);width:48px;height:48px}
+body[data-focus=street] #touch .pull{right:calc(var(--r) + 71px);bottom:calc(var(--b) + 131px);width:56px;height:56px;color:#ffe9c7;border-color:#ffb965;background:#5d3720df}
+body[data-focus=street] #play[data-controls=fight] #touch .pull{right:calc(var(--r) + 137px);bottom:calc(var(--b) + 75px)}
+body[data-focus=street] #play[data-taking=yes] #touch :is(.use,.run,.jump){visibility:hidden}
 body[data-focus=street] #touch .hail{right:calc(var(--r) + 9px);bottom:calc(var(--b) + 152px);width:48px;height:48px}
 body[data-focus=street] #touch :is(.guard,.evade){right:auto;left:calc(var(--l) + 6px);bottom:calc(var(--b) + 145px);width:48px;height:48px}
 body[data-focus=street] #touch .evade{left:calc(var(--l) + 61px)}

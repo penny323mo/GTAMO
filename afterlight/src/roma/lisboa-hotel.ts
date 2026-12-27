@@ -2,6 +2,9 @@
  * Projected plans © OpenStreetMap contributors, ODbL 1.0.
  * The two round roofs are on different axes. See design/roma/lisboa-hotel.md. */
 import {DoubleSide,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,ShapeUtils,Vector2,type Vector3} from 'three'
+import {dress,plantingMap} from './lisboa-leaves.ts'
+import {HotelGlass,enamel} from './lisboa-enamel.ts'
+import {arrival} from './lisboa-arrival.ts'
 import {Form,tau,type V} from './furnish-form.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import type {Scenery} from '../world/district.ts'
@@ -113,7 +116,7 @@ function complete(data:Scenery){
   return found.size===Object.keys(routes).length
 }
 
-type Layers={stone:Form;glass:Form;lights:Form;trim:Form;metal:Form;detail:Form;shop:Form}
+type Layers={stone:Form;glass:HotelGlass;lights:Form;trim:Form;metal:Form;detail:Form;shop:HotelGlass}
 const around=([x,z]:Point,a:number,y:number,r:number):V=>[x+r*cos(a),y,z+r*sin(a)]
 const along=(a:V,b:V,t:number):V=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
 function cap(f:Form,p:Point[],h:number,tint:number,up=true){
@@ -255,6 +258,9 @@ function birdcage(q:Layers){
         q.trim.quad(p(j+u,l,18.79),p(j+u,h,18.79),p(j+u,h,19.1),p(j+u,l,19.1),gold)
       }
       band(q.trim,18.97,h-.59,h-.51,cream)
+      // Twin balustrade bars and a standing window mullion inside each bay.
+      for(const offset of [.53,1.07])band(q.detail,19.21,l+offset,l+offset+.064,0x463f36)
+      q.detail.quad(p(j+.491,l+.43,18.86),p(j+.509,l+.43,18.86),p(j+.509,h-.32,18.86),p(j+.491,h-.32,18.86),silver)
       if((j*7+k*3)%11<3)band(q.lights,18.89,l+.56,h-.64,(j+k)%3?0xf9c086:0xffe4c9)
       // Rounded projecting sill and the two C-shaped profiles beside it.
       for(let b=0;b<3;b++){
@@ -397,6 +403,26 @@ function canopy(q:Layers,boxes:Obstacle[],west:boolean){
       }
     }
   }
+  if(west){
+    // Deep shadow lines and stepped fluted coffers return around the rotating
+    // arrival canopy. All framing stays above existing bus clearance.
+    const frame=edge(ring[11],ring[8])
+    for(let i=0;i<15;i++){
+      const d=-i*.422-.04
+      const left=Math.max(-.38,-d*.14),right=12.63+d*.16
+      const rib=(s:number,z:number)=>frame.at(s,floor-.23-.022*(i%3),d+.42*Math.cos((s-6)*.46)+z)
+      for(let k=0;k<6;k++){
+        const u=left+(right-left)*k/6,v=left+(right-left)*(k+1)/6
+        q.detail.quad(rib(u,0),rib(v,0),rib(v,.195),rib(u,.195),i%3?0x554536:0x9b835c)
+        q.detail.quad(rib(u,0),rib(v,0),frame.at(v,floor,d-.069),frame.at(u,floor,d-.069),0x302e2e)
+      }
+    }
+    for(let j=0;j<6;j++){
+      const [x,,z]=frame.at(1.2+j*2,0,-2.31)
+      q.metal.column(x,z,[[5.83,.21],[5.96,.31],[6.15,.24]],0x8b734d,7)
+      q.lights.pipe([x,5.8,z],[x,5.83,z],.154,.154,0xffe3af,7)
+    }
+  }
   const core:Point=west?centre:[-700.4,-315.15]
   for(const i of west?[7,9,11,13]:[1,4,6,8,11,16,18]){
     const [u,v]=ring[i],theta=Math.atan2(v-core[1],u-core[0])
@@ -413,21 +439,35 @@ function canopy(q:Layers,boxes:Obstacle[],west:boolean){
 }
 
 
-// Original lettering on the raised entrances. Shallow ribs flank each
-// stroke so the lettering still has depth with the lamps switched off.
-function lettering(q:Layers,f:ReturnType<typeof edge>,x:number,y:number,d:number,h:number){
-  const letters:Point[][]=[
-    [[0,1],[0,0],[.65,0]],[[.32,0],[.32,1]],
-    [[.62,.91],[.49,1],[.14,1],[0,.85],[0,.65],[.63,.38],[.63,.15],[.51,0],[.12,0],[0,.08]],
-    [[0,0],[0,1],[.46,1],[.61,.86],[.61,.65],[.46,.51],[0,.51],[.49,.51],[.64,.37],[.64,.14],[.49,0],[0,0]],
-    [[.13,0],[0,.13],[0,.86],[.13,1],[.48,1],[.62,.86],[.62,.13],[.48,0],[.13,0]],
-    [[0,0],[.33,1],[.67,0],[.56,.36],[.12,.36]],
-  ]
-  f.strip(q.trim,x-3.07*h,x+3.07*h,y-.29*h,y+1.27*h,d+.085,d-.62,0x28574e)
-  for(let i=0;i<letters.length;i++){
-    const anchors=letters[i].map(([u,v])=>f.at(x+h*(i*.94+u-2.67),y+h*v,d+.16))
-    q.metal.line(anchors,h*.073,cream,5)
-    q.lights.line(anchors.map(([u,v,w])=>[u+.054*Math.sin(f.yaw),v,w+.054*Math.cos(f.yaw)]),h*.04,0xffca69,4)
+// The hotel wall and the street-facing fan are two separate planes.
+// Relief folds stand proud of the gridded backing, leaving the side returns
+// visible to the west without occupying the footway below the podium.
+function facadeFan(q:Layers){
+  const frontage=wings[807699988][2],f=edge(frontage[0],frontage[1]),{at,strip}=f
+  const centre=8.39,w=8.48,d=8.36
+  strip(q.stone,centre-w,centre+w,27.79,58.1,d,.74,0x938779)
+  for(let j=-8;j<=8;j++)strip(q.detail,centre+j-.049,centre+j+.049,27.79,50.51,d+.09,d,0xc0c2b6)
+  for(let i=0;i<21;i++)f.face(q.metal,centre-w,centre+w,28+i*1.08,28.07+i*1.08,d+.08,silver)
+  for(let j=-2;j<=2;j++){
+    const p=(t:number,k:number,b:number):V=>{
+      const reach=1-.12*Math.abs(j)
+      return at(centre+j*(t*3.55+.33)+Math.cos(t*PI)*.48+k*(.11+1.44*sin(t*PI)),
+        28.05+t*21.75*reach+Math.sin(t*PI)*(.61-k*.77),d+.27+b+sin(t*PI)*.71)
+    }
+    const hue=[0xd7b675,0xd78f99,0x73a1b6,0x7ba096,0xd2a56f][j+2]
+    for(let i=0;i<7;i++){
+      const a=i/7,b=(i+1)/7
+      q.stone.quad(p(a,-1,0),p(a,1,0),p(b,1,0),p(b,-1,0),hue)
+      for(const k of [-1,1]){
+        q.trim.quad(p(a,k,0),p(b,k,0),p(b,k,-.23),p(a,k,-.23),0x594035)
+        q.metal.quad(p(a,k,.02),p(a,k*.89,.02),p(b,k*.89,.02),p(b,k,.02),cream)
+      }
+    }
+  }
+  for(const [row,label]of ['lisboa','casino'].entries()){
+    const h=50.27+row*3.66,a=centre-w+.12,b=centre+w-.12
+    q.glass.sign(at(a,h,d+.151),at(b,h,d+.151),at(b,h+3.69,d+.151),at(a,h+3.69,d+.151),label as 'lisboa'|'casino')
+    strip(q.metal,a,b,h-.1,h+.026,d+.175,d,gold)
   }
 }
 
@@ -442,23 +482,39 @@ function portals(q:Layers){
   for(const offset of [-3.23,0,3.23]){
     q.trim.pipe(arc.at(x+offset,6.67,.41),arc.at(x+offset,8.85,1.49),.147,.13,0x4d4843,6)
   }
-  lettering(q,arc,x,7.22,2.08,1.34)
-  // Independent stroke lettering in plain, upright traditional Chinese.
-  const glyphs=[
-    ['18 98','38 36','78 76','27 15','26 96 91 80','25 85','34 74 71 60','34 31','33 73','32 72','55 51','65 75'],
-    ['58 57','17 97','26 76 74 24 26','54 51 40','33 11','73 91'],
-    ['18 27','15 24','10 23','38 98','58 55 44','78 74 94','36 96 90 30 36','32 92'],
-    ['68 67','37 97','37 35 20','64 67','64 94','43 93 90 40 43'],
-  ]
-  // The raised characters face the arrival lane above the Latin name.
-  arc.strip(q.trim,x-4.11,x+4.11,8.86,11.04,2.164,1.45,0x325751)
-  for(const y of [6.93,11])arc.strip(q.metal,x-4.14,x+4.14,y,y+.085,2.226,2.08,gold)
-  for(const [j,paths] of glyphs.entries())for(const line of paths){
-    const coords=line.split(' ').map(pt=>arc.at(x-4.02+j*1.99+Number(pt[0])*.193,9.09+Number(pt[1])*.212,2.29))
-    q.metal.line(coords,.086,cream,5)
-    q.lights.line(coords.map(([u,v,w])=>[u+.057*sin(arc.yaw),v,w+.057*cos(arc.yaw)]),.044,0xffedb3,4)
+  // The old rectangular placard had squared-off strokes. A shaped jade
+  // canopy carries a raised Chinese name with a second curved line below.
+  for(const [i,part]of (['portuguese','hotel'] as const).entries()){
+    const y=i?8.76:7.03,h=i?1.95:1.72,d=i?2.34:2.46
+    for(let j=0;j<8;j++){
+      const a=(j-4)*1.29,b=a+1.29
+      const p=(v:number,t:number,k:number)=>arc.at(x+v,y+t+.48*(v/5.16)**2,d+k-.021*v*v)
+      q.trim.quad(p(a,0,0),p(b,0,0),p(b,h,0),p(a,h,0),0x23483e)
+      q.metal.quad(p(a,h,0),p(b,h,0),p(b,h+.117,-.04),p(a,h+.117,-.04),cream)
+      q.trim.quad(p(a,0,0),p(a,h,0),p(a,h,-.37),p(a,0,-.37),0x366353)
+      if(j===7)q.trim.quad(p(b,0,0),p(b,h,0),p(b,h,-.37),p(b,0,-.37),0x366353)
+    }
+    // End returns and small uprights tie the nameplate to the eaves.
+    for(const k of [-1,1]){
+      arc.strip(q.metal,x+k*4.21-.091,x+k*4.21+.091,y+.15,y+h+.24,d+.042,d-.53,cream)
+      if(!i)arc.strip(q.trim,x+k*3.38-.137,x+k*3.38+.137,6.72,7.43,1.94,.17,0x21433a)
+    }
+    const left=x-4.06,right=x+4.06
+    q.glass.sign(arc.at(left,y+.095,d+.028),arc.at(right,y+.095,d+.028),
+      arc.at(right,y+h+.066,d+.028),arc.at(left,y+h+.066,d+.028),part)
   }
-  lettering(q,west,10.79,7.32,2.12,1.93)
+  for(const k of [-1,1]){
+    const a=arc.at(x+k*3.01,10.44,2.1),b=arc.at(x+k*6.44,11.91,1.45),c=arc.at(x+k*5.01,9.36,1.61)
+    q.metal.quad(a,b,c,arc.at(x+k*4.03,9.19,2.14),cream)
+    q.metal.pipe(b,c,.11,.11,0x476c60,6,false)
+  }
+  for(const k of [-1,0,1]){
+    const p=arc.at(x+k*.55,10.72,2.01)
+    q.trim.column(p[0],p[2],[[10.7,.264],[11.31,.33],[11.62,.14],[11.81,.048]],cream,8)
+  }
+  const a=3.78,b=18.02,lo=6.98,hi=9.31
+  west.strip(q.trim,a,b,lo,hi,2.66,.63,0x704c31)
+  q.glass.sign(west.at(a,lo,2.7),west.at(b,lo,2.7),west.at(b,hi,2.7),west.at(a,hi,2.7),'gallery')
   west.strip(q.trim,1.01,20.54,5.83,6.81,2.57,-.04,cream)
   for(let i=0;i<9;i++){
     const ink=[0x26827c,0xe0ad4c,0x956678,0x5ba1b3,cream,0x476994,0xa4565b,0x327c69,0xe5aa44][i]
@@ -511,18 +567,22 @@ export function createLisboaHotel(data:Scenery){
   let released=false
   if(complete(data)){
     for(const id of Object.keys(wings))claimed.add(Number(id))
-    const q:Layers={stone:new Form(),glass:new Form(),trim:new Form(),lights:new Form(),
-      metal:new Form(),detail:new Form(),shop:new Form()}
+    const q:Layers={stone:new Form(),glass:new HotelGlass(),trim:new Form(),lights:new Form(),
+      metal:new Form(),detail:new Form(),shop:new HotelGlass()}
     base(q);lobby(q,colliders);birdcage(q);dome(q)
     hotelWing(q,true);hotelWing(q,false)
     canopy(q,colliders,true);canopy(q,colliders,false)
-    portals(q);planting(q,colliders)
+    portals(q);facadeFan(q);planting(q,colliders);arrival(q,colliders)
     const common={side:DoubleSide,vertexColors:true}
     tile=new MeshStandardMaterial({...common,roughness:.63,metalness:.12})
-    glass=new MeshStandardMaterial({...common,roughness:.21,metalness:.44})
+    const map=enamel(),emissiveMap=map.clone()
+    emissiveMap.channel=1
+    glass=new MeshStandardMaterial({...common,roughness:.21,metalness:.44,map,emissiveMap})
     brass=new MeshStandardMaterial({...common,roughness:.33,metalness:.58})
     const lamp=new MeshBasicMaterial(common)
-    materials.push(tile,glass,brass,lamp)
+    const leaves=new MeshStandardMaterial({...common,map:plantingMap(),roughness:.82,metalness:.105,
+      alphaTest:.3,alphaToCoverage:true})
+    materials.push(tile,glass,brass,lamp,leaves)
     const make=(parent:Group,layer:Form,m:MeshStandardMaterial|MeshBasicMaterial,name:string)=>{
       const mesh=new Mesh(layer.geometry(),m)
       mesh.name=name;mesh.castShadow=parent===root&&m!==lamp;mesh.receiveShadow=m!==lamp
@@ -534,7 +594,7 @@ export function createLisboaHotel(data:Scenery){
     lamps=make(root,q.lights,lamp,'門燈與冠飾')
     make(middle,q.trim,tile,'白瓷格柵及飛簷')
     make(middle,q.metal,brass,'金屬冠架及簷口')
-    make(near,q.detail,brass,'窗框、裙腳與把手')
+    dress(make(near,q.detail,leaves,'窗框、裙腳與把手').geometry)
     make(near,q.shop,glass,'落客大堂門扉')
     root.add(middle,near)
     middle.visible=near.visible=lamps.visible=false
@@ -548,7 +608,7 @@ export function createLisboaHotel(data:Scenery){
       near.visible=d<(near.visible?220:193)
       lamps.visible=night>.025
       glass.roughness=.21-.094*wet;glass.envMapIntensity=1.27-night*.49
-      glass.emissive.setHex(0xd59851);glass.emissiveIntensity=.008+night*.043
+      glass.emissive.setHex(0xffe3bd);glass.emissiveIntensity=.064+night*1.17
       tile.roughness=.63-.24*wet
       tile.emissive.setHex(0xffc079);tile.emissiveIntensity=night*.054
       brass.roughness=.33-.11*wet
@@ -558,7 +618,11 @@ export function createLisboaHotel(data:Scenery){
       if(released)return
       released=true
       for(const mesh of batches)mesh.geometry.dispose()
-      for(const m of materials)m.dispose()
+      glass?.emissiveMap?.dispose();glass?.map?.dispose()
+      for(const m of materials){
+        if(m!==glass)m.map?.dispose()
+        m.dispose()
+      }
       batches.length=materials.length=colliders.length=0
       middle.clear();near.clear();root.removeFromParent();root.clear()
     },

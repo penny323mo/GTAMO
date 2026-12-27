@@ -42,13 +42,20 @@ function sweep(a:Body,from:Position,b:Body,car?:TrafficCar):Hit|undefined {
   }
   if(a.kind && (!slab(ax,az) || !slab(az,-ax)))return
   if(b.kind && (!slab(bx,bz) || !slab(bz,-bx)))return
-  if(!a.kind && !b.kind)return
+  if(!a.kind && !b.kind){
+    // A released driver can be standing in a door route. Use two round
+    // capsules, not a yaw-dependent square, and allow leaving an overlap.
+    const length2=dx*dx+dz*dz,dot=rx*dx+rz*dz
+    const c=rx*rx+rz*rz-(person.side*2+.024)**2,disc=dot*dot-length2*c
+    if(dot>=0||disc<0||length2<=0)return
+    enter=c<=0?0:(-dot-Math.sqrt(disc))/length2
+  }
   if(enter<0 && outward>=-1e-8)return // A driver or passenger may always leave an overlap.
   if(exit<=0 || enter>1 || !Number.isFinite(enter))return
   return {t:Math.max(0,enter-.008/Math.max(.008,Math.hypot(dx,dz))),nx,nz,body:b,car}
 }
 
-export function contacts(sim:Traffic,parked:readonly ParkedVehicle[],walker:Walker,drive:Driver|undefined,from:Position){
+export function contacts(sim:Traffic,parked:readonly ParkedVehicle[],walker:Walker,drive:Driver|undefined,from:Position,former:readonly Walker[]=[]){
   const a=drive??walker
   if(Math.abs(a.x-from.x)+Math.abs(a.z-from.z)<.000001)return
   let hit:Hit|undefined
@@ -62,6 +69,10 @@ export function contacts(sim:Traffic,parked:readonly ParkedVehicle[],walker:Walk
     if(next && (!hit || next.t<hit.t))hit=next
   }
   if(drive)for(const p of sim.people){
+    const next=sweep(a,from,p)
+    if(next && (!hit || next.t<hit.t))hit=next
+  }
+  for(const p of former){
     const next=sweep(a,from,p)
     if(next && (!hit || next.t<hit.t))hit=next
   }

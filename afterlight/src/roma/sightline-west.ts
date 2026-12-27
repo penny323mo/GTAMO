@@ -1,5 +1,8 @@
 import type {Group} from 'three'
 import type {Building} from '../world/types.ts'
+import {finishInk} from './roma-west-ink.ts'
+import {westGarden} from './roma-west-garden.ts'
+import {westCorners} from './roma-west-corners.ts'
 import {edges,layer} from './sightline-kit.ts'
 import type {Batch,Edge,Inventory,Library} from './sightline-kit.ts'
 
@@ -87,12 +90,13 @@ function bars(d:Batch,f:Edge,a:number,y:number,w:number){
   d.panel(f,a,y-.51,.331,w+.18,.092,.588,0x777069)
 }
 
-function residential(b:Batch,d:Batch,item:Building,pink:boolean,start:number){
+function residential(b:Batch,d:Batch,item:Building,pink:boolean,start:number,corners:ReturnType<typeof westCorners>){
   const h=item.height??55.1,rows=(item.levels??16)-3
   const step=(h-start-.52)/rows
   const wall=pink?0xd0c8bc:0xb7b9b7
   b.polygon(item.points,start,h,wall)
   for(const f of edges(item.points)){
+    if(corners.home(f,item.id,start,h,rows))continue
     const major=front(f)||alongStreet(f,pink)
     // Keep the actual L-shaped courtyard and roof setback. No shopfronts on party walls.
     if(f.l<2.3)continue
@@ -136,11 +140,11 @@ function residential(b:Batch,d:Batch,item:Building,pink:boolean,start:number){
   }
 }
 
-function office(b:Batch,item:Building,pink:boolean,bottom:number){
+function office(b:Batch,item:Building,pink:boolean,bottom:number,garden:ReturnType<typeof westGarden>){
   const high=item.height??(pink?87.2:84.5)
-  b.polygon(item.points,bottom,high,pink?0x4c8493:0x577b7b,'window')
+  b.polygon(item.points,garden&&pink?4.58:bottom,high,pink?0x4c8493:0x577b7b,'window')
   for(const f of edges(item.points)){
-    if(f.l<2.2)continue
+    if(f.l<2.2||garden?.officeFront(f,high))continue
     const bays=Math.max(1,Math.round(f.l/(pink?1.72:3.26)))
     if(pink){
       // The mirrored office block has a champagne lower curtain, blue crown and dark portico.
@@ -174,14 +178,19 @@ export function west(parent:Group,lib:Library,data:Inventory,pink:boolean){
   if(!base&&!tower&&!homes.some(id=>data.has(id)))return
   const group=layer(parent,pink?'tong-nam-ah':'kin-heng-long')
   const b=lib.batch(group,'residences'),detail=lib.batch(group,'residences',[-20,pink?19:-24,105])
+  const corners=westCorners(b,detail,pink),garden=westGarden(b,pink,base,tower)
   const top=base?.height??(pink?13.6:13.5)
   if(base){
-    b.polygon(base.points,4.58,top,pink?0xb7a393:0xada58c)
-    for(const f of edges(base.points))shop(b,detail,f,pink)
+    if(garden)garden.platform(top)
+    else b.polygon(base.points,4.58,top,pink?0xb7a393:0xada58c)
+    for(const f of edges(base.points))if(!corners.shop(f)&&!garden?.baseFront(f))shop(b,detail,f,pink)
   }
   for(const id of homes){
     const home=data.get(id)
-    if(home)residential(b,detail,home,pink,top)
+    if(home)residential(b,detail,home,pink,top,corners)
   }
-  if(tower)office(b,tower,pink,!pink&&base?top:0)
+  corners.finish()
+  if(tower)office(b,tower,pink,!pink&&base?top:0,garden)
+  garden?.finish()
+  finishInk(b)
 }

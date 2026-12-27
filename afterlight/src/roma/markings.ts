@@ -75,8 +75,8 @@ function surface(paint:Paint[]){
   return paintwork
 }
 
-export function createMarkings():Group & {dispose():void}{
-  const root=new Group(),{paint,drainage,signs}=markingLayout()
+export function createMarkings(west=false):Group & {dispose():void}{
+  const root=new Group(),{paint,drainage,signs}=markingLayout(west)
   root.name='羅馬街 · 標線與街牌'
   const ironGeometry=drainageGeometry(drainage)
   const p=ironGeometry.getAttribute('position'),uv=new Float32Array(p.count*2)

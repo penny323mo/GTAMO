@@ -14,7 +14,7 @@
     "inventory": {
       "buildings": 1353,
       "roads": 1450,
-      "ordinary": 1272
+      "ordinary": 1259
     },
     "owned": [
       164195448,
@@ -40,6 +40,9 @@
       205784375,
       205784457,
       205784478,
+      230576208,
+      230576209,
+      230576210,
       231068755,
       328757027,
       328757029,
@@ -57,17 +60,24 @@
       376509790,
       378721696,
       404194489,
+      406141284,
+      406141285,
+      406141286,
+      406141287,
       422413327,
       422413328,
       422413329,
+      544119836,
       552850820,
       572077913,
       572077915,
       605485397,
       605485398,
       640261101,
+      643625401,
       667429625,
       699456294,
+      755265986,
       807699986,
       807699987,
       807699988,
@@ -78,6 +88,7 @@
       826813134,
       826813135,
       826813136,
+      826813152,
       826813158,
       1024726900,
       1024726904,
@@ -92,7 +103,9 @@
       1026990115,
       1026990116,
       1026990117,
-      1201888817
+      1046208156,
+      1201888817,
+      1249374776
     ],
     "fronts": [
       192179923,
@@ -179,6 +192,27 @@
       "boc": [
         356056416,
         699456294
+      ],
+      "amaral": [
+        544119836
+      ],
+      "amaralPortals": [
+        406141284,
+        406141285,
+        406141286,
+        406141287,
+        826813152
+      ],
+      "yoho": [
+        1249374776
+      ],
+      "guia": [
+        230576208,
+        230576209,
+        230576210,
+        643625401,
+        755265986,
+        1046208156
       ],
       "covers": [
         572077913,
@@ -1338,6 +1372,60 @@
       "visualApproval": false
     },
     {
+      "id": 230576208,
+      "version": 9,
+      "edited": "2025-04-14T02:45:53Z",
+      "lon": 113.5497062,
+      "lat": 22.1964333,
+      "module": "guia",
+      "points": 19,
+      "zh": "東望洋燈塔",
+      "pt": "Farol da Guia",
+      "heightInputM": 104.2,
+      "heightSource": "height",
+      "from": "star",
+      "bearing": 20.392,
+      "ref": "guia",
+      "gap": "炮台平台約 90 米，塔身採 15 米，其他資料列 18.3 米。未取得山體實測高程及近期同角度攝影",
+      "visualApproval": false
+    },
+    {
+      "id": 230576209,
+      "version": 9,
+      "edited": "2025-04-14T02:45:53Z",
+      "lon": 113.5496925,
+      "lat": 22.1965788,
+      "module": "guia",
+      "points": 10,
+      "zh": "聖母雪地殿教堂",
+      "pt": "Capela de Nossa Senhora da Guia",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "star",
+      "bearing": 19.87,
+      "ref": "guia",
+      "gap": "炮台平台約 90 米，塔身採 15 米，其他資料列 18.3 米。未取得山體實測高程及近期同角度攝影",
+      "visualApproval": false
+    },
+    {
+      "id": 230576210,
+      "version": 3,
+      "edited": "2023-11-24T10:06:31Z",
+      "lon": 113.5498089,
+      "lat": 22.1967002,
+      "module": "guia",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 97.8,
+      "heightSource": "height",
+      "from": "star",
+      "bearing": 20.365,
+      "ref": "guia",
+      "gap": "炮台平台約 90 米，塔身採 15 米，其他資料列 18.3 米。未取得山體實測高程及近期同角度攝影",
+      "visualApproval": false
+    },
+    {
       "id": 231068755,
       "version": 7,
       "edited": "2022-07-25T07:43:13Z",
@@ -1644,6 +1732,78 @@
       "visualApproval": false
     },
     {
+      "id": 406141284,
+      "version": 2,
+      "edited": "2016-06-02T11:57:40Z",
+      "lon": 113.5446775,
+      "lat": 22.1883489,
+      "module": "amaralPortals",
+      "points": 6,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "lisboa",
+      "bearing": 145.839,
+      "ref": "amaralPortals",
+      "gap": "出入口依據地下步道、樓梯與升降機定位，P4 屋頂及立面、玻璃角度及指示牌未有工程後量測",
+      "visualApproval": false
+    },
+    {
+      "id": 406141285,
+      "version": 2,
+      "edited": "2020-07-16T03:58:02Z",
+      "lon": 113.5444072,
+      "lat": 22.1881409,
+      "module": "amaralPortals",
+      "points": 10,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "lisboa",
+      "bearing": 166.695,
+      "ref": "amaralPortals",
+      "gap": "出入口依據地下步道、樓梯與升降機定位，P4 屋頂及立面、玻璃角度及指示牌未有工程後量測",
+      "visualApproval": false
+    },
+    {
+      "id": 406141286,
+      "version": 3,
+      "edited": "2019-12-02T15:21:33Z",
+      "lon": 113.543898,
+      "lat": 22.187418,
+      "module": "amaralPortals",
+      "points": 7,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "lisboa",
+      "bearing": 189.305,
+      "ref": "amaralPortals",
+      "gap": "出入口依據地下步道、樓梯與升降機定位，P4 屋頂及立面、玻璃角度及指示牌未有工程後量測",
+      "visualApproval": false
+    },
+    {
+      "id": 406141287,
+      "version": 2,
+      "edited": "2016-06-02T11:57:40Z",
+      "lon": 113.5436215,
+      "lat": 22.1873727,
+      "module": "amaralPortals",
+      "points": 5,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "lisboa",
+      "bearing": 197.476,
+      "ref": "amaralPortals",
+      "gap": "出入口依據地下步道、樓梯與升降機定位，P4 屋頂及立面、玻璃角度及指示牌未有工程後量測",
+      "visualApproval": false
+    },
+    {
       "id": 422413327,
       "version": 6,
       "edited": "2023-08-25T09:35:01Z",
@@ -1695,6 +1855,24 @@
       "bearing": 110.813,
       "ref": "star",
       "gap": "原照定位與凱旋門重疊，不可用於入口定點",
+      "visualApproval": false
+    },
+    {
+      "id": 544119836,
+      "version": 2,
+      "edited": "2023-10-17T10:51:59Z",
+      "lon": 113.5435061,
+      "lat": 22.1884017,
+      "module": "amaral",
+      "points": 19,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 21.6,
+      "heightSource": "height",
+      "from": "lisboa",
+      "bearing": 225.052,
+      "ref": "amaral",
+      "gap": "玻璃扇片、風塔、樹池及配色按多角度相片估算，缺最近完工後帶方位的同位實拍",
       "visualApproval": false
     },
     {
@@ -1806,6 +1984,24 @@
       "visualApproval": false
     },
     {
+      "id": 643625401,
+      "version": 2,
+      "edited": "2022-03-29T15:01:26Z",
+      "lon": 113.5495709,
+      "lat": 22.1963693,
+      "module": "guia",
+      "points": 8,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "star",
+      "bearing": 19.565,
+      "ref": "guia",
+      "gap": "炮台平台約 90 米，塔身採 15 米，其他資料列 18.3 米。未取得山體實測高程及近期同角度攝影",
+      "visualApproval": false
+    },
+    {
       "id": 667429625,
       "version": 6,
       "edited": "2025-04-17T01:37:55Z",
@@ -1839,6 +2035,24 @@
       "bearing": 235.995,
       "ref": "boc",
       "gap": "大堂轉角和地形基準需現地核實",
+      "visualApproval": false
+    },
+    {
+      "id": 755265986,
+      "version": 2,
+      "edited": "2022-03-28T16:00:39Z",
+      "lon": 113.5494318,
+      "lat": 22.1964471,
+      "module": "guia",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "star",
+      "bearing": 18.295,
+      "ref": "guia",
+      "gap": "炮台平台約 90 米，塔身採 15 米，其他資料列 18.3 米。未取得山體實測高程及近期同角度攝影",
       "visualApproval": false
     },
     {
@@ -2019,6 +2233,24 @@
       "bearing": 334.981,
       "ref": "covers",
       "gap": "玻璃上蓋伸入估算車道處需量度，未開地下通行",
+      "visualApproval": false
+    },
+    {
+      "id": 826813152,
+      "version": 1,
+      "edited": "2020-07-16T03:58:02Z",
+      "lon": 113.5427499,
+      "lat": 22.1885715,
+      "module": "amaralPortals",
+      "points": 18,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "ferreira",
+      "bearing": 219.395,
+      "ref": "amaralPortals",
+      "gap": "出入口依據地下步道、樓梯與升降機定位，P4 屋頂及立面、玻璃角度及指示牌未有工程後量測",
       "visualApproval": false
     },
     {
@@ -2292,6 +2524,24 @@
       "visualApproval": false
     },
     {
+      "id": 1046208156,
+      "version": 1,
+      "edited": "2022-03-29T15:01:26Z",
+      "lon": 113.5498944,
+      "lat": 22.1966524,
+      "module": "guia",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "star",
+      "bearing": 21.11,
+      "ref": "guia",
+      "gap": "炮台平台約 90 米，塔身採 15 米，其他資料列 18.3 米。未取得山體實測高程及近期同角度攝影",
+      "visualApproval": false
+    },
+    {
       "id": 1201888817,
       "version": 1,
       "edited": "2023-08-25T09:35:01Z",
@@ -2307,6 +2557,24 @@
       "bearing": 34.47,
       "ref": "central",
       "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "visualApproval": false
+    },
+    {
+      "id": 1249374776,
+      "version": 2,
+      "edited": "2024-04-07T04:27:44Z",
+      "lon": 113.5428019,
+      "lat": 22.1872909,
+      "module": "yoho",
+      "points": 34,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "lisboa",
+      "bearing": 216.466,
+      "ref": "yoho",
+      "gap": "封頂記錄指地上 18 層，仲量聯行指逾 70 米。女兒牆高度 72.1 米、落客層及橋樑細部屬估算",
       "visualApproval": false
     }
   ],
@@ -2783,6 +3051,34 @@
     "amizadeFuel": 1
   },
   "references": {
+    "guia": {
+      "file": "roma/guia.md",
+      "gap": "炮台平台約 90 米，塔身採 15 米，其他資料列 18.3 米。未取得山體實測高程及近期同角度攝影",
+      "works": "未核實維修竣工狀態及臨時設施。https://geomatics.dsscu.gov.mo/images/geographical_geodetic_control/tripoints2/AB07.jpg",
+      "reviewed": "2026-12-27",
+      "photos": []
+    },
+    "yoho": {
+      "file": "roma/yoho.md",
+      "gap": "封頂記錄指地上 18 層，仲量聯行指逾 70 米。女兒牆高度 72.1 米、落客層及橋樑細部屬估算",
+      "works": "未取得驗收後立面尺寸與同角度拍攝日期。https://www.yohogroup.com/hotel/YOHOTreasureIsland",
+      "reviewed": "2026-12-27",
+      "photos": []
+    },
+    "amaralPortals": {
+      "file": "roma/amaral-landing.md",
+      "gap": "出入口依據地下步道、樓梯與升降機定位，P4 屋頂及立面、玻璃角度及指示牌未有工程後量測",
+      "works": "2025-02-13 市政署公告分階段第三期優化工程，部分行人道及行人隧道維修，缺帶拍攝日期的完工近照。https://www.gcs.gov.mo/news/detail/zh-hant/N25BM6d97A",
+      "reviewed": "2026-12-27",
+      "photos": []
+    },
+    "amaral": {
+      "file": "roma/amaral.md",
+      "gap": "玻璃扇片、風塔、樹池及配色按多角度相片估算，缺最近完工後帶方位的同位實拍",
+      "works": "市政署 2026-10-07 公布部分綠化帶重整，計劃 10 月下旬完成，未見同角度竣工量測。https://www.gov.mo/zh-hant/news/1272086/",
+      "reviewed": "2026-12-27",
+      "photos": []
+    },
     "amizadeFuel": {
       "file": "roma/amizade-fuel.md",
       "gap": "用地與頂篷輪廓不同，梁底、機位和後場為估算。缺 2026 年同角度近照及永久車流確認",

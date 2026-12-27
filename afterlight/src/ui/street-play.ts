@@ -48,18 +48,28 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
   const hp=el('condition')
   hp.hidden=!!drive||(!s.hostiles&&s.hp>=s.maxHp)
   if(!hp.hidden)hp.querySelector('meter')!.value=s.hp
+  play.dataset.taking=s.takeover?'yes':'no'
+  touch('pull').hidden=!s.canPull
   const other=s.held?'放低':s.hail?'取消':s.canHail&&s.action!=='hail'?'截車':''
   touch('hail').hidden=!!drive||!other
   if(other)button('hail',other)
   button('use',s.prompt||(drive?'停定先':'互動'),s.prompt||drive?undefined:'action')
   touch('use').classList.toggle('ready',!!s.prompt)
   touch('attack').classList.toggle('counter',s.canCounter)
-  button('attack',s.canCounter?'反擊':'出拳',s.canCounter?undefined:'fist')
-  const progress=s.hail?.phase==='braking'?'架車收緊慢':s.hail?
+  if(s.fight){
+    button('attack',s.canCounter?'反擊':'出拳')
+    button('guard','格擋')
+    button('evade','閃避')
+    button('kick','踢腿')
+  }
+  const progress=s.takeover?(s.takeover.phase==='approach'?'行去司機位':'拉司機落車'):
+    s.canPull?'上車　·　拉司機'+(matchMedia('(pointer:coarse),(max-width:780px)').matches?'':'　J'):
+    s.hail?.phase==='braking'?'架車收緊慢':s.hail?
     (s.action==='take'?'可以上車':'行近車門')+' · '+Math.ceil(s.hail.remaining)+' 秒':''
   const mobile=matchMedia('(pointer:coarse),(max-width:780px)').matches
   const prompt=s.action==='pick'?s.prompt+s.object:s.action==='throw'?'掟出'+s.object:s.prompt
-  const hint=s.dialogue||progress||(s.hostiles||s.canCounter?s.hint:'')||
+  const hint=s.dialogue||progress||(s.aiming!=null?'瞄準街坊 · '+s.object:'')||
+    (s.hostiles||s.canCounter||s.impact||s.pose==='strike'||s.pose==='kick'?s.hint:'')||
     (prompt?(mobile?s.action==='pick'?s.object:'':'E　'+prompt):'')
   const context=el('context')
   context.hidden=!hint

@@ -1,3 +1,6 @@
+import {kickBarrier,kickPlan} from '../actors/kick-contact.ts'
+import {replyContact,setReplyPose} from '../actors/reply-contact.ts'
+import {DuelTurns} from './duel-turns.ts'
 import type {Physics,Vec3} from '../sim/physics.ts'
 import type {Resident} from './traffic.ts'
 import {advance,moves,pose,sample,start,type EncounterPose,type Motion,type MoveName} from './encounters-pose.ts'
@@ -7,14 +10,17 @@ type Player=Vec3&{yaw:number;speed?:number}
 type Person=Pick<Resident,'id'|'x'|'y'|'z'|'yaw'|'variant'|'visible'|'activity'>
 export type EncounterInput={talk?:boolean;punch?:boolean;kick?:boolean;dodge?:boolean;counter?:boolean;guard?:boolean;yaw?:number}
 export type EncounterImpact=Vec3&{id:number;item:string;kind:'bin'|'crate'|'can';speed:number;impulse:number}
-export type EncounterOptions={physics:Pick<Physics,'sight'>;notice?:(text:string)=>void}
+export type EncounterOptions={physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void}
+type HitKind='strike'|'kick'|'counter'|'throw'
+type Feedback={id:number;kind:HitKind;damage:number;down:boolean;chain:number;frames:number}
 export type EncounterHUD={
+  impact?:Feedback
   hp:number;maxHp:number;hint:string;dialogue:string;targetId?:number;targetHp?:number
   hostiles:number;canCounter:boolean;locked:boolean
 }
 const button={talk:1,punch:2,kick:4,dodge:8,counter:16,guard:32}
 type ResidentState={
-  who:Person;hp:number;hostile:boolean;hurt:number;stun:number;quiet:number;yaw:number;apart:number;wait:number;reply?:Motion
+  who:Person;hp:number;hostile:boolean;hurt:number;stun:number;quiet:number;yaw:number;apart:number;wait:number;reply?:Motion;recoil?:1|-1
 }
 const health=60
 const lines=[
@@ -30,6 +36,8 @@ function available(n:Person){
 const distance=(p:Vec3,n:Vec3)=>Math.hypot(n.x-p.x,n.z-p.z)
 const bearing=(p:Vec3,n:Vec3)=>Math.atan2(n.x-p.x,n.z-p.z)
 class Encounters{
+  readonly turns=new DuelTurns()
+  impactFrame=false
   readonly hud:EncounterHUD={hp:100,maxHp:100,hint:'',dialogue:'',hostiles:0,canCounter:false,locked:false}
   playerPose?:EncounterPose
   private readonly sight:EncounterOptions['physics']
@@ -45,6 +53,11 @@ class Encounters{
     if((old&&hit.impulse>old.impulse)||(!old&&this.impacts.size<32))this.impacts.set(hit.id,{...hit})
   }
   private move?:Motion
+  private stoppedKick?:{move:Motion;room:number}
+  // Exactly one follow-up edge during recovery. A held button never adds an edge.
+  private buffered=0
+  private last?:{who:Person;left:number;chain:number;offhand:boolean}
+  private victim?:Person
   private focus?:Person
   private quiet=0
   private grace=0
@@ -55,7 +68,10 @@ class Encounters{
   private guardLatch=false
   private message=''
   private messageTicks=0
-  constructor({physics,notice}:EncounterOptions){this.sight=physics;this.notice=notice}
+  private readonly kickScale:()=>number
+  constructor({physics,notice,kickScale}:EncounterOptions){
+    this.sight=physics;this.notice=notice;this.kickScale=kickScale??(()=>1)
+  }
   private clear(a:Vec3,b:Vec3,h=1.17){
     if(Math.abs(a.y-b.y)>.76)return false
     const p={x:a.x,y:a.y+h,z:a.z},q={x:b.x,y:b.y+h,z:b.z}
@@ -108,6 +124,7 @@ class Encounters{
   private validTarget(p:Player,n:Person,name:MoveName,yaw:number){
     if(!available(n)||this.others.get(n.id)?.hp===0)return false
     const d=distance(p,n)
+    if(name==='kick'&&d<=moves.kick[3]&&!kickPlan({gap:d,rise:n.y-p.y},this.kickScale()).reachable)return false
     return d<=moves[name][3]&&(d<.08||
       (n.x-p.x)*Math.sin(yaw)+(n.z-p.z)*Math.cos(yaw)>=.52*d)&&this.clear(p,n,name==='kick'?.87:1.17)
   }
@@ -120,13 +137,20 @@ class Encounters{
     }
     return best
   }
-  private hurt(p:Player,n:Person,damage:number){
+  private hurt(p:Player,n:Person,damage:number,kind:HitKind){
     const old=this.others.get(n.id)
     if(old?.hp===0)return
     const hp=Math.max(0,(old?.hp??health)-damage)
-    const state={who:n,hp,hostile:hp>0&&distance(p,n)<=4.8,hurt:0,stun:damage>=22?24:17,
-      quiet:0,yaw:bearing(n,p),apart:0,wait:0}
+    const state:ResidentState={who:n,hp,hostile:hp>0&&distance(p,n)<=4.8,hurt:0,stun:damage>=22?24:17,
+      quiet:0,yaw:bearing(n,p),apart:0,wait:0,
+      recoil:kind==='throw'?undefined:kind==='counter'||this.move?.offhand?-1:1}
+    this.impactFrame=true
     this.others.set(n.id,state)
+    const chain=kind!=='throw'&&this.last?.who===n?this.last.chain+1:1
+    this.last=kind==='throw'||hp===0?undefined:{who:n,left:54,chain,offhand:!!this.move?.offhand}
+    this.victim=n
+    this.hud.impact={id:n.id,kind,chain,damage:(old?.hp??health)-hp,down:hp===0,frames:hp===0?53:38}
+    if(!hp)this.say('對方倒地',49)
   }
   private projectiles(p:Player,people:readonly Person[]){
     if(!this.impacts.size)return
@@ -134,8 +158,8 @@ class Encounters{
       const hit=this.impacts.get(n.id)
       if(!hit||!available(n)||this.others.get(n.id)?.hp===0||distance(n,hit)>.86||hit.y<n.y-.09||hit.y>n.y+1.95||!this.clear(p,n))continue
       this.chat=undefined
-      this.hurt(p,n,Math.min(28,Math.round(6+.38*hit.impulse)))
-      this.say(distance(p,n)>4.8?'街坊：喂，睇住嚟掟呀！':'街坊：做咩掟我呀？')
+      this.hurt(p,n,Math.min(28,Math.round(6+.38*hit.impulse)),'throw')
+      if(!this.hud.impact?.down)this.say(distance(p,n)>4.8?'街坊：喂，睇住嚟掟呀！':'街坊：做咩掟我呀？')
     }
     this.impacts.clear()
   }
@@ -155,7 +179,15 @@ class Encounters{
         return
       }
     }
-    if(this.move&&this.move.name!=='guard')return
+    const current=this.move
+    if(current&&current.name!=='guard'){
+      if(current.landed&&(current.name==='strike'||current.name==='kick')&&
+        sample(current).stage==='recovery'&&!this.buffered&&this.focus&&this.last?.who===this.focus)
+        this.buffered=down&(button.kick|button.punch)
+      return
+    }
+    if(!down&&this.buffered)down=this.buffered
+    this.buffered=0
     if(down&button.counter){this.say('擋開或避過一招，再即刻反擊。');return}
     const name=down&button.dodge?'dodge':down&button.kick?'kick':down&button.punch?'strike':
       guarding&&!this.move?'guard':undefined
@@ -163,16 +195,61 @@ class Encounters{
     this.chat=undefined;this.counter=undefined
     this.focus=name==='kick'||name==='strike'?this.select(p,people,name,yaw):undefined
     this.move=start(name,yaw,this.focus?.id)
+    if(this.focus&&this.last?.who===this.focus&&!this.last.offhand)this.move.offhand=true
+  }
+  // Unlike the target check this also runs on a miss. Stop the visible
+  // shoe or fist at a solid surface in the path of the strike.
+  private room(p:Player,yaw:number,kick:boolean){
+    const dx=Math.sin(yaw),dz=Math.cos(yaw),far=kick?1.95:1.86
+    let nearest=far
+    for(const side of [-.085,0,.085]){
+      const x=p.x+side*dz,z=p.z-side*dx,y=p.y+(kick?.87:side?1.335:1.17)
+      const hit=this.sight.sight({x,y,z},{x:x+dx*far,y,z:z+dz*far})
+      if(hit<nearest)nearest=hit
+    }
+    return nearest<far-.004?Math.max(0,nearest):undefined
   }
   private swing(p:Player,people:readonly Person[]){
     const m=this.move
     if(!m)return
     this.playerPose=sample(m)
-    if(m.landed||this.playerPose.stage!=='active'||moves[m.name][4]===0)return
+    if(moves[m.name][4]===0)return
     const n=this.focus&&this.focus.id===m.target&&people.includes(this.focus)?this.focus:undefined
-    if(n&&this.validTarget(p,n,m.name,m.yaw)){
+    // Adapt only the visual target. The original aim, distance, visibility
+    // and contact ticks below still decide the hit and cannot follow a miss.
+    const valid=!m.landed&&n&&this.validTarget(p,n,m.name,m.yaw)
+    const aim=valid?bearing(p,n):m.landed&&m.contact?m.contact.yaw:m.yaw
+    let room=this.room(p,aim,m.name==='kick')
+    if(m.name==='kick'){
+      const route=valid?{gap:distance(p,n),rise:n.y-p.y,yaw:aim}:m.contact
+      if(route){
+        const obstacle=kickBarrier(this.sight,p,route,this.kickScale(),m.offhand?1:-1)
+        if(obstacle<(room??Infinity))room=obstacle
+        if(room!==undefined&&room+.004<route.gap){
+          this.stoppedKick={move:m,room:Math.min(room,this.stoppedKick?.move===m?this.stoppedKick.room:Infinity)}
+          m.contact=undefined
+        }
+      }
+      // Once interrupted, never jump back to full extension for this kick.
+      if(this.stoppedKick?.move===m)room=this.stoppedKick.room
+    }
+    const eligible=valid&&this.stoppedKick?.move!==m&&(room===undefined||room+.004>=distance(p,n))
+    if(room!==undefined)this.playerPose.obstacle=room
+    if(!eligible&&!m.landed)m.contact=undefined
+    if(eligible&&distance(p,n)>.08&&this.playerPose.stage!=='recovery'){
+      m.contact={gap:distance(p,n),rise:n.y-p.y,engaged:!!this.others.get(n.id)?.hostile,yaw:bearing(p,n)}
+    }
+    if(m.contact){
+      this.playerPose.contact=m.contact
+      this.playerPose.yaw=m.contact.yaw
+    }
+    if(m.landed||this.playerPose.stage!=='active')return
+    // Turning is rate-limited by DuelTurns. Wait until this simulation tick
+    // can actually face a sidestepping opponent, without widening the cone.
+    const aligned=m.name!=='kick'||Math.cos(aim-(this.turns.hero??p.yaw))>=Math.cos(.16)
+    if(eligible&&aligned){
       m.landed=true
-      this.hurt(p,n,moves[m.name][4])
+      if(m.name==='strike'||m.name==='kick'||m.name==='counter')this.hurt(p,n,moves[m.name][4],m.name)
     }else if(m.age===moves[m.name][0]+moves[m.name][1]-1)this.say('距離唔啱，今次打空咗。')
   }
   private release(q:ResidentState){
@@ -196,13 +273,24 @@ class Encounters{
       }else if(q.wait>0)q.wait--
       else if(d<=moves.reply[3])q.reply=start('reply',bearing(n,p))
       const hit=q.reply
-      if(!hit||hit.landed||sample(hit).stage!=='active'||d>moves.reply[3])continue
+      if(!hit||hit.landed)continue
+      if(!hit.contact){
+        // Stay braced for an incoming combo. If it misses, start the
+        // full step from rest, never halfway through a forward lunge.
+        if(this.focus===n&&(this.buffered===button.punch||
+          this.move?.name==='strike'&&!this.move.landed&&this.move.contact))continue
+        hit.age=0
+      }
+      const line=replyContact(this.sight,n,p,hit,this.playerPose,this.kickScale(),this.turns.other(n))
+      hit.contact=line
+      if(!line.ready||sample(hit).stage!=='active'||d>moves.reply[3])continue
       const dot=(p.x-n.x)*Math.sin(hit.yaw)+(p.z-n.z)*Math.cos(hit.yaw)
       if(d>.08&&dot<d*.52)continue
       hit.landed=true
       if(d<range||(d===range&&contact&&n.id<contact.id)){range=d;contact=n}
     }
     if(!contact||this.grace>0)return
+    this.impactFrame=true
     const n=contact,d=range
     const front=this.playerPose?.yaw??p.yaw
     const face=(n.x-p.x)*Math.sin(front)+(n.z-p.z)*Math.cos(front)
@@ -215,6 +303,7 @@ class Encounters{
       return
     }
     this.counter=undefined;this.focus=undefined
+    this.last=undefined;this.buffered=0
     this.grace=25
     this.hud.hp=Math.max(0,this.hud.hp-moves.reply[4])
     if(this.hud.hp===0){
@@ -233,13 +322,22 @@ class Encounters{
     hud.hostiles=0
     if(this.focus&&(!people.includes(this.focus)||!available(this.focus)||
       !this.clear(p,this.focus,this.move?.name==='kick'?.87:1.17)))this.focus=undefined
+    const hit=hud.impact,victim=this.victim
+    if(victim&&(!hit||!people.includes(victim)||!available(victim)||!this.clear(p,victim))){
+      this.victim=undefined;hud.impact=undefined
+    }
     const target=this.focus
     if(target){hud.targetId=target.id;hud.targetHp=this.others.get(target.id)?.hp??health}
     for(const q of this.others.values()){
-      if(q.hp===0)this.poses.set(q.who.id,pose('down',q.yaw,q.hurt,0,64,32))
-      else if(q.hurt<q.stun)this.poses.set(q.who.id,pose('hit',q.yaw,q.hurt,0,6,q.stun-6))
+      if(q.hp===0)this.poses.set(q.who.id,pose('down',q.yaw,q.hurt,0,110,60))
+      else if(q.hurt<q.stun){
+        const hit=pose('hit',q.yaw,q.hurt,0,6,q.stun-6)
+        if(q.hostile&&q.recoil)hit.recoil=q.recoil
+        this.poses.set(q.who.id,hit)
+      }
       else if(q.reply){
         const reply=sample(q.reply)
+        setReplyPose(reply,q.reply)
         this.poses.set(q.who.id,reply)
         if(reply.stage==='windup')warning=true
       }else if(q.hostile)this.poses.set(q.who.id,pose('guard',q.yaw,q.hurt%60,0,60,0))
@@ -250,6 +348,9 @@ class Encounters{
         nearest=d;hud.targetId=q.who.id;hud.targetHp=q.hp
       }
     }
+    if(hud.targetId===undefined&&this.victim){
+      hud.targetId=this.victim.id;hud.targetHp=this.others.get(this.victim.id)?.hp
+    }
     hud.locked=!!this.move&&this.move.name!=='guard'
     if(this.counter&&!this.others.get(this.counter.who.id)?.hostile)this.counter=undefined
     hud.canCounter=!!this.counter
@@ -258,9 +359,14 @@ class Encounters{
       this.nearest(p,people)?'同街坊傾偈':''
   }
   private frame(p:Player,people:readonly Person[],input:EncounterInput,down:number){
+    this.impactFrame=false
     this.poses.clear();this.playerPose=undefined
     const hud=this.hud
     hud.dialogue='';hud.targetId=undefined;hud.targetHp=undefined
+    if(hud.impact&&--hud.impact.frames<=0)hud.impact=undefined
+    if(this.last&&(--this.last.left<=0||!people.includes(this.last.who)||!available(this.last.who))){
+      this.last=undefined;this.buffered=0
+    }
     if(this.messageTicks>0)this.messageTicks--
     if(this.grace>0)this.grace--
     if(this.move){
@@ -276,7 +382,7 @@ class Encounters{
       }
       q.hurt++
       if(q.hostile)continue
-      if(q.hp===0&&q.hurt>=96)q.hp=30
+      if(q.hp===0&&q.hurt>=170)q.hp=30
       if(++q.quiet>180&&q.quiet%6===0&&q.hp>0&&++q.hp>=health)this.others.delete(id)
     }
     if(this.move?.name==='down')this.impacts.clear()
@@ -288,9 +394,13 @@ class Encounters{
     if(this.busy||this.move?.name==='down')this.quiet=0
     else if(++this.quiet>210&&this.quiet%6===0&&hud.hp<hud.maxHp)hud.hp++
     this.display(p,people)
+    this.turns.step(p,this.playerPose,this.focus,this.poses,people)
   }
   cancel(){
+    this.impactFrame=false
+    this.turns.clear()
     this.poses.clear();this.others.clear();this.impacts.clear()
+    this.buffered=0;this.last=undefined;this.victim=undefined;this.hud.impact=undefined
     this.move=undefined;this.focus=undefined;this.playerPose=undefined
     this.chat=undefined;this.counter=undefined;this.message=''
     // Keep held edges latched until release, including a press between two ticks.

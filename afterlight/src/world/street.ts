@@ -1,7 +1,11 @@
+import {laneOffset} from './lane-position.ts'
+import {xianDeck} from '../roma/xian-waterfront-profile.ts'
 import {onSunJunction,sunJunction} from '../roma/sun-yat-sen.ts'
 import {distance, mix, projectToSegment,type District, type Road} from './types.ts'
 import {contains} from './index.ts'
 import {marineHeight,isMarineRoad} from './marine-roads.ts'
+import {lisboaApron} from '../roma/lisboa-arrival-profile.ts'
+import {guiaDeck} from '../roma/guia-profile.ts'
 import {coastSurface} from '../roma/coast-surface.ts'
 import {plazaDeck,inBasin} from '../roma/plaza-profile.ts'
 
@@ -76,7 +80,7 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>,alt:Elevations,x
         // a shared node, but not the whole round cap of a clamped segment.
         const along=(x-p.x)*(b[0]-a[0])+(z-p.z)*(b[1]-a[1])
         if(Math.abs(along)<1e-7&&(!road.oneway||road.width>=4.6)){
-          const lane=Math.min(road.width*.235,1.68)
+          const lane=laneOffset(road)
           lateral=Math.min(lateral,Math.abs(lateral-lane))
         }
         // Keep half of followGround's 14 cm allowance for bends and joins.
@@ -91,7 +95,7 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>,alt:Elevations,x
   // The gap between the four one-way ribbons is part of the junction.
   // It does not add a new road or an extra navigable edge.
   if(Math.abs(y)<1.25&&onSunJunction(x,z)&&sunJunction(d.roads,alt))return {kind:'road',y:0}
-  const deck=plazaDeck(x,z)??coastSurface(x,z)
+  const deck=xianDeck(x,z)??plazaDeck(x,z)??coastSurface(x,z)??guiaDeck(x,z)??lisboaApron(x,z)
   if(deck!==undefined)return {kind:'land',y:deck}
   if(inBasin(x,z))return {kind:'sea',y:-.18}
   if(d.land.some(p=>contains(x,z,p.points))&&!d.water.some(p=>contains(x,z,p.points)))return {kind:'land',y:0}

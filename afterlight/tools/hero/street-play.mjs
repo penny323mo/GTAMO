@@ -1,4 +1,5 @@
 // End-to-end public controls. Read diagnostics, never move a player or object by script.
+import {closePage,recording} from './street-video.mjs'
 import {enterGame} from './enter-game.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
@@ -20,7 +21,7 @@ const task=process.env.TASK??'prop'
 const script=createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex')
 const report={build,script,origin:local?'loopback':url,driver:driver.name(),version:browser.version(),
  task,backend,at:new Date().toISOString(),offline:false,mobileEmulation:true,physicalDevice:false,events,errors}
-const p=await browser.newPage({viewport:{width:669,height:867},hasTouch:true,isMobile:true,deviceScaleFactor:1})
+const p=await browser.newPage({...recording(directory),viewport:{width:669,height:867},hasTouch:true,isMobile:true,deviceScaleFactor:1})
 p.on('pageerror',e=>errors.push(e.message.slice(0,180)))
 p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname])})
 const read=()=>p.locator('#diagnostics').evaluate(o=>JSON.parse(o.textContent))
@@ -350,6 +351,31 @@ async function hail(){
  assert.equal(stopped.streetPlay.hail.speed,0)
  assert.equal(stopped.streetPlay.hail.id,call.streetPlay.hail.id)
  assert.equal(stopped.streetPlay.action,'take')
+ if(task==='pull'){
+   assert.equal(call.streetPlay.hail.kind,'car')
+   assert.equal(stopped.streetPlay.canPull,true)
+   await wait(()=>!document.querySelector('#touch .pull').hidden)
+   await tap('pull')
+   await wait(()=>JSON.parse(document.querySelector('#diagnostics').textContent).streetPlay.takeover?.phase==='approach')
+   const approach=await see('approach')
+   assert.equal(approach.drive,null)
+   for(const at of [.09,.34,.67,.87]){
+     await wait(phase=>(JSON.parse(document.querySelector('#diagnostics').textContent).streetPlay.takeover?.progress??0)>=phase,at,12500)
+     const step=await see('pull-'+Math.round(at*100))
+     assert.equal(step.streetPlay.takeover?.id,call.streetPlay.hail.id)
+     assert.equal(step.streetPlay.hail.speed,0)
+     assert.equal(step.drive,null)
+     assert.ok(step.safeCamera)
+   }
+   await wait(()=>document.querySelector('#touch .use.ready')?.dataset.label==='搶車')
+   const empty=await see('vacant')
+   assert.equal(empty.drive,null)
+   assert.equal(empty.streetPlay.takeover,null)
+   assert.equal(empty.streetPlay.escaped.length,1)
+   assert.equal(empty.streetPlay.escaped[0].id,call.streetPlay.hail.id)
+   assert.ok(empty.streetPlay.escaped[0].visible)
+   assert.equal(empty.streetPlay.near,'vacant-'+call.streetPlay.hail.id)
+ }
  await tap('use')
  await wait(kind=>JSON.parse(document.querySelector('#diagnostics').textContent).drive===kind,call.streetPlay.hail.kind)
  const start=await see('seated')
@@ -435,7 +461,7 @@ try{
  else if(task==='guide')await guidePress()
  else if(task==='interrupt')await interrupt()
  else if(task==='resident')await resident()
- else if(task==='hail')await hail()
+ else if(task==='hail'||task==='pull')await hail()
  else if(task==='car'||task==='bike')await driveParking(task==='bike')
  else throw Error('unknown gameplay case')
  assert.deepEqual(errors,[])
@@ -445,6 +471,7 @@ try{
  await see('failure').catch(()=>{})
  throw error
 } finally {
+ if(p.video())await closePage(p,directory,task,report)
  await writeFile(directory+'/report.json',JSON.stringify(report,null,2)+'\n')
  await browser.close()
  await local?.close()

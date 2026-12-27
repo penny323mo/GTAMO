@@ -4,6 +4,8 @@ import {
 } from 'three'
 import {asphaltMaterial,pavementMaterial,type Surfaces} from '../render/materials.ts'
 import type {Side} from './furnish-layout.ts'
+import {court,eastEnd,stationsWest,westBack,westCrossings,westEdge,westEnd,westLevel,westRise,westSides,westSign} from './roma-west-profile.ts'
+import {alamedaRuns,alamedaSeries,gardenEdge,officeWall,bayEdge,bayHeight,parkCross} from './alameda-profile.ts'
 import {brickPaving} from './paving.ts'
 import {
   cuts,eastReturn,facadeZ,footEnd,footHeight,footLevel,frontage,roadEdge,roadLength,sideSign,westReturn,
@@ -232,13 +234,100 @@ function footway(tile:Batch,stone:Batch,side:Side,xs:number[]){
   if(side==='north')for(const [l,r] of bands)brickBand(stone,l,r)
 }
 
+/** Reuse east asphalt, stone and herringbone batches, including wetness.
+ * No separate material, texture allocation, or additional ground draw call. */
+function westernStreet(tar:Batch,tiles:Batch,slab:Batch){
+ // At-grade brick refuges in line with the two OSM footways. Keep
+ // their longitudinal edges just inside the two vehicle ribbons.
+ for(const [z0,z1] of [[-15.94,-11.64],[9.01,13.35]]){
+   const corner=(z:number,d:number):Point=>[-5.015+.00432*z+d,.001,z]
+   tiles.quad(corner(z0,-1.49),corner(z1,-1.49),corner(z1,1.49),corner(z0,1.49),0xf8f1e9)
+ }
+ for(const s of westSides){
+   const xs=stationsWest(s),dir=westSign(s)
+   for(let i=1;i<xs.length;i++){
+     const l=xs[i-1],r=xs[i],mid=(l+r)/2,door=court(mid,s)
+     if(r-l<.00001)continue
+     const at=(x:number,d:number,y=westRise(x,s,d)):Point=>[x,y,dir*(westEdge(x,s)+d)]
+     const edge=(x:number):Point=>[x,-.003,dir*westEdge(x,s)]
+     tar.quad([l,-.003,0],[r,-.003,0],edge(r),edge(l),0xf5f5f5)
+     const tint=0xede7dc
+     // Dry-laid granite gutter, riser, chamfer and cap. The ramp remains
+     // continuous through the wheel tracks, including the transverse drain.
+     slab.quad(at(l,-.146,.001),at(r,-.146,.001),at(r,0,.001),at(l,0,.001),0x797778,.74)
+     const lip=(x:number)=>at(x,0,Math.max(.001,westRise(x,s,0)-.015))
+     slab.quad(at(l,0,-.018),at(r,0,-.018),lip(r),lip(l),tint,.65,true)
+     slab.quad(lip(l),lip(r),at(r,.022),at(l,.022),tint,.97)
+     slab.quad(at(l,.022),at(r,.022),at(r,.19),at(l,.19),tint,.86+grade(i)*.13)
+     const paving=door<3.38?slab:tiles
+     const color=door<3.38?0xb4b7b8:0xffffff
+     const rear=(x:number,d:number)=>at(x,westBack(x,s)-westEdge(x,s)-d)
+     let a=at(l,.19),b=at(r,.19)
+     const band=(c:Point,d:Point,gain:number)=>{
+       paving.quad(a,b,d,c,color,gain)
+       a=c;b=d
+     }
+     const ramp=westCrossings.some(v=>Math.abs(mid-v)<1.83)
+     if(ramp){
+       for(let j=1;j<=6;j++)band(at(l,.19+1.21*j/6),at(r,.19+1.21*j/6),.94)
+     }else band(at(l,.3),at(r,.3),.82)
+     const seam=door<.062
+     band(rear(l,.63),rear(r,.63),seam?.48:1)
+     band(rear(l,.31),rear(r,.31),seam?.42:.86)
+     band(rear(l,0),rear(r,0),.62)
+   }
+   for(const x of [westEnd,eastEnd]){
+     const a=westEdge(x,s),b=westBack(x,s)
+     slab.quad([x,-.024,dir*a],[x,-.024,dir*b],[x,westLevel,dir*b],[x,westLevel,dir*a],0xb1aeab,.69,true)
+   }
+ }
+}
+
+// Eastern footway of the square; the parked cars occupy recessed bays
+// outside the three running lanes. The entrance to the garden is opposite
+// OSM node 9763200073, 36 metres from the one-way street centre line.
+function alamedaWalk(tar:Batch,tiles:Batch,slab:Batch){
+ for(const [lo,hi] of alamedaRuns){
+   const zs=alamedaSeries(lo,hi)
+   for(let i=1;i<zs.length;i++){
+     const l=zs[i-1],r=zs[i],mid=(l+r)/2
+     const at=(z:number,d:number,y=bayHeight(z,d)):Point=>[bayEdge(z)+d,y,z]
+     const rear=(z:number,d:number)=>at(z,officeWall(z)+.12-bayEdge(z)-d)
+     const k=(z:number):Point=>[gardenEdge(z)-.04,-.003,z]
+     tar.quad(k(l),k(r),at(r,0,-.003),at(l,0,-.003),0xf5f5f5)
+     const lip=(z:number)=>at(z,0,Math.max(0,bayHeight(z,0)-.013))
+     slab.quad(at(l,-.1,-.001),at(r,-.1,-.001),at(r,0,-.001),at(l,0,-.001),0x777676,.73)
+     slab.quad(at(l,0,-.019),at(r,0,-.019),lip(r),lip(l),0xaaa8a0,.72,true)
+     slab.quad(lip(l),lip(r),at(r,.023),at(l,.023),0xe7dfcf,.87)
+     slab.quad(at(l,.023),at(r,.023),at(r,.19),at(l,.19),0xdddbcf,.92+grade(i)*.09)
+     let a=at(l,.19),b=at(r,.19)
+     const strip=(c:Point,d:Point,gain:number)=>{
+       tiles.quad(a,b,d,c,0xfff7ec,gain);a=c;b=d
+     }
+     const ramp=Math.abs(mid-parkCross)<1.91
+     if(ramp)for(let j=1;j<=6;j++)strip(at(l,.19+1.17*j/6),at(r,.19+1.17*j/6),.949)
+     else strip(at(l,.29),at(r,.29),.84)
+     strip(rear(l,3.61),rear(r,3.61),1)
+     strip(rear(l,3.44),rear(r,3.44),.8)
+     strip(rear(l,.76),rear(r,.76),.66)
+     strip(rear(l,0),rear(r,0),.47)
+   }
+ }
+ for(const [a,b] of [[-16.56,-8.6],[4.62,9.92]]){
+   const p=(z:number,y=westLevel):Point=>[gardenEdge(z),y,z]
+   slab.quad(p(a),p(b),[westEnd,westLevel,b],[westEnd,westLevel,a],0xe1ddd1,.88)
+   slab.quad(p(a,-.017),p(b,-.017),p(b),p(a),0xaaa8a0,.72,true)
+ }
+}
+
 /** Three ground draws. Shared KTX2 surfaces stay owned by the world across stream-in/out. */
-export function createRomaRoad(surfaces:SurfaceSet):RomaRoad{
+export function createRomaRoad(surfaces:SurfaceSet,west=false):RomaRoad{
   const north=stations('north'),south=stations('south')
   const asphalt=new Batch(1/2.25),tiles=new Batch(1),stone=new Batch(1/1.47)
   street(asphalt,ordered([0,...north,...south,roadLength]))
   footway(tiles,stone,'north',north)
   footway(tiles,stone,'south',south)
+  if(west){westernStreet(asphalt,tiles,stone);alamedaWalk(asphalt,tiles,stone)}
   const tar=asphaltMaterial(surfaces.road),brick=brickPaving(),slab=pavementMaterial(surfaces.slab)
   const parts=[asphalt.mesh('asphalt',tar),tiles.mesh('paving',brick),stone.mesh('stone',slab)]
   const group=new Group()

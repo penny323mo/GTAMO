@@ -17,7 +17,7 @@ import {VehicleSupport} from '../src/sim/vehicle-support.ts'
 import {Walker} from '../src/sim/walk.ts'
 import {napePreload,selectView} from '../src/world/district.ts'
 import {CityIndex} from '../src/world/index.ts'
-import {isMarineRoad,refineMarineRoads} from '../src/world/marine-roads.ts'
+import {isMarineRoad,refineAmaralApproach,refineMarineRoads} from '../src/world/marine-roads.ts'
 import {StreetNetwork,testCircuit} from '../src/world/network.ts'
 import {gradedRoads,makeKernel,surface} from '../src/world/street.ts'
 import {walkFloor,walks} from '../src/world/walks.ts'
@@ -129,7 +129,7 @@ function lifecycle(scenery,mats){
 test('198 coaches, ChaseCamera, MotorCamera and repeated release',async t=>{
   await Physics.init()
   const data=JSON.parse(gunzipSync(readFileSync('public/macao.json.gz')))
-  data.roads=refineMarineRoads(data.roads)
+  data.roads=refineAmaralApproach(refineMarineRoads(data.roads))
   const index=new CityIndex(data),heights=gradedRoads(data.roads)
   const {scenery,resident}=napePreload(index,heights,data.roads.filter(isMarineRoad))
   const mgm=walks.find(w=>w.id==='mgm'),view=selectView(index,heights,{id:1,x:mgm.point[0],z:mgm.point[1]})

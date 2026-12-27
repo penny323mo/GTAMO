@@ -39,6 +39,8 @@ const mo=(time:number)=>proof('https://www.youtube.com/watch?v=nZVxIc-1pFM&t='+t
 const june=(time:number)=>proof('https://www.youtube.com/watch?v=eqdewJ0Id-s&t='+time+'s','2024-06','2024-06-02',null,viewOnly,
   '作者只註明月份。數量、型號及米制點位未量度，早於 2026 年路面工程')
 export const furnishingEvidence={
+  westCourt:{...proof('https://www.youtube.com/watch?v=nZVxIc-1pFM&t=351s','2026-11-02','2026-12-21',null,viewOnly,
+    '影片字幕標示拍攝日。樁距、出入口、泊車類型及樹穴以 251 至 431 秒畫面推算，未經測量。'),reviewed:'2026-12-27'},
   avenue:proof('https://mo.centanet.com/CentalineMacauImage/BuildingImg/2018090416391623.jpg',null,null,null,viewOnly,
     '舊照所見三個綠桶可移動，未核近期是否仍在。伺服器修改記錄無法證明拍攝日期',null,'Tue, 04 Sep 2018 08:39:16 GMT'),
   east:proof('https://commons.wikimedia.org/?curid=156207629','2024-11-12T09:43:48',null,'2024-12-04T07:12:44Z','CC0，僅目視對照',

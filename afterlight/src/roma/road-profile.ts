@@ -1,6 +1,7 @@
 /** Roma local ground, in metres. © OpenStreetMap contributors, ODbL 1.0.
  * The kerb, doorway setbacks and gradients are model estimates. See design/roma-road.md.
  */
+import {westGround} from './roma-west-profile.ts'
 import {romaCurb,type Side} from './furnish-layout.ts'
 import {footLevel,podiumFront,thresholdHeight} from './hang-kei-thresholds.ts'
 export {footLevel}
@@ -52,7 +53,8 @@ export function footHeight(x:number,distance:number,side:Side){
 
 /** Absolute world Y, or undefined beyond this reconstruction. Does not replace building collisions. */
 export function groundHeight(x:number,z:number):number|undefined{
-  if(!Number.isFinite(x)||!Number.isFinite(z)||x<0||x>roadLength)return undefined
+  if(x<0)return westGround(x,z)
+  if(!Number.isFinite(x)||!Number.isFinite(z)||x>roadLength)return undefined
   const side=z<0?'north':'south',s=sideSign(side),d=(z-roadEdge(x,side))*s
   if(d<0)return 0
   if(x<westReturn||x>eastReturn)return undefined
