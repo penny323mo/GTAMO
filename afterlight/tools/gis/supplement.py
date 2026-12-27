@@ -15,6 +15,7 @@ WEST={192179913,192179994,422413329,422413327,192179929,192179934,378721696,1921
 EAST={192179917,192179918,770372402,468000707,805212877,805212878,1029642990,770372401,192179981}
 NEEDED=PLAZA|WEST|EAST|SOUTH
 RELATIONS={6279959,10677169}
+CROSSINGS={1942291743,8676728116,8676744418,8676744419,8676744420}
 HEADER="""澳門夜行 • 地圖及地形來源
 
 © OpenStreetMap contributors
@@ -75,11 +76,18 @@ def main(path):
     reader=osm.io.Reader(str(path))
     stamp=reader.header().get('osmosis_replication_timestamp')
     reader.close()
-    ways,relations,marks={},{},{}
+    ways,relations,marks,crossings={},{},{},{}
     for o in osm.FileProcessor(str(path)).with_locations():
         if o.is_node() and o.id in MARKS:
             xy=project(o.location.lon,o.location.lat)
             marks[o.id]=dict(point=xy,version=o.version,editTime=str(o.timestamp),tags=dict(o.tags))
+        if o.is_node() and o.id in CROSSINGS:
+            tags=dict(o.tags)
+            if tags.get('highway')!='crossing' or tags.get('crossing') not in ('traffic_signals','marked'):
+                raise ValueError('Unexpected pedestrian crossing '+str(o.id))
+            ll=(o.location.lon,o.location.lat)
+            crossings[o.id]=dict(ll=ll,point=project(*ll),version=o.version,
+                                 editTime=o.timestamp.isoformat().replace('+00:00','Z'),tags=tags)
         if o.is_way() and o.id in NEEDED:
             points=[project(n.lon,n.lat) for n in o.nodes]
             closed=points[0]==points[-1]
@@ -96,9 +104,10 @@ def main(path):
     if ways.keys()!=NEEDED or relations.keys()!=RELATIONS:
         raise ValueError(str((NEEDED-ways.keys(),RELATIONS-relations.keys())))
     if marks.keys()!=MARKS:raise ValueError('Unresolved navigation mark')
+    if crossings.keys()!=CROSSINGS:raise ValueError('Unresolved pedestrian crossing')
     payload=dict(meta=dict(sha256=SOURCE,asOf=stamp,crs=CRS,rotation=[C,S],licence=LICENCE,attribution=CREDIT),
                  landUse=extract(path),marks=marks,channels=CHANNELS,ways=ways,relations=relations,
-                 zoneB=zone_b(stamp),reclaimedContours=contours(Path(__file__).resolve().parents[2]))
+                 pedestrianCrossings=crossings,zoneB=zone_b(stamp),reclaimedContours=contours(Path(__file__).resolve().parents[2]))
     print(HEADER)
     print(json.dumps(payload,ensure_ascii=False,separators=(',',':'),sort_keys=True))
 

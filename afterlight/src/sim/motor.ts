@@ -1,14 +1,17 @@
 import {approach,wrap,type Walker} from './walk.ts'
 import {clamp,type Position} from '../world/types.ts'
 import type {Physics} from './physics.ts'
+import {designs} from '../actors/chassis.ts'
+import {surface} from '../world/street.ts'
+import type {View} from '../world/stream.ts'
 
 export type VehicleKind='car'|'bike'|'bus'
 export type DriverInput={forward?:number;right?:number;brake?:boolean}
-interface Chassis {width:number;length:number;wheelbase:number;power:number;vmax:number;steer:number}
+interface Chassis {width:number;length:number;roof?:number;wheelbase:number;power:number;vmax:number;steer:number}
 const chassis:Record<VehicleKind,Chassis>={
   car:{width:1.82,length:4.48,wheelbase:2.654,power:6.2,vmax:26,steer:.59},
   bike:{width:.74,length:2.01,wheelbase:1.402,power:7.9,vmax:23,steer:.55},
-  bus:{width:2.42,length:9.25,wheelbase:5.132,power:3.25,vmax:17,steer:.67}
+  bus:{width:2.42,length:9.25,roof:3.09,wheelbase:5.132,power:3.25,vmax:17,steer:.67}
 }
 export class Motor {
   x:number;y=0;z:number;yaw:number;kind:VehicleKind
@@ -49,7 +52,19 @@ export class Motor {
     }
     return false
   }
-  step(cmd:DriverInput,dt:number){
+  // Read the physical deck at both axles. A level, centre-height box would
+  // enter a low beam before a rising road raises its nose into the beam.
+  private support(view:Pick<View,'district'|'altitude'>,yaw:number){
+    const u=Math.sin(yaw),v=Math.cos(yaw)
+    const axle=(d:number)=>surface(view.district,view.altitude,this.x+d*u,this.z+d*v,this.y)
+    const d=designs.bus,front=axle(d.front),rear=axle(d.rear)
+    if(front.kind==='sea'||rear.kind==='sea'||Math.abs(front.y-this.y)>.56||Math.abs(rear.y-this.y)>.56)return
+    const grade=(front.y-rear.y)/(d.front-d.rear)
+    // On a change of grade the axle chord can sit above the road midpoint.
+    // Use the same chord to locate the hull as to tilt it.
+    return {x:this.x,y:rear.y-grade*d.rear,z:this.z,grade}
+  }
+  step(cmd:DriverInput,dt:number,view?:Pick<View,'district'|'altitude'>){
     this.door=approach(this.door,0,dt*2.6)
     this.impact=Math.max(0,this.impact-dt)
     if(!this.seated)return
@@ -67,8 +82,11 @@ export class Motor {
     const step=this.speed*dt
     const turn=step*Math.tan(this.steer)/wheelbase
     const heading=this.yaw+turn*.5
-    const delta={x:step*Math.sin(heading),z:step*Math.cos(heading),y:0}
-    const actual=this.scene.move(this,delta,undefined,{width:this.width,length:this.length,yaw:this.yaw+turn})
+    const support=this.kind==='bus'&&view&&step?this.support(view,heading):undefined
+    const grade=support?.grade??0
+    const delta={x:step*Math.sin(heading),z:step*Math.cos(heading),y:step*grade}
+    const actual=this.scene.move(support??this,delta,undefined,
+      {width:this.width,length:this.length,roof:this.spec.roof,yaw:this.yaw+turn,grade})
     const moved=Math.hypot(actual.x,actual.z)
     // Contact speed uses the incoming normal velocity, independent of the time of impact within this tick.
     const lost=Math.max(actual.normalLoss,Math.abs(step)-moved)/dt

@@ -16,7 +16,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;strok
 a{color:inherit}
 #play{position:relative}
 #world,#shade,#hud{position:absolute;inset:0;width:100%;height:100%;display:block}
-#world{touch-action:none;cursor:grab;outline:0}
+/* During rotation the CSS viewport may resize a frame before the 3D buffer. Keep its focal area in view. */
+#world{touch-action:none;cursor:grab;outline:0;object-fit:cover;object-position:50% 62%}
 #world:active{cursor:grabbing}
 #shade,#hud{pointer-events:none}
 #shade{background:linear-gradient(180deg,#090f226b,transparent 19%,transparent 70%,#080e215c),radial-gradient(ellipse at center,transparent 54%,#070f2126)}
@@ -104,6 +105,10 @@ footer{font:11px/1.5 system-ui;color:#a4b6c6}
  #street small{font-size:9px;letter-spacing:.08em}
  #street{max-width:40vw}
  #street strong,#street small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ /* On the street the left-hand label can grow down without moving the controls. */
+ body[data-focus=street] #street :is(strong,small){white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+ body[data-focus=street] #street strong{line-height:1.36}
+ body[data-focus=street] #street small{font-size:10px;line-height:1.18;text-transform:none;letter-spacing:.025em}
  .location{gap:8px;min-height:40px}
  .location-mark{width:28px;height:28px;border-radius:7px;margin:4px}
  .location-mark svg{width:18px}

@@ -1,10 +1,10 @@
 import { clamp,type Position } from '../world/types.ts'
 import type { VehicleKind } from '../actors/index.ts'
-import type { ParkedVehicle,Traffic,TrafficCar } from './traffic.ts'
+import { vehicleFootprint,type ParkedVehicle,type Traffic,type TrafficCar,type VehicleFit } from './traffic.ts'
 
 export type Walker=Position & {y:number;yaw:number;speed:number}
-export type Driver=Walker & {kind:VehicleKind;damage:number;impact:number;distance:number}
-type Body=Position & {y:number;yaw:number;speed?:number;kind?:VehicleKind}
+export type Driver=Walker & VehicleFit & {kind:VehicleKind;damage:number;impact:number;distance:number}
+type Body=Position & VehicleFit & {y:number;yaw:number;speed?:number;kind?:VehicleKind}
 const size={
   car:{side:.935,half:2.25,height:1.46},
   bike:{side:.43,half:1.04,height:1.54},
@@ -16,8 +16,9 @@ type Hit={t:number;nx:number;nz:number;body:Body;car?:TrafficCar}
 /** Sweep the mover's centre against the Minkowski sum of two oriented bodies.
  * Motor has already chosen the heading and resolved static architecture this tick. */
 function sweep(a:Body,from:Position,b:Body,car?:TrafficCar):Hit|undefined {
-  const A=a.kind?size[a.kind]:person,B=b.kind?size[b.kind]:person
-  if(a.y>=b.y+B.height-.035 || b.y>=a.y+A.height-.035)return
+  const first=a.kind?size[a.kind]:person,second=b.kind?size[b.kind]:person
+  if(a.y>=b.y+second.height-.035 || b.y>=a.y+first.height-.035)return
+  const A=a.kind?vehicleFootprint(a,first):person,B=b.kind?vehicleFootprint(b,second):person
   const dx=a.x-from.x,dz=a.z-from.z
   const rx=from.x-b.x,rz=from.z-b.z
   const extent=A.half+B.half+A.side+B.side+.13

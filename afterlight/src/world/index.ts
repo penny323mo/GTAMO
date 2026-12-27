@@ -17,7 +17,16 @@ const cell=(n:number)=>Math.floor(n/side)
 export class CityIndex{
   private grid=new Map<number,Extent[]>()
   private large:Extent[]=[]
+  private turns=new Map<number,City['restrictions']>()
   constructor(city:City){
+    // Index by incoming way. A compulsory turn can prohibit a move even
+    // when its target lies beyond the current streaming window.
+    for(const rule of city.restrictions??[])for(const [role,kind,way] of rule.members){
+      if(role!=='from'||kind!=='w')continue
+      const list=this.turns.get(way)??[]
+      list.push(rule)
+      this.turns.set(way,list)
+    }
     for(const kind of keys){
       for(const item of city[kind]){
         const points='p' in item?[item.p]:item.points
@@ -53,6 +62,9 @@ export class CityIndex{
     this.large.forEach(visit)
     for(let ix=cell(x-r);ix<=cell(x+r);ix++)
       for(let iz=cell(z-rz);iz<=cell(z+rz);iz++)this.grid.get(slot(ix,iz))?.forEach(visit)
+    const rules=new Set<City['restrictions'][number]>()
+    for(const road of result.roads)for(const rule of this.turns.get(road.id)??[])rules.add(rule)
+    result.restrictions=[...rules]
     return result
   }
 }

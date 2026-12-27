@@ -11,7 +11,7 @@ import { Frustum, Group, Matrix4, Sphere, type Camera, type Object3D } from 'thr
 import { createPerson,createVehicle } from '../actors/index.ts'
 import type { District,Edge,Position } from '../world/types.ts'
 import type { Elevations } from '../world/street.ts'
-import { Traffic,type Encounters,type ParkedVehicle,type StreetObstacle,type TrafficCar,type Resident } from './traffic.ts'
+import { Traffic,vehicleFootprint,type Encounters,type ParkedVehicle,type StreetObstacle,type TrafficCar,type Resident } from './traffic.ts'
 
 type View=Position & {district:District;altitude:Elevations}
 type Person=ReturnType<typeof createPerson>
@@ -77,7 +77,7 @@ export class StreetLife {
       this.relocated.delete(seed)
     }
     if(motor){
-      const {x,y,z,yaw,kind}=motor,pose={x,y,z,yaw,kind}
+      const {x,y,z,yaw,kind,width,length}=motor,pose={x,y,z,yaw,kind,width,length}
       this.relocated.set(seed,pose)
       this.parked.push(pose)
     }
@@ -86,8 +86,9 @@ export class StreetLife {
     const clear=(car:ParkedVehicle)=>{
       if(car===own||Math.abs(car.y-y)>1.6)return true
       const dx=x-car.x,dz=z-car.z,s=Math.sin(car.yaw),c=Math.cos(car.yaw)
-      const half=car.kind==='bus'?4.66:car.kind==='car'?2.25:1.04
-      const side=car.kind==='bus'?1.22:car.kind==='car'?.935:.43
+      const body=vehicleFootprint(car)
+      const half=car.kind==='bus'?Math.max(4.66,body.half):body.half
+      const side=car.kind==='bus'?Math.max(1.22,body.side):body.side
       return Math.abs(dx*c-dz*s)>side+.35||Math.abs(dx*s+dz*c)>half+.35
     }
     if(this.traffic?.people.some(p=>Math.abs(y-p.y)<1.6&&Math.hypot(x-p.x,z-p.z)<.69))return false
@@ -163,7 +164,8 @@ export class StreetLife {
     this.driving=!!drive
     if(drive)this.cancelHail()
     const a=drive??player
-    sim.step(dt,{x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!drive,kind:drive?.kind})
+    sim.step(dt,{x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!drive,
+      kind:drive?.kind,width:drive?.width,length:drive?.length})
     if(this.request&&!this.request.advance(dt,player,sim))this.cancelHail()
     if(!previous)return
     const hit=contacts(sim,this.parked,player,drive,previous)

@@ -1,5 +1,5 @@
 import type {Walker} from './contacts.ts'
-import type {ParkedVehicle,Traffic,TrafficCar} from './traffic.ts'
+import {vehicleFootprint,type ParkedVehicle,type Traffic,type TrafficCar} from './traffic.ts'
 import type {Physics} from '../sim/physics.ts'
 
 type Sight=Pick<Physics,'sight'>
@@ -34,6 +34,12 @@ function visible(p:Walker,c:TrafficCar,physics:Sight,sim:Traffic,parked:readonly
   return physics.sight({x:p.x,y:p.y+1.1,z:p.z},{x:c.x,y:c.y+1.1,z:c.z})>=range-.046
 }
 
+function waitingAtBar(c:TrafficCar){
+  const box=c.lane.box
+  return !!box&&c.speed===0&&c.stoppedFor==='signal'&&
+    Math.abs(box.bar-c.offset-vehicleFootprint(c).half)<.06
+}
+
 function closeTo(at:number,marker:number,margin:number,loop:number){
   const d=Math.abs(at-marker)
   return d<margin||loop-d<margin
@@ -44,9 +50,16 @@ function gap(p:Walker,c:TrafficCar){
   const x=p.x-c.x,z=p.z-c.z,u=Math.sin(c.yaw),w=Math.cos(c.yaw)
   const along=x*u+z*w
   if(along<=0||Math.abs(x*w-z*u)>10.5)return 0
-  const d=Math.max(.44,c.speed*c.speed/6.7,along-.36)
+  const brake=c.speed*c.speed/6.7,lane=c.lane
+  let d=Math.max(.44,brake,along-.36)
+  if(lane.box){
+    const half=vehicleFootprint(c).half
+    if(c.offset+d-half<lane.box.exit+.45&&c.offset+d+half>lane.box.bar){
+      d=lane.box.bar-half-c.offset-.28
+      if(d<Math.max(.44,brake))return 0
+    }
+  }
   if(d>4.3*c.speed||d-along>7.2)return 0
-  const lane=c.lane
   if(!lane.loop&&c.offset+d>lane.metres-7.5)return 0
   const at=(c.offset+d)%lane.metres
   const sample=lane.samples[lane.index(at)]
@@ -63,9 +76,11 @@ export function approaching(p:Walker,physics:Sight,sim:Traffic,parked:readonly P
   if(!grounded(p))return
   let best:TrafficCar|undefined,near=25*25
   for(const c of sim.cars){
-    if(c.kind==='bus'||c.speed<=.4||Math.abs(c.y-p.y)>1.16)continue
+    if(c.kind==='bus'||Math.abs(c.y-p.y)>1.16)continue
     const d=(p.x-c.x)**2+(p.z-c.z)**2
-    if(d>=near||!gap(p,c)||!visible(p,c,physics,sim,parked))continue
+    if(d>=near)continue
+    if(c.speed<=.4?d>11.5**2||!waitingAtBar(c):!gap(p,c))continue
+    if(!visible(p,c,physics,sim,parked))continue
     near=d;best=c
   }
   return best
@@ -77,8 +92,15 @@ export class Hail {
   private remaining=10
   private waiting=false
   constructor(c:TrafficCar,p:Walker){
-    const d=gap(p,c)
     this.id=c.id;this.car=c
+    if(waitingAtBar(c)){
+      c.pickup={at:c.distance,rate:6.7}
+      c.stoppedFor='hail'
+      this.waiting=true
+      this.remaining=waitingSeconds
+      return
+    }
+    const d=gap(p,c)
     c.pickup={at:c.distance+d,rate:Math.min(6.7,c.speed*c.speed/d)}
   }
   get status():HailStatus{
