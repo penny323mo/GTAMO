@@ -28,6 +28,9 @@ export class StreetFleet{
     this.world=world;this.walker=walker;this.lead=lead;this.scene=scene
     this.cars=cars;this.parked=parked;this.refresh=refresh
   }
+  /** Live motors still owned by the road fleet. Curb and depot vehicles
+   * return to their static colliders when the player gets out. */
+  get roadVehicles():readonly Pick<Ride,'motor'>[]{return this.cars}
   nearest():Door|undefined{
     const p=this.walker
     if(this.curb||this.depot?.active||p.action==='vault'||p.action==='jump')return

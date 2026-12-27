@@ -1,5 +1,6 @@
 import {BufferGeometry,CanvasTexture,Float32BufferAttribute,Group,Mesh,MeshStandardMaterial,PlaneGeometry,SRGBColorSpace} from 'three'
 import type {Building} from '../world/types.ts'
+import {addOfertas} from './ofertas-frontage.ts'
 import {edge,layer,locate} from './sightline-kit.ts'
 import type {Batch,Edge,Library} from './sightline-kit.ts'
 
@@ -19,7 +20,12 @@ function engravedName(group:Group){
     c.fillStyle='#28171b';c.fillText(ch,41,70+i*63)
     c.fillStyle='#c72c49';c.fillText(ch,38,67+i*63)
   }
-  c.fillStyle='#b2ada0';c.fillRect(138,258,551,114)
+  c.font='bold 45px "PingFang TC","Noto Sans CJK TC",sans-serif'
+  for(const [i,ch] of [...'青少年愛國愛澳教育基地'].entries()){
+    c.fillStyle='#392d21';c.fillText(ch,691,59+i*54)
+    c.fillStyle='#edc46d';c.fillText(ch,688,56+i*54)
+  }
+  c.fillStyle='#b2ada0';c.fillRect(138,258,520,114)
   c.fillStyle='#272521';c.font='23px sans-serif'
   c.fillText('Museu das Ofertas sobre a',153,290)
   c.fillText('Transferência de Soberania de Macau',153,320)
@@ -85,7 +91,7 @@ function doorway(b:Batch,d:Batch){
   }
   // Name wall stands to the right of the steps, leaving the mapped passage clear.
   b.box(162.97,2.12,-6.66,2.51,4.24,5.23,0x5e5651)
-  for(let i=0;i<7;i++)d.box(161.72,i*.6+.31,-6.66,.042,.576,5.23,limestone[(i+1)%6])
+  for(let i=0;i<7;i++)d.box(161.72,i*.6+.31,-6.66,.042,.576,5.23,i%3===0?0x797369:0x837d71)
   b.lib.colliders.push({x:162.97,z:-6.66,width:2.54,depth:5.23,yaw:0,height:4.24})
   b.wall(e,e.l/2,-.08,e.l,.28,4.6)
   engravedName(d.group)
@@ -125,7 +131,7 @@ function skin(b:Batch,d:Batch,front:Edge){
   }
   for(const y0 of [4.9,10.77])for(let i=0;i<25;i++){
     const y=y0+i*.223
-    b.panel(front,mid,y,1.55,wide,.093,.281,(i%6===0?0x8c8f83:0x79776d),'alloy')
+    b.panel(front,mid,y,1.55,wide,.093,.281,(i%6===0?0x8d6653:0x744933),'alloy')
     if(i%2===0)d.panel(front,mid,y+.043,1.698,wide,.024,.019,0xb5b7ad,'alloy')
   }
   for(const end of [mid-wide/2,mid+wide/2])b.panel(front,end,10.51,.74,.16,11.89,1.69,0x767b73,'alloy')
@@ -190,4 +196,5 @@ export function museum(parent:Group,lib:Library,building:Building){
   doorway(b,detail)
   bridge(b)
   mosaic(b)
+  addOfertas(parent,building,b,detail,front)
 }
