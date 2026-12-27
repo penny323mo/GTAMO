@@ -16,7 +16,8 @@ const spots:Spot[]=[
   ['star','can',-478.0627,-286.5162,3.3601,.016],
   ['arc','crate',-462.5698,-12.6283,5.9777,-.019],
   ['wynn','bin',-714.1882,-268.6563,3.622,.006],
-  ['mgm','can',-460.3214,379.6458,.6379,-.019],
+  // The clipped Zone B grass here now sits 1 mm above street datum.
+  ['mgm','can',-460.3214,379.6458,.6379,.001],
 ]
 export const cityProps=spots.map(([walk,kind,x,z,yaw])=>({id:'walk-'+walk+'-'+kind,kind,x,z,yaw,size:1}))
 

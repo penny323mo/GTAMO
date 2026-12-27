@@ -1,3 +1,4 @@
+import {zoneB} from './zone-b-data.ts'
 import {contains} from '../world/index.ts'
 import {distance,projectToSegment,type Point} from '../world/types.ts'
 import type {Scenery} from '../world/district.ts'
@@ -32,7 +33,7 @@ export function streetPlanting(data:Scenery){
  }
  const grid=new Map<number,Fence[]>()
  const key=(x:number,z:number)=>x*2048+z
- for(const {points} of [...data.buildings.filter(b=>b.base<2),...d.water]){
+ for(const {points} of [...data.buildings.filter(b=>b.base<2),...d.water,...zoneB.parking]){
    const box=region(points)
    for(let i=Math.floor(box.x0/16);i<=Math.floor(box.x1/16);i++)for(let j=Math.floor(box.z0/16);j<=Math.floor(box.z1/16);j++){
      const k=key(i,j)

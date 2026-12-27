@@ -5,6 +5,7 @@ import './ui/street-play.css'
 import './ui/service.css'
 import {StreetSave} from './persistence/street-save.ts'
 import {StreetSession} from './life/street-session.ts'
+import {arrivalFixtures,resolveArrival} from './life/arrival.ts'
 import {createServiceMarker} from './ui/service-marker.ts'
 import {updateService} from './ui/service.ts'
 import {streetHUD} from './ui/street-play.ts'
@@ -15,6 +16,8 @@ import {loadLead,type Lead} from './actors/lead.ts'
 import {portrait} from './render/portrait.ts'
 import {ContactPools} from './render/ground-light.ts'
 import {enableOffline} from './ui/offline.ts'
+import {watchStartup} from './ui/startup.ts'
+import {DepotFleet} from './life/depot-fleet.ts'
 import {Vector3} from 'three'
 import {createPerson,createVehicle} from './actors/index.ts'
 import {StreetLife} from './life/street-life.ts'
@@ -22,7 +25,8 @@ import {display,type Display} from './render/engine.ts'
 import {loadSurfaces,type Surfaces} from './render/materials.ts'
 import {Sky,nightFactor} from './render/sky.ts'
 import {makeGuide} from './ui/guide.ts'
-import {findWalk,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
+import {placeAt} from './roma/south-layout.ts'
+import {entryPoint,findWalk,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
 import {Waterfront,Zone} from './render/zone.ts'
 import {VehicleSupport} from './sim/vehicle-support.ts'
 import {MotorCamera} from './render/motor-camera.ts'
@@ -40,7 +44,7 @@ const params=new URLSearchParams(location.search)
 const lab=params.get('mode')==='lab'
 document.body.dataset.focus=lab?'lab':'street'
 const dt=1/60,spawn:Point=lab?[24,-5.65]:[24,-10.56]
-const start=lab?undefined:findWalk(params.get('start'))
+const start=lab?undefined:entryPoint(params.get('start'))
 const spawnY=lab?0:streetGround(...spawn)??0
 const initialFleet:[VehicleKind,number,number,number,number][]=[
   ['car',29,2.02,Math.PI/2,0x2e747e],['bike',34,-2.44,1.12,0xf3ad49],
@@ -119,12 +123,14 @@ class Game {
       if(data.scenery){
         this.waterfront=new Waterfront(data.scenery,kernel,materials,new Set(this.play.props.items.map(p=>p.id)))
         this.session?.restoreOwner(this.waterfront.roma.parked)
-        this.play.fleet=new StreetFleet(this.physics,this.player,hero.root,view.scene,this.cars,this.waterfront.roma.parked,()=>{
+        const refresh=()=>{
           const zone=this.zone!
           // The camera caches a spatial index by array identity.
           zone.obstacles=zone.obstacles.slice()
           this.physics.replace(zone.obstacles)
-        })
+        }
+        this.play.fleet=new StreetFleet(this.physics,this.player,hero.root,view.scene,this.cars,this.waterfront.roma.parked,refresh)
+        this.play.fleet.depot=new DepotFleet(this.waterfront.yards.buses,this.physics,refresh,this.support)
         this.play.fleet.onParking=(seed,motor)=>this.life!.parkCurb(seed,motor)
         this.play.fleet.exitFloor=(motor,point)=>{
           const y=this.support.exitHeight(motor,this.zone!.data,point)
@@ -223,12 +229,22 @@ class Game {
       this.zone=next;this.view.scene.add(next);this.sky.use(next.street)
     }
     const {street,roma}=this.zone
-    this.life?.updateDistrict(v,roma?[...street.obstacles,...roma.colliders]:street.obstacles)
+    if(this.life){
+      const other=roma?.colliders??this.waterfront?.roma.parked.colliders??[]
+      const fixed=[...street.obstacles,...other,...(this.waterfront?.yards.colliders??[]),...(this.waterfront?.gates.colliders??[])]
+      const nearby=fixed.filter(o=>Math.abs(o.x-v.x)<235&&Math.abs(o.z-v.z)<235&&o.height!==0)
+      this.life.updateDistrict(v,arrivalFixtures(this.pendingWalk,nearby))
+    }
     const destination=this.pendingWalk
     if(destination){
-      const [x,z]=destination.point
-      const height=streetGround(x,z)??surface(v.district,v.altitude,x,z,0).y
-      this.player.place(x,z,height)
+      const city=this.waterfront
+      const parked=city&&[...city.roma.parked.colliders,...city.yards.buses.map(b=>b.solid)]
+      const at=resolveArrival(destination,v,this.physics,(x,y,z)=>this.life?.doorFree(x,y,z)??true,parked)
+      if(!at){
+        this.guide?.finish()
+        throw Error('起步位置受阻，請重試。')
+      }
+      this.player.place(at.x,at.z,at.y)
       this.session?.arrive(destination.id)
       this.input.yaw=this.player.yaw=destination.yaw;this.input.pitch=destination.pitch
       this.hero.reset();this.chase.reset()
@@ -423,7 +439,7 @@ class Game {
   hud(){
     const d=this.zone!.data.district,p=this.current
     const stop=!lab&&!this.drive&&walks.find(({point:[x,z]})=>Math.hypot(x-p.x,z-p.z)<14)
-    const road=stop||roadAt(d,p.x,p.z)?.road
+    const road=stop||placeAt(p.x,p.z,roadAt(d,p.x,p.z))
     // WebKit can cancel a click when its text target is replaced between
     // pointerdown and pointerup. Preserve the original nodes while held.
     const street=el('street'),zh=street.querySelector('strong')!,pt=street.querySelector('small')!
@@ -490,8 +506,8 @@ async function boot(){
   window.addEventListener('pagehide',e=>{if(!e.persisted)dispose()})
   if(import.meta.hot)import.meta.hot.dispose(dispose)
   const entry=params.get('view')
-  if(entry==='lead'||entry==='create')close=portrait(view,hero,()=>{void street().catch(fail)},entry==='create')
+  if(entry==='lead'||entry==='create')close=portrait(view,hero,()=>watchStartup(street(),fail),entry==='create')
   else await street()
 }
-boot().catch(fail)
+watchStartup(boot(),fail)
 void enableOffline()

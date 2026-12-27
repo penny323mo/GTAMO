@@ -1,3 +1,4 @@
+import {createReclaimedLanes} from '../roma/reclaimed-lanes.ts'
 import {isMarineRoad} from '../world/marine-roads.ts'
 import {isGardenPath,isLawn} from '../world/ground-cover.ts'
 import {lawnTile} from '../roma/plaza-stone.ts'
@@ -24,6 +25,7 @@ export class Avenue extends Group {
   private props=new Props()
   private dressing:Streetscape
   private view:View
+  private reclaimed?:ReturnType<typeof createReclaimedLanes>
   private fullStreet:boolean
   constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false){
     super()
@@ -66,6 +68,8 @@ export class Avenue extends Group {
     streets.addTo(this,this.asphalt)
     if(replacedWay===undefined)this.localProps()
     this.props.emit(this)
+    this.reclaimed=createReclaimedLanes(view,materials)
+    if(this.reclaimed)this.add(this.reclaimed)
     this.dressing.finish()
     this.add(this.dressing)
     this.lamps.push(...this.dressing.lamps)
@@ -149,6 +153,7 @@ export class Avenue extends Group {
   }
   weather(wet:number,night:number,camera?:Vector3){
     this.dressing.update(camera??this.view,night,wet)
+    this.reclaimed?.update(camera??this.view,wet)
     this.asphalt.roughness=1-.62*wet
     this.asphalt.metalness=.01+wet*.08
     this.asphalt.color.setRGB(.53,.65,.78).multiplyScalar(1-.39*wet)

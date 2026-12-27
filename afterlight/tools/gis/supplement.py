@@ -6,6 +6,7 @@ import sys
 from pack import osm,project,CRS,C,S,LICENCE,CREDIT
 from plaza import SOURCE,WAYS as PLAZA
 from cover import extract,MARKS,CHANNELS
+from reclaimed_ground import contours
 
 SOUTH={968963802,192179912,9762043,1024726895,1024726909,1024726910,1024726899,1024726898,192180025,
        770557470,708558323,543902198,231068755,376509790,346900285,1024726900,1024726904,1024726905,
@@ -34,7 +35,11 @@ normalised traffic directions, coastline closure and a clipped section of the se
 Coordinates in metres follow the base map. For local easting E and northing N,
 x = C E + S N and z = S E - C N, with [C,S] in meta.rotation.
 Closed rings omit their repeated final node. Way and relation keys are OSM IDs.
-editTime is the OSM feature edit time. It does not establish a photography date.
+zoneB includes original longitude and latitude in ll, points in metres and road IDs
+referencing macao.json.gz. Original closed ways retain their first node at the end
+of ll and nodes. The metric rings omit that repeated node. reclaimedContours holds
+clipped ground cover polygons in metres, with estimated road and building setbacks.
+editTime and edited record OSM edits only. Neither establishes a photography date.
 
 氹仔北岸地形 • Taipa ridge study
 produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
@@ -46,6 +51,23 @@ three hills for the distant landscape. All local features and lighting remain es
 No street photography is embedded. Unsuitable for navigation.
 
 --- ODbL supplement / JSON ---"""
+
+def zone_b(stamp):
+    # Retain both the WGS84 snapshot and metre coordinates as used by the game.
+    path=Path(__file__).resolve().parents[2]/'design/roma/zone-b/source.json'
+    zone=json.loads(path.read_text(encoding='utf-8'))
+    meta=zone['meta']
+    if (meta['sha256'],meta['asOf'],meta['crs'],meta['rotation'])!=(SOURCE,stamp,CRS,[C,S]):
+        raise ValueError('Mismatched Zone B extract')
+    for way in zone['ways']:
+        points=[project(*p) for p in way['ll']]
+        if way['nodes'][0]==way['nodes'][-1]:
+            if points[0]!=points[-1]:raise ValueError('Unclosed Zone B ring')
+            points.pop()
+        way['points']=points
+    for node in zone['nodes']:
+        node['point']=project(*node['ll'])
+    return zone
 
 def main(path):
     if hashlib.sha256(path.read_bytes()).hexdigest()!=SOURCE:
@@ -75,7 +97,8 @@ def main(path):
         raise ValueError(str((NEEDED-ways.keys(),RELATIONS-relations.keys())))
     if marks.keys()!=MARKS:raise ValueError('Unresolved navigation mark')
     payload=dict(meta=dict(sha256=SOURCE,asOf=stamp,crs=CRS,rotation=[C,S],licence=LICENCE,attribution=CREDIT),
-                 landUse=extract(path),marks=marks,channels=CHANNELS,ways=ways,relations=relations)
+                 landUse=extract(path),marks=marks,channels=CHANNELS,ways=ways,relations=relations,
+                 zoneB=zone_b(stamp),reclaimedContours=contours(Path(__file__).resolve().parents[2]))
     print(HEADER)
     print(json.dumps(payload,ensure_ascii=False,separators=(',',':'),sort_keys=True))
 

@@ -5,9 +5,10 @@ import type {Physics} from '../sim/physics.ts'
 import type {Walker} from '../sim/walk.ts'
 import type {Position} from '../world/types.ts'
 import {Motor} from '../sim/motor.ts'
+import type {DepotDoor,DepotFleet} from './depot-fleet.ts'
 
 export type Ride={motor:Motor;model:ReturnType<typeof createVehicle>}
-type Door={kind:'curb';target:CurbTarget;distance:number}|{kind:'car';ride:Ride;distance:number}
+type Door=DepotDoor|{kind:'curb';target:CurbTarget;distance:number}|{kind:'car';ride:Ride;distance:number}
 
 /** Exactly one owner of a drivable car, its static footprint and the driver's seat. */
 export class StreetFleet{
@@ -18,6 +19,7 @@ export class StreetFleet{
   private parked:Parked
   private refresh:()=>void
   private cars:Ride[]
+  depot?:DepotFleet
   curb?:{motor:Motor;model:CurbDrive}
   exitFloor?:(motor:Motor,point:Position)=>number|undefined
   onParking?:(seed:number,motor?:Motor)=>void
@@ -28,7 +30,7 @@ export class StreetFleet{
   }
   nearest():Door|undefined{
     const p=this.walker
-    if(this.curb||p.action==='vault'||p.action==='jump')return
+    if(this.curb||this.depot?.active||p.action==='vault'||p.action==='jump')return
     let target=this.parked.nearest(p,this.world)
     // Reach from the forward hand for a handlebar on a narrow motorcycle.
     // Both lines must be clear, even for a fence between the body and hand.
@@ -42,6 +44,8 @@ export class StreetFleet{
       }
     }
     let best:Door|undefined=target?{kind:'curb',target,distance:target.distance}:undefined
+    const bus=this.depot?.nearest(p)
+    if(bus&&(!best||bus.distance<best.distance))best=bus
     for(const ride of this.cars){
       const v=ride.motor
       const distance=Math.max(0,Math.hypot(v.x-p.x,v.z-p.z)-v.width/2)
@@ -55,7 +59,7 @@ export class StreetFleet{
     this.lead.rotation.set(0,0,0)
   }
   accept(taken:Ride){
-    if(this.curb||!taken.motor.seated||this.cars.includes(taken))return
+    if(this.curb||this.depot?.active||!taken.motor.seated||this.cars.includes(taken))return
     this.cars.push(taken)
     this.sit(taken.model.seat)
     return taken.motor
@@ -63,6 +67,15 @@ export class StreetFleet{
   board(door:Door){
     const fresh=this.nearest()
     if(!fresh||door.kind!==fresh.kind)return
+    if(door.kind==='depot'){
+      if(fresh.kind!=='depot'||door.seed!==fresh.seed||door.plot!==fresh.plot)return
+      const ride=this.depot?.board(fresh.seed,this.walker)
+      if(!ride)return
+      this.scene.add(ride.model.root);this.cars.push(ride)
+      this.sit(ride.model.seat)
+      this.onParking?.(fresh.seed)
+      return ride.motor
+    }
     if(door.kind==='car'){
       const {motor,model}=door.ride
       if(fresh.kind!=='car'||fresh.ride!==door.ride||!motor.enter(this.walker))return
@@ -86,15 +99,25 @@ export class StreetFleet{
     return motor
   }
   exit(motor:Motor){
-    if(this.curb&&motor!==this.curb.motor)return false
-    const floor=this.exitFloor
-    if(!motor.exit(this.walker,floor?p=>floor(motor,p):undefined))return false
+    const owner=this.curb??this.depot?.active
+    if(owner&&motor!==owner.motor)return false
+    const floor=this.exitFloor,at=floor?(p:Position)=>floor(motor,p):undefined
+    const left=this.depot?.active?this.depot.exit(this.walker,at):motor.exit(this.walker,at)
+    if(!left)return false
     this.detach(motor)
     return true
   }
   detach(motor:Motor){
+    const bus=this.depot?.active
+    if(bus&&bus.motor!==motor)return
     this.scene.add(this.lead)
     motor.seated=false;motor.speed=0
+    if(bus){
+      const i=this.cars.indexOf(bus)
+      if(i>=0)this.cars.splice(i,1)
+      const seed=this.depot!.park(motor)
+      if(seed!==undefined)this.onParking?.(seed,motor)
+    }
     if(this.curb?.motor===motor){
       this.beforePark?.(motor,this.curb.model)
       if(!this.parked.park(motor))throw Error('未能保留車輛位置')

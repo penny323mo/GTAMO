@@ -4,6 +4,12 @@ import type { Point } from './mesh.ts'
 const ivory = 0xf0e6cb, brass = 0xe69435
 const portals = [-4.32,-3.31,-2.24,-1.15,-.053,1.041,2.132,3.226,4.249]
 
+export function coachStripe(s: number): Point[] {
+  const end = s>0?3.228:4.41
+  return [[s*1.189,1.033,-4.382],[s*1.189,1.033,-1.753],[s*1.189,.799,-.908],
+    [s*1.189,.58,-.3],[s*1.189,.55,.27],[s*1.189,.644,.987],[s*1.189,1.06,1.933],[s*1.189,1.06,end-.039]]
+}
+
 function sidePanels({ body:g, windows, paint, rig }: Assembly, side: number) {
   const s = side
   const stations: [number,number][] = [[-4.425,.28],...archStations(rig.d.rear,.493,.425,.258),
@@ -21,8 +27,7 @@ function sidePanels({ body:g, windows, paint, rig }: Assembly, side: number) {
   shell(g,trim,[s*1.164,1.334,upper],[.077,.055,4.425+end],.018)
   shell(g,trim,[s*1.15,2.426,upper],[.079,.043,4.425+end],.015)
   // A painted tide line is interrupted by the passenger doorway on the +X side.
-  const current: Point[] = [[s*1.189,1.033,-4.382],[s*1.189,1.033,-1.753],[s*1.189,.799,-.908],
-    [s*1.189,.58,-.3],[s*1.189,.55,.27],[s*1.189,.644,.987],[s*1.189,1.06,1.933],[s*1.189,1.06,end-.039]]
+  const current = coachStripe(s)
   g.ribbon(ivory,current,[s,0,0],.044,.004)
   g.ribbon(brass,current.map(([x,y,z]): Point=>[x,y+.083,z]),[s,0,0],.017,.004)
   for (const axle of [rig.d.rear,rig.d.front]) {
@@ -140,7 +145,7 @@ function ends({ body:g, lamps, windows, paint }: Assembly) {
 }
 
 /** Original fictional service "A2 LUZ". Vector strokes avoid font or texture downloads. */
-function destination({ lamps }: Assembly) {
+export function destinationStrokes(draw: (points: Point[]) => void) {
   const letters = [
     [[[0,0],[0,.7],[.3,1],[.7,1],[1,.7],[1,0]],[[0,.48],[1,.48]]],
     [[[0,.8],[.2,1],[.8,1],[1,.8],[1,.63],[0,0],[1,0]]],
@@ -151,7 +156,7 @@ function destination({ lamps }: Assembly) {
   for (let i=0;i<letters.length;i++) {
     const x = [-.812,-.519,.015,.302,.586][i]
     for (const stroke of letters[i]) {
-      rail(lamps,0xffb942,stroke.map(([u,v]):Point=>[x+u*.203,2.456+v*.223,4.515]),.016,5)
+      draw(stroke.map(([u,v]):Point=>[x+u*.203,2.456+v*.223,4.515]))
     }
   }
 }
@@ -162,7 +167,7 @@ export function transit(a: Assembly) {
   interior(a)
   door(a)
   ends(a)
-  destination(a)
+  destinationStrokes(points=>rail(a.lamps,0xffb942,points,.016,5))
   shell(g,ivory,[0,2.774,-.016],[2.375,.279,9.021],.124)
   shell(g,chrome,[0,2.971,-1.074],[1.694,.193,3.925],.088)
   for (let i=0;i<11;i++) shell(g,alloy,[0,3.07,-2.565+i*.274],[1.463,.027,.076],.01)
