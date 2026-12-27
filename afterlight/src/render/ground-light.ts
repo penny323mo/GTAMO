@@ -6,9 +6,11 @@ import type {Obstacle} from '../sim/physics.ts'
 import type {Avenue} from './avenue.ts'
 import type {VehicleKind} from '../sim/motor.ts'
 import {designs} from '../actors/chassis.ts'
+import type {Motion} from '../actors/locomotion.ts'
 import {markLevel,Receiver,touchesRoma} from './ground-receiver.ts'
 
 type Pose={x:number;y:number;z:number;yaw:number}
+type Body=Pose&{kind:VehicleKind;seated?:boolean}
 const small=new Color(),at=new Vector3()
 function pool(bright:boolean){
   const n=96,data=new Uint8Array(n*n*4)
@@ -119,11 +121,14 @@ export class ContactPools {
   readonly spill=pool(true)
   private contours=[new Contour(this.contact),new Contour(this.spill)]
   private m=new Matrix4()
+  private readonly parked:Body[]=[]
+  private readonly lit:boolean[]=[]
   private dark=0
   private wet=0
   constructor(scene:Object3D){scene.add(this.contact,this.spill)}
   begin(night:number,wet:number){
     this.dark=night;this.wet=wet
+    this.parked.length=this.lit.length=0
     this.contact.count=this.spill.count=0
     this.contact.material.opacity=.77
     this.spill.material.opacity=(.17+.24*wet)*night
@@ -147,8 +152,39 @@ export class ContactPools {
       }
     }
   }
+  // A pose can be held at 24 or 12 Hz while its owner still moves and
+  // turns each frame. Rebase the solved support points around that root.
+  resident(x:number,y:number,z:number,yaw:number,motion?:Motion){
+    this.mark(this.contact,x,y,z,.72,.58,yaw)
+    if(!motion)return
+    const turn=yaw-motion.yaw+motion.yawOffset
+    const s=Math.sin(turn),c=Math.cos(turn)
+    for(let i=0;i<2;i++){
+      const foot=i?motion.R:motion.L
+      if(!foot.planted)continue
+      const u=foot.previous.x-motion.root.x,v=foot.previous.z-motion.root.z
+      const level=y+foot.previous.y-motion.root.y
+      this.mark(this.contact,x+c*u+s*v,level,z-s*u+c*v,.265,.46,foot.previousYaw+turn)
+    }
+  }
   // A body pivot is defined by the vehicle mesh. The centre between its axles can be displaced.
-  atBody(p:Pose&{kind:VehicleKind},lights:boolean){
+  atBody(p:Body,lights:boolean){
+    // Inactive Motors can accumulate on repeated hails. Give the player's
+    // seat and live traffic first use of the fixed pools, then parked cars.
+    // Each bike costs at least three marks. No longer queue could fit.
+    if(p.seated===false){
+      if(this.parked.length*3<this.contact.instanceMatrix.count){
+        this.parked.push(p);this.lit.push(lights)
+      }
+      return
+    }
+    this.body(p,lights)
+  }
+  private flushParked(){
+    for(let i=0;i<this.parked.length;i++)this.body(this.parked[i],this.lit[i])
+    this.parked.length=this.lit.length=0
+  }
+  private body(p:Body,lights:boolean){
     const {front,rear}=designs[p.kind],mid=(front+rear)*.5
     this.vehicle({x:p.x+mid*Math.sin(p.yaw),z:p.z+mid*Math.cos(p.yaw),y:p.y,yaw:p.yaw,kind:p.kind},lights)
   }
@@ -170,6 +206,7 @@ export class ContactPools {
     }
   }
   street(street:Avenue,shops:ShopAnchor[],solids:Obstacle[],focus:{x:number;z:number}){
+    this.flushParked()
     const close=(p:{x:number;z:number},range:number)=>Math.abs(p.x-focus.x)<range&&Math.abs(p.z-focus.z)<range
     for(const post of street.obstacles){
       if(close(post,49))this.mark(this.contact,post.x,post.base??0,post.z,post.width+1,.98+post.depth,post.yaw)
@@ -195,6 +232,7 @@ export class ContactPools {
     }
   }
   end(){
+    this.flushParked()
     for(const mesh of [this.contact,this.spill]){
       mesh.instanceMatrix.needsUpdate=true
       if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
@@ -202,6 +240,7 @@ export class ContactPools {
     for(const c of this.contours)c.update()
   }
   dispose(){
+    this.parked.length=this.lit.length=0
     for(const c of this.contours)c.dispose()
     for(const mesh of [this.contact,this.spill]){
       mesh.removeFromParent();mesh.material.map?.dispose();mesh.material.dispose();mesh.geometry.dispose();mesh.dispose()

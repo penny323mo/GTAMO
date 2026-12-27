@@ -17,8 +17,9 @@ function grounded(p:Walker){
 function obscures(p:Walker,c:TrafficCar,v:ParkedVehicle){
   if(v===c || v.seated || Math.abs(v.y-c.y)>1.42)return false
   const x=p.x-v.x,z=p.z-v.z,a=c.x-v.x,b=c.z-v.z
-  const half=v.kind==='car'?2.25:v.kind==='bike'?1.04:4.65
-  const side=v.kind==='car'?.935:v.kind==='bike'?.43:1.21
+  const body=vehicleFootprint(v),half=body.half
+  // Bus sight clearance exceeds its nominal traffic half-width by 8 mm.
+  const side=v.kind==='bus'?Math.max(1.21,body.side):body.side
   if(x*a>0&&Math.min(Math.abs(x),Math.abs(a))>half+side ||
      z*b>0&&Math.min(Math.abs(z),Math.abs(b))>half+side)return false
   const u=Math.sin(v.yaw),w=Math.cos(v.yaw)

@@ -1,3 +1,4 @@
+import {westRuns,westWays} from './sun-west.ts'
 import {croppedSunApproach,retainSunPath,sunApproach,sunWestbound} from '../roma/sun-traffic.ts'
 import { onSunJunction, sunBox, sunJunction } from '../roma/sun-yat-sen.ts'
 import { furnishingPlan } from '../roma/furnish-layout.ts'
@@ -95,17 +96,36 @@ class Lane {
   /** Preserve a local vehicle's identity, pose, odometer and velocity
    * when its single-way route becomes part of a longer valid path. */
   adopt(car:TrafficCar){
+    const anchor=car.pathAnchor()
     let error=.45,offset=-1
     for(let i=1;i<this.samples.length;i++){
       const a=this.samples[i-1],b=this.samples[i]
-      if(a.edge.road.id!==car.roadId||Math.abs(a.y-car.y)>.1||Math.abs(wrap(a.yaw-car.yaw))>.12)continue
-      const p=projectToSegment(car.x,car.z,[a.x,a.z],[b.x,b.z])
+      if(a.edge.road.id!==car.roadId||Math.abs(a.y-car.y)>.1||Math.abs(wrap(a.yaw-anchor.yaw))>.12)continue
+      const p=projectToSegment(anchor.x,anchor.z,[a.x,a.z],[b.x,b.z])
       if(p.distance<error){error=p.distance;offset=mix(a.s,b.s,p.t)}
     }
     if(offset<0)return false
     car.lane=this
     car.offset=offset
     return true
+  }
+  /** A new local slot may be ranked for the first time less than a block
+   * away. Keep arrivals on this directed path but outside the near field. */
+  admit(car:TrafficCar,focus:Position,fleet:TrafficCar[]){
+    if(Math.hypot(car.x-focus.x,car.z-focus.z)>=115)return true
+    const first=this.index(car.offset)
+    const ahead=(car.x-focus.x)*Math.sin(car.yaw)+(car.z-focus.z)*Math.cos(car.yaw)>0
+    for(const step of ahead?[6,-6]:[-6,6]){
+      for(let i=first;i>=0&&i<this.samples.length;i+=step){
+        const p=this.samples[i]
+        if(p.s<8||p.s>this.metres-35||Math.hypot(p.x-focus.x,p.z-focus.z)<115||
+           fleet.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<16))continue
+        car.offset=p.s
+        this.place(car)
+        return true
+      }
+    }
+    return false
   }
   index(s:number) {
     let lo=0,hi=this.samples.length-1
@@ -249,6 +269,14 @@ export class TrafficCar implements Pose {
   private retry=0
   private parkedGap=Infinity
   private shift=0
+  private pathYaw=0
+  /** Match the unshifted tyre path when a district re-samples its route.
+   * The body keeps its actual heading and clearance throughout the handoff. */
+  pathAnchor(){
+    if(!this.shift)return this
+    const yaw=this.pathYaw
+    return {x:this.x-Math.cos(yaw)*this.shift,z:this.z+Math.sin(yaw)*this.shift,yaw}
+  }
   /** Offset within this carriageway around parked vehicles. A clear passage
    * must fit the full body. Traffic on a two-way road may not cross the median. */
   parkClearance(parked:readonly ParkedVehicle[],dt:number) {
@@ -291,6 +319,7 @@ export class TrafficCar implements Pose {
       }
     }
     this.shift+=clamp(target-this.shift,-1.86*dt,1.86*dt)
+    this.pathYaw=this.yaw
     this.x+=uz*this.shift;this.z-=ux*this.shift
     const spare=Math.max(0,Math.min(boundLeft-this.shift,this.shift-boundRight)-.072)
     this.yaw=wrap(this.yaw+clamp(Math.atan(slope),-spare/body.half,spare/body.half))
@@ -875,8 +904,8 @@ export class Resident implements Pose {
   }
 }
 
-/** Background traffic stays on one directed OSM way. A streamed District does
- * not include all turn restrictions, so it cannot safely invent further turns. */
+/** Rank the usual local car slots by directed OSM way. Unknown roads
+ * remain single-way routes, with no turns inferred from geometry. */
 function localWays(d:District,focus:Position,excluded:Set<number>) {
   const choices:{id:number;road:Road;back:boolean;distance:number;score:number;near:number}[]=[]
   for(const r of d.roads) {
@@ -1043,22 +1072,49 @@ export class Traffic {
     }
     const excluded=new Set(this.onRoute?this.routeWays:[])
     this.westbound(district,altitude,known,excluded,streaming)
+    // A short OSM split is not a parking place. The streamed group owns
+    // one tyre path and one set of lights, but the usual per-way car slots.
+    const west=new Map<number,Lane>(),active=new Set<Lane>()
+    for(const edges of westRuns(district,altitude,excluded)){
+      const lane=new Lane(edges,altitude,false)
+      for(const edge of edges)west.set(edge.road.id,lane)
+    }
+    const attach=(car:TrafficCar)=>{
+      if(!active.has(car.lane)){
+        active.add(car.lane)
+        configureLane(car.lane,district,false)
+        this.signals.push(...car.lane.controls.map(control=>control.signal))
+      }
+      this.cars.push(car)
+    }
+    // Once a driver crosses a boundary, the originating way can fall out
+    // of the candidate set. Keep nearby drivers by current position first.
+    for(const car of known.values()){
+      if(!westWays.has(car.roadId)||car.lane.box||car.lane.loop)continue
+      const lane=west.get(car.roadId)
+      if(!lane||!lane.adopt(car)){
+        if(car.lane.samples[0].edge.road!==car.lane.samples.at(-1)!.edge.road)known.delete(car.slot)
+        continue
+      }
+      if(this.cars.length<9&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<132)attach(car)
+    }
     const candidates=localWays(district,this.focus,excluded)
     for(const c of candidates) {
       if(this.cars.length>=9)break
       if(this.transferred.has(c.id))continue
       let car=known.get(c.id)
+      if(car&&this.cars.includes(car))continue
       if(car?.lane.box)car=undefined
       if(!car){
         const lane=localLane(c.road,c.back,altitude)
         const offset=clamp(c.near/c.distance*lane.metres+(c.near<43?23:-34),8,lane.metres-10)
         const kind=c.road.width<4.5 || c.id%3===0?'bike':'car'
         car=new TrafficCar(c.id,kind,lane,offset)
+        const through=west.get(c.road.id)
+        if(through?.adopt(car)&&streaming&&!through.admit(car,this.focus,this.cars))continue
         if(this.cars.some(other=>Math.hypot(other.x-car!.x,other.z-car!.z)<7))continue
       }
-      configureLane(car.lane,district,false)
-      this.signals.push(...car.lane.controls.map(control=>control.signal))
-      this.cars.push(car)
+      attach(car)
     }
     for(const signal of this.signals)setPhase(signal,this.time)
     this.junctions=intersections(this.cars)

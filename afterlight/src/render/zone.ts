@@ -9,6 +9,20 @@ import {Horizon} from './horizon.ts'
 import {MarineMotion} from '../sim/marine-motion.ts'
 import {createStraits} from '../roma/straits-bridges.ts'
 import {createWestDistrict,westIds,westCanopyIds} from '../roma/west-district.ts'
+import {createSeaview} from '../roma/seaview.ts'
+import {createLakePavilions,lakeShell} from '../roma/lake-pavilions.ts'
+import {createLakeHomes} from '../roma/one-central-homes.ts'
+import {createOneCentralDeck} from '../roma/one-central-deck.ts'
+import {createMacauTower} from '../roma/macau-tower.ts'
+import {createScienceCentre} from '../roma/science-centre.ts'
+import {createSunVerge} from '../roma/sun-verge.ts'
+import {createTowerVenue} from '../roma/tower-venue.ts'
+import {createGrandLisboa} from '../roma/grand-lisboa.ts'
+import {createLargoCovers} from '../roma/largo-covers.ts'
+import {createBocMacau} from '../roma/boc-macau.ts'
+import {createFerreiraStation} from '../roma/ferreira-station.ts'
+import {createLisboaHotel} from '../roma/lisboa-hotel.ts'
+import {createOneCentral} from '../roma/one-central.ts'
 import {createEastDistrict,eastIds} from '../roma/east-district.ts'
 import {createCoastDistrict,coastIds} from '../roma/coast-district.ts'
 import {createReclaimedGates} from '../roma/reclaimed-gates.ts'
@@ -17,7 +31,8 @@ import {createReclaimedGround} from '../roma/reclaimed-ground.ts'
 import {createPublicWalks} from '../roma/public-walks.ts'
 import {createPlaza} from '../roma/plaza.ts'
 import {Avenue} from './avenue.ts'
-import {createFootprintBlock} from '../city/footprint.ts'
+import {createFootprintBlock,residentWalls} from '../city/footprint.ts'
+import type {Feature} from '../world/types.ts'
 import type {View} from '../world/stream.ts'
 import type {RoadKernel} from '../world/street.ts'
 import type {Obstacle} from '../sim/physics.ts'
@@ -33,6 +48,7 @@ export class Waterfront extends Group{
   readonly straits:ReturnType<typeof createStraits>
   readonly motion:MarineMotion
   readonly plaza=createPlaza()
+  readonly islets:Feature[]
   readonly yards:ReturnType<typeof createSouthYards>
   readonly gates:ReturnType<typeof createReclaimedGates>
   readonly reclaimed:ReturnType<typeof createReclaimedGround>
@@ -41,6 +57,22 @@ export class Waterfront extends Group{
   readonly promenade:ReturnType<typeof createPromenadeDistrict>
   readonly east:ReturnType<typeof createEastDistrict>
   readonly west:ReturnType<typeof createWestDistrict>
+  readonly seaview:ReturnType<typeof createSeaview>
+  readonly tower:ReturnType<typeof createMacauTower>
+  readonly science:ReturnType<typeof createScienceCentre>
+  readonly verge:ReturnType<typeof createSunVerge>
+  readonly venue:ReturnType<typeof createTowerVenue>
+  readonly lisboa:ReturnType<typeof createGrandLisboa>
+  readonly covers:ReturnType<typeof createLargoCovers>
+  readonly boc:ReturnType<typeof createBocMacau>
+  readonly station:ReturnType<typeof createFerreiraStation>
+  readonly hotel:ReturnType<typeof createLisboaHotel>
+  readonly oneCentral:ReturnType<typeof createOneCentral>
+  readonly pavilions:ReturnType<typeof createLakePavilions>
+  readonly homes:ReturnType<typeof createLakeHomes>
+  readonly homeWalls:ReturnType<typeof residentWalls>
+  readonly customFronts:ReadonlySet<number>
+  readonly oneCentralDeck:ReturnType<typeof createOneCentralDeck>
   readonly coast:ReturnType<typeof createCoastDistrict>
   readonly colliders:Obstacle[]
   readonly claimed:ReadonlySet<number>
@@ -57,25 +89,51 @@ export class Waterfront extends Group{
   private released=false
   constructor(data:Scenery,kernel:RoadKernel,materials:Surfaces,claimedProps?:ReadonlySet<string>){
     super()
+    // Retain the lake's four distant islands outside the 220 m simulation window.
+    const islandIds=new Set([655072301,655139190,655139192,655139194])
+    this.islets=data.ground?.land.filter(p=>islandIds.has(p.id))??[]
     this.yards=createSouthYards(data,materials)
     this.gates=createReclaimedGates(data)
     this.roma=createRomaSection(data.buildings,materials,true,claimedProps,this.yards.curb)
     this.east=createEastDistrict(data.buildings)
     this.west=createWestDistrict(data.buildings)
+    this.seaview=createSeaview(data.buildings)
+    this.tower=createMacauTower(data)
+    this.science=createScienceCentre(data)
+    this.verge=createSunVerge(data,materials)
+    this.venue=createTowerVenue(data)
+    this.lisboa=createGrandLisboa(data)
+    this.covers=createLargoCovers(data)
+    this.boc=createBocMacau(data)
+    this.station=createFerreiraStation(data)
+    this.hotel=createLisboaHotel(data)
+    this.oneCentral=createOneCentral(data.buildings)
+    this.oneCentralDeck=createOneCentralDeck(data.buildings)
+    this.homes=createLakeHomes(data.buildings)
+    // Facade substitutions retain the base parcels for podiums and walls.
+    this.pavilions=createLakePavilions(data.buildings)
+    const special=data.buildings.filter(b=>this.pavilions.facades.has(b.id))
+    const shed=special.filter(b=>lakeShell(b)==='shed')
+    const shedWalls=residentWalls(shed.map(s=>({...s,height:6.97})),this.pavilions.facades)
+    const stage=special.filter(b=>lakeShell(b)==='bowl').map(b=>b.id)
+    this.customFronts=new Set([...this.oneCentralDeck.facades,...this.homes.facades,...stage])
+    this.homeWalls=residentWalls(data.buildings.filter(b=>this.customFronts.has(b.id)),this.homes.facades)
     this.coast=createCoastDistrict(data.buildings)
     this.xian=createXianDistrict(data.buildings)
     this.reclaimed=createReclaimedGround(data)
     this.add(this.reclaimed,this.yards,this.gates)
     if(data.ground)this.gardens=createPublicWalks(data)
     this.promenade=createPromenadeDistrict(data.buildings)
-    this.claimed=new Set([...this.roma.claimed,...eastIds,...westIds,...westCanopyIds,...coastIds,...promenadeIds,...xianIds])
+    this.claimed=new Set([...this.roma.claimed,...shed.map(b=>b.id),...(this.gardens?.claimed??[]),...eastIds,...westIds,...westCanopyIds,...this.seaview.claimed,...this.hotel.claimed,...this.station.claimed,...this.boc.claimed,...this.covers.claimed,...this.lisboa.claimed,...this.oneCentral.claimed,...coastIds,...promenadeIds,...xianIds])
     this.bank=createBank(data.taipa)
     this.straits=createStraits(data.marine??[],data.altitude)
     this.motion=new MarineMotion(data.marine??[],data.altitude)
-    this.horizon=new Horizon(data,kernel,this.claimed)
-    this.colliders=[...this.plaza.colliders,...this.coast.colliders,...this.east.colliders,...this.west.colliders,...this.promenade.colliders,...this.xian.colliders,
+    // The deck has a separate far shell. Homes have their own distant LOD.
+    const residentFronts=new Set([...this.claimed,...this.homes.facades])
+    this.horizon=new Horizon(data,kernel,residentFronts,new Set([...this.oneCentralDeck.facades,...stage]))
+    this.colliders=[...shedWalls.flatMap(v=>v.walls),...this.plaza.colliders,...this.coast.colliders,...this.east.colliders,...this.west.colliders,...this.seaview.colliders,...this.tower.colliders,...this.science.colliders,...this.venue.colliders,...this.lisboa.colliders,...this.covers.colliders,...this.boc.colliders,...this.station.colliders,...this.hotel.colliders,...this.oneCentral.colliders,...this.promenade.colliders,...this.xian.colliders,
       ...(this.gardens?.colliders??[]),...this.yards.colliders,...this.gates.colliders]
-    this.add(this.roma,this.bank,this.straits,this.horizon,this.plaza,this.coast,this.east,this.west,this.promenade,this.xian)
+    this.add(this.roma,this.bank,this.straits,this.horizon,this.plaza,this.coast,this.east,this.west,this.tower,this.science,this.verge,this.venue,this.lisboa,this.covers,this.boc,this.station,this.hotel,this.seaview,this.oneCentral,this.oneCentralDeck,this.homes,this.pavilions,this.promenade,this.xian)
     if(this.gardens)this.add(this.gardens)
   }
   update(camera:Vector3,night:number,wet:number){
@@ -87,6 +145,24 @@ export class Waterfront extends Group{
     this.yards.update(camera,night,wet);this.gates.update(camera,night,wet)
     this.gardens?.update(camera,night,wet)
     this.west.update(camera,night,wet)
+    this.seaview.update(camera,night,wet)
+    this.tower.update(camera,night,wet)
+    this.science.update(camera,night,wet)
+    this.verge.update(camera,night,wet)
+    this.venue.update(camera,night,wet)
+    this.lisboa.update(camera,night,wet)
+    this.covers.update(camera,night,wet)
+    this.boc.update(camera,night,wet)
+    this.station.update(camera,night,wet)
+    this.hotel.update(camera,night,wet)
+    this.oneCentral.update(camera,night,wet)
+    this.homes.update(camera,night,wet)
+    this.pavilions.update(camera,night,wet)
+    const deck=this.oneCentralDeck
+    for(const id of deck.facades){
+      deck.update(camera,night,wet,this.horizon.canTakeFront(id))
+      this.horizon.setDetailed(id,deck.visible)
+    }
     this.east.update(camera,night,wet)
     this.coast.update(camera,night,wet)
     this.xian.update(camera,night,wet)
@@ -103,7 +179,7 @@ export class Waterfront extends Group{
     }
     this.reclaimed.dispose();this.yards.dispose();this.gates.dispose()
     this.roma.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose();this.straits.dispose()
-    this.west.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
+    this.west.dispose();this.seaview.dispose();this.tower.dispose();this.science.dispose();this.verge.dispose();this.venue.dispose();this.lisboa.dispose();this.covers.dispose();this.boc.dispose();this.station.dispose();this.hotel.dispose();this.oneCentral.dispose();this.oneCentralDeck.dispose();this.homes.dispose();this.pavilions.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
     this.removeFromParent();this.clear()
   }
 }
@@ -127,7 +203,7 @@ export class Zone extends Group {
       if(roads.some(r=>r.id===romaWay))this.roma=waterfront.roma
     }else if(street&&roads.some(r=>r.id===romaWay))this.roma=createRomaSection(buildings,materials)
     const build=():RenderBatch=>{
-      const street=new Avenue(source,kernel,materials,this.roma?romaWay:undefined,!!this.resident)
+      const street=new Avenue(source,kernel,materials,this.roma?romaWay:undefined,!!this.resident,this.waterfront?.islets)
       if(this.waterfront)for(const lamp of this.waterfront.straits.lamps){
         if(Math.abs(lamp.x-source.x)<226&&Math.abs(lamp.z-source.z)<226)street.lamps.push(lamp)
       }
@@ -136,7 +212,15 @@ export class Zone extends Group {
       }
       if(this.roma)street.lamps.push(...this.roma.furnish.lamps)
       const ordinary=this.waterfront?buildings.filter(b=>!this.waterfront!.claimed.has(b.id)):this.roma?.ordinary??buildings
-      return {street,block:createFootprintBlock(ordinary,roads,{x:view.x,z:view.z})}
+      const block=createFootprintBlock(ordinary,roads,{x:view.x,z:view.z},this.waterfront?.customFronts)
+      // Keep the three tower parcels with their always-mounted facades.
+      // The detailed block already supplies its own walls while in range.
+      for(const {solid,walls} of this.waterfront?.homeWalls??[]){
+        if(block.solids.some(b=>b.id===solid.id))continue
+        block.solids.push(solid)
+        block.colliders.push(...walls)
+      }
+      return {street,block}
     }
     const batch=this.waterfront&&this.resident?this.waterfront.residentBatch(source,build):build()
     this.street=batch.street;this.block=batch.block

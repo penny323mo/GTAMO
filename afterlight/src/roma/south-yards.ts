@@ -1,3 +1,4 @@
+import {cullRigidInstances} from '../render/instance-frustum.ts'
 import {
  Color,DoubleSide,Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,type Vector3,
 } from 'three'
@@ -70,6 +71,7 @@ function lighting(parent:Group,positions:Position[]){
  const poles=new InstancedMesh(base,pole,positions.length),bulbs=new InstancedMesh(lens,light,positions.length)
  poles.name='Zona B · mast and paired heads';bulbs.name='Zona B · luminaire lenses'
  poles.castShadow=poles.receiveShadow=true
+ cullRigidInstances(poles)
  const matrix=new Matrix4()
  for(const [i,p] of positions.entries()){
    matrix.makeRotationY((p.x> -710?.08:-.132)).setPosition(p.x,0,p.z)

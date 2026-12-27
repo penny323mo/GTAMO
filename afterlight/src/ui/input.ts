@@ -45,9 +45,22 @@ export class Controls {
     // A Safari toolbar can move the pad by almost its entire throw under a
     // stationary thumb. Keep this touch in its original frame until release.
     let centreX=0,centreY=0,radius=1
+    // WebKit can quantize a pointer to an integer CSS pixel while the pad
+    // centre sits at a fraction. A horizontal drag must coast, even if just
+    // one axis is rounded. Preserve deliberate motion of one pixel or more.
+    let integralX:number|undefined,integralY:number|undefined
+    const centred=(coord:number,centre:number,neutral?:number)=>{
+      if(neutral!==undefined&&Number.isInteger(coord))return coord-neutral
+      const v=coord-centre
+      return Math.abs(v)<1?0:v
+    }
     const stick=(e:PointerEvent)=>{
       if(this.stickId!==e.pointerId)return
-      const dx=e.clientX-centreX,dy=e.clientY-centreY
+      // Keep the first integer neutral coordinate for this gesture. Both
+      // neighbours of that pixel must produce symmetric one-pixel input.
+      if(Number.isInteger(e.clientX)&&Math.abs(e.clientX-centreX)<1)integralX??=e.clientX
+      if(Number.isInteger(e.clientY)&&Math.abs(e.clientY-centreY)<1)integralY??=e.clientY
+      const dx=centred(e.clientX,centreX,integralX),dy=centred(e.clientY,centreY,integralY)
       const len=Math.max(radius,Math.hypot(dx,dy))
       this.axis.x=dx/len;this.axis.y=-dy/len
       el('stick').style.transform='translate('+this.axis.x*radius+'px,'+(-this.axis.y*radius)+'px)'
@@ -56,6 +69,7 @@ export class Controls {
       if(!this.active||this.stickId!==-1)return
       const b=pad.getBoundingClientRect()
       centreX=b.left+b.width/2;centreY=b.top+b.height/2;radius=Math.max(1,b.width*.345)
+      integralX=integralY=undefined
       this.stickId=e.pointerId;pad.setPointerCapture(e.pointerId);stick(e)
     },{signal})
     pad.addEventListener('pointermove',stick,{signal})

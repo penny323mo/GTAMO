@@ -17,6 +17,14 @@ function button(name:string,label:string,glyph?:string){
   else b.textContent=label
 }
 
+// Between full HUD refreshes the signed motor speed can already have crossed zero.
+export function driveReadout(speed:number){
+  const gear=el('gear'),label=speed<-.015?'R':speed>.015?'D':'N'
+  const value=el('speed'),kmh=String(Math.round(Math.abs(speed)*3.6))
+  if(gear.textContent!==label)gear.textContent=label
+  if(value.textContent!==kmh)value.textContent=kmh
+}
+
 export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
   const mode=drive?'drive':s.held?'carry':s.fight?'fight':'walk'
   const play=el('play')
@@ -27,10 +35,12 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
     for(const key of ['attack','kick','guard','evade'])touch(key).hidden=!s.fight
     button('run',drive?'油門':'跑步',drive?undefined:'run')
     button('jump',drive?'煞車':'跳躍',drive?undefined:'jump')
+    touch('reverse').hidden=!drive
     el('driving').hidden=!drive
+    if(drive)el('gear').hidden=false
   }
   if(drive){
-    el('speed').textContent=String(Math.round(Math.abs(drive.speed)*3.6))
+    driveReadout(drive.speed)
     el('bodywork').textContent='車況 '+Math.round(100*(1-drive.damage))+'%'
   }
   const hp=el('condition')

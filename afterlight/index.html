@@ -51,7 +51,7 @@
         <button id="mapButton" aria-label="打開全澳地圖"><canvas id="radar" width="400" height="400"></canvas><span>N</span></button>
         <div id="vitals"><i id="health"></i></div>
       </div>
-      <div id="driving" hidden><b id="speed">0</b> km/h <small id="bodywork"></small></div>
+      <div id="driving" hidden><span id="gear" hidden></span><b id="speed">0</b> km/h <small id="bodywork"></small></div>
       <section id="routeService" aria-label="行車資訊" hidden>
         <b id="wallet"></b>
         <div><svg id="repairHeading" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 1 14 14 8 11 2 14Z" fill="currentColor" stroke="none"/></svg><span id="serviceDistance"></span><span id="serviceKey"></span></div>
@@ -69,6 +69,7 @@
         <button data-key="KeyQ" class="guard" aria-label="格擋"><svg><use href="#i-guard"/></svg></button>
         <button data-key="KeyC" class="evade" aria-label="閃避"><svg><use href="#i-dodge"/></svg></button>
         <button data-key="KeyG" class="kick" aria-label="踢腿" hidden>踢腿</button>
+        <button type="button" data-key="Reverse" class="reverse" aria-label="倒車" hidden>倒車</button>
         <button data-key="KeyR" id="service" hidden>維修</button>
         <button data-key="KeyH" class="hail" aria-label="截車" hidden>截車</button>
       </div>

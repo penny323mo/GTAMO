@@ -4,7 +4,10 @@ import {edges,type Edge} from './sightline-kit.ts'
 import {at,rnd,tone,type Site} from './west-kit.ts'
 import {cornice,hood,recess,shaft,vestibule} from './west-portals.ts'
 
-export const mgmOpenings=[7,27]
+import {waterfrontEdges,waterfrontReturn} from './west-waterfront.ts'
+
+const entrances=[7,27]
+export const mgmOpenings=[...entrances,...waterfrontEdges]
 const stone=0xddd2b9,brass=0xd5a456,cream=0xffebbb
 
 /** Brushed vertical scales turned round the two returns of the hotel entrance.
@@ -115,7 +118,8 @@ function praceta(s:Site,f:Edge,h:number){
 export function mgmStreet(s:Site,p:Point[],h:number){
   const faces=edges(p)
   harbour(s,faces[7],h);praceta(s,faces[27],h)
-  for(const i of mgmOpenings){
+  waterfrontReturn(s,faces,h)
+  for(const i of entrances){
     const f=faces[i]
     cornice(s.mid.body,f,0,f.l,[[h-.72,-.04],[h-.72,.47,0x65523b],[h-.54,.54,brass,1],
       [h-.25,.53,stone],[h,.61,cream],[h,-.11,0x867058]])

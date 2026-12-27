@@ -1,3 +1,5 @@
+import {pedestrianFloor} from './pedestrian-floor.ts'
+import type {ContactPools} from '../render/ground-light.ts'
 import {createEncounterPose} from '../actors/encounter-pose.ts'
 import type {EncounterPose} from './encounters.ts'
 import { contacts,type Walker,type Driver } from './contacts.ts'
@@ -37,6 +39,7 @@ export class StreetLife {
   traffic?:Traffic
   support?:VehicleSupport
   private view?:View
+  private floor?:ReturnType<typeof pedestrianFloor>
   private readonly circuit:Edge[]
   private readonly parked:ParkedVehicle[]
   private readonly relocated=new Map<number,ParkedVehicle>()
@@ -149,6 +152,7 @@ export class StreetLife {
   updateDistrict(v:View,obstacles:readonly StreetObstacle[]=[]) {
     if(this.disposed)return
     this.view=v
+    this.floor=pedestrianFloor(v)
     this.cancelHail()
     if(!this.traffic){
       this.traffic=new Traffic(v.district,this.circuit,v.altitude,obstacles,v)
@@ -198,10 +202,11 @@ export class StreetLife {
     this.sphere.radius=radius
     return this.frustum.intersectsSphere(this.sphere)
   }
-  private person(p:Resident,d2:number,time:number) {
+  private person(p:Resident,d2:number,time:number,pools?:ContactPools) {
     let entry=this.walkers.get(p.id)
     const held=this.heldBy?.holds(p.id)
-    if(!held && (d2>74*74 || !this.inView(p,.9,1.45))) {
+    const visible=(held||d2<=74*74)&&this.inView(p,.9,1.45)
+    if(!held&&!visible) {
       entry?.person.root.removeFromParent()
       return
     }
@@ -219,23 +224,27 @@ export class StreetLife {
       entry.last=-Infinity
     }
     if(!root.parent){this.root.add(root);entry.last=-Infinity}
-    root.position.set(p.x,p.y,p.z)
+    const ground=this.floor?.(p),height=ground?.(p.x,p.z)??p.y
+    // Re-solve the feet at a material seam even on a throttled distant rig.
+    const changed=height!==root.position.y
+    root.position.set(p.x,height,p.z)
     const response=this.heldBy?.npcPose?.(p.id)
     root.rotation.y=response?.yaw??p.yaw
     root.userData.activity=p.activity
     root.children[0].castShadow=d2<19*19
     const interval=high?0:d2<35*35?1/24:1/12
-    if(time-entry.last>=interval-.0001 || entry.action!==p.action || time<entry.last){
-      person.pose({time:time+p.id%223*.042,speed:p.speed,action:p.action})
+    if(changed || time-entry.last>=interval-.0001 || entry.action!==p.action || time<entry.last){
+      person.pose({time:time+p.id%223*.042,speed:p.speed,action:p.action,ground})
       if(response&&!entry.overlay)entry.overlay=createEncounterPose(person)
       entry.overlay?.apply(Math.min(.15,Math.max(0,time-entry.last)),response)
       entry.last=time
       entry.action=p.action
     }
+    if(visible)pools?.resident(p.x,height,p.z,root.rotation.y,response?undefined:person.motion)
     this.stats.people++
     if(high)this.stats.nearPeople++
   }
-  private vehicle(c:TrafficCar,d2:number,time:number,night:number) {
+  private vehicle(c:TrafficCar,d2:number,time:number,night:number,pools?:ContactPools) {
     let entry=this.cars.get(c.id)
     const bus=c.kind==='bus',bike=c.kind==='bike'
     const range=bus?142:bike?82:110
@@ -271,10 +280,14 @@ export class StreetLife {
       entry.last=time
       entry.steer=c.steer
     }
+    // Only the flat street is a valid receiver for horizontal tyre marks.
+    const body=model.root
+    if(pools&&c.y===0&&Math.abs(body.position.y)<.025&&
+        Math.abs(body.rotation.x)+Math.abs(body.rotation.z)<.004)pools.atBody(c,night>.32)
     this.stats.vehicles++
     this.stats.drivers++
   }
-  draw(camera:Camera,time:number,night:number) {
+  draw(camera:Camera,time:number,night:number,pools?:ContactPools) {
     const sim=this.traffic
     if(this.disposed || !sim)return
     this.prune(sim)
@@ -286,8 +299,8 @@ export class StreetLife {
     const m=camera.matrixWorld.elements
     const range=(p:Walker)=>(p.x-m[12])**2+(p.y-m[13])**2+(p.z-m[14])**2
     this.furniture.draw(this.frustum,m,night,stats)
-    for(const p of sim.people)this.person(p,range(p),time)
-    for(const c of sim.cars)this.vehicle(c,range(c),time,night)
+    for(const p of sim.people)this.person(p,range(p),time,pools)
+    for(const c of sim.cars)this.vehicle(c,range(c),time,night,pools)
   }
   dispose() {
     if(this.disposed)return
@@ -300,6 +313,6 @@ export class StreetLife {
     this.walkers.clear();this.cars.clear();this.bodyDamage.clear();this.relocated.clear();this.parked.length=0
     this.root.clear()
     this.encounters=undefined
-    this.traffic=undefined;this.view=undefined;this.support=undefined
+    this.traffic=undefined;this.view=undefined;this.floor=undefined;this.support=undefined
   }
 }

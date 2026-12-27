@@ -1,0 +1,167 @@
+import {AtlasPlane} from '../world/atlas.ts'
+import {isGardenPath,isLawn} from '../world/ground-cover.ts'
+import type {District,Point,Position,Road} from '../world/types.ts'
+import {bridge,apron} from '../roma/coast-survey.ts'
+import {lake,basin} from '../roma/plaza-profile.ts'
+
+const tau=Math.PI*2
+const unit=new AtlasPlane(1,1)
+unit.dx=unit.dy=0;unit.scale=1
+const [eastX,eastY]=unit.screen([1,0])
+const east=Math.atan2(eastY,eastX)
+const bearing=(yaw:number)=>Math.PI/2-yaw+east
+
+// North-up, as in the street guide. The static chart has half a radius
+// extra on all sides so that one crop can follow many frames of movement.
+function paint(g:CanvasRenderingContext2D,d:District,plane:AtlasPlane){
+  g.resetTransform()
+  g.fillStyle='#104360';g.fillRect(0,0,plane.width,plane.height)
+  g.save()
+  plane.transform(g)
+  g.lineJoin='round';g.lineCap='round'
+  function path(points:Point[]){
+    g.beginPath()
+    for(let i=0;i<points.length;i++){
+      const [x,z]=points[i]
+      if(i)g.lineTo(x,z)
+      else g.moveTo(x,z)
+    }
+  }
+  function patch(points:Point[],ink:string){
+    path(points);g.closePath();g.fillStyle=ink;g.fill()
+  }
+  function line(ink:string,width:number){
+    g.strokeStyle=ink;g.lineWidth=width;g.stroke()
+  }
+  for(const p of d.land){
+    patch(p.points,'#29394a');line('#72b3c5',1.5)
+  }
+  for(const p of d.parks)if(isLawn(p.id))patch(p.points,'#39735d')
+  for(const p of d.water)patch(p.points,'#104360')
+  for(const p of [lake,basin])patch(p,'#104360')
+  for(const p of [bridge,apron])patch(p,'#a5bcc1')
+  for(const b of d.buildings){
+    patch(b.points,'#485e71');line('#1b2d3d',1)
+  }
+  for(const r of d.paths){
+    if(!r.tunnel){path(r.points);line('#84c6ae',1.35)}
+  }
+  function lane(r:Road,edge:boolean){
+    if(r.tunnel||isGardenPath(r.id))return
+    path(r.points)
+    const ink=r.bridge?'#fff0c5':r.kind==='service'?'#879dab':'#c0ccd1'
+    line(edge?'#122636':ink,Math.max(3,r.width)+(edge?2.4:0))
+  }
+  // Stroke all casings before the interiors so ordinary junctions connect.
+  // A bridge's own casing must still mask the street below it.
+  for(const raised of [false,true])for(const edge of [true,false]){
+    for(const road of d.roads)if(Boolean(road.bridge)===raised)lane(road,edge)
+  }
+  g.restore()
+}
+
+function markers(g:CanvasRenderingContext2D,heading:number,look:number,service?:Point){
+  // Fixed 96-unit design space. Thin outlines stay legible over light roads.
+  g.lineJoin='round';g.lineCap='round'
+  const disc=(x:number,y:number,r:number,ink:string)=>{
+    g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=ink;g.fill()
+  }
+  const angle=bearing(look)
+  const glow=g.createRadialGradient(0,0,4,0,0,31)
+  glow.addColorStop(0,'#75fadd88');glow.addColorStop(1,'#91ffeb16')
+  g.beginPath();g.arc(0,0,31,angle-.53,angle+.53);g.lineTo(0,0)
+  g.closePath();g.fillStyle=glow;g.fill()
+  g.beginPath();g.arc(0,0,31,angle-.33,angle+.33)
+  g.lineWidth=1.4;g.strokeStyle='#b0fff2';g.stroke()
+  if(service){
+    const [dx,dy]=service,d=Math.hypot(dx,dy)
+    // Do not let an on-site marker cover the driver's arrow, or a distant
+    // workshop hide the fixed north label.
+    const k=Math.min(1,(dy<0&&Math.abs(dx)<-dy*.38?26:39)/d)
+    if(d>13){
+      const x=dx*k,y=dy*k
+      g.beginPath();g.moveTo(x,y-4.5);g.lineTo(x+4.5,y);g.lineTo(x,y+4.5);g.lineTo(x-4.5,y)
+      g.closePath();g.fillStyle='#ffc475';g.fill();g.strokeStyle='#49331f';g.lineWidth=1.5;g.stroke()
+    }
+  }
+  disc(0,-39,7.2,'#102534')
+  g.fillStyle='#ffe1aa';g.textAlign='center';g.textBaseline='middle'
+  g.font='800 10px system-ui,sans-serif';g.fillText('N',0,-38.5)
+  disc(0,0,10,'#07192877')
+  g.rotate(bearing(heading)+Math.PI/2)
+  g.beginPath();g.moveTo(0,-10);g.lineTo(6.75,7.1);g.lineTo(0,4.35);g.lineTo(-6.75,7.1)
+  g.closePath();g.lineWidth=2.4;g.strokeStyle='#0a1f2d';g.stroke()
+  g.fillStyle='#83ffe1';g.fill()
+}
+
+export class StreetRadar {
+  private canvas:HTMLCanvasElement
+  private base:HTMLCanvasElement
+  private plane=new AtlasPlane(1,1)
+  private district?:District
+  private size=0
+  private drive=false
+  private x=0
+  private z=0
+  private heading=0
+  private look=0
+  private sx?:number
+  private sz?:number
+  private last=-Infinity
+  private disposed=false
+  constructor(canvas:HTMLCanvasElement){
+    this.canvas=canvas
+    this.base=canvas.ownerDocument.createElement('canvas')
+  }
+  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point){
+    if(this.disposed)return
+    const {canvas,base}=this
+    const css=Math.min(canvas.clientWidth,canvas.clientHeight)
+    if(!css)return
+    const dpr=Math.min(3,canvas.ownerDocument.defaultView?.devicePixelRatio||1)
+    const size=Math.min(432,2*Math.ceil(css*dpr/2))
+    const resize=size!==this.size||canvas.width!==size||canvas.height!==size
+    const rebuild=resize||this.district!==d||drive!==this.drive
+    if(!rebuild&&this.sx===service?.[0]&&this.sz===service?.[1]&&nowMs>=this.last){
+      if(nowMs-this.last<50)return
+      if(this.x===p.x&&this.z===p.z&&this.heading===heading&&this.look===lookYaw)return
+    }
+    const g=canvas.getContext('2d'),back=base.getContext('2d')
+    if(!g||!back)return
+    if(resize){
+      this.size=canvas.width=canvas.height=size
+      base.width=base.height=size*1.5
+    }
+    const centre:Point=[p.x,p.z],r=size/2
+    let [x,y]=this.plane.screen(centre)
+    if(rebuild||x<r||y<r||x+r>base.width||y+r>base.height){
+      this.plane=new AtlasPlane(base.width,base.height)
+      this.plane.scale=r/(drive?120:72)
+      this.plane.center(centre)
+      paint(back,d,this.plane)
+      x=base.width/2;y=base.height/2
+    }
+    g.resetTransform()
+    g.clearRect(0,0,size,size)
+    g.save()
+    g.beginPath();g.arc(r,r,r,0,tau);g.clip()
+    g.drawImage(base,x-r,y-r,size,size,0,0,size,size)
+    g.translate(r,r);g.scale(r/48,r/48)
+    let mark:Point|undefined
+    if(service){
+      const [u,v]=this.plane.screen(service)
+      mark=[(u-x)*48/r,(v-y)*48/r]
+    }
+    markers(g,heading,lookYaw,mark)
+    g.restore()
+    this.district=d;this.drive=drive;this.last=nowMs
+    this.x=p.x;this.z=p.z;this.heading=heading;this.look=lookYaw
+    this.sx=service?.[0];this.sz=service?.[1]
+  }
+  dispose(){
+    if(this.disposed)return
+    this.disposed=true
+    this.district=undefined
+    this.base.width=this.base.height=1
+  }
+}

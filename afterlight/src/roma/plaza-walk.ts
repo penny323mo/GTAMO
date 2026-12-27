@@ -2,6 +2,7 @@ import {Group,Mesh,ShapeUtils,Vector2} from 'three'
 import type {Point} from '../world/types.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import {Form,tau,random,type V} from './furnish-form.ts'
+import {driveWalks} from './plaza-drives.ts'
 import {parkPaths} from './plaza-green.ts'
 import {groundUV,calcada,lawnMaterial,type Patch} from './plaza-stone.ts'
 import {awayFromDeck} from './plaza-profile.ts'
@@ -78,7 +79,7 @@ export function gardens(parent:Group,metal:Form,lens:Form,colliders:Obstacle[],p
  path(stone,[[-199.04,142.93],[-171.57,142.93]],2.714,.003,0xf2ebdd)
  path(stone,[[-185.45,141.61],[-185.45,145.47]],6.36,.007,0xf6efe2)
  for(const side of [-1,1])path(stone,[[-185.45+side*2.72,141.78],[-185.45+side*2.72,145.47]],.104,.012,0x65635b)
- for(const x of [-216.72,-156.97])path(stone,[[x,-142.3],[x,145.3]],3.71,-.002,0xd0cbbc)
+ driveWalks(stone,metal,lens,colliders)
  plaza(stone,.001,-185.83,36.4,11.7)
  plaza(stone,.001,-186.23,-78.01,7.22)
  for(const side of [-1,1]){
@@ -97,6 +98,7 @@ export function gardens(parent:Group,metal:Form,lens:Form,colliders:Obstacle[],p
  // A low, dark outer stone frame and the pale walk inside it.
  for(const x of [-214.39,-159.12])for(let k=0;k<143;k++){
    const z=-141.3+2*k
+   if(Math.abs(z)>40&&Math.abs(z)<131)continue
    if([36,94,133,-41,-78,-101].some(p=>Math.abs(z-p)<3.11))continue
    metal.block(x,.093,z,.318,.19,1.987,rng()>.5?0x9e9889:0x898783,.305,1.98)
  }

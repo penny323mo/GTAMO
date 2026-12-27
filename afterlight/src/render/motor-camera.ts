@@ -38,18 +38,20 @@ export class MotorCamera{
     this.select(items,extra,v)
     const bike=v.kind==='bike',bus=v.kind==='bus',dt=clamp(elapsed,0,.15)
     const height=bus?3.36:bike?1.92:v.length>=4.8?1.96:1.57
-    const speed=clamp(Math.abs(v.speed)/26,0,1)
+    const speed=clamp(Math.abs(v.speed)/26,0,1),backing=clamp(-v.speed/2.1,0,1)
+    // Reveal the ground behind the bumper without a 180-degree orbit.
+    // Keep manual bearing, frame fitting and the same obstacle sweep.
     const vertical=Math.tan(camera.fov*Math.PI/360)/camera.zoom*.925
     const horizontal=vertical*camera.aspect
     const radius=Math.hypot(v.width,v.length)/2
     // A side-on vehicle is wider than it is tall. Preserve the user's full
     // orbit on narrow screens rather than clamping the bearing.
     const far=Math.max(v.length*.72+(bike?4.08:4.7),radius*Math.hypot(1,1/horizontal)+.31*height,
-      Math.hypot(radius,.77*height)*Math.hypot(1,1/vertical)+.04)+speed*1.4
+      Math.hypot(radius,.77*height)*Math.hypot(1,1/vertical)+.04)+speed*1.4+backing*(1.26+.19*v.length)
     const eye=this.eye,old=camera.position
     const warm=this.arm>0&&Math.hypot(old.x-v.x,old.z-v.z)<far+4
     const yaw=warm?this.yaw+clamp(wrap(look.yaw-this.yaw),-5.6*dt,5.6*dt):look.yaw
-    const wantTilt=clamp(look.pitch+.155,.105,1.035)
+    const wantTilt=clamp(look.pitch+.155+.235*backing,.105,1.035)
     const tilt=warm?this.pitch+clamp(wantTilt-this.pitch,-2.35*dt,2.35*dt):wantTilt
     const reach=warm?clamp(far,this.arm-dt*3.2,this.arm+dt*3.1):far
     const pad=Math.max(.18,camera.near*Math.hypot(1,vertical,horizontal)+.055)

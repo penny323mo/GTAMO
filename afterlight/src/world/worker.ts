@@ -1,3 +1,5 @@
+import {clipNamVanBank} from './nam-van-bank.ts'
+import {attachNamVan} from './nam-van.ts'
 import {attachCrossingTags} from './crossing-tags.ts'
 import type {City,Point} from './types.ts'
 import {routePoints} from './atlas.ts'
@@ -17,6 +19,8 @@ async function load(url:string,preloadStreet:boolean){
     ?new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')))
     :new Response(bytes)
   const data=await doc.json() as City
+  await attachNamVan(data)
+  await clipNamVanBank(data)
   attachCrossingTags(data)
   if(preloadStreet)data.roads=refineMarineRoads(data.roads)
   index=new CityIndex(data)

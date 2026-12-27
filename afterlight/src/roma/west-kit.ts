@@ -104,7 +104,6 @@ class Tier extends Group{
   constructor(id:string){super();this.name=id}
 }
 
-const dawn=new Color(0xa5bfd5),dusk=new Color(0x343550),air=new Color()
 export class Site extends Group{
   readonly far:Tier
   readonly mid:Tier
@@ -112,8 +111,8 @@ export class Site extends Group{
   readonly walls:Obstacle[]=[]
   private rgba=new Uint8Array(accents.length*4)
   private palette=new DataTexture(this.rgba,accents.length,1)
-  private stone=new MeshStandardMaterial({vertexColors:true,fog:false,metalness:.13,roughness:.59})
-  private pane=new MeshStandardMaterial({vertexColors:true,fog:false,metalness:.61,roughness:.137})
+  private stone=new MeshStandardMaterial({vertexColors:true,metalness:.13,roughness:.59})
+  private pane=new MeshStandardMaterial({vertexColors:true,metalness:.61,roughness:.137})
   private x:number
   private z:number
   private reach:number
@@ -168,24 +167,23 @@ export class Site extends Group{
     this.near.visible=gap<114
     if(!this.visible)return
     const n=Math.round(clamp(night)*127),w=Math.round(clamp(wet)*127)
-    const bucket=Math.round(gap/12),state=bucket*16384+n*128+w
+    // Both street and skyline use the scene's per-pixel atmospheric depth.
+    // The palette only contains room light. Travelling no longer rewrites it.
+    const state=n*128+w
     if(this.last===state)return
     this.last=state
     const blend=n/127,rain=w/127
-    const haze=Math.min(.67,bucket*(.0041+.0045*rain))
-    air.copy(dawn).lerp(dusk,blend).multiplyScalar(haze*.55)
     for(const mat of this.finishes){
       const isGlass=mat.name==='glass'
       mat.roughness=isGlass?.137-.068*rain:.62-.22*rain
       mat.envMapIntensity=isGlass?1.82-.92*blend:1
-      mat.color.setScalar(1-haze)
     }
     for(let i=0;i<accents.length;i++){
       const k=i*4,lamp=accents[i]
-      const glow=(1-haze*.65)*(.014+blend*(i===1?.55:1.1))
-      this.rgba[k]=Math.round(255*clamp(air.r+lamp.r*glow))
-      this.rgba[k+1]=Math.round(255*clamp(air.g+lamp.g*glow))
-      this.rgba[k+2]=Math.round(255*clamp(air.b+lamp.b*glow))
+      const glow=.014+blend*(i===1?.55:1.1)
+      this.rgba[k]=Math.round(255*clamp(lamp.r*glow))
+      this.rgba[k+1]=Math.round(255*clamp(lamp.g*glow))
+      this.rgba[k+2]=Math.round(255*clamp(lamp.b*glow))
       this.rgba[k+3]=255
     }
     this.palette.needsUpdate=true

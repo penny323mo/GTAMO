@@ -12,6 +12,7 @@ import {calcada,groundUV} from './plaza-stone.ts'
 import {path,streetLamp,bench} from './plaza-walk.ts'
 import {brick,wave,border} from './public-stone.ts'
 import {waterCourt} from './ccm-water.ts'
+import {addWynnLake} from './wynn-lake.ts'
 import {passage} from './arts-link.ts'
 import {streetPlanting} from './public-green.ts'
 
@@ -35,7 +36,7 @@ function rootShade(points:[number,number,number][]){
   roots.name='Public gardens · canopy shade'
   return roots
 }
-function gardens(data:Scenery,stone:Form,iron:Form,lens:Form,colliders:Obstacle[],clear:(x:number,z:number)=>boolean){
+function gardens(data:Scenery,stone:Form,iron:Form,lens:Form,colliders:Obstacle[],clear:(x:number,z:number)=>boolean,lake:boolean){
  for(const id of [405596034,405596036,405596037,405596041,405596042,405596047,405596048,405596054,421505279]){
    const p=data.ground!.paths.find(r=>r.id===id)
    if(!p)continue
@@ -69,6 +70,7 @@ function gardens(data:Scenery,stone:Form,iron:Form,lens:Form,colliders:Obstacle[
    light(203.06+i*13.41,78.62+i*.331)
  }
  for(const id of [402296681,485141927,192180036]){
+   if(id===192180036&&lake)continue
    const water=data.ground!.water.find(o=>o.id===id)
    if(!water)continue
    const loop=water.points.concat([water.points[0]])
@@ -97,7 +99,8 @@ export function createPublicWalks(data:Scenery){
  const {trees,leafy,palms}=layout
  const stone=new Form(),brickField=new Form(),stripes=new Form(),iron=new Form(),light=new Form()
  passage(stone,brickField,stripes,iron,light,colliders)
- gardens(data,stone,iron,light,colliders,layout.clear)
+ const lake=addWynnLake(root,data,colliders)
+ gardens(data,stone,iron,light,colliders,layout.clear,!!lake)
  const pale=finish(stone,calcada(),'NAPE · limestone wave')
  const red=finish(brickField,brick(),'藝園 · red pavers')
  const zebra=finish(stripes,new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.74}),'藝園 · crossings')
@@ -114,11 +117,12 @@ export function createPublicWalks(data:Scenery){
  for(const [x,z] of palms)colliders.push({x,z,width:.38,depth:.38,yaw:0,height:5.7})
  let released=false
  return Object.assign(root,{
-  colliders,trees,
+  colliders,trees,claimed:lake?.claimed??new Set<number>(),
   update(p:Vector3,night:number,wet:number,time=performance.now()*.001){
    if(released)return
    const {x,z}=p
    pool(p,time,wet)
+   lake?.update(p,night,wet,time)
    crowd(x,z);fronds(x,z);foliage(x,z)
    const garden=Math.hypot(x+479,z+275)
    red.visible=zebra.visible=garden<400
