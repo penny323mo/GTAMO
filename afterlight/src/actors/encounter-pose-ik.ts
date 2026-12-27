@@ -131,6 +131,16 @@ export class Arm{
       }
     }
   }
+  // Slerping the wrist and elbow separately traces an arc. Even when
+  // both endpoints clear the wall this intermediate arc may not.
+  limitFront(z:number){
+    this.chain.capture()
+    const grip=point.copy(this.offset).applyQuaternion(this.chain.rotation).add(this.chain.point)
+    const beyond=grip.z-z
+    if(beyond<=0)return
+    point.copy(this.chain.point);point.z-=beyond
+    this.chain.solve(point,this.chain.rotation,pole.set(this.s*.55,-1,-.24))
+  }
   reach(grasp:Vector3,pitch:number,grip:number,flare:number,twist=0){
     const s=this.s
     palmFrame(point.set(0,Math.sin(pitch),Math.cos(pitch)),

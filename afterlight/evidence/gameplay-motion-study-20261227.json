@@ -1,0 +1,236 @@
+{
+  "utcReviewDate": "2026-12-27",
+  "description": "Muted browser, requested normal rate. Intervals overlap. Callback totals include repeats across separate plays. Source media are not included. No audio analysis. First-party Rockstar player not verified. IGN is an independent public presentation.",
+  "sampling": "160x90 grayscale, 72 block centres, 25 luminance samples per block, ±6 pixels at step 2, ~0.10 s media intervals. Input and compensated absolute differences per block, spatial mean then temporal median. Moving is nonzero best block displacement, not a tracked person. [centre, outer].",
+  "traces": [
+    {
+      "watch": "ItcLxQ0xwxk",
+      "mediaRange": [
+        0,
+        46.5799
+      ],
+      "callbacks": 1397,
+      "motionPairs": 465,
+      "maxGapSeconds": 0.0334,
+      "traceSHA256": "9a40146189cffc265940b8b9c9046721d5cd38827513161d8b2686339e87be3f"
+    },
+    {
+      "watch": "YrtCnL62pB8",
+      "mediaRange": [
+        0,
+        48.9489
+      ],
+      "callbacks": 1461,
+      "motionPairs": 487,
+      "maxGapSeconds": 0.2669,
+      "traceSHA256": "5e60dde2c3cab065a3ab9a94f9b759a7e5edb47d18b80c03240b8e87f589dfeb"
+    },
+    {
+      "watch": "YrtCnL62pB8",
+      "mediaRange": [
+        119.9865,
+        162.9962
+      ],
+      "callbacks": 1290,
+      "motionPairs": 430,
+      "maxGapSeconds": 0.0334,
+      "traceSHA256": "48f0bd2e2afcea94a9508348dee7dbfaacd163843ce0ab583a76cd92631a571b"
+    },
+    {
+      "watch": "YrtCnL62pB8",
+      "mediaRange": [
+        157.9912,
+        200.834
+      ],
+      "callbacks": 1285,
+      "motionPairs": 428,
+      "maxGapSeconds": 0.0334,
+      "traceSHA256": "5002eb20104cae1669ce85db663641798da30dad934cd4ec997043c03df97723"
+    },
+    {
+      "watch": "YrtCnL62pB8",
+      "mediaRange": [
+        196.9968,
+        239.9397
+      ],
+      "callbacks": 1288,
+      "motionPairs": 429,
+      "maxGapSeconds": 0.0334,
+      "traceSHA256": "ef8fa634cdbc6deb71200d2637711ee8a33bacc58ad06f8662e1f0e1ad2639dc"
+    },
+    {
+      "watch": "YrtCnL62pB8",
+      "mediaRange": [
+        235.9691,
+        278.1112
+      ],
+      "callbacks": 1264,
+      "motionPairs": 421,
+      "maxGapSeconds": 0.0334,
+      "traceSHA256": "32e5f0e9056a96068a4eca8671c6b9f2c1a2830049e4162d729e7408520c3b9d"
+    },
+    {
+      "watch": "YrtCnL62pB8",
+      "mediaRange": [
+        271.9717,
+        291.5579
+      ],
+      "callbacks": 588,
+      "motionPairs": 195,
+      "maxGapSeconds": 0.0334,
+      "traceSHA256": "bab33f2c371c602d9735d6d0d3f7874fc367a4c1cb1b09ee0e691c91e4b69c4f"
+    },
+    {
+      "watch": "YrtCnL62pB8",
+      "mediaRange": [
+        42.9763,
+        85.9525
+      ],
+      "callbacks": 1289,
+      "motionPairs": 429,
+      "maxGapSeconds": 0.0334,
+      "traceSHA256": "25a7e0bc0ce4f62b7bae4df3c239fa16a03c4878367f5955f054a58dc02f6cfe"
+    },
+    {
+      "watch": "YrtCnL62pB8",
+      "mediaRange": [
+        80.9809,
+        123.8904
+      ],
+      "callbacks": 1287,
+      "motionPairs": 429,
+      "maxGapSeconds": 0.0334,
+      "traceSHA256": "e61596dd4e898fde42975bcfa6000af5b8106e9b167e3ba9379b78e530578d5d"
+    },
+    {
+      "watch": "2V2oYTVFOkw",
+      "mediaRange": [
+        24,
+        66.2
+      ],
+      "callbacks": 1264,
+      "motionPairs": 422,
+      "maxGapSeconds": 0.0667,
+      "traceSHA256": "a896ab3361105e20d7995ac8dcd2dcfc52470fdc3e91e99c36e9c2a6f5fddc68"
+    },
+    {
+      "watch": "2hBK52i5Hb0",
+      "mediaRange": [
+        235.9691,
+        278.3781
+      ],
+      "callbacks": 1256,
+      "motionPairs": 421,
+      "maxGapSeconds": 0.1334,
+      "traceSHA256": "6856c9c7a9e811e033cd4b25108d170637dc39e737919483a17b00a0a31af935"
+    },
+    {
+      "watch": "ItcLxQ0xwxk",
+      "mediaRange": [
+        0,
+        42.409
+      ],
+      "callbacks": 1228,
+      "motionPairs": 413,
+      "maxGapSeconds": 0.7341,
+      "traceSHA256": "1d13d1909b7e0bf9da63a2b9bbd0afe09ae6443e016c900729b1ea854b410d2d"
+    },
+    {
+      "watch": "ItcLxQ0xwxk",
+      "mediaRange": [
+        37.9713,
+        72.7727
+      ],
+      "callbacks": 1042,
+      "motionPairs": 347,
+      "maxGapSeconds": 0.1001,
+      "traceSHA256": "01ac8976f22597d6ad2499dd3ee22ba36b88a83671effaeb55df4d26d0cb4e72"
+    }
+  ],
+  "windows": [
+    {
+      "watch": "2V2oYTVFOkw",
+      "seconds": [
+        34,
+        41
+      ],
+      "pairs": 69,
+      "maxPairSeconds": 0.1,
+      "medianMovingPct": [
+        50,
+        40.48
+      ],
+      "medianDifference": [
+        17.95,
+        17
+      ],
+      "medianResidual": [
+        14.25,
+        13.87
+      ]
+    },
+    {
+      "watch": "ItcLxQ0xwxk",
+      "seconds": [
+        23,
+        27
+      ],
+      "pairs": 39,
+      "maxPairSeconds": 0.1001,
+      "medianMovingPct": [
+        70,
+        57.14
+      ],
+      "medianDifference": [
+        18.99,
+        9.39
+      ],
+      "medianResidual": [
+        10.95,
+        5.02
+      ]
+    },
+    {
+      "watch": "ItcLxQ0xwxk",
+      "seconds": [
+        36,
+        41
+      ],
+      "pairs": 49,
+      "maxPairSeconds": 0.1001,
+      "medianMovingPct": [
+        93.33,
+        95.24
+      ],
+      "medianDifference": [
+        27.39,
+        29.39
+      ],
+      "medianResidual": [
+        14.77,
+        14.26
+      ]
+    },
+    {
+      "watch": "2hBK52i5Hb0",
+      "seconds": [
+        254,
+        257
+      ],
+      "pairs": 28,
+      "maxPairSeconds": 0.1335,
+      "medianMovingPct": [
+        86.67,
+        86.9
+      ],
+      "medianDifference": [
+        10.87,
+        10.06
+      ],
+      "medianResidual": [
+        6.45,
+        5.89
+      ]
+    }
+  ]
+}

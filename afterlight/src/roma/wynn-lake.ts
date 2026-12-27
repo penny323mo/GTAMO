@@ -176,7 +176,7 @@ function layout(hardware:Form,lights:Form){
  const rays:Jet[]=[]
  // The outer display is a curved curtain facing the main lobby. Concentric
  // inner rings cross it in projection rather than spraying across the path.
- for(const [radius,count,high,drift,origin,spread] of [[4.1,12,15.1,3.3,0,tau],[7.2,10,10.2,-6.3,.23,tau],[10.65,22,8.5,9.53,.48,tau],[21.2,18,6.93,-12.26,.112,3.17]]){
+ for(const [radius,count,high,drift,origin,spread] of [[4.1,12,15.1,3.3,0,tau],[7.2,10,10.2,-6.3,.23,tau],[10.65,22,8.5,9.53,.48,tau],[21.2,18,6.93,-12.26,.112,3.17],[1.37,12,19.4,1.05,.148,tau]]){
    for(let i=0;i<count;i++){
      const a=origin+spread*i/count,ux=cos(a),uz=sin(a)
      const x=cx+radius*ux,z=cz+radius*uz
@@ -249,29 +249,39 @@ function columns(parent:Group,rays:Jet[]){
    const tick=close?time:Math.floor(time*14)/14
    if(previous===tick&&previousWet===wet&&previousNight===night&&previousClose===close)return
    previous=tick;previousWet=wet;previousNight=night;previousClose=close
+   // A central rise gives way to a broad fan, then a ripple runs along the
+   // shore. The pressure envelopes are continuous functions of the show clock.
+   const beat=tick*.566+.71,swelling=.5+.5*cos(beat)
+   const lift=swelling*swelling*(3-2*swelling),timeAngle=tick*.84
+   const surge=.53+.47*(.5+.5*sin(tick*.557-1.2))
    for(let k=0;k<rays.length;k++){
-     const s=rays[k],phase=s.angle,timeAngle=tick*.84
+     const s=rays[k],phase=s.angle
      const pulse=.5+.5*sin(timeAngle*1.17+phase*2)
-     const surge=.53+.47*(.5+.5*sin(tick*.557-1.2))
-     const height=s.height*surge*(.42+.58*pulse)
-     // The arc is parabolic. The spray uses the mean head for flight time.
-     // Scaling an absolute clock by the changing height would cause flicker.
+     const centre=s.height>18,petal=s.height>14&&!centre
+     const target=centre?(.19+.81*lift)*(.936+.064*pulse):
+       petal?(.56+.36*pulse)*(1-lift)+lift*(1.139+.067*sin(phase*3+beat)):
+       surge*(.42+.58*pulse)
+     const height=s.height*target
+     // Keep fragment clocks independent of instantaneous head. No phase reset
+     // on cull or re-entry, and no division by a zero-reach column at the peak.
      const flight=Math.sqrt(8*s.height*.67/9.81)
      const a=phase+.26*sin(timeAngle+phase)+s.swirl*.241
-     const span=s.reach*(.78+.22*sin(phase+.6*tick))
+     const span=s.reach*(centre?.74+.24*cos(phase-beat):
+       petal?1.178-.851*lift+.073*sin(phase+beat):.78+.22*sin(phase+.6*tick))
      const dx=cos(a)*span,dz=sin(a)*span
      const len=hypot(dx,dz),u=dx/len,v=dz/len
      // Warm pink through violet to aquamarine, with the cooler edge in shade.
      const blue=.5+.5*cos(tick*.57-.62*s.tint+phase)
      const pink=.5+.5*sin(tick*.594+.4*phase)
-     const red=.678+night*(1.68*pink+.292)
-     const green=.841+night*(.43-.92*pink+.24*blue)
-     const cool=.914+night*(blue*1.59-.49)
+     const wash=centre||petal?lift:0
+     const red=.678+night*(1.68*pink+.292+.703*wash)
+     const green=.841+night*(.43-.92*pink+.24*blue+.86*wash)
+     const cool=.914+night*(blue*1.59-.49+.31*wash)
      for(let j=0;j<=steps;j++){
        const t=j/steps,y=.188*(1-t)+.046+4*t*(1-t)*height
        const x=s.x+t*dx,z=s.z+t*dz
        const dy=(1-2*t)*4*height-.188,norm=hypot(dy,len)
-       const radius=j===steps?.027:(s.height>14?.119:.083)*(.66+t*1.25+.14*cos(phase+j-tick*8))
+       const radius=j===steps?.027:(centre?.158:petal?.122:.083)*(.66+t*1.25+.14*cos(phase+j-tick*8))
        const h=radius*dy/norm,w=radius*len/norm
        const i=k*samples+j*sides
        pos.setXYZ(i,x+v*radius,y,z-u*radius)

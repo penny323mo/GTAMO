@@ -1,10 +1,18 @@
 import type {Point,Road} from '../world/types.ts'
 
+// The two old bridge slip roads are tagged secondary like the deck.
+// Treat only the actual surface fork, never a nearby underpass or flyover.
+export function carvalhoArm(r:Road){
+  return r.kind==='secondary'&&r.oneway&&r.lanes===2&&r.width===6.95&&r.access==='no'&&
+    !r.tunnel&&!r.bridge&&!r.layer&&((r.id===173871927&&r.nodes[0]===594810780)||
+    (r.id===183958886&&r.nodes.at(-1)===594810780))
+}
+
 // Only a mapped, shared junction with a ground-level connector can cut
 // an edge. Parallel lanes, crossing bridges and disconnected ways keep it.
 export function forkNeighbours(ground:Map<Road,Float32Array>){
   const links=new Map<number,Road[]>()
-  for(const r of ground.keys())if(r.kind.endsWith('_link'))for(const node of r.nodes){
+  for(const r of ground.keys())if(r.kind.endsWith('_link')||carvalhoArm(r))for(const node of r.nodes){
     let list=links.get(node)
     if(!list)links.set(node,list=[])
     list.push(r)

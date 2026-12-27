@@ -15,6 +15,14 @@ sun='交通事務局 3548/2026 · 12 月 16 至 31 日 18C01 附近重鋪行人�
 light='交通事務局 2882/2026 · 仙德麗街等照明維修及 12 月 29 至 31 日夜間改道安排，未有完工相。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=276855'
 bay='未核實站位改動及行人隧道工程完工後的白線和實際通行淨空'
 sources={
+    'guia':reference('roma/guia','炮台平台約 90 米，塔身採 15 米，其他資料列 18.3 米。未取得山體實測高程及近期同角度攝影',
+        '未核實維修竣工狀態及臨時設施。https://geomatics.dsscu.gov.mo/images/geographical_geodetic_control/tripoints2/AB07.jpg'),
+    'yoho':reference('roma/yoho','封頂記錄指地上 18 層，仲量聯行指逾 70 米。女兒牆高度 72.1 米、落客層及橋樑細部屬估算',
+        '未取得驗收後立面尺寸與同角度拍攝日期。https://www.yohogroup.com/hotel/YOHOTreasureIsland'),
+    'amaralPortals':reference('roma/amaral-landing','出入口依據地下步道、樓梯與升降機定位，P4 屋頂及立面、玻璃角度及指示牌未有工程後量測',
+        '2025-02-13 市政署公告分階段第三期優化工程，部分行人道及行人隧道維修，缺帶拍攝日期的完工近照。https://www.gcs.gov.mo/news/detail/zh-hant/N25BM6d97A'),
+    'amaral':reference('roma/amaral','玻璃扇片、風塔、樹池及配色按多角度相片估算，缺最近完工後帶方位的同位實拍',
+        '市政署 2026-10-07 公布部分綠化帶重整，計劃 10 月下旬完成，未見同角度竣工量測。https://www.gov.mo/zh-hant/news/1272086/'),
     'amizadeFuel':reference('roma/amizade-fuel','用地與頂篷輪廓不同，梁底、機位和後場為估算。缺 2026 年同角度近照及永久車流確認',
         '交通事務局 3075/2026 涉及上海街通往友誼大馬路的臨時管制，未能證明油站改建。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=277255',[
         photo(187278055,'2020-04-28 03:43:14','2026-03-28T12:19:45Z',113.547692,22.190354),

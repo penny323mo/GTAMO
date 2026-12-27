@@ -5,6 +5,8 @@ import './ui/street-play.css'
 import './ui/service.css'
 import './ui/opening.css'
 import './ui/journey.css'
+import {presentSteps} from './sim/presentation.ts'
+import {strikeProbe} from './actors/strike-probe.ts'
 import {chooseJourney,freshProgress,optionsDialog,readOptions,rememberRoma,settingsMessage,storeOptions,type Options} from './ui/journey.ts'
 import {trackOpening,retryAfterInstall} from './ui/opening.ts'
 import {StreetSave} from './persistence/street-save.ts'
@@ -12,8 +14,10 @@ import {StreetSession} from './life/street-session.ts'
 import {arrivalFixtures,resolveArrival} from './life/arrival.ts'
 import {createServiceMarker} from './ui/service-marker.ts'
 import {updateService} from './ui/service.ts'
+import {updateContact} from './ui/contact-mark.ts'
 import {driveReadout,streetHUD} from './ui/street-play.ts'
 import {StreetPlay} from './life/street-play.ts'
+import {DoorBoard,doorLook,doorFrame} from './actors/door-board.ts'
 import {StreetFleet} from './life/player-fleet.ts'
 import {proportions} from './actors/appearance.ts'
 import {loadLead,type Lead} from './actors/lead.ts'
@@ -34,8 +38,10 @@ import {entryPoint,findWalk,walkAt,walks,walkFloor as streetGround,type Walk} fr
 import {Waterfront,Zone} from './render/zone.ts'
 import {VehicleSupport} from './sim/vehicle-support.ts'
 import {MotorCamera} from './render/motor-camera.ts'
+import {EncounterFraming} from './render/encounter-framing.ts'
 import {ChaseCamera} from './render/chase.ts'
 import {Physics} from './sim/physics.ts'
+import {FootClearance} from './actors/foot-clearance.ts'
 import {Walker} from './sim/walk.ts'
 import {Motor,type VehicleKind} from './sim/motor.ts'
 import {Controls,el} from './ui/input.ts'
@@ -105,6 +111,7 @@ class Game {
   serviceMarker=lab?undefined:createServiceMarker(el('routeService'))
   input=new Controls(()=>{this.session?.cancel();if(!this.drive)this.player.stopOnSurfaceChange()})
   physics=new Physics()
+  private footRoom=new FootClearance(this.physics)
   hero:Lead
   inspection?:()=>void
   pools:ContactPools
@@ -112,6 +119,7 @@ class Game {
   player=new Walker(this.physics,...spawn)
   cars=(lab?initialFleet:[]).map(([kind,x,z,yaw,color])=>({motor:new Motor(this.physics,kind,x,z,yaw),model:createVehicle(kind,color)}))
   drive?:Motor
+  private boarding?:DoorBoard
   life?:StreetLife
   play?:StreetPlay
   lastPose=0
@@ -124,6 +132,7 @@ class Game {
   waterfront?:Waterfront
   focus=new Vector3()
   chase=new ChaseCamera()
+  framing=new EncounterFraming()
   carCamera=new MotorCamera()
   support=new VehicleSupport()
   target:Point=[52,-7.35]
@@ -140,6 +149,7 @@ class Game {
   accumulator=0
   request=0
   debug=new URLSearchParams(location.search).get('diagnostics')==='1'
+  private readonly traceContact=this.debug&&new URLSearchParams(location.search).get('contacts')==='1'
   constructor(view:Display,kernel:RoadKernel,stream:Stream,data:MapData,materials:Surfaces,hero:Lead,session?:StreetSession){
     this.session=session
     this.hero=hero
@@ -188,7 +198,7 @@ class Game {
       this.player.place(...spawn,spawnY)
       this.input.yaw=Math.PI/2;this.input.pitch=.087
       this.applyOptions(preferences)
-      el('manual').innerHTML='步行時拖動畫面轉鏡。駕駛時鏡頭跟車，停定後繼續按住煞車就會倒車。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低 · R 維修 · M 導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
+      el('manual').innerHTML='步行時拖動畫面轉鏡。駕駛時鏡頭跟車，停定後繼續按住煞車就會倒車。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低 · J 拉司機 · R 維修 · M 導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
     }
     if(!lab&&data.scenery&&data.resident){
       const atlas=el('atlas')
@@ -211,7 +221,7 @@ class Game {
       try{this.enterDistrict(v)}catch(e){fail(e)}
     }
     this.stream.onPath=p=>{this.route=p??[]}
-    el('engine').textContent=view.backend+' · 工程試景'
+    el('engine').textContent=view.backend
     el('menu').onclick=()=>this.pause(true)
     el('resume').onclick=()=>this.pause(false)
     const reportOptions=(stored:boolean)=>{
@@ -278,13 +288,14 @@ class Game {
   }
   openGuide(){
     if(this.paused&&el('pause').hidden||this.inspection||this.pendingWalk||!this.guide||this.guide.active)return
-    this.play?.cancelActions();this.session?.cancel()
+    this.play?.cancelActions();this.framing.reset();this.session?.cancel()
     this.input.reset();this.input.active=false
     this.paused=true;this.accumulator=0
     this.guide.open(this.current,!!this.drive)
   }
   travel(stop:Walk){
     if(this.pendingWalk)return
+    this.boarding=undefined
     this.play?.leave(this.drive);this.drive=undefined;this.input.driving=false;this.session?.cancel()
     this.input.reset();this.input.active=false
     this.pendingWalk=stop
@@ -318,7 +329,7 @@ class Game {
       // Only guide travel updates an existing checkpoint. A shared initial view is a visit.
       if(!this.firstFrame||!save?.revision)this.session?.arrive(destination.id)
       this.input.yaw=this.player.yaw=destination.yaw;this.input.pitch=destination.pitch
-      this.hero.reset();this.chase.reset()
+      this.hero.reset();this.chase.reset();this.framing.reset()
       this.pendingWalk=undefined;this.guide?.finish()
       this.input.active=true;this.pause(document.hidden)
       this.hud()
@@ -333,7 +344,7 @@ class Game {
     if(!lab){this.play?.encounters.reset();this.travel(walks[0]);return}
     if(this.drive){this.drive.seated=false;this.drive.speed=0;this.drive=undefined}
     this.view.scene.add(this.hero.root)
-    this.player.place(...spawn,spawnY);this.hero.reset();this.chase.reset()
+    this.player.place(...spawn,spawnY);this.hero.reset();this.chase.reset();this.framing.reset()
     this.input.yaw=this.player.yaw=Math.PI/2-(lab?.115:0);this.input.pitch=lab?.15:.087
     this.stream.focus(...spawn,true);this.pause(false)
   }
@@ -345,7 +356,7 @@ class Game {
     if(this.inspection||this.pendingWalk||this.guide?.active)return
     if(value)this.view.backdrop.invalidate()
     if(value&&!this.paused){
-      this.play?.cancelActions();this.session?.cancel()
+      this.play?.cancelActions();this.framing.reset();this.session?.cancel()
       if(this.session)this.serviceHUD()
     }
     this.paused=value
@@ -404,17 +415,20 @@ class Game {
     }else notice('行近街坊或車門再試')
   }
   step(){
-    const scene=this.zone!.data,ctrl=this.input
+    const scene=this.zone!.data,ctrl=this.input,grab=this.life?.pulling
     if(lab&&ctrl.take('KeyE'))this.interact()
     if(this.play){
       const prior=this.drive,service=ctrl.take('KeyR')
+      if(this.boarding?.locked)ctrl.take('KeyE')
       this.drive=this.play.input(ctrl,prior)
-      if(service&&prior&&prior===this.drive)this.requestService(prior)
+      if(service&&prior&&prior===this.drive&&!this.boarding?.locked)this.requestService(prior)
       if(prior!==this.drive){
+        if(!this.drive||!this.boarding?.begin(this.drive,this.hero,this.player,this.view.camera,this.focus))this.boarding=undefined
+        if(this.boarding){clearTimeout(noticeTimer);el('toast').hidden=true}
         if(this.drive)this.session?.board(this.drive,this.curbSeed)
         else this.session?.cancel()
         this.pedals.reset();this.braking=false
-        this.chase.reset();this.carCamera.reset()
+        this.chase.reset();this.framing.reset();this.carCamera.reset()
         this.hero.reset()
         this.hud()
       }
@@ -427,11 +441,12 @@ class Game {
       this.player.step({yaw:ctrl.yaw,forward:locked?0:ctrl.forward,right:locked?0:ctrl.right,
         run:ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held},dt)
     }
-    const cmd=this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt):
+    const cmd=this.boarding?.locked?{brake:true}:this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt):
       {forward:ctrl.forward,right:ctrl.right,brake:ctrl.down('Space')}
     this.braking=!!cmd.brake
     for(const {motor} of this.cars)motor.step(cmd,dt,scene)
     this.play?.fleet?.curb?.motor.step(cmd,dt,scene)
+    if(this.boarding&&!this.boarding.tick(dt,this.player))this.boarding=undefined
     const ground=surface(scene.district,scene.altitude,a.x,a.z,this.drive?a.y:this.player.ground)
     const h=this.waterfront?.motion.settle(a,x,z,ground)??ground
     if(h.kind==='sea'){
@@ -440,28 +455,51 @@ class Game {
     }else if(this.drive)this.drive.y=lab?h.y:streetGround(a.x,a.z)??h.y
     else if(!lab)this.player.followGround(streetGround(a.x,a.z)??h.y)
     else this.player.ground=h.y
-    if(!this.drive)this.chase.update(this.view.camera,this.focus,this.player,ctrl,this.hero.root.scale.y,this.zone!.obstacles,dt)
+    if(!this.drive){
+      const g=this.life?.pulling
+      // Let the existing collision-aware boom swing round with the player.
+      // Look input remains untouched for boarding, cancellation or a manual drag.
+      const assisted=performance.now()-ctrl.lastLook>720
+      const look=assisted&&g?doorLook(this.player,g.car,g.phase==='pull'?g.progress:-1,g.elapsed,ctrl):
+        assisted&&this.boarding?this.boarding.look:
+        this.framing.update(dt,this.player,ctrl,this.play?.opponent,this.view.camera.aspect)
+      this.chase.update(this.view.camera,this.focus,this.player,look,this.hero.root.scale.y,this.zone!.obstacles,dt)
+    }
     this.life?.step(dt,this.player,this.drive,{x,z})
     if(this.play&&this.drive){
       const model=this.play.fleet?.curb?.model??this.cars.find(c=>c.motor===this.drive)?.model
       this.support.update(this.drive,scene,dt,model?.root)
     }
     this.play?.advance(dt,this.drive)
+    if(grab?.progress===1){
+      const ride=this.cars.at(-1)
+      if(ride?.model.root.userData.unoccupied&&ride.model.root.userData.id===grab.car.id)
+        this.boarding=new DoorBoard(ride.motor)
+    }
     this.session?.tick(dt,this.drive,this.curbSeed)
     if(this.drive)ctrl.yaw=this.drive.yaw
     this.stream.focus(a.x,a.z)
     this.age+=dt;this.hour=(this.hour+dt/110)%24
+  }
+  private poseWalker=()=>{
+    if(this.drive)return
+    const p=this.player,root=this.hero.root
+    root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw
+    this.hero.pose({time:this.age,speed:p.speed,action:p.action,ground:lab?undefined:this.zone!.street.footGround,
+      clearance:p.action==='walk'||p.action==='run'||p.action==='idle'?
+        this.footRoom.at(p,this.cars,this.life?.traffic?.cars,this.play?.fleet?.curb?.motor):undefined,
+      phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})
   }
   draw(){
     const {camera,renderer,scene}=this.view,a=this.current,p=this.player,ctrl=this.input
     const driving=this.drive
     const night=nightFactor(this.hour)
     const root=this.hero.root
-    if(driving)this.hero.pose({time:this.age,speed:driving.speed,vehicle:driving.kind,action:'drive',steer:driving.steer})
-    else{
-      root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw
-      this.hero.pose({time:this.age,speed:p.speed,action:p.action,ground:lab?undefined:this.zone!.street.footGround,
-        phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})
+    if(driving){
+      this.hero.pose({time:this.age,speed:driving.speed,vehicle:driving.kind,action:'drive',steer:driving.steer})
+      this.boarding?.pose()
+    }else{
+      this.poseWalker()
       this.play?.pose(this.age-this.lastPose,root)
     }
     const elapsed=this.age-this.lastPose
@@ -479,8 +517,9 @@ class Game {
     }
     const yaw=ctrl.yaw
     if(driving){
-      this.chase.reset()
+      this.chase.reset();this.framing.reset()
       this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed,this.life?.traffic?.cars)
+      if(this.carCamera.safe)this.boarding?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
     }else if(!this.chase.safe){
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
     }
@@ -506,6 +545,7 @@ class Game {
       this.mini.draw(this.zone!.data.district,a,a.yaw,bearing,!!driving,performance.now(),
         driving?.kind==='car'&&this.session?repairPoint:undefined)
     }
+    if(this.play)updateContact(this.play,camera)
     if(this.frames%4===1)this.hud()
     else if(driving&&this.play)driveReadout(driving.speed)
     const ndc=new Vector3(this.target[0],2.43,this.target[1]).project(camera)
@@ -518,8 +558,13 @@ class Game {
       output.dataset.frame=String(this.frames)
       let people=0
       scene.traverseVisible(o=>{if(o.userData.person)people++})
-      output.textContent=JSON.stringify({mode:'street',look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
+      const id=this.traceContact?this.play?.encounters.hud.targetId:undefined
+      const resident=id===undefined?undefined:this.life?.residentModel(id)
+      const contact=resident&&id!==undefined?strikeProbe(this.hero,resident,this.play?.encounters.playerPose,
+        this.play?.encounters.npcPose(id)):undefined
+      output.textContent=JSON.stringify({mode:'street',contact,look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
         speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,zoneId:this.zone!.data.id,retained:!!this.zone!.resident,roma:!!this.zone!.roma,ground:p.ground,
+        boarding:driving?this.boarding?.progress:undefined,doorFrame:doorFrame(this.hero,this.life?.root,this.life?.pulling,this.boarding),
         camera:camera.position.toArray(),safeCamera:driving?this.carCamera.safe:this.chase.safe,target:this.focus.toArray(),backend:this.view.backend,
         service:this.session?.state(driving,this.curbSeed),life:this.life?.stats??null,streetPlay:this.play?.diagnostics(driving)??null,age:this.age,drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
         geo:renderer.info.memory.geometries,textures:renderer.info.memory.textures,clock:this.hour,wet:this.wet})
@@ -537,7 +582,11 @@ class Game {
     if(pt.textContent!==portuguese)pt.textContent=portuguese
     const time=String(Math.floor(this.hour)).padStart(2,'0')+':'+String(Math.floor(this.hour*60)%60).padStart(2,'0')
     if(el('clock').textContent!==time)el('clock').textContent=time
-    if(this.play){streetHUD(this.play.state(this.drive),this.drive);this.serviceHUD();return}
+    if(this.play){
+      const state=this.play.state(this.drive)
+      if(this.boarding?.locked){state.action='none';state.prompt='入座中'}
+      streetHUD(state,this.drive);this.serviceHUD();return
+    }
     const metres=Math.round(Math.hypot(this.target[0]-p.x,this.target[1]-p.z))
     el('distance').textContent=metres+' m'
     radar(d,p,this.input.yaw,this.target,this.route,this.cars.map(c=>c.motor))
@@ -549,14 +598,17 @@ class Game {
     el('context').hidden=!prompt
     el('context').textContent=(matchMedia('(pointer:coarse)').matches?'按互動鍵　':'E　')+prompt
   }
+  private advanceFrame=()=>{
+    this.step()
+    return !this.drive&&(this.play?.encounters.impactFrame===true||this.life?.holdLatch(dt)===true)
+  }
   loop=(now:number)=>{
     const elapsed=Math.min(.15,Math.max(0,(now-this.last)/1000))
     this.last=now
     if(this.input.take('KeyM'))this.openGuide()
     if(this.input.take('Escape') || this.paused && this.input.take('Enter'))this.pause(!this.paused)
     if(!this.paused){
-      this.accumulator+=elapsed
-      while(this.accumulator>=dt){this.step();this.accumulator-=dt}
+      this.accumulator=presentSteps(this.accumulator+elapsed,dt,this.advanceFrame,this.poseWalker)
       this.draw()
     }else if(this.view.backdrop.take(!document.hidden&&!this.inspection&&!this.pendingWalk&&!!this.zone)){
       // A first arrival can finish loading while Safari is in the background.

@@ -34,6 +34,43 @@ function fixture(t){
  t.after(()=>{play.dispose();hero.dispose();parked.dispose();world.dispose()})
  return {play,world,scene,life,tick,people,keys,player,notices,held,get drive(){return drive}}
 }
+test('a free hand tap turns towards a visible resident without a talk prompt and releases framing after a cancel',t=>{
+ const f=fixture(t),p=f.player
+ p.yaw=f.keys.yaw=0
+ const n={id:804,x:p.x+1.06,y:p.y,z:p.z+.54,yaw:-1,visible:true,activity:'walk',speed:0}
+ f.people.push(n)
+ f.tick();f.tick(1,'KeyF')
+ assert.equal(f.play.opponent,n)
+ f.tick(10)
+ assert.equal(f.play.state().targetHp,46)
+ assert.equal(f.play.state().impact?.kind,'strike')
+ f.play.cancelActions()
+ assert.equal(f.play.opponent,undefined)
+ n.z=p.z-.46
+ f.tick(12,'KeyG');f.tick(7)
+ assert.equal(f.play.state().hostiles,0)
+ assert.equal(f.play.state().impact,undefined)
+})
+test('the same assisted aim drives HUD and live prop contact, and never selects behind the camera',t=>{
+ const f=fixture(t),p=f.player
+ p.yaw=f.keys.yaw=Math.PI/2
+ const n={id:806,x:p.x+4.15,y:p.y,z:p.z-.62,yaw:0,visible:true,activity:'walk',speed:0}
+ f.people.push(n)
+ f.tick(1,'KeyE');f.tick(50)
+ assert.equal(f.play.props.held?.kind,'can')
+ assert.equal(f.play.aim?.id,n.id)
+ f.keys.yaw+=Math.PI;f.tick();assert.equal(f.play.aim,undefined)
+ f.keys.yaw-=Math.PI;f.tick(1,'KeyE')
+ const contacts=[]
+ for(let i=0;i<70;i++){
+  f.tick()
+  if(f.play.state().impact?.kind==='throw')contacts.push(f.play.state().targetId)
+ }
+ assert.ok(contacts.length>0)
+ assert.deepEqual([...new Set(contacts)],[n.id])
+ assert.equal(f.play.state().thrown,1)
+})
+
 test('a low rail screening the nearest can leaves a reachable bin selectable and collectible',t=>{
  const f=fixture(t),p=f.player
  p.place(24.7,-9.9,.105)

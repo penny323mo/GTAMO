@@ -5,6 +5,7 @@ import type {Scenery} from '../world/district.ts'
 import {walks} from '../world/walks.ts'
 import {random,tau} from './furnish-form.ts'
 import type {Tree} from './plaza-green.ts'
+import {plantApproach} from './amaral-approach.ts'
 import {artLink} from './arts-link.ts'
 
 type Fence={a:Point;b:Point;edge:number}
@@ -112,5 +113,6 @@ export function streetPlanting(data:Scenery){
    const x=-479.14+sign*(7.66+.84*randomAt()),z=-287.3+j*1.01
    if(clear(x,z))leafy.push([x,z])
  }
- return {trees,leafy,palms,clear}
+ const approach=plantApproach(data,trees,clear)
+ return {trees,leafy,palms,clear,approach}
 }

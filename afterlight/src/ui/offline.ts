@@ -1,3 +1,4 @@
+import {followRelease} from './offline-update.ts'
 import {el} from './input.ts'
 
 const stamp=document.querySelector<HTMLMetaElement>('meta[name="afterlight-release"]')?.content
@@ -77,6 +78,7 @@ export async function enableOffline(){
       if(!stamp||!html||!(await html.text()).includes('<meta name="afterlight-release" content="'+stamp+'">'))
         throw Error('The open document belongs to another release')
       show('ready','可離線遊玩 · '+result.build.slice(0,8))
+      return result.build
     }
     const offlineFail=()=>show('incomplete','離線檔案未齊，請保持連線')
     navigator.serviceWorker.addEventListener('controllerchange',()=>{void sync().catch(offlineFail)})
@@ -91,6 +93,7 @@ export async function enableOffline(){
     registration.addEventListener('updatefound',()=>monitor(registration.installing))
     if(registration.waiting)el('upgrade').hidden=false
     await attachControl(registration,root)
-    await sync()
+    const build=await sync()
+    if(build)followRelease(registration,root,build,el('upgrade'))
   }catch{show('incomplete','離線檔案未齊，請保持連線')}
 }

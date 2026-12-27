@@ -1,6 +1,10 @@
+import {createWestRefuge,inWestMedian} from '../roma/roma-west-refuge.ts'
+import {alamedaWay,alamedaMin,alamedaMax} from '../roma/alameda-profile.ts'
+import {mappedWest,westEnd,eastEnd} from '../roma/roma-west-profile.ts'
 import {kerb,KerbSteps} from './kerb-step.ts'
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
+import {createFrancisco} from '../roma/francisco-viaduct.ts'
 import {createNamVanCrossing} from '../roma/nam-van-crossing.ts'
 import {sunApproach} from '../roma/sun-traffic.ts'
 import {paintSunStop,walkLine,walkLines,type WalkLines,type SunStop} from '../roma/sun-stop.ts'
@@ -17,7 +21,8 @@ import {paintFerreiraCrossings} from '../roma/ferreira-crossings.ts'
 import {openPlazaDrives} from '../roma/plaza-drives.ts'
 import {lawnTile} from '../roma/plaza-stone.ts'
 import {estuary} from './estuary.ts'
-import {forkNeighbours,forkSpans} from './fork-edges.ts'
+import {surveyedMultiLane,isAmaralRing} from '../world/lane-position.ts'
+import {carvalhoArm,forkNeighbours,forkSpans} from './fork-edges.ts'
 import {Streetscape} from '../city/streetscape.ts'
 import {DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
 import type {View} from '../world/stream.ts'
@@ -45,8 +50,10 @@ export class Avenue extends Group {
   private view:View
   private reclaimed?:ReturnType<typeof createReclaimedLanes>
   private presidente?:ReturnType<typeof presidenteStop>
+  private francisco?:ReturnType<typeof createFrancisco>
+  private hasWestRefuge=false
   private fullStreet:boolean
-  constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false,islets:Feature[]=[]){
+  constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false,islets:Feature[]=[],romaWest=false){
     super()
     this.view=view;this.fullStreet=fullStreet
     this.dressing=new Streetscape({...view,district:{...view.district,stops:[]}})
@@ -76,6 +83,12 @@ export class Avenue extends Group {
         this.obstacles.push(...island.obstacles)
       }
     }
+    const marques=romaWest&&createWestRefuge(d.roads)
+    if(marques){
+      this.hasWestRefuge=true
+      this.add(marques.mesh)
+      this.obstacles.push(...marques.colliders)
+    }
     const crossing=walkLines(d.crossings,d.paths)
     const junctions=new Map<number,number>()
     for(const r of d.roads)for(const id of r.nodes)junctions.set(id,(junctions.get(id)??0)+1)
@@ -86,6 +99,14 @@ export class Avenue extends Group {
     const flat=new Map<Road,Float32Array>()
     for(const r of d.roads){
       if(r.id===replacedWay)continue
+      if(romaWest&&mappedWest(r)){
+        // The inset parking courts and walking strips have one geometry
+        // owner. Only retain the short connections to the intersecting ways.
+        for(const [a,b] of [[r.points[0][0],westEnd],[eastEnd,r.points[4][0]]]){
+          streets.polygon([[a,-3.1],[b,-3.1],[b,3.1],[a,3.1]],-.008,2.05)
+        }
+        continue
+      }
       const half=r.width/2
       const strip=ribbonData(kernel,r,alt,-half,half)
       if(isGardenPath(r.id)){
@@ -98,6 +119,8 @@ export class Avenue extends Group {
     paintFerreiraCrossings(streets,this.props,d,alt,replacedWay)
     const refuge=createCidadeRefuge(d,alt,flat,replacedWay)
     if(refuge){this.add(refuge.mesh(this.walk));refuge.paint(this.props)}
+    this.francisco=createFrancisco(d.roads,d.paths,alt,kernel,replacedWay)
+    if(this.francisco){this.add(this.francisco.mesh);this.obstacles.push(...this.francisco.obstacles)}
     const forks=forkNeighbours(flat)
     const square=scienceSquare(d,flat,replacedWay)
     if(square){
@@ -105,7 +128,8 @@ export class Avenue extends Group {
       this.squareLights=square.weather;this.lamps.push(...square.lamps)
     }
     for(const r of d.roads){
-      if(r.id===replacedWay||square?.owns(r)||isGardenPath(r.id)||isMarineRoad(r)||(junction&&sunCrossLink(r.id)))continue
+      if((romaWest&&mappedWest(r))||r.id===replacedWay||square?.owns(r)||isGardenPath(r.id)||isMarineRoad(r)||(junction&&sunCrossLink(r.id)))continue
+      if(this.francisco?.owns(r))continue
       this.details(r,crossing,junctions,control?.stop,forks.get(r),square?.arm(r),refuge?.opening(r))
     }
     openPlazaDrives(ground,water,d.roads,alt,replacedWay,streets)
@@ -145,6 +169,9 @@ export class Avenue extends Group {
     const art=island??artsCrossing(r,alt)
     const edge=r.width/2
     let travelled=0
+    const alameda=this.hasWestRefuge&&r.id===alamedaWay&&r.oneway&&r.lanes===3&&r.width===10.1
+    const clearMedian=(x:number,z:number)=>!this.francisco?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z)&&
+      !(alameda&&x> -146&&z>=alamedaMin&&z<=alamedaMax))
     const furniture=r.kind!=='service' && !r.tunnel
     for(let i=1;i<r.points.length;i++){
       const a=r.points[i-1],b=r.points[i],len=distance(a,b)
@@ -177,7 +204,15 @@ export class Avenue extends Group {
       if(!approach&&hi-lo>.4 && Math.abs(y1-y0)<.16){
         for(const s of [-1,1]){
           const spans=fork?forkSpans(fork,a,u,v,s,edge,lo,hi):[[lo,hi]]
-          for(const [from,to] of spans){
+          for(const [left,right] of spans){
+            let from=left,to=right
+            // Only trim the east return beside the two recessed parking
+            // bays. Preserve the opposite kerb and the rest of each span.
+            if(alameda&&s<0&&v>.99){
+              const begin=(alamedaMin-a[1])/v,last=(alamedaMax-a[1])/v
+              if(from>=begin&&from<last)from=last
+              else if(to>begin&&to<=last)to=begin
+            }
             const span=to-from,centre=(from+to)/2
             if(span<=.4)continue
             place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
@@ -188,7 +223,18 @@ export class Avenue extends Group {
           }
         }
       }
-      if(!r.oneway||r.lanes>1){
+      if(surveyedMultiLane(r)){
+        // Continue interrupted dashes either side of short OSM segments.
+        // The roundabout keeps through dividers at the diverging exits.
+        const ring=isAmaralRing(r)
+        const lower=Math.max(ring?0:start,clear?.[0]??0,crossings.has(r.nodes[i-1])?walkLine.edge+.25:0)
+        const upper=Math.min(ring?len:end,clear?.[1]??len,crossings.has(r.nodes[i])?len-walkLine.edge-.2:len)
+        for(let l=2-travelled%5.6;l<len+1.125;l+=5.6){
+          const l0=Math.max(l-1.125,lower),l1=Math.min(l+1.125,upper)
+          if(l1-l0>.025)for(let k=1;k<r.lanes;k++)
+            place((l0+l1)/2,r.width*(k/r.lanes-.5),l1-l0,.02,.098,0xeeeae1,.014)
+        }
+      }else if(!r.oneway||r.lanes>1){
         for(let l=2+((5.6-travelled%5.6)%5.6);l<len-1.2;l+=5.6){
           if(l<start || l>end)continue
           const limit=stop&&r.nodes[i]===8676744419?stop.setback+stop.depth/2:walkLine.edge
@@ -196,7 +242,7 @@ export class Avenue extends Group {
           const lo=Math.max(l-1.125,clear?.[0]??0,crossings.get(r.nodes[i-1])?walkLine.edge+.25:0)
           const hi=Math.min(l+1.125,clear?.[1]??len,crossings.get(r.nodes[i])?len-limit-.2:len)
           if(hi-lo>.2){
-            const offsets=split?[-r.width/6,r.width/6]:[0]
+            const offsets=split||alameda?[-r.width/6,r.width/6]:[0]
             for(const offset of offsets)place((lo+hi)/2,offset,hi-lo,.02,.098,0xeeeae1,.014)
           }
         }
@@ -210,22 +256,22 @@ export class Avenue extends Group {
           }
         }else for(let q=-edge+.54;q<edge-.14;q+=.76)place(0,q,2.74,.021,.39,0xebece2,.014)
       }
-      if(room>26 && r.oneway){
+      if(room>26 && r.oneway && !surveyedMultiLane(r)){
         const mid=start+room*.42
         place(mid,0,3,.022,.22,0xf3f2e9,.012)
         for(const s of [-1,1])place(mid+1.13,s*.31,1.48,.023,.23,0xf3f2e9,.013,yaw+s*.51)
       }
-      if(!r.bridge && !r.tunnel && room>11){
+      if(!r.bridge && !r.tunnel && room>11 && !carvalhoArm(r) && r.id!==1463993665){
         for(let j=start+6;j<end-1.5;j+=21){
           const [x,z]=at(j,-edge-.83)
-          if(range(x,z)<148)this.dressing.lamp(x,z,yaw,r)
+          if(range(x,z)<148&&clearMedian(x,z))this.dressing.lamp(x,z,yaw,r)
           if(j+7.8<end){
             const [x,z]=at(j+7.8,-edge-1.04)
-            if(range(x,z)<136)this.dressing.tree(x,z,yaw,r.id+i*11+Math.round(j))
+            if(range(x,z)<136&&clearMedian(x,z))this.dressing.tree(x,z,yaw,r.id+i*11+Math.round(j))
           }
           if(room>33 && j+10<end){
             const [x,z]=at(j+10,edge+1.25)
-            if(range(x,z)<163)this.dressing.tree(x,z,yaw,r.id+Math.round(j))
+            if(range(x,z)<163&&clearMedian(x,z))this.dressing.tree(x,z,yaw,r.id+Math.round(j))
           }
         }
       }

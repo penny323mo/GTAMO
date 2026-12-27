@@ -21,7 +21,7 @@ import {Walker} from '../../src/sim/walk.ts'
 import {freshProgress,resumeAt} from '../../src/ui/journey.ts'
 import {napePreload,selectView} from '../../src/world/district.ts'
 import {CityIndex,contains} from '../../src/world/index.ts'
-import {isMarineRoad,refineMarineRoads} from '../../src/world/marine-roads.ts'
+import {isMarineRoad,refineAmaralApproach,refineMarineRoads} from '../../src/world/marine-roads.ts'
 import {StreetNetwork,testCircuit} from '../../src/world/network.ts'
 import {gradedRoads,makeKernel,surface} from '../../src/world/street.ts'
 import {projectToSegment} from '../../src/world/types.ts'
@@ -51,7 +51,7 @@ function start(id,code,point,look,pitch){
 }
 const starts=[start('art','AB',[127.4,67.05],[177,115],-.175),start('mgm','MJ',[-464,419],[-554,221],-.177)]
 const bytes=readFileSync('public/macao.json.gz'),map=JSON.parse(gunzipSync(bytes))
-map.roads=refineMarineRoads(map.roads)
+map.roads=refineAmaralApproach(refineMarineRoads(map.roads))
 const index=new CityIndex(map),levels=gradedRoads(map.roads),circuit=new StreetNetwork(map).routeThrough(testCircuit)
 const {resident,scenery}=napePreload(index,levels,map.roads.filter(isMarineRoad))
 const tower=map.buildings.find(b=>b.id===605485397)

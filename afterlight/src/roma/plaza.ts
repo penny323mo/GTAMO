@@ -7,6 +7,9 @@ import {entrance} from './plaza-entry.ts'
 import {decks} from './plaza-deck.ts'
 import {greenery} from './plaza-green.ts'
 import {waterGarden} from './plaza-water.ts'
+import {eastGarden} from './plaza-garden.ts'
+import {gardenShade} from './plaza-garden-ground.ts'
+import {plazaArcades} from './plaza-arcades.ts'
 import {gardens} from './plaza-walk.ts'
 import {groundUV} from './plaza-stone.ts'
 
@@ -17,6 +20,9 @@ export function createPlaza(){
  const planting=greenery(root,colliders),updateWater=waterGarden(root,metal)
  const gates=entrance(glass,colliders)
  const stone=gardens(root,metal,glass,colliders,planting)
+ plazaArcades(root,metal,glass,colliders)
+ const garden=eastGarden(root,metal,glass,colliders)
+ stone.aoMap=garden.red.material.aoMap=gardenShade(planting,colliders)
  const bridge=new Mesh(groundUV(decks(metal,colliders).geometry()),stone)
  bridge.name='park · crossings';bridge.receiveShadow=true;bridge.castShadow=true
  const rails=new Mesh(metal.geometry(),new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.633,metalness:.266}))
@@ -39,6 +45,7 @@ export function createPlaza(){
    stone.roughness=.893-.51*wet
    gates.visible=Math.hypot(camera.x+185.45,camera.z-142)<218
    gates.material.roughness=.58-.34*wet
+   garden.update(camera.x,camera.z,wet)
    planting.update(camera.x,camera.z)
    updateWater(camera.x,camera.z,time,wet,night)
   },

@@ -20,6 +20,9 @@ for(const a of JSON.parse(await readFile('design/hero/sources.json','utf8'))){
 const ink=JSON.parse(await readFile('design/hero/ink-source.json','utf8'))
 credit+=ink.name+' by '+ink.author+' · '+ink.license+'\n'+ink.terms+'\n'+ink.source+'\n'
 credit+='https://creativecommons.org/publicdomain/zero/1.0/\n'
+credit+='\n--- Character locomotion · Rokoko free walk and run cycles ---\n'
+credit+='02-walkforward and 05-running-treadmill · measured and retargeted for GTAmo.\n'
+credit+='https://www.rokoko.com/resources/rokoko-mocap-16-free-walk-and-run-cycle-animations\n'
 credit+='\n--- Basis Universal transcoder, Binomial LLC ---\nhttps://github.com/BinomialLLC/basis_universal\n'
 credit+=await readFile('design/basis-apache-2.0.txt','utf8')
 credit+='\n--- GTAmo UI TC · Modified subset of Noto Sans TC · SIL OFL 1.1 ---\n'

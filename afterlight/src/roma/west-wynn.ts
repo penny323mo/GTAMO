@@ -3,9 +3,10 @@ import {edge,edges,locate,type Edge} from './sightline-kit.ts'
 import {at,rnd,tone,type Site,type Vertex} from './west-kit.ts'
 import {arch} from './west-fronts.ts'
 import {cornice,hood,recess,stroke,vestibule} from './west-portals.ts'
-import {wynnPodium} from './west-anchors.ts'
+import {wynnPodium,wynnCourt} from './west-anchors.ts'
+import {encoreEntry,copperDeck,lakeGallery,lakeWing,bayGallery} from './west-wynn-arrival.ts'
 
-export const wynnOpenings=[18,28,29,30,31,32]
+export const wynnOpenings=[1,18,28,29,30,31,32]
 const ochre=0xfac476,white=0xfff7e5,champagne=0xecc580,bronze=0x614631
 const spring=7.43
 
@@ -164,8 +165,8 @@ function hip(s:Site,inner:Point[],top:number,reach:number){
   const outer=(v:Point,d:number):Point=>[v[0]+(v[0]-centre[0])*d,v[1]+(v[1]-centre[1])*d]
   const eave=top>30?26.49:23.61
   const cap=inner.map(p=>outer(p,.06))
-  const b=s.mid.body
-  b.roof(cap,top,0x61383d)
+  const b=s.far.body
+  b.roof(cap,top,0x658b7b)
   for(const f of edges(inner)){
     const a=locate(f,0,0),z=locate(f,f.l,0)
     const p=(i:number,k:number,y:number):Vertex=>{
@@ -176,11 +177,11 @@ function hip(s:Site,inner:Point[],top:number,reach:number){
     for(let j=0;j<n;j++){
       const left=j/n,right=(j+1)/n
       b.quad(p(left,reach,eave),p(right,reach,eave),p(right,.06,top),p(left,.06,top),
-        j%2?0x76464d:0x623840)
+        j%2?0x608c7b:0x678f7e)
       s.near.body.quad(p(left,reach+.003,eave+.03),p(left+.118/n,reach+.003,eave+.03),
-        p(left+.118/n,.066,top),p(left,.066,top),0x472e36)
+        p(left+.118/n,.066,top),p(left,.066,top),0x345449)
     }
-    for(const [base,lo,hi,col] of [[reach-.018,22.35,eave-1.18,ochre],[reach-.009,eave-1.18,eave-.27,white],[reach,eave-.27,eave,0x673f3d]]){
+    for(const [base,lo,hi,col] of [[reach-.018,22.35,eave-1.18,ochre],[reach-.009,eave-1.18,eave-.27,white],[reach,eave-.27,eave,0x395d51]]){
       b.quad(p(0,base,lo),p(1,base,lo),p(1,base,hi),p(0,base,hi),col)
     }
   }
@@ -188,6 +189,7 @@ function hip(s:Site,inner:Point[],top:number,reach:number){
 
 export function wynnStreet(s:Site){
   const faces=edges(wynnPodium)
+  encoreEntry(s,faces[1]);copperDeck(s,wynnPodium,wynnCourt)
   const gallery=(f:Edge,start:number,end:number,n:number)=>{
     if(end-start<1)return
     const width=(end-start)/n
@@ -197,7 +199,9 @@ export function wynnStreet(s:Site){
   const front=faces[28],east=faces[32],lake=faces[18]
   gallery(front,0,54,5);reception(s,front,54,80);gallery(front,80,front.l,5)
   gallery(east,0,east.l,9)
-  reception(s,lake,0,lake.l,true)
+  reception(s,lake,0,lake.l,true);lakeGallery(s,lake)
+  for(const i of [7,8,10,26,27])lakeWing(s,faces[i])
+  bayGallery(s,faces[0],39);bayGallery(s,faces[5],114);bayGallery(s,faces[6])
   const f=faces[30],mid=edge(locate(f,-2.79,0),locate(f,f.l+2.79,0))
   const south=edge(wynnPodium[32],locate(mid,0,0)),north=edge(locate(mid,mid.l,0),wynnPodium[29])
   reception(s,mid,0,mid.l)
@@ -232,7 +236,8 @@ export function wynnStreet(s:Site){
   const chain=[east,south,mid,north,front]
   for(const [i,f] of chain.entries())crown(s,f,chain[i-1],chain[i+1])
   crown(s,lake)
-  // OSM heights 33.8 and 27.2 m. The crown clears the generic coping.
+  // OSM ways 1418312719 (33.8 m) and 1418312718 (27.2 m) keep their
+  // original shells. The skin clears both copings, including at skyline LOD.
   hip(s,[[-526.02,-207.55],[-527.49,-181.13],[-506.03,-162.64],[-485.78,-163.05],
     [-483.97,-191.29],[-490.14,-194.57],[-494.89,-199.83],[-499.68,-207.45]],34.04,.165)
   hip(s,[[-531.23,-205.9],[-545.59,-206.18],[-546.26,-163.13],[-537.22,-162.96],[-531.78,-170.54]],27.56,.2)

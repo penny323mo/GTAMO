@@ -19,6 +19,7 @@ import type {RoadKernel} from '../world/street.ts'
 import {paintArtsCrossings} from './arts-crossings.ts'
 import {addLakesideLink} from './lakeside-link.ts'
 import {createOrientWalk} from './orient-walk.ts'
+import {addApproach} from './amaral-approach-mesh.ts'
 import {streetPlanting} from './public-green.ts'
 
 function rootShade(points:[number,number,number][]){
@@ -102,7 +103,8 @@ export function createPublicWalks(data:Scenery,kernel?:RoadKernel,orientClaims?:
  root.name='NAPE · public promenades'
  const layout=streetPlanting(data)
  const link=addLakesideLink(root,data,layout)
- const {trees,leafy,palms}=layout
+ const {trees,leafy,palms,approach}=layout
+ const updateApproach=addApproach(root,data,approach,colliders)
  const stone=new Form(),brickField=new Form(),stripes=new Form(),iron=new Form(),light=new Form()
  passage(stone,brickField,iron,light,colliders,gardenFit(data.roads,data.altitude,kernel))
  paintArtsCrossings(stripes,data.roads,data.altitude)
@@ -118,11 +120,11 @@ export function createPublicWalks(data:Scenery,kernel?:RoadKernel,orientClaims?:
  const crossingPaint=finish(stripes,new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.74}),'藝園 · crossings')
  const metal=finish(iron,new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.69,metalness:.254}),'NAPE · public railings')
  const glass=finish(light,new MeshStandardMaterial({vertexColors:true,emissive:0xffdc94,roughness:.42}),'NAPE · garden lights')
- const shade=rootShade([...trees.map(t=>[t.x,t.z,t.size*3.6] as [number,number,number]),...palms.map(([x,z])=>[x,z,2.1] as [number,number,number])])
+ const shade=rootShade([...trees.map(t=>[t.x,t.z,t.size*3.6] as [number,number,number]),...[...palms,...approach.palms].map(([x,z])=>[x,z,2.1] as [number,number,number])])
  metal.castShadow=true
  root.add(pale,red,crossingPaint,metal,glass,shade)
  const rng=random(542097105)
- const pool=waterCourt(root)
+ const pool=waterCourt(root,colliders,trees,pale.material)
  const crowd=grove(root,colliders,trees,365)
  const fronds=plants(root,'palm',palm(),palms,1.19,rng)
  const foliage=plants(root,'planting',understory(),leafy,1.12,rng)
@@ -133,9 +135,10 @@ export function createPublicWalks(data:Scenery,kernel?:RoadKernel,orientClaims?:
   update(p:Vector3,night:number,wet:number,time=performance.now()*.001){
    if(released)return
    link?.update(p,night,wet)
+   updateApproach(p,wet)
    court?.update(p,night,wet)
    const {x,z}=p
-   pool(p,time,wet)
+   pool(p,time,wet,night)
    lake?.update(p,night,wet,time)
    crowd(x,z);fronds(x,z);foliage(x,z)
    const garden=Math.hypot(x+479,z+275)

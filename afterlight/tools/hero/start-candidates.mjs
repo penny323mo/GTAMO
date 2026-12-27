@@ -8,7 +8,7 @@ import {PerspectiveCamera,Texture,Raycaster,Vector2,Vector3} from 'three'
 import {CityIndex,contains} from '../../src/world/index.ts'
 import {gradedRoads,surface,makeKernel} from '../../src/world/street.ts'
 import {napePreload,selectView} from '../../src/world/district.ts'
-import {isMarineRoad,refineMarineRoads} from '../../src/world/marine-roads.ts'
+import {isMarineRoad,refineAmaralApproach,refineMarineRoads} from '../../src/world/marine-roads.ts'
 import {findWalk,journeyStart,walkFloor,walkAt} from '../../src/world/walks.ts'
 import {projectToSegment} from '../../src/world/types.ts'
 import {StreetNetwork,testCircuit} from '../../src/world/network.ts'
@@ -20,7 +20,7 @@ import {Walker} from '../../src/sim/walk.ts'
 import {Waterfront,Zone} from '../../src/render/zone.ts'
 import {ChaseCamera} from '../../src/render/chase.ts'
 const data=JSON.parse(gunzipSync(readFileSync('public/macao.json.gz')))
-data.roads=refineMarineRoads(data.roads)
+data.roads=refineAmaralApproach(refineMarineRoads(data.roads))
 const index=new CityIndex(data),heights=gradedRoads(data.roads),[c,s]=data.meta.rotation
 const fixed=n=>Number(n.toFixed(4))
 const facing=(point,look)=>Number(Math.atan2(look[0]-point[0],look[1]-point[1]).toFixed(12))

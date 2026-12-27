@@ -1,102 +1,125 @@
 import {
-  BufferGeometry,DoubleSide,DynamicDrawUsage,Float32BufferAttribute,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,
+  AdditiveBlending,BufferGeometry,DoubleSide,DynamicDrawUsage,Float32BufferAttribute,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,
   Sphere,Vector3
 } from 'three'
-import {Form,random,tau,type V} from './furnish-form.ts'
+import type {Obstacle} from '../sim/physics.ts'
+import type {Tree} from './plaza-green.ts'
+import {Form,random,tau} from './furnish-form.ts'
+import {addXianWalk} from './xian-waterfront.ts'
+import {addXianPool} from './xian-waterfront-pool.ts'
+import {westRim} from './xian-waterfront-profile.ts'
 
-/** Water garden by the public footpath. Only the planters and sprays are
- * modelled. The installed sculptural work is outside this reconstruction. */
-function bay(f:Form,x:number,z:number,rng:()=>number){
- const stone=0x998f7e
- f.block(x,.024,z,1.65,.231,2.26,stone)
- f.block(x,.144,z,1.716,.115,2.33,0xb1a897)
- f.block(x,.224,z,1.477,.061,2.093,0x534632)
- for(const sign of [-1,1]){
-   f.block(x+sign*.783,.249,z,.158,.12,2.338,0xe1d8c3)
-   f.block(x,.247,z+sign*1.096,1.421,.111,.138,0xe8ddc9)
- }
- const wood=0x584332
- f.pipe([x,.25,z],[x+.068,1.25,z-.024],.095,.059,wood,8,false)
- for(let j=0;j<7;j++){
-   const a=tau*j/7
-   f.pipe([x+.048,.76+rng()*.36,z],[x+.37*Math.sin(a),1.63+rng()*.58,z+.37*Math.cos(a)],.042,.019,wood,6,false)
- }
- // A layered crown of broad, slightly cupped leaves. Denser shade below the outer shoots.
- for(let row=0;row<13;row++){
-   const t=(row+.46)/13,y=.964+t*2.98
-   const radius=.903*Math.pow(Math.sin(t*Math.PI),.436)*(1.127-.31*t)
-   const n=Math.max(12,Math.round(radius*37))
-   for(let k=0;k<n;k++){
-     const a=tau*(k+rng()*.58)/n,c=Math.cos(a),s=Math.sin(a)
-     const reach=radius*(.906+.192*rng())
-     const p=(r:number,d:number,h:number):V=>[x+.05+c*r-s*d,y+h,z+s*r+c*d]
-     const gain=.46+.41*t+.43*rng()+.08*s
-     const ink=k%3?0x39612b:0x568442
-     const v=rng()*.118
-     const a0=p(reach*.64,0,-.243),end=p(reach+.049,.033,.301+v)
-     f.quad(a0,p(reach,-.151,-.012),end,p(reach,.153,v),ink,gain)
-     f.quad(p(reach*.79,.09,-.039),p(reach+.111,.02,.157),p(reach+.122,.058,.281+v),p(reach+.108,.124,.136),0x62814a,gain)
-   }
- }
- for(let i=0;i<119;i++){
-   const cx=x+(rng()-.5)*1.39,cz=z+(rng()-.5)*2.093
-   const a=rng()*tau,r=.147+rng()*.111,c=r*Math.cos(a),s=r*Math.sin(a),h=.365+rng()*.178
-   f.quad([cx,.252,cz],[cx+.86*c-.4*s,h-.038,cz+.86*s+.4*c],[cx+c,h,cz+s],
-     [cx+.68*c+.47*s,h+.044,cz+.68*s-.47*c],i%3?0x83a442:0x527636,.73+rng()*.42)
- }
-}
-function plumes(){
+/** Low jets along the west bank. The museum's sculptural installation is
+ * excluded. The same nozzles drive the brass fittings and the moving water. */
+function plumes(hardware:Form,spill:Form){
  const rng=random(402296681)
+ const tips=Array.from({length:45},(_,i)=>{
+   const z=4.65+Math.floor(i/9)*13.88+(i%9)*.91,x=westRim(z)+.52
+   hardware.pipe([x-.021,-.02,z],[x,.061,z],.046,.027,0x836e4a,6)
+   const center=spill.vertex([x,.004,z],0x508bff,1.68)
+   for(let k=0;k<12;k++){
+     const a=k*tau/12
+     spill.vertex([x+.347*Math.cos(a),.004,z+.424*Math.sin(a)],0x334bff,0)
+   }
+   for(let k=0;k<12;k++)spill.tri(center,center+1+(k+1)%12,center+k+1)
+   return {x,z,h:.62+.16*rng(),reach:1.17+.42*rng()}
+ })
  const drops=Array.from({length:3600},(_,i)=>{
-   // Same five rings and twelve brass tips as the ground hardware.
-   const z0=1.88+5.4+(i%5)*13.7
-   const a=tau*(Math.floor(i/5)%12)/12,c=Math.cos(a),s=Math.sin(a)
-   const h=.31+.61*rng(),fall=Math.sqrt(9.81/(8*h))
-   const reach=.392+rng()*.485
-   return {x:155.5+.78*c,z:z0+.78*s,dx:-c*reach+(rng()-.5)*.35,dz:-s*reach+(rng()-.5)*.35,fall,
-      phase:rng(),h,width:.012+rng()*.022}
+   const {x,z,h,reach}=tips[i%tips.length]
+   const height=h*(.91+.18*rng())
+   return {x,z,dx:reach+(rng()-.5)*.2,dz:(rng()-.5)*.157,fall:Math.sqrt(9.81/(8*height)),
+      phase:rng(),h:height,width:.008+rng()*.014}
  })
  const g=new BufferGeometry()
- const p=new Float32BufferAttribute(new Float32Array(drops.length*9),3).setUsage(DynamicDrawUsage)
+ // One indexed triangular jet core and one impact ring per nozzle. Their
+ // moving vertices share the droplet buffer so there is no per-frame rebuild.
+ const sides=3,sections=14,rays=10,count=drops.length*3,stride=sides*(sections+1)+2*rays
+ const p=new Float32BufferAttribute(new Float32Array((count+tips.length*stride)*3),3).setUsage(DynamicDrawUsage)
+ const indices=Array.from({length:count},(_,j)=>j)
+ for(let i=0;i<tips.length;i++){
+   const base=count+i*stride
+   for(let j=0;j<sections;j++)for(let k=0;k<sides;k++){
+     const a=base+j*sides+k,b=base+j*sides+(k+1)%sides
+     indices.push(a,b,a+sides,b,b+sides,a+sides)
+   }
+   for(let j=0;j<rays;j++){
+     const a=base+sides*(sections+1)+j*2,b=base+sides*(sections+1)+2*((j+1)%rays)
+     indices.push(a,b,a+1,b,b+1,a+1)
+   }
+ }
+ g.setIndex(indices)
  g.setAttribute('position',p)
- g.boundingSphere=new Sphere(new Vector3(155.8,.48,37.7),31)
+ g.boundingSphere=new Sphere(new Vector3(154,.48,36),33)
  const m=new MeshBasicMaterial({color:0xe7f8fa,transparent:true,opacity:.68,depthWrite:false,side:DoubleSide})
  const spray=new Mesh(g,m)
  spray.name='文化廣場 · spray'
- function pulse(t:number,wet:number){
-   m.opacity=.646+.08*wet
+ function pulse(t:number,wet:number,night:number){
+   m.opacity=.61+.08*wet+.11*night
+   m.color.setRGB(.81-.66*night,.93-.53*night,.97+.29*night)
    for(let i=0;i<drops.length;i++){
      const d=drops[i]
      const u=(d.phase+t*d.fall)%1
      const x=d.x+d.dx*u,z=d.z+d.dz*u
-     const amount=.88+.108*Math.sin(2.6*t+d.z*.87)
-     const y=.096+4*u*(1-u)*d.h*amount
-     const w=d.width*(.81+.39*u)
+     const amount=.91+.089*Math.sin(2.6*t+d.z*.87)
+     const y=.061*(1-u)+4*u*(1-u)*d.h*amount
+     const w=d.width*(.68+.74*u)
      const sx=(i%2?.96:.18)*w,sz=(i%2?-.18:.96)*w
      p.setXYZ(i*3,x-sx,y,z-sz)
      p.setXYZ(i*3+1,x+sx,y,z+sz)
-     p.setXYZ(i*3+2,x+.055*d.dx,y+w*(1.15+3.62*Math.abs(1-2*u)),z+.055*d.dz)
+     const v=Math.min(1,u+.034)
+     p.setXYZ(i*3+2,d.x+v*d.dx,.061*(1-v)+4*v*(1-v)*d.h*amount+w,d.z+v*d.dz)
+   }
+   for(let i=0;i<tips.length;i++){
+     const {x,z,h,reach}=tips[i],base=count+i*stride
+     const amplitude=h*(.91+.089*Math.sin(2.6*t+z*.87))
+     for(let j=0;j<=sections;j++){
+       const u=j/sections,px=x+u*reach,py=.061*(1-u)+4*u*(1-u)*amplitude
+       const d=4*amplitude*(1-2*u)-.061,w=.0125-.006*u,k=w/Math.hypot(d,reach)
+       const v=base+j*sides
+       p.setXYZ(v,px-d*k,py+reach*k,z)
+       p.setXYZ(v+1,px+d*k*.5,py-reach*k*.5,z+.866*w)
+       p.setXYZ(v+2,px+d*k*.5,py-reach*k*.5,z-.866*w)
+     }
+     const progress=(t*1.71+i*.682)%1,r=.047+.182*progress,o=.013-.011*progress
+     for(let j=0;j<rays;j++){
+       const a=j*tau/rays,v=base+sides*(sections+1)+2*j,c=Math.cos(a),s=Math.sin(a)
+       p.setXYZ(v,x+reach+r*c,.003,z+r*s)
+       p.setXYZ(v+1,x+reach+(r+o)*c,.004,z+(r+o)*s)
+     }
    }
    p.needsUpdate=true
  }
  return {spray,pulse}
 }
-export function waterCourt(parent:Group){
- const f=new Form(),rng=random(485141927)
- for(let i=0;i<10;i++)bay(f,153.77+.028*i,6.18+i*6.977,rng)
- const fixtures=new Mesh(f.geometry(),new MeshStandardMaterial({vertexColors:true,roughness:.866,side:DoubleSide}))
+
+export function waterCourt(parent:Group,colliders:Obstacle[],trees:Tree[],limestone:MeshStandardMaterial){
+ const f=new Form(),spill=new Form()
+ const paving=addXianWalk(parent,f,spill,colliders,trees,limestone)
+ const pools=addXianPool(parent,f,colliders)
+ const {spray,pulse}=plumes(f,spill)
+ const wash=new Mesh(spill.geometry(),new MeshBasicMaterial({
+   vertexColors:true,depthWrite:false,transparent:true,blending:AdditiveBlending,toneMapped:false
+ }))
+ wash.name='冼星海 · night spill'
+ wash.visible=false
+ const fixtures=new Mesh(f.geometry(),new MeshStandardMaterial({vertexColors:true,roughness:.82,side:DoubleSide}))
  fixtures.name='文化廣場 · planters'
  fixtures.castShadow=fixtures.receiveShadow=true
- const {spray,pulse}=plumes()
- parent.add(fixtures,spray)
+ parent.add(fixtures,spray,wash)
  let last=-Infinity
- return (camera:Vector3,time:number,wet:number)=>{
+ return (camera:Vector3,time:number,wet:number,night:number)=>{
    const d=Math.hypot(camera.x-155,Math.max(0,Math.abs(camera.z-37)-34))
-   fixtures.visible=d<223
-   fixtures.castShadow=d<59
+   const near=Math.hypot(camera.x-155,Math.max(0,Math.abs(camera.z-7)-83))<280
+   paving(near,wet,night)
+   pools(near,time,wet)
+   wash.visible=night>.008&&d<144
+   wash.material.opacity=night*(.29+.11*wet)
+   fixtures.visible=near
+   fixtures.castShadow=d<74
+   fixtures.material.roughness=.82-.35*wet
    spray.visible=d<119
    if(spray.visible&&(d<45||Math.abs(time-last)>.053)){
-     pulse(time,wet);last=time
+     pulse(time,wet,night);last=time
    }
  }
 }

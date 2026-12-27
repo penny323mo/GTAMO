@@ -58,6 +58,10 @@ export class StreetFleet{
     this.lead.position.set(0,0,0)
     this.lead.rotation.set(0,0,0)
   }
+  parkTransferred(ride:Ride){
+    if(this.cars.some(c=>c.motor===ride.motor)||ride.motor.seated)throw Error('車輛已被接管')
+    this.cars.push(ride)
+  }
   accept(taken:Ride){
     if(this.curb||this.depot?.active||!taken.motor.seated||this.cars.includes(taken))return
     this.cars.push(taken)
@@ -80,6 +84,7 @@ export class StreetFleet{
       const {motor,model}=door.ride
       if(fresh.kind!=='car'||fresh.ride!==door.ride||!motor.enter(this.walker))return
       this.sit(model.seat)
+      delete model.root.userData.unoccupied
       return motor
     }
     if(fresh.kind!=='curb'||fresh.target.seed!==door.target.seed)return

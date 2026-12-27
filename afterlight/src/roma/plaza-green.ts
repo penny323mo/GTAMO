@@ -121,7 +121,7 @@ export function understory(){
  }
  return f.geometry()
 }
-export function plants(parent:Group,name:string,geometry:ReturnType<typeof palm>,locations:Point[],size:number,rng:()=>number){
+export function plants(parent:Group,name:string,geometry:ReturnType<typeof palm>,locations:Point[],size:number,rng:()=>number,skip?:ReadonlySet<Point>){
  const mat=new MeshStandardMaterial({vertexColors:true,roughness:.85,side:DoubleSide})
  const mesh=new InstancedMesh(geometry,mat,locations.length)
  const m=new Matrix4(),s=new Vector3(),c=new Color()
@@ -132,9 +132,12 @@ export function plants(parent:Group,name:string,geometry:ReturnType<typeof palm>
    const k=size*(.82+rng()*.36)
    m.makeRotationY(tau*rng()).scale(s.set(k,k*(.81+.39*rng()),k)).setPosition(x,0,z)
    c.setScalar(.64+.51*rng())
-   mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)
+   // Keep the random sequence for unrelated plants stable across this edit.
+   if(skip?.has(locations[i]))return
+   mesh.setMatrixAt(instanceData.length,m);mesh.setColorAt(instanceData.length,c)
    instanceData.push({model:m.clone(),colour:c.clone(),x,z})
  })
+ mesh.count=instanceData.length
  parent.add(mesh)
  let px=Infinity,pz=Infinity
  const radius=name==='palm'?437:98
@@ -218,10 +221,28 @@ export function greenery(parent:Group,colliders:Obstacle[]){
    const [x,z]=ground[i]
    if(besideDriveWalk(x,z,.4))ground.splice(i,1)
  }
+ // The transversal walk is not in plazaWays. Reserve it after the original
+ // seeded planting pass so other districts keep their canopy and colours.
+ for(let i=sites.length-1;i>=0;i--){
+  const t=sites[i]
+  if(t.x< -177.2||t.z< -37.5||t.z>51)continue
+  if(t.z>29.9&&t.z<43.4){sites.splice(i,1);continue}
+  if(t.x> -161.12)t.x=-162.63
+ }
+ const reserved=new Set(ground.filter(([x,z])=>Math.abs(z-36.4)<1.97||
+  (x> -161.4&&z> -37.7&&z<50.2)||(x> -175.9&&z>29.2&&z<43.76)))
+ for(const [x,z,size,phase] of [[-162.06,32.28,.59,.7],[-162.03,40.87,.62,2.9],
+  [-170.61,31.62,1.68,1.77],[-171.34,42.12,1.45,4.12],[-173.61,39.62,.74,2.6]]){
+  sites.push({x,z,size,phase,tint:.67})
+ }
  const trees=grove(parent,colliders,sites)
  const palmTrees=plants(parent,'palm',palm(),palms,1.05,rng)
- const shrubs=plants(parent,'broadleaf',understory(),ground,1.041,rng)
- return {sites,ground,palms,update(x:number,z:number){
-   trees(x,z);palmTrees(x,z);shrubs(x,z)
+ const shrubs=plants(parent,'broadleaf',understory(),ground,1.041,rng,reserved)
+ const gatePalm:Point=[-169.34,39.28]
+ const nearPalm=plants(parent,'garden palm',palm(),[gatePalm],.503,random(506))
+ palms.push(gatePalm)
+ colliders.push({x:gatePalm[0],z:gatePalm[1],width:.265,depth:.265,yaw:0,height:3.14})
+ return {sites,ground:ground.filter(p=>!reserved.has(p)),palms,update(x:number,z:number){
+   trees(x,z);palmTrees(x,z);shrubs(x,z);nearPalm(x,z)
  }}
 }

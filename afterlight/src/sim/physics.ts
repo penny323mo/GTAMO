@@ -48,6 +48,26 @@ export class Physics {
       undefined,undefined,this.person)
     return !hit
   }
+  /** Local broad phase only. Discard the capsule, kerbs and upper decks,
+   * including broad-phase padding, before visiting a candidate. */
+  nearFeet(p:Vec3,reach:number,visit:(box:Obstacle)=>void){
+    this.world.collidersWithAabbIntersectingAabb({x:p.x,y:p.y+.44,z:p.z},{x:reach,y:.16,z:reach},body=>{
+      const box=this.solids.get(body.handle)
+      if(box){
+        const base=(box.base??0)-p.y
+        if(base<=.6&&base+(box.height??32)>.28)visit(box)
+      }
+      return true
+    })
+  }
+  /** Query current solid boxes only. Rapier's own player collider is excluded. */
+  visitSolids(centre:Vec3,half:Vec3,visit:(solid:Obstacle)=>void){
+    this.world.collidersWithAabbIntersectingAabb(centre,half,body=>{
+      const box=this.solids.get(body.handle)
+      if(box)visit(box)
+      return true
+    })
+  }
   railAhead(from:Vec3,yaw:number){
     const ray=new R.Ray({x:from.x,y:from.y+.46,z:from.z},{x:Math.sin(yaw),y:0,z:Math.cos(yaw)})
     const hit=this.world.castRay(ray,1.35,true,undefined,undefined,this.person)

@@ -1,6 +1,15 @@
+import type {DuelTurns} from './duel-turns.ts'
+import {surface} from '../world/street.ts'
+import {walkFloor} from '../world/walks.ts'
+import {wrap} from '../sim/walk.ts'
+import {doorSwing} from '../actors/door-pull.ts'
+import {createDriverExit} from '../actors/driver-exit.ts'
+import {DriverEscape} from './driver-escape.ts'
+import {FormerDrivers} from './former-drivers.ts'
+import {doorRoute,gripPoint,gap,pullSpace} from './door-route.ts'
 import {pedestrianFloor} from './pedestrian-floor.ts'
 import type {ContactPools} from '../render/ground-light.ts'
-import {createEncounterPose} from '../actors/encounter-pose.ts'
+import {createNpcEncounterPose as createEncounterPose} from '../actors/npc-impact.ts'
 import type {EncounterPose} from './encounters.ts'
 import { contacts,type Walker,type Driver } from './contacts.ts'
 import { approaching,Hail } from './hail.ts'
@@ -18,7 +27,7 @@ import { Traffic,vehicleFootprint,type Encounters,type ParkedVehicle,type Street
 type View=Position & {district:District;altitude:Elevations}
 type Person=ReturnType<typeof createPerson>
 type Vehicle=ReturnType<typeof createVehicle>
-type Reactions=Encounters&{npcPose?:(id:number)=>EncounterPose|undefined}
+type Reactions=Encounters&{turns?:DuelTurns;npcPose?:(id:number)=>EncounterPose|undefined;hud?:{targetId?:number;locked?:boolean}}
 type WalkerModel={person:Person;overlay?:ReturnType<typeof createEncounterPose>;variant:number;high:boolean;last:number;action:string}
 type CarModel={model:Vehicle;person:Person;near:boolean;last:number;steer:number}
 const paint={
@@ -45,6 +54,12 @@ export class StreetLife {
   private readonly relocated=new Map<number,ParkedVehicle>()
   private readonly scene:Object3D
   private request?:Hail
+  private grab?:{car:TrafficCar;route:NonNullable<ReturnType<typeof doorRoute>>;phase:'approach'|'pull'
+    progress:number;elapsed:number;exit?:ReturnType<typeof createDriverExit>}
+  aimedAt?:number
+  readonly displaced=new FormerDrivers(this.root,id=>this.aimedAt===id||
+    this.heldBy?.hud?.targetId===id||!!this.heldBy?.holds(id))
+  get formerDrivers(){return this.displaced.people}
   private heldBy?:Reactions
   private driving=false
   private readonly walkers=new Map<number,WalkerModel>()
@@ -69,7 +84,7 @@ export class StreetLife {
     this.heldBy=value
     if(this.traffic)this.traffic.encounters=value
   }
-  residentModel(id:number){return this.walkers.get(id)?.person}
+  residentModel(id:number){return this.walkers.get(id)?.person??this.formerDrivers.find(e=>e.id===id)?.person}
   /** Physics already owns the parked solid. Traffic needs a lightweight
    * footprint for yielding, never another mesh or a retained driving rig. */
   parkCurb(seed:number,motor?:Motor){
@@ -94,6 +109,7 @@ export class StreetLife {
       const side=car.kind==='bus'?Math.max(1.22,body.side):body.side
       return Math.abs(dx*c-dz*s)>side+.35||Math.abs(dx*s+dz*c)>half+.35
     }
+    if(this.displaced.blocks(x,y,z))return false
     if(this.traffic?.people.some(p=>Math.abs(y-p.y)<1.6&&Math.hypot(x-p.x,z-p.z)<.69))return false
     return this.parked.every(clear)&&(!this.traffic||this.traffic.cars.every(clear))
   }
@@ -106,23 +122,148 @@ export class StreetLife {
   hail(player:Walker,physics:Physics){
     const c=this.candidate(player,physics)
     if(!c)return
-    this.request=new Hail(c,player)
+    this.request=new Hail(c,player,physics)
     return this.hailing
   }
+  private clearDoor(physics:Physics,x:number,y:number,z:number){
+    if(!physics.isClear(x,y,z)||!this.doorFree(x,y,z))return false
+    const floor=this.driverFloor(x,z,y)
+    return floor!==undefined&&Math.abs(floor-y)<=.14
+  }
+  private readonly driverFloor=(x:number,z:number,y:number)=>{
+    if(!this.view)return y
+    const q=surface(this.view.district,this.view.altitude,x,z,y)
+    return walkFloor(x,z)??(q.kind==='sea'?undefined:q.y)
+  }
+  get pulling(){return this.grab}
+  // Last fixed step with the hand on the still-closed door. A slow
+  // display must draw this pose before consuming the rest of its backlog.
+  holdLatch(dt:number){
+    const g=this.grab
+    return g?.phase==='pull'&&g.car.door===0&&doorSwing(this.nextPull(g.progress,dt))>0
+  }
+  private nextPull(progress:number,dt:number){return Math.min(1,progress+dt/1.65)}
+  pullRoute(p:Player,physics:Physics){
+    const c=this.request?.car
+    if(!c||this.grab||!this.canTake(p,physics)||!this.displaced.canReserve(p))return
+    return doorRoute(p,c,(x,y,z)=>this.clearDoor(physics,x,y,z))
+  }
+  beginPull(p:Player,physics:Physics){
+    const route=this.pullRoute(p,physics),car=this.request?.car
+    if(!route||!car||!this.displaced.reserve(p))return false
+    p.stopOnSurfaceChange()
+    this.grab={car,route,elapsed:0,phase:'approach',progress:0}
+    return true
+  }
+  posePull(){
+    const g=this.grab
+    if(!g||!g.exit)return
+    const e=this.cars.get(g.car.id)!
+    g.exit.apply(g.progress)
+    return e.person
+  }
+  private abandonPull(){
+    const g=this.grab
+    this.grab=undefined
+    if(!g?.exit)return
+    const e=this.cars.get(g.car.id)
+    g.exit.reset()
+    if(e){
+      e.model.seat.add(e.person.root)
+      e.last=-Infinity
+      g.car.door=0
+    }
+  }
+  stepPull(dt:number,p:Player,physics:Physics){
+    const g=this.grab,c=g?.car
+    if(!c||!g||!(dt>0))return
+    const sim=this.traffic
+    if(!sim||this.request?.car!==c||c.kind!=='car'||c.speed!==0||c.stoppedFor!=='hail'||!c.pickup||
+      !sim.cars.includes(c)||Math.abs(c.y-p.y)>.16||(g.elapsed+=dt)>7){
+      this.cancelHail();return
+    }
+    if(g.phase==='approach'){
+      const target=g.route[0],d=gap(p,target),step=Math.min(d,dt*3.18)
+      const scale=d>0?step/d:0,dx=(target.x-p.x)*scale,dz=(target.z-p.z)*scale
+      const moved=physics.move(p,{x:dx,y:0,z:dz})
+      if(Math.hypot(moved.x-dx,moved.z-dz)>.001||this.displaced.blocks(p.x+dx,c.y,p.z+dz,p)||
+        !this.clearDoor(physics,p.x+dx,c.y,p.z+dz)){
+        this.cancelHail();return
+      }
+      const goal=gripPoint(c,0),last=g.route.length===1
+      const heading=last&&d<.35?goal.yaw:Math.atan2(dx,dz)
+      p.yaw+=wrap(heading-p.yaw)*Math.min(1,17*dt)
+      p.x+=dx;p.z+=dz;p.speed=step/dt;p.action=p.speed>2.9?'run':p.speed>.1?'walk':'idle'
+      if(d>step+.00001)return
+      if(!last){g.route.shift();return}
+      if(Math.abs(wrap(goal.yaw-p.yaw))>.045)return
+      const clear=(x:number,y:number,z:number)=>this.clearDoor(physics,x,y,z)
+      if(!pullSpace(c,clear)||!this.canTake(p,physics)){this.cancelHail();return}
+      const e=this.driverModel(c,true)
+      if(!e.model.root.parent)this.root.add(e.model.root)
+      e.model.root.position.set(c.x,c.y,c.z);e.model.root.rotation.y=c.yaw
+      e.person.setLod('high');e.near=true
+      e.person.pose({action:'drive',vehicle:'car',time:g.elapsed,speed:0,steer:c.steer})
+      g.exit=createDriverExit(e.person)
+      e.model.root.add(e.person.root)
+      g.phase='pull'
+      p.yaw=goal.yaw;p.speed=0;p.action='idle'
+      this.posePull()
+      return
+    }
+    g.progress=this.nextPull(g.progress,dt)
+    if(g.progress>1-1e-7)g.progress=1
+    const q=gripPoint(c,g.progress)
+    // Traffic advances before the interaction. A pedestrian or arriving car
+    // can enter the landing zone even on the final tick before handoff.
+    if(gap(q,p)>.13||!this.clearDoor(physics,q.x,c.y,q.z)||this.displaced.blocks(q.x,c.y,q.z,p)||
+      !pullSpace(c,(x,y,z)=>this.doorFree(x,y,z))){
+      this.cancelHail();return
+    }
+    p.x=q.x;p.z=q.z;p.yaw=q.yaw
+    c.door=doorSwing(g.progress)
+    if(g.progress<1)return
+    const e=this.cars.get(c.id)!
+    this.posePull()
+    if(!sim.release(c)){this.cancelHail();return}
+    this.grab=undefined
+    const motor=this.claim(c,e.model,physics)
+    motor.door=1
+    e.model.root.userData.unoccupied=true
+    this.displaced.add(new DriverEscape(motor,e.person,physics,this.driverFloor))
+    return {motor,model:e.model}
+  }
   cancelHail(){
+    this.abandonPull()
     this.request?.cancel()
     this.request=undefined
   }
   canTake(player:Walker,physics:Physics){
     return !!(this.request&&this.traffic&&this.request.canTake(player,physics,this.traffic,this.parked))
   }
+  private motor(c:TrafficCar,physics:Physics){
+    const motor=new Motor(physics,c.kind,c.x,c.z,c.yaw)
+    motor.y=c.y;motor.distance=c.distance;motor.steer=c.steer;motor.damage=this.bodyDamage.get(c.id)??0
+    return motor
+  }
+  private claim(c:TrafficCar,model:Vehicle,physics:Physics,motor=this.motor(c,physics)){
+    this.cancelHail()
+    this.cars.delete(c.id);this.bodyDamage.delete(c.id)
+    this.parked.push(motor)
+    this.driving=motor.seated
+    this.scene.add(model.root)
+    model.root.userData.role='player-vehicle'
+    model.root.position.set(c.x,c.y,c.z);model.root.rotation.y=c.yaw
+    model.root.children[0].castShadow=true
+    model.pose({distance:motor.distance,steer:motor.steer,damage:motor.damage,door:motor.door,lights:this.night>.32})
+    return motor
+  }
   /** Pass model ownership to Game.cars only after the real Motor accepts the
    * player. Failed entry leaves the driver, simulation and resources intact. */
   takeHail(player:Player,physics:Physics){
     const c=this.request?.car
-    if(!c||!this.traffic||!this.canTake(player,physics))return
-    const id=c.id,motor=new Motor(physics,c.kind,c.x,c.z,c.yaw)
-    motor.y=c.y;motor.distance=c.distance;motor.steer=c.steer;motor.damage=this.bodyDamage.get(id)??0
+    if(!c||this.grab||!this.traffic||!this.canTake(player,physics))return
+    const id=c.id,motor=this.motor(c,physics)
     if(!motor.enter(player))return
     const entry=this.cars.get(id)
     const model=entry?.model??this.makeCar(c)
@@ -130,16 +271,8 @@ export class StreetLife {
       if(!entry)model.dispose()
       return
     }
-    this.cancelHail()
     entry?.person.dispose()
-    this.cars.delete(id);this.bodyDamage.delete(id)
-    this.parked.push(motor)
-    this.driving=true
-    this.scene.add(model.root)
-    model.root.userData.role='player-vehicle'
-    model.root.position.set(c.x,c.y,c.z);model.root.rotation.y=c.yaw
-    model.root.children[0].castShadow=true
-    model.pose({distance:motor.distance,steer:motor.steer,damage:motor.damage,door:motor.door,lights:this.night>.32})
+    this.claim(c,model,physics,motor)
     return {id,motor,model}
   }
   private night=0
@@ -170,9 +303,24 @@ export class StreetLife {
     const a=drive??player
     sim.step(dt,{x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!drive,
       kind:drive?.kind,width:drive?.width,length:drive?.length})
-    if(this.request&&!this.request.advance(dt,player,sim))this.cancelHail()
+    if(this.request&&!this.grab&&!this.request.advance(dt,player,sim))this.cancelHail()
+    if(this.formerDrivers.length)this.displaced.step(dt,a)
+    if(this.formerDrivers.some(e=>!e.settled)){
+      const cars=[...sim.cars,...this.parked],people:Walker[]=[...sim.people,...this.formerDrivers]
+      // Reserve the arm sweep and the driver's landing, not just the spot
+      // occupied by the player this tick. A bystander waits, never warps.
+      if(this.grab?.phase==='pull')pullSpace(this.grab.car,(x,y,z)=>{
+        people.push({x,y,z,speed:0,yaw:0})
+        return true
+      })
+      for(const e of this.formerDrivers){
+        const h=this.heldBy?.hud
+        if(this.heldBy?.holds(e.id)||h?.targetId===e.id&&h.locked)e.speed=0
+        else e.update(dt,cars,people,a)
+      }
+    }
     if(!previous)return
-    const hit=contacts(sim,this.parked,player,drive,previous)
+    const hit=contacts(sim,this.parked,player,drive,previous,this.formerDrivers)
     if(!hit)return
     this.stats.contacts++
     if(hit.damage>0){
@@ -196,6 +344,18 @@ export class StreetLife {
       entry.model.dispose()
       this.cars.delete(id)
     }
+  }
+  private driverModel(c:TrafficCar,near:boolean){
+    let entry=this.cars.get(c.id)
+    if(!entry){
+      const model=this.makeCar(c)
+      const person=createPerson({variant:(c.id%8+3)%8,lod:near?'high':'low'})
+      Object.assign(person.root.userData,{role:'driver',id:c.id,variant:(c.id%8+3)%8})
+      model.seat.add(person.root)
+      entry={model,person,near,last:-Infinity,steer:0}
+      this.cars.set(c.id,entry)
+    }
+    return entry
   }
   private inView(p:Walker,height:number,radius:number) {
     this.sphere.center.set(p.x,p.y+height,p.z)
@@ -229,14 +389,15 @@ export class StreetLife {
     const changed=height!==root.position.y
     root.position.set(p.x,height,p.z)
     const response=this.heldBy?.npcPose?.(p.id)
-    root.rotation.y=response?.yaw??p.yaw
+    root.rotation.y=this.heldBy?.turns?.other(p)??response?.yaw??p.yaw
     root.userData.activity=p.activity
     root.children[0].castShadow=d2<19*19
     const interval=high?0:d2<35*35?1/24:1/12
     if(changed || time-entry.last>=interval-.0001 || entry.action!==p.action || time<entry.last){
-      person.pose({time:time+p.id%223*.042,speed:p.speed,action:p.action,ground})
+      person.pose({time:time+p.id%223*.042,speed:p.speed,action:p.action,ground,
+        crossing:p.crossingId!==undefined})
       if(response&&!entry.overlay)entry.overlay=createEncounterPose(person)
-      entry.overlay?.apply(Math.min(.15,Math.max(0,time-entry.last)),response)
+      entry.overlay?.apply(Math.min(.15,Math.max(0,time-entry.last)),response,undefined,ground)
       entry.last=time
       entry.action=p.action
     }
@@ -253,14 +414,7 @@ export class StreetLife {
       return
     }
     const near=d2<(entry?.near?24*24:19*19)
-    if(!entry) {
-      const model=this.makeCar(c)
-      const person=createPerson({variant:(c.id%8+3)%8,lod:near?'high':'low'})
-      Object.assign(person.root.userData,{role:'driver',id:c.id})
-      model.seat.add(person.root)
-      entry={model,person,near,last:-Infinity,steer:0}
-      this.cars.set(c.id,entry)
-    }
+    entry=this.driverModel(c,near)
     const {model,person}=entry
     if(entry.near!==near){
       person.setLod(near?'high':'low')
@@ -274,7 +428,9 @@ export class StreetLife {
     model.root.children[0].castShadow=d2<32*32
     model.pose({distance:c.distance,steer:c.steer,door:c.door,damage:this.bodyDamage.get(c.id)??0,lights:night>.32})
     this.support?.apply(c,model.root)
-    if(near || time-entry.last>1/12 || time<entry.last || Math.abs(entry.steer-c.steer)>.04){
+    if(this.grab?.car===c&&this.grab.exit){
+      this.posePull();shadows(person,true)
+    }else if(near || time-entry.last>1/12 || time<entry.last || Math.abs(entry.steer-c.steer)>.04){
       person.pose({time:time+c.id%13,speed:c.speed,action:'drive',vehicle:c.kind,steer:c.steer})
       shadows(person,near)
       entry.last=time
@@ -301,6 +457,16 @@ export class StreetLife {
     this.furniture.draw(this.frustum,m,night,stats)
     for(const p of sim.people)this.person(p,range(p),time,pools)
     for(const c of sim.cars)this.vehicle(c,range(c),time,night,pools)
+    for(const e of this.formerDrivers){
+      const response=this.heldBy?.npcPose?.(e.id),d2=range(e)
+      const lod=this.displaced.draw(e,this.inView(e,.83,1.92),d2,time,response)
+      if(!lod)continue
+      const facing=this.heldBy?.turns?.other(e)
+      if(facing!==undefined)e.person.root.rotation.y=facing
+      this.stats.people++
+      if(lod==='near')this.stats.nearPeople++
+      pools?.resident(e.x,e.y,e.z,response?.yaw??e.yaw,response?undefined:e.person.motion)
+    }
   }
   dispose() {
     if(this.disposed)return
@@ -308,6 +474,8 @@ export class StreetLife {
     this.disposed=true
     this.root.removeFromParent()
     this.furniture.dispose()
+    this.displaced.dispose()
+    this.aimedAt=undefined
     for(const e of this.walkers.values())e.person.dispose()
     for(const e of this.cars.values()){e.person.dispose();e.model.dispose()}
     this.walkers.clear();this.cars.clear();this.bodyDamage.clear();this.relocated.clear();this.parked.length=0

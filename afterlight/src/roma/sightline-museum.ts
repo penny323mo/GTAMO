@@ -50,22 +50,14 @@ function mosaic(b:Batch){
   waves.name='museum:calçada';waves.receiveShadow=true;b.group.add(waves)
 }
 
-function bridge(b:Batch,d:Batch){
-  // Two fountain basins leave the mapped 5.67 m bridge clear on the route to the plaza.
-  for(const [z0,z1,x] of [[-75.06,-3.8,155.11],[1.88,77.15,155.5]]){
-    const axis=edge([x,z0],[x+.32,z1]),mid=axis.l/2
-    b.panel(axis,mid,.021,0,axis.l,.022,6.16,0x3c6669,'window')
-    for(const offset of [-3.14,3.14])b.panel(axis,mid,.05,offset,axis.l,.18,.19,0xa69e8c)
-    const z=z0>0?z0:z1
+function bridge(b:Batch){
+  // The masonry apron between the two basins. Water, coping and the
+  // second crossing are continuous scenery in the public promenade.
+  for(const z of [-3.8,1.88]){
     b.box(155.42,.074,z,6.45,.16,.2,0x958f7f)
     for(const h of [.43,.82])b.box(155.39,h,z,6.38,.048,.052,steel,'alloy')
     for(let j=0;j<6;j++)b.box(152.3+j*1.24,.45,z,.062,.81,.062,steel,'alloy')
     b.lib.colliders.push({x:155.4,z,yaw:0,width:6.45,depth:.18,height:.85})
-    for(let j=0;j<5;j++){
-      const fz=z+(z0>0?1:-1)*(j*13.7+5.4)
-      // Low hardware only. Water jets are not static building elements.
-      for(let k=0;k<12;k++)d.box(155.5+Math.cos(k*Math.PI/6)*.78,.068,fz+Math.sin(k*Math.PI/6)*.78,.093,.085,.11,0x6c7973,'alloy')
-    }
   }
   b.box(155.46,.015,-.96,6.48,.044,5.52,0xc9c1aa)
 }
@@ -196,6 +188,6 @@ export function museum(parent:Group,lib:Library,building:Building){
   }
   skin(b,detail,front)
   doorway(b,detail)
-  bridge(b,detail)
+  bridge(b)
   mosaic(b)
 }

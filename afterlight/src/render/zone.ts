@@ -27,6 +27,11 @@ import {createSunVerge} from '../roma/sun-verge.ts'
 import {createTowerVenue} from '../roma/tower-venue.ts'
 import {createGrandLisboa} from '../roma/grand-lisboa.ts'
 import {createLargoCovers} from '../roma/largo-covers.ts'
+import {createNapeOffices} from '../roma/nape-offices.ts'
+import {createAmaral} from '../roma/amaral.ts'
+import {createAmaralPortals} from '../roma/amaral-portals.ts'
+import {createYoho} from '../roma/yoho.ts'
+import {createGuia} from '../roma/guia.ts'
 import {createBocMacau} from '../roma/boc-macau.ts'
 import {createFerreiraStation} from '../roma/ferreira-station.ts'
 import {createLisboaHotel} from '../roma/lisboa-hotel.ts'
@@ -72,6 +77,11 @@ export class Waterfront extends Group{
   readonly venue:ReturnType<typeof createTowerVenue>
   readonly lisboa:ReturnType<typeof createGrandLisboa>
   readonly covers:ReturnType<typeof createLargoCovers>
+  readonly offices=createNapeOffices()
+  readonly amaral:ReturnType<typeof createAmaral>
+  readonly amaralPortals:ReturnType<typeof createAmaralPortals>
+  readonly yoho:ReturnType<typeof createYoho>
+  readonly guia:ReturnType<typeof createGuia>
   readonly boc:ReturnType<typeof createBocMacau>
   readonly station:ReturnType<typeof createFerreiraStation>
   readonly hotel:ReturnType<typeof createLisboaHotel>
@@ -121,6 +131,10 @@ export class Waterfront extends Group{
     this.venue=createTowerVenue(data)
     this.lisboa=createGrandLisboa(data)
     this.covers=createLargoCovers(data)
+    this.amaral=createAmaral(data)
+    this.amaralPortals=createAmaralPortals(data)
+    this.yoho=createYoho(data)
+    this.guia=createGuia(data)
     this.boc=createBocMacau(data)
     this.station=createFerreiraStation(data)
     this.hotel=createLisboaHotel(data)
@@ -148,16 +162,16 @@ export class Waterfront extends Group{
     this.add(this.reclaimed,this.yards,this.gates)
     if(data.ground)this.gardens=createPublicWalks(data,kernel,this.orient.claimed)
     this.promenade=createPromenadeDistrict(data.buildings)
-    this.claimed=new Set([...this.roma.claimed,...this.forum.claimed,...this.president.claimed,...this.kuong.claimed,...this.clube.claimed,...this.orient.claimed,...this.court.claimed,...shed.map(b=>b.id),...(this.gardens?.claimed??[]),...eastIds,...westIds,...westCanopyIds,...this.seaview.claimed,...this.hotel.claimed,...this.station.claimed,...this.boc.claimed,...this.covers.claimed,...this.lisboa.claimed,...this.oneCentral.claimed,...coastIds,...promenadeIds,...xianIds])
+    this.claimed=new Set([...this.roma.claimed,...this.forum.claimed,...this.president.claimed,...this.kuong.claimed,...this.clube.claimed,...this.orient.claimed,...this.court.claimed,...shed.map(b=>b.id),...(this.gardens?.claimed??[]),...eastIds,...westIds,...westCanopyIds,...this.seaview.claimed,...this.hotel.claimed,...this.station.claimed,...this.amaral.claimed,...this.amaralPortals.claimed,...this.yoho.claimed,...this.guia.claimed,...this.boc.claimed,...this.covers.claimed,...this.lisboa.claimed,...this.oneCentral.claimed,...coastIds,...promenadeIds,...xianIds])
     this.bank=createBank(data.taipa)
     this.straits=createStraits(data.marine??[],data.altitude)
     this.motion=new MarineMotion(data.marine??[],data.altitude)
     // The deck has a separate far shell. Homes have their own distant LOD.
     const residentFronts=new Set([...this.claimed,...this.homes.facades])
     this.horizon=new Horizon(data,kernel,residentFronts,new Set([...this.oneCentralDeck.facades,...stage]))
-    this.colliders=[...this.lakeYards.colliders,...this.forum.colliders,...this.president.colliders,...this.amizadeFuel.colliders,...this.kuong.colliders,...this.clube.colliders,...this.orient.colliders,...this.court.colliders,...shedWalls.flatMap(v=>v.walls),...this.plaza.colliders,...this.coast.colliders,...this.east.colliders,...this.west.colliders,...this.seaview.colliders,...this.tower.colliders,...this.science.colliders,...this.venue.colliders,...this.lisboa.colliders,...this.covers.colliders,...this.boc.colliders,...this.station.colliders,...this.hotel.colliders,...this.oneCentral.colliders,...this.promenade.colliders,...this.xian.colliders,
+    this.colliders=[...this.lakeYards.colliders,...this.forum.colliders,...this.president.colliders,...this.amizadeFuel.colliders,...this.kuong.colliders,...this.clube.colliders,...this.orient.colliders,...this.court.colliders,...shedWalls.flatMap(v=>v.walls),...this.plaza.colliders,...this.coast.colliders,...this.east.colliders,...this.west.colliders,...this.seaview.colliders,...this.tower.colliders,...this.science.colliders,...this.venue.colliders,...this.lisboa.colliders,...this.covers.colliders,...this.offices.colliders,...this.amaral.colliders,...this.amaralPortals.colliders,...this.yoho.colliders,...this.yoho.approachColliders,...this.guia.colliders,...this.boc.colliders,...this.station.colliders,...this.hotel.colliders,...this.oneCentral.colliders,...this.promenade.colliders,...this.xian.colliders,
       ...(this.gardens?.colliders??[]),...this.yards.colliders,...this.gates.colliders]
-    this.add(this.roma,this.bank,this.straits,this.horizon,this.plaza,this.coast,this.east,this.west,this.tower,this.science,this.verge,this.venue,this.lisboa,this.covers,this.boc,this.station,this.hotel,this.seaview,this.oneCentral,this.oneCentralDeck,this.homes,this.pavilions,this.lakeYards,this.forum,this.president,this.amizadeFuel,this.kuong,this.clube,this.orient,this.court,this.promenade,this.xian)
+    this.add(this.roma,this.bank,this.straits,this.horizon,this.plaza,this.coast,this.east,this.west,this.tower,this.science,this.verge,this.venue,this.lisboa,this.covers,this.offices,this.amaral,this.amaralPortals,this.yoho,this.guia,this.boc,this.station,this.hotel,this.seaview,this.oneCentral,this.oneCentralDeck,this.homes,this.pavilions,this.lakeYards,this.forum,this.president,this.amizadeFuel,this.kuong,this.clube,this.orient,this.court,this.promenade,this.xian)
     if(this.gardens)this.add(this.gardens)
   }
   update(camera:Vector3,night:number,wet:number){
@@ -176,6 +190,11 @@ export class Waterfront extends Group{
     this.venue.update(camera,night,wet)
     this.lisboa.update(camera,night,wet)
     this.covers.update(camera,night,wet)
+    this.offices.update(camera,night,wet)
+    this.amaral.update(camera,night,wet)
+    this.amaralPortals.update(camera,night,wet)
+    this.yoho.update(camera,night,wet)
+    this.guia.update(camera,night,wet)
     this.boc.update(camera,night,wet)
     this.station.update(camera,night,wet)
     this.hotel.update(camera,night,wet)
@@ -211,7 +230,7 @@ export class Waterfront extends Group{
     }
     this.reclaimed.dispose();this.yards.dispose();this.gates.dispose()
     this.roma.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose();this.straits.dispose()
-    this.west.dispose();this.seaview.dispose();this.tower.dispose();this.science.dispose();this.verge.dispose();this.venue.dispose();this.lisboa.dispose();this.covers.dispose();this.boc.dispose();this.station.dispose();this.hotel.dispose();this.oneCentral.dispose();this.oneCentralDeck.dispose();this.homes.dispose();this.pavilions.dispose();this.lakeYards.dispose();this.forum.dispose();this.president.dispose();this.amizadeFuel.dispose();this.kuong.dispose();this.clube.dispose();this.orient.dispose();this.court.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
+    this.west.dispose();this.seaview.dispose();this.tower.dispose();this.science.dispose();this.verge.dispose();this.venue.dispose();this.lisboa.dispose();this.covers.dispose();this.offices.dispose();this.amaral.dispose();this.amaralPortals.dispose();this.yoho.dispose();this.guia.dispose();this.boc.dispose();this.station.dispose();this.hotel.dispose();this.oneCentral.dispose();this.oneCentralDeck.dispose();this.homes.dispose();this.pavilions.dispose();this.lakeYards.dispose();this.forum.dispose();this.president.dispose();this.amizadeFuel.dispose();this.kuong.dispose();this.clube.dispose();this.orient.dispose();this.court.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
     this.removeFromParent();this.clear()
   }
 }
@@ -235,7 +254,7 @@ export class Zone extends Group {
       if(roads.some(r=>r.id===romaWay))this.roma=waterfront.roma
     }else if(street&&roads.some(r=>r.id===romaWay))this.roma=createRomaSection(buildings,materials)
     const build=():RenderBatch=>{
-      const street=new Avenue(source,kernel,materials,this.roma?romaWay:undefined,!!this.resident,this.waterfront?.islets)
+      const street=new Avenue(source,kernel,materials,this.roma?romaWay:undefined,!!this.resident,this.waterfront?.islets,!!this.roma?.west)
       if(this.waterfront)for(const lamp of this.waterfront.straits.lamps){
         if(Math.abs(lamp.x-source.x)<226&&Math.abs(lamp.z-source.z)<226)street.lamps.push(lamp)
       }

@@ -61,13 +61,16 @@ function fan(q:Layers){
       const belt=(l>=98&&l<107)||(l>=169&&l<175)
       const spandrel=(j>0&&j<8&&(l===98||l===104))||(l===169&&j<8)
       const crown=h===end[j],night=(7*j+i*3+sign+13)%11===0
-      const glass=spandrel?0x513624:belt?0x987a54:[0xb6a777,0xe0c880,0xd4ba7b,0xc6ac63][(j+i+2)%4]
+      // Continuous vertical reflections follow individual leaves. Avoid a
+      // repeating diagonal shade cycle that looked like a painted chevron.
+      const glass=spandrel?0x483328:belt?0x8d7449:[0xe9d093,0xe5c884,0xf3d992,0xdcc185][j%4]
       for(const face of [-1,1]){
         const a=wall(u0,l,face),b=wall(u1,l,face),d=wall(u0,h,face),e=wall(u1,h,face)
         const t=1-(crown?.25:.11)
         const v=curve(a,d,t),w=curve(b,e,t)
-        q.glazing.quad(a,b,w,v,glass,(.67+.21*min(1,h/170))*(1-.09*(j%2)))
-        q.solid.quad(v,w,e,d,crown?bead:spandrel?bronze:0x9f8658)
+        const gain=(.66+.29*min(1,h/170))*(.94+.047*cos(i*.72)+.042*sin(j*.89+face*.91))
+        q.glazing.pane(a,b,w,v,glass,gain,abs(e[0]-d[0]))
+        q.solid.quad(v,w,e,d,crown?bead:spandrel?0x392b25:0x8f7748)
         // A real dark reveal and a polished arris along each radial seam.
         const reveal=(p:V):V=>[p[0]-.34*sign,p[1],p[2]+face*.69]
         q.fins.quad(b,e,reveal(e),reveal(b),crown?bead:0x68472c)
@@ -185,7 +188,13 @@ function terraces(q:Layers,rear:Point[]){
 }
 
 function podium(q:Layers,obstacles:Obstacle[]){
-  const floor=local.map(p=>foot(p,1)),rear=local.map(p=>foot(p,.67))
+  // The main doors sit behind the springers. Keep the upper setback and
+  // the OSM survey intact, recessing only the southern lobby and its solids.
+  const floor=local.map((p):Point=>{
+    const [u,v]=foot(p,1)
+    const portal=max(0,min(1,(27-abs(u))/14))*max(0,min(1,(v-37)/11))
+    return [u,v-3.78*portal]
+  }),rear=local.map(p=>foot(p,.67))
   const cap=rear.map(([u,v]):V=>[u,11.09,v])
   terraces(q,rear)
   const plan=rear.map(([u,v])=>new Vector2(u,v))
@@ -230,23 +239,36 @@ function podium(q:Layers,obstacles:Obstacle[]){
 // Corbelled bronze ribs rise out of the covered gallery. The fin ends
 // alternate over the pavement. Their feet stay inside the mapped envelope.
 function gallery(q:Layers,obstacles:Obstacle[]){
-  const piers=14,n=7,half=Math.PI*.613/piers
-  const angle=(i:number)=>-Math.PI*.613+Math.PI*1.226*i/piers
+  // Keep the original spacing on both flanks. Split just the axial
+  // support into a pair of bronze jambs so the public doorway stays open.
+  const piers=15,n=7,pitch=Math.PI*.613/7
+  const angle=(i:number)=>i===7||i===8?
+    Math.asin(((i===7?-2.08:2.08)-.4)/(52.9*.87)):(i<7?i-7:i-8)*pitch
   const arch=(a:number,h:number,dist:number):V=>[.4+sin(a)*52.9*dist,h,18+cos(a)*42.1*dist]
   for(let i=0;i<=piers;i++){
-    const a=angle(i)
+    const a=angle(i),entry=i===7||i===8
     const [u,,v]=arch(a,0,.87),[xx,zz]=world(u,v)
     // Each slab spans two opposite flats. Rotate with the profile, not
     // the tangent of the arcade. The brass collar projects at head height.
-    for(let k=0;k<4;k++){
+    // The door frame has a square backing aligned with the lobby.
+    if(entry){
+      obstacles.push({x:xx,z:zz,width:.44,depth:.44,height:2.07,yaw:-yaw})
+      obstacles.push({x:xx,z:zz,width:2.44,depth:2.44,height:1.68,base:2.07,yaw:-yaw})
+    }else for(let k=0;k<4;k++){
       const axis=-yaw+(2*k+1)*Math.PI/8
       for(const [r,base,height] of [[1.11,0,1.65],[1.35,1.65,2.45]]){
         obstacles.push({x:xx,z:zz,width:2*r*cos(Math.PI/8),depth:2*r*sin(Math.PI/8),height,base,yaw:axis})
       }
     }
-    q.solid.column(u,v,[[-.09,1.11],[1.62,1.11],[1.86,.9],[3.75,1.46]],0x634839,8)
-    q.doors.column(u,v,[[1.65,1.23],[1.88,1.25],[2.14,1.43]],bead,8)
+    if(entry){
+      q.solid.column(u,v,[[-.09,.21],[1.92,.21],[2.07,.22],[2.7,.87],[3.75,1.22]],0x634839,8)
+      q.doors.column(u,v,[[.05,.22],[.23,.22],[.29,.214],[1.95,.214],[2.07,.24],[2.32,.61]],bead,8)
+    }else{
+      q.solid.column(u,v,[[-.09,1.11],[1.62,1.11],[1.86,.9],[3.75,1.46]],0x634839,8)
+      q.doors.column(u,v,[[1.65,1.23],[1.88,1.25],[2.14,1.43]],bead,8)
+    }
     for(const sign of [-1,1]){
+      const half=abs(angle(i+sign)-a)*.5
       const slant=(t:number,edge:number,shell:number):V=>{
         // Each branch meets its neighbour at the same azimuth and returns
         // into the ellipsoid. Do not clip the tips in front of the glass.
@@ -257,6 +279,15 @@ function gallery(q:Layers,obstacles:Obstacle[]){
         const l=j/n,h=(j+1)/n
         const p=slant(l,-1,.01),b=slant(l,1,.01),u=slant(h,-1,.01),v=slant(h,1,.01)
         q.solid.quad(p,b,v,u,j%2?0x947449:0x846540)
+        // A separate, recessed rib on both returns, visible through the
+        // arch below the globe. The dark reveal separates the two gold lips.
+        const inner=(t:number,m:number):V=>slant(t,m*.94,-.065+.008*t)
+        const g=inner(l,-1),k=inner(l,1),r=inner(h,1),s=inner(h,-1)
+        q.frames.quad(g,k,r,s,j%3?0xab8851:0xd5ad6b)
+        for(const m of [-1,1]){
+          q.doors.quad(slant(l,m,-.013),slant(h,m,-.013),inner(h,m),inner(l,m),0x392d24)
+          q.doors.quad(inner(l,m),inner(h,m),slant(h,m*1.23,-.068),slant(l,m*1.23,-.068),bead)
+        }
         q.frames.quad(b,slant(l,1,-.013),slant(h,1,-.013),v,bronze)
         q.frames.quad(p,u,slant(h,-1,-.013),slant(l,-1,-.013),black)
         q.doors.quad(slant(l,-1,-.013),slant(l,1,-.013),slant(h,1,-.013),slant(h,-1,-.013),black)
@@ -265,6 +296,17 @@ function gallery(q:Layers,obstacles:Obstacle[]){
         q.fine.quad(slant(l,-.61,.01),slant(l,.61,.01),slant(h,.61,.01),slant(h,-.61,.01),0xb49565)
       }
     }
+  }
+  // An inlaid dark stone fan turns with the covered driveway. The outer
+  // edge stops short of the public carriageway and the bus-stop shelter.
+  const fan=(i:number,r:number,y:number):V=>{
+    const a=(i/34-.5)*1.14
+    return [.4+sin(a)*52.9*r,y,18+cos(a)*42.1*r]
+  }
+  for(let i=0;i<34;i++){
+    q.frames.quad(fan(i,.823,.017),fan(i+1,.823,.017),fan(i+1,1.041,.017),fan(i,1.041,.017),i%4?0xb08460:0xc19a74)
+    for(const r of [.88,.973,1.016])q.doors.quad(fan(i,r,.027),fan(i+1,r,.027),fan(i+1,r+.009,.027),fan(i,r+.009,.027),0x573d30)
+    q.doors.quad(fan(i+.1,.829,.026),fan(i+.128,.829,.026),fan(i+.128,1.038,.026),fan(i+.1,1.038,.026),0xe2bd91)
   }
   // Half-moon metal sill and a shallow glass eyebrow at the two drop-offs.
   for(const u of [-8,11]){

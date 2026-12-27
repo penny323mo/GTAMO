@@ -1,9 +1,12 @@
+import {xianDeck} from '../roma/xian-waterfront-profile.ts'
 import {groundHeight} from '../roma/road-profile.ts'
+import {lisboaApron} from '../roma/lisboa-arrival-profile.ts'
+import {guiaDeck} from '../roma/guia-profile.ts'
 import {coastSurface} from '../roma/coast-surface.ts'
 import {plazaDeck} from '../roma/plaza-profile.ts'
 import {projectToSegment,type Point} from './types.ts'
 
-export const walkFloor=(x:number,z:number)=>groundHeight(x,z)??plazaDeck(x,z)??coastSurface(x,z)
+export const walkFloor=(x:number,z:number)=>groundHeight(x,z)??xianDeck(x,z)??plazaDeck(x,z)??coastSurface(x,z)??guiaDeck(x,z)??lisboaApron(x,z)
 export const regions=['皇朝街區','文化海濱','酒店區'] as const
 export type Walk={id:string;region:typeof regions[number];zh:string;pt:string;point:Point;yaw:number;pitch:number}
 // Quantise headings for stable shared starts across JS math libraries.

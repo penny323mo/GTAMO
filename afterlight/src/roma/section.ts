@@ -10,6 +10,9 @@ import {createSightline,sightlineIds} from './sightline.ts'
 import {createFurnishings,romaCurb} from './furnish.ts'
 import {createMarkings} from './markings.ts'
 import {createParked,type ParkedPlacement} from './parked.ts'
+import {createAlameda} from './roma-west-alameda.ts'
+import {alamedaFurniture,alamedaParking} from './alameda-profile.ts'
+import {westFurniture,westParking} from './roma-west-layout.ts'
 import {romaParking} from './parked-layout.ts'
 
 export const romaWay=170528195
@@ -21,7 +24,10 @@ export function createRomaSection(buildings:Building[],surfaces:Surfaces,indepen
   root.name='Rua de Roma · 羅馬街'
   const ordinary=buildings.filter(b=>!claimed.has(b.id))
   const hangKei=createHangKei(buildings),school=createSchool(buildings),sightline=createSightline(buildings,independentWest)
-  const furnish=createFurnishings(buildings,{claimed:claimedProps}),parked=createParked([...romaParking(romaCurb),...additional]),paint=createMarkings()
+  const west=independentWest&&buildings.some(b=>b.id===328757027)&&buildings.some(b=>b.id===328757047)
+  const furnish=createFurnishings(buildings,{claimed:claimedProps,extra:west?[...westFurniture(),...alamedaFurniture()]:undefined})
+  const parked=createParked([...romaParking(romaCurb),...additional,...(west?[...westParking(),...alamedaParking()]:[])])
+  const paint=createMarkings(west)
   const cameraBounds=furnish.canopy.slice()
   // The shopfronts sit behind the fascia. A ray to a door can remain
   // clear while a high camera is already inside the stone or awning.
@@ -30,14 +36,16 @@ export function createRomaSection(buildings:Building[],surfaces:Surfaces,indepen
     cameraBounds.push({x:(x+u)/2,z:(z+v)/2,width:Math.hypot(u-x,v-z),depth:2.42,
       yaw:Math.atan2(z-v,u-x),base:2.68,height:10.85})
   }
-  const ground=createRomaRoad(surfaces)
-  const parts=[hangKei,school,sightline,furnish,parked]
+  const ground=createRomaRoad(surfaces,west)
+  const alameda=west?createAlameda():undefined
+  if(alameda)cameraBounds.push(...alameda.cameraBounds)
+  const parts=[hangKei,school,sightline,furnish,parked,...(alameda?[alameda]:[])]
   const colliders=parts.flatMap(p=>p.colliders)
   root.add(ground,...parts,paint)
   const cover=independentWest?romaOcclusion(root,[hangKei,school,sightline,paint]):undefined
   let released=false
   return Object.assign(root,{
-    ordinary,claimed,ground,paint,hangKei,school,sightline,furnish,parked,colliders,cameraBounds,
+    ordinary,claimed,ground,paint,west,hangKei,school,sightline,furnish,parked,colliders,cameraBounds,
     update(camera:Vector3,night:number,wet:number){
       ground.update(camera,night,wet)
       for(const part of parts)part.update(camera,night,wet)

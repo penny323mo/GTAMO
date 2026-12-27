@@ -63,7 +63,19 @@ export class ChaseCamera {
   private lastYaw=0
   private lastPitch=0
   private eye={x:0,y:0,z:0}
-  reset(){this.arm=0;this.safe=false}
+  private guideArm=0
+  private lastReach=0
+  private angularSpeed=0
+  private clearTime=0
+  private drag=0
+  private guided=false
+  private readonly guideEye={x:0,y:0,z:0}
+  private readonly ahead={x:0,y:0,z:0}
+
+  reset(){
+    this.arm=this.drag=this.clearTime=this.angularSpeed=0
+    this.guided=this.safe=false
+  }
 
   private select(items:readonly Obstacle[],p:Target){
     if(items!==this.source){
@@ -74,6 +86,57 @@ export class ChaseCamera {
     if(Math.abs(this.homeX-p.x)<=2&&Math.abs(this.homeZ-p.z)<=2)return
     this.homeX=p.x;this.homeZ=p.z
     this.nearby=this.boxes.filter(b=>Math.abs(b.x-p.x)<b.reachX+9&&Math.abs(b.z-p.z)<b.reachZ+9)
+  }
+
+  // Find an open strip of pavement before the boom reaches a kerb, car
+  // corner or post. The walker may move sideways or backwards while the
+  // player keeps looking forward, so predict from resolved displacement.
+  private guide(p:Target,yaw:number,dt:number,far:number,near:number,normal:number,elevation:number,low:number,high:number,radius:number){
+    const vx=p.x-this.lastX,vz=p.z-this.lastZ,motion=Math.hypot(vx,vz)
+    const lead=this.ahead,eye=this.guideEye
+    let horizon=motion>.0001?Math.min(.22/dt,1.08/motion):0
+    for(;;){
+      lead.x=p.x+vx*horizon;lead.y=p.y;lead.z=p.z+vz*horizon
+      if(!horizon||!this.nearby.some(b=>intersects(b,p,lead,low,high,.247)))break
+      horizon=horizon>1?horizon*.5:0
+    }
+    const reserve=Math.max(near,.84*far)
+    let range=far*Math.cos(elevation),y=normal+Math.sin(elevation)*far,shoulder=.39
+    const clear=(a:number)=>{
+      const sin=Math.sin(a),cos=Math.cos(a)
+      const x=-shoulder*cos-range*sin,z=shoulder*sin-range*cos
+      for(let i=0;i<=(horizon>0?1:0);i++){
+        const body=i?lead:p
+        eye.x=body.x+x;eye.y=y;eye.z=body.z+z
+        for(const box of this.nearby){
+          // Preserve the spread between the feet when a thin obstruction
+          // could otherwise pass through one side of the silhouette.
+          const pad=box.w<.28&&box.d<.28?.165:.145
+          if(intersects(box,eye,body,low,high,pad)||
+            radius>.145&&intersects(box,eye,eye,y,y,radius))return false
+        }
+      }
+      return true
+    }
+    // Do not pump the zoom at every isolated gap between parking bays.
+    if(clear(yaw)){
+      this.clearTime+=dt
+      if(this.clearTime>.16||this.arm>=far-.01){this.guideArm=far;return yaw}
+    }else this.clearTime=0
+    this.guideArm=reserve
+    const weight=(reserve-near)/(far-near)
+    shoulder=.39*weight
+    range=reserve*Math.cos(elevation)
+    y=normal*weight+((p.y+high)*.5)*(1-weight)+Math.sin(elevation)*reserve
+    if(clear(yaw))return yaw
+    const prior=angle(this.yaw-yaw)
+    const side=prior<0?-1:1
+    for(let i=1;i<=92;i++){
+      const a=i*.018*side
+      if(clear(yaw+a))return yaw+a
+      if(clear(yaw-a))return yaw-a
+    }
+    return this.yaw
   }
 
   update(camera:PerspectiveCamera,focus:Vector3,p:Target,look:Look,scale:number,items:readonly Obstacle[],elapsed:number){
@@ -93,14 +156,35 @@ export class ChaseCamera {
     if(changed&&this.nearby.some(b=>intersects(b,last,last,last.y,last.y,radius))||
        Math.hypot(last.x-p.x,last.z-p.z)>6)this.reset()
     const warm=this.arm>0
-    const resting=warm&&Math.abs(this.lastX-p.x)+Math.abs(this.lastZ-p.z)<.0001&&
-      look.yaw===this.lastYaw&&look.pitch===this.lastPitch
+    const normal=p.ground+1.26*scale+(p.y-p.ground)*.42
+    const movement=Math.hypot(p.x-this.lastX,p.z-this.lastZ)
+    // Manual orbit and encounter framing retain their original turn rate.
+    // Hold the selected side when the character stops against a bumper.
+    const drag=look.yaw!==this.lastYaw||look.pitch!==this.lastPitch
+    if(warm&&drag)this.drag=.66
+    else this.drag=Math.max(0,this.drag-dt)
+    if(!warm||this.drag){this.guided=false;this.clearTime=0}
+    else if(movement>dt*.04)this.guided=true
+    const resting=warm&&!changed&&!drag&&movement<.0001&&far===this.lastReach
+    this.lastReach=far
     this.still=resting?this.still+dt:0
+    const automatic=this.guided&&dt>0
+    const settled=automatic&&this.still>.5&&Math.abs(this.arm-this.guideArm)<.001&&
+      Math.abs(this.angularSpeed)<.02&&this.arm<=far+.001&&this.arm>=near
+    const elevation=Math.atan2(Math.sin(look.pitch)+.08,Math.cos(look.pitch))
+    const requested=settled?this.yaw:automatic?
+      this.guide(p,look.yaw,dt,far,near,normal,elevation,low,high,radius):look.yaw
     this.lastX=p.x;this.lastZ=p.z;this.lastYaw=look.yaw;this.lastPitch=look.pitch
     const turn=turnRate*dt
-    const wanted=warm?this.yaw+clamp(angle(look.yaw-this.yaw),-turn,turn):look.yaw
+    const offset=angle(requested-this.yaw)
+    // Velocity and acceleration limits are in radians per second and per
+    // second squared. The tested sweep below still has the final say.
+    const limit=Math.min(2.42,1.13+2.9*Math.abs(angle(this.yaw-look.yaw)))
+    const demand=clamp(offset*14,-limit,limit)
+    const velocity=automatic&&!settled?this.angularSpeed+clamp(demand-this.angularSpeed,-dt*22,dt*22):0
+    const wanted=warm?this.yaw+(automatic?velocity*dt:clamp(offset,-turn,turn)):look.yaw
     const tilt=warm?this.pitch+clamp(look.pitch-this.pitch,-3*dt,3*dt):look.pitch
-    const start=warm?Math.min(this.arm+dt*3.2,far):far
+    const start=automatic?this.arm+clamp(this.guideArm-this.arm,-1.8*dt,1.8*dt):warm?Math.min(this.arm+dt*3.2,far):far
     const end=warm?Math.max(this.arm-dt*7,near):near
     // Prefer the open side of a post on the first moving frame. This is
     // only a tie-breaker. An obstructed prediction cannot veto a real pose.
@@ -110,7 +194,6 @@ export class ChaseCamera {
       next={x:p.x+Math.sin(advance)*.75,y:p.y,z:p.z+Math.cos(advance)*.75}
       for(const box of this.nearby)if(intersects(box,p,next,low,high,radius)){next=undefined;break}
     }
-    const normal=p.ground+1.26*scale+(p.y-p.ground)*.42
     let clearance=.135
     const attempt=(yaw:number,pitch:number,arm:number)=>{
       const q=clamp((arm-near)/(far-near),0,1)
@@ -134,6 +217,7 @@ export class ChaseCamera {
           next&&intersects(box,eye,next,low,high,radius)||
           warm&&intersects(box,eye,last,last.y,last.y,radius))return false
       }
+      this.angularSpeed=automatic?clamp(angle(yaw-this.yaw)/dt,-2.42,2.42):0
       this.yaw=yaw;this.pitch=pitch;this.arm=arm;this.safe=true
       focus.set(x,y,z)
       last.set(eye.x,eye.y,eye.z)
@@ -146,6 +230,15 @@ export class ChaseCamera {
         if(attempt(yaw,pitch,arm))return true
       }
       return attempt(yaw,pitch,min)
+    }
+    // Give a sideways correction priority over a rapid zoom or crane.
+    if(automatic){
+      if(attempt(wanted,tilt,start))return
+      const direction=wanted<this.yaw?-1:1
+      for(let i=0;i<=5;i++){
+        const correction=i*dt*.48*direction
+        if(attempt(this.yaw+correction,tilt,start)||i&&attempt(this.yaw-correction,tilt,start))return
+      }
     }
     if(tryArc(wanted,tilt,start,end))return
     // Keep the larger sight corridor where possible. In a narrow space,

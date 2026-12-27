@@ -5,6 +5,7 @@ import {arch,door,podium} from './west-fronts.ts'
 import {starStreet} from './west-star.ts'
 import {mgmOpenings,mgmStreet} from './west-mgm.ts'
 import {wynnOpenings,wynnStreet} from './west-wynn.ts'
+import {wynnTowers} from './west-wynn-sky.ts'
 import {wynnPodium,wynnCourt} from './west-anchors.ts'
 
 export type Source=(id:number)=>{points:Point[];top:number|null}
@@ -90,16 +91,7 @@ export function wynn(get:Source){
   podium(s,wynnPodium,deck,0xd5b68b,0x3b3434,wynnCourt,undefined,wynnOpenings)
   // The low Encore envelope overlaps the larger podium. Only its projecting collar is raised.
   s.far.body.solid(annex.points,deck,deck+1.14,0xc09d77)
-  curtain(s,w.points,deck,w.top!,24,0x773c32,0xd6a770,2,3,.91)
-  curtain(s,e.points,deck+1.14,e.top!,39,0x844535,0xd9a468,2,3,1.24)
-  for(const b of [w,e]){
-    for(const f of edges(b.points)){
-      if(f.l<11||f.l>29)continue
-      for(const side of [.013,.987]){
-        s.mid.body.trim(f,f.l*side,(b.top!+deck)*.5,.28,.52,b.top!-deck,.34,0xd6b985,2)
-      }
-    }
-  }
+  wynnTowers(s,w.points,e.points,deck,w.top!,e.top!)
   // Long classical gallery around the real central court and lake-facing hotel drive.
   wynnStreet(s)
   for(const [i,f] of edges(wynnPodium).entries()){

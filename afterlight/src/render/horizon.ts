@@ -11,6 +11,7 @@ import type {Scenery} from '../world/district.ts'
 import {ribbonData,type RoadKernel} from '../world/street.ts'
 import {romaWay} from '../roma/section.ts'
 import {Faces} from './geometry.ts'
+import {createFrancisco} from '../roma/francisco-viaduct.ts'
 
 type Slice={id:number;start:number;end:number}
 type Coarse=Mesh<BufferGeometry,MeshStandardMaterial>
@@ -43,6 +44,7 @@ export class Horizon extends Group{
   private hideRoads=new Set<number>()
   private elevations:Coarse
   private road:Coarse
+  private francisco?:ReturnType<typeof createFrancisco>
   private roofs:(set:Set<number>)=>void
   private fronts:(set:Set<number>)=>void
   private surface:(set:Set<number>)=>void
@@ -107,6 +109,8 @@ export class Horizon extends Group{
     this.fronts=layer(this.elevations,faces)
     this.surface=layer(this.road,ways)
     this.add(roof,this.elevations,this.road)
+    this.francisco=createFrancisco(data.roads,data.ground?.paths??[],data.altitude,kernel,undefined,true)
+    if(this.francisco)this.add(this.francisco.mesh)
     if(this.detailed.size)this.roofs(this.detailed)
   }
   private refreshShells(){
@@ -127,6 +131,7 @@ export class Horizon extends Group{
     this.refreshShells()
     this.fronts(this.hideBuildings)
     this.surface(this.hideRoads)
+    if(this.francisco)this.francisco.mesh.visible=!this.francisco.covered(d.roads)
   }
   weather(night:number,wet:number){
     this.elevations.material.emissiveIntensity=.028+1.17*night

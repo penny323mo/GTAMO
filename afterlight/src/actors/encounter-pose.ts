@@ -2,6 +2,8 @@ import {Quaternion,Vector3,type Bone} from 'three'
 import type {EncounterPose} from '../life/encounters-pose.ts'
 import {Arm,Chain,clamp,mix,rotate,smooth,type Body,type Side} from './encounter-pose-ik.ts'
 
+import {createReplyMotion} from './reply-contact.ts'
+import {createStrikeMotion} from './strike-motion.ts'
 import {carryPoint,THROW_RELEASE,type EncounterCarry} from './encounter-pose-carry.ts'
 export {THROW_DURATION,THROW_RELEASE,type EncounterCarry} from './encounter-pose-carry.ts'
 const sides=['L','R'] as const
@@ -27,6 +29,7 @@ export function createEncounterPose(actor:Body){
   pelvis.traverse(node=>{if((node as Bone).isBone)saved.push(track(node as Bone))})
   const base=pelvis.position.clone(),last=new Vector3(),from=new Vector3()
   const kick=new Vector3(),priorKick=new Vector3(),fromKick=new Vector3()
+  const plant=new Vector3(),priorPlant=new Vector3(),fromPlant=new Vector3()
   let pitch=0,priorPitch=0,fromPitch=0,previous='',elapsed=0,lastPhase=0,wrote=false
   function restore(){
     if(!wrote)return
@@ -35,37 +38,12 @@ export function createEncounterPose(actor:Body){
   }
   function reset(){
     restore()
-    wrote=false;previous='';elapsed=lastPhase=priorPitch=0;priorKick.set(0,0,0)
+    front=Infinity;aimedKick=false;wrote=false;previous='';elapsed=lastPhase=priorPitch=0;priorKick.set(0,0,0);priorPlant.set(0,0,0)
   }
-  function strike(p:EncounterPose){
-    const kind=p.action,t=p.stagePhase
-    const lead=p.stage==='windup',live=p.stage==='active'
-    const force=lead?smooth(kind==='counter'?.11:.4,1,t):live?1-.065*smooth(.66,1,t):.935*(1-smooth(0,.58,t))
-    const chamber=lead?Math.sin(t*Math.PI):0
-    const stance=p.stage==='recovery'?1-smooth(.49,1,t):1
-    const forward=kind==='strike'?1:kind==='counter'?-1:0
-    const lift=kind==='kick'?(lead?smooth(.07,.69,t):live?1:1-smooth(.32,.92,t)):0
-    const reach=force*Math.abs(forward)
-    const anchor=1-smooth(.08,.46,actor.motion?.speed??0)
-    pelvis.position.x+=.082*lift
-    pelvis.position.y-=anchor*(.044*stance+.046*reach+.017*lift)
-    pelvis.position.z+=anchor*(.135*reach+.053*lift-.023*chamber)
-    rotate(spine,.097*stance+.171*reach-.201*lift,.18*forward*(force-.32*chamber),.095*lift)
-    rotate(chest,.045*stance+.108*reach-.127*lift,.48*forward*(force-.51*chamber)+.22*lift,0)
-    rotate(head,-.089*stance-.176*reach+.154*lift,-.52*forward*force-.21*lift,-.079*lift)
-    for(const {s,arm} of limbs){
-      const contact=s===-forward?force:0
-      const x=s*mix(.188+.049*chamber+.104*lift,.036,contact)
-      const y=mix(1.423-.042*chamber-.142*lift,forward>0?1.354:1.417,contact)
-      const z=mix(.249-.051*chamber+.061*lift,forward>0?.948:.994,contact)
-      arm.reach(target.set(x,y,z),mix(1.17,.035,contact),.973,.47+.16*chamber,-s*.34*contact)
-    }
-    if(lift>0){
-      kick.set(-.028*lift,.473*lift+.282*force,.246*lift+.651*force)
-      pitch=.62*lift-1.19*force
-    }
-    return stance
-  }
+  const strike=createStrikeMotion(actor,limbs,kick)
+  const reply=createReplyMotion(actor,limbs)
+  const size=new Vector3()
+  let front=Infinity,kickSide=-1,aimedKick=false
   function respond(p:EncounterPose){
     const t=p.stagePhase,r=p.stage==='recovery'?1-smooth(0,1,t):1
     const anchor=1-smooth(.02,.25,actor.motion?.speed??0)
@@ -200,31 +178,50 @@ export function createEncounterPose(actor:Body){
     // Two taps can produce consecutive moves of the same type with no
     // intervening idle tick. Only talk and a held guard are cyclic.
     const phase=carry?.phase??p?.phase??0
-    const changed=previous!==name||(phase<lastPhase&&name!=='talk'&&name!=='guard')
+    // A retreating resident releases the aim. Keep the current raised knee
+    // and support position while blending into an untargeted recovery.
+    const lost=aimedKick&&name==='kick'&&!p?.contact&&p?.obstacle===undefined
+    aimedKick=name==='kick'&&!!p?.contact
+    const changed=lost||previous!==name||(phase<lastPhase&&name!=='talk'&&name!=='guard')
     lastPhase=phase
     const delta=Number.isFinite(dt)?clamp(dt,0,.25):0
     if(changed){
       elapsed=0;from.copy(wrote?last:pelvis.position)
-      fromKick.copy(priorKick);fromPitch=priorPitch
+      fromKick.copy(priorKick);fromPitch=priorPitch;fromPlant.copy(priorPlant)
     }
     elapsed+=delta
     const span=name==='counter'||name==='hit'||name==='dodge'?.086:name==='down'?.194:.126
     const alpha=smooth(0,span,elapsed)
     // A recoil reaches the shoulders before a raised foot can plant.
     const legAlpha=fromKick.lengthSq()>1e-8?smooth(0,.172,elapsed):alpha
-    if(!name&&alpha===1&&legAlpha===1){wrote=false;previous='';priorKick.set(0,0,0);priorPitch=0;return}
+    if(!name&&alpha===1&&legAlpha===1){wrote=false;previous='';priorKick.set(0,0,0);priorPlant.set(0,0,0);priorPitch=0;return}
     base.copy(pelvis.position)
     for(const b of saved){
       b.base.copy(b.bone.quaternion)
       if(changed)b.from.copy(wrote?b.prior:b.base)
     }
     for(const {leg} of limbs)leg.capture()
-    kick.set(0,0,0);pitch=0
+    kick.set(0,0,0);plant.set(0,0,0);pitch=0
     let weight=1
     if(carry)weight=lift(carry)
-    else if(p)weight=name==='strike'||name==='kick'||name==='counter'?strike(p):respond(p)
+    else if(p){
+      if(name==='strike'||name==='kick'||name==='counter'){
+        const response=reply(p),motion=response??strike(p)
+        pitch=motion.pitch
+        // The lead step uses the same recovery as a raised shoe. Preserve
+        // its last world offset when the attack is interrupted.
+        if(motion.advance>0){
+          kick.set(0,motion.lift,motion.advance)
+          kickSide=1
+        }
+        // Keep lowering the same shoe if hit or interrupted mid-kick.
+        if(name==='kick')kickSide=motion.side
+        if(name==='kick'||response)plant.set(0,motion.raise,motion.plant)
+      }else weight=respond(p)
+    }
     pelvis.position.lerp(base,1-weight).lerp(from,1-alpha)
     kick.lerp(fromKick,1-legAlpha);pitch=mix(fromPitch,pitch,legAlpha)
+    plant.lerp(fromPlant,1-legAlpha)
     const free=smooth(0,.144,carry?.phase??0)
     const assist=carry?.kind!=='can'?1:carry.pickup?mix(1,free,smooth(.77,1,carry.pickup.phase)):free
     for(const b of saved)if(!legs.has(b.bone)){
@@ -232,17 +229,23 @@ export function createEncounterPose(actor:Body){
       if(influence<1)b.bone.quaternion.slerp(b.base,1-influence)
       if(alpha<1)b.bone.quaternion.slerp(b.from,1-alpha)
     }
+    // Preserve clearance through the last arc back to idle, too.
+    if(name)front=p?.obstacle===undefined?Infinity:
+      Math.max(.075,(p.obstacle-.074)/pelvis.parent!.getWorldScale(size).z)
+    if(Number.isFinite(front))for(const {arm} of limbs)arm.limitFront(front)
     if(!pelvis.position.equals(base)||kick.lengthSq()>1e-9){
       for(const {leg,s} of limbs){
-        const hit=s<0&&kick.lengthSq()>1e-9
+        const hit=s===kickSide&&kick.lengthSq()>1e-9
         target.copy(leg.point);rotation.copy(leg.rotation)
         if(carry?.pickup)target.add(s>0?leadStep:backStep)
         if(hit){target.add(kick);rotation.multiply(rotationAux.setFromAxisAngle(axis,pitch))}
+        if(s!==kickSide)target.add(plant)
         leg.solve(target,rotation,pole.set(s*.045,hit?kick.y*.94:0,1))
       }
     }
     for(const b of saved)b.prior.copy(b.bone.quaternion)
     last.copy(pelvis.position);priorKick.copy(kick);priorPitch=pitch;wrote=true;previous=name
+    priorPlant.copy(plant)
     if(carry&&(carry.phase??0)<=THROW_RELEASE)return world
   }
   const rotationAux=new Quaternion()

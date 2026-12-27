@@ -47,6 +47,18 @@ function enamel():Texture{
     c.fillStyle=['#e4e3d1','#d0cdbd','#fff8e2','#b7bab7'][i%4]
     c.beginPath();c.moveTo(x,471);c.lineTo(x+9,471);c.lineTo(x+5,506);c.fill()
   }
+  // Neutral gold windows. Thin reflected highlights, a dark shadow gap and
+  // three upright panes fit in a strip that the emission mask never samples.
+  const mullions=c.createLinearGradient(0,464,0,512)
+  for(const [k,v]of [[0,'#93816b'],[.10,'#d3bd92'],[.16,'#fffbee'],[.41,'#fffaed'],
+       [.63,'#eee7d6'],[.76,'#f5efe0'],[.92,'#d1c8b1'],[1,'#594e39']] as const)mullions.addColorStop(k,v)
+  c.fillStyle=mullions;c.fillRect(277,464,362,48)
+  for(let i=0;i<=4;i++){
+    const x=282+i*82
+    c.fillStyle='#6d6250';c.fillRect(x,464,3,48)
+    c.fillStyle='#fff9df';c.fillRect(x+3,464,2,48)
+    c.fillStyle=i%2?'rgba(58,78,89,.068)':'rgba(255,236,164,.039)';c.fillRect(x+5,464,77,48)
+  }
   // Warm, low-output sample for unlit glass. Keep clear of every illustration.
   c.fillStyle='#53361a';c.fillRect(650,466,137,46)
   const t=new CanvasTexture(canvas)
@@ -60,6 +72,12 @@ export class LisboaGlass extends Form{
     const p=this.vertex(a,0xffffff),q=this.vertex(b,0xffffff),r=this.vertex(c,0xffffff),s=this.vertex(d,0xffffff)
     this.tri(p,q,r);this.tri(p,r,s)
     this.inlays.push([p,left,bottom],[q,right,bottom],[r,right,top],[s,left,top])
+  }
+  pane(a:V,b:V,c:V,d:V,hue:number,gain:number,width:number){
+    const start=283,end=start+82*Math.min(4,Math.max(1,Math.round(width/2.4)))
+    const p=this.vertex(a,hue,gain*.92),q=this.vertex(b,hue,gain*.89),r=this.vertex(c,hue,gain),s=this.vertex(d,hue,gain)
+    this.tri(p,q,r);this.tri(p,r,s)
+    this.inlays.push([p,start,505],[q,end,505],[r,end,469],[s,start,469])
   }
   scale(a:number,b:number,c:number,k:number){
     const l=145+9*(k%7)

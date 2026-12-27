@@ -86,8 +86,8 @@ function refresh(batch:InstanceSet,camera:Vector3,force=false){
   mesh.boundingSphere=mesh.boundingBox!.getBoundingSphere(mesh.boundingSphere??new Sphere())
 }
 
-export function createFurnishings(buildings:Building[],options:FurnishingOptions&{claimed?:ReadonlySet<string>}={}):Furnishings{
-  const plan=furnishingPlan(buildings,options).filter(p=>!options.claimed?.has(p.id)),root=new Group()
+export function createFurnishings(buildings:Building[],options:FurnishingOptions&{claimed?:ReadonlySet<string>;extra?:Location[]}={}):Furnishings{
+  const plan=furnishingPlan(buildings,options).concat(options.extra??[]).filter(p=>!options.claimed?.has(p.id)),root=new Group()
   root.name='roma:furnishings'
   const colliders:Obstacle[]=[],canopy:Obstacle[]=[],batches:InstanceSet[]=[],lamps:Lamp[]=[]
   if(!plan.length)return Object.assign(root,{colliders,canopy,lamps,update(){},dispose(){}})
@@ -148,7 +148,7 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
     body.dispose();bulb?.dispose()
     register(kind+':finish',detail,steel,poses,kind==='twin'||kind==='cabinet'?31:15,false)
   }
-  const fixed=[{point:{...plan[0],x:69,z:options.offsetZ??0},transform:new Matrix4(),color:new Color()}]
+  const fixed=[{point:{...plan[0],x:options.extra?.length?0:69,z:options.offsetZ??0},transform:new Matrix4(),color:new Color()}]
   register('fixtures',metal.geometry(),steel,fixed,236,true)
   if(!glass.empty)register('glass',glass.geometry(),lens,fixed,236,false)
   for(const [variant,poses] of trees){
