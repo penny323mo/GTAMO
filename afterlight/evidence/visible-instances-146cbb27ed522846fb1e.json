@@ -1,0 +1,1884 @@
+{
+  "build": "146cbb27ed522846fb1e",
+  "manifest": "4cc8bf7da710ec4a601ac2bd3dba1a7a02beb5e788d50005a315b03685bff294",
+  "physicalDevice": false,
+  "releaseCredit": 0,
+  "method": "A/A/A/B/B/A/A on successive requestAnimationFrame callbacks. Frozen rigid scene, main camera and animation clock. A restores every opt-in instance. B uses the production selection. Frames compared with A2 in RGBA. No crop, threshold, post-process, material or pixel ratio change.",
+  "scope": "Local instrumented build. Matched render paths by SHA-256. Capture precedes a separate contact-footwork and credit change, not exercised by these stationary views. Mobile viewport of 789 by 469 CSS pixels and deviceScaleFactor 1.5 on macOS. No iPhone, motion-to-photon or release acceptance claim.",
+  "sources": {
+    "src/city/architecture.ts": "ad92fef918c4e5ab6da756e5b75c98823fe63cd3adcf441fb83eb3a010c4c5c6",
+    "src/city/street-instances.ts": "7ad2aa4bd676617049cdafc22451ed7ed2840939a202afdbd9fc9228ead3a5f1",
+    "src/render/engine.ts": "e64fe09080224090f3c489f403b0c50a46e256e2917f2ce4719ce5a4522057f0",
+    "src/render/view-batches.ts": "a0f144d48e79728e89e715fae4a1fcf31bac62534a3f3b75cb98ee0ea5002698",
+    "src/roma/plaza-green.ts": "84ea7669468850a2cac1335f032f5018d17d0ad6c89e458d0d7dd0c3dcad8103"
+  },
+  "cameraHarness": "728e6beafb072ac1f0260106ee1aa62c6fac5c5df59b448d9fc875c99c505894",
+  "loopWithProbe": "98e82e8a2f733820f59113d70b84c710bee913279f93b685f7e945ae019eb1f9",
+  "configurations": [
+    {
+      "browser": "WebKit",
+      "renderer": "WebGPU",
+      "pairs": 24,
+      "frames": 168,
+      "changed": 0,
+      "pixelsPerView": 831649,
+      "triangles": [
+        38707176,
+        35754824
+      ],
+      "draws": [
+        5774,
+        5728
+      ],
+      "views": [
+        {
+          "stop": "roma",
+          "step": 0,
+          "yaw": 1.570796326795,
+          "triangles": [
+            2328241,
+            2202337
+          ],
+          "calls": [
+            311,
+            311
+          ],
+          "pixelsChanged": 0,
+          "report": "e9b2cf60f714405ba27d91960fb7797fb2fc633e9911abc885895291c00ad22d",
+          "pngPair": "3e2f6b9999dc286b2e66ae8f834bd23a0ecb62b5a04733bae2dac44820556b1d"
+        },
+        {
+          "stop": "roma",
+          "step": 1,
+          "yaw": 3.7307963267950006,
+          "triangles": [
+            2871306,
+            2736420
+          ],
+          "calls": [
+            351,
+            351
+          ],
+          "pixelsChanged": 0,
+          "report": "5f3271f41069792505e84ca5cfff15126aa6e7b4e741b99ea0885b91aa7e4ef2"
+        },
+        {
+          "stop": "roma",
+          "step": 2,
+          "yaw": 5.890796326795002,
+          "triangles": [
+            2761512,
+            2610198
+          ],
+          "calls": [
+            343,
+            342
+          ],
+          "pixelsChanged": 0,
+          "report": "49e65219b62a5b2753570a692329181efd7ded1c67dc55346619ccb7cb32c0dc"
+        },
+        {
+          "stop": "roma",
+          "step": 3,
+          "yaw": 8.050796326795004,
+          "triangles": [
+            2417485,
+            2293553
+          ],
+          "calls": [
+            310,
+            310
+          ],
+          "pixelsChanged": 0,
+          "report": "3b22f8e74acc2132c012a20f19625742d2eb2fa8f24234791a2a37a204146f9e"
+        },
+        {
+          "stop": "ccm",
+          "step": 0,
+          "yaw": 0.548094258968,
+          "triangles": [
+            1377938,
+            1202308
+          ],
+          "calls": [
+            198,
+            194
+          ],
+          "pixelsChanged": 0,
+          "report": "bfe2882b85063e765759bad20afde29f4a1449f4de727e0ee6cfa9a2f5ed36d8",
+          "pngPair": "e143d605b4f59a67cb0c1bb4353f62596c2531c48f483a2c746373cd8659f0ce"
+        },
+        {
+          "stop": "ccm",
+          "step": 1,
+          "yaw": 2.708094258968,
+          "triangles": [
+            1355674,
+            1224634
+          ],
+          "calls": [
+            210,
+            210
+          ],
+          "pixelsChanged": 0,
+          "report": "e77f3ed932da140cd6d678b5f28496fe82ee84946c845098faa5b0e6416c0c3d"
+        },
+        {
+          "stop": "ccm",
+          "step": 2,
+          "yaw": 4.868094258968001,
+          "triangles": [
+            2194039,
+            2090411
+          ],
+          "calls": [
+            410,
+            410
+          ],
+          "pixelsChanged": 0,
+          "report": "831484b64f526c4b7fc7ccf6be8577646f8614331be2e528e13aa020578545ba"
+        },
+        {
+          "stop": "ccm",
+          "step": 3,
+          "yaw": 7.028094258968002,
+          "triangles": [
+            1368982,
+            1193108
+          ],
+          "calls": [
+            199,
+            195
+          ],
+          "pixelsChanged": 0,
+          "report": "4f20b0718948cc7f712651321f899ccc5032ce94bd9613fd44bea276d64ba1f3"
+        },
+        {
+          "stop": "alameda",
+          "step": 0,
+          "yaw": 0.001662706306,
+          "triangles": [
+            2072910,
+            1915768
+          ],
+          "calls": [
+            225,
+            225
+          ],
+          "pixelsChanged": 0,
+          "report": "839964653f36f18c8f9b215bfc022de267c77006d78aa3573b5090ddcc919046",
+          "pngPair": "d723dd2e34ac3d9e3f78826366fb8b71fa74fb67bb03a6b2f36c259f1c7b0e61"
+        },
+        {
+          "stop": "alameda",
+          "step": 1,
+          "yaw": 2.1616627063059997,
+          "triangles": [
+            2183594,
+            2055182
+          ],
+          "calls": [
+            270,
+            270
+          ],
+          "pixelsChanged": 0,
+          "report": "f01247bf56cbcacda86f9b8f35d0334c765c7df08b38dd4b2a7a61c971e83939"
+        },
+        {
+          "stop": "alameda",
+          "step": 2,
+          "yaw": 4.321662706306,
+          "triangles": [
+            1914984,
+            1693436
+          ],
+          "calls": [
+            247,
+            247
+          ],
+          "pixelsChanged": 0,
+          "report": "c312963111a0b4cc0ee09266772dd56d5bfe24ecaf17c7ee9f2097c032456728"
+        },
+        {
+          "stop": "alameda",
+          "step": 3,
+          "yaw": 6.481662706306001,
+          "triangles": [
+            2042230,
+            1915004
+          ],
+          "calls": [
+            229,
+            229
+          ],
+          "pixelsChanged": 0,
+          "report": "88b20dd53944cc596af5520f45e3a1f632dcf171c0cfd3c710d5e9dfddec9a1f"
+        },
+        {
+          "stop": "mgm",
+          "step": 0,
+          "yaw": -2.583680274636,
+          "triangles": [
+            1071146,
+            1042518
+          ],
+          "calls": [
+            215,
+            215
+          ],
+          "pixelsChanged": 0,
+          "report": "80f686f8df322c83f55b154e05de7bba48a902c9e3591ee3c301cf502cec0550",
+          "pngPair": "949772bebe4659a0c6bae51cc2cc5ba0241cd24b075a8dd03c6ba06307638005"
+        },
+        {
+          "stop": "mgm",
+          "step": 1,
+          "yaw": -0.4236802746359998,
+          "triangles": [
+            786418,
+            696406
+          ],
+          "calls": [
+            135,
+            132
+          ],
+          "pixelsChanged": 0,
+          "report": "3761edc302bcb60bf7409d571d9a6e833c3da97ec46ad631ce9cc124c28b525a"
+        },
+        {
+          "stop": "mgm",
+          "step": 2,
+          "yaw": 1.7363197253640001,
+          "triangles": [
+            1319178,
+            1288314
+          ],
+          "calls": [
+            294,
+            294
+          ],
+          "pixelsChanged": 0,
+          "report": "918f416398b0e12cd0376dadf8713d86acf0f704100e82f438b3c55dea85ed50"
+        },
+        {
+          "stop": "mgm",
+          "step": 3,
+          "yaw": 3.896319725364001,
+          "triangles": [
+            1066392,
+            1035336
+          ],
+          "calls": [
+            217,
+            217
+          ],
+          "pixelsChanged": 0,
+          "report": "c9b0a411315cb6c3486cf3ff5199b08b114e8b19a325ec5013ac95ec8ea9adf9"
+        },
+        {
+          "stop": "lotus",
+          "step": 0,
+          "yaw": 0.004681979054,
+          "triangles": [
+            1120103,
+            839805
+          ],
+          "calls": [
+            130,
+            117
+          ],
+          "pixelsChanged": 0,
+          "report": "bc19e553028fc5ea8b0c2ef9c402bebe8df183ee2231a06c34d8f9935c446b63",
+          "pngPair": "a9e6b0cbdc81f0d28dd3d7ff24d6fafad0772d051e281fa4464a64fa16345aba"
+        },
+        {
+          "stop": "lotus",
+          "step": 1,
+          "yaw": 2.1646819790539995,
+          "triangles": [
+            1772668,
+            1678776
+          ],
+          "calls": [
+            291,
+            291
+          ],
+          "pixelsChanged": 0,
+          "report": "feaf0acf811d959e92f7873d46da33c7b49e271ed31f0bef3533a6ed8131c460"
+        },
+        {
+          "stop": "lotus",
+          "step": 2,
+          "yaw": 4.3246819790540005,
+          "triangles": [
+            1491420,
+            1292474
+          ],
+          "calls": [
+            250,
+            248
+          ],
+          "pixelsChanged": 0,
+          "report": "83802e6a93cb7a1d95776f1666f9c1291513a146ffecd3619e0828247b1b13d2"
+        },
+        {
+          "stop": "lotus",
+          "step": 3,
+          "yaw": 6.484681979054002,
+          "triangles": [
+            1113917,
+            833509
+          ],
+          "calls": [
+            129,
+            116
+          ],
+          "pixelsChanged": 0,
+          "report": "d5fb42d6a898877a9e5da254da033ee51939c5f82564d87681f36d63ffa0f310"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 0,
+          "yaw": 2.719173447035,
+          "triangles": [
+            769760,
+            727592
+          ],
+          "calls": [
+            134,
+            132
+          ],
+          "pixelsChanged": 0,
+          "report": "5f9e8b09a79ec77a880ae2eab11a4b02d2b6782e68613a987561b6f2079a58f4",
+          "pngPair": "933037bfb5f9e27363e691f2f9a15b93bc3a223712fc6c8e96351a588700d973"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 1,
+          "yaw": 4.879173447035001,
+          "triangles": [
+            942182,
+            890266
+          ],
+          "calls": [
+            186,
+            184
+          ],
+          "pixelsChanged": 0,
+          "report": "f2e2f72c6e0fa863e9b0f32c907350dfd4d4400ca2fe88d76cd66f7dc07644b5"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 2,
+          "yaw": 7.039173447035002,
+          "triangles": [
+            1624295,
+            1597061
+          ],
+          "calls": [
+            355,
+            355
+          ],
+          "pixelsChanged": 0,
+          "report": "c149d733b9d85a56fedffd91c6b82b3f531d4dd4c4b3dfc3ec8f2c2f13c95efd"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 3,
+          "yaw": 9.199173447035001,
+          "triangles": [
+            740802,
+            700408
+          ],
+          "calls": [
+            135,
+            133
+          ],
+          "pixelsChanged": 0,
+          "report": "03a8288d6c4116bac314b696807e062dedf7175860d98fce6538cca2feac1fec"
+        }
+      ]
+    },
+    {
+      "browser": "WebKit",
+      "renderer": "WebGL2",
+      "pairs": 24,
+      "frames": 168,
+      "changed": 0,
+      "pixelsPerView": 831649,
+      "triangles": [
+        38707192,
+        34047762
+      ],
+      "draws": [
+        5750,
+        5704
+      ],
+      "views": [
+        {
+          "stop": "roma",
+          "step": 0,
+          "yaw": 1.570796326795,
+          "triangles": [
+            2328240,
+            2098864
+          ],
+          "calls": [
+            310,
+            310
+          ],
+          "pixelsChanged": 0,
+          "report": "92fc412f900f1d3a213fbfb9bf565cf4a742b63d7dd0e15973f850b96b28091f",
+          "pngPair": "882a41070108824d03ed6e7a04cda04de34de7547a103700d82227b3ec271c49"
+        },
+        {
+          "stop": "roma",
+          "step": 1,
+          "yaw": 3.7307963267950006,
+          "triangles": [
+            2871307,
+            2676339
+          ],
+          "calls": [
+            350,
+            350
+          ],
+          "pixelsChanged": 0,
+          "report": "3b4e1652a7a6b37509944825a5e9b8af3ab4dd60894b91c625ac06c74184074d"
+        },
+        {
+          "stop": "roma",
+          "step": 2,
+          "yaw": 5.890796326795002,
+          "triangles": [
+            2761511,
+            2538839
+          ],
+          "calls": [
+            342,
+            341
+          ],
+          "pixelsChanged": 0,
+          "report": "b61fc0b32cefb3261bb5b2ffe51722afac03374de02e29efe4cb27c087cf7697"
+        },
+        {
+          "stop": "roma",
+          "step": 3,
+          "yaw": 8.050796326795004,
+          "triangles": [
+            2417484,
+            2189378
+          ],
+          "calls": [
+            309,
+            309
+          ],
+          "pixelsChanged": 0,
+          "report": "17ac6489b8abca4a60deeb4300db3254d5ac8dda3ae150b69415fc7d96ea73f5"
+        },
+        {
+          "stop": "ccm",
+          "step": 0,
+          "yaw": 0.548094258968,
+          "triangles": [
+            1377937,
+            1087965
+          ],
+          "calls": [
+            197,
+            193
+          ],
+          "pixelsChanged": 0,
+          "report": "062d9f7b46a9079ec608a42e9f6e7a4b44223eabbddcdb2a5e6a965e4bbc7d79",
+          "pngPair": "950a571e05423d5c9e8082f81fe4ed4c7ea3e1219ab3fa82ba5303a80e866656"
+        },
+        {
+          "stop": "ccm",
+          "step": 1,
+          "yaw": 2.708094258968,
+          "triangles": [
+            1355673,
+            1108387
+          ],
+          "calls": [
+            209,
+            209
+          ],
+          "pixelsChanged": 0,
+          "report": "9147fb7fc8673c99824518883e06525ce682c2bd59d274bc907f5919fa3b1695"
+        },
+        {
+          "stop": "ccm",
+          "step": 2,
+          "yaw": 4.868094258968001,
+          "triangles": [
+            2194040,
+            2059042
+          ],
+          "calls": [
+            409,
+            409
+          ],
+          "pixelsChanged": 0,
+          "report": "f080d777596b389028cc75a1668b7030fe31b4b2ab49e5826c2b5b5fe30ab8b5"
+        },
+        {
+          "stop": "ccm",
+          "step": 3,
+          "yaw": 7.028094258968002,
+          "triangles": [
+            1368983,
+            1077727
+          ],
+          "calls": [
+            198,
+            194
+          ],
+          "pixelsChanged": 0,
+          "report": "ddedd977cf08a80679e778e8adcd06b02628d0412964a415d8f837701c003aa3"
+        },
+        {
+          "stop": "alameda",
+          "step": 0,
+          "yaw": 0.001662706306,
+          "triangles": [
+            2072909,
+            1745975
+          ],
+          "calls": [
+            224,
+            224
+          ],
+          "pixelsChanged": 0,
+          "report": "830ac3323bbd1304d17b62098dacc2a7a43bf8c972c1399e9fbd9113608782c0",
+          "pngPair": "3ffec3305e54f065f266aea101ff32dbf2898bdf0c3313f172e3e2e7d2b02879"
+        },
+        {
+          "stop": "alameda",
+          "step": 1,
+          "yaw": 2.1616627063059997,
+          "triangles": [
+            2183591,
+            1839835
+          ],
+          "calls": [
+            269,
+            269
+          ],
+          "pixelsChanged": 0,
+          "report": "8a577b72dc3af0ac1fa352f36e71ce9cde08f19f39a642c276995dbba8d128e1"
+        },
+        {
+          "stop": "alameda",
+          "step": 2,
+          "yaw": 4.321662706306,
+          "triangles": [
+            1914981,
+            1526813
+          ],
+          "calls": [
+            246,
+            246
+          ],
+          "pixelsChanged": 0,
+          "report": "043b79c127422aef41026c0afc982dd42c90d0a2a9d0f51812fa6d2d0696f0b3"
+        },
+        {
+          "stop": "alameda",
+          "step": 3,
+          "yaw": 6.481662706306001,
+          "triangles": [
+            2042229,
+            1722999
+          ],
+          "calls": [
+            228,
+            228
+          ],
+          "pixelsChanged": 0,
+          "report": "179eecd94b1055f8a71096ee9f49ca3b630e29065b5c168ee5b13e1cbb76c866"
+        },
+        {
+          "stop": "mgm",
+          "step": 0,
+          "yaw": -2.583680274636,
+          "triangles": [
+            1071141,
+            1035365
+          ],
+          "calls": [
+            214,
+            214
+          ],
+          "pixelsChanged": 0,
+          "report": "2f4b448d0b02ffb0b37afcb5ee8f0ac5e53e16a3ed0f9d588d84c34ec63d6ff7",
+          "pngPair": "a3a3c0d6c8daccd57b9675cd3a1b6bae699ed57db3b38c2cb1f511b7878181fd"
+        },
+        {
+          "stop": "mgm",
+          "step": 1,
+          "yaw": -0.4236802746359998,
+          "triangles": [
+            786417,
+            696405
+          ],
+          "calls": [
+            134,
+            131
+          ],
+          "pixelsChanged": 0,
+          "report": "43ae7a9dcdb9cf5dc154394a8bd1eb98994578871ec1b1fc3a7f902f1cb89387"
+        },
+        {
+          "stop": "mgm",
+          "step": 2,
+          "yaw": 1.7363197253640001,
+          "triangles": [
+            1319035,
+            1221811
+          ],
+          "calls": [
+            293,
+            293
+          ],
+          "pixelsChanged": 0,
+          "report": "16c04348ac029d6e6622db5fbf1e3638c03a3c06da884a5a20254998ac6c1f9a"
+        },
+        {
+          "stop": "mgm",
+          "step": 3,
+          "yaw": 3.896319725364001,
+          "triangles": [
+            1066573,
+            1028441
+          ],
+          "calls": [
+            216,
+            216
+          ],
+          "pixelsChanged": 0,
+          "report": "174d3a92c656249990fee4ec18bd85d2b907f6c80e6b7e3c13419a5c33ba505a"
+        },
+        {
+          "stop": "lotus",
+          "step": 0,
+          "yaw": 0.004681979054,
+          "triangles": [
+            1120102,
+            839804
+          ],
+          "calls": [
+            129,
+            116
+          ],
+          "pixelsChanged": 0,
+          "report": "21424ee71e9806cebf5be25b6810af041db78793651015f56e44804237b9201f",
+          "pngPair": "fcfe7a24d6f1626229373177a32a6d5e0b528f762b7e6db35cc8abe0395a39fb"
+        },
+        {
+          "stop": "lotus",
+          "step": 1,
+          "yaw": 2.1646819790539995,
+          "triangles": [
+            1772667,
+            1597795
+          ],
+          "calls": [
+            290,
+            290
+          ],
+          "pixelsChanged": 0,
+          "report": "080abef384fddd5ffb67c5a85719198added70e4e42d961c072d4c70df32b72c"
+        },
+        {
+          "stop": "lotus",
+          "step": 2,
+          "yaw": 4.3246819790540005,
+          "triangles": [
+            1491421,
+            1235343
+          ],
+          "calls": [
+            249,
+            247
+          ],
+          "pixelsChanged": 0,
+          "report": "3284847aecd4a99f1857c4b76ca821f936403bb6c2a9397252185f74334372ab"
+        },
+        {
+          "stop": "lotus",
+          "step": 3,
+          "yaw": 6.484681979054002,
+          "triangles": [
+            1113916,
+            833508
+          ],
+          "calls": [
+            128,
+            115
+          ],
+          "pixelsChanged": 0,
+          "report": "3a40ddb48844bf0562e22c912286c2920d96a643fee6a7985c543dbfd1d35068"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 0,
+          "yaw": 2.719173447035,
+          "triangles": [
+            769759,
+            720673
+          ],
+          "calls": [
+            133,
+            131
+          ],
+          "pixelsChanged": 0,
+          "report": "bab5a2fc8f089637371c935e85e935f494ab22ee5b8e9370d89a4b65480a96d1",
+          "pngPair": "7836b157c4d0e6bdd7e7871ec160a8e7faa238d469f9b3159a14cac7c472cb5c"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 1,
+          "yaw": 4.879173447035001,
+          "triangles": [
+            942181,
+            887171
+          ],
+          "calls": [
+            185,
+            183
+          ],
+          "pixelsChanged": 0,
+          "report": "afa2b3b0d0a2f4a82ea548c2c7cd42c76f526c18bd7f0ebd06ba6a6cdaaf5451"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 2,
+          "yaw": 7.039173447035002,
+          "triangles": [
+            1624294,
+            1584480
+          ],
+          "calls": [
+            354,
+            354
+          ],
+          "pixelsChanged": 0,
+          "report": "c912ed22678c3ec20f119188be816eff21637aeb8d0b286b70cb8ccfcc32cc87"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 3,
+          "yaw": 9.199173447035001,
+          "triangles": [
+            740801,
+            694803
+          ],
+          "calls": [
+            134,
+            132
+          ],
+          "pixelsChanged": 0,
+          "report": "1c5e98fdb7c54020f707f779d6aade2e519529691a94e872fc41d92d8eaf81d9"
+        }
+      ]
+    },
+    {
+      "browser": "Chromium",
+      "renderer": "WebGPU",
+      "pairs": 24,
+      "frames": 168,
+      "changed": 0,
+      "pixelsPerView": 831649,
+      "triangles": [
+        38618574,
+        35659822
+      ],
+      "draws": [
+        5776,
+        5729
+      ],
+      "views": [
+        {
+          "stop": "roma",
+          "step": 0,
+          "yaw": 1.570796326795,
+          "triangles": [
+            2328241,
+            2202337
+          ],
+          "calls": [
+            311,
+            311
+          ],
+          "pixelsChanged": 0,
+          "report": "a0f7d5d24efb95a9734fdd71886ff0aa1715a6f4ab4addb2aae83a331b2b69c7",
+          "pngPair": "c738378c516375464f9f05418faa55b82f5c2f9e9e0cfc669f46623f11cf78cc"
+        },
+        {
+          "stop": "roma",
+          "step": 1,
+          "yaw": 3.7307963267950015,
+          "triangles": [
+            2871304,
+            2736418
+          ],
+          "calls": [
+            351,
+            351
+          ],
+          "pixelsChanged": 0,
+          "report": "290ec0b52b6d551314a51b548375200c2bd4867b9ba936080e279d069406e4e4"
+        },
+        {
+          "stop": "roma",
+          "step": 2,
+          "yaw": 5.890796326795003,
+          "triangles": [
+            2738804,
+            2580562
+          ],
+          "calls": [
+            343,
+            341
+          ],
+          "pixelsChanged": 0,
+          "report": "c5258a0cb847c383c05203b54dd67d7cd9682e8c5c5a154dab29a7f2d73830ef"
+        },
+        {
+          "stop": "roma",
+          "step": 3,
+          "yaw": 8.050796326795005,
+          "triangles": [
+            2348109,
+            2224321
+          ],
+          "calls": [
+            306,
+            306
+          ],
+          "pixelsChanged": 0,
+          "report": "dad51d8eb0defe94838fa3c3fbcc6a38ba4e0edd5de65e76afb98cf56cf2c263"
+        },
+        {
+          "stop": "ccm",
+          "step": 0,
+          "yaw": 0.548094258968,
+          "triangles": [
+            1377938,
+            1202308
+          ],
+          "calls": [
+            198,
+            194
+          ],
+          "pixelsChanged": 0,
+          "report": "678bf8e875c2d5e0ec723f73213836d882b5bde16d442718a9bac99ff9d05b8c",
+          "pngPair": "7346fa034810d83e3bb8fdedf3ef39b4b99f99c4cbaf830858e8109cbe6ddfde"
+        },
+        {
+          "stop": "ccm",
+          "step": 1,
+          "yaw": 2.708094258968,
+          "triangles": [
+            1355676,
+            1224636
+          ],
+          "calls": [
+            210,
+            210
+          ],
+          "pixelsChanged": 0,
+          "report": "2d98fbe5636c584302585da3653ba3b4125d30dddac247ee04259184ef6597b1"
+        },
+        {
+          "stop": "ccm",
+          "step": 2,
+          "yaw": 4.868094258968003,
+          "triangles": [
+            2194041,
+            2090413
+          ],
+          "calls": [
+            410,
+            410
+          ],
+          "pixelsChanged": 0,
+          "report": "3bcbcb2496189b6df8a7434f92624c3adce0eafbec6aad469f589ee28b7687f4"
+        },
+        {
+          "stop": "ccm",
+          "step": 3,
+          "yaw": 7.028094258968005,
+          "triangles": [
+            1368980,
+            1193106
+          ],
+          "calls": [
+            199,
+            195
+          ],
+          "pixelsChanged": 0,
+          "report": "a7fdd1a84264594ad20437646a5fdcc3a8273f0eb4beaf05e5149b8942818ac2"
+        },
+        {
+          "stop": "alameda",
+          "step": 0,
+          "yaw": 0.001662706306,
+          "triangles": [
+            2072910,
+            1915768
+          ],
+          "calls": [
+            225,
+            225
+          ],
+          "pixelsChanged": 0,
+          "report": "c463ef90dd6deec84f9379fc53b837ec3fac4adfb9864ec4b4b8fbe9c907f4df",
+          "pngPair": "61a102218af60561e68349c2d998dd9ee558c31c2cd25543369172559baa3fe8"
+        },
+        {
+          "stop": "alameda",
+          "step": 1,
+          "yaw": 2.1616627063059997,
+          "triangles": [
+            2183590,
+            2055178
+          ],
+          "calls": [
+            270,
+            270
+          ],
+          "pixelsChanged": 0,
+          "report": "9ebee404c4fd764f4f2f00561a25b1bffc454c2bc72b1c3cca2a430160a369e1"
+        },
+        {
+          "stop": "alameda",
+          "step": 2,
+          "yaw": 4.321662706306002,
+          "triangles": [
+            1914986,
+            1693438
+          ],
+          "calls": [
+            247,
+            247
+          ],
+          "pixelsChanged": 0,
+          "report": "7b6b812351da1995ba4340cd9a03c22f6fa687ba19854229016171bd5813ece7"
+        },
+        {
+          "stop": "alameda",
+          "step": 3,
+          "yaw": 6.481662706306004,
+          "triangles": [
+            2042232,
+            1915006
+          ],
+          "calls": [
+            229,
+            229
+          ],
+          "pixelsChanged": 0,
+          "report": "8745cd5742583fe52b991797452b298c94c22a7c4a0cfcc14eec27de159dfeb2"
+        },
+        {
+          "stop": "mgm",
+          "step": 0,
+          "yaw": -2.583680274636,
+          "triangles": [
+            1071142,
+            1042514
+          ],
+          "calls": [
+            215,
+            215
+          ],
+          "pixelsChanged": 0,
+          "report": "e537457798759c97ccae5c37cdde7b1ab41b15ee6662b2a542673f1cbd7b989e",
+          "pngPair": "e773d12ace4073fa585bfac5c1f7eb5984a872f0eabba4730b79012c6093d816"
+        },
+        {
+          "stop": "mgm",
+          "step": 1,
+          "yaw": -0.4236802746359998,
+          "triangles": [
+            780836,
+            690824
+          ],
+          "calls": [
+            134,
+            131
+          ],
+          "pixelsChanged": 0,
+          "report": "4e37cf8595ea9c5f7c0107e661add70e00044d9067623c378d14ae2e3573c7bf"
+        },
+        {
+          "stop": "mgm",
+          "step": 2,
+          "yaw": 1.7363197253640001,
+          "triangles": [
+            1319038,
+            1288174
+          ],
+          "calls": [
+            294,
+            294
+          ],
+          "pixelsChanged": 0,
+          "report": "31da948e1ebae8522ce68664979ab27853c2e16f5988257d03e9459ffc533610"
+        },
+        {
+          "stop": "mgm",
+          "step": 3,
+          "yaw": 3.896319725364002,
+          "triangles": [
+            1066574,
+            1035518
+          ],
+          "calls": [
+            217,
+            217
+          ],
+          "pixelsChanged": 0,
+          "report": "69abdf01886b10be51eea06b31b23df7cfa7e8c3d43ca25bb93a9e91ff2b41a3"
+        },
+        {
+          "stop": "lotus",
+          "step": 0,
+          "yaw": 0.004681979054,
+          "triangles": [
+            1120103,
+            839805
+          ],
+          "calls": [
+            130,
+            117
+          ],
+          "pixelsChanged": 0,
+          "report": "81cffc3c0312b5380bf047627ee3f2587de90ebeddb1d8a34106a48e38d61799",
+          "pngPair": "a4bbfee08c0113febdc25d1ac5fe8433bdbe4ec5fa0fd1bc787c91406a111269"
+        },
+        {
+          "stop": "lotus",
+          "step": 1,
+          "yaw": 2.164681979054,
+          "triangles": [
+            1772666,
+            1678774
+          ],
+          "calls": [
+            291,
+            291
+          ],
+          "pixelsChanged": 0,
+          "report": "452da01b86ff6fe5a8ce0d384d599176f239d954c165411cf5b604d07ce17560"
+        },
+        {
+          "stop": "lotus",
+          "step": 2,
+          "yaw": 4.324681979054002,
+          "triangles": [
+            1498872,
+            1300310
+          ],
+          "calls": [
+            255,
+            253
+          ],
+          "pixelsChanged": 0,
+          "report": "7c828db3448b45d25e4063b3a55eaf2a9712c72045bef545df3669d01b5b3ff6"
+        },
+        {
+          "stop": "lotus",
+          "step": 3,
+          "yaw": 6.484681979054004,
+          "triangles": [
+            1113917,
+            833509
+          ],
+          "calls": [
+            129,
+            116
+          ],
+          "pixelsChanged": 0,
+          "report": "4c3a80abc953d24b738fada9c7082ffa6ea342cc4ea561f3b2216bc86827b4bc"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 0,
+          "yaw": 2.719173447035,
+          "triangles": [
+            769760,
+            727592
+          ],
+          "calls": [
+            134,
+            132
+          ],
+          "pixelsChanged": 0,
+          "report": "42b27e1827a830f4c4a0367266c74efa68a364b9b56f5f232819e8cae3bb8dcb",
+          "pngPair": "cc764a3112c48d3bbbcf70a784abd24c7842e56153c0760afbfc06ef7acfabb0"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 1,
+          "yaw": 4.8791734470350026,
+          "triangles": [
+            942896,
+            890980
+          ],
+          "calls": [
+            187,
+            185
+          ],
+          "pixelsChanged": 0,
+          "report": "b5383381ff6168cba61cf73430b8d7a8df2dcdc8784fe46f768306967a42e905"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 2,
+          "yaw": 7.0391734470350045,
+          "triangles": [
+            1625159,
+            1597925
+          ],
+          "calls": [
+            356,
+            356
+          ],
+          "pixelsChanged": 0,
+          "report": "bc833211cb3545a9bb94fc6433ba7b478932e0f9e629e7af203b28470732aa0c"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 3,
+          "yaw": 9.199173447035006,
+          "triangles": [
+            740800,
+            700406
+          ],
+          "calls": [
+            135,
+            133
+          ],
+          "pixelsChanged": 0,
+          "report": "21e6ac9615ad435088673a00c261ce1851541f3b3b34aaf011e30af770ec0183"
+        }
+      ]
+    },
+    {
+      "browser": "Chromium",
+      "renderer": "WebGL2",
+      "pairs": 24,
+      "frames": 168,
+      "changed": 0,
+      "pixelsPerView": 831649,
+      "triangles": [
+        38629192,
+        33957674
+      ],
+      "draws": [
+        5754,
+        5707
+      ],
+      "views": [
+        {
+          "stop": "roma",
+          "step": 0,
+          "yaw": 1.570796326795,
+          "triangles": [
+            2328240,
+            2098864
+          ],
+          "calls": [
+            310,
+            310
+          ],
+          "pixelsChanged": 0,
+          "report": "61aafc5daffc6411ca0ddcf5c6d010bc05c701ca8cf1bd8d6378fa6d2d03a8bc",
+          "pngPair": "1431ccca616be9c15b581805f0c4109bf11016a8ef7f46d426c194aa02054ec2"
+        },
+        {
+          "stop": "roma",
+          "step": 1,
+          "yaw": 3.7307963267950015,
+          "triangles": [
+            2871303,
+            2676335
+          ],
+          "calls": [
+            350,
+            350
+          ],
+          "pixelsChanged": 0,
+          "report": "890a81aa341f7563d5400723e0485d66ce9be4ee596635f9b8467b7c7e003467"
+        },
+        {
+          "stop": "roma",
+          "step": 2,
+          "yaw": 5.890796326795003,
+          "triangles": [
+            2738803,
+            2503515
+          ],
+          "calls": [
+            342,
+            340
+          ],
+          "pixelsChanged": 0,
+          "report": "3d94c705d87bc25b3a12cda8d0266d2588329d4ba139d59de791b1a6403f964a"
+        },
+        {
+          "stop": "roma",
+          "step": 3,
+          "yaw": 8.050796326795005,
+          "triangles": [
+            2348110,
+            2120148
+          ],
+          "calls": [
+            305,
+            305
+          ],
+          "pixelsChanged": 0,
+          "report": "555d0a6d84038f0b138c793214aae4d07a85ffa18d5e5d1318e444522c68323c"
+        },
+        {
+          "stop": "ccm",
+          "step": 0,
+          "yaw": 0.548094258968,
+          "triangles": [
+            1377937,
+            1087965
+          ],
+          "calls": [
+            197,
+            193
+          ],
+          "pixelsChanged": 0,
+          "report": "59ee25db1e431726c9a3367a9c99d654bf4d2aba29aa215839441bfd4e2e4bd5",
+          "pngPair": "91ec5e6ebcb846b4e40ad60a06ad329457294ae8352f94125cc1072440f3bc0a"
+        },
+        {
+          "stop": "ccm",
+          "step": 1,
+          "yaw": 2.708094258968,
+          "triangles": [
+            1355675,
+            1108389
+          ],
+          "calls": [
+            209,
+            209
+          ],
+          "pixelsChanged": 0,
+          "report": "f860f1820364594cd844766a070263c9eeb244c7a8742a945962dd7da4d97f39"
+        },
+        {
+          "stop": "ccm",
+          "step": 2,
+          "yaw": 4.868094258968003,
+          "triangles": [
+            2194040,
+            2059042
+          ],
+          "calls": [
+            409,
+            409
+          ],
+          "pixelsChanged": 0,
+          "report": "b56280331d7f8c7d52872445c344c59f7073968551084cbd1c319bf5e2c14f70"
+        },
+        {
+          "stop": "ccm",
+          "step": 3,
+          "yaw": 7.028094258968005,
+          "triangles": [
+            1379623,
+            1088367
+          ],
+          "calls": [
+            200,
+            196
+          ],
+          "pixelsChanged": 0,
+          "report": "419e1bc6ff7a72c3fb1f28e5b0fa5c045a779eb3aba167caa6f184a6432c24b7"
+        },
+        {
+          "stop": "alameda",
+          "step": 0,
+          "yaw": 0.001662706306,
+          "triangles": [
+            2072909,
+            1745975
+          ],
+          "calls": [
+            224,
+            224
+          ],
+          "pixelsChanged": 0,
+          "report": "9a17766d3a60868227f20dc9a77c51b3f0967c7598d97ceda6a329074d831cab",
+          "pngPair": "3434be7fb539699348437b3a7f9dc7a5ec27f7946208e7574a263d8ae1a1e1c7"
+        },
+        {
+          "stop": "alameda",
+          "step": 1,
+          "yaw": 2.1616627063059997,
+          "triangles": [
+            2183589,
+            1839833
+          ],
+          "calls": [
+            269,
+            269
+          ],
+          "pixelsChanged": 0,
+          "report": "5e58db772df8a577841c4e5355e5e84ee60809f6fc922af3bf676d9aea1ef32e"
+        },
+        {
+          "stop": "alameda",
+          "step": 2,
+          "yaw": 4.321662706306002,
+          "triangles": [
+            1914985,
+            1526817
+          ],
+          "calls": [
+            246,
+            246
+          ],
+          "pixelsChanged": 0,
+          "report": "f3870e94aab0ba7857001bfaacf8b4b671efab482c98146b657b1c0a913712dc"
+        },
+        {
+          "stop": "alameda",
+          "step": 3,
+          "yaw": 6.481662706306004,
+          "triangles": [
+            2042229,
+            1722999
+          ],
+          "calls": [
+            228,
+            228
+          ],
+          "pixelsChanged": 0,
+          "report": "4031664a4e892509565a2afbeab0d9e9957983deb9ef0868154b64ceb2a1acf8"
+        },
+        {
+          "stop": "mgm",
+          "step": 0,
+          "yaw": -2.583680274636,
+          "triangles": [
+            1071141,
+            1035365
+          ],
+          "calls": [
+            214,
+            214
+          ],
+          "pixelsChanged": 0,
+          "report": "e53b2bc48f56a6585bd7d05719e423f07abed5238898a76e482a98b069b27e41",
+          "pngPair": "41311f1b6dc92397aee2f29e13c9abd4621aed1325fd6e127bff73132e389b34"
+        },
+        {
+          "stop": "mgm",
+          "step": 1,
+          "yaw": -0.4236802746359998,
+          "triangles": [
+            780835,
+            690823
+          ],
+          "calls": [
+            133,
+            130
+          ],
+          "pixelsChanged": 0,
+          "report": "9cb3090a3c5f9f19c2e02c8e34727a81a8a8ad61530da1faf79f424e16132082"
+        },
+        {
+          "stop": "mgm",
+          "step": 2,
+          "yaw": 1.7363197253640001,
+          "triangles": [
+            1319033,
+            1221809
+          ],
+          "calls": [
+            293,
+            293
+          ],
+          "pixelsChanged": 0,
+          "report": "c3adb2d470874c83e0daee7e0836e482c1ae66b0651ad25eca1a74ed2cb028b8"
+        },
+        {
+          "stop": "mgm",
+          "step": 3,
+          "yaw": 3.896319725364002,
+          "triangles": [
+            1066575,
+            1028443
+          ],
+          "calls": [
+            216,
+            216
+          ],
+          "pixelsChanged": 0,
+          "report": "8353c05b2accf7f1659d518859f23603604ae34c64f66842255f1294441f29f1"
+        },
+        {
+          "stop": "lotus",
+          "step": 0,
+          "yaw": 0.004681979054,
+          "triangles": [
+            1120102,
+            839804
+          ],
+          "calls": [
+            129,
+            116
+          ],
+          "pixelsChanged": 0,
+          "report": "fb45098133008d5398f231730955dcdccd655268c8fd14f696c8e4cad0f243ad",
+          "pngPair": "a31dde9129b2312b62187e9b1ea1534183ab56a9706d3b7572744379ff8e5554"
+        },
+        {
+          "stop": "lotus",
+          "step": 1,
+          "yaw": 2.164681979054,
+          "triangles": [
+            1772665,
+            1597793
+          ],
+          "calls": [
+            290,
+            290
+          ],
+          "pixelsChanged": 0,
+          "report": "04d5a933e5ccb4636291e26c2e70eba9fef02698beede89ade07ad15a3ef7f79"
+        },
+        {
+          "stop": "lotus",
+          "step": 2,
+          "yaw": 4.324681979054002,
+          "triangles": [
+            1498871,
+            1243177
+          ],
+          "calls": [
+            254,
+            252
+          ],
+          "pixelsChanged": 0,
+          "report": "3b2a4174fe6dc6d1e40bbef6fe2dd75310cfc364c446ca5c7156c1b682faa114"
+        },
+        {
+          "stop": "lotus",
+          "step": 3,
+          "yaw": 6.484681979054004,
+          "triangles": [
+            1113916,
+            833508
+          ],
+          "calls": [
+            128,
+            115
+          ],
+          "pixelsChanged": 0,
+          "report": "40da199f4da2c065c315997c23def8c6effad98897c1c727236ca85459f6d911"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 0,
+          "yaw": 2.719173447035,
+          "triangles": [
+            769759,
+            720673
+          ],
+          "calls": [
+            133,
+            131
+          ],
+          "pixelsChanged": 0,
+          "report": "f47df32427a0b7479549dacbd2ad7a6320c2885be2b5b8a17fedc0ae9b126732",
+          "pngPair": "e36661ba643c029b90cbfb0d621086084557853364e5489d7c95f13e4b0fa0c0"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 1,
+          "yaw": 4.8791734470350026,
+          "triangles": [
+            942895,
+            887885
+          ],
+          "calls": [
+            186,
+            184
+          ],
+          "pixelsChanged": 0,
+          "report": "cd09f7fa7fa592e67a0070bd5ba844776d1c6be81fb02b155cf34b3e09dc3039"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 2,
+          "yaw": 7.0391734470350045,
+          "triangles": [
+            1625158,
+            1585344
+          ],
+          "calls": [
+            355,
+            355
+          ],
+          "pixelsChanged": 0,
+          "report": "4c70573186153848c84b5fc5ea25f822980884ce74cfa9960a384eebdf6b7178"
+        },
+        {
+          "stop": "grand-lisboa",
+          "step": 3,
+          "yaw": 9.199173447035006,
+          "triangles": [
+            740799,
+            694801
+          ],
+          "calls": [
+            134,
+            132
+          ],
+          "pixelsChanged": 0,
+          "report": "27724df7f0a68e70d13f734ca0d63cc88f10b90cd042a45fdbd1e3f8d5245eb8"
+        }
+      ]
+    }
+  ],
+  "microbench": {
+    "method": "Chromium isolated pre-render hook. 30 batches of 20 calls each, still or rotating by 0.035 rad per call with camera update. Milliseconds per call in the batch. Bytes count typed array capacities only. Box3, GC, GPU, the full app and other heap allocations are excluded.",
+    "samples": [
+      {
+        "stop": "roma",
+        "backend": "WebGL2",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.03499999999767169,
+            "p95": 0.04500000000698492,
+            "max": 0.04500000000698492
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.05,
+            "p95": 0.07000000000698492,
+            "max": 0.08499999999767169
+          }
+        },
+        "memory": {
+          "slots": 15,
+          "groups": 2521,
+          "bytes": 718677,
+          "active": 6294,
+          "rendered": 749,
+          "objects": 1593
+        },
+        "report": "369345e68c39b58b180145359a94b5ae84df9fb7c5a3dc760effea6cf7771aca"
+      },
+      {
+        "stop": "ccm",
+        "backend": "WebGL2",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.025,
+            "p95": 0.03999999999068678,
+            "max": 0.04499999999534339
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.05,
+            "p95": 0.075,
+            "max": 0.075
+          }
+        },
+        "memory": {
+          "slots": 16,
+          "groups": 2590,
+          "bytes": 808806,
+          "active": 6330,
+          "rendered": 169,
+          "objects": 1427
+        },
+        "report": "2bf69b5e8d36b43c9c550f31dba8218aa5ca9d52e9e04772a3dc322d033b1d37"
+      },
+      {
+        "stop": "alameda",
+        "backend": "WebGL2",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.03499999999767169,
+            "p95": 0.040000000002328305,
+            "max": 0.05
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.05,
+            "p95": 0.055000000004656616,
+            "max": 0.059999999997671694
+          }
+        },
+        "memory": {
+          "slots": 16,
+          "groups": 2911,
+          "bytes": 772495,
+          "active": 6751,
+          "rendered": 1359,
+          "objects": 1488
+        },
+        "report": "6ae7dee1ac291b31934378c9efcf0404ac1985d55a1fb11c94ef8a1918e73277"
+      },
+      {
+        "stop": "mgm",
+        "backend": "WebGL2",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.01999999999534339,
+            "p95": 0.025,
+            "max": 0.025
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.01999999999534339,
+            "p95": 0.025,
+            "max": 0.030000000004656614
+          }
+        },
+        "memory": {
+          "slots": 9,
+          "groups": 735,
+          "bytes": 176367,
+          "active": 848,
+          "rendered": 233,
+          "objects": 1291
+        },
+        "report": "76e2a3df653f988fd47a88d960771ded49e9d5edf7680b46d9c9c1d8fb0c23b6"
+      },
+      {
+        "stop": "lotus",
+        "backend": "WebGL2",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.025,
+            "p95": 0.030000000004656614,
+            "max": 0.040000000002328305
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.03499999999767169,
+            "p95": 0.059999999997671694,
+            "max": 0.06000000000931323
+          }
+        },
+        "memory": {
+          "slots": 15,
+          "groups": 2603,
+          "bytes": 718759,
+          "active": 6396,
+          "rendered": 0,
+          "objects": 1387
+        },
+        "report": "520f544d2a9df7612fb150df20f5131f132b8a238baffc662eb90b2af87fac68"
+      },
+      {
+        "stop": "grand-lisboa",
+        "backend": "WebGL2",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.015000000002328307,
+            "p95": 0.02000000000698492,
+            "max": 0.02000000000698492
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.01999999999534339,
+            "p95": 0.025,
+            "max": 0.025
+          }
+        },
+        "memory": {
+          "slots": 15,
+          "groups": 837,
+          "bytes": 225905,
+          "active": 1789,
+          "rendered": 578,
+          "objects": 1135
+        },
+        "report": "007e94e5917ac3bd3cd3c109fd5c30c3f3f65be2b7e58084a817b46c65006544"
+      },
+      {
+        "stop": "roma",
+        "backend": "WebGPU",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.025,
+            "p95": 0.02999999999301508,
+            "max": 0.030000000004656614
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.03499999999767169,
+            "p95": 0.040000000002328305,
+            "max": 0.040000000002328305
+          }
+        },
+        "memory": {
+          "slots": 15,
+          "groups": 2521,
+          "bytes": 718677,
+          "active": 6294,
+          "rendered": 1681,
+          "objects": 1593
+        },
+        "report": "f3f592bffd2734d25a94f1d4d371960bf476c15bdd511a7111faf667c7de1309"
+      },
+      {
+        "stop": "ccm",
+        "backend": "WebGPU",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.01999999999534339,
+            "p95": 0.025,
+            "max": 0.030000000004656614
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.025,
+            "p95": 0.05,
+            "max": 0.05499999999301508
+          }
+        },
+        "memory": {
+          "slots": 16,
+          "groups": 2590,
+          "bytes": 808806,
+          "active": 6330,
+          "rendered": 1200,
+          "objects": 1427
+        },
+        "report": "b86d3dcf18f411c1df3e3fa59bf8a57a57053fe184ad47415b2f57b9b5ee5eba"
+      },
+      {
+        "stop": "alameda",
+        "backend": "WebGPU",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.03499999999767169,
+            "p95": 0.040000000002328305,
+            "max": 0.05
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.04499999999534339,
+            "p95": 0.055000000004656616,
+            "max": 0.09499999999534339
+          }
+        },
+        "memory": {
+          "slots": 16,
+          "groups": 2911,
+          "bytes": 772495,
+          "active": 6751,
+          "rendered": 2259,
+          "objects": 1488
+        },
+        "report": "390b94324611bea5b03a32cacee75c251f28242ac63e2ea2d2c75caf76eb4212"
+      },
+      {
+        "stop": "mgm",
+        "backend": "WebGPU",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.015000000002328307,
+            "p95": 0.02000000000698492,
+            "max": 0.02000000000698492
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.015000000002328307,
+            "p95": 0.02000000000698492,
+            "max": 0.025
+          }
+        },
+        "memory": {
+          "slots": 9,
+          "groups": 735,
+          "bytes": 176367,
+          "active": 848,
+          "rendered": 290,
+          "objects": 1291
+        },
+        "report": "a4386f0186713c76cc95e09bcbec28543fffe0c40263caa25a0b6d4987011f82"
+      },
+      {
+        "stop": "lotus",
+        "backend": "WebGPU",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.025,
+            "p95": 0.03499999999767169,
+            "max": 0.03499999999767169
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.030000000004656614,
+            "p95": 0.04499999999534339,
+            "max": 0.04499999999534339
+          }
+        },
+        "memory": {
+          "slots": 15,
+          "groups": 2603,
+          "bytes": 718759,
+          "active": 6396,
+          "rendered": 0,
+          "objects": 1387
+        },
+        "report": "54b7715afc5c12a2a132f72df5ad69eb98286c2d2bd2f645a920d19dad6819c7"
+      },
+      {
+        "stop": "grand-lisboa",
+        "backend": "WebGPU",
+        "rows": {
+          "still": {
+            "n": 600,
+            "p50": 0.015000000002328307,
+            "p95": 0.02000000000698492,
+            "max": 0.02000000000698492
+          },
+          "turn": {
+            "n": 600,
+            "p50": 0.015000000002328307,
+            "p95": 0.02000000000698492,
+            "max": 0.02000000000698492
+          }
+        },
+        "memory": {
+          "slots": 15,
+          "groups": 837,
+          "bytes": 225905,
+          "active": 1789,
+          "rendered": 640,
+          "objects": 1135
+        },
+        "report": "d308ce1a6da6bb276889fd3b4f8fe2f72c38a28ef002a984a1d68ed3b5e60a94"
+      }
+    ]
+  }
+}

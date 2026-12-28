@@ -1,0 +1,774 @@
+{
+  "game": "GTAmo",
+  "build": "146cbb27ed522846fb1e",
+  "physicalDevice": false,
+  "releaseCredit": 0,
+  "scope": "Anonymous loopback browser runs. Server body sizes exclude headers, cancelled traffic and client delivery. No live CDN or iPhone transfer estimates.",
+  "provenance": "The red update and previous no-store reports use historical script digests recorded by those runs. Current cases require exact script hashes. All four sealed bundles were rechecked.",
+  "releases": {
+    "installed": {
+      "build": "4189d036921465d3ee4e",
+      "manifest": "7c2d1dbeef3c910b3ee68a7470fd6dcbee487b70c35c95e8f4523c15c725d30e",
+      "worker": "b5e78bcb465e54af2608043e8636419096d67536d2155a4a32f94eed45f4fadb",
+      "cacheEntries": 64
+    },
+    "historicalSource": {
+      "build": "6ff83948a85b66ad8803",
+      "manifest": "7a9259e627f01070ccabe0dbdc3d5f2ac7f5990588d13ef4cb393ddfb8c01aed",
+      "worker": "3aebb0ffb86b74aca5421545f95941586b946ad9563c84adb33530ceed67652d",
+      "cacheEntries": 63
+    },
+    "priorInstaller": {
+      "build": "778bc4025903a4d22d77",
+      "manifest": "db63c8f9c197e305f851edb8fa948d902b67b397e996c3ddb7492555b691b37e",
+      "worker": "f9e50da2d738d9e40286686bd5124bed13ee51fa5d9c01fd216daf9d573b10b2",
+      "cacheEntries": 64
+    },
+    "candidate": {
+      "build": "146cbb27ed522846fb1e",
+      "manifest": "4cc8bf7da710ec4a601ac2bd3dba1a7a02beb5e788d50005a315b03685bff294",
+      "worker": "8d3906a8b4761e51d93774507c720c1d49327acad8215995c587961be481632a",
+      "cacheEntries": 64
+    }
+  },
+  "scripts": {
+    "update-transfer": "ef49730aacdf2155c49c9b1e68ddd9b273817815cf4e5d8811949824d8115ea9",
+    "start-transfer": "a9569b10c83903678aeee830fc44623f91b61929b1e22dabc01bebbc252aadb2"
+  },
+  "upgrade": {
+    "method": "Explicit registration.update() with the old settings dialog open. Uncompressed GET responses. The old controller still serves the open document. The red case failed on unchanged downloads.",
+    "red": {
+      "started": "2026-12-28T09:01:07.677Z",
+      "engine": "webkit",
+      "browser": "27.2",
+      "script": "a885a18f8b4fe36af5ca224d3a294b988ba3e2f6a89235266ed60166a1e8b0d3",
+      "reportSHA256": "167b75e1bf2741b5593ca21743f45ed665d1ab0a30af02c61a1a95362a59eade",
+      "matchesCurrentScript": false,
+      "from": "6ff83948a85b66ad8803",
+      "to": "778bc4025903a4d22d77",
+      "ok": false,
+      "reloads": 0,
+      "checks": [
+        {
+          "phase": "before",
+          "build": "6ff83948a85b66ad8803",
+          "verified": 63,
+          "controller": "6ff83948a85b66ad8803"
+        },
+        {
+          "phase": "retained",
+          "build": "6ff83948a85b66ad8803",
+          "verified": 63,
+          "controller": "6ff83948a85b66ad8803"
+        },
+        {
+          "phase": "waiting",
+          "build": "778bc4025903a4d22d77",
+          "verified": 64,
+          "controller": "6ff83948a85b66ad8803"
+        }
+      ],
+      "shared": 58,
+      "sharedBytes": 19225281,
+      "downloadedBytes": 25777200,
+      "unchangedRequests": 58,
+      "unchangedBytes": 19225281,
+      "requests": 65,
+      "changedFiles": [
+        "assets/index-B5UUxM_p.js",
+        "assets/rapier_wasm3d_bg-C6GCbKVJ.wasm",
+        "assets/three.webgpu-BoY1Fbvr.js",
+        "assets/worker-3kK_10pn.js",
+        "index.html",
+        "version.json"
+      ],
+      "sharedFilesNotFetched": 0,
+      "sharedBytesNotFetched": 0
+    },
+    "intact": [
+      {
+        "started": "2026-12-28T10:52:26.544Z",
+        "engine": "webkit",
+        "browser": "27.2",
+        "script": "ef49730aacdf2155c49c9b1e68ddd9b273817815cf4e5d8811949824d8115ea9",
+        "reportSHA256": "4895650d6dad452bd0654a35d0d2c7a95d94572d3b0731b732a4677fb71e7cde",
+        "matchesCurrentScript": true,
+        "from": "4189d036921465d3ee4e",
+        "to": "146cbb27ed522846fb1e",
+        "ok": true,
+        "reloads": 0,
+        "checks": [
+          {
+            "phase": "before",
+            "build": "4189d036921465d3ee4e",
+            "verified": 64,
+            "controller": "4189d036921465d3ee4e"
+          },
+          {
+            "phase": "retained",
+            "build": "4189d036921465d3ee4e",
+            "verified": 64,
+            "controller": "4189d036921465d3ee4e"
+          },
+          {
+            "phase": "waiting",
+            "build": "146cbb27ed522846fb1e",
+            "verified": 64,
+            "controller": "4189d036921465d3ee4e"
+          }
+        ],
+        "shared": 58,
+        "sharedBytes": 22265988,
+        "downloadedBytes": 3535520,
+        "unchangedRequests": 0,
+        "unchangedBytes": 0,
+        "requests": 7,
+        "changedFiles": [
+          "THIRD-PARTY.txt",
+          "assets/index-DZY8aGCk.js",
+          "assets/three.webgpu-Cxlfovit.js",
+          "assets/worker-v6eaX7st.js",
+          "index.html",
+          "version.json"
+        ],
+        "sharedFilesNotFetched": 58,
+        "sharedBytesNotFetched": 22265988
+      },
+      {
+        "started": "2026-12-28T10:52:27.601Z",
+        "engine": "chromium",
+        "browser": "161.0.8219.4",
+        "script": "ef49730aacdf2155c49c9b1e68ddd9b273817815cf4e5d8811949824d8115ea9",
+        "reportSHA256": "a60e13092d7bf7d4d080935c5e3ba6875c882949261097fc959d412eda36e61a",
+        "matchesCurrentScript": true,
+        "from": "4189d036921465d3ee4e",
+        "to": "146cbb27ed522846fb1e",
+        "ok": true,
+        "reloads": 0,
+        "checks": [
+          {
+            "phase": "before",
+            "build": "4189d036921465d3ee4e",
+            "verified": 64,
+            "controller": "4189d036921465d3ee4e"
+          },
+          {
+            "phase": "retained",
+            "build": "4189d036921465d3ee4e",
+            "verified": 64,
+            "controller": "4189d036921465d3ee4e"
+          },
+          {
+            "phase": "waiting",
+            "build": "146cbb27ed522846fb1e",
+            "verified": 64,
+            "controller": "4189d036921465d3ee4e"
+          }
+        ],
+        "shared": 58,
+        "sharedBytes": 22265988,
+        "downloadedBytes": 3535520,
+        "unchangedRequests": 0,
+        "unchangedBytes": 0,
+        "requests": 7,
+        "changedFiles": [
+          "THIRD-PARTY.txt",
+          "assets/index-DZY8aGCk.js",
+          "assets/three.webgpu-Cxlfovit.js",
+          "assets/worker-v6eaX7st.js",
+          "index.html",
+          "version.json"
+        ],
+        "sharedFilesNotFetched": 58,
+        "sharedBytesNotFetched": 22265988
+      }
+    ],
+    "damaged": [
+      {
+        "started": "2026-12-28T10:52:29.840Z",
+        "engine": "webkit",
+        "browser": "27.2",
+        "script": "ef49730aacdf2155c49c9b1e68ddd9b273817815cf4e5d8811949824d8115ea9",
+        "reportSHA256": "884396737d759b5967f3f1504342d6e5063d51b1990b141b0b890b7b61aa35e3",
+        "matchesCurrentScript": true,
+        "injectedDamage": {
+          "model": "assets/long.glb",
+          "offset": 3492402,
+          "before": "16c0a90e481ad9b02d2bfdf9e329d286c2f7507372e83238a2c00eac6ecfeecc",
+          "after": "88e795112824c829a793db4333d48ff071f0d2b281311085848867cf651ca183",
+          "evicted": "assets/asphalt_03_arm_1k.ktx2"
+        },
+        "from": "4189d036921465d3ee4e",
+        "to": "146cbb27ed522846fb1e",
+        "ok": true,
+        "reloads": 0,
+        "checks": [
+          {
+            "phase": "before",
+            "build": "4189d036921465d3ee4e",
+            "verified": 64,
+            "controller": "4189d036921465d3ee4e"
+          },
+          {
+            "phase": "damaged",
+            "build": "4189d036921465d3ee4e",
+            "verified": 63,
+            "controller": "4189d036921465d3ee4e"
+          },
+          {
+            "phase": "retained",
+            "build": "4189d036921465d3ee4e",
+            "verified": 63,
+            "controller": "4189d036921465d3ee4e"
+          },
+          {
+            "phase": "waiting",
+            "build": "146cbb27ed522846fb1e",
+            "verified": 64,
+            "controller": "4189d036921465d3ee4e"
+          }
+        ],
+        "shared": 58,
+        "sharedBytes": 22265988,
+        "downloadedBytes": 10721517,
+        "unchangedRequests": 2,
+        "unchangedBytes": 7185997,
+        "requests": 9,
+        "changedFiles": [
+          "THIRD-PARTY.txt",
+          "assets/index-DZY8aGCk.js",
+          "assets/three.webgpu-Cxlfovit.js",
+          "assets/worker-v6eaX7st.js",
+          "index.html",
+          "version.json"
+        ],
+        "sharedFilesNotFetched": 56,
+        "sharedBytesNotFetched": 15079991
+      },
+      {
+        "started": "2026-12-28T10:52:31.201Z",
+        "engine": "chromium",
+        "browser": "161.0.8219.4",
+        "script": "ef49730aacdf2155c49c9b1e68ddd9b273817815cf4e5d8811949824d8115ea9",
+        "reportSHA256": "5045c56fe0d9b6cffb739e251e35dacd0f36e97ad7faa70da83a4886cbfe22e0",
+        "matchesCurrentScript": true,
+        "injectedDamage": {
+          "model": "assets/long.glb",
+          "offset": 3492402,
+          "before": "16c0a90e481ad9b02d2bfdf9e329d286c2f7507372e83238a2c00eac6ecfeecc",
+          "after": "88e795112824c829a793db4333d48ff071f0d2b281311085848867cf651ca183",
+          "evicted": "assets/asphalt_03_arm_1k.ktx2"
+        },
+        "from": "4189d036921465d3ee4e",
+        "to": "146cbb27ed522846fb1e",
+        "ok": true,
+        "reloads": 0,
+        "checks": [
+          {
+            "phase": "before",
+            "build": "4189d036921465d3ee4e",
+            "verified": 64,
+            "controller": "4189d036921465d3ee4e"
+          },
+          {
+            "phase": "damaged",
+            "build": "4189d036921465d3ee4e",
+            "verified": 63,
+            "controller": "4189d036921465d3ee4e"
+          },
+          {
+            "phase": "retained",
+            "build": "4189d036921465d3ee4e",
+            "verified": 63,
+            "controller": "4189d036921465d3ee4e"
+          },
+          {
+            "phase": "waiting",
+            "build": "146cbb27ed522846fb1e",
+            "verified": 64,
+            "controller": "4189d036921465d3ee4e"
+          }
+        ],
+        "shared": 58,
+        "sharedBytes": 22265988,
+        "downloadedBytes": 10721517,
+        "unchangedRequests": 2,
+        "unchangedBytes": 7185997,
+        "requests": 9,
+        "changedFiles": [
+          "THIRD-PARTY.txt",
+          "assets/index-DZY8aGCk.js",
+          "assets/three.webgpu-Cxlfovit.js",
+          "assets/worker-v6eaX7st.js",
+          "index.html",
+          "version.json"
+        ],
+        "sharedFilesNotFetched": 56,
+        "sharedBytesNotFetched": 15079991
+      }
+    ]
+  },
+  "launch": {
+    "method": "Fresh profile then same-profile online reopen. Header fixtures cover only hashed entry JavaScript, CSS and Rapier WASM, with local gzip. The previous no-store case documents fetch counts only. These are separate from upgrades.",
+    "previous": [
+      {
+        "started": "2026-12-28T08:53:18.350Z",
+        "engine": "webkit",
+        "browser": "27.2",
+        "script": "18ecbaae66a117300ed8775f8e76546a7a4fccd3657856e46d78b691d8a4cd1b",
+        "reportSHA256": "6b44a9163f6df5fe5ca7fe1fcf31597e7cbac0271bd6caa5cd9042397d72b403",
+        "matchesCurrentScript": false,
+        "build": "6ff83948a85b66ad8803",
+        "cacheStyle": "no-store",
+        "visits": [
+          {
+            "phase": "fresh",
+            "cacheFilesVerified": 63,
+            "versionFetches": 2,
+            "navigationServedByWorker": false,
+            "controllerAtConfirmation": true,
+            "totals": {
+              "requests": 72,
+              "finished200": 72,
+              "finished304": 0,
+              "repeatRequests": 7,
+              "repeat200": 7,
+              "finishedBytes": 34721091,
+              "repeatBytes": 7898809,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 4,
+              "finished200": 4,
+              "finished304": 0,
+              "repeatRequests": 2,
+              "repeat200": 2,
+              "finishedBytes": 13842584,
+              "repeatBytes": 6921292,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 7898809
+          },
+          {
+            "phase": "reopen",
+            "cacheFilesVerified": 63,
+            "versionFetches": 1,
+            "navigationServedByWorker": true,
+            "controllerAtConfirmation": true,
+            "totals": {
+              "requests": 1,
+              "finished200": 1,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 24763,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 0,
+              "finished200": 0,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 0,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 0
+          }
+        ]
+      },
+      {
+        "started": "2026-12-28T08:53:29.946Z",
+        "engine": "chromium",
+        "browser": "161.0.8219.4",
+        "script": "18ecbaae66a117300ed8775f8e76546a7a4fccd3657856e46d78b691d8a4cd1b",
+        "reportSHA256": "da639296306d0f468867f72cdc32823013b0b1eeea08ab3d709412c30c878e7b",
+        "matchesCurrentScript": false,
+        "build": "6ff83948a85b66ad8803",
+        "cacheStyle": "no-store",
+        "visits": [
+          {
+            "phase": "fresh",
+            "cacheFilesVerified": 63,
+            "versionFetches": 2,
+            "navigationServedByWorker": false,
+            "controllerAtConfirmation": false,
+            "totals": {
+              "requests": 90,
+              "finished200": 90,
+              "finished304": 0,
+              "repeatRequests": 25,
+              "repeat200": 25,
+              "finishedBytes": 52921107,
+              "repeatBytes": 26098825,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 4,
+              "finished200": 4,
+              "finished304": 0,
+              "repeatRequests": 2,
+              "repeat200": 2,
+              "finishedBytes": 13842584,
+              "repeatBytes": 6921292,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 26098825
+          },
+          {
+            "phase": "reopen",
+            "cacheFilesVerified": 63,
+            "versionFetches": 1,
+            "navigationServedByWorker": true,
+            "controllerAtConfirmation": true,
+            "totals": {
+              "requests": 1,
+              "finished200": 1,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 24763,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 0,
+              "finished200": 0,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 0,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 0
+          }
+        ]
+      }
+    ],
+    "current": [
+      {
+        "started": "2026-12-28T10:53:02.107Z",
+        "engine": "webkit",
+        "browser": "27.2",
+        "script": "a9569b10c83903678aeee830fc44623f91b61929b1e22dabc01bebbc252aadb2",
+        "reportSHA256": "62e3b6f8c4d3bd8dc923852283cb1b225e75253926adb465becb5e2905bfa8f2",
+        "matchesCurrentScript": true,
+        "build": "146cbb27ed522846fb1e",
+        "cacheStyle": "pages",
+        "visits": [
+          {
+            "phase": "fresh",
+            "cacheFilesVerified": 64,
+            "versionFetches": 1,
+            "navigationServedByWorker": false,
+            "controllerAtConfirmation": false,
+            "totals": {
+              "requests": 91,
+              "finished200": 91,
+              "finished304": 0,
+              "repeatRequests": 25,
+              "repeat200": 25,
+              "finishedBytes": 43403220,
+              "repeatBytes": 21323335,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 6,
+              "finished200": 6,
+              "finished304": 0,
+              "repeatRequests": 3,
+              "repeat200": 3,
+              "finishedBytes": 4335712,
+              "repeatBytes": 2167856,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 21323335
+          },
+          {
+            "phase": "reopen",
+            "cacheFilesVerified": 64,
+            "versionFetches": 1,
+            "navigationServedByWorker": true,
+            "controllerAtConfirmation": true,
+            "totals": {
+              "requests": 1,
+              "finished200": 1,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 27574,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 0,
+              "finished200": 0,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 0,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 0
+          }
+        ]
+      },
+      {
+        "started": "2026-12-28T10:53:11.608Z",
+        "engine": "webkit",
+        "browser": "27.2",
+        "script": "a9569b10c83903678aeee830fc44623f91b61929b1e22dabc01bebbc252aadb2",
+        "reportSHA256": "4b840daede67ca4fec6ef04d06b6d01f450906ab1e9e9b67c8d8ffdd919f37e1",
+        "matchesCurrentScript": true,
+        "build": "146cbb27ed522846fb1e",
+        "cacheStyle": "vercel",
+        "visits": [
+          {
+            "phase": "fresh",
+            "cacheFilesVerified": 64,
+            "versionFetches": 1,
+            "navigationServedByWorker": false,
+            "controllerAtConfirmation": false,
+            "totals": {
+              "requests": 91,
+              "finished200": 91,
+              "finished304": 0,
+              "repeatRequests": 25,
+              "repeat200": 25,
+              "finishedBytes": 43403220,
+              "repeatBytes": 21323335,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 6,
+              "finished200": 6,
+              "finished304": 0,
+              "repeatRequests": 3,
+              "repeat200": 3,
+              "finishedBytes": 4335712,
+              "repeatBytes": 2167856,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 21323335
+          },
+          {
+            "phase": "reopen",
+            "cacheFilesVerified": 64,
+            "versionFetches": 1,
+            "navigationServedByWorker": true,
+            "controllerAtConfirmation": true,
+            "totals": {
+              "requests": 1,
+              "finished200": 1,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 27574,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 0,
+              "finished200": 0,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 0,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 0
+          }
+        ]
+      },
+      {
+        "started": "2026-12-28T10:53:20.220Z",
+        "engine": "chromium",
+        "browser": "161.0.8219.4",
+        "script": "a9569b10c83903678aeee830fc44623f91b61929b1e22dabc01bebbc252aadb2",
+        "reportSHA256": "1d29bfcf37efcac2f7bdb9a5a490f0abdacc8e08f2c46c1039f5c5caa3883f5d",
+        "matchesCurrentScript": true,
+        "build": "146cbb27ed522846fb1e",
+        "cacheStyle": "pages",
+        "visits": [
+          {
+            "phase": "fresh",
+            "cacheFilesVerified": 64,
+            "versionFetches": 1,
+            "navigationServedByWorker": false,
+            "controllerAtConfirmation": false,
+            "totals": {
+              "requests": 88,
+              "finished200": 88,
+              "finished304": 0,
+              "repeatRequests": 22,
+              "repeat200": 22,
+              "finishedBytes": 41236643,
+              "repeatBytes": 19156758,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 3,
+              "finished200": 3,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 2167856,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 19156758
+          },
+          {
+            "phase": "reopen",
+            "cacheFilesVerified": 64,
+            "versionFetches": 1,
+            "navigationServedByWorker": true,
+            "controllerAtConfirmation": true,
+            "totals": {
+              "requests": 1,
+              "finished200": 1,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 27574,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 0,
+              "finished200": 0,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 0,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 0
+          }
+        ]
+      },
+      {
+        "started": "2026-12-28T10:53:27.199Z",
+        "engine": "chromium",
+        "browser": "161.0.8219.4",
+        "script": "a9569b10c83903678aeee830fc44623f91b61929b1e22dabc01bebbc252aadb2",
+        "reportSHA256": "6d55e706a4fa5d1fef3f3687c1e35fb0021d5b37a0af3cecd7fdf9aee01e329b",
+        "matchesCurrentScript": true,
+        "build": "146cbb27ed522846fb1e",
+        "cacheStyle": "vercel",
+        "visits": [
+          {
+            "phase": "fresh",
+            "cacheFilesVerified": 64,
+            "versionFetches": 1,
+            "navigationServedByWorker": false,
+            "controllerAtConfirmation": false,
+            "totals": {
+              "requests": 88,
+              "finished200": 88,
+              "finished304": 0,
+              "repeatRequests": 22,
+              "repeat200": 22,
+              "finishedBytes": 41236643,
+              "repeatBytes": 19156758,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 3,
+              "finished200": 3,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 2167856,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 19156758
+          },
+          {
+            "phase": "reopen",
+            "cacheFilesVerified": 64,
+            "versionFetches": 1,
+            "navigationServedByWorker": true,
+            "controllerAtConfirmation": true,
+            "totals": {
+              "requests": 1,
+              "finished200": 1,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 27574,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "entryBundles": {
+              "requests": 0,
+              "finished200": 0,
+              "finished304": 0,
+              "repeatRequests": 0,
+              "repeat200": 0,
+              "finishedBytes": 0,
+              "repeatBytes": 0,
+              "cancelled": 0,
+              "pending": 0,
+              "unmeasured": 0
+            },
+            "repeatBytesByReady": 0
+          }
+        ]
+      }
+    ]
+  }
+}

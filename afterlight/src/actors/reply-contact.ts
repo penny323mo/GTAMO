@@ -99,8 +99,14 @@ export function createReplyMotion(actor:Body,limbs:Limbs){
   const plant=clamp(Math.min(limit,(c.plant-.096)/scale.z)-.784,0,.98)
   const stride=clamp((plant-.081)*1.07,0,.918)
   const support=Math.max(0,plant-.222)
-  const front=prep?smooth(.07,.504,t):active?1:1-smooth(.49,.969,t)
-  const back=prep?smooth(.504,.943,t):active?1:1-smooth(.043,.49,t)
+  // A turning pedestrian may still be gathering the right shoe from
+  // recoil. Start the left step after it lands and share the remaining
+  // windup between both steps. Contact and the source clip keep their clock.
+  const supportIn=actor.motion?.rightSupportIn??-Infinity
+  const start=clamp(t+supportIn*60/moves.reply[0],.07,.504)
+  const transfer=.504+(start-.07)*.5
+  const front=prep?smooth(start,transfer,t):active?1:1-smooth(.49,.969,t)
+  const back=prep?smooth(transfer,.943,t):active?1:1-smooth(.043,.49,t)
   result.advance=stride*front;result.lift=Math.min(.086,stride*.39)*lift(front)
   result.raise=Math.min(.068,support*.39)*lift(back);result.plant=support*back
   // Start by loading the right hip. Once the forward sole lands, close

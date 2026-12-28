@@ -1,3 +1,4 @@
+import type {RouteVehicle} from './carvalho-access.ts'
 import {clipNamVanBank} from './nam-van-bank.ts'
 import {attachNamVan} from './nam-van.ts'
 import {attachCrossingTags} from './crossing-tags.ts'
@@ -9,7 +10,7 @@ import {StreetNetwork,testCircuit} from './network.ts'
 import {napePreload,selectView} from './district.ts'
 import {gradedRoads, type Elevations} from './street.ts'
 
-type Ask={event:'start';preloadStreet:boolean;url:string} | {event:'view';x:number;z:number;id:number} | {event:'route';from:Point;to:Point;id:number}
+type Ask={event:'start';preloadStreet:boolean;url:string} | {event:'view';x:number;z:number;id:number} | {event:'route';from:Point;to:Point;id:number;vehicle?:RouteVehicle}
 let index:CityIndex, graph:StreetNetwork, heights:Elevations
 async function load(url:string,preloadStreet:boolean){
   let bytes:ArrayBuffer
@@ -55,8 +56,8 @@ self.onmessage=async(event:MessageEvent<Ask>)=>{
       self.postMessage(selectView(index,heights,q))
     }
     if(q.event==='route'){
-      const a=graph.nearestNode(q.from),b=graph.nearestNode(q.to)
-      const edges=a && b?graph.route(a,b):null
+      const a=graph.nearestNode(q.from,q.vehicle),b=graph.nearestNode(q.to,q.vehicle)
+      const edges=a && b?graph.route(a,b,undefined,q.vehicle):null
       self.postMessage({event:'route',id:q.id,path:routePoints(edges)})
     }
   }catch(e){self.postMessage({event:'failure',message:String(e)})}

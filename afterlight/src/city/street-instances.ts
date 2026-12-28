@@ -1,3 +1,4 @@
+import {captureInstances} from '../render/view-batches.ts';
 import {Color,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,type BufferGeometry} from 'three';
 import type {Pose,StreetPlan} from './street-placement.ts';
 import {barkMap,foliageMap,streetTree} from './street-trees.ts';
@@ -102,6 +103,7 @@ export class StreetInstances extends Group {
         attr.clearUpdateRanges();attr.addUpdateRange(0,mesh.count*attr.itemSize);attr.needsUpdate=true;
       }
       mesh.boundingSphere=null;
+      captureInstances(mesh);
     }
   }
   dispose(){

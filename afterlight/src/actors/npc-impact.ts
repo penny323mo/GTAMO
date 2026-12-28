@@ -55,14 +55,15 @@ export function createNpcEncounterPose(actor:Body){
     }
     return .002-bottom
   }
-  const saved:{bone:Bone;base:Quaternion;written:Quaternion;arm:boolean}[]=[]
+  const saved:{bone:Bone;base:Quaternion;written:Quaternion;entry?:Quaternion}[]=[]
   hip.traverse(node=>{
     const bone=node as Bone
-    if(bone.isBone)saved.push({bone,base:new Quaternion(),written:new Quaternion(),arm:/^(shoulder|elbow|hand)\./.test(bone.name)})
+    if(bone.isBone)saved.push({bone,base:new Quaternion(),written:new Quaternion(),
+      entry:/^(shoulder|elbow|hand)\./.test(bone.name)?new Quaternion():undefined})
   })
   const start=new Vector3(),last=new Vector3(),target=new Vector3(),pole=new Vector3(),q=new Quaternion()
-  let applied=false,recoilTime=-1,prop:ReturnType<typeof takeRebound>,lastHit=-1
-  let windup:EncounterPose|undefined
+  let entering=false,applied=false,recoilTime=-1,prop:ReturnType<typeof takeRebound>,lastHit=-1
+  let previous:EncounterPose|undefined
   // StreetLife can redraw a frame without sampling locomotion again.
   function restore(){
     if(!applied)return
@@ -72,7 +73,7 @@ export function createNpcEncounterPose(actor:Body){
     applied=false
   }
   function reset(){
-    restore();normal.reset();recoilTime=-1;windup=undefined
+    restore();normal.reset();entering=false;recoilTime=-1;previous=undefined
     takeRebound(frame);prop=undefined;lastHit=-1
   }
 
@@ -90,8 +91,9 @@ export function createNpcEncounterPose(actor:Body){
     if(carry||p?.action!=='hit'||p.recoil!==undefined||p.phase<lastHit)prop=undefined
     else if(rebound)prop=rebound
     lastHit=p?.action==='hit'?p.phase:-1
-    const prior=windup
-    windup=!carry&&p?.action==='strike'&&p.stage==='windup'?p:undefined
+    const prior=previous
+    previous=carry?undefined:p
+    if(previous?.action!=='down')entering=false
     if(carry||!p||p.action!=='hit'&&p.action!=='down'){
       recoilTime=-1
       return normal.apply(dt,p,carry)
@@ -104,7 +106,7 @@ export function createNpcEncounterPose(actor:Body){
     // belongs to the new reaction. Never advance into an unseen attack.
     const tick=1/60
     let reaction=dt
-    if(prior&&p.phase===0&&dt>=2*tick-1e-7){
+    if(prior?.action==='strike'&&prior.stage==='windup'&&p.phase===0&&dt>=2*tick-1e-7){
       const [lead,active,out]=moves.reply
       const age=prior.stagePhase*lead+Math.round(dt/tick)-1
       if(age<lead){
@@ -130,6 +132,14 @@ export function createNpcEncounterPose(actor:Body){
     const t=prop?.kind==='bin'?.265+.735*phase:phase
     const u=cover?clamp((recoilTime-contactTicks)/(contactTicks/p.activeEnd-contactTicks)):
       p.stage==='recovery'?clamp(p.stagePhase):0
+    // Keep the actual contact pose while the normal layer releases its
+    // guard. Blending toward its moving arms here drops both wrists to
+    // the waist only to lift them back to the chest as the fall takes over.
+    if(down&&t===0&&(prior?.action==='guard'||prior?.action==='strike'||
+       prior?.action==='hit'&&prior.recoil!==undefined)){
+      entering=true
+      for(const {bone,entry} of saved)entry?.copy(bone.quaternion)
+    }
     if(t===0||u===1)return
     const take=prop?undefined:reactionTake(down,!cover||!!p.bodyHook,t,u)
     for(const item of saved)item.base.copy(item.bone.quaternion)
@@ -215,7 +225,9 @@ export function createNpcEncounterPose(actor:Body){
       grip.rotation.z*=1-brace
     }
     const blend=down?smooth(.008,.096,t)*(1-smooth(.79,.98,u)):smooth(0,prop?1:.84,t)*(1-smooth(.54,1,u))
-    if(blend<1)for(const {bone,base,arm} of saved)if(arm)bone.quaternion.slerp(base,1-blend)
+    if(blend<1)for(const {bone,base,entry} of saved)if(entry){
+      bone.quaternion.slerp(entering&&u===0?entry:base,1-blend)
+    }
     last.copy(hip.position)
     for(const item of saved)item.written.copy(item.bone.quaternion)
     applied=true

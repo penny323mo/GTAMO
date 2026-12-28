@@ -1,3 +1,4 @@
+import {themedCarts} from './coast-carts.ts'
 import type {CoastKit,Forms,XYZ} from './coast-kit.ts'
 import {turn} from './coast-kit.ts'
 import {seat,shade,rampart,starRibbon} from './coast-park.ts'
@@ -73,7 +74,10 @@ function market(b:Forms){
     b.oval(212.48,4.58,z,.218,.22,.22,0xffd69b,'lamp',9,5)
     b.solid(212.48,z,.22,.22,4.68)
   }
-  for(const [x,z,paint] of [[223.7,311,navy],[223.7,326,0xbb5432],[223.7,398,0x326579]]){
+  themedCarts(b)
+  // Keep the southern concession as an estimated generic stall, not a third documented theme.
+  {
+    const x=223.7,z=398,paint=0x326579
     b.box(x,1.29,z,2.88,2.45,5.67,paint)
     b.rod([x,2.53,z-2.84],[x,2.53,z+2.84],1.43,white,'stone',18)
     for(const d of [-1,1]){

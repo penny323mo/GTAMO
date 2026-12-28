@@ -13,6 +13,7 @@ export type CurbDrive={
  readonly target:CurbTarget;readonly root:Group;readonly seat:Group
  sync(pose:CurbPose,braking?:boolean):void
 }
+type Shell=NonNullable<Panels[keyof Panels]>
 type Finishes={forms:ReturnType<typeof driveForms>;coat:MeshPhysicalMaterial;trim:MeshStandardMaterial;glass:MeshStandardMaterial;ink:MeshBasicMaterial}
 export function validPose(p:CurbPose){
  return Number.isFinite(p.x+p.y+p.z+p.yaw+(p.speed??0)+(p.distance??0)+(p.damage??0)+(p.steer??0))
@@ -20,7 +21,7 @@ export function validPose(p:CurbPose){
 
 /** One active car. Its registration and trim share the parked resources.
  * The host owns the driver and stamps contact pools at the motor's current pose. */
-export function driveModel(target:CurbTarget,f:Finishes,plate:BufferGeometry){
+export function driveModel(target:CurbTarget,f:Finishes,plate:BufferGeometry,prepared?:(shell:Shell)=>BufferGeometry|undefined){
  const root=new Group(),seat=new Group()
  const {kind,seed}=target
  root.name='curb.'+kind+'.'+seed
@@ -30,6 +31,9 @@ export function driveModel(target:CurbTarget,f:Finishes,plate:BufferGeometry){
  coat.color.setHex(target.color)
  const {body,rig}=f.forms.get(target)
  const panels:Mesh[]=[]
+ // Only the exact worker shell can borrow an arrival buffer. Paint, morph
+ // weights, lamp state, steering and registration stay on the new mesh.
+ const owned=new Map<Shell,BufferGeometry>()
  const lamps=optics(f.trim,kind==='scooter')
  const materials={coat,trim:f.trim,glass:f.glass}
  let panel:Mesh|undefined
@@ -37,7 +41,8 @@ export function driveModel(target:CurbTarget,f:Finishes,plate:BufferGeometry){
    for(const key of sectors){
      const shell=g[key]
      if(!shell)continue
-     const geometry=unpack(shell)
+     let geometry=prepared?.(shell)
+     if(!geometry){geometry=unpack(shell);owned.set(shell,geometry)}
      const saloon=g===body&&key==='coat'&&kind==='car'
      const mesh=new Mesh(geometry,g===body&&key==='trim'?lamps.materials:materials[key])
      panels.push(mesh)
@@ -83,6 +88,7 @@ export function driveModel(target:CurbTarget,f:Finishes,plate:BufferGeometry){
  sync({...target,distance:0})
  return {
    root,seat,target,sync,
+   geometryOf:(shell:Shell)=>owned.get(shell),
    weather(night:number,wet:number){
      lamps.update(night)
      coat.roughness=.304-.131*clamp(wet)
@@ -92,10 +98,11 @@ export function driveModel(target:CurbTarget,f:Finishes,plate:BufferGeometry){
      if(closed)return
      closed=true
      root.removeFromParent()
-     // Geometry disposal frees the vertex data. Three also needs the mesh
-     // event to retire per-object bindings when trim and glass stay shared.
-     // Only release our panels, never the actor attached to the seat.
-     for(const mesh of panels){mesh.geometry.dispose();mesh.dispose()}
+     // Retire this drive's object bindings even when the arrival model
+     // still owns the vertex buffers. Never release the driver in the seat.
+     for(const mesh of panels)mesh.dispose()
+     for(const geometry of owned.values())geometry.dispose()
+     owned.clear()
      ink.dispose();coat.dispose();lamps.dispose();root.clear()
    },
  }

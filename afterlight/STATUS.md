@@ -1,5 +1,12 @@
 # GTAmo 接續紀錄
 
+## 2026-12-28 澳門時間 · Owner 指定 checkpoint
+
+- 主選單版本 `v0.2.0 · 146cbb27`，完整封裝 `146cbb27ed522846fb1e`。本機 2,465/2,465，發佈保護 21/21，無略過。[入口及 Duo](evidence/entry-146cbb27ed522846fb1e.json) 經 WebKit 及 Chromium 測試。[更新及離線](evidence/transfer-146cbb27ed522846fb1e.json) 從 4189d036 更新沿用 58 個相同檔案。未手動開 CI。
+- [街道剔除](evidence/visible-instances-146cbb27ed522846fb1e.json) 喺兩個瀏覽器嘅 WebGL2、WebGPU 共 96 個定鏡對照無像素差異。重用上車預熱嘅車身幾何，小地圖重用岸線。修正行人同下車司機倒地時嘅手腕反彈、還擊前雙腳同時離地。沿用 19 段開放授權動作。對照 d8527d7，主角 13 個動作情境未有改動，創角亦無改動。
+- [舊橋兩岸路網](design/roma/carvalho-routing.md) 根據十段原始車種權限處理導航。地標檢查發現主資料指紋變動，已保留原有資料同測試，十段路另收錄於 THIRD-PARTY.txt。另有[海角星岸](design/roma-cabo-da-estrela.md)兩種餐車。正式街景 0/200，未確定嘅地庫車閘同橋面淨闊見[資料覆核](design/roma/amaral-access-review.md)。
+- [檢查紀錄](evidence/checkpoint-146cbb27ed522846fb1e.json) 保留未達標情況。轉鏡即上車，四幀輸入 172.23°，車前實際鏡頭移動僅 14.79°，WebKit 兩種後端一致。須分開檢查手動鏡頭限速、車旁避障及輸入方向差。未做 iPhone 真機、發熱或持續 30 FPS 驗收。Owner 要求交付後暫停。
+
 ## 2026-12-28 澳門時間 · 入街、連拳同開車跨區
 
 - 主選單版本 `v0.2.0 · 4189d036`。封裝 `4189d036921465d3ee4e`，本機遊戲測試 2,421/2,421，發佈保護 21/21，無跳過。今次沿用已核對嘅 19 段開源動作及步態輔助，無更改創角。前次網上檢查記錄見 [6ff83948](evidence/verified-6ff83948a85b66ad8803.json)。

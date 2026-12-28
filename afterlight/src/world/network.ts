@@ -1,5 +1,6 @@
-import {distance, mix, type Edge, type Point, type Road, type RoadGraph} from './types.ts'
+import {distance, mix, type Edge, type Point, type Road} from './types.ts'
 
+import {carvalhoServiceRoads,carvalhoWay,type RouteGraph,type RouteVehicle} from './carvalho-access.ts'
 import {laneOffset} from './lane-position.ts'
 
 export const testCircuit=[1816987771,518488395,518485384,1816987763,1816987771]
@@ -51,7 +52,9 @@ export class StreetNetwork {
   private adjacency=new Map<number,Edge[]>()
   private coordinates=new Map<number,Point>()
   private restrictions=new Map<string,Rule>()
-  constructor(data:RoadGraph){
+  private access=new Map<number,{original:Edge[];motorcar:Edge[];publicService:Edge[]}>()
+  constructor(data:RouteGraph){
+    const service=carvalhoServiceRoads(data)
     const add=(from:number,to:number,a:Point,b:Point,road:Road)=>{
       const length=distance(a,b)
       if(length<0.001)return
@@ -61,11 +64,23 @@ export class StreetNetwork {
       list.push({from,to,a,b,road,length})
     }
     for(const r of data.roads){
-      if(!drivable(r))continue
+      if(!drivable(r)&&!service.has(r))continue
       for(let i=1;i<r.nodes.length;i++){
         add(r.nodes[i-1],r.nodes[i],r.points[i-1],r.points[i],r)
         if(!r.oneway)add(r.nodes[i],r.nodes[i-1],r.points[i],r.points[i-1],r)
       }
+    }
+    // Share one adjacency graph. Only nodes touching a restricted way differ.
+    for(const r of data.roads)if(carvalhoWay(r.id))for(const n of r.nodes){
+      const list=this.adjacency.get(n)
+      if(!list||this.access.has(n))continue
+      // The packed motor_vehicle field alone opens the neck and deck.
+      // Even a route beginning on the bridge must satisfy the full grant.
+      const motorcar=list.filter(e=>!carvalhoWay(e.road.id))
+      this.access.set(n,{
+        original:list.filter(e=>drivable(e.road)),motorcar,
+        publicService:service.size?list:motorcar
+      })
     }
     for(const r of data.restrictions){
       if(r.except?.split(';').includes('motorcar'))continue
@@ -84,23 +99,27 @@ export class StreetNetwork {
       }
     }
   }
-  edgesFrom(node:number,prev?:Edge):readonly Edge[]{
-    const list=this.adjacency.get(node)??[]
+  // Unprofiled callers inspect the original topology for physical simulation.
+  // Navigation always passes an explicit profile, defaulting to a private car.
+  edgesFrom(node:number,prev?:Edge,vehicle?:RouteVehicle):readonly Edge[]{
+    const access=this.access.get(node)
+    const list=!access?this.adjacency.get(node)??[]:vehicle===undefined?access.original:
+      vehicle==='bus'||vehicle==='taxi'?access.publicService:access.motorcar
     if(!prev)return list
     const rule=this.restrictions.get(node+'/'+prev.road.id)
     if(!rule)return list
     return list.filter(e=>(!rule.allow.size || rule.allow.has(e.road.id)) &&
       !rule.deny.has(e.road.id) && !(rule.noUTurn && prev.from===e.to))
   }
-  nearestNode(p:Point){
+  nearestNode(p:Point,vehicle:RouteVehicle='motorcar'){
     let best=Infinity, id:number|undefined
     for(const [k,xy] of this.coordinates){
       const d=(xy[0]-p[0])**2+(xy[1]-p[1])**2
-      if(d<best && this.adjacency.has(k)){best=d;id=k}
+      if(d<best && this.edgesFrom(k,undefined,vehicle).length){best=d;id=k}
     }
     return id
   }
-  route(start:number,goal:number,incoming?:Edge):Edge[]|null {
+  route(start:number,goal:number,incoming?:Edge,vehicle:RouteVehicle='motorcar'):Edge[]|null {
     const dest=this.coordinates.get(goal)
     if(!dest || !this.coordinates.has(start))return null
     const heap=new Heap(),seen=new Set<string>()
@@ -115,17 +134,17 @@ export class StreetNetwork {
       const key=cur.node+'/'+cur.via?.from+'/'+cur.via?.road.id
       if(seen.has(key))continue
       seen.add(key)
-      for(const e of this.edgesFrom(cur.node,cur.via)){
+      for(const e of this.edgesFrom(cur.node,cur.via,vehicle)){
         const cost=cur.cost+e.length
         heap.push({node:e.to,cost,score:cost+distance(e.b,dest),prev:cur,via:e})
       }
     }
     return null
   }
-  routeThrough(stops:number[]):Edge[]{
+  routeThrough(stops:number[],vehicle:RouteVehicle='motorcar'):Edge[]{
     const path:Edge[]=[]
     for(let i=1;i<stops.length;i++){
-      const leg=this.route(stops[i-1],stops[i],path.at(-1))
+      const leg=this.route(stops[i-1],stops[i],path.at(-1),vehicle)
       if(!leg)throw new Error('No permitted road between '+stops[i-1]+' and '+stops[i])
       path.push(...leg)
     }

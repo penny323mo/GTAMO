@@ -21,6 +21,18 @@ const beds=[[-63.34,-15.94],[-11.64,-5.86],[5.03,9.01],[13.35,60.37]]
 const parkWidth=(id:number)=>id===405596060||id===1115724761||id===1124600581?6.05:2.34
 const same=(a:Point,b:Point)=>a[0]===b[0]&&a[1]===b[1]
 const span=(r:Road,p:Point,q:Point)=>r.bridge&&!r.tunnel&&r.layer===1&&r.points.length===2&&same(r.points[0],p)&&same(r.points[1],q)
+function trace(g:CanvasPath,p:Point[]){
+ g.moveTo(...p[0])
+ for(let i=1;i<p.length;i++)g.lineTo(...p[i])
+}
+// Keep the two fixed blocks in world coordinates. The native path replaces
+// the point lists, so the cache retains no extra chart, transform or district.
+function geometry(lines:Point[][],closed=true){
+ if(typeof Path2D==='undefined')return lines
+ const shape=new Path2D()
+ for(const p of lines){trace(shape,p);if(closed)shape.closePath()}
+ return shape
+}
 type Edge=(x:number,s:Side)=>number
 function outline(stations:(s:Side)=>number[],edge:Edge,wall:Edge,bays:RomaBay[],marks:number[]){
  const side=(s:Side)=>{
@@ -44,7 +56,9 @@ function outline(stations:(s:Side)=>number[],edge:Edge,wall:Edge,bays:RomaBay[],
   const points:Point[]=[[x,n],[x,s]]
   return {points,width}
  })
- return {n,s,road:n.rim.concat(s.rim.slice().reverse()),parking,stripes}
+ const baysFor=(bike:boolean)=>geometry(parking.filter(p=>p.bike===bike).map(p=>p.corners))
+ return {walks:[geometry([n.foot]),geometry([s.foot])],rims:[geometry([n.rim],false),geometry([s.rim],false)],
+  road:geometry([n.rim.concat(s.rim.slice().reverse())]),cars:baysFor(false),bikes:baysFor(true),stripes}
 }
 // Only the static geometry is shared. No references to a district, canvas
 // or moving vehicles survive a change of scene. Occupancy is never inferred.
@@ -72,18 +86,25 @@ export function romaRadar(g:CanvasRenderingContext2D,d:District,plane:AtlasPlane
  if(w)blocks.push(westOutline())
  if(e)blocks.push(eastOutline())
 
- function trace(p:Point[]){
-  g.moveTo(...p[0])
-  for(let i=1;i<p.length;i++)g.lineTo(...p[i])
+ function draw(shape:ReturnType<typeof geometry>,ink:string,width=0){
+  if(width){g.lineWidth=width;g.strokeStyle=ink}
+  else g.fillStyle=ink
+  if(Array.isArray(shape)){
+   g.beginPath()
+   for(const p of shape){trace(g,p);if(!width)g.closePath()}
+   if(width)g.stroke()
+   else g.fill()
+  }else if(width)g.stroke(shape)
+  else g.fill(shape)
  }
  function fill(p:Point[],ink:string){
-  g.beginPath();trace(p);g.closePath();g.fillStyle=ink;g.fill()
+  g.beginPath();trace(g,p);g.closePath();g.fillStyle=ink;g.fill()
  }
  function line(p:Point[],ink:string,width:number){
-  g.beginPath();trace(p);g.lineWidth=width;g.strokeStyle=ink;g.stroke()
+  g.beginPath();trace(g,p);g.lineWidth=width;g.strokeStyle=ink;g.stroke()
  }
  function ground(){
-  for(const {n,s} of blocks){fill(n.foot,walk);fill(s.foot,walk)}
+  for(const block of blocks)for(const foot of block.walks)draw(foot,walk)
   if(plaza){
    // Match both lawn meshes in plaza-walk, including the southern basin.
    fill([[-214.8,-143.2],[-161.3,-143.2],[-161.3,140.4],[-214.6,140.5]],'#39735d')
@@ -132,14 +153,10 @@ export function romaRadar(g:CanvasRenderingContext2D,d:District,plane:AtlasPlane
  }
  function surface(){
   g.lineCap='butt'
-  for(const {n,s,road,parking,stripes} of blocks){
-   fill(road,asphalt)
-   for(const bike of [false,true]){
-    g.beginPath()
-    for(const p of parking)if(p.bike===bike){trace(p.corners);g.closePath()}
-    g.fillStyle=bike?'#508798':'#718fa9';g.fill()
-   }
-   for(const rim of [n.rim,s.rim])line(rim,kerb,.65)
+  for(const {road,cars,bikes,rims,stripes} of blocks){
+   draw(road,asphalt)
+   draw(cars,'#718fa9');draw(bikes,'#508798')
+   for(const rim of rims)draw(rim,kerb,.65)
    for(const p of stripes)line(p.points,zebra,p.width)
   }
   if(median){

@@ -1,3 +1,4 @@
+import type {RouteVehicle} from './carvalho-access.ts'
 import type {City, District, Edge, Feature, Point} from './types.ts'
 import type {Elevations} from './street.ts'
 import type {Coverage,Scenery} from './district.ts'
@@ -50,8 +51,10 @@ export class Stream {
     this.x=x;this.z=z
     this.worker.postMessage({event:'view',id:++this.viewId,x,z})
   }
-  direct(from:Point,to:Point){
-    if(!this.closed)this.worker.postMessage({event:'route',id:++this.routeId,from,to})
+  direct(from:Point,to:Point,vehicle?:RouteVehicle){
+    if(this.closed)return
+    const request={event:'route',id:++this.routeId,from,to}
+    this.worker.postMessage(vehicle===undefined?request:{...request,vehicle})
   }
   dispose(){
     if(this.closed)return

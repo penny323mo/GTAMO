@@ -38,6 +38,7 @@ const report={started:new Date().toISOString(),source,script:sha(await readFile(
 // The native stage and the uninstrumented rebuild must match byte for byte.
 async function instrument(){
  const {build}=await import('vite')
+ const {rapierAsset}=await import('../rapier-asset.mjs')
  const mark=(id,extra='')=>'globalThis.__curbMark("'+id+'"'+(extra?','+extra:'')+');'
  const rules={
   'src/main.ts':[
@@ -57,7 +58,7 @@ async function instrument(){
    ['this.request=requestAnimationFrame(this.loop)','loopDone','']
   ],
   'src/roma/parked.ts':[
-   ['active=driveModel(target,f,marks.geometry)','buildCar','carBuilt'],
+   ['active=driveModel(target,f,marks.geometry,sample?.geometryOf)','buildCar','carBuilt'],
    ['refresh();refreshInk(true)','batches','batchesDone']
   ],
   'src/sim/physics.ts':[
@@ -83,7 +84,7 @@ async function instrument(){
   await copyFile('package.json',join(root,'package.json'))
   await copyFile('tools/service-worker.js',join(root,'tools/service-worker.js'))
   await build({configFile:false,base:'./',define:{'import.meta.env.VITE_GAME_VERSION':JSON.stringify(version)},
-    worker:{format:'es'},build:{target:'es2022',sourcemap:false,outDir:dist,emptyOutDir:false},logLevel:'error',plugins})
+    worker:{format:'es'},build:{target:'es2022',sourcemap:false,outDir:dist,emptyOutDir:false},logLevel:'error',plugins:[rapierAsset(),...plugins]})
   execFileSync(process.execPath,[resolve('tools/seal.mjs')],{cwd:root})
   return dist
  }
@@ -143,14 +144,14 @@ function observe(profile){
   metadata.onSubmittedWorkDone().then(()=>{ack.done=now()},()=>{ack.failed=true})
  }
  log.pipelineMethods=[]
- for(const key of ['createRenderPipeline','createRenderPipelineAsync','createShaderModule']){
+ for(const key of ['createRenderPipeline','createRenderPipelineAsync','createShaderModule','createBuffer','createTexture','createBindGroup']){
   const proto=window.GPUDevice?.prototype,original=proto?.[key]
   if(!original)continue
   try{
    proto[key]=function(...args){
     if(!active)return original.apply(this,args)
     const id=active,ms=now(),result=original.apply(this,args),end=now()
-    log.pipeline.push({id,key,ms,end,frame:log.frames.at(-1).frame+1})
+    log.pipeline.push({id,key,ms,end,frame:log.frames.at(-1).frame+1,bytes:key==='createBuffer'?result.size:undefined})
     return result
    }
    if(proto[key]!==original)log.pipelineMethods.push(key)
@@ -205,6 +206,7 @@ function summary(log){
    buffer:f.buffer,offline:log.offline.filter(s=>s.ms<=e.ms).at(-1)?.mode,
    ...(profile?{cpuMs:times,removed:local.filter(m=>m.tag==='remove').length,created:local.filter(m=>m.tag==='inserted'&&m.n===1).length,
     calls:log.pipelineMethods.map(k=>[k,calls.filter(c=>c.key===k).length,round(calls.filter(c=>c.key===k).reduce((n,c)=>n+c.end-c.ms,0))]),
+    bufferBytes:log.pipelineMethods.includes('createBuffer')?calls.reduce((sum,c)=>sum+(c.bytes??0),0):null,
     queueAckMs:ack?.done?round(ack.done-ack.ms):null}:{})}
  })
  assert.equal(frames.filter((f,k)=>k&&f.drive!==frames[k-1].drive).length,3)

@@ -35,6 +35,7 @@ const one=new Vector3(1,1,1),gait=gaitReference(0,0)
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t
 const approach=(a:number,b:number,step:number)=>a+clamp(b-a,-step,step)
 
+const lastGather=23
 function foot(){
   return {
     onStep:false,planted:false,pivotAt:-Infinity,phase:0,locked:false,stance:0,earlyRelease:1,
@@ -51,6 +52,11 @@ export function newMotion(){
     L:foot(),R:foot(),travel:undefined as ReturnType<typeof travelPlayer>|undefined,take:newStride(),time:NaN,phase:0,turnRate:0,cadence:0,stepLength:0,bank:0,
     anticipate:0,speed:0,changing:false,root:new Vector3(),scale:new Vector3(1,1,1),yaw:0,running:false,moving:false,
     stopHeading:0,stopTurn:0,staggerAt:-Infinity,releasedAt:-Infinity,
+    // Only the shoe that landed first has a final gathering step. Its
+    // landing remains fixed when a reply starts or a frame is repeated.
+    get rightSupportIn():number{
+      return this.R.settleAt<=.1&&Number.isFinite(this.staggerAt)?this.staggerAt+lastGather/60-this.time:-Infinity
+    },
     pivotUntil:-Infinity,activity:0,runMix:0,yawOffset:0,stopTime:0,startTime:-Infinity,elapsed:0,standing:false,pelvisHeight:.922
   }
 }
@@ -397,11 +403,11 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
     lift=Math.max(0,f.start.y*(1-settle))+Math.min(.056,distance*.33)*rise*(2-rise)
     f.planted=gather>=1 || (gather===0&&(wasDown||settle===1))
     const ticks=(m.time-m.staggerAt)*60+1e-6
-    if(ticks<23){
+    if(ticks<lastGather){
       // Catch a sharp recoil in four simulation ticks. Alternate support
       // at ticks 8 and 13, then gather each shoe into the resting stance.
       const lead=f.settleAt<=.1
-      const land=lead?(ticks<8?4:ticks<18?13:23):(ticks<13?8:18)
+      const land=lead?(ticks<8?4:ticks<18?13:lastGather):(ticks<13?8:18)
       const start=land===4?0:land===8?4:land-5
       const step=clamp((ticks-start)/(land-start),0,1)
       const last=clamp((ticks-60*m.elapsed-start)/(land-start),0,1)
@@ -536,7 +542,7 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
   }
   // Release a loaded tread before sweeping it laterally, including
   // the single idle tick a braking Walker can report in mid-turn.
-  if(pivoting&&(!f.locked||!wasDown||pivot)&&m.time-m.staggerAt>=23/60){
+  if(pivoting&&(!f.locked||!wasDown||pivot)&&m.time-m.staggerAt>=lastGather/60){
     const distance=Math.hypot((x-f.previous.x)*scale.x,(z-f.previous.z)*scale.z)
     const low=f.previousLift-Math.sin(f.previousPitch)*treadEdge(f.previousPitch)
     const sweeping=distance>.53*m.elapsed||Math.abs(wrap(heading-f.previousYaw))>4*m.elapsed

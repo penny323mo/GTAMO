@@ -1,0 +1,325 @@
+{
+  "game": "GTAmo",
+  "build": "4189d036921465d3ee4e",
+  "source": "d8527d7b5fe77304b0ac7c75bde2a06855be1799",
+  "published": "01906b39b67e0abc6aad7e0a247cc83283a1f5c8",
+  "physicalDevice": false,
+  "sites": {
+    "pages": {
+      "entry": "https://penny323mo.github.io/GTAMO-play/play/",
+      "inventory": [
+        {
+          "build": "4189d036921465d3ee4e",
+          "checkedAt": "2026-12-28T09:47:24.663Z",
+          "count": 195,
+          "reportSHA256": "6d9cf25a8f110122b749e3d765ce7102d31ab086fb271517a03fc3a7c36ab2bd"
+        },
+        {
+          "build": "b1695632022f45f315ab",
+          "checkedAt": "2026-12-28T09:48:15.534Z",
+          "count": 60,
+          "reportSHA256": "3f30ea560d5f88745771a758134460c4461d2e6d96caafd32f1ee70d92f12229"
+        },
+        {
+          "build": "9a58ccf24d9d153228f1",
+          "checkedAt": "2026-12-28T09:48:31.591Z",
+          "count": 60,
+          "reportSHA256": "a3b63b7e914b7454343cba73eac27959b8caa236b50a408e2acb3b2cfdf61df1"
+        },
+        {
+          "build": "1cc4534e0ebbc8f0b998",
+          "checkedAt": "2026-12-28T09:48:47.852Z",
+          "count": 60,
+          "reportSHA256": "453d38deff94b95f04fff166d3e2ac6487f2d4f7c4f64717b687f5e29c02d150"
+        },
+        {
+          "build": "0bd974cdab614c5e7797",
+          "checkedAt": "2026-12-28T09:49:03.943Z",
+          "count": 63,
+          "reportSHA256": "d07c8c68a920f8fad9320ccd5d744cd154cab1e54c488e94971cb04b3da69c63"
+        },
+        {
+          "build": "b36e38c5c577cb3afa1f",
+          "checkedAt": "2026-12-28T09:49:20.625Z",
+          "count": 63,
+          "reportSHA256": "d23754014822909ae841c6424e0bc8432472e2e9f41906e69e8260a458a95851"
+        },
+        {
+          "build": "ec4d1d96847cd2e6606b",
+          "checkedAt": "2026-12-28T09:49:37.811Z",
+          "count": 63,
+          "reportSHA256": "4b07b1416f32e14ba7193c777802f6defdf3c1e082a8d8ec85956f4ae9f2bf52"
+        },
+        {
+          "build": "0a07a45bec1fd9fa9372",
+          "checkedAt": "2026-12-28T09:49:55.431Z",
+          "count": 63,
+          "reportSHA256": "32e4bfb558561121fcc41d41b7f71da22b4d111c2a8a83bec01a8b4065f2a0c4"
+        },
+        {
+          "build": "a670592f53a88009eddd",
+          "checkedAt": "2026-12-28T09:50:12.404Z",
+          "count": 63,
+          "reportSHA256": "39250c1e22b359b3c9e37a5fe8c46f7613d6bf62d899fd7aba3c362af9d617bb"
+        },
+        {
+          "build": "6ff83948a85b66ad8803",
+          "checkedAt": "2026-12-28T09:50:27.194Z",
+          "count": 64,
+          "reportSHA256": "eed24845b9e36d2246ec09af60519dea58d575901968e0d7fecf629e3c46fced"
+        }
+      ],
+      "browsers": [
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "started": "2026-12-28T09:48:13.628Z",
+          "reportSHA256": "119c5074f731ae68430bc78298f62f35ade5c45fa8faede1f2782a7476b7b543",
+          "screenshots": {
+            "title-new": "d2960fde1129ad318cdbe210a0bd1b2ef1e692d5c01a57b4ec3f1a5f9ea2391a",
+            "settings": "201c9d64c93468af1b2cabe2eacc158f2d1c75f3fd02ba41d69d41b9de8746ac",
+            "choose-ccm": "a96d6d28c839c9f52652b8580dcfe69530adc6d44e202825970fc8d97ca79915",
+            "first-ccm": "d0e6dd6f23ce6030300a3815fee7467b1aeafce299d81f945a5a52c31dcdd4c5",
+            "pause": "ea5934a5b460378658743318144402a2c1c0f6849dd3c805e0f704a5b93d4f06",
+            "title-saved": "fe0fb8c7cbd5eff86272cb419842467fd8de11b572017ffe9a6c7f5ee89a565d",
+            "continued-ccm": "1058520bf9febb71a996c816e577f6756292855e40a2a42634acf30801b39dd2",
+            "title-offline": "fe0fb8c7cbd5eff86272cb419842467fd8de11b572017ffe9a6c7f5ee89a565d",
+            "offline-ccm": "0e6cb5fe5a87f55e1e0f95e5f3566192cc713aa250876f2d5be21157d56b8e47"
+          },
+          "viewport": {
+            "width": 951,
+            "height": 585
+          },
+          "navigations": [
+            {
+              "stage": "fresh",
+              "offline": false,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": false
+            },
+            {
+              "stage": "returned",
+              "offline": false,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": true
+            },
+            {
+              "stage": "reopened",
+              "offline": true,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": true
+            }
+          ],
+          "startingCookies": 0
+        },
+        {
+          "engine": "chromium",
+          "version": "161.0.8219.4",
+          "started": "2026-12-28T09:47:25.081Z",
+          "reportSHA256": "09593201d71cd046c800b0505f4b9a6fa2378ad986b247ac624bb5522cbb7659",
+          "screenshots": {
+            "title-new": "0c271c3c484bef10fde9861c34bfc9a48d083eaa08f4ed689ac4fe3b7ab2fdc3",
+            "settings": "060eb8980e6935e298fa1e611fef34f50698176d9ae4758c0c2a5c9c4795c60f",
+            "choose-ccm": "b679b7a4bd1b04cbcc89044ea5709b3b9fec1e95d64a936d8277a9a3aeb89f76",
+            "first-ccm": "52e66e83a2e9237b66cc00280bb898c3b4708b3e5d6c9f2dc53357095ede7064",
+            "pause": "f19002879a3cf98f087403be3c26d83c287fdf98a732ce36d5bc4487ab954e7d",
+            "title-saved": "e9b057d262ee46bbafd4b764ea5837884e67800d965cc025a5cb27911eb9b83e",
+            "continued-ccm": "7f660c93f2355ed4891fe2ed7cc69ed31ed0b899170188833694df5eef07319c",
+            "title-offline": "e9b057d262ee46bbafd4b764ea5837884e67800d965cc025a5cb27911eb9b83e",
+            "offline-ccm": "92d8eeb32e26d95a6bfa4ed981b791c02594356141b168e739d161dcc75f5a7e"
+          },
+          "viewport": {
+            "width": 951,
+            "height": 585
+          },
+          "navigations": [
+            {
+              "stage": "fresh",
+              "offline": false,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": false
+            },
+            {
+              "stage": "returned",
+              "offline": false,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": true
+            },
+            {
+              "stage": "reopened",
+              "offline": true,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": true
+            }
+          ],
+          "startingCookies": 0
+        }
+      ],
+      "filesVerified": 754
+    },
+    "vercel": {
+      "entry": "https://gtamo.vercel.app/play/",
+      "inventory": [
+        {
+          "build": "4189d036921465d3ee4e",
+          "checkedAt": "2026-12-28T09:47:10.984Z",
+          "count": 195,
+          "reportSHA256": "82cfe1961869019788c3814e131ab97927396d2cf30440a0a3d45cdd9bd93db4"
+        },
+        {
+          "build": "b1695632022f45f315ab",
+          "checkedAt": "2026-12-28T09:47:56.046Z",
+          "count": 60,
+          "reportSHA256": "c8574914c47f04ffbc8cc7dd89df017c435268f24d38cf28766375dfda6a89b2"
+        },
+        {
+          "build": "9a58ccf24d9d153228f1",
+          "checkedAt": "2026-12-28T09:48:13.044Z",
+          "count": 60,
+          "reportSHA256": "d995d4db494dc1f7bdf816f855fc3d3ffcda269a4626987dd48976f524f50cb9"
+        },
+        {
+          "build": "1cc4534e0ebbc8f0b998",
+          "checkedAt": "2026-12-28T09:48:26.084Z",
+          "count": 60,
+          "reportSHA256": "9d081b456d7debd7b82cd29b4c7d121a2c34d32631343bc826535e74c2e1e501"
+        },
+        {
+          "build": "0bd974cdab614c5e7797",
+          "checkedAt": "2026-12-28T09:48:42.729Z",
+          "count": 63,
+          "reportSHA256": "bb759fcfa17038f415db425c1d6ebb64ac7d6f99541f0ad618549b04a3318677"
+        },
+        {
+          "build": "b36e38c5c577cb3afa1f",
+          "checkedAt": "2026-12-28T09:49:00.398Z",
+          "count": 63,
+          "reportSHA256": "5d0e43b09af3ab8f051f6089898fcc5888bcbcbe2c9c555c20edcd9fef9a1f0c"
+        },
+        {
+          "build": "ec4d1d96847cd2e6606b",
+          "checkedAt": "2026-12-28T09:49:18.009Z",
+          "count": 63,
+          "reportSHA256": "f3c28bbdf4701d89039f5ccd4125a1dfd040c0a6c531f3e5e3cda705e2b746e8"
+        },
+        {
+          "build": "0a07a45bec1fd9fa9372",
+          "checkedAt": "2026-12-28T09:49:35.878Z",
+          "count": 63,
+          "reportSHA256": "fde1e88fffdf7853cb9edc38484de1cf2da458be5238f6cb0266457a4a78cea8"
+        },
+        {
+          "build": "a670592f53a88009eddd",
+          "checkedAt": "2026-12-28T09:49:53.293Z",
+          "count": 63,
+          "reportSHA256": "d468fdf46c0ad08eb136cc49559146183c11ddc036c919994fccc090d885aa09"
+        },
+        {
+          "build": "6ff83948a85b66ad8803",
+          "checkedAt": "2026-12-28T09:50:11.441Z",
+          "count": 64,
+          "reportSHA256": "589c046cd28362652dfa01a38fece14aea064b71bee53eb926491243ec2490d2"
+        }
+      ],
+      "browsers": [
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "started": "2026-12-28T09:47:17.779Z",
+          "reportSHA256": "cae939e6430130ad65eec7853a2e928e29f5006a94604736d5419c742b5d118f",
+          "screenshots": {
+            "title-new": "d2960fde1129ad318cdbe210a0bd1b2ef1e692d5c01a57b4ec3f1a5f9ea2391a",
+            "settings": "201c9d64c93468af1b2cabe2eacc158f2d1c75f3fd02ba41d69d41b9de8746ac",
+            "choose-ccm": "a96d6d28c839c9f52652b8580dcfe69530adc6d44e202825970fc8d97ca79915",
+            "first-ccm": "e952a816e87548dcebd65aa4ab81425c836f0234286da00589a3fdfe86adfd28",
+            "pause": "f4e2992a3ffaa022b42bbf202a3edc990b832c55ca588cb223049a0af921ee44",
+            "title-saved": "fe0fb8c7cbd5eff86272cb419842467fd8de11b572017ffe9a6c7f5ee89a565d",
+            "continued-ccm": "c658cdf49dc2d19077f376ecd12af3aeecc27f1eeb6569830b2af6757e0c5cec",
+            "title-offline": "fe0fb8c7cbd5eff86272cb419842467fd8de11b572017ffe9a6c7f5ee89a565d",
+            "offline-ccm": "5dccbb8105b27f8f41309e661c62a8542926b4f27c3bdcc260affbcd16e96b13"
+          },
+          "viewport": {
+            "width": 951,
+            "height": 585
+          },
+          "navigations": [
+            {
+              "stage": "fresh",
+              "offline": false,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": false
+            },
+            {
+              "stage": "returned",
+              "offline": false,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": true
+            },
+            {
+              "stage": "reopened",
+              "offline": true,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": true
+            }
+          ],
+          "startingCookies": 0
+        },
+        {
+          "engine": "chromium",
+          "version": "161.0.8219.4",
+          "started": "2026-12-28T09:48:14.097Z",
+          "reportSHA256": "20099058dad0d904b293230efd500bbab091eeb73c47cc83c52311b7209bd9a8",
+          "screenshots": {
+            "title-new": "0c271c3c484bef10fde9861c34bfc9a48d083eaa08f4ed689ac4fe3b7ab2fdc3",
+            "settings": "060eb8980e6935e298fa1e611fef34f50698176d9ae4758c0c2a5c9c4795c60f",
+            "choose-ccm": "b679b7a4bd1b04cbcc89044ea5709b3b9fec1e95d64a936d8277a9a3aeb89f76",
+            "first-ccm": "0bc04d303b95b76fabd96abdd7af7b4e1032d6334d9b8c759862e24e246fedfe",
+            "pause": "022259ecea0c9945d21e271432c54e58e52119d278fdc075d1361b747bd50b46",
+            "title-saved": "e9b057d262ee46bbafd4b764ea5837884e67800d965cc025a5cb27911eb9b83e",
+            "continued-ccm": "e91f8c195aa9436857c110f2805bad99ef906c8d5d67e72c7c828c67fb2a155e",
+            "title-offline": "e9b057d262ee46bbafd4b764ea5837884e67800d965cc025a5cb27911eb9b83e",
+            "offline-ccm": "7a1104769ef870195d2eb7e1dbdcdfbe85b3af17691b6a05866c72138ddd3972"
+          },
+          "viewport": {
+            "width": 951,
+            "height": 585
+          },
+          "navigations": [
+            {
+              "stage": "fresh",
+              "offline": false,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": false
+            },
+            {
+              "stage": "returned",
+              "offline": false,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": true
+            },
+            {
+              "stage": "reopened",
+              "offline": true,
+              "index": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+              "status": 200,
+              "fromWorker": true
+            }
+          ],
+          "startingCookies": 0
+        }
+      ],
+      "filesVerified": 754
+    }
+  }
+}

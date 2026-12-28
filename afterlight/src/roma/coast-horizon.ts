@@ -1,3 +1,4 @@
+import {cartOutlines} from './coast-carts.ts'
 import type {CoastKit,Forms,XYZ} from './coast-kit.ts'
 import {court,gateball,roller,play,smallPlay,park} from './coast-survey.ts'
 import type {Point} from '../world/types.ts'
@@ -67,10 +68,9 @@ export function horizon(k:CoastKit,lots:Map<number,Point[]>){
     })
     b.proxy('star',()=>{
       b.box(218.89,-.054,372.19,20.67,.125,159.41,0xb7b0a4)
-      for(const z of [311,326,398]){
-        b.box(223.7,1.29,z,2.88,2.45,5.67,z===326?0xba5330:0x19555a)
-        b.rod([223.7,2.53,z-2.84],[223.7,2.53,z+2.84],1.43,0xfbf3da,'stone',9)
-      }
+      cartOutlines(b)
+      b.box(223.7,1.29,398,2.88,2.45,5.67,0x19555a)
+      b.rod([223.7,2.53,395.16],[223.7,2.53,400.84],1.43,0xfbf3da,'stone',9)
       for(const z of [337,347,369,381,415,429]){
         b.rod([223,.03,z],[223,3.89,z],.099,0xa3a6a2,'stone',4)
         b.rod([223,3.08,z],[223,3.95,z],3.19,0xfff4de,'stone',3,.17)
