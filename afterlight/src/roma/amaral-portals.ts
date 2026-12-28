@@ -5,6 +5,7 @@ import {BufferGeometry,CanvasTexture,DoubleSide,Float32BufferAttribute,Group,Mes
 import type {Scenery} from '../world/district.ts'
 import type {Point} from '../world/types.ts'
 import type {Obstacle} from '../sim/physics.ts'
+import {p4} from './p4.ts'
 import {Form,random,reach,tau,type V} from './furnish-form.ts'
 
 const plan:Record<number,Point[]>={
@@ -100,33 +101,22 @@ function cover(w:Work,id:number){
   sign(.12,0,2.58,r*1.49,.45,id===406141284?0:1)
 }
 
-// P2 is a stainless doorway in a planted bank. P4 is a lift head
-// with an elliptical plan. Keep the recessed doors separate from the side walls.
-function passage(w:Work,lift:boolean){
-  const {body,light,trim,plant}=w,rng=random(lift?9274:217)
-  const a:Point=lift?[-961.99,-302.18]:[-822.91,-194.66]
-  const b:Point=lift?[-969.98,-301.41]:[-825.5,-200.37]
-  const {point:p,box,solid,sign,len}=frame(w,a,b)
-  const hi=lift?3.79:3.19
-  const lhs=lift?2.64:3.33,rhs=lift?2.58:9.48
-  // The front axis points inward. Negative offsets on P2 run west.
-  const left=lift?-lhs:-rhs,right=lift?rhs:lhs
-  const rim=(t:number)=>{
-    if(!lift)return [t*len,left,right]
-    const half=2.13+1.91*Math.sin(t*Math.PI)
-    return [len*t,-half,half]
-  }
+// P2 is the recessed doorway in the planted bank east of the bridge.
+function passage(w:Work){
+  const {body,light,trim,plant}=w,rng=random(217)
+  const {point:p,box,solid,sign,len}=frame(w,[-822.91,-194.66],[-825.5,-200.37])
+  const hi=3.19,left=-9.48,right=3.33
+  const rim=(t:number)=>[len*t,left,right]
   for(let j=0;j<10;j++){
     const [x,lo,up]=rim(j/10),[xx,low,top]=rim((j+1)/10)
     for(const [v,u] of [[lo,low],[up,top]]){
-      body.quad(p(x,v,-.03),p(xx,u,-.03),p(xx,u,hi),p(x,v,hi),lift?0x909896:0x85827c)
+      body.quad(p(x,v,-.03),p(xx,u,-.03),p(xx,u,hi),p(x,v,hi),0x85827c)
       trim.pipe(p(x,v,.06),p(x,v,hi),.022,.022,shadow,4,false)
       body.pipe(p(x,v,hi),p(xx,u,hi),.084,.084,rail,5,false)
     }
-    body.quad(p(x,lo,hi),p(x,up,hi),p(xx,top,hi),p(xx,low,hi),lift?inox:0x3e542a)
+    body.quad(p(x,lo,hi),p(x,up,hi),p(xx,top,hi),p(xx,low,hi),0x3e542a)
     if(j===9)body.quad(p(xx,low,0),p(xx,top,0),p(xx,top,hi),p(xx,low,hi),0x858b84)
-    if(lift)solid((x+xx)/2,0,xx-x,Math.min(up,top)*2,hi)
-    else for(let i=0;i<24;i++){
+    for(let i=0;i<24;i++){
       const v=lo+.32+rng()*(up-lo-.64),q=p(x+.31,v,hi)
       for(let k=0;k<5;k++){
         const az=(i+k)*2.39996,h=.19+rng()*.44
@@ -135,7 +125,7 @@ function passage(w:Work,lift:boolean){
       }
     }
   }
-  if(!lift)solid(len/2,(left+right)/2,len,right-left,hi)
+  solid(len/2,(left+right)/2,len,right-left,hi)
   const [,from,to]=rim(0)
   box(body,.69,0,1.22,.11,2.86,2.52,shadow)
   for(const s of [-1,1]){
@@ -143,20 +133,17 @@ function passage(w:Work,lift:boolean){
     const n=Math.ceil((Math.abs(edge)-1.28)/.88),pitch=(edge-1.28*s)/n
     for(let j=0;j<n;j++)box(trim,.023,1.28*s+pitch*(j+.5),hi/2,.12,Math.abs(pitch)-.009,hi,0xb8bab4)
     box(body,.32,s*1.28,1.2,.67,.06,2.4,0x6f7b7c)
-    if(lift)box(trim,.6,s*.55,1.18,.06,1.08,2.34,0x657679)
     trim.pipe(p(.025,edge,.05),p(.025,edge,hi),.038,.038,rail)
     trim.pipe(p(-1.09,s*1.94,hi-.1),p(.01,s*1.94,hi-.1),.051,.051,rail)
   }
   box(body,.36,0,(hi+2.4)*.5,.79,2.63,hi-2.4,0xbdbbb3)
   box(w.panes,-.51,0,hi-.112,1.38,4.69,.072,0x789794)
   box(light,.29,0,2.39,.42,2.12,.03,0xffebc9)
-  sign(-.072,0,2.64,3.19,.421,lift?3:2)
-  if(!lift){
-    box(body,-.09,-6.19,1.56,.28,1.12,3.14,0x554d43)
-    box(trim,-.262,-6.19,1.8,.086,1.086,2.61,0xe5e6d8)
-    sign(-.351,-6.19,2.5,1.03,.201,2)
-    box(trim,-.316,-6.19,1.64,.12,.86,.91,0x5e9171)
-  }
+  sign(-.072,0,2.64,3.19,.421,2)
+  box(body,-.09,-6.19,1.56,.28,1.12,3.14,0x554d43)
+  box(trim,-.262,-6.19,1.8,.086,1.086,2.61,0xe5e6d8)
+  sign(-.351,-6.19,2.5,1.03,.201,2)
+  box(trim,-.316,-6.19,1.64,.12,.86,.91,0x5e9171)
 }
 
 function boards(post:Plaque[]){
@@ -166,12 +153,23 @@ function boards(post:Plaque[]){
   const ctx=c.getContext('2d')
   if(!ctx)return
   const names=['行人隧道   PASSAGEM SUBTERRÂNEA','行人隧道   PASSAGEM SUBTERRÂNEA',
-    'P2   亞馬喇前地    FERREIRA DO AMARAL','P4   升降機    ELEVADOR']
-  for(let i=0;i<4;i++){
+    'P2   亞馬喇前地    FERREIRA DO AMARAL']
+  for(let i=0;i<3;i++){
     ctx.fillStyle=i<2?'#f6faf0':'#aa2c28';ctx.fillRect(0,i*128,1024,128)
     ctx.fillStyle=i<2?'#11344d':'#fffbeb'
     ctx.textAlign='center';ctx.font='bold 60px system-ui, sans-serif'
     ctx.fillText(names[i],512,i*128+86,983)
+  }
+  // The P4 plaque has two distinct green strips behind the glass. The
+  // parking identifier points down the passage, not toward an on-road bay.
+  ctx.fillStyle='#306755';ctx.fillRect(0,384,1024,128)
+  ctx.fillStyle='#22463e';ctx.fillRect(222,448,802,64)
+  ctx.fillStyle='#f2f7ed';ctx.font='55px system-ui, sans-serif'
+  ctx.fillText('P4 ↘',111,470,197)
+  const rows=['行人隧道入口','ENTRADA DO TÚNEL PEDONAL','亞馬喇前地停車場','Auto-Silo Praça de Ferreira do Amaral']
+  for(let i=0;i<4;i++){
+    ctx.font=(i%2?21:35)+'px system-ui, sans-serif'
+    ctx.fillText(rows[i],623,[418,442,481,505][i],767)
   }
   const xyz:number[]=[],uv:number[]=[],idx:number[]=[]
   for(const {points,row} of post){
@@ -199,7 +197,8 @@ export function createAmaralPortals(data:Scenery){
       b.points.length===p.length&&b.points.every(([x,z],j)=>x===p[j][0]&&z===p[j][1])))continue
     claimed.add(id)
     if(stair[id])cover(w,id)
-    else passage(w,id===826813152)
+    else if(id===826813152)p4(w,frame(w,p[4],[-963.67,-303.04]),p)
+    else passage(w)
   }
   function add(parent:Group,f:Form,name:string,roughness:number,metalness:number,alpha=1){
     if(f.empty)return

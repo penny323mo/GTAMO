@@ -2,7 +2,7 @@ import {Matrix4,Quaternion,Sphere,Vector3,type Bone,type SkinnedMesh} from 'thre
 import {createEncounterPose,type EncounterCarry} from './encounter-pose.ts'
 import {Chain,clamp,mix,rotate,smooth,type Body} from './encounter-pose-ik.ts'
 import type {GroundSample} from './locomotion.ts'
-import type {EncounterPose} from '../life/encounters-pose.ts'
+import {moves,pose,type EncounterPose} from '../life/encounters-pose.ts'
 
 /** A resident is held at the point of contact by Traffic. Move the articulated
  * body around its feet, never the route, collision origin or mesh scale. */
@@ -60,6 +60,7 @@ export function createNpcEncounterPose(actor:Body){
   })
   const start=new Vector3(),last=new Vector3(),target=new Vector3(),pole=new Vector3(),q=new Quaternion()
   let applied=false,recoilTime=-1
+  let windup:EncounterPose|undefined
   // StreetLife can redraw a frame without sampling locomotion again.
   function restore(){
     if(!applied)return
@@ -68,7 +69,7 @@ export function createNpcEncounterPose(actor:Body){
     if(frame.boundingSphere===fallen)frame.boundingSphere=standing
     applied=false
   }
-  function reset(){restore();normal.reset();recoilTime=-1}
+  function reset(){restore();normal.reset();recoilTime=-1;windup=undefined}
 
   function floor(ground:GroundSample|undefined,x:number,z:number){
     if(!ground)return 0
@@ -80,6 +81,8 @@ export function createNpcEncounterPose(actor:Body){
 
   function apply(dt:number,p?:EncounterPose,carry?:EncounterCarry,ground?:GroundSample){
     restore()
+    const prior=windup
+    windup=!carry&&p?.action==='strike'&&p.stage==='windup'?p:undefined
     if(carry||!p||p.action!=='hit'&&p.action!=='down'){
       recoilTime=-1
       return normal.apply(dt,p,carry)
@@ -87,7 +90,20 @@ export function createNpcEncounterPose(actor:Body){
     // A resident hit in an exchange folds into a guard. Keep this base
     // through the next counterswing so their arms never reset to idle.
     const cover=p.action==='hit'&&p.recoil!==undefined,side=p.recoil??1
-    normal.apply(dt,cover?{...p,action:'guard',stage:'active',stagePhase:0}:undefined)
+    // A draw spanning the interrupted reply and the first impact must
+    // blend from the last windup tick, not an older pose. Only one tick
+    // belongs to the new reaction. Never advance into an unseen attack.
+    const tick=1/60
+    let reaction=dt
+    if(prior&&p.phase===0&&dt>=2*tick-1e-7){
+      const [lead,active,out]=moves.reply
+      const age=prior.stagePhase*lead+Math.round(dt/tick)-1
+      if(age<lead){
+        normal.apply(dt-tick,{...prior,...pose('strike',prior.yaw,age,lead,active,out)})
+        reaction=tick
+      }
+    }
+    normal.apply(reaction,cover?{...p,action:'guard',stage:'active',stagePhase:0}:undefined)
     const down=p.action==='down'
     // Above 60 Hz the same simulation sample can be drawn twice. Advance
     // at display cadence without predicting the next impact. A skipped
@@ -131,6 +147,17 @@ export function createNpcEncounterPose(actor:Body){
     rotate(chest,-.194*shock+.107*lean-.114*roll+.139*push,-.121*side*shock,-.053*side*shock)
     rotate(head,-.115*shock+.25*lean+.048*roll-.45*push,.135*side*shock+.097*roll,-.068*side*shock)
 
+    // Let the pelvis yield first, then close the arms over the ribs.
+    // Keep the existing hit envelope and the same planted leg targets.
+    const fold=cover&&p.bodyHook?shock:0
+    // Absorb the impulse at the hips before returning to the guard. The
+    // high hand stays at the temple while the near arm covers the flank.
+    if(cover)hip.position.z-=.149*shock+.042*fold
+    if(fold){
+      rotate(spine,.388*fold,.059*side*fold,-.064*side*fold)
+      rotate(chest,.32*fold,.064*side*fold,.051*side*fold)
+      rotate(head,.188*fold,0,0)
+    }
     if(drop)hip.position.y=mix(hip.position.y,supportHeight()+floorY,drop)
     const reach=down?smooth(.039,.20,t)*(1-smooth(.553,.977,u)):0
     for(const {s,leg,arm,palm,grip} of limbs){
@@ -140,7 +167,12 @@ export function createNpcEncounterPose(actor:Body){
       target.copy(arm.point)
       target.x+=s*outward
       target.y+=(cover?-.067-.024*s*side:.211-.063*s)*shock+(.036+.038*s)*reach-.416*drop
-      target.z+=(cover?-.226-.053*s*side:.139+.046*s)*shock+.395*push
+      target.z+=(cover?-.375-.053*s*side:.139+.046*s)*shock+.395*push
+      if(fold){
+        target.x-=s*.083*fold
+        target.y-=(.133+.082*s*side)*fold
+        target.z+=.156*fold
+      }
       if(brace)target.lerp(pole.set(x,.038+floor(ground,x,z),z),brace)
       q.copy(arm.rotation).slerp(palm,brace)
       // Ease into extension so the elbow doesn't snap straight near the

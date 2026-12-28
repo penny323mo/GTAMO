@@ -1,5 +1,6 @@
 // © OpenStreetMap contributors, ODbL 1.0. Geometry and photo review in
 // design/francisco-viaduct.md. No source photos are loaded or distributed.
+import {trackDeck} from '../render/camera-deck.ts'
 import {DoubleSide,Mesh,MeshStandardMaterial} from 'three'
 import {distance,mix,projectToSegment,type Road} from '../world/types.ts'
 import {ribbonData,type Elevations,type RoadKernel} from '../world/street.ts'
@@ -87,8 +88,14 @@ function diverge(r:Road,row:Span):Span[]{
  return result
 }
 
-function deck(f:Form,r:Road,{lo,hi,at}:Span,far:boolean){
- const edge=r.width/2,d=r.id===returning?.61:r.id===praia?.65:r.id===lisboa?.69:.73
+// Local soffit haunches above the Rodrigo Rodrigues U-turn (1125564093).
+// Stations and depths are game estimates in metres. The normal casting
+// depth is restored over the bearing tables. Only the underside is split.
+const haunches:Record<number,[number,number][]>={
+ [west]:[[64,.73],[68.5,.36],[72,.43],[79,.73]],
+ [returning]:[[108,.61],[113.75,.47],[115.75,.445],[120,.61]]
+}
+function slab(f:Form,edge:number,{lo,hi,at}:Span,d:number,far:boolean){
  const shoulder=edge-.63
  // A shallow pier table, sloping cheeks, drip edge and narrow casting lines.
  band(f,at,lo,hi,-shoulder,-d,shoulder,-d,0x99958d)
@@ -115,6 +122,20 @@ function deck(f:Form,r:Road,{lo,hi,at}:Span,far:boolean){
      }
    }
  }
+}
+
+function deck(f:Form,r:Road,{lo,hi,at}:Span,far:boolean){
+ const edge=r.width/2,d=r.id===returning?.61:r.id===praia?.65:r.id===lisboa?.69:.73
+ let a=lo,depth=d
+ for(const [b,next] of haunches[r.id]??[]){
+   if(b<=lo||b>=hi)continue
+   // Keep the lip continuous as the cheeks and casting lines taper.
+   const section:At=(s,u,y)=>at(s,u,y>=-.036?y:
+     -.036+(y+.036)*(mix(depth,next,(s-a)/(b-a))-.036)/(d-.036))
+   slab(f,edge,{lo:a,hi:b,at:section},d,far)
+   a=b;depth=next
+ }
+ slab(f,edge,{lo:a,hi,at},d,far)
  for(const [side,start,end] of margins[r.id]){
    const a=Math.max(start,lo),b=Math.min(end,hi)
    if(b-a<.01)continue
@@ -260,6 +281,7 @@ export function createFrancisco(roads:readonly Road[],paths:readonly Road[],alt:
  const mesh=new Mesh(g,new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.82,metalness:.07}))
  mesh.castShadow=mesh.receiveShadow=!far
  mesh.name=far?'Francisco · distant structure':'Francisco · structure'
+ trackDeck(obstacles[0],active,alt)
  const clearance=link?[...active,link]:active
  return {mesh,obstacles,owns:(road:Road)=>active.includes(road),
    covered:(near:readonly Road[])=>flyover.every(id=>!!match(near,id)),

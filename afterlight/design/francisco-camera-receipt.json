@@ -1,0 +1,64 @@
+{
+  "steps": 988,
+  "identicalPhysics": true,
+  "before": {
+    "engine": "WebKit",
+    "browser": "27.2",
+    "renderer": "WebGL2",
+    "runMs": 16482,
+    "presentations": 984,
+    "distinct": 802,
+    "encoded": 502,
+    "rate": 25,
+    "physicalDevice": false,
+    "trace": "3d964535629096e78702e93dfda36e7176889ac6a838a83f3485a6e0b17b9ce5",
+    "webm": "f869b922626e74c0482010c8657c76ae02e30e7cced7683bce4fc0d102b67b42",
+    "mp4": "37abb02349a4ff343d99a38cc79e7f10cdfb91004f2a33613277840231e696c8"
+  },
+  "after": {
+    "engine": "WebKit",
+    "browser": "27.2",
+    "renderer": "WebGL2",
+    "runMs": 16465,
+    "presentations": 978,
+    "distinct": 804,
+    "encoded": 503,
+    "rate": 25,
+    "physicalDevice": false,
+    "trace": "810b6a6a6659a4c600f367d20df2e55d134e6c31cd9fececfc73c972fb1b5a78",
+    "webm": "b3fb3e54139ec1d065a42868d2ebc0dabc079e0c8d0589b204230987cf863e32",
+    "mp4": "477f1848c5ab91b05b63a668c84d25fd0e1cc34dfbc6d90dfe42a014ce068d4a"
+  },
+  "levels": [
+    {
+      "far": false,
+      "old": {
+        "centre": 313,
+        "rear": 1953,
+        "full": 174,
+        "peakStep": 0.0685101824809428
+      },
+      "next": {
+        "centre": 0,
+        "rear": 0,
+        "full": 0,
+        "peakStep": 0.06138374420179607
+      }
+    },
+    {
+      "far": true,
+      "old": {
+        "centre": 298,
+        "rear": 1894,
+        "full": 169,
+        "peakStep": 0.0685101824809428
+      },
+      "next": {
+        "centre": 0,
+        "rear": 0,
+        "full": 0,
+        "peakStep": 0.06138374420179607
+      }
+    }
+  ]
+}

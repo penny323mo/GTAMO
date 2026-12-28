@@ -1,0 +1,11 @@
+# Leaving the driver's seat
+
+The vehicle and the walking cameras could both be clear while a lamp post crossed the line between them. The old exit blend abandoned a blocked frame and resumed blending on the next open one. A post 0.83 m left and 5.8 m behind the car caused a 2.90 m jump followed by a 1.755 m jump back.
+
+Keep the vehicle pose and focus from the frame at the door. During the 1.56 second exit, aim toward the actual walking camera computed each tick, including manual look. Use a swept arc above or beside obstructions. Where a tall post separates the two views, approach over the boot, cross, then pull back. Recheck the rendered step after player input, with the original 18 cm eye clearance, a swept near plane, a padded sightline and tree branches. When all local corrections are blocked, hold the previous pose and retry. A repeated render for the same simulation time presents the same pose. Do not modify the player, the driving camera or the walking controller.
+
+At 60 Hz the first step must stay below 25 cm. Each step through the first five walking frames must keep displacement below 39 cm, aim displacement below 18 cm and gaze change below 0.15 rad. The camera stays over 1.9 m from its target. On frame 93 the position and aim must each be less than 20 cm from the live walking solution. No swept-lens or sightline intersections are allowed in the measured routes.
+
+The road test at Roma eastbound stops 35.8965 and 36.5394 exposed a second obstruction. The walking camera could see the whole person but the line to the offset shoulder ran across the parked vehicle. Preserve both clear lines through the handoff. Include all 81 combinations of nearby parking positions, character scales and screen shapes, and reject quick alternating vertical steps with an adjacent velocity product below −0.0036 m².
+
+Run `node --test --test-concurrency=1 tests/exit-camera*.test.mjs`. Twenty baseline cases include both headings, a beam, lamp posts and a reversing orbit. The sweeps add 1,080 pole configurations and 432 combinations of camera-only or street obstacles, height, aspect ratio and drag. These are deterministic CPU checks. They do not certify a physical phone, every streamed street or an enclosed scene where all exits are obstructed.

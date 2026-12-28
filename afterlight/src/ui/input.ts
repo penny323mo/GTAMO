@@ -77,7 +77,7 @@ export class Controls {
     pad.addEventListener('pointermove',stick,{signal})
     for(const button of document.querySelectorAll<HTMLButtonElement>('[data-key]')){
       button.addEventListener('pointerdown',e=>{
-        if(!this.active)return
+        if(!this.active||button.disabled)return
         const key=button.dataset.key!
         e.preventDefault();button.setPointerCapture(e.pointerId);this.pointerKeys.set(e.pointerId,key)
         this.held.add(key);this.pressed.add(key);button.classList.add('pressed')

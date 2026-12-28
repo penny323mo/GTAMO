@@ -1,0 +1,157 @@
+{
+  "source": "https://www.youtube.com/watch?v=2hBK52i5Hb0",
+  "title": "Sleeping Dogs - Walkthrough: Mrs Chu's Revenge - YouTube",
+  "reviewUTC": "2026-12-27",
+  "duration": 519.381,
+  "lastPresentation": 519.3188,
+  "rate": 1,
+  "muted": true,
+  "windowCount": 14,
+  "callbackCount": 17425,
+  "orderedTimestampsAfterRemovingOverlap": 15565,
+  "maxGapAfterRemovingOverlap": 0.0334,
+  "pairsIncludingOverlap": 5802,
+  "method": "Browser presentation timestamps and block motion at normal playback in overlapping runs. A player restart at about 49 seconds was followed by replay from 42. No audio or source media retained in game. Presentation coverage is not an inspection of every joint or a quality verdict.",
+  "runs": [
+    {
+      "range": [
+        0,
+        48.5485
+      ],
+      "callbacks": 1456,
+      "pairs": 485,
+      "maxGapSec": 0.0334,
+      "timestampData": "ddf0185e77fe1c1598b1017325cc405724ef926822d6218871e235fd3ea50fdd"
+    },
+    {
+      "range": [
+        41.9753,
+        84.1841
+      ],
+      "callbacks": 1261,
+      "pairs": 420,
+      "maxGapSec": 0.1668,
+      "timestampData": "9c0cf26791033fe1980391096ef463d82f1b974723fb1bb1811f216acaa29503"
+    },
+    {
+      "range": [
+        79.9799,
+        122.7226
+      ],
+      "callbacks": 1282,
+      "pairs": 427,
+      "maxGapSec": 0.0334,
+      "timestampData": "8b8e6f278a83bebadf449c0013e8f4169a7ccac4819c1c4b6f47058f590710b5"
+    },
+    {
+      "range": [
+        117.9845,
+        160.9274
+      ],
+      "callbacks": 1288,
+      "pairs": 429,
+      "maxGapSec": 0.0334,
+      "timestampData": "cf0a7bdf0bbf51e740387c2ce1e793ef3e5566e528fdd432f70af7228bc1a3b6"
+    },
+    {
+      "range": [
+        155.9892,
+        198.6318
+      ],
+      "callbacks": 1279,
+      "pairs": 426,
+      "maxGapSec": 0.0334,
+      "timestampData": "e586465df819d9949ae5f3e8e41dcfd4e05cc21810b2cae70704986334bc3a96"
+    },
+    {
+      "range": [
+        193.9938,
+        236.2026
+      ],
+      "callbacks": 1266,
+      "pairs": 421,
+      "maxGapSec": 0.0334,
+      "timestampData": "39a02994a634e00661b1667972fce54847bda5ba484a698a6faee461d035b405"
+    },
+    {
+      "range": [
+        231.9984,
+        274.7411
+      ],
+      "callbacks": 1282,
+      "pairs": 427,
+      "maxGapSec": 0.0334,
+      "timestampData": "861a162d088cec0aab0a78555561e530952a8f4a1d9bc96f4f533649ad3837e8"
+    },
+    {
+      "range": [
+        269.9697,
+        312.4121
+      ],
+      "callbacks": 1273,
+      "pairs": 424,
+      "maxGapSec": 0.0334,
+      "timestampData": "aa95bf9a48cd4acbfb076aee454429fff95e5da48aa3ae09aba3d8faf22f2ecf"
+    },
+    {
+      "range": [
+        307.9743,
+        350.5168
+      ],
+      "callbacks": 1276,
+      "pairs": 425,
+      "maxGapSec": 0.0334,
+      "timestampData": "95c7238b6656718b4563793d777d023a41481ed44e97efe544fa17e824ba8aae"
+    },
+    {
+      "range": [
+        345.979,
+        388.4881
+      ],
+      "callbacks": 1275,
+      "pairs": 425,
+      "maxGapSec": 0.0334,
+      "timestampData": "ede59b3e3d4cba4301b1002505a5c3d13230a58570d04c9a74aa7b6cbb60cb6d"
+    },
+    {
+      "range": [
+        383.9836,
+        426.8598
+      ],
+      "callbacks": 1286,
+      "pairs": 428,
+      "maxGapSec": 0.0334,
+      "timestampData": "07e4d87c62a454a6a9132200c228b52398b98a230bb85be2888aeac979ac929a"
+    },
+    {
+      "range": [
+        421.9882,
+        464.8978
+      ],
+      "callbacks": 1287,
+      "pairs": 428,
+      "maxGapSec": 0.0334,
+      "timestampData": "c63b3a828d6a8bf49076cda48df23034fec5ab37c7ab69b15b2bd9ead95082d2"
+    },
+    {
+      "range": [
+        459.9929,
+        502.4686
+      ],
+      "callbacks": 1274,
+      "pairs": 424,
+      "maxGapSec": 0.0334,
+      "timestampData": "f0b14c354eb5323187c7d14660f395b7fa79d537849210fb011b2526e6dbce14"
+    },
+    {
+      "range": [
+        497.9975,
+        519.3188
+      ],
+      "callbacks": 640,
+      "pairs": 213,
+      "maxGapSec": 0.0334,
+      "timestampData": "ba3fd3c6eaa947f33316c614d0017955d9f826ac5be2af4a78c54d7ed8e41438"
+    }
+  ]
+}

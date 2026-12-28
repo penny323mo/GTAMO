@@ -17,6 +17,7 @@ import {updateService} from './ui/service.ts'
 import {updateContact} from './ui/contact-mark.ts'
 import {driveReadout,streetHUD} from './ui/street-play.ts'
 import {StreetPlay} from './life/street-play.ts'
+import {DoorExit} from './actors/door-exit.ts'
 import {DoorBoard,doorLook,doorFrame} from './actors/door-board.ts'
 import {StreetFleet} from './life/player-fleet.ts'
 import {proportions} from './actors/appearance.ts'
@@ -120,6 +121,7 @@ class Game {
   cars=(lab?initialFleet:[]).map(([kind,x,z,yaw,color])=>({motor:new Motor(this.physics,kind,x,z,yaw),model:createVehicle(kind,color)}))
   drive?:Motor
   private boarding?:DoorBoard
+  private exiting?:DoorExit
   life?:StreetLife
   play?:StreetPlay
   lastPose=0
@@ -176,9 +178,9 @@ class Game {
         this.play.fleet=new StreetFleet(this.physics,this.player,hero.root,view.scene,this.cars,this.waterfront.roma.parked,refresh)
         this.play.fleet.depot=new DepotFleet(this.waterfront.yards.buses,this.physics,refresh,this.support)
         this.play.fleet.onParking=(seed,motor)=>this.life!.parkCurb(seed,motor)
-        this.play.fleet.exitFloor=(motor,point)=>{
+        this.play.fleet.exitFloor=(motor,point,sweep)=>{
           const y=this.support.exitHeight(motor,this.zone!.data,point)
-          if(y!==undefined&&this.life!.doorFree(point.x,y,point.z,motor))return y
+          if(y!==undefined&&this.life!.doorFree(point.x,y,point.z,motor,sweep))return y
         }
         this.play.fleet.beforePark=(motor,model)=>{
           model.sync(motor)
@@ -295,7 +297,7 @@ class Game {
   }
   travel(stop:Walk){
     if(this.pendingWalk)return
-    this.boarding=undefined
+    this.boarding=undefined;this.exiting=undefined
     this.play?.leave(this.drive);this.drive=undefined;this.input.driving=false;this.session?.cancel()
     this.input.reset();this.input.active=false
     this.pendingWalk=stop
@@ -420,9 +422,12 @@ class Game {
     if(this.play){
       const prior=this.drive,service=ctrl.take('KeyR')
       if(this.boarding?.locked)ctrl.take('KeyE')
-      this.drive=this.play.input(ctrl,prior)
+      const seat=this.hero.root.parent,door=seat?.userData.hingedSaloon&&seat.parent
+      this.drive=this.play.input(ctrl,prior,!!this.exiting)
       if(service&&prior&&prior===this.drive&&!this.boarding?.locked)this.requestService(prior)
       if(prior!==this.drive){
+        if(prior&&door&&!this.drive)
+          this.exiting=DoorExit.begin(prior,this.player,this.hero,this.view.camera,this.focus,door)
         if(!this.drive||!this.boarding?.begin(this.drive,this.hero,this.player,this.view.camera,this.focus))this.boarding=undefined
         if(this.boarding){clearTimeout(noticeTimer);el('toast').hidden=true}
         if(this.drive)this.session?.board(this.drive,this.curbSeed)
@@ -437,7 +442,7 @@ class Game {
     const a=this.current
     const x=a.x,z=a.z
     if(!this.drive){
-      const jump=ctrl.take('Space'),locked=this.play?.locked
+      const jump=ctrl.take('Space'),locked=this.play?.locked||!!this.exiting
       this.player.step({yaw:ctrl.yaw,forward:locked?0:ctrl.forward,right:locked?0:ctrl.right,
         run:ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held},dt)
     }
@@ -447,6 +452,7 @@ class Game {
     for(const {motor} of this.cars)motor.step(cmd,dt,scene)
     this.play?.fleet?.curb?.motor.step(cmd,dt,scene)
     if(this.boarding&&!this.boarding.tick(dt,this.player))this.boarding=undefined
+    if(this.exiting&&!this.exiting.tick(dt)){this.exiting=undefined;this.hud()}
     const ground=surface(scene.district,scene.altitude,a.x,a.z,this.drive?a.y:this.player.ground)
     const h=this.waterfront?.motion.settle(a,x,z,ground)??ground
     if(h.kind==='sea'){
@@ -462,10 +468,10 @@ class Game {
       const assisted=performance.now()-ctrl.lastLook>720
       const look=assisted&&g?doorLook(this.player,g.car,g.phase==='pull'?g.progress:-1,g.elapsed,ctrl):
         assisted&&this.boarding?this.boarding.look:
-        this.framing.update(dt,this.player,ctrl,this.play?.opponent,this.view.camera.aspect)
+        this.framing.update(dt,this.player,ctrl,this.play?.cameraOpponent,this.view.camera.aspect)
       this.chase.update(this.view.camera,this.focus,this.player,look,this.hero.root.scale.y,this.zone!.obstacles,dt)
     }
-    this.life?.step(dt,this.player,this.drive,{x,z})
+    this.life?.step(dt,this.player,this.drive,{x,z},this.exiting&&this.play?.fleet?.exitArea)
     if(this.play&&this.drive){
       const model=this.play.fleet?.curb?.model??this.cars.find(c=>c.motor===this.drive)?.model
       this.support.update(this.drive,scene,dt,model?.root)
@@ -500,7 +506,8 @@ class Game {
       this.boarding?.pose()
     }else{
       this.poseWalker()
-      this.play?.pose(this.age-this.lastPose,root)
+      if(this.exiting)this.exiting.pose()
+      else this.play?.pose(this.age-this.lastPose,root)
     }
     const elapsed=this.age-this.lastPose
     this.lastPose=this.age
@@ -523,6 +530,7 @@ class Game {
     }else if(!this.chase.safe){
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
     }
+    if(this.chase.safe)this.exiting?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
     this.pools.begin(night,this.wet)
     if(!driving)this.pools.person(p,p.ground,this.hero.feet)
     for(const c of this.cars)this.pools.atBody(c.motor,night>.32)
@@ -564,12 +572,14 @@ class Game {
         this.play?.encounters.npcPose(id)):undefined
       output.textContent=JSON.stringify({mode:'street',contact,look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
         speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,zoneId:this.zone!.data.id,retained:!!this.zone!.resident,roma:!!this.zone!.roma,ground:p.ground,
-        boarding:driving?this.boarding?.progress:undefined,doorFrame:doorFrame(this.hero,this.life?.root,this.life?.pulling,this.boarding),
+        boarding:driving?this.boarding?.progress:undefined,disembark:this.exiting?.progress,
+        doorFrame:doorFrame(this.hero,this.life?.root,this.life?.pulling,this.exiting??this.boarding),
         camera:camera.position.toArray(),safeCamera:driving?this.carCamera.safe:this.chase.safe,target:this.focus.toArray(),backend:this.view.backend,
-        service:this.session?.state(driving,this.curbSeed),life:this.life?.stats??null,streetPlay:this.play?.diagnostics(driving)??null,age:this.age,drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
+        service:this.session?.state(driving,this.curbSeed),life:this.life?.stats??null,streetPlay:this.play?.diagnostics(driving,this.doorMotion)??null,age:this.age,drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
         geo:renderer.info.memory.geometries,textures:renderer.info.memory.textures,clock:this.hour,wet:this.wet})
     }
   }
+  private get doorMotion(){return this.exiting?'exiting':this.boarding?.locked?'boarding':undefined}
   hud(){
     const d=this.zone!.data.district,p=this.current
     const stop=!lab&&!this.drive&&walkAt(p.x,p.z)
@@ -583,8 +593,7 @@ class Game {
     const time=String(Math.floor(this.hour)).padStart(2,'0')+':'+String(Math.floor(this.hour*60)%60).padStart(2,'0')
     if(el('clock').textContent!==time)el('clock').textContent=time
     if(this.play){
-      const state=this.play.state(this.drive)
-      if(this.boarding?.locked){state.action='none';state.prompt='入座中'}
+      const state=this.play.state(this.drive,this.doorMotion)
       streetHUD(state,this.drive);this.serviceHUD();return
     }
     const metres=Math.round(Math.hypot(this.target[0]-p.x,this.target[1]-p.z))
@@ -609,7 +618,11 @@ class Game {
     if(this.input.take('Escape') || this.paused && this.input.take('Enter'))this.pause(!this.paused)
     if(!this.paused){
       this.accumulator=presentSteps(this.accumulator+elapsed,dt,this.advanceFrame,this.poseWalker)
-      this.draw()
+      // Repaint the finished transfer on high-refresh displays. Reapplying
+      // an overlay to the already mixed camera would blend it twice.
+      if((this.exiting||this.boarding?.locked)&&this.age===this.lastPose)
+        this.view.renderer.render(this.view.scene,this.view.camera)
+      else this.draw()
     }else if(this.view.backdrop.take(!document.hidden&&!this.inspection&&!this.pendingWalk&&!!this.zone)){
       // A first arrival can finish loading while Safari is in the background.
       // Once ready, repaint only the frozen scene. Never step the simulation.

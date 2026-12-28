@@ -51,6 +51,7 @@ export function chassis(kind: VehicleKind) {
   }
   const seat = new Group()
   seat.name = 'driver-seat'
+  if(kind==='car')seat.userData.hingedSaloon=true
   seat.position.set(...mount.seat)
   return { root, door, nose, bones, wheels, d, steering, steeringIndex, seat }
 }

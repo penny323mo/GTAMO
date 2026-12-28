@@ -1,3 +1,4 @@
+import type {ExitSpace} from './exit-space.ts'
 import {cidadeApproach,cidadeDriver,cidadeGap,cidadeLeg,cidadeLimits,cidadeNext,cidadeNode,cidadePickup,
   cidadeRange,cidadeRoute,cidadeWalk,type CidadeLimits} from './cidade-flow.ts'
 import {westRuns,westWays} from './sun-west.ts'
@@ -16,7 +17,7 @@ type Kind = 'car' | 'bike' | 'bus'
 interface Pose { x:number; y:number; z:number; yaw:number; speed:number }
 export type VehicleFit={width?:number;length?:number}
 export type ParkedVehicle=Omit<Pose,'speed'> & VehicleFit & {kind:Kind;seated?:boolean}
-export interface RoadUser extends Pose,VehicleFit { driving:boolean; kind?:Kind }
+export interface RoadUser extends Pose,VehicleFit { driving:boolean; kind?:Kind; exitArea?:ExitSpace }
 const wrap = (a:number) => Math.atan2(Math.sin(a),Math.cos(a))
 const dimensions = {
   car: { half:2.25, side:.935, axle:2.654, cruise:9.8 },
@@ -472,6 +473,8 @@ export class TrafficCar implements Pose {
     }
     const other=vehicleFootprint(player)
     this.obstacle(player,player.driving?other.side:.29,player.driving?other.half:.29,'player')
+    const doorGap=player.exitArea?.approach(this)
+    if(doorGap!==undefined)this.stop(doorGap,'player')
     for(const person of people){
       if(person.activity!=='cross')continue
       const crossing=this.lane.crosswalks.get(person.crossingId!)
@@ -494,8 +497,26 @@ export class TrafficCar implements Pose {
     this.speed=clamp(target,this.speed-4.2*dt,this.speed+2.1*dt)
     this.stoppedFor=target<this.limit?this.reason:null
     let moved=Math.min(this.speed*dt,this.clear)
-    if(this.clear-moved<.004){
-      moved=this.clear
+    // Sub-millimetre tolerance at the moving door prevents a jump to
+    // zero speed one tick before the ordinary braking curve finishes.
+    const reached=this.clear-moved<(doorGap===this.clear ? .0004 : .004)
+    if(reached)moved=this.clear
+    // The approach gap assumes the current heading. A parked-car
+    // avoidance shift or a bend can still steer sideways into the door.
+    // Evaluate that one step on an isolated pose before advancing the
+    // odometer, boarding state or the route cursor.
+    if(player.exitArea&&(this.x-player.x)**2+(this.z-player.z)**2<9*9){
+      const pose:TrafficCar=Object.assign(Object.create(TrafficCar.prototype),this)
+      pose.offset+=moved
+      if(this.lane.loop&&pose.offset>=this.lane.metres)pose.offset-=this.lane.metres
+      this.lane.place(pose)
+      pose.parkClearance(parked,dt)
+      if(player.exitArea.vehicle(pose)){
+        this.speed=0;this.stoppedFor='player'
+        return
+      }
+    }
+    if(reached){
       this.speed=0
       this.stoppedFor=this.reason
       if(this.reason==='stop' && arrival) {
@@ -864,7 +885,8 @@ export class Resident implements Pose {
   private platform(dt:number,cars:TrafficCar[],player:RoadUser,parked:readonly ParkedVehicle[]) {
     const bus=cars.find(c=>c.kind==='bus' && c.stopId===this.plan.stopId)
     if(this.pause>0){
-      if(this.pause<=dt&&vehicleAcross(parked,player,this.plan.x,this.y,this.plan.z))return
+      if(this.pause<=dt&&(vehicleAcross(parked,player,this.plan.x,this.y,this.plan.z)||
+        player.exitArea?.person({x:this.plan.x,y:this.y,z:this.plan.z})))return
       this.pause=Math.max(0,this.pause-dt)
       if(this.pause===0) {
         this.variant=(this.variant+3)%8;this.progress=0;this.place();this.visible=true
@@ -965,6 +987,13 @@ export class Resident implements Pose {
     }
   }
   advance(dt:number,time:number,player:RoadUser,cars:TrafficCar[],neighbours:Resident[],parked:readonly ParkedVehicle[]) {
+    // Include one step of forward pace plus lateral avoidance. Waiting
+    // preserves the path cursor and crossing signal until the door closes.
+    if(this.visible&&player.exitArea?.person(this,2.28*dt)){
+      this.speed=0;this.action='idle'
+      if(this.plan.kind==='walk')this.activity='avoid'
+      return
+    }
     const x=this.x,z=this.z,wasVisible=this.visible
     if(this.plan.kind==='platform')this.platform(dt,cars,player,parked)
     else if(this.plan.kind==='cross')this.cross(dt,cars,player,time,parked)

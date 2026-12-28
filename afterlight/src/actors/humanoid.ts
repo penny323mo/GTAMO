@@ -3,6 +3,7 @@ import {
   type KeyframeTrack, type Mesh, type Object3D
 } from 'three'
 import { createMotionRig,type PersonState } from './person.ts'
+import {driverFit} from './seat-motion.ts'
 import {bindTreads} from './tread-contact.ts'
 import { gaitCadence,kneePole } from './locomotion.ts'
 
@@ -289,6 +290,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
   const fitTreads=bindTreads(root)
   const affected=[...basis.values()]
   let disposed=false
+  const driveCar=driverFit({root,joints})
   function apply(src:Source,state:PersonState){
     // A traffic sweep can stop Walker after it classified this tick as
     // running. Gather the feet instead of playing the preview speed in place.
@@ -342,6 +344,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       }
       if(moving)clearThigh(leg,src.motion.bank)
     }
+    if(action==='drive'&&state.vehicle==='car'&&root.parent?.userData.hingedSaloon)driveCar(state.steer??0)
   }
   function reset(){
     source.reset()
@@ -399,6 +402,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(disposed)return
     if(state.phase===undefined && last.phase===undefined && state.time===motion.time &&
        state.time===last.time && state.action===last.action && state.speed===last.speed &&
+       state.vehicle===last.vehicle && state.steer===last.steer &&
        state.turnRate===last.turnRate && state.lockFeet===last.lockFeet && state.ground===last.ground &&
        state.clearance===last.clearance && state.clearance?.version===lastClearance){
       root.updateWorldMatrix(true,false)
@@ -408,6 +412,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(state.time===motion.time){
       lastWorld.copy(root.matrixWorld)
       last.time=state.time;last.action=state.action;last.speed=state.speed;last.phase=state.phase
+      last.vehicle=state.vehicle;last.steer=state.steer
       last.turnRate=state.turnRate;last.lockFeet=state.lockFeet;last.ground=state.ground
       last.clearance=state.clearance;lastClearance=state.clearance?.version
     }
