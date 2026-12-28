@@ -59,6 +59,19 @@ export function napePreload(index:CityIndex,heights:Elevations,marine:Road[]=[])
   const lanes=new Map(wide.roads.map(r=>[r.id,r]))
   for(const r of saiVan.roads)lanes.set(r.id,r)
   for(const r of marine)lanes.set(r.id,r)
+  // At the Taipa landfall the bridge can outlive both local approach
+  // roads. Keep just the connected carriageways in its far asphalt batch.
+  const carvalho=marine.find(r=>r.id===22988070&&r.nodes[0]===247812353)
+  if(carvalho){
+    const [tx,tz]=carvalho.points[0]
+    const shore=index.select(tx,tz,0)
+    for(const r of shore.roads)
+      if((r.id===138278270||r.id===241738665)&&r.nodes.includes(247812353))lanes.set(r.id,r)
+    // The ridge backdrop fades before the navigation window reaches land.
+    // Keep the original ground outline with its roads, never in navigation.
+    const island=shore.land.find(p=>p.id===2)
+    if(island&&!wide.land.some(p=>p.id===island.id))wide.land.push(island)
+  }
   const roads=[...lanes.values()]
   const {altitude}=pack({...wide,roads},heights,{x,z,id:0})
   const {parks,paths,land,water}=wide

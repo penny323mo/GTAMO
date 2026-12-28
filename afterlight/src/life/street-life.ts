@@ -11,6 +11,7 @@ import {doorRoute,gripPoint,gap,pullSpace} from './door-route.ts'
 import {pedestrianFloor} from './pedestrian-floor.ts'
 import type {ContactPools} from '../render/ground-light.ts'
 import {createNpcEncounterPose as createEncounterPose} from '../actors/npc-impact.ts'
+import {turnResident,holdResidentTurn,finishResidentTurn} from '../actors/npc-pivot.ts'
 import type {EncounterPose} from './encounters.ts'
 import { contacts,type Walker,type Driver } from './contacts.ts'
 import { approaching,Hail } from './hail.ts'
@@ -399,14 +400,17 @@ export class StreetLife {
     root.userData.activity=p.activity
     root.children[0].castShadow=d2<19*19
     const interval=high?0:d2<35*35?1/24:1/12
+    const browsing=p.activity==='browse'&&p.action==='idle'&&!held&&!response
     if(changed || time-entry.last>=interval-.0001 || entry.action!==p.action || time<entry.last){
       person.pose({time:time+p.id%223*.042,speed:p.speed,action:p.action,ground,
-        crossing:p.crossingId!==undefined})
+        crossing:p.crossingId!==undefined,reacting:!!response})
+      turnResident(person,browsing,ground)
       if(response&&!entry.overlay)entry.overlay=createEncounterPose(person)
       entry.overlay?.apply(Math.min(.15,Math.max(0,time-entry.last)),response,undefined,ground)
+      if(response)finishResidentTurn(person)
       entry.last=time
       entry.action=p.action
-    }
+    }else if(browsing)holdResidentTurn(person)
     if(visible)pools?.resident(p.x,height,p.z,root.rotation.y,response?undefined:person.motion)
     this.stats.people++
     if(high)this.stats.nearPeople++

@@ -37,6 +37,67 @@ function sheen(c:CanvasRenderingContext2D){
   }
   c.restore()
 }
+/** Only three different curtain patterns occur in the room row. Reuse the
+ * duplicate area for the interior finish and a fine field of pin lights. */
+function arrivalAtlas(c:CanvasRenderingContext2D){
+  // Cut-out glass with edge reflections. Geometry behind the surface, not
+  // the front pane, supplies the display wall, desk and lights.
+  c.save()
+  c.fillStyle='#718895';c.fillRect(179,470,28,41)
+  c.clearRect(182,472,22,37)
+  c.strokeStyle='rgba(220,240,249,.44)';c.lineWidth=.65
+  c.beginPath();c.moveTo(182,495);c.lineTo(186,483);c.lineTo(186,475);c.stroke()
+  // Two original, separately mapped surfaces. The cool display is
+  // freestanding. The warm glazed arcade sits further back.
+  const panel=c.createLinearGradient(384,105,437,236)
+  panel.addColorStop(0,'#174568');panel.addColorStop(.41,'#49d9ed');panel.addColorStop(1,'#182d68')
+  c.fillStyle=panel;c.fillRect(384,103,58,138)
+  c.fillStyle='#f8d5a2';c.beginPath();c.arc(410,157,11,0,Math.PI*2);c.fill()
+  for(let k=0;k<13;k++){
+    c.strokeStyle=k%3?'rgba(168,234,255,.8)':'#faf3bb';c.lineWidth=.9
+    c.beginPath();c.moveTo(385,161+k*4);c.bezierCurveTo(408,179+k*3,429,128+k*5,441,131+k*4);c.stroke()
+  }
+  c.fillStyle='#f7e1b8'
+  for(let j=0;j<3;j++)c.fillRect(398+j*3,211+j*4,29-6*j,1.2)
+  const wall=c.createLinearGradient(0,103,0,240)
+  for(const [t,col] of [[0,'#ffd99c'],[.18,'#79562f'],[.27,'#1d1938'],[.34,'#786286'],
+    [.52,'#284362'],[.73,'#182b3c'],[1,'#635348']] as const)wall.addColorStop(t,col)
+  c.fillStyle=wall;c.fillRect(442,103,198,138)
+  for(const x of [445,523,606]){
+    const tint=c.createLinearGradient(x,0,x+24,0)
+    tint.addColorStop(0,'#635445');tint.addColorStop(.38,'#cdb384');tint.addColorStop(1,'#213042')
+    c.fillStyle=tint;c.fillRect(x,125,24,112)
+  }
+  c.fillStyle='#473731';c.fillRect(443,111,197,22)
+  for(let k=0;k<37;k++)for(let j=0;j<4;j++){
+    c.fillStyle=(k*31+j*7)%5?'#ffe6ae':'#b99c70'
+    c.beginPath();c.arc(446+k*5.18,114+5.05*j,1.34,0,Math.PI*2);c.fill()
+  }
+  for(let i=0;i<7;i++){
+    c.lineWidth=i===0?4:1.1;c.strokeStyle=i===0?'#866eb7':i%2?'#d4b998':'#a9c9e3'
+    c.beginPath();c.ellipse(504,137+i*14,99,i===0?6:9,.028,0,Math.PI);c.stroke()
+  }
+  for(const x of [450,474,508,557,582,614]){
+    c.fillStyle='#122130a8';c.fillRect(x,148,2,85)
+    c.fillStyle='#c4daed92';c.fillRect(x+2,148,.7,85)
+  }
+  for(let i=0;i<4;i++){
+    c.fillStyle='#f7c881';c.fillRect(445+i*53,107,44,1.6)
+    c.fillStyle='#9eb9c2';c.fillRect(446+i*54,195,31,17)
+    c.fillStyle='#294159';c.fillRect(448+i*54,197,27,13)
+  }
+  c.fillStyle='#371e14';c.fillRect(640,103,384,138)
+  for(let i=0;i<48;i++)for(let j=0;j<16;j++){
+    const x=643.5+8*i+1.4*Math.sin(32*i+57*j)
+    const y=107+8.3*j+1.45*Math.cos(33*i+72*j)
+    const intensity=(i*113+j*29+i*j*41)%17
+    c.fillStyle=intensity<7?'#905022':'#c68426';c.fillRect(x-2.6,y-2.9,5.2,5.8)
+    c.fillStyle=intensity<4?'#f8a735':intensity<10?'#ffde88':'#fff7c3'
+    c.fillRect(x-1.25,y-1.69,2.5,3.38)
+    if(intensity>13){c.fillRect(x-.42,y-3.5,.84,7);c.fillRect(x-3.5,y-.42,7,.84)}
+  }
+  c.restore()
+}
 function draw(c:CanvasRenderingContext2D){
   c.clearRect(0,0,1024,height);sheen(c)
   c.fillStyle='#fff';c.fillRect(0,472,85,40)
@@ -72,11 +133,17 @@ function draw(c:CanvasRenderingContext2D){
     for(let k=0;k<4;k++)c.fillRect(x+13+k*6,257,2,97)
     if(j===0)c.fillRect(x+7,307,114,4)
   }
+  arrivalAtlas(c)
   c.fillStyle='#fff';c.font='700 78px "GTAmo UI TC","PingFang TC",sans-serif'
   Array.from('YOHO金銀島酒店').forEach((v,i)=>c.fillText(v,44+i*89,420,82))
-  c.font='700 32px "GTAmo UI TC","PingFang TC",sans-serif'
-  c.fillText('金銀島湖畔廣場',352,489,271)
-  c.font='500 24px Georgia, serif';c.fillText('THE LAKESIDE SHOPPES',647,490,286)
+  // A dark backing keeps fine strokes antialiased through alphaTest.
+  // The shared masthead shadow would otherwise fill small TC counters.
+  c.save();c.shadowColor='transparent'
+  c.fillStyle='#0a0f16';c.fillRect(208,465,594,48)
+  c.fillStyle='#fff6e7';c.font='400 33px "PingFang TC","GTAmo UI TC",sans-serif'
+  Array.from('金銀島湖畔廣場').forEach((v,i)=>c.fillText(v,238+38*i,489,35))
+  c.font='400 22px "Helvetica Neue",sans-serif';c.fillText('THE LAKESIDE SHOPPES',650,490,278)
+  c.restore()
   // A bespoke lake-at-dusk drawing on the recessed road-facing display.
   c.save();c.translate(814,374)
   const sky=c.createLinearGradient(0,0,0,137)
@@ -128,8 +195,8 @@ export class YohoGlass extends Form{
     this.inset(a,b,c,d,[x,y+1.7,x+20,y+21.7],lit?[k+2,249,k+126,366]:dark,hex,gain)
   }
   pane(a:V,b:V,c:V,d:V,hex:number,gain:number,seed:number,lit=false){
-    const x=(seed&7)*128
-    this.inset(a,b,c,d,[x+2,104,x+126,240],lit?[x+2,249,x+126,366]:dark,hex,gain)
+    const j=seed&7,x=(j===2?2:j%3===0?0:1)*128,k=j*128
+    this.inset(a,b,c,d,[x+2,104,x+126,240],lit?[k+2,249,k+126,366]:dark,hex,gain)
   }
   inset(a:V,b:V,c:V,d:V,tile:Tile,light:Tile=tile,hex=0xffffff,gain=1){
     const i=this.vertex(a,hex,gain)

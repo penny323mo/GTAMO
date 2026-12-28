@@ -3,7 +3,7 @@
  * The two round roofs are on different axes. See design/roma/lisboa-hotel.md. */
 import {DoubleSide,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,ShapeUtils,Vector2,type Vector3} from 'three'
 import {dress,plantingMap} from './lisboa-leaves.ts'
-import {HotelGlass,enamel} from './lisboa-enamel.ts'
+import {EnamelTrim,HotelGlass,enamel} from './lisboa-enamel.ts'
 import {arrival} from './lisboa-arrival.ts'
 import {birdcageCrown} from './lisboa-crown.ts'
 import {Form,tau,type V} from './furnish-form.ts'
@@ -117,7 +117,7 @@ function complete(data:Scenery){
   return found.size===Object.keys(routes).length
 }
 
-type Layers={stone:Form;glass:HotelGlass;lights:Form;trim:Form;metal:Form;detail:Form;shop:HotelGlass}
+type Layers={stone:Form;glass:HotelGlass;lights:Form;trim:Form;metal:EnamelTrim;detail:Form;shop:HotelGlass}
 const around=([x,z]:Point,a:number,y:number,r:number):V=>[x+r*cos(a),y,z+r*sin(a)]
 const along=(a:V,b:V,t:number):V=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
 function cap(f:Form,p:Point[],h:number,tint:number,up=true){
@@ -133,13 +133,13 @@ function edge([x,z]:Point,[xx,zz]:Point,side=1){
   const face=(f:Form,a:number,b:number,l:number,h:number,out:number,tint:number,gain=1)=>{
     f.quad(at(a,l,out),at(b,l,out),at(b,h,out),at(a,h,out),tint,gain)
   }
-  const strip=(f:Form,a:number,b:number,l:number,h:number,out:number,start:number,tint:number)=>{
+  const strip=(f:Form,a:number,b:number,l:number,h:number,out:number,start:number,tint:number,reveal=.78)=>{
     const ring=(d:number)=>[at(a,l,d),at(b,l,d),at(b,h,d),at(a,h,d)]
     const p=ring(out),q=ring(start)
     f.quad(p[0],p[1],p[2],p[3],tint)
     for(let k=0;k<4;k++){
       const j=(k+1)%4
-      f.quad(q[k],q[j],p[j],p[k],tint,k===0?.54:k===2?1.05:.78)
+      f.quad(q[k],q[j],p[j],p[k],tint,k===0?.54:k===2?1.05:reveal)
     }
   }
   return {length,at,face,strip,yaw:-Math.atan2(v,u)}
@@ -174,7 +174,24 @@ function lobby(q:Layers,boxes:Obstacle[]){
     const f=edge(podium[j],podium[j+1])
     f.face(q.stone,0,f.length,6.5,9.86,0,body)
     f.strip(q.trim,0,f.length,9.35,9.82,.27,0,cream)
-    f.face(q.glass,.35,f.length-.35,7.43,9.07,.05,shadow)
+    // Short paired windows continue below the drum along the original
+    // polygon, including the two unusually narrow corner segments.
+    const bays=Math.max(1,Math.round(f.length/1.54)),pitch=f.length/bays
+    for(let k=0;k<bays;k++){
+      const mid=(k+.5)*pitch,w=Math.min(.52,pitch*.32),a=mid-w,b=mid+w
+      f.face(q.glass,a,b,7.55,9.05,.05,(j+k)%4?0x28313d:0x535a60)
+      f.face(q.trim,mid-.052,mid+.052,7.56,9.03,.119,0xe7e3da)
+      f.face(q.detail,a,b,8.74,8.815,.115,0xcac7bd)
+      for(const s of [a,b]){
+        f.face(q.detail,s-.051,s+.051,7.52,9.05,.162,0xd9d7cd)
+        q.detail.quad(f.at(s,7.55,.05),f.at(s,9.05,.05),f.at(s,9.05,.16),f.at(s,7.55,.16),0x685244)
+      }
+      for(const y of [7.54,9.06]){
+        f.face(q.trim,a-.084,b+.084,y-.067,y+.067,.236,0xedeade)
+        q.trim.quad(f.at(a-.084,y-.067,.236),f.at(b+.084,y-.067,.236),
+          f.at(b+.084,y-.067,0),f.at(a-.084,y-.067,0),0x736254)
+      }
+    }
   }
   cap(q.stone,podium,9.83,0x918678)
 }
@@ -229,56 +246,94 @@ function base(q:Layers){
   }
 }
 
+type DrumPoint=(i:number,h:number,r:number)=>V
+/** The scroll sits clear of the cylinder. Its underside and short returns
+ * are shaded warmer than the raised ceramic ridge at the centre. */
+function scroll(q:Layers,p:DrumPoint,j:number,h:number){
+  const profile=[[0,.38,1.04],[.27,.45,.94],[.52,.23,.63],[.76,.19,.48],[1,.36,.72]]
+  for(const side of [-1,1])for(let i=1;i<profile.length;i++){
+    const point=(k:number,y:number,d=0)=>p(j+.5+.35*side*profile[k][0],h+profile[k][y],20.49-d)
+    const a=point(i-1,1),b=point(i,1),c=point(i,2),d=point(i-1,2)
+    const e=point(i-1,1,1.88),f=point(i,1,1.88),g=point(i,2,1.88),l=point(i-1,2,1.88)
+    q.metal.strip(a,b,c,d,0xf3f1ec,2)
+    q.trim.quad(e,f,b,a,0x7a7065)
+    q.detail.quad(d,c,g,l,0xd8d3c8)
+    if(i===profile.length-1)q.detail.quad(b,f,g,c,0xb3a899)
+  }
+}
+
+function casing(q:Layers,p:DrumPoint,j:number,lo:number,hi:number){
+  for(const u of [.166,.334,.666,.834]){
+    const out=u<.3||u>.7?19.81:19.53,r=j+u
+    const rail=(d:number,h:number,v:number)=>p(r+d*.011,h,v)
+    const a=rail(-1,lo,out),b=rail(1,lo,out),c=rail(1,hi,out),d=rail(-1,hi,out)
+    q.trim.quad(a,b,c,d,0xefeee9)
+    q.trim.quad(rail(-1,lo,18.48),a,d,rail(-1,hi,18.48),0x8f7a5c)
+    q.trim.quad(b,rail(1,lo,18.48),rail(1,hi,18.48),c,0xc6b7a3)
+  }
+}
+
 // Curved stone lips, recessed dark glazing, brass dividers and ceramic
 // half-rings sit between the full-height white ribs on the hotel entrance.
 function birdcage(q:Layers){
-  const [x,z]=centre,lo=9.79,hi=42.15,count=20
-  const a=(i:number)=>tau*i/count+.17
+  const [x,z]=centre,lo=9.79,hi=39.76,count=16
+  const a=(i:number)=>tau*i/count+.092
   const p=(i:number,h:number,r:number)=>around(centre,a(i),h,r)
-  q.stone.column(x,z,[[lo,18.57],[hi,18.57],[hi+.24,19.02]],body,count*2)
+  q.stone.column(x,z,[[lo,18.57],[hi,18.57],[hi+.24,19.02]],0x80491e,count*3)
   for(let j=0;j<count;j++){
-    // Grouped vertical ribs taper into a flared pair of brackets on the roof.
+    // A narrow centre blade lies between two deeper porcelain returns.
+    // Exposed bronze in the channels gives the shaft a three-part profile.
     const f=edge([p(j-.5,0,18.51)[0],p(j-.5,0,18.51)[2]],
       [p(j+.5,0,18.51)[0],p(j+.5,0,18.51)[2]],-1)
-    const mid=f.length/2
-    f.strip(q.stone,mid-.315,mid+.315,lo,hi+.27,1.89,-.15,cream)
+    const mid=f.length/2,base=18.51*cos(PI/count)
+    f.strip(q.stone,mid-.217,mid+.217,lo,hi+1.08,20.24-base,-.15,0xe4e5e4,.44)
+    f.face(q.trim,mid-.97,mid+.97,lo,hi+.68,19.42-base,0x5a3322)
     for(const sign of [-1,1]){
-      const c=mid+sign*.545
-      f.strip(q.trim,c-.105,c+.105,lo+.04,hi+.24,1.66,.1,0xf2eee7)
-      f.face(q.lights,c-.047,c+.047,lo+.24,hi+.1,1.695,0xffc879)
+      const c=mid+sign*.795
+      f.strip(q.trim,c-.218,c+.218,lo+.04,hi+.51,20.43-base,.1,0xf0f1ee,.49)
+      f.face(q.lights,c-.049,c+.049,lo+.24,hi+.1,20.46-base,0xffd49e)
     }
+    scroll(q,p,j,hi);casing(q,p,j,lo,hi+.42)
     const band=(m:Form,r:number,l:number,h:number,tint:number)=>{
       m.quad(p(j+.236,l,r),p(j+.764,l,r),p(j+.764,h,r),p(j+.236,h,r),tint)
     }
     const row=(hi-lo)/10
     for(let k=0;k<10;k++){
       const l=lo+k*row,h=l+row
-      const pane=[0x5e6464,0x5c666d,0x383e49,0x858685,0x8c857c][(j*5+k*3+j*k)%5]
-      band(q.glass,18.79,l+.39,h-.25,pane)
-      for(const u of [.24,.76]){
+      const corner=(s:number,y:number)=>p(j+s,y,18.82)
+      q.glass.room(corner(.213,l+.39),corner(.787,l+.39),corner(.787,h-.25),corner(.213,h-.25),j*5+k*3)
+      for(const u of [.213,.787]){
         q.trim.quad(p(j+u,l,18.79),p(j+u,h,18.79),p(j+u,h,19.1),p(j+u,l,19.1),gold)
       }
-      band(q.trim,18.97,h-.59,h-.51,cream)
+      band(q.trim,19.03,h-.62,h-.5,0xe4dcca)
       // Twin balustrade bars and a standing window mullion inside each bay.
       for(const offset of [.53,1.07])band(q.detail,19.21,l+offset,l+offset+.064,0x463f36)
       q.detail.quad(p(j+.491,l+.43,18.86),p(j+.509,l+.43,18.86),p(j+.509,h-.32,18.86),p(j+.491,h-.32,18.86),silver)
-      if((j*7+k*3)%11<3)band(q.lights,18.89,l+.56,h-.64,(j+k)%3?0xf9c086:0xffe4c9)
+      if((j*7+k*3)%11<3){
+        const lamp=(s:number,y:number)=>p(j+s,y,18.91)
+        q.lights.quad(lamp(.349,l+.74),lamp(.651,l+.74),lamp(.651,h-.73),lamp(.349,h-.73),
+          (j+k)%3?0xd7975c:0xe7c594)
+      }
       // Rounded projecting sill and the two C-shaped profiles beside it.
       for(let b=0;b<3;b++){
-        const arc=(n:number,y:number)=>p(j+.213+.574*n/3,y,18.94+.48*sin(PI*n/3))
+        const arc=(n:number,y:number)=>p(j+.213+.574*n/3,y,19.04+.96*sin(PI*n/3))
         q.trim.quad(arc(b,l+.14),arc(b+1,l+.14),arc(b+1,l+.39),arc(b,l+.39),cream)
         q.detail.quad(arc(b,l+.14),arc(b+1,l+.14),p(j+.213+.574*(b+1)/3,l+.14,18.5),p(j+.213+.574*b/3,l+.14,18.5),silver)
       }
       for(const m of [-1,1]){
-        const bracket=(t:number,r:number)=>p(j+.5+m*(.335-.124*r*Math.sin(t)),l+.36+.669*r*cos(t),19.69)
+        const bracket=(t:number,r:number)=>p(j+.5+m*(.334-.103*r*Math.sin(t)),l+.36+.694*r*cos(t),19.81)
         for(let b=0;b<6;b++){
           const t=PI*b/6,u=t+PI/6
-          q.trim.quad(bracket(t,.68),bracket(u,.68),bracket(u,1),bracket(t,1),cream)
+          q.metal.strip(bracket(t,.70),bracket(u,.70),bracket(u,1),bracket(t,1),0xf1f1eb,m>0?0:1)
+          if(b===2||b===3){
+            const recess=(n:number)=>p(j+.5+m*(.334-.072*Math.sin(n)),l+.36+.486*cos(n),19.14)
+            q.detail.quad(bracket(t,.70),bracket(u,.70),recess(u),recess(t),0x614328)
+          }
         }
       }
     }
   }
-  q.stone.column(x,z,[[hi-.14,18.86],[hi+.29,20.07],[hi+.84,20.87],[hi+1.35,20.87]],cream,44)
+  q.stone.column(x,z,[[hi-.14,18.86],[hi+.29,18.97],[hi+.84,19.29],[hi+1.35,19.51]],0x554a43,44)
   birdcageCrown(q,centre)
 }
 
@@ -568,7 +623,7 @@ export function createLisboaHotel(data:Scenery){
   if(complete(data)){
     for(const id of Object.keys(wings))claimed.add(Number(id))
     const q:Layers={stone:new Form(),glass:new HotelGlass(),trim:new Form(),lights:new Form(),
-      metal:new Form(),detail:new Form(),shop:new HotelGlass()}
+      metal:new EnamelTrim(),detail:new Form(),shop:new HotelGlass()}
     base(q);lobby(q,colliders);birdcage(q);dome(q)
     hotelWing(q,true);hotelWing(q,false)
     canopy(q,colliders,true);canopy(q,colliders,false)
@@ -578,7 +633,7 @@ export function createLisboaHotel(data:Scenery){
     const map=enamel(),emissiveMap=map.clone()
     emissiveMap.channel=1
     glass=new MeshStandardMaterial({...common,roughness:.21,metalness:.44,map,emissiveMap})
-    brass=new MeshStandardMaterial({...common,roughness:.33,metalness:.58})
+    brass=new MeshStandardMaterial({...common,roughness:.33,metalness:.58,emissiveMap,emissive:0xffffff,emissiveIntensity:0})
     const lamp=new MeshBasicMaterial(common)
     const leaves=new MeshStandardMaterial({...common,map:plantingMap(),roughness:.82,metalness:.105,
       alphaTest:.3,alphaToCoverage:true})
@@ -611,7 +666,7 @@ export function createLisboaHotel(data:Scenery){
       glass.emissive.setHex(0xffe3bd);glass.emissiveIntensity=.064+night*1.17
       tile.roughness=.63-.24*wet
       tile.emissive.setHex(0xffc079);tile.emissiveIntensity=night*.054
-      brass.roughness=.33-.11*wet
+      brass.roughness=.33-.11*wet;brass.emissiveIntensity=1.58*night
       ;(lamps.material as MeshBasicMaterial).color.setScalar(.33+night*2.02)
     },
     dispose(){

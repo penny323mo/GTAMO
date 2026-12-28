@@ -6,6 +6,7 @@ import {
 import {clamp} from '../world/types.ts'
 import {texture,rand} from './geometry.ts'
 import type {Avenue} from './avenue.ts'
+import {RainCover} from './rain-cover.ts'
 
 import {HarbourLight,reflections} from './harbour-light.ts'
 
@@ -27,6 +28,7 @@ export class Sky {
   private dome:Mesh<SphereGeometry,MeshBasicMaterial>
   private skyVeil:Mesh<SphereGeometry,MeshBasicMaterial>
   private rain:LineSegments<BufferGeometry,LineBasicMaterial>
+  private cover:RainCover
   private light=new HarbourLight()
   private center=new Vector3(Infinity,Infinity,Infinity)
   private closest:Vector3[]=[]
@@ -57,10 +59,13 @@ export class Sky {
     }
     const geom=new BufferGeometry()
     geom.setAttribute('position',new Float32BufferAttribute(rain,3))
+    geom.computeBoundingSphere()
+    this.cover=new RainCover(new Float32Array(rain))
     this.rain=new LineSegments(geom,new LineBasicMaterial({color:0xaec7da,transparent:true,opacity:.42,depthWrite:false}))
     scene.add(this.rain)
   }
   use(street:Avenue){
+    this.cover.use(street.parent)
     // Reuse halos across district swaps. Three r188 keeps a WebGPU binding per live Sprite.
     this.candidates=[]
     let used=0
@@ -107,14 +112,13 @@ export class Sky {
       this.rain.position.set(camera.x,camera.y-4,camera.z)
       this.rain.material.opacity=rain*.45
       const points=this.rain.geometry.attributes.position
-      for(let i=0;i<points.count;i+=2){
-        const y=(points.getY(i)-dt*13+17)%17
-        points.setY(i,y);points.setY(i+1,y+.46)
-      }
+      const count=this.cover.write(points.array as Float32Array,this.rain.position,dt)
+      this.rain.geometry.setDrawRange(0,count)
       points.needsUpdate=true
     }
   }
   dispose(){
+    this.cover.use(null)
     this.rain.geometry.dispose();this.rain.material.dispose()
     this.luminous.dispose();this.halo.dispose()
     this.dome.geometry.dispose();this.dome.material.dispose()

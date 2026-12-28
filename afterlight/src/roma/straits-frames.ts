@@ -2,12 +2,12 @@
  * metres in the same projection as the ribbons. Z increases towards Taipa. */
 import {clamp,mix,type Road} from '../world/types.ts'
 import type {Elevations} from '../world/street.ts'
-import {marinePart,type Crossing} from '../world/marine-roads.ts'
+import {carvalhoAxis,marinePart,type Crossing} from '../world/marine-roads.ts'
 import {Form,type V} from './furnish-form.ts'
 
 export const sides=[-1,1] as const
 export const extent:Record<Crossing,[number,number]>={
-  carvalho:[-72.62,2323.77],amizade:[-110,2629.28],saiVan:[-32.63,1941.19],macau:[-80.83,2695.16],
+  carvalho:[carvalhoAxis.north,carvalhoAxis.south],amizade:[-110,2629.28],saiVan:[-32.63,1941.19],macau:[-80.83,2695.16],
 }
 function radius(id:Crossing,z:number){
   if(id==='carvalho')return 4.6
@@ -52,7 +52,9 @@ export function frames(id:Crossing,roads:Road[],alt:Elevations){
     const a=center(l),b=center(r),{x,y}=center(z)
     const length=Math.hypot(b.x-a.x,r-l),dx=(b.x-a.x)/length,dz=(r-l)/length
     const grade=(b.y-a.y)/(r-l)
-    const crossfall=id==='saiVan'?1-clamp(Math.min((z+32)/29,(224-z)/72),0,1):1
+    // Carvalho has a single road ribbon. A sideways offset stays on its
+    // own cross section even when it changes the projected Z coordinate.
+    const crossfall=id==='carvalho'?0:id==='saiVan'?1-clamp(Math.min((z+32)/29,(224-z)/72),0,1):1
     // q is a horizontal frame for piers and portals. p accounts for the
     // difference in station where a skew cross section meets a sloping lane.
     const q=(offset:number,h:number,t=0):V=>[x+offset*dz+t*dx,h,z-offset*dx+t*dz]

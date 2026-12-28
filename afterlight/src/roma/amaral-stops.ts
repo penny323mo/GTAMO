@@ -2,10 +2,10 @@
  * Dimensions and alignments are estimates. See design/roma/amaral-stops.md. */
 import type {Scenery} from '../world/district.ts'
 import type {Point} from '../world/types.ts'
-import type {Form,V} from './furnish-form.ts'
+import {random,type Form,type V} from './furnish-form.ts'
 import type {Frame,Kit} from './ferreira-station.ts'
 
-import {outerTop,poster} from './amaral-info.ts'
+import {lettering,outerTop,poster} from './amaral-info.ts'
 
 const silver=0xb2bcbb,shadow=0x404c52
 const bays=[
@@ -59,19 +59,34 @@ export function paveG(data:Scenery,stone:Form){
   }
 }
 
-// A separate strip below the original atlas keeps existing platform text
-// at its original pixel density. Only fixed identifiers, no route promises.
+// Draw the unchanging parts of the observed sign. Timetables are deliberately
+// absent. Both ends use the same two cells in the M172 information atlas.
 export function paintOuterStops(c:CanvasRenderingContext2D){
-  c.textAlign='center';c.textBaseline='middle'
+  const paper='#fffdf0',blue='#236997',red='#9a1e2d',ink='#101a24'
   for(const [i,{name}] of bays.entries()){
-    const x=512*i,y=outerTop
-    c.fillStyle='#2e739d';c.fillRect(x,y,256,128)
-    c.fillStyle='#fff8dd';c.beginPath();c.ellipse(x+128,y+64,82,57,0,0,2*Math.PI);c.fill()
-    c.fillStyle='#28628b';c.font='900 106px sans-serif';c.fillText(name,x+128,y+68,113)
-    c.fillStyle='#932635';c.fillRect(x+256,y,256,128)
-    c.fillStyle='#fff8e7';c.fillRect(x+263,y+6,242,69)
-    c.fillStyle='#252934';c.font='bold 42px sans-serif';c.fillText('亞馬喇前地',x+384,y+42,231)
-    c.fillStyle='#fff8e7';c.font='bold 44px sans-serif';c.fillText('M172/'+(16+i),x+384,y+102,238)
+    c.save();c.translate(512*i,outerTop)
+    // A 248 × 120 crop is projected onto a 644 × 492 mm support. Compensate
+    // for the unequal texel pitch so that the physical medallion is round.
+    c.fillStyle=blue;c.fillRect(0,0,256,128)
+    c.fillStyle=paper;c.beginPath();c.ellipse(128,64,79,50,0,0,2*Math.PI);c.fill()
+    lettering(c,name,128,64,name==='G'?94:84,78,blue)
+    c.translate(256,0)
+    c.fillStyle=red;c.fillRect(0,0,256,128)
+    // Side elevation of a bus, with continuous window band and two tyres.
+    c.fillStyle=paper;c.fillRect(12,17,44,15)
+    c.fillStyle=red
+    for(let j=0;j<4;j++)c.fillRect(15+10*j,19,8,6)
+    for(const x of [22,46]){
+      c.beginPath();c.ellipse(x,32,6,4,0,0,2*Math.PI);c.fill()
+      c.fillStyle=paper;c.beginPath();c.ellipse(x,32,3.6,2.5,0,0,2*Math.PI);c.fill()
+      c.fillStyle=red
+    }
+    lettering(c,'巴士站',34,44,49,11,paper)
+    c.fillStyle=paper;c.fillRect(63,9,184,44);c.fillRect(9,56,238,27)
+    lettering(c,'亞馬喇前地',155,31,172,28,ink)
+    lettering(c,'PRAÇA FERREIRA AMARAL',128,69,224,17,ink)
+    lettering(c,'M172/'+(16+i),128,103,173,29,paper)
+    c.restore()
   }
 }
 
@@ -81,16 +96,23 @@ const run=3.105,post=.553
 // The ground substrate at these two nodes is 24 mm below grade.
 // Keep the coping and each shoe touching it, including at the far tier.
 function apron(k:Kit,{slab,at}:Frame){
-  slab(k.land,-3.48,3.48,-.04,.006,-1.07,.827,0xb7ae99)
+  slab(k.land,-3.48,3.48,-.04,.006,-1.07,.827,0x918772)
   slab(k.land,-3.48,3.48,-.04,.013,.828,.998,0xd8d3c7)
-  const tint=[0xcbc1ae,0xb7b1a1,0xbab29e,0xd4c9af,0xc4bba9]
+  // Mortar follows gently bowed courses. Cut the staggered stones at the
+  // real apron ends, including the half courses beside the last post.
+  const tint=[0xd7c9b6,0xc8beae,0xbeb7aa,0xe2d8c5,0xd8d0c1]
+  const rng=random(172)
+  const joint=(i:number,x:number)=>-1.07+i*(1.897/14)+
+    (i>0&&i<14?.015*Math.sin(2.7*x+.46*i)+.004*Math.cos(4.8*x-i):0)
   for(let i=0;i<14;i++){
-    const d=-1.07+i*.135
-    for(let j=0;j<51;j++){
-      const x=-3.48+(i%2)*.067+j*.136
-      const p=(a:number,b:number)=>at(x+a,.011,d+b)
-      k.near.quad(p(.004,.004),p(.132,.006),p(.131,.129),p(.007,.131),
-        tint[(i*31+j*j*13+(i+5)*j*7+Math.floor(j*.36))%tint.length])
+    const edge=(j:number)=>-3.48+j*(6.96/51)+(j>0&&j<51?.058*(i%2)+.014*(rng()-.5):0)
+    let start=edge(0)
+    for(let j=1;j<=51;j++){
+      const end=edge(j),a=start+.004,b=end-.004
+      const p=(x:number,row:number,gap:number)=>at(x,.011,joint(row,x)+gap)
+      k.near.quad(p(a,i,.004),p(b,i,.004),p(b,i+1,-.004),p(a,i+1,-.004),
+        tint[Math.floor(rng()*tint.length)])
+      start=end
     }
   }
   for(let i=1;i<12;i++){

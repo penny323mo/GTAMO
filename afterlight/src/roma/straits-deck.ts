@@ -1,3 +1,4 @@
+import {alignedCarvalho,carvalhoSection} from './straits-carvalho.ts'
 import {marinePart} from '../world/marine-roads.ts'
 import type {Elevations} from '../world/street.ts'
 import {clamp,distance,type Road} from '../world/types.ts'
@@ -16,7 +17,7 @@ function trim(fine:Trims,z:number){
 // girder cap, belly and coping, including real openings at merge ramps.
 function section(b:Form,fine:Form,lights:Form,run:Run,a:Station,c:Station){
   const {id}=run,gov=id==='carvalho',sai=id==='saiVan',mac=id==='macau'
-  const z=(a.z+c.z)/2,thick=gov?1.07:mac?2.52:1.74
+  const z=(a.z+c.z)/2,thick=mac?2.52:1.74
   const cover=sai&&z>180&&z<1750
   const slot=sai&&!cover
   const lower=cover?7.15:0
@@ -44,10 +45,12 @@ function section(b:Form,fine:Form,lights:Form,run:Run,a:Station,c:Station){
     const wa=k*half(a),wc=k*half(c)
     const sectionBand=(u:number,v:number,h:number,j:number,clr:number)=>
       b.quad(a.p(wa*u,h),c.p(wc*u,h),c.p(wc*v,j),a.p(wa*v,j),clr)
-    sectionBand(1,slot?.48:0,-.25,-.25,0x828584)
-    sectionBand(1,1,-.42,-.25,outer)
-    sectionBand(1,.81,-.42,-thick,0x909899)
-    sectionBand(.81,slot?.48:0,-thick,-thick,dark)
+    if(!gov){
+      sectionBand(1,slot?.48:0,-.25,-.25,0x828584)
+      sectionBand(1,1,-.42,-.25,outer)
+      sectionBand(1,.81,-.42,-thick,0x909899)
+      sectionBand(.81,slot?.48:0,-thick,-thick,dark)
+    }
     if(cover){
       sidewall(k*.76,k*.67,-lower-.12,-lower-1.25,0x969b99)
       // The lower weather lanes occupy the inside of the concrete box.
@@ -94,13 +97,11 @@ function section(b:Form,fine:Form,lights:Form,run:Run,a:Station,c:Station){
       const u=k*(a.w-.37)
       fine.quad(a.p(u,.43,.4),a.p(u,.43,.86),a.p(u,.61,.86),a.p(u,.61,.4),0xc79b50)
     }
-    if(gov){
-      edge(1.22,0,.14,.14,0xbebfb8)
-      edge(1.22,1.22,-.25,.14,0x93978c)
+    if(!gov){
+      edge(0,0,-.25,lip,outer)
+      edge(0,.36,lip,lip,0xe5e1d3)
+      edge(.36,.36,lip,-.24,0xb9bcb5)
     }
-    edge(0,0,-.25,lip,outer)
-    edge(0,.36,lip,lip,0xe5e1d3)
-    edge(.36,.36,lip,gov?.14:-.24,0xb9bcb5)
     if(mac){
       edge(.08,.08,.73,2.24,0x507c99)
       edge(.08,.08,2.24,2.4,0xc4d3d9)
@@ -145,9 +146,14 @@ function lantern(b:Form,lights:Form,run:Run,s:Station,k:number){
   // its housing and the pool share the very same point above the outer lane.
   const span=run.id==='macau'?6.94:run.id==='saiVan'?4.76:2.355
   const over=(extra:number,y:number)=>s.p(o-k*(span+extra),h+y)
-  const foot=s.p(o,.13),cap=s.p(o,h),head=over(-.595,.76)
-  member(b,foot,cap,.127,0x8a979b,.083)
-  member(b,cap,head,.091,0x9fa7a5,.077)
+  const foot=s.p(o,.13),cap=s.p(o,gov?h-.52:h),head=over(-.595,.76)
+  member(b,foot,cap,gov?.104:.127,gov?0xb5bcb8:0x8a979b,.083)
+  if(gov){
+    const bend=over(-1.91,.28),arm=over(-1.37,.59)
+    member(b,cap,bend,.086,0xb5bcb8,.079)
+    member(b,bend,arm,.079,0xb5bcb8,.071)
+    member(b,arm,head,.071,0xb5bcb8,.065)
+  }else member(b,cap,head,.091,0x9fa7a5,.077)
   if(span>4)member(b,s.p(o,h-1.19),over(-span*.32,.54),.065,0x8c9291,.05)
   member(b,head,over(.565,.74),.212,0x747f80,.123)
   member(lights,over(-.525,.6),over(.525,.58),.148,0xffd291,.114)
@@ -160,18 +166,24 @@ export function deck(b:Form,lights:Form,fine:Trims,run:Run){
   for(let j=1;j<sections.length;j++){
     const first=sections[j-1],length=sections[j]-first
     const steps=Math.ceil(length/15)
-    let a=at(first)
+    let a=at(first),shell=a
     for(let i=1;i<=steps;i++){
       const c=at(i===steps?sections[j]:first+length*i/steps)
+      if(id==='carvalho'&&!alignedCarvalho(shell,a,c)){
+        carvalhoSection(b,shell,a)
+        shell=a
+      }
       section(b,trim(fine,(a.z+c.z)*.5),lights,run,a,c)
       a=c
     }
+    if(id==='carvalho')carvalhoSection(b,shell,a)
   }
   const fixtures=[]
   const interval=id==='carvalho'?34:39
   for(let z=start+12,i=0;z<end;z+=interval,i++){
     if(id==='saiVan'&&z>338&&z<550||id==='macau'&&z>410&&z<915)continue
-    fixtures.push(lantern(b,lights,run,at(z),i%2===0?-1:1))
+    // The old bridge has a single line of curved masts on the east walk.
+    fixtures.push(lantern(b,lights,run,at(z),id==='carvalho'||i%2===1?1:-1))
   }
   return fixtures
 }
