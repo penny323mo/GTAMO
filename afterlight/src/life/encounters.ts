@@ -53,6 +53,7 @@ class Encounters{
     if((old&&hit.impulse>old.impulse)||(!old&&this.impacts.size<32))this.impacts.set(hit.id,{...hit})
   }
   private move?:Motion
+  private approach?:{move:Motion;who:Person;anchor:Vec3}
   private stoppedKick?:{move:Motion;room:number}
   // Exactly one follow-up edge during recovery. A held button never adds an edge.
   private buffered=0
@@ -121,12 +122,15 @@ class Encounters{
     this.playerPose=pose('talk',bearing(p,who),age%96,0,96,0)
     this.poses.set(who.id,pose('talk',bearing(who,p),age%96,0,96,0))
   }
+  private inLine(p:Player,n:Person,name:MoveName,yaw:number,d:number){
+    return (d<.08||
+      (n.x-p.x)*Math.sin(yaw)+(n.z-p.z)*Math.cos(yaw)>=.52*d)&&this.clear(p,n,name==='kick'?.87:1.17)
+  }
   private validTarget(p:Player,n:Person,name:MoveName,yaw:number){
     if(!available(n)||this.others.get(n.id)?.hp===0)return false
     const d=distance(p,n)
-    if(name==='kick'&&d<=moves.kick[3]&&!kickPlan({gap:d,rise:n.y-p.y},this.kickScale()).reachable)return false
-    return d<=moves[name][3]&&(d<.08||
-      (n.x-p.x)*Math.sin(yaw)+(n.z-p.z)*Math.cos(yaw)>=.52*d)&&this.clear(p,n,name==='kick'?.87:1.17)
+    if(d>moves[name][3]||!this.inLine(p,n,name,yaw,d))return false
+    return name!=='kick'||kickPlan({gap:d,rise:n.y-p.y},this.kickScale()).reachable
   }
   private select(p:Player,people:readonly Person[],name:MoveName,yaw:number){
     let best:Person|undefined,d=Infinity
@@ -165,7 +169,7 @@ class Encounters{
     }
     this.impacts.clear()
   }
-  private command(p:Player,people:readonly Person[],input:EncounterInput,down:number){
+  private command(p:Player,people:readonly Person[],input:EncounterInput,down:number,previous?:Person){
     const yaw=Number.isFinite(input.yaw)?input.yaw!:p.yaw
     const guarding=input.guard&&!this.guardLatch
     if(this.move?.name==='guard'){
@@ -197,6 +201,13 @@ class Encounters{
     this.chat=undefined;this.counter=undefined
     this.focus=name==='kick'||name==='strike'?this.select(p,people,name,yaw):undefined
     this.move=start(name,yaw,this.focus?.id)
+    if(name==='strike'&&!this.focus&&!this.last&&previous&&p.speed&&p.speed>0&&Number.isFinite(p.speed)){
+      const q=this.others.get(previous.id),d=distance(p,previous)
+      if(q?.hostile&&q.who===previous&&d>moves.strike[3]&&d<=moves.strike[3]+p.speed*2/60){
+        const {x,y,z}=q.who
+        this.approach={move:this.move,who:q.who,anchor:{x,y,z}}
+      }
+    }
     if(this.focus&&this.last?.who===this.focus){
       if(!this.last.offhand)this.move.offhand=true
       else if(name==='strike'&&this.last.fists===2)this.move.bodyHook=true
@@ -216,6 +227,19 @@ class Encounters{
   }
   private swing(p:Player,people:readonly Person[]){
     const m=this.move
+    // Only the opponent already engaged at the button edge can be carried
+    // across the first two braking ticks. The player must reach both the
+    // original position and the actual resident before the punch can aim.
+    if(this.approach){
+      const {move,who,anchor}=this.approach
+      const d=distance(p,who),state=this.others.get(who.id)
+      if(!m||m!==move||m.age>2||!people.includes(who)||!available(who)||
+        !state?.hostile||state.who!==who||!this.inLine(p,who,'strike',m.yaw,d)||
+        (this.room(p,bearing(p,who),false)??Infinity)+.004<d)this.approach=undefined
+      else if(d<=moves.strike[3]&&distance(p,anchor)<=moves.strike[3]&&Math.abs(p.y-anchor.y)<=.76){
+        this.focus=who;m.target=who.id;this.approach=undefined
+      }
+    }
     if(!m)return
     this.playerPose=sample(m)
     if(moves[m.name][4]===0)return
@@ -368,7 +392,9 @@ class Encounters{
   private frame(p:Player,people:readonly Person[],input:EncounterInput,down:number){
     this.impactFrame=false
     this.poses.clear();this.playerPose=undefined
-    const hud=this.hud
+    const hud=this.hud,prior=hud.targetId===undefined?undefined:this.others.get(hud.targetId)
+    // A street slot can be recycled and hit by a projectile in this very frame.
+    const previous=prior?.hostile?prior.who:undefined
     hud.dialogue='';hud.targetId=undefined;hud.targetHp=undefined
     if(hud.impact&&--hud.impact.frames<=0)hud.impact=undefined
     if(this.last&&(--this.last.left<=0||!people.includes(this.last.who)||!available(this.last.who))){
@@ -394,7 +420,7 @@ class Encounters{
     }
     if(this.move?.name==='down')this.impacts.clear()
     else this.projectiles(p,people)
-    this.command(p,people,input,down)
+    this.command(p,people,input,down,previous)
     if(!this.move&&!this.busy)this.talk(p,people,!!(down&button.talk))
     this.swing(p,people)
     this.respond(p)
@@ -408,7 +434,7 @@ class Encounters{
     this.turns.clear()
     this.poses.clear();this.others.clear();this.impacts.clear()
     this.buffered=0;this.last=undefined;this.victim=undefined;this.hud.impact=undefined
-    this.move=undefined;this.focus=undefined;this.playerPose=undefined
+    this.move=undefined;this.focus=undefined;this.approach=undefined;this.playerPose=undefined
     this.chat=undefined;this.counter=undefined;this.message=''
     // Keep held edges latched until release, including a press between two ticks.
     this.guardLatch=!!(this.pressed&button.guard)

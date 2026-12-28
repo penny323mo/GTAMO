@@ -1,0 +1,688 @@
+{
+  "baseline": "21f3484710f83dfb255d0c90316cf1208dec78c2",
+  "physicalDevice": false,
+  "streetReleaseCredit": 0,
+  "scope": "Isolated 60Hz rig simulation in browser, original clothes, 30fps captures. Not frame pacing.",
+  "clips": {
+    "turn": {
+      "comparisonSha256": "266a7e456ac5e77db24bd39f7f41685a0e01a3c7179f4831b9656ac508cf18aa",
+      "comparison": {
+        "format": 1,
+        "runner": "aa3c13a81d967f3a68a340e2ef5858e1432a3c91d523c150d2fd78d4cb72c445",
+        "view": "a280e213240ee694e5bd9fe7ae63838dbef10d1541ebfe205c461357e5d13ec5",
+        "route": "ef27688abbd6396a10ec2ba9f2474bcf0e6b568156fc44cff0db62b2c5eaab9f",
+        "pivot": true,
+        "brake": false,
+        "mode": "comparison",
+        "input": "77465d22e25e367410a9c8e7b03aeaf989c5a5fbd129779e5c1e86cf3e70b286",
+        "timeline": "3866784999ed99f56eb2ae49cb88bfd53a42b788d27a3c6bd6a2f2def9dc694f",
+        "panels": [
+          {
+            "label": "Before",
+            "report": "d359cb3ba70cb4953f38d77981ba6ec99ecb4ceb5175ec4fe6b0633fd478c873",
+            "movie": "5c4196d40bd82f7c8dd050fc89bf21f2349a6209736b365e85afb67b45284f79",
+            "metrics": {
+              "pivots": [
+                {
+                  "start": 72,
+                  "speed": 2.2,
+                  "worstSlip": 75.00825,
+                  "peak": 55.34688,
+                  "flightMs": 233.33333333333334,
+                  "support": 24
+                },
+                {
+                  "start": 222,
+                  "speed": 2.2,
+                  "worstSlip": 24.20539,
+                  "peak": 53.46679,
+                  "flightMs": 250,
+                  "support": 24
+                },
+                {
+                  "start": 372,
+                  "speed": 1.4,
+                  "worstSlip": 12.84397,
+                  "peak": 40.3215,
+                  "flightMs": 216.66666666666666,
+                  "support": 38
+                },
+                {
+                  "start": 522,
+                  "speed": 1.4,
+                  "worstSlip": 14.57781,
+                  "peak": 44.62472,
+                  "flightMs": 100,
+                  "support": 40
+                }
+              ]
+            }
+          },
+          {
+            "label": "After",
+            "report": "c0f89e4da82655a3157c74fc27973e8d4c796ac7bac9cd1f570503ae850ec108",
+            "movie": "48dd12606c5bbaca168ee6ff3f6e7aa1b1319b79cd05b5c9fea4fab5fbceb750",
+            "metrics": {
+              "pivots": [
+                {
+                  "start": 72,
+                  "speed": 2.2,
+                  "worstSlip": 3.50279,
+                  "peak": 29.74429,
+                  "flightMs": 66.66666666666667,
+                  "support": 43
+                },
+                {
+                  "start": 222,
+                  "speed": 2.2,
+                  "worstSlip": 0.3014,
+                  "peak": 29.74429,
+                  "flightMs": 66.66666666666667,
+                  "support": 44
+                },
+                {
+                  "start": 372,
+                  "speed": 1.4,
+                  "worstSlip": 3.16356,
+                  "peak": 29.74429,
+                  "flightMs": 66.66666666666667,
+                  "support": 44
+                },
+                {
+                  "start": 522,
+                  "speed": 1.4,
+                  "worstSlip": 3.29132,
+                  "peak": 36.03023,
+                  "flightMs": 66.66666666666667,
+                  "support": 44
+                }
+              ]
+            }
+          }
+        ],
+        "stream": {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 720,
+          "avg_frame_rate": "30/1",
+          "duration": "10.000000",
+          "nb_frames": "300"
+        },
+        "movie": "bd3e0607401f1ec2d61c4d22baa643913b7a14a764566ca47de202963c6aa7ba",
+        "sheet": "a81b22b9dba7ee8fc7145940ec2fd659f11eb49cdad257e151600b5d30ef0b99",
+        "sheetTicks": [
+          72,
+          84,
+          94,
+          222,
+          236,
+          248,
+          372,
+          386,
+          522,
+          536
+        ],
+        "physicalDevice": false
+      },
+      "decoded": {
+        "codec_name": "h264",
+        "width": 1080,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "duration": "10.000000",
+        "nb_read_frames": "300"
+      },
+      "sources": [
+        {
+          "trace": "d221e968c14f353aca7860325a2e7146979d9d49f3ce95a356ab3b405f128fe5",
+          "body": {
+            "version": 1,
+            "face": 0,
+            "eyes": 0,
+            "nose": 0,
+            "mouth": 0,
+            "ears": 0,
+            "hair": 5,
+            "skin": 2,
+            "hairColor": 0,
+            "iris": 0,
+            "shirt": 0,
+            "pants": 6,
+            "shoes": 3,
+            "bag": 7,
+            "height": 179,
+            "build": -8,
+            "shoulders": 8,
+            "muscle": 28
+          },
+          "source": "eff265ffb2f764db90e8cabfa48d2c780043aeb664b99513ae99b3fd34b49358",
+          "decoded": {
+            "codec_name": "h264",
+            "width": 540,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "10.000000",
+            "nb_read_frames": "300"
+          },
+          "ticks": 600,
+          "verifiedPNGs": 300
+        },
+        {
+          "trace": "27bd6aed66d06a86f921079df984b5afc8d6265fabd3fba1c526a37ffac8938e",
+          "body": {
+            "version": 1,
+            "face": 0,
+            "eyes": 0,
+            "nose": 0,
+            "mouth": 0,
+            "ears": 0,
+            "hair": 5,
+            "skin": 2,
+            "hairColor": 0,
+            "iris": 0,
+            "shirt": 0,
+            "pants": 6,
+            "shoes": 3,
+            "bag": 7,
+            "height": 179,
+            "build": -8,
+            "shoulders": 8,
+            "muscle": 28
+          },
+          "source": "2929bb65d02ee45658478751725ea8a092bf51e4930fd0715e1337d82151e01f",
+          "decoded": {
+            "codec_name": "h264",
+            "width": 540,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "10.000000",
+            "nb_read_frames": "300"
+          },
+          "ticks": 600,
+          "verifiedPNGs": 300
+        }
+      ]
+    },
+    "run": {
+      "comparisonSha256": "7255e80bd972f5f2cc306ce7a2695e32d2fafcdded215d7532770b05aa40b051",
+      "comparison": {
+        "format": 1,
+        "runner": "aa3c13a81d967f3a68a340e2ef5858e1432a3c91d523c150d2fd78d4cb72c445",
+        "view": "a280e213240ee694e5bd9fe7ae63838dbef10d1541ebfe205c461357e5d13ec5",
+        "route": "ef27688abbd6396a10ec2ba9f2474bcf0e6b568156fc44cff0db62b2c5eaab9f",
+        "pivot": false,
+        "brake": false,
+        "mode": "comparison",
+        "input": "0c0a3f04dc6374ac5d49a49994406f06744e2e86beaee8009087f86efd38eab3",
+        "timeline": "ad1a54eae511fc82c43d821ee28273a2dd3c52403748b140bebf6787a5a5690f",
+        "panels": [
+          {
+            "label": "Before",
+            "report": "3c6c90640b1d0bd5452c487449578ebfc4d555c8e6de76b55dd062855dab8cb8",
+            "movie": "8ddc917cfe8c2f7894d7c81a021904b6350aff89e50e9d6d73832b773d731c16",
+            "metrics": {
+              "cycles": [
+                {
+                  "shot": 0,
+                  "turns": 1.61
+                },
+                {
+                  "shot": 1,
+                  "turns": 1.61
+                },
+                {
+                  "shot": 2,
+                  "turns": 1.61
+                },
+                {
+                  "shot": 4,
+                  "turns": 1.618
+                },
+                {
+                  "shot": 5,
+                  "turns": 1.618
+                },
+                {
+                  "shot": 6,
+                  "turns": 1.618
+                }
+              ],
+              "margins": [
+                [
+                  "horizontal",
+                  0.20323
+                ],
+                [
+                  "vertical",
+                  0.10673
+                ]
+              ],
+              "L": {
+                "plantedPairs": 202,
+                "worstPlantedSlip": {
+                  "i": 590,
+                  "v": 0
+                },
+                "minSoleMm": 0,
+                "minKneeOutMm": 102.92,
+                "contactPairs": 239,
+                "slip95Mm": 4.06611,
+                "worstSlip": {
+                  "i": 185,
+                  "v": 10.76831
+                }
+              },
+              "R": {
+                "plantedPairs": 213,
+                "worstPlantedSlip": {
+                  "i": 599,
+                  "v": 0
+                },
+                "minSoleMm": 0,
+                "minKneeOutMm": 74.10348,
+                "contactPairs": 236,
+                "slip95Mm": 1.54436,
+                "worstSlip": {
+                  "i": 383,
+                  "v": 9.94563
+                }
+              }
+            }
+          },
+          {
+            "label": "After",
+            "report": "60e758c2a14ef71e3772600181c125352cce5336e7565ad78a4e5549878b632f",
+            "movie": "fba5eefd0478c5cad051d2f31ba232520162f985a5aa63a4046369c99c50373b",
+            "metrics": {
+              "cycles": [
+                {
+                  "shot": 0,
+                  "turns": 1.61
+                },
+                {
+                  "shot": 1,
+                  "turns": 1.61
+                },
+                {
+                  "shot": 2,
+                  "turns": 1.61
+                },
+                {
+                  "shot": 4,
+                  "turns": 1.618
+                },
+                {
+                  "shot": 5,
+                  "turns": 1.618
+                },
+                {
+                  "shot": 6,
+                  "turns": 1.618
+                }
+              ],
+              "margins": [
+                [
+                  "horizontal",
+                  0.20323
+                ],
+                [
+                  "vertical",
+                  0.10673
+                ]
+              ],
+              "L": {
+                "plantedPairs": 202,
+                "worstPlantedSlip": {
+                  "i": 590,
+                  "v": 0
+                },
+                "minSoleMm": 0,
+                "minKneeOutMm": 102.91877,
+                "contactPairs": 239,
+                "slip95Mm": 3.52779,
+                "worstSlip": {
+                  "i": 185,
+                  "v": 10.76831
+                }
+              },
+              "R": {
+                "plantedPairs": 213,
+                "worstPlantedSlip": {
+                  "i": 599,
+                  "v": 0
+                },
+                "minSoleMm": 0,
+                "minKneeOutMm": 74.10348,
+                "contactPairs": 236,
+                "slip95Mm": 1.18658,
+                "worstSlip": {
+                  "i": 207,
+                  "v": 9.29786
+                }
+              }
+            }
+          }
+        ],
+        "stream": {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 720,
+          "avg_frame_rate": "30/1",
+          "duration": "10.000000",
+          "nb_frames": "300"
+        },
+        "movie": "5d6c2b7133fe59a89617fb9eb631b56b8773d8de34dd8e1143798795e9da7252",
+        "sheet": "2fcbd1016420fe26726c97413d2c79b5757528a8caefbc497737adab0ba5fce2",
+        "sheetTicks": [
+          30,
+          90,
+          180,
+          240,
+          300,
+          360,
+          420,
+          456,
+          510,
+          582
+        ],
+        "physicalDevice": false
+      },
+      "decoded": {
+        "codec_name": "h264",
+        "width": 1080,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "duration": "10.000000",
+        "nb_read_frames": "300"
+      },
+      "sources": [
+        {
+          "trace": "e7694d115ea2f1531064cad4b1ba5145f60dd660b865082d02c7d67ea3fe68dc",
+          "body": {
+            "version": 1,
+            "face": 0,
+            "eyes": 0,
+            "nose": 0,
+            "mouth": 0,
+            "ears": 0,
+            "hair": 5,
+            "skin": 2,
+            "hairColor": 0,
+            "iris": 0,
+            "shirt": 0,
+            "pants": 6,
+            "shoes": 3,
+            "bag": 7,
+            "height": 179,
+            "build": -8,
+            "shoulders": 8,
+            "muscle": 28
+          },
+          "source": "eff265ffb2f764db90e8cabfa48d2c780043aeb664b99513ae99b3fd34b49358",
+          "decoded": {
+            "codec_name": "h264",
+            "width": 540,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "10.000000",
+            "nb_read_frames": "300"
+          },
+          "ticks": 600,
+          "verifiedPNGs": 300
+        },
+        {
+          "trace": "2c36de3889fe7bfca34f016572f0fd551fcb55efa5ce1353031235127fafdc4a",
+          "body": {
+            "version": 1,
+            "face": 0,
+            "eyes": 0,
+            "nose": 0,
+            "mouth": 0,
+            "ears": 0,
+            "hair": 5,
+            "skin": 2,
+            "hairColor": 0,
+            "iris": 0,
+            "shirt": 0,
+            "pants": 6,
+            "shoes": 3,
+            "bag": 7,
+            "height": 179,
+            "build": -8,
+            "shoulders": 8,
+            "muscle": 28
+          },
+          "source": "2929bb65d02ee45658478751725ea8a092bf51e4930fd0715e1337d82151e01f",
+          "decoded": {
+            "codec_name": "h264",
+            "width": 540,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "10.000000",
+            "nb_read_frames": "300"
+          },
+          "ticks": 600,
+          "verifiedPNGs": 300
+        }
+      ]
+    },
+    "brake": {
+      "comparisonSha256": "c99a6199af2e164c179d7f81b9d534fcf02183d758e893ae20c2d374a86d4bbf",
+      "comparison": {
+        "format": 1,
+        "runner": "aa3c13a81d967f3a68a340e2ef5858e1432a3c91d523c150d2fd78d4cb72c445",
+        "view": "a280e213240ee694e5bd9fe7ae63838dbef10d1541ebfe205c461357e5d13ec5",
+        "route": "ef27688abbd6396a10ec2ba9f2474bcf0e6b568156fc44cff0db62b2c5eaab9f",
+        "pivot": false,
+        "brake": true,
+        "mode": "comparison",
+        "input": "a77689697980ebf081f2ae403f24dbeea57fa9527b7ae7aa19a9ba95b8a0181b",
+        "timeline": "3866784999ed99f56eb2ae49cb88bfd53a42b788d27a3c6bd6a2f2def9dc694f",
+        "panels": [
+          {
+            "label": "Before",
+            "report": "b791eb05cf61790b92ff22a48e6eca8eaff45925a5421e4fdcd73f698411d582",
+            "movie": "796461e5560fb17be947429b3953271dfacc88d90083686a5642367f4774a891",
+            "metrics": {
+              "stops": [
+                {
+                  "turn": 42,
+                  "release": 47,
+                  "idle": 54,
+                  "speed": 5.4,
+                  "degrees": -180,
+                  "worstSlip": 6.63102,
+                  "worstPlant": 0,
+                  "stationary": 38
+                },
+                {
+                  "turn": 216,
+                  "release": 221,
+                  "idle": 228,
+                  "speed": 5.4,
+                  "degrees": 180,
+                  "worstSlip": 20.00559,
+                  "worstPlant": 0,
+                  "stationary": 43
+                },
+                {
+                  "turn": 378,
+                  "release": 383,
+                  "idle": 390,
+                  "speed": 5.4,
+                  "degrees": 180,
+                  "worstSlip": 19.26372,
+                  "worstPlant": 0,
+                  "stationary": 43
+                },
+                {
+                  "turn": 516,
+                  "release": 521,
+                  "idle": 525,
+                  "speed": 3.6,
+                  "degrees": 135,
+                  "worstSlip": 44.73799,
+                  "worstPlant": 0,
+                  "stationary": 45
+                }
+              ]
+            }
+          },
+          {
+            "label": "After",
+            "report": "06a49620abccbd4d292571e913c44305b528c864e67f520823ef46cba7e4cebe",
+            "movie": "a6574db52668f4746de74baf41ade28a3a0110fa1b91c9209aa2ca2108915e0f",
+            "metrics": {
+              "stops": [
+                {
+                  "turn": 42,
+                  "release": 47,
+                  "idle": 54,
+                  "speed": 5.4,
+                  "degrees": -180,
+                  "worstSlip": 1.31532,
+                  "worstPlant": 0,
+                  "stationary": 44
+                },
+                {
+                  "turn": 216,
+                  "release": 221,
+                  "idle": 228,
+                  "speed": 5.4,
+                  "degrees": 180,
+                  "worstSlip": 1.6313,
+                  "worstPlant": 0,
+                  "stationary": 48
+                },
+                {
+                  "turn": 378,
+                  "release": 383,
+                  "idle": 390,
+                  "speed": 5.4,
+                  "degrees": 180,
+                  "worstSlip": 0.35587,
+                  "worstPlant": 0,
+                  "stationary": 43
+                },
+                {
+                  "turn": 516,
+                  "release": 521,
+                  "idle": 525,
+                  "speed": 3.6,
+                  "degrees": 135,
+                  "worstSlip": 0.40049,
+                  "worstPlant": 0,
+                  "stationary": 46
+                }
+              ]
+            }
+          }
+        ],
+        "stream": {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 720,
+          "avg_frame_rate": "30/1",
+          "duration": "10.000000",
+          "nb_frames": "300"
+        },
+        "movie": "e8d1575066f4a2ffdaa917e55ccdeb973163cd01d795ec82bc803b4ceaf6c67c",
+        "sheet": "6a8a761e08535d17e56b9d1ca1ec80f2c3da32823288c3ce52a3f7589f8b7c2b",
+        "sheetTicks": [
+          42,
+          54,
+          62,
+          216,
+          230,
+          238,
+          378,
+          392,
+          516,
+          528
+        ],
+        "physicalDevice": false
+      },
+      "decoded": {
+        "codec_name": "h264",
+        "width": 1080,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "duration": "10.000000",
+        "nb_read_frames": "300"
+      },
+      "sources": [
+        {
+          "trace": "d6a540ded1b2c0806a3d256a7c79641249d8684dcd013ed2249aa6b25c8c02c0",
+          "body": {
+            "version": 1,
+            "face": 0,
+            "eyes": 0,
+            "nose": 0,
+            "mouth": 0,
+            "ears": 0,
+            "hair": 5,
+            "skin": 2,
+            "hairColor": 0,
+            "iris": 0,
+            "shirt": 0,
+            "pants": 6,
+            "shoes": 3,
+            "bag": 7,
+            "height": 179,
+            "build": -8,
+            "shoulders": 8,
+            "muscle": 28
+          },
+          "source": "eff265ffb2f764db90e8cabfa48d2c780043aeb664b99513ae99b3fd34b49358",
+          "decoded": {
+            "codec_name": "h264",
+            "width": 540,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "10.000000",
+            "nb_read_frames": "300"
+          },
+          "ticks": 600,
+          "verifiedPNGs": 300
+        },
+        {
+          "trace": "577f47d519046822dfbd4f628b008906ea25d72a898e802cf6341f34e9a1e69c",
+          "body": {
+            "version": 1,
+            "face": 0,
+            "eyes": 0,
+            "nose": 0,
+            "mouth": 0,
+            "ears": 0,
+            "hair": 5,
+            "skin": 2,
+            "hairColor": 0,
+            "iris": 0,
+            "shirt": 0,
+            "pants": 6,
+            "shoes": 3,
+            "bag": 7,
+            "height": 179,
+            "build": -8,
+            "shoulders": 8,
+            "muscle": 28
+          },
+          "source": "2929bb65d02ee45658478751725ea8a092bf51e4930fd0715e1337d82151e01f",
+          "decoded": {
+            "codec_name": "h264",
+            "width": 540,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "10.000000",
+            "nb_read_frames": "300"
+          },
+          "ticks": 600,
+          "verifiedPNGs": 300
+        }
+      ]
+    }
+  }
+}

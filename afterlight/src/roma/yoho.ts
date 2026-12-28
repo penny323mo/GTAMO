@@ -8,7 +8,8 @@ import {type Form} from './furnish-form.ts'
 import {Panels,ox,oz,yaw,local} from './yoho-profile.ts'
 import {makeYohoAtlas} from './yoho-glass.ts'
 import {tower} from './yoho-tower.ts'
-import {podium} from './yoho-podium.ts'
+import {podium,podiumDeck} from './yoho-podium.ts'
+import {trackRainRoof} from '../render/rain-cover.ts'
 import {terrace} from './yoho-terrace.ts'
 import {approach} from './yoho-approach.ts'
 
@@ -38,6 +39,7 @@ export function createYoho(data:Scenery){
   if(checked(data)){
     const q=new Panels()
     claimed.add(hotel)
+    trackRainRoof(root,plan,podiumDeck)
     podium(q,colliders,plan.map(local));tower(q);terrace(q);approach(data,q,approachColliders)
     const common={vertexColors:true,side:DoubleSide}
     const map=makeYohoAtlas(),emissiveMap=map.clone()

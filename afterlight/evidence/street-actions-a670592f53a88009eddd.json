@@ -1,0 +1,961 @@
+{
+  "title": "GTAmo",
+  "build": "a670592f53a88009eddd",
+  "manifest": "05fe74809f91667610af6b1029a699f935b69de76f9c33329507cf7808e0e1be",
+  "timestamp": "2026-12-28T03:57:46.921221+00:00",
+  "localTests": [
+    "ℹ tests 2078",
+    "ℹ pass 2078",
+    "ℹ fail 0",
+    "ℹ skipped 0",
+    "Verified build a670592f53a88009eddd 61 immutable payloads"
+  ],
+  "formalStreets": 0,
+  "requiredStreets": 200,
+  "physicalDevice": false,
+  "method": "Uninterrupted loopback runs of the sealed build. The same 25 Hz packet timestamps must survive conversion. Adjacent luma checks compare every decoded frame, including the opening. No claims of real-device speed, ergonomic or visual acceptance. Simulation updates without a separate draw remain listed in absent.",
+  "mocap": {
+    "bake": "10f089cbe92dd85d3b93410bb207343cf68b9832c6163e15e7e506c0ec406d25",
+    "curves": "a442309f08b0c9458661d7fc981c9e80de76b91937c731d31d0dfb83f85114a4",
+    "description": "Retargeted walk and treadmill run. Combat and vehicle animations are independently authored procedural poses."
+  },
+  "recordings": [
+    {
+      "scenario": "stride",
+      "engine": "webkit",
+      "report": "08984215b9a5277d074d74e7b97105156e74919ef5c4913ddeb211163e154fbc",
+      "script": "53ec656c2cfc8b610ee013ad0f7f3edad505628f10aab76ecee568234438a90a",
+      "source": "092a86f3ec734766073a1bca5387c82d1dceedc8e1fab3f52379e364f004a253",
+      "mp4": "2b82417127bbb57c3465af571d8011b0a08aaee34dcac19c98e5dff310b3a1a6",
+      "seconds": 17.76,
+      "decoded": 444,
+      "adjacentPairs": 443,
+      "ptsMatch": true,
+      "medianChange": 5.29,
+      "peakChange": 55.7086,
+      "peakChangeAt": 3.24,
+      "movement": {
+        "frames": 808,
+        "actions": {
+          "idle": 132,
+          "walk": 381,
+          "run": 295
+        },
+        "peakSpeed": 5.400000214576721,
+        "metres": 37.761982199131005,
+        "maxTurn": 3.141592653589793,
+        "maxFrameStep": 0.18000000715255737,
+        "elapsedMs": 13445
+      }
+    },
+    {
+      "scenario": "strike",
+      "engine": "webkit",
+      "report": "5cabefde1afd3c1a577094274024a71699c12bcb581b167359a682f15b627d0f",
+      "script": "3ce0ca45cd9d81a63a03375eb6409bc34796e69933b2ef4e9addccc40efdc5f0",
+      "source": "3ddb06573dbbef2b41d0b0d68838907c53da5018fd19af7e97d447ff119baa0a",
+      "mp4": "a37528c234b4bea7bccb1029d10473c375453e451d054fd13d3019ae96e3cc5b",
+      "seconds": 8.16,
+      "decoded": 204,
+      "adjacentPairs": 203,
+      "ptsMatch": true,
+      "medianChange": 0.1379,
+      "peakChange": 55.7147,
+      "peakChangeAt": 2.88,
+      "aim": {
+        "trace": "e583139a50def8958585f9876f70a4fedbaecfa1ce3711ed9c73372b13ad042d",
+        "frames": 247,
+        "checks": [
+          {
+            "chain": 1,
+            "samples": 5,
+            "hand": "RightHand",
+            "first": 98,
+            "gap": 1.3142528969098245e-05,
+            "firstGap": 1.3142528969098245e-05,
+            "knuckle": 0.004682481071687627
+          },
+          {
+            "chain": 2,
+            "samples": 3,
+            "hand": "LeftHand",
+            "first": 127,
+            "gap": 3.4896599245954554e-05,
+            "firstGap": 3.4896599245954554e-05,
+            "knuckle": 0.03684969154222291
+          },
+          {
+            "chain": 3,
+            "samples": 5,
+            "hand": "RightHand",
+            "first": 154,
+            "gap": 0.0009511607152439221,
+            "firstGap": 0.0009511607152439221,
+            "knuckle": 0.009614614013017298
+          },
+          {
+            "chain": 4,
+            "samples": 3,
+            "hand": "LeftHand",
+            "first": 184,
+            "gap": 4.386234186816591e-05,
+            "firstGap": 4.386234186816591e-05,
+            "knuckle": 0.03605255309397304
+          },
+          {
+            "chain": 5,
+            "samples": 4,
+            "hand": "RightHand",
+            "first": 212,
+            "gap": 0.0026606154690153013,
+            "firstGap": 0.0026606154690153013,
+            "knuckle": 0.03716691125064001
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "throw",
+      "engine": "webkit",
+      "report": "5cabefde1afd3c1a577094274024a71699c12bcb581b167359a682f15b627d0f",
+      "script": "3ce0ca45cd9d81a63a03375eb6409bc34796e69933b2ef4e9addccc40efdc5f0",
+      "source": "157ef590075a773204d63fc27ecccc6375b6b7f668daa9bd48cc80de5e575a08",
+      "mp4": "db0453b5515c239368165ba0f52ceb9005cfb04f845c905d1e25198b2feef5d1",
+      "seconds": 5.96,
+      "decoded": 149,
+      "adjacentPairs": 148,
+      "ptsMatch": true,
+      "medianChange": 0.0428,
+      "peakChange": 228.9601,
+      "peakChangeAt": 0.16,
+      "flight": [
+        [
+          "spawn",
+          2,
+          null
+        ],
+        [
+          "aim",
+          46,
+          null
+        ],
+        [
+          "before-throw",
+          48,
+          null
+        ],
+        [
+          "release",
+          73,
+          null
+        ],
+        [
+          "hit",
+          88,
+          52
+        ],
+        [
+          "feedback",
+          97,
+          52
+        ]
+      ]
+    },
+    {
+      "scenario": "duel",
+      "engine": "webkit",
+      "report": "cb93ac98d421cb7d3e0d197f4c398d2133527ec02e2138e4bbeca4671db52834",
+      "script": "7a8692fb8692ad31584225459ce469b90f7afc98fc0288ff40d09c7a16ada7e3",
+      "source": "c9a62f2d3ef494f787200f813a94ddd89113b6692ceab9ab6a34805d8ee31f2b",
+      "mp4": "f0f0e6d3002e4998a5dd414b6ccba6d8aaa9daf793d41ef4dd4257e9e4e273dd",
+      "seconds": 9.76,
+      "decoded": 244,
+      "adjacentPairs": 243,
+      "ptsMatch": true,
+      "medianChange": 0.0458,
+      "peakChange": 55.7129,
+      "peakChangeAt": 4.2,
+      "distanceCase": "edge",
+      "holds": "mouse",
+      "draws": 270,
+      "contacts": [
+        {
+          "kind": "kick",
+          "frame": 106,
+          "tick": 114,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "torso",
+            "knuckle": 0.20172130710877365,
+            "gap": 0.0008121327640628486,
+            "vertices": 188,
+            "triangles": 137
+          },
+          "hp": [
+            100,
+            100
+          ],
+          "targetHp": [
+            60,
+            38
+          ],
+          "absent": []
+        },
+        {
+          "kind": "reply",
+          "frame": 152,
+          "tick": 160,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "shirt",
+            "knuckle": 0.02543735863445212,
+            "gap": 0.00174790353327062,
+            "vertices": 232,
+            "triangles": 3582
+          },
+          "hp": [
+            100,
+            88
+          ],
+          "targetHp": [
+            38,
+            38
+          ],
+          "absent": []
+        },
+        {
+          "kind": "blocked",
+          "frame": 242,
+          "tick": 250,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "arms",
+            "knuckle": 0.0810211119997341,
+            "gap": 0.0010341296782383654,
+            "vertices": 232,
+            "triangles": 3459
+          },
+          "hp": [
+            88,
+            88
+          ],
+          "targetHp": [
+            38,
+            38
+          ],
+          "absent": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "duel",
+      "engine": "webkit",
+      "report": "f983048f5e76d0ccba48c43b82a7a44891c0d688c53fa515fecff7f5e31246bf",
+      "script": "7a8692fb8692ad31584225459ce469b90f7afc98fc0288ff40d09c7a16ada7e3",
+      "source": "9718de76ed4f6a064da2f56f3931e3c961680a72ab80d8c30d33ea763cba0001",
+      "mp4": "d73f5409746f9439672a857cbb183d04f2d82417d0e05426c8618475caaedf2f",
+      "seconds": 9.72,
+      "decoded": 243,
+      "adjacentPairs": 242,
+      "ptsMatch": true,
+      "medianChange": 0.0544,
+      "peakChange": 55.7069,
+      "peakChangeAt": 4.16,
+      "distanceCase": "near",
+      "holds": "mouse",
+      "draws": 273,
+      "contacts": [
+        {
+          "kind": "kick",
+          "frame": 109,
+          "tick": 117,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "torso",
+            "knuckle": 0.19523977474363502,
+            "gap": 7.240627861654005e-05,
+            "vertices": 188,
+            "triangles": 119
+          },
+          "hp": [
+            100,
+            100
+          ],
+          "targetHp": [
+            60,
+            38
+          ],
+          "absent": []
+        },
+        {
+          "kind": "reply",
+          "frame": 155,
+          "tick": 163,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "shirt",
+            "knuckle": 0.005707491178931894,
+            "gap": 0.0008649048276603529,
+            "vertices": 232,
+            "triangles": 3742
+          },
+          "hp": [
+            100,
+            88
+          ],
+          "targetHp": [
+            38,
+            38
+          ],
+          "absent": [
+            4
+          ]
+        },
+        {
+          "kind": "blocked",
+          "frame": 245,
+          "tick": 253,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "arms",
+            "knuckle": 0.08102077013010818,
+            "gap": 0.0010341136984970698,
+            "vertices": 232,
+            "triangles": 3442
+          },
+          "hp": [
+            88,
+            88
+          ],
+          "targetHp": [
+            38,
+            38
+          ],
+          "absent": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "pull",
+      "engine": "webkit",
+      "report": "7e9822a2b3ce8cc15c2aa6fcb105c3cab96e9712d67abb25c81c1e8d966974cc",
+      "script": "b4bb0ce16ab8c6b0fdb6d596220f52b0ca452de15a13820cd562c4a52c69b5e9",
+      "source": "6cc6e4feb73d5b22307b8803952791479f1c3ea31f8270389312f821a0695915",
+      "mp4": "8566c59298bb09b893e2797f88bcfbcb34fb99ab05e8375041b0b3b1adbbc258",
+      "seconds": 32.68,
+      "decoded": 817,
+      "adjacentPairs": 816,
+      "ptsMatch": true,
+      "medianChange": 0.1644,
+      "peakChange": 55.7675,
+      "peakChangeAt": 3.2,
+      "movement": {
+        "build": "a670592f53a88009eddd",
+        "sha256": "6cc6e4feb73d5b22307b8803952791479f1c3ea31f8270389312f821a0695915",
+        "duration": 32.68,
+        "captured": 817,
+        "rendered": 1710,
+        "driver": "webkit",
+        "physicalDevice": false,
+        "baseline": false,
+        "raw": "frames and seconds, metres, radians",
+        "phases": {
+          "approach": {
+            "first": 1085,
+            "last": 1277,
+            "count": 193,
+            "pageSeconds": 21.195,
+            "eyeStep": 0.8198363862866888,
+            "targetStep": 0.18883061938167428,
+            "bearingStep": 0.0968657734856857,
+            "orbitDegrees": 122.62914042972206,
+            "unsafe": 0
+          },
+          "pull": {
+            "first": 1278,
+            "last": 1372,
+            "count": 95,
+            "pageSeconds": 24.422,
+            "eyeStep": 0.3834186661186806,
+            "targetStep": 0.0596406335153669,
+            "bearingStep": 0.0792856496629768,
+            "orbitDegrees": 26.59888700122346,
+            "unsafe": 0
+          },
+          "vacant": {
+            "first": 1373,
+            "last": 1381,
+            "count": 9,
+            "pageSeconds": 26.074,
+            "eyeStep": 0.004863383631918028,
+            "targetStep": 0,
+            "bearingStep": 0,
+            "orbitDegrees": 0,
+            "unsafe": 0
+          },
+          "entry": {
+            "first": 1382,
+            "last": 1448,
+            "count": 67,
+            "pageSeconds": 26.218,
+            "eyeStep": 0.10818411946351572,
+            "targetStep": 0.05276970580778511,
+            "bearingStep": 0,
+            "orbitDegrees": 0,
+            "unsafe": 0
+          }
+        },
+        "boardingEyeStep": 0,
+        "motion": {
+          "latch": 1284,
+          "turn": 1285,
+          "grips": 31,
+          "maxRight": 0.033145687191899524,
+          "maxLeft": 0.03309931390348729,
+          "rightLanding": 1323,
+          "leftLanding": 1338,
+          "entry": 66,
+          "rootStep": 0.09050096652568063,
+          "firstMove": 0.7471264367816102,
+          "headingLoss": 0,
+          "lastLeaf": 0.0003171665775441035,
+          "settled": 1448
+        }
+      },
+      "sequence": [
+        [
+          "spawn",
+          4
+        ],
+        [
+          "roadside",
+          405
+        ],
+        [
+          "hail",
+          765
+        ],
+        [
+          "waiting",
+          1074
+        ],
+        [
+          "approach",
+          1085
+        ],
+        [
+          "pull-9",
+          1287
+        ],
+        [
+          "pull-34",
+          1311
+        ],
+        [
+          "pull-67",
+          1343
+        ],
+        [
+          "pull-87",
+          1362
+        ],
+        [
+          "vacant",
+          1373
+        ],
+        [
+          "seated",
+          1382
+        ],
+        [
+          "driving",
+          1519
+        ],
+        [
+          "alight",
+          1573
+        ],
+        [
+          "return",
+          1698
+        ]
+      ]
+    },
+    {
+      "scenario": "stride",
+      "engine": "chromium",
+      "report": "20c37e5e96bdcfca8850d33245ade452fed9dfc11f1e45ac38cd5a4413210eff",
+      "script": "53ec656c2cfc8b610ee013ad0f7f3edad505628f10aab76ecee568234438a90a",
+      "source": "3bbbfd9ec726526ed0b426affbf0f0a4104166b33e414382da18987d7a757d50",
+      "mp4": "cd3686824b89e90d03506603fd94eceb8f31bb4732bf6fb94706e2c5175ada39",
+      "seconds": 17.12,
+      "decoded": 428,
+      "adjacentPairs": 427,
+      "ptsMatch": true,
+      "medianChange": 7.0018,
+      "peakChange": 60.6246,
+      "peakChangeAt": 2.6,
+      "movement": {
+        "frames": 808,
+        "actions": {
+          "idle": 133,
+          "walk": 379,
+          "run": 296
+        },
+        "peakSpeed": 5.400000214576721,
+        "metres": 37.76333192229679,
+        "maxTurn": 3.141592653589793,
+        "maxFrameStep": 0.09000000357627869,
+        "elapsedMs": 13436.299999952316
+      }
+    },
+    {
+      "scenario": "strike",
+      "engine": "chromium",
+      "report": "a100e09add5ee9380ff03028e60a492687bc9db8e39c64c0d5ee47e2d03eb6d2",
+      "script": "3ce0ca45cd9d81a63a03375eb6409bc34796e69933b2ef4e9addccc40efdc5f0",
+      "source": "9f3d3b542d27b57027702c80da8077abe0e829db1a5015bb50564350076a7e61",
+      "mp4": "7804e6a2e28736611cb9969388313b76173af99b0a46e292acfe9557e02dcccc",
+      "seconds": 7.92,
+      "decoded": 198,
+      "adjacentPairs": 197,
+      "ptsMatch": true,
+      "medianChange": 0.492,
+      "peakChange": 60.6303,
+      "peakChangeAt": 2.44,
+      "aim": {
+        "trace": "24edcd43e8af07330016807e81244aaa5b4edd70aada629ac3806ac9261e643a",
+        "frames": 261,
+        "checks": [
+          {
+            "chain": 1,
+            "samples": 5,
+            "hand": "RightHand",
+            "first": 104,
+            "gap": 8.507321567931415e-06,
+            "firstGap": 8.507321567931415e-06,
+            "knuckle": 0.007286748475398401
+          },
+          {
+            "chain": 2,
+            "samples": 4,
+            "hand": "LeftHand",
+            "first": 134,
+            "gap": 3.832201219883139e-05,
+            "firstGap": 3.832201219883139e-05,
+            "knuckle": 0.03656953600001178
+          },
+          {
+            "chain": 3,
+            "samples": 5,
+            "hand": "RightHand",
+            "first": 163,
+            "gap": 0.0009569069710749204,
+            "firstGap": 0.0009569069710749204,
+            "knuckle": 0.009627766560620287
+          },
+          {
+            "chain": 4,
+            "samples": 4,
+            "hand": "LeftHand",
+            "first": 193,
+            "gap": 2.3332459591590543e-05,
+            "firstGap": 2.3332459591590543e-05,
+            "knuckle": 0.03570226085489462
+          },
+          {
+            "chain": 5,
+            "samples": 4,
+            "hand": "RightHand",
+            "first": 222,
+            "gap": 0.0027336402723831944,
+            "firstGap": 0.0027336402723831944,
+            "knuckle": 0.0365461971944339
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "throw",
+      "engine": "chromium",
+      "report": "a100e09add5ee9380ff03028e60a492687bc9db8e39c64c0d5ee47e2d03eb6d2",
+      "script": "3ce0ca45cd9d81a63a03375eb6409bc34796e69933b2ef4e9addccc40efdc5f0",
+      "source": "59a6d3bba78e58caf4177e880eb22c90cef5f2ed51cd6f28e5658e432d8ba371",
+      "mp4": "856e18d09b6bf977a8f53e70244fce9efd23a44ce06304abd4d65843ea34b39b",
+      "seconds": 5.56,
+      "decoded": 139,
+      "adjacentPairs": 138,
+      "ptsMatch": true,
+      "medianChange": 0.0956,
+      "peakChange": 60.6787,
+      "peakChangeAt": 2.64,
+      "flight": [
+        [
+          "spawn",
+          4,
+          null
+        ],
+        [
+          "aim",
+          48,
+          null
+        ],
+        [
+          "before-throw",
+          58,
+          null
+        ],
+        [
+          "release",
+          84,
+          null
+        ],
+        [
+          "hit",
+          98,
+          52
+        ],
+        [
+          "feedback",
+          108,
+          52
+        ]
+      ]
+    },
+    {
+      "scenario": "duel",
+      "engine": "chromium",
+      "report": "1fd616dde07641ac255f0fedaea37c06b31d6de19a1c9bb9afc84cd2200f4f47",
+      "script": "7a8692fb8692ad31584225459ce469b90f7afc98fc0288ff40d09c7a16ada7e3",
+      "source": "ab7725ec24818ec7964de90ac4a85f56f4095a61b7a7f8a42bcf734385e7562d",
+      "mp4": "da136c21cb156b93e80bb3be64c829145e67f90e4b861f70fd275ba79579cd31",
+      "seconds": 9.4,
+      "decoded": 235,
+      "adjacentPairs": 234,
+      "ptsMatch": true,
+      "medianChange": 0.0737,
+      "peakChange": 60.624,
+      "peakChangeAt": 3.84,
+      "distanceCase": "edge",
+      "holds": "touch",
+      "draws": 272,
+      "contacts": [
+        {
+          "kind": "kick",
+          "frame": 108,
+          "tick": 114,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "torso",
+            "knuckle": 0.2017304869683842,
+            "gap": 0.0007807798327969905,
+            "vertices": 188,
+            "triangles": 138
+          },
+          "hp": [
+            100,
+            100
+          ],
+          "targetHp": [
+            60,
+            38
+          ],
+          "absent": []
+        },
+        {
+          "kind": "reply",
+          "frame": 154,
+          "tick": 160,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "shirt",
+            "knuckle": 0.024488065045933143,
+            "gap": 0.00102862683974498,
+            "vertices": 232,
+            "triangles": 3586
+          },
+          "hp": [
+            100,
+            88
+          ],
+          "targetHp": [
+            38,
+            38
+          ],
+          "absent": []
+        },
+        {
+          "kind": "blocked",
+          "frame": 244,
+          "tick": 250,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "arms",
+            "knuckle": 0.08102110119513131,
+            "gap": 0.0010341310808207472,
+            "vertices": 232,
+            "triangles": 3459
+          },
+          "hp": [
+            88,
+            88
+          ],
+          "targetHp": [
+            38,
+            38
+          ],
+          "absent": []
+        }
+      ]
+    },
+    {
+      "scenario": "duel",
+      "engine": "chromium",
+      "report": "7a41dadef05cbb9648aaac049e8f03258a175fb3c5317b3fcea88ae7bd2bbeb3",
+      "script": "7a8692fb8692ad31584225459ce469b90f7afc98fc0288ff40d09c7a16ada7e3",
+      "source": "4bf1e709551ad6beab1e06efe9c873685a42da266aa283303f61d6636ed904f4",
+      "mp4": "bd8af5c72e3f21d16f42e821dd3faf4f7a3100128840850695683a9ca92d8b3f",
+      "seconds": 9.52,
+      "decoded": 238,
+      "adjacentPairs": 237,
+      "ptsMatch": true,
+      "medianChange": 0.1927,
+      "peakChange": 60.6604,
+      "peakChangeAt": 3.84,
+      "distanceCase": "near",
+      "holds": "touch",
+      "draws": 279,
+      "contacts": [
+        {
+          "kind": "kick",
+          "frame": 115,
+          "tick": 121,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "torso",
+            "knuckle": 0.19613005629042857,
+            "gap": 7.034906270306464e-05,
+            "vertices": 188,
+            "triangles": 118
+          },
+          "hp": [
+            100,
+            100
+          ],
+          "targetHp": [
+            60,
+            38
+          ],
+          "absent": []
+        },
+        {
+          "kind": "reply",
+          "frame": 161,
+          "tick": 167,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "shirt",
+            "knuckle": 0.021503416993486953,
+            "gap": 0.004784915877115232,
+            "vertices": 232,
+            "triangles": 4174
+          },
+          "hp": [
+            100,
+            88
+          ],
+          "targetHp": [
+            38,
+            38
+          ],
+          "absent": []
+        },
+        {
+          "kind": "blocked",
+          "frame": 251,
+          "tick": 257,
+          "drawn": true,
+          "connected": true,
+          "surface": {
+            "target": "arms",
+            "knuckle": 0.08102058121310005,
+            "gap": 0.0010340685874415773,
+            "vertices": 232,
+            "triangles": 3440
+          },
+          "hp": [
+            88,
+            88
+          ],
+          "targetHp": [
+            38,
+            38
+          ],
+          "absent": []
+        }
+      ]
+    },
+    {
+      "scenario": "pull",
+      "engine": "chromium",
+      "report": "d2055b3347eef1aa5f8d5a467d4b15d60a4ab76c381bb745a704a4bc876915d2",
+      "script": "b4bb0ce16ab8c6b0fdb6d596220f52b0ca452de15a13820cd562c4a52c69b5e9",
+      "source": "7df1f29d205a2912d942adf56c1be74d6d061bf6f074bab41c34193792952686",
+      "mp4": "c0f2a8dc5072d476c0fe3a911d225f9e7cfce0af1e093fab338cbed32bf306fe",
+      "seconds": 32.12,
+      "decoded": 803,
+      "adjacentPairs": 802,
+      "ptsMatch": true,
+      "medianChange": 1.7243,
+      "peakChange": 60.6775,
+      "peakChangeAt": 2.6,
+      "movement": {
+        "build": "a670592f53a88009eddd",
+        "sha256": "7df1f29d205a2912d942adf56c1be74d6d061bf6f074bab41c34193792952686",
+        "duration": 32.12,
+        "captured": 803,
+        "rendered": 1710,
+        "driver": "chromium",
+        "physicalDevice": false,
+        "baseline": false,
+        "raw": "frames and seconds, metres, radians",
+        "phases": {
+          "approach": {
+            "first": 1099,
+            "last": 1292,
+            "count": 194,
+            "pageSeconds": 20.982299999952318,
+            "eyeStep": 0.4729800241504875,
+            "targetStep": 0.18883061938167428,
+            "bearingStep": 0.0968657734856857,
+            "orbitDegrees": 122.62914042972206,
+            "unsafe": 0
+          },
+          "pull": {
+            "first": 1293,
+            "last": 1391,
+            "count": 99,
+            "pageSeconds": 24.20739999985695,
+            "eyeStep": 0.3834186661186803,
+            "targetStep": 0.0396153856307874,
+            "bearingStep": 0.0792856496629768,
+            "orbitDegrees": 26.829731917995662,
+            "unsafe": 0
+          },
+          "vacant": {
+            "first": 1392,
+            "last": 1406,
+            "count": 15,
+            "pageSeconds": 25.859200000047682,
+            "eyeStep": 0.004863383631918028,
+            "targetStep": 0,
+            "bearingStep": 0,
+            "orbitDegrees": 0,
+            "unsafe": 0
+          },
+          "entry": {
+            "first": 1407,
+            "last": 1476,
+            "count": 70,
+            "pageSeconds": 26.120299999952316,
+            "eyeStep": 0.10818411946351572,
+            "targetStep": 0.05276970580778511,
+            "bearingStep": 0,
+            "orbitDegrees": 0,
+            "unsafe": 0
+          }
+        },
+        "boardingEyeStep": 0,
+        "motion": {
+          "latch": 1299,
+          "turn": 1300,
+          "grips": 32,
+          "maxRight": 0.03314568719189762,
+          "maxLeft": 0.03309931390348375,
+          "rightLanding": 1340,
+          "leftLanding": 1355,
+          "entry": 69,
+          "rootStep": 0.03457165184468807,
+          "firstMove": 0.7471264367816102,
+          "headingLoss": 0,
+          "lastLeaf": 0.0003171665775441035,
+          "settled": 1476
+        }
+      },
+      "sequence": [
+        [
+          "spawn",
+          7
+        ],
+        [
+          "roadside",
+          414
+        ],
+        [
+          "hail",
+          773
+        ],
+        [
+          "waiting",
+          1084
+        ],
+        [
+          "approach",
+          1099
+        ],
+        [
+          "pull-9",
+          1302
+        ],
+        [
+          "pull-34",
+          1327
+        ],
+        [
+          "pull-67",
+          1360
+        ],
+        [
+          "pull-87",
+          1380
+        ],
+        [
+          "vacant",
+          1393
+        ],
+        [
+          "seated",
+          1408
+        ],
+        [
+          "driving",
+          1547
+        ],
+        [
+          "alight",
+          1605
+        ],
+        [
+          "return",
+          1698
+        ]
+      ]
+    }
+  ]
+}

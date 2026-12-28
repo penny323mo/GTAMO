@@ -1,7 +1,10 @@
 import type {Point} from '../world/types.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import type {V} from './furnish-form.ts'
+import {copperSleeve,portico} from './yoho-portico.ts'
 import {Panels,beam,cap,ground,len,lerp,offset,rise,yaw,silver,bronze,gold,iron,pearl,warm} from './yoho-profile.ts'
+
+export const podiumDeck=18.54
 
 const lobby:Point[]=[
   [-40.4,4.5],[-36,3.2],[-25,3.2],[-22.6,4.33],[-8,4.33],[-5.6,3.2],[29,3.2],
@@ -15,15 +18,80 @@ function soffit([u,v]:Point){
   const n=north(u)
   return 5.63+6.5*n+5.04*fade((v-27)/24)*(1-n)
 }
-function facade(q:Panels,a:Point,b:Point){
+function directory(q:Panels,level:number,at:(s:number)=>Point,p:(s:number,h:number,d:number)=>V){
+  // A canted directory behind one sidelight. The back plate, folded
+  // case and plinth remain solid even at a grazing viewing angle.
+  const x=level?1.64:-1.64
+  const display=(s:number,h:number,d=0)=>p(x+s,h,-.56-.135*h+d)
+  beam(q.hardware,at(x-.396),at(x+.396),level+.012,level+.18,-1.03,-.44,bronze)
+  const frame=(s:number,h:number)=>display(s,h,-.112)
+  const a=display(-.35,.165),b=display(.35,.165),c=display(.35,1.87),d=display(-.35,1.87)
+  const e=frame(-.35,.165),f=frame(.35,.165),g=frame(.35,1.87),h=frame(-.35,1.87)
+  q.hardware.quad(a,b,c,d,iron);q.hardware.quad(f,e,h,g,iron)
+  q.hardware.quad(e,a,d,h,bronze);q.hardware.quad(b,f,g,c,bronze);q.hardware.quad(d,c,g,h,gold)
+  q.glass.inset(display(.303,.35,.012),display(-.303,.35,.012),display(-.303,1.807,.012),display(.303,1.807,.012),
+    [387,106,439,237])
+}
+/** A pair of sliding panels runs behind fixed sidelights. Dark perimeter
+ * returns keep the reveal legible from the street even when unlit. */
+function entrance(q:Panels,a:Point,b:Point,level:number){
+  const width=len(a,b),end=width*.5,top=level?3.94:3.8
+  const at=(s:number)=>lerp(a,b,.5+s/width)
+  const p=(s:number,h:number,d:number)=>offset(a,b,.5+s/width,d,level+h)
+  const trim=(l:number,r:number,lo:number,hi:number,back:number,front:number,tint:number)=>
+    beam(q.frames,at(l),at(r),lo+level,hi+level,back,front,tint)
+  // A closed display recess: looking obliquely through the glazing
+  // reveals the short returns, two columns and a freestanding counter.
+  const back=-2.47
+  q.glass.inset(p(2.87,0,back),p(-2.87,0,back),p(-2.87,3.17,back),p(2.87,3.17,back),[445,105,637,238])
+  q.glass.inset(p(-2.87,3.16,0),p(2.87,3.16,0),p(2.87,3.16,back),p(-2.87,3.16,back),[644,106,951,238])
+  q.shell.quad(p(-2.87,.015,0),p(2.87,.015,0),p(2.87,.015,back),p(-2.87,.015,back),0xc3b39e)
+  beam(q.hardware,at(-1.12),at(1.12),level+.015,level+.91,-1.94,-1.34,0x814f38)
+  beam(q.hardware,at(-1.21),at(1.21),level+.91,level+1.015,-2.02,-1.23,0xe1c8a4)
+  q.glass.inset(p(-1.09,.77,-1.324),p(1.09,.77,-1.324),p(1.09,.83,-1.324),p(-1.09,.83,-1.324),[15,482,51,492],[15,482,51,492],warm)
+
+  directory(q,level,at,p)
+  // Fixed bays extend to the original wall at each side.
+  for(const side of [-1,1]){
+    const wall=2.87*side
+    q.shell.quad(p(wall,0,0),p(wall,0,back),p(wall,3.16,back),p(wall,3.16,0),0x6c5844)
+    q.hardware.pipe(p(2.13*side,0,-1.21),p(2.13*side,3.16,-1.21),.169,.154,gold,8,false)
+    const n=Math.ceil((end-2.9)/1.72)
+    for(let k=0;k<n;k++){
+      const l=side*(2.9+(end-2.9)*k/n),r=side*(2.9+(end-2.9)*(k+1)/n)
+      const x=Math.min(l,r),y=Math.max(l,r)
+      q.glass.pane(p(x,0,0),p(y,0,0),p(y,top,0),p(x,top,0),0x455461,.93,k)
+      if(k)trim(l-.04,l+.04,0,top,-.02,.064,iron)
+    }
+    const c=2.91*side
+    trim(c-.095,c+.095,0,3.24,-.135,.18,bronze)
+    trim(c-.033,c+.033,.14,3.19,.176,.195,gold)
+  }
+  for(let j=-2;j<2;j++){
+    const x=1.41*j,y=x+1.41,slider=j===-1||j===0,d=slider?-.081:.026
+    q.glass.inset(p(x,0,d),p(y,0,d),p(y,3.17,d),p(x,3.17,d),[181,471,205,510],[126,489,133,498])
+    trim(x,y,0,.081,d-.04,d+.032,bronze)
+    if(j>-2)trim(x-.039,x+.039,.012,3.06,-.111,.067,iron)
+    // Narrow frosted visibility band at chest height.
+    const stripe=(s:number,h:number)=>p(s,h,d+.011)
+    q.hardware.quad(stripe(x+.046,1.19),stripe(y-.046,1.19),stripe(y-.046,1.24),stripe(x+.046,1.24),0xc4b8aa)
+  }
+  trim(-2.87,2.87,3.035,3.18,-.14,.198,bronze)
+  beam(q.shell,at(-3.16),at(3.16),level+3.16,level+4.53,-.04,.24,0x1c2531)
+  const sign=(s:number,h:number)=>p(s,h,.26)
+  q.glass.inset(sign(2.32,3.67),sign(-2.32,3.67),sign(-2.32,4.42),sign(2.32,4.42),[210,467,494,511])
+  q.glass.inset(sign(2.75,3.2),sign(-2.75,3.2),sign(-2.75,3.66),sign(2.75,3.66),[502,470,798,511])
+}
+function facade(q:Panels,a:Point,b:Point,level?:number){
   const [u,v]=lerp(a,b,.5),count=Math.ceil(len(a,b)/2.42)
-  const door=v<6&&u> -24&&u< -10||u< -41&&v<35&&v>14||v>59&&u> -18&&u<10
-  const track=v>14&&v<35&&u< -41?5.2:0
+  const lakeEntry=v>59&&u> -18&&u<10
+  if(level!==undefined)entrance(q,a,b,level)
   for(let i=0;i<count;i++){
     const from=i/count,to=(i+1)/count
     const p=(k:number,y:number,d=0)=>offset(a,b,from+k/count,d,y)
     for(const [lo,hi] of [[0,3.8],[3.8,5.2],[5.2,9.14],[9.14,13.9]]){
-      const entry=door&&lo===track
+      if(lo===level)continue
+      const entry=lakeEntry&&lo===0
       q.glass.pane(p(0,lo),p(1,lo),p(1,hi),p(0,hi),entry?0x927765:lo===3.8?0x55433a:0x354655,
         .77+.1*((i+1)%4),i+Math.round(hi),entry||lo!==3.8&&i%6===3)
       if(entry){
@@ -35,19 +103,28 @@ function facade(q:Panels,a:Point,b:Point){
       }
     }
     const l=lerp(a,b,from),r=lerp(a,b,to)
-    beam(q.frames,l,r,.01,.24,0,.16,iron)
-    for(const y of [3.7,5.18,9.18])q.frames.quad(p(0,y-.093,.044),p(1,y-.093,.044),p(1,y+.09,.044),p(0,y+.09,.044),bronze)
-    q.frames.quad(p(0,0,.04),p(.05,0,.04),p(.05,11.92,.04),p(0,11.92,.04),iron)
+    if(level!==0)beam(q.frames,l,r,.01,.24,0,.16,iron)
+    for(const y of [3.7,5.18,9.18]){
+      if(level!==undefined&&y>level-.1&&y<level+4.2)continue
+      q.frames.quad(p(0,y-.093,.044),p(1,y-.093,.044),p(1,y+.09,.044),p(0,y+.09,.044),bronze)
+    }
+    const bar=(lo:number,hi:number)=>q.frames.quad(p(0,lo,.04),p(.05,lo,.04),p(.05,hi,.04),p(0,hi,.04),iron)
+    if(level===undefined)bar(0,11.92)
+    else{
+      if(level>0)bar(0,level)
+      bar(level?9.14:3.8,11.92)
+    }
   }
 }
 function solid(colliders:Obstacle[],a:Point,b:Point){
   const p=lerp(a,b,.5),[x,z]=ground(...p)
   colliders.push({x,z,width:len(a,b)+.14,depth:.36,height:14,yaw:yaw-Math.atan2(b[1]-a[1],b[0]-a[0])})
 }
-function column(q:Panels,colliders:Obstacle[],u:number,v:number,r=.57){
+function column(q:Panels,colliders:Obstacle[],u:number,v:number,r=.57,sleeveBase?:number){
   const [x,z]=ground(u,v),height=soffit([u,v])+.84
   colliders.push({x,z,width:2*r,depth:2*r,height,yaw})
-  q.shell.pipe([u,0,v],[u,height,v],r,r*.91,0x966e56,9,false)
+  q.shell.pipe([u,0,v],[u,height,v],r,r*.91,sleeveBase?0x754333:0x966e56,9,false)
+  if(sleeveBase)copperSleeve(q,u,v,height,r,sleeveBase)
   for(const h of [.28,height-.95]){
     q.frames.pipe([u,h-.136,v],[u,h+.13,v],r+.065,r+.065,0x594539,9,false)
     q.lamps.pipe([u,h+.048,v],[u,h+.102,v],r+.082,r+.082,warm,9,false)
@@ -69,20 +146,21 @@ function sweep(q:Panels,ring:Point[]){
   }
   const south=split.findIndex(([u,v])=>v>55&&u<33&&u>0)
   const northEnd=split.findIndex(([u,v])=>v>55&&u<=-43)
-  const deck=18.54,high=23.38
+  const deck=podiumDeck,high=23.38
   for(let j=0;j<split.length;j++){
     const a=split[j],b=split[(j+1)%split.length]
     const m=soffit(a),n=soffit(b),p=(k:number,h:number,d=0)=>offset(a,b,k,d,h)
     const foot=(x:Point)=>rise(lerp(x,[-4,32],.45),12.82)
     q.shell.quad(rise(a,m),rise(b,n),foot(b),foot(a),0x685244)
-    q.glass.mirror(rise(a,m),rise(b,n),rise(b,deck),rise(a,deck),j%9===2?0x667377:0x5c727d,1.32+.15*Math.sin(j*.46),j,2)
+    const lake=j>=south&&j<northEnd,street=!lake&&(a[0]<-42||a[1]<8)
+    const glass=street?(j%9===2?0x9b9387:0x8c847f):(j%9===2?0x667377:0x5c727d)
+    q.glass.mirror(rise(a,m),rise(b,n),rise(b,deck),rise(a,deck),glass,1.32+.15*Math.sin(j*.46),j,2)
     strip(q,a,b,soffit,.188,pearl)
-    const lake=j>=south&&j<northEnd
     if(lake)strip(q,a,b,()=>deck,.17,pearl)
     else{
       const step=([u,v]:Point)=>Math.min(18.38,10.99+5.2*north(u)+6.78*fade((v-34)/25))
       const second=([u,v]:Point)=>Math.max(17.3+2.48*north(u),step([u,v])+.54)
-      q.glass.mirror(p(0,deck),p(1,deck),p(1,high),p(0,high),0x566574,1.17+.19*Math.cos(j*.64),j,3)
+      q.glass.mirror(p(0,deck),p(1,deck),p(1,high),p(0,high),street?0xada098:0x566574,1.17+.19*Math.cos(j*.64),j,3)
       strip(q,a,b,()=>high,.163,pearl)
       strip(q,a,b,step,.13,pearl)
       strip(q,a,b,second,.14,pearl)
@@ -136,33 +214,16 @@ function cafe(q:Panels,colliders:Obstacle[]){
 }
 export function podium(q:Panels,colliders:Obstacle[],ring:Point[]){
   sweep(q,ring);cafe(q,colliders)
-  // The doors follow the old hotel approach. A deep coffer and slats
-  // articulate the ceiling above it without narrowing the elevated lane.
-  const left:Point=[-43.28,9.85],right:Point=[-58.25,39.17]
-  for(let j=0;j<8;j++){
-    const p=lerp(left,right,j/8),r=lerp(left,right,(j+1)/8)
-    beam(q.hardware,p,r,11.74,12.72,-9.8,1.1,0x85634b)
-    for(let k=0;k<3;k++)beam(q.hardware,p,r,11.61,11.77,-1.59-k*3.5,-1.4-k*3.5,0xb5804c)
-    for(const d of [-1.3,-8.3]){
-      const panel=(k:number,s:number)=>offset(p,r,k,d+s,11.56)
-      q.lamps.quad(panel(.13,-.064),panel(.87,-.064),panel(.87,.064),panel(.13,.064),warm)
-    }
-  }
+  portico(q)
   for(let i=0;i<lobby.length;i++){
     const a=lobby[i],b=lobby[(i+1)%lobby.length]
-    facade(q,a,b);solid(colliders,a,b)
+    // Only the flat approach station meets the 5.2 m threshold.
+    facade(q,a,b,i===3?0:i===21?5.2:undefined);solid(colliders,a,b)
   }
   for(const [u,v] of [[-60.2,48.4],[-52,56.5],[-43.4,61.3],[-33.5,64.6],[-22.9,66.5],
     [-12,67.65],[-1.2,67.64],[9.4,66.55],[19.7,64.6],[29.6,61.8],[39.6,58.15],
-    [48.6,53.06],[54.55,45.1],[50.68,30.31],[47.55,19.7],[44.25,9.83],
-    [-57.2,5.62],[-63.4,15.7],[-68.2,26.6]])column(q,colliders,u,v)
+    [48.6,53.06],[54.55,45.1],[50.68,30.31],[47.55,19.7],[44.25,9.83]])column(q,colliders,u,v)
+  // Cover the grade change at each of the three apron intersections.
+  for(const [u,v,base] of [[-57.2,5.62,3.23],[-63.4,15.7,4.48],[-68.2,26.6,5.15]])column(q,colliders,u,v,.57,base)
   for(let i=0;i<7;i++)column(q,colliders,-32+i*10.23,1.15,.33)
-  // Sign on the eye-level setback and the raised drop-off.
-  for(const [ix,y] of [[3,3.55],[22,8.67]]){
-    const a=lobby[ix],b=lobby[ix+1]
-    beam(q.shell,a,b,y,y+.97,.04,.44,iron)
-    const p=(t:number,h:number)=>offset(a,b,t,.46,y+h)
-    q.glass.inset(p(.95,.11),p(.55,.11),p(.55,.88),p(.95,.88),[210,467,494,511])
-    q.glass.inset(p(.51,.11),p(.045,.11),p(.045,.88),p(.51,.88),[502,470,798,511])
-  }
 }

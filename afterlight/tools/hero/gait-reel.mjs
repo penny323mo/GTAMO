@@ -10,6 +10,7 @@ import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {createServer} from 'vite'
 import {chromium} from 'playwright'
+import {brakingRoute,inspectPivots,inspectStops,pivotRoute} from './pivot-route.mjs'
 
 const args=process.argv.slice(2),mode=args[0]?.startsWith('--')?args.shift():''
 assert.ok(['','--smoke','--compare'].includes(mode))
@@ -24,10 +25,14 @@ const width=smoke?270:540,height=smoke?360:720,fps=smoke?2:30
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 const digest=async file=>sha(await readFile(file))
 const tool=new URL('./gait-reel-view.mjs',import.meta.url)
+const pivot=process.env.PIVOT==='1',brake=process.env.PIVOT==='brake'
+const route=await digest(new URL('./pivot-route.mjs',import.meta.url))
 const runner=await digest(new URL(import.meta.url)),view=await digest(tool)
 const assets=['public/assets/long.glb','public/assets/cuts.glb']
 const code=['src/sim/physics.ts','src/sim/walk.ts','src/actors/lead.ts','src/actors/person.ts','src/actors/humanoid.ts',
-  'src/actors/locomotion.ts','src/actors/appearance.ts','src/actors/body.ts','src/actors/sculpt.ts','src/actors/ink.ts']
+  'src/actors/locomotion.ts','src/actors/appearance.ts','src/actors/body.ts','src/actors/sculpt.ts','src/actors/ink.ts',
+  'src/actors/foot-clearance.ts','src/actors/tread-contact.ts','src/actors/gait-reference.ts',
+  'src/actors/recorded-stride.ts','src/actors/stride-keys.ts']
 const fingerprints=async root=>Object.fromEntries(await Promise.all([...assets,...code].map(async name=>[name,await digest(join(root,name))])))
 const readJSON=async file=>JSON.parse(await readFile(file,'utf8'))
 const save=async(name,payload)=>writeFile(join(out,name),JSON.stringify(payload,null,2)+'\n',{flag:'wx'})
@@ -47,14 +52,16 @@ function encode(...argv){
 }
 async function finish(info,w,h,rate){
   const stream=probe(join(out,'reel.mp4'),w,h,rate)
-  const ticks=[30,90,180,240,300,360,420,456,510,582].map(n=>Math.round(n*rate/60)*60/rate)
+  const times=brake?[42,54,62,216,230,238,378,392,516,528]:
+    pivot?[72,84,94,222,236,248,372,386,522,536]:[30,90,180,240,300,360,420,456,510,582]
+  const ticks=times.map(n=>Math.round(n*rate/60)*60/rate)
   const select=ticks.map(n=>'eq(n\\,'+n*rate/60+')').join('+')
   const cols=pair?2:5,rows=ticks.length/cols
   ffmpeg('-threads','2','-i',join(out,'reel.mp4'),'-vf',
     'select='+select+',scale='+(pair?648:270)+':-2:flags=lanczos,tile='+cols+'x'+rows+':padding=4:color=0x10222c',
     '-frames:v','1','-threads','2',join(out,'sheet.png'))
   const movie=await digest(join(out,'reel.mp4')),sheet=await digest(join(out,'sheet.png'))
-  const summary={format:1,runner,view,...info,stream,movie,sheet,sheetTicks:ticks,physicalDevice:false}
+  const summary={format:1,runner,view,route,pivot,brake,...info,stream,movie,sheet,sheetTicks:ticks,physicalDevice:false}
   await save('report.json',summary)
   console.log(JSON.stringify({mode:info.mode,stream,movie,sheet,metrics:info.metrics}))
 }
@@ -65,6 +72,7 @@ async function compare(){
   for(const dir of dirs){
     const r=await readJSON(join(dir,'report.json'))
     assert.equal(r.mode,'full');assert.equal(r.runner,runner);assert.equal(r.view,view)
+    assert.equal(r.route,route);assert.equal(r.pivot,pivot);assert.equal(r.brake,brake)
     assert.equal(r.movie,await digest(join(dir,'reel.mp4')))
     assert.equal(r.trace,await digest(join(dir,'trace.json')))
     probe(join(dir,'reel.mp4'),width,height,fps)
@@ -147,13 +155,13 @@ async function render(){
     })
     await page.goto(base+'/')
     await page.waitForFunction(()=>typeof window.recordGait==='function',null,{timeout:30000})
-    result=await page.evaluate(config=>window.recordGait(config),{width,height,fps,smoke,label})
+    result=await page.evaluate(config=>window.recordGait(config),{width,height,fps,smoke,label,route:brake?brakingRoute:pivot?pivotRoute:null})
   }finally{await browser?.close();await server.close()}
   assert.deepEqual(errors,[]);assert.equal(count,10*fps)
   assert.deepEqual(await fingerprints(root),sources,'Source changed during capture')
   const {rows,cuts,shape,look,backend}=result
   assert.equal(backend,'WebGL2');assert.deepEqual(shape,[52,21,1])
-  const metrics=inspect(rows,result.frames,cuts)
+  const metrics=brake?{stops:inspectStops(rows)}:pivot?{pivots:inspectPivots(rows)}:inspect(rows,result.frames,cuts)
   const input=sha(JSON.stringify(rows.map(r=>[r.i,r.keys,r.shot])))
   const timeline=sha(JSON.stringify(result.frames.map(f=>[f.i,f.shot])))
   await save('trace.json',{rows,frames:result.frames.map((f,i)=>({...f,sha256:frames[i]}))})

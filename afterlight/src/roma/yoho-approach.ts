@@ -45,6 +45,48 @@ function sections(path:Station[]){
     return (d:number,h:number):V=>[p[0]+(a[0]+b[0])*k*d,y+h,p[1]+(a[1]+b[1])*k*d]
   })
 }
+/** Non-drivable return behind the existing crash rail. The outer parapet
+ * reaches the actual colonnade, leaving the ground-level service way open.
+ * The eight outer stations are estimates in the district's metre grid. */
+function apron(q:Panels,deck:ReturnType<typeof sections>){
+  const outline:Point[]=[[-1000.64,-213.4],[-1004.75,-219.85],[-1018.75,-222.91],[-1028.61,-224.03],
+    [-1032.2,-224.23],[-1035.4,-224.11],[-1037.6,-223.97],[-1038.6,-223.83]]
+  const raised=([u,y,v]:V,h:number):V=>[u,y+h,v]
+  const inner=outline.map((_,i)=>deck[i+5](-2.4,-.065))
+  const outer=outline.map((pt,i)=>rise(local(pt),inner[i][1]))
+  const bottom=(p:V)=>raised(p,-.438)
+  for(let i=1;i<outer.length;i++){
+    const a=inner[i-1],b=inner[i],c=outer[i],d=outer[i-1]
+    q.shell.quad(a,b,c,d,i%2?0xb0a99e:0xbab2a6)
+    q.shell.quad(bottom(a),bottom(d),bottom(c),bottom(b),0x736a61)
+  }
+  const edge=[inner[0],...outer,inner.at(-1)!]
+  for(let i=1;i<edge.length;i++){
+    const a=edge[i-1],b=edge[i]
+    q.shell.quad(bottom(a),bottom(b),raised(b,.146),raised(a,.146),0xe0ded4)
+    for(const h of [.4,.72,1.05])q.frames.pipe(raised(a,h),raised(b,h),.049,.049,0xf4f0e8,4,false)
+    const spans=Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/2.48)
+    for(let j=0;j<spans;j++){
+      const t=j/spans
+      const p:V=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
+      q.frames.pipe(p,raised(p,1.09),.067,.067,0xede5d9,4,false)
+    }
+  }
+}
+/** Paint follows the actual miter on both faces of the kerb. */
+function stripes(q:Panels,a:ReturnType<typeof sections>[number],b:ReturnType<typeof sections>[number],span:number){
+  const count=2*Math.max(1,Math.round(span/1.36))
+  const edge=(t:number,d:number,h:number):V=>{
+    const x=a(d,h),y=b(d,h)
+    return [x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t,x[2]+(y[2]-x[2])*t]
+  }
+  for(let i=0;i<count;i++){
+    const l=i/count,r=(i+1)/count,color=i%2?0x231f1c:0xffc328
+    const p=edge(l,-2.208,.168),s=edge(r,-2.208,.168)
+    q.hardware.quad(edge(l,-2.208,.001),edge(r,-2.208,.001),s,p,color)
+    q.hardware.quad(p,s,edge(r,-2.394,.168),edge(l,-2.394,.168),color)
+  }
+}
 const stone=0xb8b2a5
 export function approach(data:Scenery,q:Panels,boxes:Obstacle[]){
   const ways=corridor(data)
@@ -74,6 +116,7 @@ export function approach(data:Scenery,q:Panels,boxes:Obstacle[]){
         for(const d of [2.218,2.394])q.frames.quad(a(side*d,-.065),b(side*d,-.065),b(side*d,.162),a(side*d,.162),stone)
         q.frames.quad(a(2.2*side,.162),b(2.2*side,.162),b(2.395*side,.162),a(2.395*side,.162),silver)
         for(const h of [.46,.73,1])q.frames.pipe(a(u,h),b(u,h),.042,.042,silver,5,false)
+        if(side===-1&&j<=10)stripes(q,a,b,len(p,r))
         const count=Math.ceil(len(p,r)/2.42)
         for(let i=0;i<count;i++){
           const post=lerp(p,r,i/count),y=path[j-1].y+(path[j].y-path[j-1].y)*i/count
@@ -85,6 +128,10 @@ export function approach(data:Scenery,q:Panels,boxes:Obstacle[]){
   // Lower pier solids are independent of hotel walls. Their tops stop inside
   // the beam, so no support can project into the drivable part of the ramp.
   const main=ways[0],deck=sections(main)
+  // The expanded landing also depends on the approach grade. A changed
+  // profile can drop it into the street beneath the bridge.
+  const apronGrade=[2.849,3.354,4.867,5.2,5.2,5.2,5.2,5.2]
+  if(apronGrade.every((y,i)=>Math.abs(main[i+5].y-y)<.01))apron(q,deck)
   for(const j of [2,5,7,9,11,13,16,19,21,23,25,26]){
     const {p,y}=main[j],h=y-.48,[x,z]=ground(...p)
     boxes.push({x,z,width:1.16,depth:1.16,height:h,yaw})

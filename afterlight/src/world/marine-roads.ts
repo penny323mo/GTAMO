@@ -79,8 +79,31 @@ function curve(keys:Point[]){
     return keys[keys.length-1][1]
   }
 }
+// Measured from the channel axis along the original 22988070 chord.
+// The published longitudinal section is in metres, not projected Z.
+// See design/roma/carvalho-profile.md for controls, datum and estimated joins.
+export const carvalhoAxis={
+  z:686,dz:.98380834,north:-72.62,south:2323.77,opening:73,bay:25,bays:22,approach:18,
+} as const
+function carvalhoHeight(z:number){
+  const a=carvalhoAxis,s=(z-a.z)/a.dz,metres=Math.abs(s)
+  const end=a.opening/2+a.bay*a.bays
+  const k=.0002890173,half=89,grade=2*k*half
+  const crest=(m:number)=>m<half?33.3-k*m*m:33.3-k*half*half-grade*(m-half)
+  if(metres<=end)return crest(metres)
+  // The two approaches differ in length. Match the main slope and both
+  // existing level street junctions without moving their horizontal stations.
+  if(s<0){
+    const length=(a.z-a.north)/a.dz-end,u=clamp((z-a.north)/(a.dz*length),0,1)
+    return u*u*(crest(end)*(3-2*u)-grade*length*(1-u))
+  }
+  const easing=4*a.approach,t=Math.min(metres-end,easing)
+  const level=crest(end)-grade*t*(1-t/(2*easing))
+  const u=clamp((a.south-z)/(a.south-2030),0,1)
+  return level*u*u*(3-2*u)
+}
 const levels={
-  carvalho:curve([[-72.62,0],[148,5.1],[341,10.7],[639,32.4],[686,33.3],[735,32.4],[1100,10.7],[1340,5.3],[2030,4.9],[2323.77,0]]),
+  carvalho:carvalhoHeight,
   amizade:curve([[-509,15.6],[-305,13.9],[-110,18.3],[211,33.9],[349,35.3],[490,33.9],
     [841,16.5],[950,17.5],[1262,34.5],[1336,35.3],[1410,34.5],[1810,13.4],[2230,7.4],[2629,5.2]]),
   saiVan:curve([[-32,0],[94,6.9],[242,12.6],[539,25.42],[648,34.61],[735,37.4],[825,36.05],

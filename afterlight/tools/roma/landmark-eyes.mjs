@@ -1,6 +1,20 @@
 // Eye points in the same x/y/z projection as the shipped map. For paired
 // renderer comparisons only. A QA camera is not a geotagged photograph.
 export const landmarkEyes=[
+ // 2026-06-09 GPS and bearings. Eye height and pitch remain estimates.
+ ['carvalho-nape18',[-1122.32,1.6,544.24],[-1011.1,42,822.9]],
+ ['carvalho-nape17',[-1122.8,1.6,544.05],[-849.8,57,419.6]],
+ ['carvalho-nape19',[-1114.8,1.6,506.78],[-940.6,44,262.5]],
+ ['carvalho-nape6',[-1094.27,1.6,385.34],[-1064.1,41,683.8]],
+ // Ground and arrival decks at the hotel, then the lake and main span.
+ ['yoho-ground',[-972.82,1.67,-180.65],[-990.95,2.7,-175.56]],
+ ['yoho-incline',[-1005.9,5.02,-205.12],[-1027,8.35,-207.7]],
+ ['yoho-landing',[-1021.84,6.74,-209.17],[-1025.53,7.6,-203.98]],
+ ['yoho-turn',[-980,1.7,-232],[-1016,16,-206]],
+ ['carvalho-bank',[-895,1.02,-9],[-940,0.38,-36]],
+ ['carvalho-row',[-994,1.12,-28],[-951,1.8,28]],
+ ['carvalho-haunch',[-962,11.9,705.5],[-1069,19.2,686]],
+ ['carvalho-profile',[-685,18.6,527],[-1030,15,471]],
  // Paired negatives and upper-court views. Preserve the main survey denominator.
  ['guia-wall',[48.27,85.64,-842.93],[46.3,93.2,-862.19]],
  ['guia-oculus',[36.48,91.64,-860.30],[39.37,95.12,-861.33]],

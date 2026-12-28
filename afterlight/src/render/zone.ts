@@ -122,8 +122,9 @@ export class Waterfront extends Group{
   private released=false
   constructor(data:Scenery,kernel:RoadKernel,materials:Surfaces,claimedProps?:ReadonlySet<string>){
     super()
-    // Retain the lake's four distant islands outside the 220 m simulation window.
-    const islandIds=new Set([655072301,655139190,655139192,655139194])
+    // Keep the four lake islands and the Taipa landfall outside the 220 m
+    // simulation window. Avenue defers to the local floor when it arrives.
+    const islandIds=new Set([2,655072301,655139190,655139192,655139194])
     this.islets=data.ground?.land.filter(p=>islandIds.has(p.id))??[]
     this.yards=createSouthYards(data,materials)
     this.gates=createReclaimedGates(data)

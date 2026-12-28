@@ -11,6 +11,7 @@ import type {Scenery} from '../world/district.ts'
 import {ribbonData,type RoadKernel} from '../world/street.ts'
 import {romaWay} from '../roma/section.ts'
 import {Faces} from './geometry.ts'
+import {carvalhoJoints} from './carvalho-joints.ts'
 import {createFrancisco} from '../roma/francisco-viaduct.ts'
 
 type Slice={id:number;start:number;end:number}
@@ -97,7 +98,9 @@ export class Horizon extends Group{
     for(const r of data.roads){
       if(r.id===romaWay)continue
       const start=tarmac.indices.length
-      tarmac.strip(ribbonData(kernel,r,data.altitude,-r.width/2,r.width/2),-.008,2.05)
+      const strip=ribbonData(kernel,r,data.altitude,-r.width/2,r.width/2)
+      tarmac.strip(strip,-.008,2.05)
+      carvalhoJoints(tarmac,r,strip)
       ways.push({id:r.id,start,end:tarmac.indices.length})
       this.roads.add(r.id)
     }

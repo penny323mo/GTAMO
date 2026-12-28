@@ -30,6 +30,7 @@ import {romaDistance} from '../world/district.ts'
 import {ribbonData, type RoadKernel} from '../world/street.ts'
 import {distance,mix,type Feature,type Point,type Road} from '../world/types.ts'
 import {Faces,freeGroup,Props} from './geometry.ts'
+import {carvalhoJoints} from './carvalho-joints.ts'
 import {asphaltMaterial,pavementMaterial,type Surfaces} from './materials.ts'
 import type {Obstacle} from '../sim/physics.ts'
 
@@ -114,6 +115,7 @@ export class Avenue extends Group {
         continue
       }
       streets.strip(strip,-.008+Math.max(-.001,Math.min(.001,r.layer*.0007)),2.05)
+      carvalhoJoints(streets,r,strip)
       if(!r.bridge&&!r.tunnel&&r.layer===0&&r.nodes.every(n=>alt.get(n)===0))flat.set(r,strip)
     }
     paintFerreiraCrossings(streets,this.props,d,alt,replacedWay)

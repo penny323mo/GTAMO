@@ -44,7 +44,7 @@ async function witness(id:string,hour=15.9,wet=0){
   textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,releaseCredit:0}
 }
 type Triple=[number,number,number]
-async function districtWitness(id:string,eye:Triple,to:Triple,hour:number,wet:number,samples:number){
+async function districtWitness(id:string,eye:Triple,to:Triple,hour:number,wet:number,samples:number,fov=57){
  const start=performance.now()
  const live=await new Promise<View>((resolve,reject)=>{
   stream.onView=resolve;stream.onError=reject;stream.focus(eye[0],eye[2],true)
@@ -55,7 +55,7 @@ async function districtWitness(id:string,eye:Triple,to:Triple,hour:number,wet:nu
   scene.dispose();scene=next;view.scene.add(scene);sky.use(scene.street)
  }
  const ms=performance.now()-t
- camera.position.set(...eye);camera.aspect=innerWidth/innerHeight;camera.fov=57;camera.near=.055;camera.far=6200
+ camera.position.set(...eye);camera.aspect=innerWidth/innerHeight;camera.fov=fov;camera.near=.055;camera.far=6200
  camera.lookAt(...to);camera.updateProjectionMatrix();camera.updateMatrixWorld(true)
  const focus=camera.getWorldDirection(new Vector3()).multiplyScalar(5).add(camera.position),night=nightFactor(hour)
  const counts:Record<string,number[]>={}
@@ -91,7 +91,7 @@ async function districtWitness(id:string,eye:Triple,to:Triple,hour:number,wet:nu
  await tick()
  times.push(performance.now())
  const frames=times.slice(1).map((time,i)=>time-times[i]).sort((a,b)=>a-b)
- return {id,eye,to,hour,wet,backend:view.backend,workerMs:t-start,ms,retained,frames,median:frames[Math.floor(frames.length/2)],
+ return {id,eye,to,hour,wet,fov:camera.fov,aspect:camera.aspect,backend:view.backend,workerMs:t-start,ms,retained,frames,median:frames[Math.floor(frames.length/2)],
    draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,counts,geo:renderer.info.memory.geometries,
    textures:renderer.info.memory.textures,zoneId:live.id}
 }

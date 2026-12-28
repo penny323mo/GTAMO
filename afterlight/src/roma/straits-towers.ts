@@ -1,3 +1,4 @@
+import {carvalhoPiers} from './straits-carvalho.ts'
 import {channelLights} from './straits-marks.ts'
 import {Form,type V} from './furnish-form.ts'
 import {cast,member,sides,type Station,type Run} from './straits-frames.ts'
@@ -22,33 +23,24 @@ function petal(b:Form,q:Station,side:number,lo:number,hi:number,d:number){
   }
 }
 function pier(b:Form,run:Run,q:Station,main=false){
-  const {id}=run,governor=id==='carvalho',sai=id==='saiVan',fourth=id==='macau'
+  const {id}=run,sai=id==='saiVan',fourth=id==='macau'
   const double=sai&&q.z>=180&&q.z<=1750
-  const head=q.y-(double?8.28:governor?1.06:fourth?2.48:1.74),w=q.w
+  const head=q.y-(double?8.28:fourth?2.48:1.74),w=q.w
   if(head<.95)return
-  const spread=governor?2.57:sai?5.37:fourth?w*.62:w*.54
-  const base=governor?1.25:main?5.6:fourth?4.2:3.18
-  const d=governor?1.36:main?5.5:3.66
+  const spread=sai?5.37:fourth?w*.62:w*.54
+  const base=main?5.6:fourth?4.2:3.18
+  const d=main?5.5:3.66
   const shoe=main?.75:-.35
   for(const k of sides){
     const u=k*spread
     cast(b,q,u,-2.9,shoe,base*1.65,d*1.65,waterline)
     if(sai)petal(b,q,k,shoe,head,d)
-    else cast(b,q,u,shoe,head,base,d,stone,base*(governor?1.05:1.25),d)
-    if(!governor||main){
-      cast(b,q,u,-1.48,-1.28,base*1.67,d*1.67,0x8b8e80)
-      cast(b,q,u,-.64,-.38,base*1.67,d*1.67,0x7b7e70)
-    }
-    if(main&&!governor)cast(b,q,u,shoe-.46,shoe+.14,base*1.72,d*1.71,fourth?0xd7aa55:0x99998c)
+    else cast(b,q,u,shoe,head,base,d,stone,base*1.25,d)
+    cast(b,q,u,-1.48,-1.28,base*1.67,d*1.67,0x8b8e80)
+    cast(b,q,u,-.64,-.38,base*1.67,d*1.67,0x7b7e70)
+    if(main)cast(b,q,u,shoe-.46,shoe+.14,base*1.72,d*1.71,fourth?0xd7aa55:0x99998c)
   }
-  cast(b,q,0,head-(governor?.74:1.32),head+.39,spread*2+base,d,stone,w*1.83,d+.3)
-  if(governor&&head>6){
-    const n=Math.max(1,Math.round((head-.8)/7))
-    for(let i=0;i<n;i++){
-      const lo=.1+(head-.8)*i/n,hi=.1+(head-.8)*(i+1)/n
-      for(const k of sides)member(b,q.q(-k*spread,lo),q.q(k*spread,hi),.31,0xc6c6bf)
-    }
-  }
+  cast(b,q,0,head-1.32,head+.39,spread*2+base,d,stone,w*1.83,d+.3)
 }
 
 // Support bearings are stationed from the navigation openings first. Fill
@@ -56,13 +48,13 @@ function pier(b:Form,run:Run,q:Station,main=false){
 export function structures(b:Form,lights:Form,run:Run){
   const {id,start,end,along,at}=run
   channelLights(b,lights,id)
+  if(id==='carvalho')return carvalhoPiers(b,run)
   const stations:Station[]=[],gaps:[number,number][]=[]
   function opening(z:number,offsets:number[]){
     const anchors=offsets.map(t=>along(z,t))
     gaps.push([anchors[0].z,anchors.at(-1)!.z])
     for(const q of anchors){pier(b,run,q,true);stations.push(q)}
   }
-  if(id==='carvalho')opening(686,[-37,37])
   if(id==='amizade'){
     opening(349,[-129.55,-17.5,17.5,129.55])
     opening(1336,[-56.025,56.025])
@@ -76,7 +68,7 @@ export function structures(b:Form,lights:Form,run:Run){
     for(const z of [1378,2010])opening(z,[-140,140])
     truss(b,lights,run,stations)
   }
-  const span={carvalho:32,amizade:64,saiVan:69,macau:86}[id]
+  const span={amizade:64,saiVan:69,macau:86}[id]
   let prev=start
   for(const [next,other] of [...gaps,[end,end]]){
     const n=Math.max(1,Math.round((next-prev)/(span*at((next+prev)/2).dz)))

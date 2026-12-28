@@ -4,6 +4,7 @@ import {DoubleSide,Group,Mesh,MeshStandardMaterial,type Vector3} from 'three'
 import type {Scenery} from '../world/district.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import type {Point} from '../world/types.ts'
+import {crown,gardenMask,Planting,rosette} from './amaral-foliage.ts'
 import {Form,random,reach,tau,type V} from './furnish-form.ts'
 
 const cx=-901.21,cz=-255.04,core=544119836
@@ -40,8 +41,8 @@ function band(f:Form,r:number,y:number,r2:number,y2:number,col:number,a=0,b=tau,
 }
 
 function work(){
-  const walls=new Form(),glass=new Form(),metal=new Form(),ribs=new Form(),green=new Form()
-  const fine=new Form(),beds=new Form(),pools=new Form(),lights=new Form(),colliders:Obstacle[]=[]
+  const walls=new Form(),glass=new Form(),metal=new Form(),ribs=new Form(),green=new Planting()
+  const fine=new Planting(),beds=new Form(),pools=new Form(),lights=new Form(),colliders:Obstacle[]=[]
   const rng=random(8504)
   function solid(a:number,r:number,w:number,d:number,h:number,base=0){
     const [x,,z]=polar(a,r,0)
@@ -125,6 +126,7 @@ function sail(w:Work,a:number){
     const p=polar(a,54.44+1.38*Math.sin(t*3.13)-1.32*t*t,.57+t*(10.47+1.7*Math.cos(turn)*t))
     return reach(p,r,a+turn,0)
   }
+  grille(w,x,z,a,spot)
   for(let i=0;i<14;i++){
     const u=i/14,v=(i+1)/14
     for(let j=0;j<5;j++){
@@ -139,38 +141,86 @@ function sail(w:Work,a:number){
   }
 }
 
+// The visible bottom grille consists of inclined individual vanes. Diagonal
+// blades sit just in front of the glass, with a separate backing in shadow.
+function grille(w:Work,x:number,z:number,a:number,spot:(u:number,t:number)=>V){
+  const {ribs,beds}=w
+  beds.pipe([x,.28,z],[x,1.21,z],4.12,3.81,0x283333,28,false)
+  const lip=(u:number,h:number,r:number)=>reach([x,h,z],r,a+tau*u,0)
+  for(let j=0;j<14;j++){
+    const u=j/14,v=(j+1)/14
+    for(let k=0;k<8;k++){
+      const y=.36+k*.105,r=4.34-.037*k
+      ribs.quad(lip(u,y,r),lip(v,y,r),lip(v,y+.066,r-.145),lip(u,y+.066,r-.145),
+        k%3===2?0xabb1ae:0xc1c8c3)
+    }
+    ribs.pipe(lip(u,.32,4.33),lip(u,1.21,4.02),.038,.038,0x717d79,4,false)
+    for(let k=0;k<4;k++){
+      const s=.2*k,t=s+.2
+      const pane=(f:number,y:number)=>reach(spot(f,y),.044,a+tau*f,0)
+      for(const [from,to] of [[u,v],[v,u]]){
+        const d=.00094
+        ribs.quad(pane(from-d,s),pane(from+d,s),pane(to+d,t),pane(to-d,t),0xb7cbc6)
+      }
+    }
+  }
+}
+
 function palm(w:Work,a:number,r:number){
   const {beds,green,fine,rng,solid}=w
   const [x,,z]=polar(a,r,.1),h=4.11+1.42*rng()
   const head:V=[x+.29*rng(),h,z+.29*rng()]
   solid(a,r,1.68,1.68,.74)
   solid(a,r,.54,.54,h)
-  beds.pipe([x,.08,z],[x,.24,z],1.71,1.74,0xb2aea0,14)
+  beds.pipe([x,.014,z],[x,.24,z],1.71,1.74,0xb2aea0,14)
   beds.pipe([x,.23,z],[x,.75,z],.94,1.08,0xe3dfd2,14)
   beds.pipe([x,.75,z],[x,.77,z],.87,.87,0x445738,12)
-  green.pipe([x,.43,z],head,.36,.22,0x6f553f,7,false,.21)
-  // Dense, domed fan-leaf crowns with individual serrated leaves on approach.
-  for(let j=0;j<19;j++){
-    const direction=a+j*2.39996,rise=.35+1.81*rng(),sag=1.14+rng()*1.9
-    const length=1.51+1.49*rng(),shade=.83+.33*rng()
-    const hex=[0x345735,0x487445,0x375b38,0x4e783d,0x517f42,0x71843a][j%6]
-    function loc(t:number,side:number){
-      const mid=reach(head,length*t,direction,rise*t*2.2-sag*t*t)
-      return reach(mid,.65*side,direction+tau/4,-.45*Math.abs(side))
+  crown(green,fine,[x,.5,z],head,a,r<47,rng)
+}
+
+// Inclined granite fascia with a dark wet reveal and a narrow top bevel.
+function basin(w:Work,a:number,b:number){
+  const {beds,pools}=w
+  const start=a+.092,end=b-.092,n=12
+  type Section=[number,number,number][]
+  const edge=(s:Section,u:number,v:number,tone:number)=>{
+    for(let j=1;j<s.length;j++){
+      const [r,y]=s[j-1],[q,h,col]=s[j]
+      beds.quad(polar(u,r,y),polar(v,r,y),polar(v,q,h),polar(u,q,h),col,tone)
     }
-    for(let k=0;k<3;k++){
-      const u=k/3,v=(k+1)/3,low=.12+.84*Math.sin(u*Math.PI),high=.09+.86*Math.sin(v*Math.PI)
-      const side=k===2?fine:green
-      for(const s of [-1,1]){
-        side.quad(loc(u,0),loc(v,0),loc(v+.07,high*s),loc(u+.07,low*s),hex,shade*(s>0?.94:1.07))
-        if(k===1)fine.quad(loc(u+.03,s*.86),loc(v+.03,s*.77),loc(v+.14,s*1.13),loc(.59,s*1.23),hex,shade*.91)
+  }
+  const fore:Section=[[58.25,.014,0],[58.25,.075,0x716861],[58.13,.243,0xa5a3a0],
+    [58.09,.29,0xe4ded3],[57.78,.292,0xcfc7b9],[57.78,.04,0x7f776b]]
+  const rear:Section=[[52.51,.03,0],[52.51,.139,0x71665f],[52.36,.425,0x968f85],
+    [52.32,.459,0xdad5cf],[51.94,.459,0xc1b6a9],[51.94,.031,0x695952]]
+  for(let j=0;j<n;j++){
+    const u=start+(end-start)*j/n,v=start+(end-start)*(j+1)/n
+    const seam=j===n-1?0:.00065
+    for(const row of [fore,rear]){
+      edge(row,u,v-seam,.93+.1*Math.cos(j*5+a)**2)
+      if(seam)edge(row,v-seam,v,.39)
+    }
+    pools.quad(polar(u,52.49,.165),polar(v,52.49,.165),
+      polar(v,57.84,.165),polar(u,57.84,.165),0x546465)
+  }
+  // Close the radial ends at the paving. The inner lip is higher.
+  for(const [u,sign] of [[start,1],[end,-1]]){
+    const v=u+sign*.006
+    beds.quad(polar(u,52.32,.017),polar(u,58.09,.017),polar(u,58.09,.29),polar(u,52.32,.459),0x9b958b)
+    beds.quad(polar(u,52.32,.459),polar(u,58.09,.29),polar(v,58.09,.29),polar(v,52.32,.459),0xd2cabe)
+    beds.quad(polar(v,52.32,.11),polar(v,58.09,.11),polar(v,58.09,.29),polar(v,52.32,.459),0x746d68)
+    for(const row of [fore,rear]){
+      const p=row[0]
+      for(let i=2;i<row.length;i++){
+        const tri=[p,row[i-1],row[i]].map(([r,y])=>beds.vertex(polar(u-sign*.00005,r,y),0xb2aba1))
+        beds.tri(tri[0],tri[1],tri[2])
       }
     }
   }
 }
 
 function garden(w:Work){
-  const {beds,walls,green,pools,lights,fine,rng}=w
+  const {beds,walls,lights,fine,rng}=w
   band(walls,16.72,.017,59.61,.017,0xd1c2ae,0,tau,112)
   band(walls,59.61,.017,59.65,-.12,0xbcb5ac,0,tau,112)
   // Dark stone strings through the two-tone granite field.
@@ -188,25 +238,20 @@ function garden(w:Work){
     sail(w,a)
     band(walls,42,.056,57.44,.056,0x445a34,a+.09,b-.09,8)
     band(beds,42,.072,42.34,.072,0x77766a,a+.09,b-.09,8)
-    band(pools,52.23,.084,57.91,.084,0x38565a,a+.086,b-.086,10)
-    for(const r of [52.14,57.85]){
-      band(beds,r,.12,r+.29,.12,0x706f63,a+.083,b-.083,10)
-      band(beds,r,.01,r,.12,0x959083,a+.083,b-.083,10)
-    }
+    basin(w,a,b)
     for(let i=0;i<4;i++)palm(w,a+.119+.13*i,i%2?49.3:44.53)
     for(let i=0;i<22;i++){
-      const c=a+.114+i*.0186,r=51.24+rng()*.68
-      const foot=polar(c,r,.1)
-      const h=.32+.39*rng()
-      const color=i%6===1?0xc87246:i%7===5?0xe6b453:0x6b893c
-      for(let k=0;k<4;k++){
-        const t=i+k*2.39996
-        fine.quad(foot,reach(foot,.43,t-.38,h*.56),reach(foot,.62,t,h),reach(foot,.41,t+.39,h*.62),
-          k===0?color:0x3e6737,.79+.45*rng())
-      }
+      const bend=rng(),scale=rng()
+      const seed=rng()+rng()*7+rng()*13+rng()*19
+      const offset=.095+.0097*(i%11)+.012*Math.sin(seed)
+      const c=i<11?a+offset:b-offset
+      const r=50.73+.87*bend-.85*Math.cos(i*2.6)**2
+      const foot=polar(c,r,.014)
+      const h=i%4===2?.77+.44*scale:.36+.37*scale
+      rosette(fine,foot,h,i%6===1?0x8a733a:0x587435,seed)
       if(i%3===1){
-        const p=polar(c,55.17,.116)
-        lights.pipe(p,[p[0],.165,p[2]],.18,.17,0xb8e4eb,6)
+        const p=polar(a+.114+i*.0186,55.17,.106)
+        lights.pipe(p,[p[0],.179,p[2]],.155,.139,0xb8e4eb,6)
       }
     }
   }
@@ -216,22 +261,27 @@ export function createAmaral(data:Scenery){
   const root=new Group(),near=new Group(),mid=new Group()
   const meshes:Mesh[]=[],materials:MeshStandardMaterial[]=[]
   const w=work(),claimed=new Set<number>()
-  let released=false
+  let released=false,mask:ReturnType<typeof gardenMask>|undefined
   root.name='亞馬喇前地 · Praça de Ferreira do Amaral'
   root.position.set(cx,0,cz)
   if(hasSite(data)){
     claimed.add(core)
-    pavilion(w);garden(w)
+    pavilion(w);garden(w);mask=gardenMask()
     root.add(mid,near)
     function add(target:Group,form:Form,name:string,roughness:number,metalness:number,cast=false){
       const m=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness,metalness})
+      if(form instanceof Planting&&mask){
+        m.map=mask;m.alphaTest=.39;m.alphaToCoverage=true
+      }
       const g=new Mesh(form.geometry(),m)
       g.name=name;g.castShadow=cast;g.receiveShadow=true
       g.userData.dry=roughness;meshes.push(g);materials.push(m);target.add(g)
       return m
     }
     add(root,w.walls,'石廊與環形台基',.74,.045,true)
-    add(root,w.glass,'四組內外摺扇與十座葉形風塔',.235,.28,true)
+    const panes=add(root,w.glass,'四組內外摺扇與十座葉形風塔',.235,.28,true)
+    panes.transparent=true;panes.depthWrite=false;panes.forceSinglePass=true
+    panes.opacity=.47
     add(root,w.metal,'主肋與女兒牆',.39,.39)
     add(root,w.green,'棕櫚與樹幹',.9,0,true)
     add(mid,w.beds,'花崗岩拼花與樹池',.71,.02)
@@ -250,7 +300,8 @@ export function createAmaral(data:Scenery){
       near.visible=r<(near.visible?243:218)
       for(const m of meshes)(m.material as MeshStandardMaterial).roughness=m.userData.dry*(1-.47*wet)
       const glass=materials[1],water=materials[5],lights=materials[8]
-      glass.emissive.setHex(0x3dcbef);glass.emissiveIntensity=.031+night*.58
+      glass.emissive.setHex(0x3dcbef);glass.emissiveIntensity=.031+night*.39
+      glass.opacity=.47+.13*night+.045*wet
       glass.envMapIntensity=1.28-.51*night
       water.envMapIntensity=1.53
       lights.emissive.setHex(0x89eeff);lights.emissiveIntensity=night*2.2
@@ -260,6 +311,7 @@ export function createAmaral(data:Scenery){
       if(released)return
       released=true
       for(const m of meshes)m.geometry.dispose()
+      mask?.dispose();mask=undefined
       for(const m of materials)m.dispose()
       meshes.length=materials.length=w.colliders.length=0
       near.clear();mid.clear();root.removeFromParent();root.clear()

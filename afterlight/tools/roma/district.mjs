@@ -3,6 +3,7 @@ import {chromium,webkit} from 'playwright'
 import {createServer} from 'vite'
 import {landmarkEyes} from './landmark-eyes.mjs'
 import {hotelEyes} from './hotel-eyes.mjs'
+import {studyEyes,lens35} from './study-eyes.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const label=process.argv[2],engine=process.env.ENGINE==='webkit'?webkit:chromium
@@ -176,6 +177,12 @@ if(process.env.CHOICES==='1'){
  shots.length=0
  for(const [i,c] of candidates.entries())shots.push([c.key+'-'+i,c.camera,c.look])
 }
+const study=process.env.STUDY==='1'
+if(study){
+ if(process.env.CHOICES==='1')throw Error('Study cameras cannot override walk candidates')
+ shots.length=0
+ shots.push(...studyEyes,...landmarkEyes.filter(([id])=>id.startsWith('carvalho-nape')))
+}
 const select=process.env.POINTS?.split(',')
 const samples=Number(process.env.SAMPLES||1)
 await mkdir(dir,{recursive:true})
@@ -184,14 +191,21 @@ await server.listen()
 const browser=await engine.launch(engine===chromium?{channel:'chromium'}:{})
 const results=[],errors=[]
 try{
- const page=await browser.newPage({viewport:{width:1060,height:636},deviceScaleFactor:1})
+ const viewport=study?{width:960,height:720}:{width:1060,height:636}
+ const page=await browser.newPage({viewport,deviceScaleFactor:1})
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message.slice(0,200))})
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
  await page.goto(server.resolvedUrls.local[0]+'tools/roma/lenses.html?renderer='+backend)
  await page.waitForFunction(()=>window.districtWitness!==undefined,null,{timeout:60000})
- for(const [id,eye,to] of shots){
+ for(const [id,eye,to,mm=24] of shots){
   if(select&&!select.includes(id))continue
-  const shot=await page.evaluate(p=>window.districtWitness(...p),[id,eye,to,hour,rain,samples])
+  const fov=study?lens35(mm):57
+  const shot=await page.evaluate(p=>window.districtWitness(...p),[id,eye,to,hour,rain,samples,fov])
+  if(study){
+   assert.equal(shot.fov,fov)
+   assert.equal(shot.aspect,4/3)
+   Object.assign(shot,{equivalentMM:mm,viewport})
+  }
   results.push(shot)
   const png=await page.screenshot({path:dir+'/'+id+'.png'})
   assert.ok(shot.triangles>0&&png.length>40000)

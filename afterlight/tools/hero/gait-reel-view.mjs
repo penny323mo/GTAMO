@@ -91,7 +91,8 @@ function projection(rig,camera){
   return [round((1-edgeX)/2),round((1-edgeY)/2)]
 }
 
-window.recordGait=async({width,height,fps,smoke,label})=>{
+window.recordGait=async({width,height,fps,smoke,label,route})=>{
+  const views=route?.cuts??cuts
   const loader=new GLTFLoader()
   const [model,hair]=await Promise.all([loader.loadAsync('/assets/long.glb'),loader.loadAsync('/assets/cuts.glb'),Physics.init()])
   const rig=fitLead(model.scene,hair.scenes,baseLook),size=proportions(baseLook)
@@ -120,7 +121,7 @@ window.recordGait=async({width,height,fps,smoke,label})=>{
   const backend=renderer.getContext() instanceof WebGL2RenderingContext?'WebGL2':'unknown'
   try{
     for(let i=-60;i<600;i++){
-      const keys=input(i)
+      const keys=route?.keys[i+60]??input(i)
       player.step(keys,1/60)
       const {x,y,z,yaw,speed,action}=player
       rig.root.position.set(x,y,z);rig.root.rotation.y=yaw
@@ -128,8 +129,8 @@ window.recordGait=async({width,height,fps,smoke,label})=>{
       rig.root.updateMatrixWorld(true)
       const L=left(),R=right()
       if(i<0)continue
-      const shot=cuts.findLastIndex(([start])=>i>=start)
-      const [,view,name]=cuts[shot]
+      const shot=views.findLastIndex(([start])=>i>=start)
+      const [,view,name]=views[shot]
       rows.push({i,shot,keys,action,speed:round(speed),x:round(x),z:round(z),yaw:round(yaw),phase:round(rig.motion.phase),L,R})
       if(i%(60/fps))continue
       lights.position.copy(rig.root.position)
@@ -150,7 +151,7 @@ window.recordGait=async({width,height,fps,smoke,label})=>{
       text((i/60).toFixed(2)+' s',width-inset,height-bar*.49,18,'#f4f9fa','right')
       await window.saveGaitFrame(i,output.toDataURL('image/png').split(',')[1])
     }
-    return {backend,shape:[rig.jointCount,rig.partCount,rig.visibleCuts],cuts,look:rig.look,frames,rows}
+    return {backend,shape:[rig.jointCount,rig.partCount,rig.visibleCuts],cuts:views,look:rig.look,frames,rows}
   }finally{
     physics.dispose();rig.dispose();renderer.dispose()
   }

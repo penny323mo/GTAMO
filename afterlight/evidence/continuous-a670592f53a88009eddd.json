@@ -1,0 +1,754 @@
+{
+  "title": "GTAmo",
+  "build": "a670592f53a88009eddd",
+  "manifest": "05fe74809f91667610af6b1029a699f935b69de76f9c33329507cf7808e0e1be",
+  "physicalDevice": false,
+  "method": "One navigation from the menu per movie. Real controls at normal speed. No internal commands, warp, time changes or cuts. Display refresh, simulation step and video frame rates are independent.",
+  "dailyStreetCredit": 0,
+  "takes": [
+    {
+      "engine": "chromium",
+      "url": "loopback",
+      "browser": "161.0.8219.4",
+      "started": "2026-12-28T03:53:43.020Z",
+      "inputs": "touch",
+      "script": "ac9dfcf2108c15b680f61b3e5544e4e33d6a2a74767d8c8ab7464f4d623deb07",
+      "draws": 1694,
+      "visits": 1,
+      "errors": [],
+      "untrusted": 0,
+      "frameGaps": 0,
+      "actions": 48,
+      "trace": "ed4e6cd229ede32fbe8a37f3038db079b440a57f2c98c3f0c884e7d4b28c6d53",
+      "frames": 830,
+      "steps": [
+        [
+          "spawn",
+          4
+        ],
+        [
+          "aim",
+          56
+        ],
+        [
+          "throw",
+          96
+        ],
+        [
+          "forward",
+          104
+        ],
+        [
+          "close",
+          142
+        ],
+        [
+          "jab",
+          157
+        ],
+        [
+          "guard",
+          194
+        ],
+        [
+          "counter",
+          207
+        ],
+        [
+          "ready",
+          226
+        ],
+        [
+          "down",
+          246
+        ],
+        [
+          "clear",
+          272
+        ],
+        [
+          "sprint",
+          319
+        ],
+        [
+          "kerb",
+          498
+        ],
+        [
+          "roadside",
+          771
+        ],
+        [
+          "call",
+          774
+        ],
+        [
+          "waiting",
+          1076
+        ],
+        [
+          "pull",
+          1273
+        ],
+        [
+          "vacant",
+          1372
+        ],
+        [
+          "seat",
+          1376
+        ],
+        [
+          "drive",
+          1494
+        ],
+        [
+          "brake",
+          1534
+        ],
+        [
+          "exit",
+          1539
+        ],
+        [
+          "doorOpen",
+          1567
+        ],
+        [
+          "onFoot",
+          1632
+        ],
+        [
+          "free",
+          1640
+        ],
+        [
+          "last",
+          1694
+        ]
+      ],
+      "decoded": 830,
+      "seconds": 33.2,
+      "webm": "c021c22d1ee001db7f5c7974530bb37c6bdddb7a92d6115800e77040c43b58b6",
+      "mp4": "a25a362bcd923d467dd86e8b7732951b36828b46ab09e87840f3ad15804e410c",
+      "combo": false,
+      "report": "6cbc47101f078cb51c06b3e3c549357e47a88317402be2080354ac3922902f78",
+      "door": {
+        "engine": "chromium",
+        "build": "a670592f53a88009eddd",
+        "frame": 1539,
+        "eye": 0.00012772709442594127,
+        "aim": 0,
+        "steps": 93,
+        "peak": 0.09224103678764105,
+        "step": 0.043339625574372036,
+        "open": 51,
+        "early": 0,
+        "end": 1632
+      },
+      "trees": {
+        "build": "a670592f53a88009eddd",
+        "engine": "chromium",
+        "trace": "ed4e6cd229ede32fbe8a37f3038db079b440a57f2c98c3f0c884e7d4b28c6d53",
+        "start": 319,
+        "end": 498,
+        "rendered": 180,
+        "rays": 3240,
+        "hits": 0,
+        "hidden": 0,
+        "peak": 0.14186506140588873,
+        "short": 3.617694404618099,
+        "unsafe": 0
+      }
+    },
+    {
+      "engine": "chromium",
+      "url": "loopback",
+      "browser": "161.0.8219.4",
+      "started": "2026-12-28T03:54:20.478Z",
+      "inputs": "touch",
+      "script": "ac9dfcf2108c15b680f61b3e5544e4e33d6a2a74767d8c8ab7464f4d623deb07",
+      "draws": 297,
+      "visits": 1,
+      "errors": [],
+      "untrusted": 0,
+      "frameGaps": 0,
+      "actions": 16,
+      "trace": "099f98613f5d1c8085b52d7c2e3dff63b247a36714d51e140b39950121c1e766",
+      "frames": 229,
+      "steps": [
+        [
+          "spawn",
+          4
+        ],
+        [
+          "approach",
+          94
+        ],
+        [
+          "contact-1",
+          109
+        ],
+        [
+          "recover-1",
+          117
+        ],
+        [
+          "contact-2",
+          139
+        ],
+        [
+          "recover-2",
+          146
+        ],
+        [
+          "contact-3",
+          168
+        ],
+        [
+          "recover-3",
+          176
+        ],
+        [
+          "contact-4",
+          198
+        ],
+        [
+          "recover-4",
+          205
+        ],
+        [
+          "contact-5",
+          227
+        ],
+        [
+          "down",
+          230
+        ],
+        [
+          "last",
+          297
+        ]
+      ],
+      "decoded": 229,
+      "seconds": 9.16,
+      "webm": "17d61e3aa5136f7d11af1aac8d86722ce468c4353176b66f713ad0e03144ad78",
+      "mp4": "ef9e8950eec3ecb977dbf67ecbd670e4e86543205e42e0fafadd5fbb21962491",
+      "combo": true,
+      "report": "26de29f7489d0e2adcc1329d3fccfbb57962f50077c92046e9e7ebe2176ede4a",
+      "punches": [
+        {
+          "frame": 109,
+          "chain": 1,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "RightHand",
+          "y": 1.235,
+          "gap": 8.452578857672334e-06,
+          "arrival": 1.235
+        },
+        {
+          "frame": 139,
+          "chain": 2,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "LeftHand",
+          "y": 1.3420000000000003,
+          "gap": 8.143181339572163e-05,
+          "arrival": 1.3420000000000003
+        },
+        {
+          "frame": 168,
+          "chain": 3,
+          "id": 1181122989,
+          "body": true,
+          "fold": true,
+          "hand": "RightHand",
+          "y": 1.086,
+          "gap": 0.000962673275739152,
+          "arrival": 1.086
+        },
+        {
+          "frame": 198,
+          "chain": 4,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "LeftHand",
+          "y": 1.3419999999999999,
+          "gap": 0.00022595806134142213,
+          "arrival": 1.3419999999999999
+        },
+        {
+          "frame": 227,
+          "chain": 5,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "RightHand",
+          "y": 1.3420000000000005,
+          "gap": 0.002805885313984456,
+          "arrival": 1.3420000000000005
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "url": "loopback",
+      "browser": "27.2",
+      "started": "2026-12-28T03:53:42.607Z",
+      "inputs": "touch, mouse holds and Shift to sprint",
+      "script": "ac9dfcf2108c15b680f61b3e5544e4e33d6a2a74767d8c8ab7464f4d623deb07",
+      "draws": 1671,
+      "visits": 1,
+      "errors": [],
+      "untrusted": 0,
+      "frameGaps": 0,
+      "actions": 48,
+      "trace": "78343e56bdef96c8fde9327f6131ce89658b87034c7eea2e26bd19a0eaa6980a",
+      "frames": 828,
+      "steps": [
+        [
+          "spawn",
+          2
+        ],
+        [
+          "aim",
+          46
+        ],
+        [
+          "throw",
+          85
+        ],
+        [
+          "forward",
+          88
+        ],
+        [
+          "close",
+          131
+        ],
+        [
+          "jab",
+          143
+        ],
+        [
+          "guard",
+          181
+        ],
+        [
+          "counter",
+          190
+        ],
+        [
+          "ready",
+          209
+        ],
+        [
+          "down",
+          227
+        ],
+        [
+          "clear",
+          253
+        ],
+        [
+          "sprint",
+          302
+        ],
+        [
+          "kerb",
+          478
+        ],
+        [
+          "roadside",
+          762
+        ],
+        [
+          "call",
+          764
+        ],
+        [
+          "waiting",
+          1067
+        ],
+        [
+          "pull",
+          1264
+        ],
+        [
+          "vacant",
+          1363
+        ],
+        [
+          "seat",
+          1366
+        ],
+        [
+          "drive",
+          1482
+        ],
+        [
+          "brake",
+          1519
+        ],
+        [
+          "exit",
+          1520
+        ],
+        [
+          "doorOpen",
+          1548
+        ],
+        [
+          "onFoot",
+          1613
+        ],
+        [
+          "free",
+          1619
+        ],
+        [
+          "last",
+          1671
+        ]
+      ],
+      "decoded": 828,
+      "seconds": 33.12,
+      "webm": "ccafc187134dcb95038d328337e8a09d746299180d3ea6989cb67e7855ca0195",
+      "mp4": "fcb63b88a8f93e9723d626dc380e7d128223e23b0990b4f06dfbe7ae3e7fb5f6",
+      "combo": false,
+      "report": "4b13e7cb8ff1b3529a9c24e18d15f8ac58d95ca11816f387aa54795ebc0d89e6",
+      "door": {
+        "engine": "webkit",
+        "build": "a670592f53a88009eddd",
+        "frame": 1520,
+        "eye": 0.00012298127671740507,
+        "aim": 0,
+        "steps": 93,
+        "peak": 0.08881373619806827,
+        "step": 0.043333321103804605,
+        "open": 51,
+        "early": 0,
+        "end": 1613
+      },
+      "trees": {
+        "build": "a670592f53a88009eddd",
+        "engine": "webkit",
+        "trace": "78343e56bdef96c8fde9327f6131ce89658b87034c7eea2e26bd19a0eaa6980a",
+        "start": 302,
+        "end": 478,
+        "rendered": 177,
+        "rays": 3186,
+        "hits": 0,
+        "hidden": 0,
+        "peak": 0.11164270251050909,
+        "short": 3.6176944046180988,
+        "unsafe": 0
+      }
+    },
+    {
+      "engine": "webkit",
+      "url": "loopback",
+      "browser": "27.2",
+      "started": "2026-12-28T03:54:20.284Z",
+      "inputs": "touch, mouse holds and Shift to sprint",
+      "script": "ac9dfcf2108c15b680f61b3e5544e4e33d6a2a74767d8c8ab7464f4d623deb07",
+      "draws": 292,
+      "visits": 1,
+      "errors": [],
+      "untrusted": 0,
+      "frameGaps": 0,
+      "actions": 16,
+      "trace": "ff9c664e76e30ce0770b24046c7a7aceff55fe1674a4db790ba782ce342eae49",
+      "frames": 242,
+      "steps": [
+        [
+          "spawn",
+          2
+        ],
+        [
+          "approach",
+          92
+        ],
+        [
+          "contact-1",
+          104
+        ],
+        [
+          "recover-1",
+          112
+        ],
+        [
+          "contact-2",
+          134
+        ],
+        [
+          "recover-2",
+          142
+        ],
+        [
+          "contact-3",
+          164
+        ],
+        [
+          "recover-3",
+          172
+        ],
+        [
+          "contact-4",
+          194
+        ],
+        [
+          "recover-4",
+          202
+        ],
+        [
+          "contact-5",
+          224
+        ],
+        [
+          "down",
+          225
+        ],
+        [
+          "last",
+          292
+        ]
+      ],
+      "decoded": 242,
+      "seconds": 9.68,
+      "webm": "842e1c835157ca34b919f8383f4c79b3e70b6d15f3695299440969c72d7367ee",
+      "mp4": "17045a6ff53355be96ae35fbd0c31c9dfe7567acd63112e28def20e7555ff7be",
+      "combo": true,
+      "report": "72e5d14f7dc0586533b4c01f9fd864ace873a8ff3de0773aef47587ca8de79ad",
+      "punches": [
+        {
+          "frame": 104,
+          "chain": 1,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "RightHand",
+          "y": 1.2350000000000003,
+          "gap": 1.3152492897675695e-05,
+          "arrival": 1.2350000000000003
+        },
+        {
+          "frame": 134,
+          "chain": 2,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "LeftHand",
+          "y": 1.342,
+          "gap": 8.076798394275099e-05,
+          "arrival": 1.342
+        },
+        {
+          "frame": 164,
+          "chain": 3,
+          "id": 1181122989,
+          "body": true,
+          "fold": true,
+          "hand": "RightHand",
+          "y": 1.086,
+          "gap": 0.0009626912819450132,
+          "arrival": 1.086
+        },
+        {
+          "frame": 194,
+          "chain": 4,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "LeftHand",
+          "y": 1.342,
+          "gap": 0.00022595806126721996,
+          "arrival": 1.342
+        },
+        {
+          "frame": 224,
+          "chain": 5,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "RightHand",
+          "y": 1.3420000000000003,
+          "gap": 0.00280588531398433,
+          "arrival": 1.3420000000000003
+        }
+      ]
+    }
+  ],
+  "upgrade": [
+    {
+      "engine": "chromium",
+      "scope": "/play/",
+      "browser": "161.0.8219.4",
+      "physicalDevice": false,
+      "from": "0a07a45bec1fd9fa9372",
+      "to": "a670592f53a88009eddd",
+      "steps": [
+        {
+          "name": "running",
+          "build": "0a07a45bec1fd9fa9372",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "9d193560e8fcdabefb4d6f591cc5846af7639e62d2f33918ad443aad542502d2"
+        },
+        {
+          "name": "natural-entry",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "6b8294cb43ee9b5c2c43b9d6e99a7faab6d4e0dd0bd069cd1f1245695b9a0226"
+        },
+        {
+          "name": "dialog-kept",
+          "build": "0a07a45bec1fd9fa9372",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "7ce4dd40437a1b7469322e971aede8fae97a83eed3189095c32a897364f69e2a"
+        },
+        {
+          "name": "automatic-menu",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "6b8294cb43ee9b5c2c43b9d6e99a7faab6d4e0dd0bd069cd1f1245695b9a0226"
+        },
+        {
+          "name": "fresh",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "6b8294cb43ee9b5c2c43b9d6e99a7faab6d4e0dd0bd069cd1f1245695b9a0226"
+        },
+        {
+          "name": "continue",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "f4421671bc82e607c1b6e033ce41b500d7c9b79dffded5c2f4c0c19c34e17a84"
+        },
+        {
+          "name": "old-live",
+          "build": "0a07a45bec1fd9fa9372",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "1cbdc957a99f980da6b723a1baae373cf72d5f5153662173c753f1edd4c45ae3"
+        },
+        {
+          "name": "offline-menu",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "6b8294cb43ee9b5c2c43b9d6e99a7faab6d4e0dd0bd069cd1f1245695b9a0226"
+        },
+        {
+          "name": "offline-run",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "8d417dcdef9a0745aeced547874fce9e5bd9d71134965b8650a203c490b86b02"
+        },
+        {
+          "name": "offline-original",
+          "build": "0a07a45bec1fd9fa9372",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "0592d38d52fafba82f6df7ea96efdea6a9365df18cf5bbbbcd32417cfdb5ddb1"
+        }
+      ],
+      "errors": [],
+      "ok": true,
+      "script": "a2a46cb0cad19a7d8b1c2096cc621dff94a5b6b556d70bb2310c5fa28855ec59"
+    },
+    {
+      "engine": "webkit",
+      "scope": "/GTAMO-play/play/",
+      "browser": "27.2",
+      "physicalDevice": false,
+      "from": "0a07a45bec1fd9fa9372",
+      "to": "a670592f53a88009eddd",
+      "steps": [
+        {
+          "name": "running",
+          "build": "0a07a45bec1fd9fa9372",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "be073bd500cb87ffc5adb8bdd65251e02afee65eac8bec7a12e4e97b52b1bfb6"
+        },
+        {
+          "name": "natural-entry",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "c9bdebc82cfdc966706b060c7c67ff4e31518203204930452f10184b15b05c92"
+        },
+        {
+          "name": "dialog-kept",
+          "build": "0a07a45bec1fd9fa9372",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "c26009c1b9b29e22d7c0137a8edf661f1c5458ae8bbeeaff0c203eb75318139a"
+        },
+        {
+          "name": "automatic-menu",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "c9bdebc82cfdc966706b060c7c67ff4e31518203204930452f10184b15b05c92"
+        },
+        {
+          "name": "fresh",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "c9bdebc82cfdc966706b060c7c67ff4e31518203204930452f10184b15b05c92"
+        },
+        {
+          "name": "continue",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "ae84f0aea86759b87d4469f34a5aa149302e88618192f49c361c20f47cc4ac3b"
+        },
+        {
+          "name": "old-live",
+          "build": "0a07a45bec1fd9fa9372",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "d293d640dd793cb90ce061f048fb9da1b3ff31b90dd2849f70779ad14b4f1f4c"
+        },
+        {
+          "name": "offline-menu",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "c9bdebc82cfdc966706b060c7c67ff4e31518203204930452f10184b15b05c92"
+        },
+        {
+          "name": "offline-run",
+          "build": "a670592f53a88009eddd",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "c1f8daaf08b9e6d5317aef203460379e0e0fc481da566a9881f966830326073a"
+        },
+        {
+          "name": "offline-original",
+          "build": "0a07a45bec1fd9fa9372",
+          "files": 62,
+          "stop": "ccm",
+          "shot": "774b6fcef7600a0dda34081179954ad166237788f908e9efcbd5e3fef4674a62"
+        }
+      ],
+      "errors": [],
+      "ok": true,
+      "script": "a2a46cb0cad19a7d8b1c2096cc621dff94a5b6b556d70bb2310c5fa28855ec59"
+    }
+  ]
+}

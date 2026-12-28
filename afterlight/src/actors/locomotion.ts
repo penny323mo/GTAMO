@@ -17,6 +17,8 @@ export type MotionInput={
   turnRate?:number
   /** Explicit phase is normally a seek. Override to sample a moving root at a supplied phase. */
   lockFeet?:boolean
+  /** An interrupted resident turns towards the attacker while coming to rest. */
+  reacting?:boolean
 }
 
 const TAU=2*Math.PI
@@ -31,19 +33,21 @@ const approach=(a:number,b:number,step:number)=>a+clamp(b-a,-step,step)
 
 function foot(){
   return {
-    onStep:false,planted:false,phase:0,locked:false,stance:0,earlyRelease:1,
+    onStep:false,planted:false,pivotAt:-Infinity,phase:0,locked:false,stance:0,earlyRelease:1,
     sole:new Vector3(),ankle:new Vector3(),normal:new Vector3(0,1,0),
     orientation:new Quaternion(),anchor:new Vector3(),
     anchorYaw:0,releaseX:0,releaseZ:0,releaseYaw:0,toe:0,
     previous:new Vector3(),previousLift:0,previousPitch:0,previousYaw:0,pitch:0,heading:0,
-    start:new Vector3(),startPitch:0,startYaw:0,settleAt:0
+    start:new Vector3(),startPitch:0,startYaw:0,settleAt:0,
+    stop:new Vector3(),stopYaw:0
   }
 }
 export function newMotion(){
   return {
     L:foot(),R:foot(),take:newStride(),time:NaN,phase:0,turnRate:0,cadence:0,stepLength:0,bank:0,
     anticipate:0,speed:0,changing:false,root:new Vector3(),scale:new Vector3(1,1,1),yaw:0,running:false,moving:false,
-    activity:0,runMix:0,yawOffset:0,stopTime:0,startTime:-Infinity,elapsed:0,standing:false,pelvisHeight:.922
+    stopHeading:0,stopTurn:0,
+    pivotUntil:-Infinity,activity:0,runMix:0,yawOffset:0,stopTime:0,startTime:-Infinity,elapsed:0,standing:false,pelvisHeight:.922
   }
 }
 export type Motion=ReturnType<typeof newMotion>
@@ -56,10 +60,11 @@ type MotionRig={
 }
 
 export function resetMotion(m:Motion){
-  m.startTime=-Infinity;m.time=NaN;m.moving=m.running=m.standing=false;m.speed=m.turnRate=m.bank=0
+  m.pivotUntil=m.startTime=-Infinity;m.time=NaN;m.moving=m.running=m.standing=false;m.speed=m.turnRate=m.bank=0
   m.activity=m.runMix=m.yawOffset=m.elapsed=0
+  m.stopTurn=0
   for(const f of [m.L,m.R]){
-    f.onStep=f.locked=f.planted=false;f.earlyRelease=1
+    f.pivotAt=-Infinity;f.onStep=f.locked=f.planted=false;f.earlyRelease=1
     f.releaseX=f.releaseZ=f.releaseYaw=0
   }
 }
@@ -88,7 +93,13 @@ function recover(t:number,half:number,velocity:number,run:number){
   // Tangents are metres per unit of swing. Scale the overrun with that
   // tangent so that a fast shoe cannot reverse twice before touchdown.
   const behind=half+velocity*mix(.051,.083,run),ahead=half+velocity*mix(.042,.040,run)
-  if(t<.19)return hermite(t/.19,-half,-behind,-velocity*.19,0)
+  if(t<.19){
+    // The shoe still rolls off the ball before the lower leg swings.
+    // Keep the early ankle path back without changing lift or cadence.
+    const u=t/.19
+    const roll=run*velocity*.09*u*u*(1-u)**3
+    return hermite(u,-half,-behind,-velocity*.19,0)-roll
+  }
   if(t<.861)return hermite((t-.19)/.671,-behind,ahead,0,0)
   return hermite((t-.861)/.139,ahead,half,0,-velocity*.139)
 }
@@ -129,19 +140,30 @@ function solveLeg(leg:Limb,hips:Bone,target:Foot) {
 
 // Keep the last world footprint independently of any heading correction on the
 // visible pelvis. This also gives a stable starting point for a short gathering step.
-function previousFoot(f:Foot,m:Motion,scale:Vector3,startingStop:boolean) {
+function previousFoot(f:Foot,m:Motion,scale:Vector3,startingStop:boolean,reacting=false) {
   const u=Math.sin(m.yaw),v=Math.cos(m.yaw)
+  if(startingStop){
+    f.stop.copy(f.previous)
+    f.stopYaw=f.previousYaw
+  }
   const dx=f.previous.x-m.root.x,dz=f.previous.z-m.root.z
   f.previous.set((dx*v-dz*u)/scale.x,(f.previous.y-m.root.y)/scale.y,(dx*u+dz*v)/scale.z)
   f.previousYaw=wrap(f.previousYaw-m.yaw)
   if(startingStop){
     // previous.y is relative to the new root, including any road grade.
     // Only the shoe's clearance belongs in the gathering arc.
-    f.start.copy(f.previous)
     f.start.y=f.previousLift
     f.startPitch=f.previousPitch
-    f.startYaw=f.previousYaw
     f.settleAt=0
+  }
+  // During a turn the pelvis can still rotate as the controller comes
+  // to rest. A struck resident instead follows the encounter heading.
+  // Keep the first local footprint so a turn cannot cross the legs.
+  if(startingStop||!reacting&&m.standing&&m.time-m.stopTime<.32){
+    const x=f.stop.x-m.root.x,z=f.stop.z-m.root.z
+    f.start.x=(x*v-z*u)/scale.x
+    f.start.z=(x*u+z*v)/scale.z
+    f.startYaw=wrap(f.stopYaw-m.yaw)
   }
 }
 function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock:boolean) {
@@ -152,7 +174,16 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
   // Ground contact shortens as the runner accelerates into a sustained sprint.
   const support=.921-.165*smooth(clamp((s-4.8)/.6,0,1))*run
   const walkContact=.546-.026*smooth(clamp((s-1.35)/.75,0,1))
-  const duration=Math.min(mix(walkContact,.313,run),support/Math.max(.001,stride))
+  // During a reversal the speed can pass through zero for one tick.
+  // Keep the short support through that transfer, within the usual reach.
+  const replacing=!m.standing&&p>=f.phase&&m.time-f.pivotAt<.14
+  const pivoting=lock&&(m.time<m.pivotUntil||replacing)
+  const turning=pivoting&&!m.standing
+  const transfer=turning&&m.changing?clamp((4.9-s)*.64,0,1):0
+  // An accelerating runner shortens support. Finish a replacement
+  // already under way before advancing to the next toe-off.
+  const budget=Math.min(mix(walkContact,.313+.064*transfer,run),support/Math.max(.001,stride))
+  const duration=turning&&replacing?Math.max(f.stance,budget):budget
   const half=stride*duration*.5
   const wasDown=f.planted
   if(p<f.phase || m.standing || !lock)f.earlyRelease=1
@@ -165,7 +196,16 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
   const twist=wrap(f.anchorYaw-m.yaw)
   const pivot=wasDown && f.locked && lock && p<duration && p>=f.phase && !m.standing &&
     (side*f.previous.x<(launching?.038:.063) || Math.abs(twist)>(launching?1.095:.85)&&twist*m.turnRate<=0 || Math.hypot(f.previous.z,f.previous.x-side*.11)>.538)
-  if(pivot)f.earlyRelease=f.phase
+  // A hard change of heading can use up the support leg well before
+  // the opposite foot comes down. Take a short replacement step within
+  // this stance instead of suspending both legs until the next cycle.
+  const stepTime=mix(.082,.061,run)
+  const aboutFace=m.changing&&run>.55&&Math.abs(m.anticipate-m.yawOffset)>.95
+  const replant=turning&&m.time<m.pivotUntil&&pivot&&(aboutFace||duration-p>stepTime*m.cadence)
+  if(pivot){
+    if(replant){f.locked=false;f.pivotAt=m.time-m.elapsed}
+    else f.earlyRelease=f.phase
+  }
   const stance=Math.min(duration,f.earlyRelease)
   const t=Math.max(0,(p-stance)/(1-stance))
   f.planted=p<stance
@@ -216,17 +256,61 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
     heading=h+side*.064
   }
   const u=Math.sin(m.yaw),v=Math.cos(m.yaw)
+  // Use the remaining fraction of the same arc each tick. Its starting
+  // point is the last world footprint in the current pelvis frame.
+  if(turning&&f.planted&&!f.locked&&m.time-f.pivotAt<.14){
+    const aim=clamp(m.anticipate-m.yawOffset,-.72,.72)
+    const prior=clamp((m.time-m.elapsed-f.pivotAt)/stepTime,0,1)
+    const gather=clamp((m.time-f.pivotAt)/stepTime,0,1)
+    const part=gather<1?(smooth(gather)-smooth(prior))/Math.max(1e-9,1-smooth(prior)):1
+    x=mix(f.previous.x,side*.147+aim*.024,part)
+    z=mix(f.previous.z,clamp(z,-.105,.13)*(1-Math.abs(aim))-side*.09*aim,part)
+    heading=side*.064+aim
+    if(gather<1){
+      lift=.031*Math.sin(gather*Math.PI)
+      f.planted=false
+    }
+  }
   if(!lock){f.locked=false;f.releaseX=f.releaseZ=f.releaseYaw=0}
   if(m.standing){
-    const gather=clamp((m.time-m.stopTime-f.settleAt)/.156,0,1)
-    const k=smooth(gather)
-    x=mix(f.start.x,side*.108,k);z=mix(f.start.z,side*.064,k)
-    // A sprint may end in flight. Lower the nearer shoe straight down
-    // before using it as support, and lift the other clear before sweeping.
-    const settle=f.settleAt>.1?smooth(clamp((m.time-m.stopTime)/.045,0,1)):k
-    pitch=mix(f.startPitch,0,settle);heading=mix(f.startYaw,side*.073,k)
-    const distance=Math.hypot(f.start.x-side*.108,f.start.z-side*.064)
-    const rise=Math.sin(k*Math.PI)
+    const age=m.time-m.stopTime
+    let gather=clamp((age-f.settleAt)/.156,0,1)
+    let k=smooth(gather)
+    let startX=f.start.x,startZ=f.start.z,from=f.startYaw
+    let goalX=side*.108,goalZ=side*.064,aim=side*.073
+    if(m.stopTurn&&f.settleAt>.1&&age<.318){
+      const angle=wrap(m.stopHeading+m.stopTurn-m.yaw)
+      goalX=side*(.108*Math.cos(angle)+.064*Math.sin(angle))
+      goalZ=side*(.064*Math.cos(angle)-.108*Math.sin(angle))
+      aim+=angle
+    }
+    if(m.stopTurn&&f.settleAt<.1&&age<.44){
+      // For a larger corner, the free foot first lands across the
+      // bisector. Only after the other foot supports can it step inward.
+      const wide=smooth(clamp((Math.abs(m.stopTurn)-.38)/.47,0,1))
+      const turn=wrap(m.stopHeading+(1-.55*wide)*m.stopTurn-m.yaw)
+      const a=side*(.108+.035*wide),b=side*.064*(1-wide)
+      const px=a*Math.cos(turn)+b*Math.sin(turn)
+      const pz=b*Math.cos(turn)-a*Math.sin(turn)
+      if(age<.318){goalX=px;goalZ=pz;aim+=turn}
+      else if(wide>0){
+        startX=px;startZ=pz;from=aim+turn
+        gather=clamp((age-.318)/.122,0,1);k=smooth(gather)
+      }
+    }
+    // A side impact must leave both shoes under their own hips as
+    // the loaded foot comes down, before the other foot steps in.
+    if(state.reacting&&side*startX<side*goalX)
+      startX=mix(startX,goalX,smooth(clamp(age/stepTime,0,1)))
+    x=mix(startX,goalX,k);z=mix(startZ,goalZ,k)
+    // The rear foot lands first if a sprint stopped during flight.
+    const settle=f.settleAt>.1?smooth(clamp(age/.045,0,1)):age>.318?1:k
+    pitch=mix(f.startPitch,0,settle);heading=from+wrap(aim-from)*k
+    const distance=Math.hypot(startX-goalX,startZ-goalZ,.16*wrap(aim-from))
+    // A long recovery needs clearance earlier at toe-off and later at
+    // heel strike, especially for a short runner with a wide last step.
+    const reach=m.stopTurn?1:smooth(clamp((distance-.25)/.24,0,1))
+    const rise=Math.sin(mix(k,gather,reach)*Math.PI)
     lift=Math.max(0,f.start.y*(1-settle))+Math.min(.056,distance*.33)*rise*(2-rise)
     f.planted=gather>=1 || (gather===0&&(wasDown||settle===1))
     f.locked=f.planted
@@ -247,11 +331,11 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
     f.releaseX=x-lane;f.releaseZ=z-(half-stride*p);f.releaseYaw=heading-side*.064
   }else{
     f.locked=false
-    if(pivot){
+    if(pivot&&!replant){
       f.releaseX=f.previous.x-rawX;f.releaseZ=f.previous.z-rawZ
       f.releaseYaw=wrap(f.previousYaw-heading)
     }
-    const fade=1-smooth(clamp(t/.38,0,1))
+    const fade=turning&&p<stance?0:1-smooth(clamp(t/.38,0,1))
     x+=f.releaseX*fade;z+=f.releaseZ*fade;heading+=f.releaseYaw*fade
   }
   if(!m.standing&&!f.locked&&departure<1){
@@ -264,12 +348,12 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
   }
   // Speed changes can shorten the recovery window. Keep the shoe moving
   // continuously into the next plant, without declaring a lock before arrival.
-  if(m.elapsed>0 && !m.standing && !(wasDown && f.locked)){
+  if(m.elapsed>0 && !m.standing && !(wasDown && f.locked && !pivot)){
     const dx=x-f.previous.x,dz=z-f.previous.z,distance=Math.hypot(dx,dz)
     // Match recovery speed to the remaining momentum through the final
     // braking ticks. A newly airborne shoe must not snap to a shortened step.
     const swingSpeed=6.8+.88*s
-    const travel=(m.changing?Math.min(swingSpeed,2.2+2*s):swingSpeed)*m.elapsed
+    const travel=(m.changing&&!turning?Math.min(swingSpeed,2.2+2*s):swingSpeed)*m.elapsed
     if(distance>travel){
       x=f.previous.x+dx*travel/distance;z=f.previous.z+dz*travel/distance
       f.locked=f.planted=false
@@ -287,7 +371,11 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
   const firstStride=m.time-m.startTime<.62
   const roll=firstStride?(f.earlyRelease<1||f.planted!==wasDown||t<.12&&Math.abs(f.previousYaw)>.18):
     f.planted&&!wasDown&&Math.abs(m.turnRate)>.6
-  if(m.elapsed>0&&!m.standing&&!(wasDown&&f.locked)&&(m.changing||roll)){
+  // A footprint placed across the direction of travel has a different
+  // heel and toe tangent until the next undisturbed stride.
+  const afterPivot=m.time-m.pivotUntil
+  const pivotRoll=lock&&afterPivot>=0&&afterPivot<1/m.cadence&&(t<.18||t>.84)
+  if(m.elapsed>0&&!m.standing&&!(wasDown&&f.locked)&&(m.changing||roll||pivotRoll)&&!turning){
     const height=Math.max(f.previousLift-Math.sin(f.previousPitch)*treadEdge(f.previousPitch),
       lift-Math.sin(pitch)*treadEdge(pitch))
     const release=smooth(clamp((height*scale.y-.014)/.013,0,1))
@@ -301,7 +389,7 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
       const dx=x-f.previous.x-rx,dz=z-f.previous.z-rz
       const length=Math.hypot(dx*scale.x,dz*scale.z)
       const travel=mix(.19,6.8+.88*s,release)*m.elapsed
-      if(length>Math.max(travel,.011)){
+      if(length>Math.max(travel,pivotRoll?0:.011)){
         x=f.previous.x+rx+dx*travel/length
         z=f.previous.z+rz+dz*travel/length
       }
@@ -309,10 +397,26 @@ function target(f:Foot,side:number,m:Motion,state:MotionInput,scale:Vector3,lock
   }
   // Release before the turn can drag a locked shoe across the other leg.
   if(!f.locked){
-    const gathering=m.changing&&Math.abs(m.turnRate)<.6&&side*f.previous.x>.026
+    const gathering=m.changing&&(Math.abs(m.turnRate)<.6||m.standing&&pivoting)&&side*f.previous.x>.026
     const guard=launching||gathering?.036:.05+.031*smooth(clamp((Math.abs(m.turnRate)-2.45)/1.2,0,1))
     const edge=m.elapsed>0&&side*f.previous.x<.081?Math.max(guard,side*f.previous.x+.21*m.elapsed):.081
-    x=side*(edge+positivePart(side*x-edge,.012))
+    // Guard the ankle under the banked hip, accounting for the horizontal
+    // offset of the ankle above a pitched, yawed shoe.
+    const medial=turning?Math.max(0,side*(m.bank*.132-.092*Math.sin(heading)*Math.sin(pitch))):0
+    const landing=side*(edge+medial+positivePart(side*x-edge-medial,.012))
+    // Lift before moving the ankle out from under the planted hip.
+    x=m.standing&&(m.stopTurn||f.settleAt>.1)?mix(x,landing,smooth(clamp(lift*scale.y/.038,0,1))):landing
+  }
+  // Release a loaded tread before sweeping it laterally, including
+  // the single idle tick a braking Walker can report in mid-turn.
+  if(pivoting&&(!f.locked||!wasDown||pivot)){
+    const distance=Math.hypot((x-f.previous.x)*scale.x,(z-f.previous.z)*scale.z)
+    const low=f.previousLift-Math.sin(f.previousPitch)*treadEdge(f.previousPitch)
+    const sweeping=distance>.53*m.elapsed||Math.abs(wrap(heading-f.previousYaw))>4*m.elapsed
+    if((replant||sweeping)&&(!f.planted||low*scale.y<.016)){
+      lift=Math.max(lift,Math.sin(pitch)*treadEdge(pitch)+.022/scale.y)
+      f.planted=f.locked=false
+    }
   }
   // Resolve the actual shoe target before querying the kerb or the slope.
   // A planted step must release from the corrected footprint as well.
@@ -451,8 +555,28 @@ export function stride(rig:MotionRig,state:MotionInput,action:'walk'|'run'|'idle
   // limit also applies to actors that supply a heading without a Walker.
   const aiming=continuous&&elapsed>0?wrap(ownerYaw-m.yaw+m.yawOffset)/Math.expm1(18*elapsed):0
   m.anticipate=clamp(aiming,-.95,.95)
-  const yaw=continuous?m.yaw+clamp(wrap(ownerYaw-m.yaw),-10.2*elapsed,10.2*elapsed):ownerYaw
+  let yaw=continuous?m.yaw+clamp(wrap(ownerYaw-m.yaw),-10.2*elapsed,10.2*elapsed):ownerYaw
+  // When braking ends before the turn, keep the weight over the planted
+  // foot until the opposite shoe lands. During an encounter the next
+  // facing is still changing, so never latch an earlier braking angle.
+  if(!standing||state.reacting||m.standing&&state.time-m.stopTime>=.44)m.stopTurn=0
+  else if(continuous&&!m.standing&&!state.crossing&&m.time<m.pivotUntil){
+    m.stopHeading=yaw
+    const turn=wrap(ownerYaw-yaw)
+    m.stopTurn=Math.abs(turn)<1e-6?0:turn
+  }else if(m.stopTurn&&state.time-m.stopTime<.318){
+    const progress=clamp((state.time-m.stopTime-.162)/.156,0,1)
+    yaw=m.stopHeading+m.stopTurn*progress
+  }
   const inferred=continuous && elapsed>.00001?wrap(yaw-m.yaw)/elapsed:0
+  // A standing reverse launch can reach running speed while the hips
+  // still face the opposite way. Transfer weight before the feet cross.
+  const age=state.time-m.startTime
+  const established=age>.15&&(Math.abs(m.turnRate)<2||m.time<m.pivotUntil||age>.62)
+  // Ignore floating point noise at the 2.2 m/s walking limit.
+  const reverseStart=age<.25&&speed>2.2+1e-6
+  if(Math.abs(inferred)>4.7&&m.moving&&(established||reverseStart)&&!state.crossing&&state.lockFeet!==false)
+    m.pivotUntil=state.time+.135
   const requested=clamp(state.turnRate??inferred,-5.15,5.15)
   m.turnRate=continuous?mix(m.turnRate,requested,1-Math.exp(-15*elapsed)):requested
   m.yaw=yaw;m.yawOffset=wrap(yaw-ownerYaw)
@@ -466,8 +590,8 @@ export function stride(rig:MotionRig,state:MotionInput,action:'walk'|'run'|'idle
   if(startingStop)m.stopTime=state.time-elapsed
   m.elapsed=continuous?elapsed:0
   if(continuous){
-    previousFoot(m.L,m,scale,startingStop)
-    previousFoot(m.R,m,scale,startingStop)
+    previousFoot(m.L,m,scale,startingStop,state.reacting)
+    previousFoot(m.R,m,scale,startingStop,state.reacting)
   }
   if(startingStop){
     // The lighter foot lands before the loaded one gathers into an idle
@@ -555,7 +679,10 @@ export function stride(rig:MotionRig,state:MotionInput,action:'walk'|'run'|'idle
     // free foot. A locked shoe never leaves its ground anchor.
     const t=clamp((f.phase-f.stance)/(1-f.stance),0,1)
     const free=standing||f.planted?0:smooth(clamp(Math.min(t,1-t)/mix(.09,.15,r),0,1))
-    const extra=standing?Math.max(0,height-ceiling):mix(Math.max(0,height-ceiling),positivePart(height-ceiling+mix(.001,.002,r),mix(.034,.063,r)),intensity)
+    // The short pivot step carries weight under the hip. Ease back
+    // the walking cushion around touchdown, retaining the hard reach.
+    const cushion=.017+.017*smooth(clamp(Math.abs((m.time-f.pivotAt)/.14-1),0,1))
+    const extra=standing?Math.max(0,height-ceiling):mix(Math.max(0,height-ceiling),positivePart(height-ceiling+mix(.001,.002,r),mix(cushion,.063,r)),intensity)
     const descent=m.elapsed>0?Math.max(0,height-m.pelvisHeight+2.18*m.elapsed/scale.y):Infinity
     const rise=standing||f.planted?0:Math.max(extra*free,extra-descent)
     f.sole.y+=rise;f.ankle.y+=rise
