@@ -1,4 +1,5 @@
 /** Original procedural facades. Parcel dimensions are design inputs, not certified survey data. */
+import {captureInstances} from '../render/view-batches.ts';
 import {
   BoxGeometry, Color, CylinderGeometry, DynamicDrawUsage, ExtrudeGeometry, Group, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, Path, Shape,
 } from 'three';
@@ -133,6 +134,7 @@ export class ComponentPool extends Group {
         attribute.addUpdateRange(0,mesh.count*attribute.itemSize);
         attribute.needsUpdate=true;
       }
+      captureInstances(mesh);
     }
   }
 

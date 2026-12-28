@@ -12,21 +12,39 @@ const [eastX,eastY]=unit.screen([1,0])
 const east=Math.atan2(eastY,eastX)
 const bearing=(yaw:number)=>Math.PI/2-yaw+east
 
+function trace(g:CanvasPath,points:Point[]){
+  for(let i=0;i<points.length;i++){
+    const [x,z]=points[i]
+    if(i)g.lineTo(x,z)
+    else g.moveTo(x,z)
+  }
+}
+
+// A worker view is a fresh structured clone. Reuse the long island outlines
+// only for matching coordinates, never by ID alone. Keep just the current set.
+function shorelines(d:District,previous?:District,paths?:Path2D[]){
+  if(typeof Path2D==='undefined')return
+  if(d===previous&&paths)return paths
+  return d.land.map(({points},i)=>{
+    const old=previous?.land[i]?.points
+    if(paths?.[i]&&old&&points.length===old.length&&
+       points.every((p,j)=>p[0]===old[j][0]&&p[1]===old[j][1]))return paths[i]
+    const shape=new Path2D()
+    trace(shape,points);shape.closePath()
+    return shape
+  })
+}
+
 // North-up, as in the street guide. The static chart has half a radius
 // extra on all sides so that one crop can follow many frames of movement.
-function paint(g:CanvasRenderingContext2D,d:District,plane:AtlasPlane){
+function paint(g:CanvasRenderingContext2D,d:District,plane:AtlasPlane,land?:Path2D[]){
   g.resetTransform()
   g.fillStyle='#104360';g.fillRect(0,0,plane.width,plane.height)
   g.save()
   plane.transform(g)
   g.lineJoin='round';g.lineCap='round'
   function path(points:Point[]){
-    g.beginPath()
-    for(let i=0;i<points.length;i++){
-      const [x,z]=points[i]
-      if(i)g.lineTo(x,z)
-      else g.moveTo(x,z)
-    }
+    g.beginPath();trace(g,points)
   }
   function patch(points:Point[],ink:string){
     path(points);g.closePath();g.fillStyle=ink;g.fill()
@@ -34,7 +52,10 @@ function paint(g:CanvasRenderingContext2D,d:District,plane:AtlasPlane){
   function line(ink:string,width:number){
     g.strokeStyle=ink;g.lineWidth=width;g.stroke()
   }
-  for(const p of d.land){
+  if(land){
+    g.fillStyle='#29394a';g.strokeStyle='#72b3c5';g.lineWidth=1.5
+    for(const shape of land){g.fill(shape);g.stroke(shape)}
+  }else for(const p of d.land){
     patch(p.points,'#29394a');line('#72b3c5',1.5)
   }
   for(const p of d.parks)if(isLawn(p.id))patch(p.points,'#39735d')
@@ -105,6 +126,7 @@ export class StreetRadar {
   private base:HTMLCanvasElement
   private plane=new AtlasPlane(1,1)
   private district?:District
+  private land?:Path2D[]
   private size=0
   private drive=false
   private x=0
@@ -144,7 +166,8 @@ export class StreetRadar {
       this.plane=new AtlasPlane(base.width,base.height)
       this.plane.scale=r/(drive?120:72)
       this.plane.center(centre)
-      paint(back,d,this.plane)
+      this.land=shorelines(d,this.district,this.land)
+      paint(back,d,this.plane,this.land)
       x=base.width/2;y=base.height/2
     }
     g.resetTransform()
@@ -168,6 +191,7 @@ export class StreetRadar {
     if(this.disposed)return
     this.disposed=true
     this.district=undefined
+    this.land=undefined
     this.base.width=this.base.height=1
   }
 }

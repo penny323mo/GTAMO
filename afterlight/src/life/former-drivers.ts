@@ -67,6 +67,13 @@ export class FormerDrivers{
     e.onCamera=s.onCamera=onCamera
     if(!onCamera){
       if(root.parent)root.removeFromParent()
+      // An impact can coincide with a turn away. Sample its outgoing
+      // guard on the detached rig once, before the fall replaces it.
+      if(response?.action==='down'&&response.phase===0&&
+        (s.action==='guard'||s.action==='strike'||s.action==='hit')){
+        e.draw(time,response)
+        s.action=response.action
+      }
       s.last=-Infinity
       return false
     }

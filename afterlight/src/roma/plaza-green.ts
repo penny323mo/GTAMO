@@ -1,3 +1,4 @@
+import {captureInstances} from '../render/view-batches.ts'
 import {cullRigidInstances} from '../render/instance-frustum.ts'
 import {
  Color,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,Vector3,
@@ -67,6 +68,7 @@ export function grove(parent:Group,colliders:Obstacle[],sites:Tree[],range=Infin
     mesh.instanceMatrix.needsUpdate=true
     if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
     mesh.boundingSphere=null
+    captureInstances(mesh)
   }
  }
 }
@@ -152,6 +154,7 @@ export function plants(parent:Group,name:string,geometry:ReturnType<typeof palm>
    mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true
    if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
    mesh.boundingSphere=null
+   captureInstances(mesh)
  }
 }
 

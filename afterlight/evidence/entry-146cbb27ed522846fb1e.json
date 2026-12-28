@@ -1,0 +1,492 @@
+{
+  "game": "GTAmo",
+  "build": "146cbb27ed522846fb1e",
+  "manifest": "4cc8bf7da710ec4a601ac2bd3dba1a7a02beb5e788d50005a315b03685bff294",
+  "worker": "8d3906a8b4761e51d93774507c720c1d49327acad8215995c587961be481632a",
+  "assets": 63,
+  "physicalDevice": false,
+  "viewportEmulation": true,
+  "releaseCredit": 0,
+  "scope": "Loopback browser checks on emulated viewports. No physical iPhone timing, thermal, visual or street acceptance.",
+  "duoCssPixels": {
+    "outer-upright": [
+      382,
+      580
+    ],
+    "outer-upright-large": [
+      382,
+      618
+    ],
+    "outer-wide": [
+      594,
+      368
+    ],
+    "outer-wide-large": [
+      594,
+      406
+    ],
+    "inner-upright": [
+      669,
+      867
+    ],
+    "inner-upright-large": [
+      669,
+      902
+    ],
+    "inner-wide": [
+      951,
+      585
+    ],
+    "inner-wide-large": [
+      951,
+      620
+    ],
+    "split": [
+      385,
+      571
+    ],
+    "split-large": [
+      385,
+      609
+    ]
+  },
+  "duoSizesSHA256": "4373c43ab8b41020bfcbe4f2a04e0d009645202fcc70c912c4c815cf148dbbc0",
+  "screenshotsVerifiedAgainstCapture": 156,
+  "screenshotsHashedOnlyAtReview": 8,
+  "screenshotMethod": "Checksums cover sorted name-to-SHA256 maps without .png. Size and PNG chunks checked. Frame-budget reports omit screenshot hashes, so those are recorded only at review.",
+  "pressureScope": "WebKit synthetic animation frame intervals, actual canvas sizes. Manual full resolution must retain the capped DPR. No FPS inference.",
+  "runs": [
+    {
+      "task": "launch-retry",
+      "engine": "webkit",
+      "browser": "27.2",
+      "started": "2026-12-28T10:53:40.996Z",
+      "scriptSHA256": "feadf95e0e1207d29dd46cf7291a46c8845a1920c1ef9b0dd79f948f1e9c9871",
+      "reportSHA256": "915e400bddbf1cd6cd35d73f5dc3fc814d8defe3cb5b0b6fa44d7969209fb1ff",
+      "screenshots": 19,
+      "screenshotIndexSHA256": "2bea6d45fe885207ca4e60e92e772c69e53259460f2d4e0de708f9ad2583d776",
+      "layoutsByFault": {
+        "transport": 1,
+        "long-upright": 12,
+        "long-duo": 1,
+        "missing-art": 0
+      },
+      "reloadRecoveries": 3,
+      "missingArtOffline": "incomplete"
+    },
+    {
+      "task": "replace-start",
+      "engine": "webkit",
+      "browser": "27.2",
+      "started": "2026-12-28T10:54:15.386Z",
+      "scriptSHA256": "21d39ca03f350c4cef1c7deab9cfe3cc678b715f536aed31d5cd6956c3f2d23b",
+      "reportSHA256": "c2cd4a4e4b10441e483cf2cf2075fda8e02348014740afb30f327574ee1581ab",
+      "screenshots": 16,
+      "screenshotIndexSHA256": "6604cd210130a4b86a33abfed35048d761bfd01c83640361b134385457df9c6f",
+      "idleMenuIntervalsMs": [
+        3006,
+        3001,
+        3004
+      ],
+      "confirmedChoices": 4,
+      "streetVisits": 7,
+      "retainedOnModel503": {
+        "version": 1,
+        "revision": 2,
+        "ownerSeed": 6601,
+        "cash": 120,
+        "damage": 1,
+        "stop": "ccm"
+      },
+      "freshSlot": {
+        "version": 1,
+        "revision": 3,
+        "ownerSeed": 6601,
+        "cash": 300,
+        "damage": 0,
+        "stop": "mgm"
+      },
+      "staleAttempt": "lotus",
+      "reopened": {
+        "version": 1,
+        "revision": 4,
+        "ownerSeed": 6601,
+        "cash": 300,
+        "damage": 0,
+        "stop": "ccm"
+      }
+    },
+    {
+      "task": "opening",
+      "engine": "webkit",
+      "browser": "27.2",
+      "started": "2026-12-28T10:55:25.055Z",
+      "scriptSHA256": "8c54d38696e4e742ffa0abfe4c0be57a43acc39569bab2dcef428c4eb5c867be",
+      "reportSHA256": "4613f27accf16abfbb4419c76e0fa492fc5ac8dc518b6de13b4b2e2a75dcbac8",
+      "screenshots": 16,
+      "screenshotIndexSHA256": "98c87d5328dbf160100167d2420c54e864688e5bde497371d7755e0b1045ca8e",
+      "viewports": 15,
+      "brandingAndManifestHashes": 10,
+      "progressPercent": [
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "task": "duo-drive",
+      "engine": "webkit",
+      "browser": "27.2",
+      "started": "2026-12-28T10:55:40.397Z",
+      "scriptSHA256": "75dbe572c0116c3b3dee608b50314bcc82401375a3697e150111fb360b5e937d",
+      "reportSHA256": "116e6ab92003ad04117015adeb722387c463466157e3ede23103884ea1accd32",
+      "screenshots": 27,
+      "screenshotIndexSHA256": "3001ec2e5f02aa87e6688973506377c886bee3f5d024ec101ead1e2d774636a1",
+      "layouts": 20,
+      "mapUpdates": 10,
+      "guideChanges": 2,
+      "safeCameraEvents": 26,
+      "controls": "touch taps, keyboard and mouse holds",
+      "mode": "WebGL2 bus",
+      "gears": [
+        "D",
+        "N",
+        "R",
+        "N"
+      ],
+      "neutralToReverseSimulationSeconds": 0.2833,
+      "reverseMps": -1.63258,
+      "staleContactsCleared": true
+    },
+    {
+      "task": "launch-retry",
+      "engine": "chromium",
+      "browser": "161.0.8219.4",
+      "started": "2026-12-28T10:53:59.629Z",
+      "scriptSHA256": "feadf95e0e1207d29dd46cf7291a46c8845a1920c1ef9b0dd79f948f1e9c9871",
+      "reportSHA256": "d2c759f725d034d11f7d8dcffeabae761bce0fc7256f9db0afa9f2287a2a8ae9",
+      "screenshots": 19,
+      "screenshotIndexSHA256": "8133d65303d1bb8e5af3e0b9053b6b1715c5022caece4a6b52f490d29f5ec2b0",
+      "layoutsByFault": {
+        "transport": 1,
+        "long-upright": 12,
+        "long-duo": 1,
+        "missing-art": 0
+      },
+      "reloadRecoveries": 3,
+      "missingArtOffline": "incomplete"
+    },
+    {
+      "task": "replace-start",
+      "engine": "chromium",
+      "browser": "161.0.8219.4",
+      "started": "2026-12-28T10:54:51.888Z",
+      "scriptSHA256": "21d39ca03f350c4cef1c7deab9cfe3cc678b715f536aed31d5cd6956c3f2d23b",
+      "reportSHA256": "c309ef3a577d4217ff90498632db730063b60b598fe0a0f4d76961fff3871454",
+      "screenshots": 16,
+      "screenshotIndexSHA256": "fc70fe4009088e4808441d693242cfca8e9a4ac61827431f1fb3b9bd5ed2545b",
+      "idleMenuIntervalsMs": [
+        3015.5,
+        3012.7999999998137,
+        3007.399999999907
+      ],
+      "confirmedChoices": 4,
+      "streetVisits": 7,
+      "retainedOnModel503": {
+        "version": 1,
+        "revision": 2,
+        "ownerSeed": 6601,
+        "cash": 120,
+        "damage": 1,
+        "stop": "ccm"
+      },
+      "freshSlot": {
+        "version": 1,
+        "revision": 3,
+        "ownerSeed": 6601,
+        "cash": 300,
+        "damage": 0,
+        "stop": "mgm"
+      },
+      "staleAttempt": "lotus",
+      "reopened": {
+        "version": 1,
+        "revision": 4,
+        "ownerSeed": 6601,
+        "cash": 300,
+        "damage": 0,
+        "stop": "ccm"
+      }
+    },
+    {
+      "task": "opening",
+      "engine": "chromium",
+      "browser": "161.0.8219.4",
+      "started": "2026-12-28T10:55:31.908Z",
+      "scriptSHA256": "8c54d38696e4e742ffa0abfe4c0be57a43acc39569bab2dcef428c4eb5c867be",
+      "reportSHA256": "3b707a176d4131ec782cf7b7437b50330d642c579fcb16b3134bbc152ef245f3",
+      "screenshots": 16,
+      "screenshotIndexSHA256": "691f5f486425cd0a98a76fbd1aa6d8efdc723063d8c4e6bb6a819f5cdf4bfc45",
+      "viewports": 15,
+      "brandingAndManifestHashes": 10,
+      "progressPercent": [
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "task": "duo-drive",
+      "engine": "chromium",
+      "browser": "161.0.8219.4",
+      "started": "2026-12-28T10:55:56.459Z",
+      "scriptSHA256": "75dbe572c0116c3b3dee608b50314bcc82401375a3697e150111fb360b5e937d",
+      "reportSHA256": "2e83f46bf4339e58542799a8a6b84e95d3fc4b76788f419ce5d7d70fb68d2558",
+      "screenshots": 27,
+      "screenshotIndexSHA256": "6ff3f312ff6151a1e26e008735c1d01e6547509aec93fe14c0b4a40f2d5430de",
+      "layouts": 20,
+      "mapUpdates": 10,
+      "guideChanges": 2,
+      "safeCameraEvents": 26,
+      "controls": "CDP multi-touch and simulated asymmetric insets",
+      "mode": "WebGL2 bus",
+      "gears": [
+        "D",
+        "N",
+        "R",
+        "N"
+      ],
+      "neutralToReverseSimulationSeconds": 0.2833,
+      "reverseMps": -1.63258,
+      "staleContactsCleared": true
+    },
+    {
+      "task": "frame-budget",
+      "engine": "webkit",
+      "browser": "27.2",
+      "started": "2026-12-28T10:56:16.324Z",
+      "scriptSHA256": "2ef31c785a07f595946ff8ebd96bbfdcf6de19fc0bd148813d90e9fb3ff1a102",
+      "reportSHA256": "9c44250b2e4965a10dc08b503cdf58fa84bd8a47b19a18ed30e31a498a708068",
+      "screenshots": 4,
+      "screenshotIndexSHA256": "4ea7a5c35ad9334fa699ab41353cc0ed02313f15d071cdb8135eaa5a8564de90",
+      "screenshotsHashedAtReview": {
+        "floor": "0c387fe58ebc5a2de9881e27beb060b52d9d08dea3a934a978563f6563a02d4f",
+        "manual": "f1bddfdbebc8886e8572166974ec146eaabab8129d6201b20628ae63dd23d717",
+        "settings-320": "64bd9bd08a7595ac671b33454421b6027897a5519cd01385a442ceb1ddc19fa4",
+        "settings-568": "b46ee16fab15acc5172c5f51d907aa576b949629654156f1f9654bea6fadc20b"
+      },
+      "syntheticRaf": true,
+      "backend": "WebGPU",
+      "settingsLayouts": 12,
+      "checks": 21,
+      "buffers": {
+        "full": [
+          764,
+          1160
+        ],
+        "four-steady-frames-reset": [
+          764,
+          1160
+        ],
+        "two-slow-bursts": [
+          764,
+          1160
+        ],
+        "three-slow-bursts": [
+          630,
+          957
+        ],
+        "full-after-slow-bursts": [
+          764,
+          1160
+        ],
+        "pressure": [
+          630,
+          957
+        ],
+        "paused-pressure": [
+          630,
+          957
+        ],
+        "fresh-window": [
+          630,
+          957
+        ],
+        "floor": [
+          420,
+          638
+        ],
+        "recovery": [
+          515,
+          783
+        ],
+        "pressure-again": [
+          420,
+          638
+        ],
+        "paused": [
+          420,
+          638
+        ],
+        "manual-paused": [
+          764,
+          1160
+        ],
+        "manual-playing": [
+          764,
+          1160
+        ],
+        "manual-stalled": [
+          764,
+          1160
+        ],
+        "session-auto": [
+          630,
+          957
+        ],
+        "back-from-portrait": [
+          764,
+          1160
+        ],
+        "isolated-interruptions": [
+          764,
+          1160
+        ],
+        "repeated-foreground-stalls": [
+          630,
+          957
+        ],
+        "alternating-24fps": [
+          515,
+          783
+        ],
+        "interleaved-hangs": [
+          420,
+          638
+        ]
+      },
+      "unchangedHudAndRadar": true
+    },
+    {
+      "task": "frame-budget",
+      "engine": "webkit",
+      "browser": "27.2",
+      "started": "2026-12-28T10:56:37.031Z",
+      "scriptSHA256": "2ef31c785a07f595946ff8ebd96bbfdcf6de19fc0bd148813d90e9fb3ff1a102",
+      "reportSHA256": "24b7e0c027c89a2d482ba6823f27cb2e243c6c30315338dc88bf09499ad6fd18",
+      "screenshots": 4,
+      "screenshotIndexSHA256": "89407981617309db6b41e534c2c7ba316ae148b98e077711fa73f5bf4d54a586",
+      "screenshotsHashedAtReview": {
+        "floor": "eb6199a7b35f1e1f23e9544c4cfe0ba6cb0dc7f2c376e1a4e42a3bf345e4a724",
+        "manual": "37db956b4be0e57ec5981a03e605f55064657c9579add12340e9494199d15591",
+        "settings-320": "64bd9bd08a7595ac671b33454421b6027897a5519cd01385a442ceb1ddc19fa4",
+        "settings-568": "b46ee16fab15acc5172c5f51d907aa576b949629654156f1f9654bea6fadc20b"
+      },
+      "syntheticRaf": true,
+      "backend": "WebGL2",
+      "settingsLayouts": 12,
+      "checks": 21,
+      "buffers": {
+        "full": [
+          764,
+          1160
+        ],
+        "four-steady-frames-reset": [
+          764,
+          1160
+        ],
+        "two-slow-bursts": [
+          764,
+          1160
+        ],
+        "three-slow-bursts": [
+          630,
+          957
+        ],
+        "full-after-slow-bursts": [
+          764,
+          1160
+        ],
+        "pressure": [
+          630,
+          957
+        ],
+        "paused-pressure": [
+          630,
+          957
+        ],
+        "fresh-window": [
+          630,
+          957
+        ],
+        "floor": [
+          420,
+          638
+        ],
+        "recovery": [
+          515,
+          783
+        ],
+        "pressure-again": [
+          420,
+          638
+        ],
+        "paused": [
+          420,
+          638
+        ],
+        "manual-paused": [
+          764,
+          1160
+        ],
+        "manual-playing": [
+          764,
+          1160
+        ],
+        "manual-stalled": [
+          764,
+          1160
+        ],
+        "session-auto": [
+          630,
+          957
+        ],
+        "back-from-portrait": [
+          764,
+          1160
+        ],
+        "isolated-interruptions": [
+          764,
+          1160
+        ],
+        "repeated-foreground-stalls": [
+          630,
+          957
+        ],
+        "alternating-24fps": [
+          515,
+          783
+        ],
+        "interleaved-hangs": [
+          420,
+          638
+        ]
+      },
+      "unchangedHudAndRadar": true
+    }
+  ]
+}

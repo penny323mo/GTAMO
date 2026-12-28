@@ -55,12 +55,16 @@ function signage():Texture{
   const ctx=c.getContext('2d')!
   ctx.textAlign='center';ctx.textBaseline='middle'
   const titles=[['觀音像海濱休憩區','Zona de Lazer da Marginal da Estátua de Kun Iam'],
-    ['海角星岸','ORLA MARÍTIMA'],['觀音蓮花苑','Centro Ecuménico Kun Iam'],['澳  門        •        853','MACAU']]
+    ['海角星岸','Cabo da Estrela'],['觀音蓮花苑','Centro Ecuménico Kun Iam'],['澳  門        •        853','MACAU']]
   titles.forEach(([zh,pt],i)=>{
     ctx.fillStyle=['#858d90','#144859','#30383d','#203337'][i];ctx.fillRect(0,i*128,1024,128)
+    // The market panel is 4.38 × .883 m, narrower than a full atlas strip.
+    const stretch=i===1?1.73:1
+    ctx.save();ctx.scale(stretch,1)
     ctx.fillStyle=i?'#fff1cc':'#263137';ctx.font='500 62px system-ui, sans-serif'
-    ctx.fillText(zh,512,i*128+47,999);ctx.font='500 26px system-ui, sans-serif'
-    ctx.fillText(pt,512,i*128+98,1000)
+    ctx.fillText(zh,512/stretch,i*128+47,999);ctx.font='500 26px system-ui, sans-serif'
+    ctx.fillText(pt,512/stretch,i*128+98,1000)
+    ctx.restore()
   })
   const tex=new CanvasTexture(c);tex.colorSpace=SRGBColorSpace;tex.anisotropy=4
   return tex

@@ -1,0 +1,364 @@
+{
+  "build": "4189d036921465d3ee4e",
+  "manifest": "7c2d1dbeef3c910b3ee68a7470fd6dcbee487b70c35c95e8f4523c15c725d30e",
+  "physicalDevice": false,
+  "releaseCredit": 0,
+  "limits": "Playwright on macOS. DPR 3 in a 951 by 669 viewport. Timings end at an observed diagnostic state change or RAF in the browser. They exclude scanout and completion of door animation. Chromium fourfold CPU slowdown is synthetic. No iPhone, thermal or sustained FPS claim.",
+  "orbit": [
+    {
+      "id": 0,
+      "renderer": {
+        "backend": "WebGPU",
+        "buffer": [
+          1902,
+          1338
+        ],
+        "css": [
+          951,
+          669
+        ],
+        "dpr": 3,
+        "draws": 302,
+        "triangles": 2282315
+      },
+      "start": "2026-12-28T09:52:37.747Z",
+      "script": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "trace": "a5b445f88ac824d8b8e3d4cbaa7850e66bcf1ab85ca0ec089353b407351d4335",
+      "report": "0b39b559a0b6468805689ab61b672619c764585a66652f715579e8fd50a95ab0",
+      "image": "bdb6e73fc5bb28cc394e29028ceaf6c8bb106d84aee822d3e1d43fa715d84ff1",
+      "source": "https://gtamo.vercel.app/play/",
+      "session": {
+        "ms": 21497.3,
+        "gaps": {
+          "n": 1073,
+          "p50": 19.5,
+          "p95": 24.799999952316284,
+          "max": 38.59999990463257
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "twoContactEvents": 118,
+      "walkResponseMs": {
+        "n": 12,
+        "low": 16.7,
+        "p50": 19.6,
+        "p95": 21.9,
+        "maximum": 21.9
+      },
+      "turnResponseMs": {
+        "n": 12,
+        "low": 18.3,
+        "p50": 19.9,
+        "p95": 25.5,
+        "maximum": 25.5
+      },
+      "firstTrial": {
+        "trial": 1,
+        "valid": true,
+        "firstFrameToPadMs": 159.5,
+        "sessionToPadMs": 159.5,
+        "arrivalRafGapsMs": {
+          "n": 70,
+          "p50": 20.90000009536743,
+          "p95": 26.90000009536743,
+          "max": 38.59999990463257
+        },
+        "padRafGapsMs": {
+          "n": 65,
+          "p50": 20.799999952316284,
+          "p95": 24.299999952316284,
+          "max": 30.799999952316284
+        },
+        "pointerIds": [
+          2,
+          3
+        ],
+        "walkInputMs": 10097.7,
+        "lookInputMs": 10420.1,
+        "twoTouchEvents": 10,
+        "cameraSweepEventMs": 169.7,
+        "cameraSweepPx": 450,
+        "stickHoldMs": 1382.2,
+        "dualHoldMs": 1106.4,
+        "travelM": 1.011,
+        "turnRad": 2.7,
+        "walk": {
+          "inputToFirstResponseMs": 21.9,
+          "inputToNextRafMs": 0.1,
+          "responseToNextRafMs": 2.5
+        },
+        "camera": {
+          "inputToFirstResponseMs": 23.7,
+          "inputToNextRafMs": 0.1,
+          "responseToNextRafMs": 0.7
+        },
+        "gestureRafGapsMs": {
+          "n": 51,
+          "p50": 20.59999990463257,
+          "p95": 24.799999952316284,
+          "max": 30.799999952316284
+        },
+        "hitches": {
+          "over50": 0,
+          "over100": 0,
+          "over200": 0
+        },
+        "boundaryGaps": [],
+        "padFrames": 65,
+        "dualFrames": 52,
+        "draws": {
+          "n": 52,
+          "p50": 303,
+          "p95": 388,
+          "max": 389
+        },
+        "triangles": {
+          "n": 52,
+          "p50": 2436305,
+          "p95": 2849922,
+          "max": 2863713
+        }
+      }
+    },
+    {
+      "id": 1,
+      "renderer": {
+        "backend": "WebGL2",
+        "buffer": [
+          1902,
+          1338
+        ],
+        "css": [
+          951,
+          669
+        ],
+        "dpr": 3,
+        "draws": 301,
+        "triangles": 2282314
+      },
+      "start": "2026-12-28T09:52:04.685Z",
+      "script": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "trace": "739e7e62e6b6915fd392ea222c6a059ddb48d45cf48d86312cf97e0247b68975",
+      "report": "f554858160169405db31b910758866163c37d3ac306d6002778597349bd6f997",
+      "image": "aaa90a8e9f397b158e9940055d92652a4de3d2f9100b97fab34cf9bf7fa1e5e5",
+      "source": "https://penny323mo.github.io/GTAMO-play/play/",
+      "session": {
+        "ms": 20799.1,
+        "gaps": {
+          "n": 1247,
+          "p50": 16.700000047683716,
+          "p95": 17.5,
+          "max": 27.300000190734863
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "twoContactEvents": 125,
+      "walkResponseMs": {
+        "n": 12,
+        "low": 6.1,
+        "p50": 9.35,
+        "p95": 13.3,
+        "maximum": 13.3
+      },
+      "turnResponseMs": {
+        "n": 12,
+        "low": 6.5,
+        "p50": 9.3,
+        "p95": 17.1,
+        "maximum": 17.1
+      },
+      "firstTrial": {
+        "trial": 1,
+        "valid": true,
+        "firstFrameToPadMs": 122.2,
+        "sessionToPadMs": 122.2,
+        "arrivalRafGapsMs": {
+          "n": 84,
+          "p50": 16.600000143051147,
+          "p95": 18.700000047683716,
+          "max": 27.300000190734863
+        },
+        "padRafGapsMs": {
+          "n": 78,
+          "p50": 16.600000143051147,
+          "p95": 18.59999990463257,
+          "max": 19.299999952316284
+        },
+        "pointerIds": [
+          2,
+          3
+        ],
+        "walkInputMs": 9844.8,
+        "lookInputMs": 10179.7,
+        "twoTouchEvents": 10,
+        "cameraSweepEventMs": 133.2,
+        "cameraSweepPx": 450,
+        "stickHoldMs": 1303.5,
+        "dualHoldMs": 1099.2,
+        "travelM": 0.968,
+        "turnRad": 2.7,
+        "walk": {
+          "inputToFirstResponseMs": 13.3,
+          "inputToNextRafMs": 0,
+          "responseToNextRafMs": 4.2
+        },
+        "camera": {
+          "inputToFirstResponseMs": 11.5,
+          "inputToNextRafMs": 0.2,
+          "responseToNextRafMs": 3.9
+        },
+        "gestureRafGapsMs": {
+          "n": 65,
+          "p50": 16.59999990463257,
+          "p95": 18.5,
+          "max": 18.799999952316284
+        },
+        "hitches": {
+          "over50": 0,
+          "over100": 0,
+          "over200": 0
+        },
+        "boundaryGaps": [],
+        "padFrames": 78,
+        "dualFrames": 66,
+        "draws": {
+          "n": 66,
+          "p50": 302,
+          "p95": 387,
+          "max": 387
+        },
+        "triangles": {
+          "n": 66,
+          "p50": 2441634,
+          "p95": 2852134,
+          "max": 2912694
+        }
+      }
+    }
+  ],
+  "stationary": [
+    {
+      "site": "https://gtamo.vercel.app/play/",
+      "engine": "webkit",
+      "script": "68d6bf579fa918f364003e82dd250b8dc2d53716c2ba9173991f69c874a78795",
+      "started": "2026-12-28T09:53:38.071Z",
+      "browser": "27.2",
+      "still": {
+        "samples": 212,
+        "ms": 3515,
+        "carX": 0,
+        "carZ": 0,
+        "maxSpeed": 0,
+        "axes": [
+          0,
+          0,
+          0
+        ],
+        "maxStep": 0,
+        "jumps": 0
+      },
+      "backend": "WebGPU",
+      "buffer": [
+        1902,
+        1338
+      ],
+      "inputs": [
+        [
+          "pointerdown",
+          "ShiftLeft",
+          true
+        ],
+        [
+          "pointerup",
+          "ShiftLeft",
+          true
+        ],
+        [
+          "pointerdown",
+          "BrakeReverse",
+          true
+        ],
+        [
+          "pointerup",
+          "BrakeReverse",
+          true
+        ]
+      ],
+      "shots": {
+        "boarded": "22d88cd46e8d35b61bf5e1580b1ce6edec4f62985fd98bbd121a79431ddd6ba6",
+        "stationary": "7fc12ae0d2ebf455842b8d8695885cef0d61d0780355846f630df7e6f547c255",
+        "still-end": "dc956fbb82c384381715736ec6dfe23d442b9e67ff19b26f7b36d47e5beff65c",
+        "braked": "a6956638af3864eed30295ed6f27dfdc8ef22404c60a2de8d49808ba6b404dcc"
+      },
+      "report": "bda4bbd42a4c48d7380b68e5d0b04dd016929f03805439e7ab02d94f53007624",
+      "uncutMp4": "ce333e3d106a78cbf82ec7e7626177bb8628521faf4af2c48b9644d3ca762a82"
+    },
+    {
+      "site": "https://penny323mo.github.io/GTAMO-play/play/",
+      "engine": "webkit",
+      "script": "68d6bf579fa918f364003e82dd250b8dc2d53716c2ba9173991f69c874a78795",
+      "started": "2026-12-28T09:53:11.053Z",
+      "browser": "27.2",
+      "still": {
+        "samples": 211,
+        "ms": 3506,
+        "carX": 0,
+        "carZ": 0,
+        "maxSpeed": 0,
+        "axes": [
+          0,
+          0,
+          0
+        ],
+        "maxStep": 0,
+        "jumps": 0
+      },
+      "backend": "WebGL2",
+      "buffer": [
+        1902,
+        1338
+      ],
+      "inputs": [
+        [
+          "pointerdown",
+          "ShiftLeft",
+          true
+        ],
+        [
+          "pointerup",
+          "ShiftLeft",
+          true
+        ],
+        [
+          "pointerdown",
+          "BrakeReverse",
+          true
+        ],
+        [
+          "pointerup",
+          "BrakeReverse",
+          true
+        ]
+      ],
+      "shots": {
+        "boarded": "54bf09739fc295b386e44ddb2d59087de1103f9c35ef7aadd5d3c4342108a458",
+        "stationary": "105b5260e271147729038f9d0dcaf523d710e839bba46bf09f139a3fdfd3dbb8",
+        "still-end": "eff9dcdfe7300ac751c6af876d71bf6e0f25241ed84f60cb8408c25ad2f3ee8f",
+        "braked": "bd988f806a923603ef7d4e813b12e17dc2f0569464458067796d0680530d12ab"
+      },
+      "report": "0aaf6fd9eb6f43895dca790c49ec46dfd07998c6d2f7df7dc4600049e2d31390",
+      "uncutMp4": "2ffa0636df0b0da99bf964baea68eee62c7893347055ef7932539a8bb6af9c36"
+    }
+  ],
+  "transitions": []
+}

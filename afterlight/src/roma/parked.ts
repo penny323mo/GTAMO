@@ -191,7 +191,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    const r=rides.find(item=>item.vehicle.seed===seed)
    if(!r)return
    const target=curbTarget(r,last?.seed===seed?last.distance:0,last?.seed===seed?last.door:undefined)
-   active=driveModel(target,f,marks.geometry)
+   active=driveModel(target,f,marks.geometry,sample?.geometryOf)
    if(r.support)resume(active,r.support)
    selected=r;last=undefined
    r.tier=-1;r.ink=0
@@ -308,8 +308,8 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  root.dispose=()=>{
    if(disposed)return
    disposed=true
-   sample?.dispose();sample=undefined
    active?.dispose();active=undefined;selected=undefined;last=undefined
+   sample?.dispose();sample=undefined
    for(const {mesh} of buckets){mesh.geometry.dispose();mesh.dispose()}
    for(const resource of Object.values(f))resource.dispose()
    root.removeFromParent();root.clear()

@@ -1,0 +1,702 @@
+{
+  "build": "146cbb27ed522846fb1e",
+  "parent": "d8527d7b5fe77304b0ac7c75bde2a06855be1799",
+  "manifest": "4cc8bf7da710ec4a601ac2bd3dba1a7a02beb5e788d50005a315b03685bff294",
+  "physicalDevice": false,
+  "releaseCredit": 0,
+  "local": {
+    "suite": {
+      "tests": 2465,
+      "pass": 2465,
+      "skipped": 0,
+      "log": "3af43031744f58bfaec4054437c4ef40ff5b6efa5919f8c7d5f95d640e0dee56"
+    },
+    "guard": {
+      "tests": 21,
+      "pass": 21,
+      "skipped": 0,
+      "log": "4608798e1013b11232ef5c7858ac69356aa5e5630db56d63945a05497068c9b6"
+    }
+  },
+  "quick": [
+    {
+      "browser": "webkit",
+      "renderer": "WebGPU",
+      "fullCameraTurnVerified": false,
+      "report": "4b0d6ced3e484568546267dcc2e1de91288caaacd0ad8b398952339e42e4c939",
+      "quick": {
+        "status": "SAME_FRAME_AS_BOARD",
+        "attempts": 3,
+        "transitions": [
+          {
+            "id": 1,
+            "from": null,
+            "to": "car",
+            "stamp": 9720,
+            "received": 9720,
+            "frame": 429,
+            "stampToDiagnostic": 25,
+            "stampToNextRaf": 34,
+            "lost": false
+          },
+          {
+            "id": 2,
+            "from": "car",
+            "to": null,
+            "stamp": 10277,
+            "received": 10277,
+            "frame": 464,
+            "stampToDiagnostic": 11,
+            "stampToNextRaf": 16,
+            "lost": false
+          },
+          {
+            "id": 3,
+            "from": null,
+            "to": "car",
+            "stamp": 10825,
+            "received": 10825,
+            "frame": 499,
+            "stampToDiagnostic": 11,
+            "stampToNextRaf": 19,
+            "lost": false
+          }
+        ],
+        "requestedMouseMoves": 4,
+        "deliveredMouseMoves": 4,
+        "dragTrusted": true,
+        "estimatedDegreesAtDefaultLook": 172.23,
+        "trustedTouchOnUse": true,
+        "gestureMs": 2,
+        "lastMoveToTapMs": 2,
+        "mouseUpToTapMs": 1,
+        "tapAfterFirstFrameMs": 7106,
+        "tapEventDeliveryMs": 0,
+        "originYaw": 1.570796326795,
+        "driveYaw": 0.3319433461248409,
+        "onFootFramesBeforeBoard": 0,
+        "onFootMaxYawDegrees": 0,
+        "onFootMaxLookDegrees": 0,
+        "fullTurnFrame": null,
+        "fullTurnReceiptToTapMs": null,
+        "firstMoveToLookMs": null,
+        "firstMoveToLookRafMs": null,
+        "firstMoveToBoardMs": 28,
+        "firstMoveToBoardRafMs": 37,
+        "tapToFirstDrivingCameraMs": 25,
+        "cameraChangedFrame": 429,
+        "next12Safe": true,
+        "afterCount": 13,
+        "slowestRafFromFlickThrough12Ms": 27,
+        "over50": 0,
+        "over100": 0,
+        "tapStampToQueueCallbackMs": null,
+        "delayed": false,
+        "verifiedTurn": false,
+        "fullLookSeen": false
+      }
+    },
+    {
+      "browser": "webkit",
+      "renderer": "WebGPU",
+      "fullCameraTurnVerified": false,
+      "report": "cd06d35be854604d09da03ba36baca94e0c2cc83bab998543945135486a293dd",
+      "quick": {
+        "status": "TURN_RECORDED",
+        "attempts": 3,
+        "transitions": [
+          {
+            "id": 1,
+            "from": null,
+            "to": "car",
+            "stamp": 9829,
+            "received": 9829,
+            "frame": 434,
+            "stampToDiagnostic": 26,
+            "stampToNextRaf": 35,
+            "lost": false
+          },
+          {
+            "id": 2,
+            "from": "car",
+            "to": null,
+            "stamp": 10398,
+            "received": 10398,
+            "frame": 470,
+            "stampToDiagnostic": 17,
+            "stampToNextRaf": 24,
+            "lost": false
+          },
+          {
+            "id": 3,
+            "from": null,
+            "to": "car",
+            "stamp": 10968,
+            "received": 10968,
+            "frame": 506,
+            "stampToDiagnostic": 20,
+            "stampToNextRaf": 28,
+            "lost": false
+          }
+        ],
+        "moveFrames": [
+          429,
+          430,
+          431,
+          432
+        ],
+        "releasedOnFrame": 433,
+        "touchedOnFrame": 433,
+        "heldRafSamples": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "requestedMouseMoves": 4,
+        "deliveredMouseMoves": 4,
+        "dragTrusted": true,
+        "estimatedDegreesAtDefaultLook": 172.23,
+        "trustedTouchOnUse": true,
+        "gestureMs": 65,
+        "lastMoveToTapMs": 15,
+        "mouseUpToTapMs": 0,
+        "tapAfterFirstFrameMs": 7179,
+        "tapEventDeliveryMs": 0,
+        "originYaw": 1.570796326795,
+        "driveYaw": 0.3319433461248409,
+        "onFootFramesBeforeBoard": 4,
+        "onFootMaxYawDegrees": 172.23,
+        "onFootMaxLookDegrees": 14.79,
+        "fullTurnFrame": 433,
+        "fullTurnReceiptToTapMs": 1,
+        "firstMoveToLookMs": 16,
+        "firstMoveToLookRafMs": 26,
+        "firstMoveToBoardMs": 91,
+        "firstMoveToBoardRafMs": 100,
+        "tapToFirstDrivingCameraMs": 26,
+        "cameraChangedFrame": 434,
+        "next12Safe": true,
+        "afterCount": 13,
+        "slowestRafFromFlickThrough12Ms": 24,
+        "over50": 0,
+        "over100": 0,
+        "tapStampToQueueCallbackMs": null,
+        "delayed": false,
+        "verifiedTurn": true,
+        "fullLookSeen": false
+      }
+    },
+    {
+      "browser": "webkit",
+      "renderer": "WebGL2",
+      "fullCameraTurnVerified": false,
+      "report": "07d4ef5c0e58e9fd92f2985be7f05453fd2139fca0cffb085a473ccbee329037",
+      "quick": {
+        "status": "TURN_RECORDED",
+        "attempts": 3,
+        "transitions": [
+          {
+            "id": 1,
+            "from": null,
+            "to": "car",
+            "stamp": 9449,
+            "received": 9449,
+            "frame": 433,
+            "stampToDiagnostic": 24,
+            "stampToNextRaf": 37,
+            "lost": false
+          },
+          {
+            "id": 2,
+            "from": "car",
+            "to": null,
+            "stamp": 10030,
+            "received": 10030,
+            "frame": 470,
+            "stampToDiagnostic": 21,
+            "stampToNextRaf": 30,
+            "lost": false
+          },
+          {
+            "id": 3,
+            "from": null,
+            "to": "car",
+            "stamp": 10617,
+            "received": 10617,
+            "frame": 508,
+            "stampToDiagnostic": 34,
+            "stampToNextRaf": 43,
+            "lost": false
+          }
+        ],
+        "moveFrames": [
+          428,
+          429,
+          430,
+          431
+        ],
+        "releasedOnFrame": 432,
+        "touchedOnFrame": 432,
+        "heldRafSamples": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "requestedMouseMoves": 4,
+        "deliveredMouseMoves": 4,
+        "dragTrusted": true,
+        "estimatedDegreesAtDefaultLook": 172.23,
+        "trustedTouchOnUse": true,
+        "gestureMs": 66,
+        "lastMoveToTapMs": 17,
+        "mouseUpToTapMs": 1,
+        "tapAfterFirstFrameMs": 7178,
+        "tapEventDeliveryMs": 0,
+        "originYaw": 1.570796326795,
+        "driveYaw": 0.3319433461248409,
+        "onFootFramesBeforeBoard": 4,
+        "onFootMaxYawDegrees": 172.23,
+        "onFootMaxLookDegrees": 14.79,
+        "fullTurnFrame": 432,
+        "fullTurnReceiptToTapMs": 2,
+        "firstMoveToLookMs": 15,
+        "firstMoveToLookRafMs": 28,
+        "firstMoveToBoardMs": 91,
+        "firstMoveToBoardRafMs": 104,
+        "tapToFirstDrivingCameraMs": 24,
+        "cameraChangedFrame": 433,
+        "next12Safe": true,
+        "afterCount": 13,
+        "slowestRafFromFlickThrough12Ms": 26,
+        "over50": 0,
+        "over100": 0,
+        "tapStampToQueueCallbackMs": null,
+        "delayed": false,
+        "verifiedTurn": true,
+        "fullLookSeen": false
+      }
+    }
+  ],
+  "profile": [
+    {
+      "browser": "webkit",
+      "cpu": 1,
+      "report": "2eb9939f4485aa885924e6159a3d7747a345f4bdbdad067c397f8cbf3c565483",
+      "instrumented": "69eef725f954d73b6bcc",
+      "firstBoard": [
+        {
+          "event": "first",
+          "frame": 433,
+          "fromReadyMs": 7143,
+          "touchToFrameMs": 28,
+          "eventDeliveryMs": 0,
+          "frameGapMs": 30,
+          "touchToFollowingRafMs": 38,
+          "maxRafGapMs": 30,
+          "longTasks": null,
+          "slowestAfter": {
+            "frame": 439,
+            "gap": 17,
+            "loop": 4,
+            "sim": 0,
+            "render": 3,
+            "queue": 3
+          },
+          "geo": [
+            419,
+            419
+          ],
+          "textures": [
+            185,
+            185
+          ],
+          "draws": [
+            326,
+            301
+          ],
+          "buffer": [
+            1902,
+            1338
+          ],
+          "offline": "ready",
+          "cpuMs": {
+            "input": 4,
+            "car": 1,
+            "batches": 0,
+            "physics": 2,
+            "remove": 0,
+            "create": 0,
+            "worldStep": 2,
+            "driver": 0,
+            "camera": 2,
+            "actors": 0,
+            "render": 6,
+            "radar": 6,
+            "loop": 20
+          },
+          "removed": 1,
+          "created": 0,
+          "calls": [
+            [
+              "createRenderPipeline",
+              0,
+              0
+            ],
+            [
+              "createRenderPipelineAsync",
+              0,
+              0
+            ],
+            [
+              "createShaderModule",
+              0,
+              0
+            ],
+            [
+              "createBuffer",
+              37,
+              0
+            ],
+            [
+              "createTexture",
+              0,
+              0
+            ],
+            [
+              "createBindGroup",
+              34,
+              0
+            ]
+          ],
+          "bufferBytes": 11824,
+          "queueAckMs": 8
+        },
+        {
+          "event": "first",
+          "frame": 432,
+          "fromReadyMs": 7131,
+          "touchToFrameMs": 28,
+          "eventDeliveryMs": 0,
+          "frameGapMs": 29,
+          "touchToFollowingRafMs": 37,
+          "maxRafGapMs": 26,
+          "longTasks": null,
+          "slowestAfter": {
+            "frame": 435,
+            "gap": 17,
+            "loop": 3,
+            "sim": 0,
+            "render": 3,
+            "queue": 3
+          },
+          "geo": [
+            419,
+            419
+          ],
+          "textures": [
+            185,
+            185
+          ],
+          "draws": [
+            326,
+            301
+          ],
+          "buffer": [
+            1902,
+            1338
+          ],
+          "offline": "ready",
+          "cpuMs": {
+            "input": 3,
+            "car": 0,
+            "batches": 1,
+            "physics": 2,
+            "remove": 0,
+            "create": 0,
+            "worldStep": 2,
+            "driver": 0,
+            "camera": 2,
+            "actors": 0,
+            "render": 5,
+            "radar": 5,
+            "loop": 17
+          },
+          "removed": 1,
+          "created": 0,
+          "calls": [
+            [
+              "createRenderPipeline",
+              0,
+              0
+            ],
+            [
+              "createRenderPipelineAsync",
+              0,
+              0
+            ],
+            [
+              "createShaderModule",
+              0,
+              0
+            ],
+            [
+              "createBuffer",
+              37,
+              0
+            ],
+            [
+              "createTexture",
+              0,
+              0
+            ],
+            [
+              "createBindGroup",
+              34,
+              0
+            ]
+          ],
+          "bufferBytes": 11824,
+          "queueAckMs": 6
+        }
+      ]
+    },
+    {
+      "browser": "chromium",
+      "cpu": 4,
+      "report": "4e9d9707b954dd7318b317a2ceb61d18a068f708a559cd9f2151462f9f0ee700",
+      "instrumented": "69eef725f954d73b6bcc",
+      "firstBoard": [
+        {
+          "event": "first",
+          "frame": 352,
+          "fromReadyMs": 7092.8,
+          "touchToFrameMs": 60.6,
+          "eventDeliveryMs": 68.4,
+          "frameGapMs": 61.8,
+          "touchToFollowingRafMs": 63.7,
+          "maxRafGapMs": 59.2,
+          "longTasks": [
+            {
+              "start": 13734.30000000028,
+              "duration": 58
+            }
+          ],
+          "slowestAfter": {
+            "frame": 353,
+            "gap": 24.8,
+            "loop": 21.7,
+            "sim": 1.9,
+            "render": 16,
+            "queue": 42.5
+          },
+          "geo": [
+            419,
+            419
+          ],
+          "textures": [
+            185,
+            185
+          ],
+          "draws": [
+            326,
+            301
+          ],
+          "buffer": [
+            1902,
+            1338
+          ],
+          "offline": "ready",
+          "cpuMs": {
+            "input": 8.5,
+            "car": 0.2,
+            "batches": 2.7,
+            "physics": 5.4,
+            "remove": 0,
+            "create": 0.1,
+            "worldStep": 5.3,
+            "driver": 0.6,
+            "camera": 5.2,
+            "actors": 0.5,
+            "render": 14.2,
+            "radar": 16.1,
+            "loop": 56.1
+          },
+          "removed": 1,
+          "created": 0,
+          "calls": [
+            [
+              "createRenderPipeline",
+              0,
+              0
+            ],
+            [
+              "createRenderPipelineAsync",
+              0,
+              0
+            ],
+            [
+              "createShaderModule",
+              0,
+              0
+            ],
+            [
+              "createBuffer",
+              37,
+              0.1
+            ],
+            [
+              "createTexture",
+              0,
+              0
+            ],
+            [
+              "createBindGroup",
+              34,
+              0
+            ]
+          ],
+          "bufferBytes": 11824,
+          "queueAckMs": 62.2
+        },
+        {
+          "event": "first",
+          "frame": 354,
+          "fromReadyMs": 7143.8,
+          "touchToFrameMs": 53.5,
+          "eventDeliveryMs": 73.4,
+          "frameGapMs": 54.4,
+          "touchToFollowingRafMs": 57.1,
+          "maxRafGapMs": 55.1,
+          "longTasks": [
+            {
+              "start": 13593.400000000373,
+              "duration": 54
+            }
+          ],
+          "slowestAfter": {
+            "frame": 355,
+            "gap": 22.9,
+            "loop": 19.3,
+            "sim": 1,
+            "render": 16.1,
+            "queue": 42.9
+          },
+          "geo": [
+            419,
+            419
+          ],
+          "textures": [
+            185,
+            185
+          ],
+          "draws": [
+            325,
+            301
+          ],
+          "buffer": [
+            1902,
+            1338
+          ],
+          "offline": "ready",
+          "cpuMs": {
+            "input": 9,
+            "car": 0.2,
+            "batches": 2.4,
+            "physics": 5.3,
+            "remove": 0.8,
+            "create": 0.1,
+            "worldStep": 4.4,
+            "driver": 0.3,
+            "camera": 6.7,
+            "actors": 0.1,
+            "render": 15.3,
+            "radar": 9.7,
+            "loop": 51.4
+          },
+          "removed": 1,
+          "created": 0,
+          "calls": [
+            [
+              "createRenderPipeline",
+              0,
+              0
+            ],
+            [
+              "createRenderPipelineAsync",
+              0,
+              0
+            ],
+            [
+              "createShaderModule",
+              0,
+              0
+            ],
+            [
+              "createBuffer",
+              37,
+              0
+            ],
+            [
+              "createTexture",
+              0,
+              0
+            ],
+            [
+              "createBindGroup",
+              34,
+              0
+            ]
+          ],
+          "bufferBytes": 11824,
+          "queueAckMs": 54.4
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "radar-wk19/report.json": "8a91ccd67bcdf7de3f2c6f22207ee885a1c189a32c1f59edf2269de9a7bd0cf0",
+    "run1/GTAmo-reactions.mp4": "fcda7ecb7787389e38382eb4e6db8c9c3b05acbb79107ae08b5c88328e42df8a",
+    "run1/QA.json": "d898ed8418862ae3cebb7f2d997622f7d374433a868827cbcd53e346ca2c4478",
+    "visible-mix20/report.json": "8b4dd075b7f34bcba95aa6cd0ee6b3b66765d15309b57758ce286499ef12b10b",
+    "reaction-next19/matrix-after.json": "d2dd9ff9c1a29974824abe829a91f317c2b6a1051b9b59cd6981428c7461bb03",
+    "reaction-next19/matrix-before.json": "787c54bbbb6d0dc49a6a642e35ef731deea286ea0f8f7bd690c926252abe0eb1",
+    "reaction19/ab.json": "0b8c762a065f22f90281b150561b1c46ec1a86cb0d9039b9e9caa359cae8be76",
+    "logs/comparison.json": "0fbcea4a8f59357f2230c7bab5a96f8ef688d5daea8e6c1d622b01d6b7607d0c",
+    "integrated19/record.json": "95e205d70be93ea51ca67781a47ef3dc937cc1b7166941f15dbbad432225c1ed",
+    "webkit/record.json": "d2385e5c5c8d04d6d132243d047869c2b8e85fe639a228aeee7407e85d0d90d4",
+    "webgpu/record.json": "b1c3515453a5c3a27403d94df3fdbba52c0d205b40cf52f3c519d08d34ba5c64"
+  },
+  "scope": "Playwright on Mac. Action19 passed unit, entry and offline checks. A diagnostic yaw change of 172.23 degrees while next to the car corresponded to only 14.79 degrees of rendered bearing before boarding. Instant gesture and board happened within a single frame. Full turn, screen latency, device performance and street acceptance remain open.",
+  "leg-matrix": [
+    {
+      "replays": 168,
+      "bothFeetOffGround": 96,
+      "peakAnkleStepM": 0.14270749021415702,
+      "report": "8046ec8cc799a92e68233f6671dd0c58dce933b8a1c306417e69596cc12ad69c"
+    },
+    {
+      "replays": 168,
+      "bothFeetOffGround": 0,
+      "peakAnkleStepM": 0.1508021205405908,
+      "report": "716cf84288813e2913b45db0f49bb9c4b82a9f67dd9d3bb7eac0df1f798ff1d5"
+    }
+  ],
+  "legs-turns": [
+    {
+      "replays": 192,
+      "bothFeetOffGround": 78,
+      "peakAnkleStepM": 0.14270749021415952,
+      "report": "fc97aa9e19469cbee17a2616e32f6a1041dfa8fc627e402ff522d0191340fb63"
+    },
+    {
+      "replays": 192,
+      "bothFeetOffGround": 0,
+      "peakAnkleStepM": 0.15080212054059142,
+      "report": "c5b16f5f4fab74a41f3b49955da2578b85299fbeecb4637bfb4b5257b820ea07"
+    }
+  ],
+  "hero": "Same lead-character movement and attacks as the parent in 13 measured scenarios. The changes to hit reactions concern NPCs.",
+  "radar": "WebKit 27.2 native paths, 192 views and 130 more movement pairs. 157801896 pixels compared with zero differences. No native memory or iPhone timing claims."
+}

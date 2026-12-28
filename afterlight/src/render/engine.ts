@@ -1,5 +1,6 @@
 import {PCFShadowMap, SRGBColorSpace, WebGLRenderer, PerspectiveCamera, Scene, ACESFilmicToneMapping} from 'three'
 import type {WebGPURenderer} from 'three/webgpu'
+import {viewBatches} from './view-batches.ts'
 import {FrameBudget,touchDisplay} from './frame-budget.ts'
 
 // Resizing invalidates the drawing buffer. Coalesce toolbar, viewport and
@@ -40,6 +41,8 @@ export async function display(canvas:HTMLCanvasElement){
   renderer.shadowMap.type=PCFShadowMap
   const scene=new Scene()
   const camera=new PerspectiveCamera(60,1,.055,6200)
+  const submit=viewBatches(scene,camera)
+  scene.onBeforeRender=(_renderer,_scene,eye)=>{if(eye===camera)submit()}
   const backdrop=pausedFrame()
   const budget=new FrameBudget()
   let automatic=false
