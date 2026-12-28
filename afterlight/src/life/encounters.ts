@@ -8,7 +8,7 @@ export type {EncounterPose,EncounterAction,EncounterStage} from './encounters-po
 
 type Player=Vec3&{yaw:number;speed?:number}
 type Person=Pick<Resident,'id'|'x'|'y'|'z'|'yaw'|'variant'|'visible'|'activity'>
-export type EncounterInput={talk?:boolean;punch?:boolean;kick?:boolean;dodge?:boolean;counter?:boolean;guard?:boolean;yaw?:number}
+export type EncounterInput={talk?:boolean;punch?:boolean;kick?:boolean;dodge?:boolean;counter?:boolean;guard?:boolean;yaw?:number;follow?:{who:Person;yaw:number}}
 export type EncounterImpact=Vec3&{id:number;item:string;kind:'bin'|'crate'|'can';speed:number;impulse:number}
 export type EncounterOptions={physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
@@ -94,6 +94,12 @@ class Encounters{
     return best
   }
   npcPose(id:number){return this.poses.get(id)}
+  // A follow-up may retain the bearing of the fist that actually landed.
+  // Never carry a missed swing, a recycled street slot or an old hit marker.
+  recoveryBearing(n:Person){
+    if(this.move?.name==='strike'&&this.move.landed&&this.focus===n&&this.last?.who===n&&
+       this.playerPose?.stage==='recovery')return this.move.contact?.yaw
+  }
   holds(id:number){return this.poses.has(id)}
   private say(text:string,frames=70){
     this.message=text;this.messageTicks=frames;this.notice?.(text)
@@ -199,9 +205,22 @@ class Encounters{
       guarding&&!this.move?'guard':undefined
     if(!name)return
     this.chat=undefined;this.counter=undefined
-    this.focus=name==='kick'||name==='strike'?this.select(p,people,name,yaw):undefined
-    this.move=start(name,yaw,this.focus?.id)
-    if(name==='strike'&&!this.focus&&!this.last&&previous&&p.speed&&p.speed>0&&Number.isFinite(p.speed)){
+    // A retained bearing is valid for that exact resident only. Do not
+    // run nearest-target selection along it or retarget to a recycled ID.
+    // Resolve the buffered action first. A kick, guard, dodge or counter
+    // must always retain its own direction even on the exact expiry tick.
+    const follow=name==='strike'?input.follow:undefined
+    let heading=yaw
+    this.focus=undefined
+    if(name==='kick'||name==='strike'){
+      if(!follow)this.focus=this.select(p,people,name,yaw)
+      else if(this.last?.who===follow.who&&people.includes(follow.who)&&this.validTarget(p,follow.who,name,follow.yaw)){
+        this.focus=follow.who
+        heading=follow.yaw
+      }
+    }
+    this.move=start(name,heading,this.focus?.id)
+    if(name==='strike'&&!this.focus&&!follow&&!this.last&&previous&&p.speed&&p.speed>0&&Number.isFinite(p.speed)){
       const q=this.others.get(previous.id),d=distance(p,previous)
       if(q?.hostile&&q.who===previous&&d>moves.strike[3]&&d<=moves.strike[3]+p.speed*2/60){
         const {x,y,z}=q.who
@@ -449,11 +468,19 @@ class Encounters{
     const current=(input.guard?button.guard:0)|(input.talk?button.talk:0)|(input.punch?button.punch:0)|(input.kick?button.kick:0)|
       (input.dodge?button.dodge:0)|(input.counter?button.counter:0)
     this.pending|=current&~this.pressed;this.pressed=current
+    const previous=this.playerPose
     this.time+=Math.min(.25,dt)*60
     while(this.time>=1-1e-8){
       this.time-=1
       const edge=this.pending;this.pending=0
       this.frame(p,people,input,edge)
+    }
+    // Defensive hands use the rendered facing, after DuelTurns and hit
+    // interruption. Sweep only a fresh final pose, even after catch-up.
+    const pose=this.playerPose
+    if(pose!==previous&&(pose?.action==='guard'||pose?.action==='dodge')){
+      const room=this.room(p,this.turns.hero??pose.yaw,false)
+      if(room!==undefined)pose.obstacle=room
     }
     return this.hud
   }

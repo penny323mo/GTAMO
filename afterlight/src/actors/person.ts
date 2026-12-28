@@ -1,3 +1,4 @@
+import { JumpLayer } from './jump.ts'
 import { newMotion,resetMotion,stride,type MotionInput } from './locomotion.ts'
 import { Bone, Group, Mesh, MeshStandardMaterial, Quaternion, Skeleton, SkinnedMesh, Sphere, Vector3, type Object3D } from 'three'
 import type { VehicleKind } from './chassis.ts'
@@ -47,7 +48,7 @@ function makeRig() {
     const lowerChain: [Bone,Bone,Bone] = [thigh, knee, foot]
     return { s, thigh, knee, foot, shoulder, elbow, hand, grip, upperChain, lowerChain }
   })
-  return { bones, ids, pelvis, spine, chest, head, limbs, motion:newMotion(), joints:Object.fromEntries(bones.map(b=>[b.name,b])) }
+  return { bones, ids, pelvis, spine, chest, head, limbs, motion:newMotion(), jump:undefined as JumpLayer|undefined, joints:Object.fromEntries(bones.map(b=>[b.name,b])) }
 }
 type Rig = ReturnType<typeof makeRig>
 
@@ -218,29 +219,27 @@ function plant(leg: Rig['limbs'][number], hip: number, z: number, lift: number, 
   leg.foot.rotation.x = pitch - bend - thigh
 }
 
-function airborne(rig: Rig, phase: number, vault: boolean) {
+function vault(rig: Rig, phase: number) {
   const tuck = Math.sin(Math.PI * phase)
-  const hip = .909 - (vault ? .138 : .052) * tuck
+  const hip = .909 - .138 * tuck
   rig.pelvis.position.y = hip + hipOffset
   // Hinge through the full trunk and open the leading hip. The knee
   // clears the ribs instead of rising through the lower abdomen.
-  rig.spine.rotation.x = (vault ? .296 : .29) * tuck
-  if(vault){
-    rig.chest.rotation.x=.866*tuck
-    rig.spine.rotation.z=.162*tuck
-  }
-  rig.chest.rotation.y = (vault ? -.28 : .13) * tuck
-  rig.head.rotation.x = (vault ? -.61 : -.24) * tuck
+  rig.spine.rotation.x = .296 * tuck
+  // Keep the street rig's order even on the first vault after a seek.
+  rig.chest.rotation.set(.866*tuck,-.28*tuck,0,'YXZ')
+  rig.spine.rotation.z=.162*tuck
+  rig.head.rotation.x = -.61 * tuck
   for (const leg of rig.limbs) {
     const leading = leg.s > 0
-    const z = leading ? (vault ? .48 : .24) : (vault ? -.33 : -.22)
-    const lift = leading ? (vault ? .194 : .31) : (vault ? .25 : .17)
+    const z = leading ? .48 : -.33
+    const lift = leading ? .194 : .25
     plant(leg, hip, z * tuck, lift * tuck, (leading ? -.21 : .49) * tuck)
-    if(vault)leg.thigh.rotation.z=(leading?.31:-.124)*tuck
-    leg.shoulder.rotation.x = vault ? -1.27 * tuck : (leading ? .74 : -1.87) * tuck
-    leg.shoulder.rotation.z = leg.s * (vault ? .17 : .27) * tuck
-    leg.elbow.rotation.x = (vault ? -.29 : -.83) * tuck
-    leg.hand.rotation.x = (vault ? .62 : -.12) * tuck
+    leg.thigh.rotation.z=(leading?.31:-.124)*tuck
+    leg.shoulder.rotation.x = -1.27 * tuck
+    leg.shoulder.rotation.z = leg.s * .17 * tuck
+    leg.elbow.rotation.x = -.29 * tuck
+    leg.hand.rotation.x = .62 * tuck
   }
 }
 
@@ -349,17 +348,24 @@ function riderHelmet() {
 }
 
 function posePerson(rig: Rig, state: PersonState, scale: Vector3, root:Object3D) {
+  const action = state.action ?? (Math.abs(state.speed) > 2.6 ? 'run' : Math.abs(state.speed) > .08 ? 'walk' : 'idle')
+  if (action === 'jump') {
+    const layer=rig.jump??=new JumpLayer()
+    return layer.air(rig,state,scale,root,clamp(state.phase??cycle(state.time*1.8),0,1))
+  }
   for (const bone of rig.bones) bone.rotation.set(0, 0, 0)
   rig.pelvis.position.set(0, .93, 0)
-  const action = state.action ?? (Math.abs(state.speed) > 2.6 ? 'run' : Math.abs(state.speed) > .08 ? 'walk' : 'idle')
   if (action === 'walk' || action === 'run' || action === 'idle') {
+    if(rig.jump?.land(rig,state,action,root,scale))return
+    rig.jump=undefined
     stride(rig,state,action,root,scale)
     return
   }
+  rig.jump=undefined
   resetMotion(rig.motion)
   if (action === 'drive') return state.vehicle ? mounted(rig, state.vehicle, state.steer ?? 0) : seated(rig)
   const phase = clamp(state.phase ?? cycle(state.time * 1.8), 0, 1)
-  if (action === 'jump' || action === 'vault') return airborne(rig, phase, action === 'vault')
+  if (action === 'vault') return vault(rig,phase)
   return defensive(rig, action, phase)
 }
 
@@ -572,6 +578,6 @@ export function createMotionRig(frame?:Object3D) {
       posePerson(rig,state,scale,frame??root)
       root.updateMatrixWorld(true)
     },
-    reset(){resetMotion(rig.motion)}
+    reset(){rig.jump=undefined;resetMotion(rig.motion)}
   }
 }

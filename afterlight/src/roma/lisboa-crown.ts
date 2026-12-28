@@ -12,13 +12,16 @@ export function birdcageCrown(q:Crown,[x,z]:Point){
   // The white ends curl up beyond the darker lip. Every fourth fold runs
   // into a self-supporting open rib, with a much narrower shaded core behind.
   stone.column(x,z,[[40.88,19.48],[41.24,18.72],[44.86,12.2],[46.94,6.58],[48.53,5.16]],0x514e4a,32)
-  const folds=[[43.445,21.074],[41.46,18.86],[45.11,12.2],[48.59,5.11]]
+  const folds=[[41.14,18.86],[45.11,12.2],[48.59,5.11]]
   for(let j=0;j<88;j++){
     const a=tau*j/88
-    // The longer and shorter porcelain tips open to the sky. A deep
-    // shadow channel remains clear between adjacent folds.
+    // Two long porcelain vanes on each quarter fan. Intermediate crests
+    // line up with the remaining lantern ribs, above the short flutes.
+    const span=Math.min(j%44,44-j%44),crest=span===8||span===20
+    const h=crest?43.445:j%4===0?42.63:j%2===0?42.45:42.28
+    const r=crest?21.074:j%4===0?20.98:20.89
     const pt=(i:number,k:number,dy=0)=>at(a+tau*k/88,
-      folds[i][0]+dy-(i===0&&j%2?.64:0),folds[i][1])
+      (i?folds[i-1][0]:h)+dy,i?folds[i-1][1]:r)
     for(let i=0;i<3;i++){
       const f=i?trim:stone
       f.quad(pt(i,-.27),pt(i+1,-.27),pt(i+1,.27),pt(i,.27),porcelain)
@@ -38,7 +41,9 @@ export function birdcageCrown(q:Crown,[x,z]:Point){
   }
 
   stone.column(x,z,[[48.4,1.32],[54.46,1.32],[54.69,2.12],[54.95,2.12]],0x49494a,12)
-  const curve=[[48.41,5.11],[49.7,4.08],[51.31,3.42],[53.14,3.30],[54.62,3.65],[55.58,4.25]]
+  // Keep the outward flare below the bowl so its tapered foot remains
+  // visible from the street between and over the tips of the white ribs.
+  const curve=[[48.41,5.11],[49.7,4.08],[51.31,3.42],[53.14,3.30],[54.62,3.65],[55.27,3.97]]
   for(let j=0;j<22;j++){
     const pt=(i:number,k:number,d=0)=>at((j+k)*tau/22,curve[i][0],curve[i][1]+d)
     for(let i=0;i<curve.length-1;i++){
@@ -51,7 +56,7 @@ export function birdcageCrown(q:Crown,[x,z]:Point){
   }
 
   // Alternating facets on the brass reflector catch daylight even with
-  // the lamps off. Two rows of outward spokes frame the taller centre bead.
+  // the lamps off. The spray steps down and out around the central mast.
   stone.column(x,z,[[54.91,1.62],[55.53,1.93]],gold,12)
   for(let j=0;j<16;j++){
     const p=(k:number,y:number,r:number)=>at(tau*(j+k)/16,y,r)
@@ -75,10 +80,20 @@ export function birdcageCrown(q:Crown,[x,z]:Point){
       form.tri(lo,ring[k],ring[n]);form.tri(hi,ring[n],ring[k])
     }
   }
+  // Four mirrored fans, phased to the pilasters of the 16-bay drum.
+  // Each stem starts inside the brass shell.
+  // Rows are [socket height, socket radius, bead height, bead radius].
+  const fan=[
+    [56.72,3.3,56.33,6.1],
+    [58.01,1.32,58.68,1.72],
+    [57.77,3.29,57.44,4.9],
+    [56.72,3.27,55.54,5.85],
+    [57.8,3.03,58.74,3.35],
+  ]
   for(let j=0;j<32;j++){
-    const a=tau*j/32,tier=j%3
-    const from=tier===2?at(a,56.77,3.33):at(a,57.77,2.81)
-    const end=tier===2?at(a,56.93,5.89):tier===1?at(a,58.83,4.93):at(a,59.61,3.66)
+    const a=.092+tau*j/32,k=j%8
+    const [y0,r0,y1,r1]=fan[Math.min(k,8-k)]
+    const from=at(a,y0,r0),end=at(a,y1,r1)
     stone.pipe(from,end,.06,.053,0x574534,4,false)
     bead(stone,end,.29,0x67411e)
     bead(lights,end,.318,amber)

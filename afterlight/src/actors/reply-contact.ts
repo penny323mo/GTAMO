@@ -1,4 +1,5 @@
 import {Vector3} from 'three'
+import {replyTake} from './reply-take.ts'
 import {moves,type Motion,type EncounterPose,type StrikeContact} from '../life/encounters-pose.ts'
 import type {Physics,Vec3} from '../sim/physics.ts'
 import {clamp,mix,rotate,smooth,type Arm,type Body,type Chain} from './encounter-pose-ik.ts'
@@ -111,6 +112,8 @@ export function createReplyMotion(actor:Body,limbs:Limbs){
   rotate(spine,.079+.151*drive+.04*coil,.174*turn-.15*coil,.043*drive-.051*coil)
   rotate(chest,.065+.061*turn,.43*turn-.19*coil,.05*turn)
   rotate(head,-.109-.09*drive,-.694*turn+.38*coil,-.077*turn)
+  const take=replyTake(p)
+  take.trunk(chest,head,.816*turn-.511*coil)
   // Knee flexion follows the widest point of the split stance. Preserve
   // both femur and shin lengths rather than dragging a planted ankle.
   for(const {leg,s} of limbs){
@@ -127,9 +130,13 @@ export function createReplyMotion(actor:Body,limbs:Limbs){
    if(s<0){
     goal.set(mix(-.145-.042*coil,lateral,extend),mix(1.423-.038*coil,level,extend),
        Math.min(limit,mix(.307+hip.position.z-.06*coil,reach,extend)))
-    arm.reach(goal,mix(1.196,.029,extend),.991,.439+.183*coil,.181+.34*extend)
+    const elbow=take.fist(goal,lateral,level,hip.position.z,reach)
+    goal.z=Math.min(goal.z,limit)
+    arm.reach(goal,mix(1.196,.029,extend),.991,.439+.183*coil,.181+.34*extend,undefined,elbow)
    }else{
     goal.set(.143+.049*drive,1.446-.043*drive,Math.min(limit,.301+hip.position.z+.083*turn))
+    take.guard(goal,hip.position.z)
+    goal.z=Math.min(goal.z,limit)
     arm.reach(goal,1.17,.976,.42,-.172)
    }
   }

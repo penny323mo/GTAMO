@@ -11,7 +11,7 @@ import {doorRoute,gripPoint,gap,pullSpace} from './door-route.ts'
 import {pedestrianFloor} from './pedestrian-floor.ts'
 import type {ContactPools} from '../render/ground-light.ts'
 import {createNpcEncounterPose as createEncounterPose} from '../actors/npc-impact.ts'
-import {turnResident,holdResidentTurn,finishResidentTurn} from '../actors/npc-pivot.ts'
+import {turnResident,holdResidentTurn,finishResidentTurn,faceResident} from '../actors/npc-pivot.ts'
 import type {EncounterPose} from './encounters.ts'
 import { contacts,type Walker,type Driver } from './contacts.ts'
 import { approaching,Hail } from './hail.ts'
@@ -30,7 +30,11 @@ type View=Position & {district:District;altitude:Elevations}
 type Person=ReturnType<typeof createPerson>
 type Vehicle=ReturnType<typeof createVehicle>
 type Reactions=Encounters&{turns?:DuelTurns;npcPose?:(id:number)=>EncounterPose|undefined;hud?:{targetId?:number;locked?:boolean}}
-type WalkerModel={person:Person;overlay?:ReturnType<typeof createEncounterPose>;variant:number;high:boolean;last:number;action:string}
+type WalkerModel={
+  person:Person;variant:number;high:boolean;last:number;action:string
+  stumble?:number;facing?:number;speed?:number;crossing?:boolean;held?:boolean
+  response?:EncounterPose;overlay?:ReturnType<typeof createEncounterPose>
+}
 type CarModel={model:Vehicle;person:Person;near:boolean;last:number;steer:number}
 const paint={
   car:[0x304b69,0xc0c8c4,0x973e31,0x255957,0xe4b352],
@@ -394,23 +398,36 @@ export class StreetLife {
     const ground=this.floor?.(p),height=ground?.(p.x,p.z)??p.y
     // Re-solve the feet at a material seam even on a throttled distant rig.
     const changed=height!==root.position.y
+    const response=this.heldBy?.npcPose?.(p.id),hit=response?.action==='hit'
+    const facing=this.heldBy?.turns?.other(p)??response?.yaw??p.yaw,poseTime=time+p.id%223*.042
+    // A 120 Hz display can present a single 60 Hz tick twice. Solving
+    // again would replace the measured stride displacement with zero.
+    const crossing=p.crossingId!==undefined
+    const repaint=time===entry.last&&!changed&&entry.action===p.action&&entry.response===response&&
+      entry.facing===facing&&entry.speed===p.speed&&entry.crossing===crossing&&entry.held===held&&
+      root.position.x===p.x&&root.position.z===p.z&&root.userData.activity===p.activity
+    if(!repaint)entry.stumble=faceResident(person,facing,poseTime,hit,entry.stumble)
     root.position.set(p.x,height,p.z)
-    const response=this.heldBy?.npcPose?.(p.id)
-    root.rotation.y=this.heldBy?.turns?.other(p)??response?.yaw??p.yaw
     root.userData.activity=p.activity
     root.children[0].castShadow=d2<19*19
     const interval=high?0:d2<35*35?1/24:1/12
     const browsing=p.activity==='browse'&&p.action==='idle'&&!held&&!response
-    if(changed || time-entry.last>=interval-.0001 || entry.action!==p.action || time<entry.last){
-      person.pose({time:time+p.id%223*.042,speed:p.speed,action:p.action,ground,
-        crossing:p.crossingId!==undefined,reacting:!!response})
+    if(!repaint&&(changed || time-entry.last>=interval-.0001 || entry.action!==p.action || time<entry.last)){
+      // The impact is drawn one simulation tick before traffic stops walking.
+      person.pose({time:poseTime,speed:p.speed,action:hit&&p.action==='walk'?'idle':p.action,ground,
+        crossing,reacting:!!response,impact:hit})
       turnResident(person,browsing,ground)
       if(response&&!entry.overlay)entry.overlay=createEncounterPose(person)
       entry.overlay?.apply(Math.min(.15,Math.max(0,time-entry.last)),response,undefined,ground)
       if(response)finishResidentTurn(person)
       entry.last=time
       entry.action=p.action
-    }else if(browsing)holdResidentTurn(person)
+      entry.response=response
+      entry.facing=facing
+      entry.speed=p.speed
+      entry.crossing=crossing
+      entry.held=held
+    }else if(browsing&&!repaint)holdResidentTurn(person)
     if(visible)pools?.resident(p.x,height,p.z,root.rotation.y,response?undefined:person.motion)
     this.stats.people++
     if(high)this.stats.nearPeople++

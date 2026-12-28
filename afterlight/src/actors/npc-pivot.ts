@@ -121,3 +121,39 @@ export function finishResidentTurn(a:Person){
   chain.solve(chain.point,chain.rotation,pole.set(Math.sin(angle),0,Math.cos(angle)))
  }
 }
+
+// A distant walker's root may have moved between two skeleton solves.
+// Transfer its last drawn sole positions into the contact, before the
+// caller moves the root. Never change the route, target or combat heading.
+export function faceResident(a:Person,goal:number,time:number,hit:boolean,start?:number){
+ const m=a.motion,root=a.root,dt=time-m.time
+ if(hit&&m.moving&&start===undefined&&dt>0&&dt<.3){
+  start=time-Math.min(1/60,dt)
+  if(dt>1/60+.00001){
+   const delta=wrap(root.rotation.y-m.yaw+m.yawOffset)
+   const c=Math.cos(delta),s=Math.sin(delta)
+   for(const f of [m.L,m.R]){
+    const x=f.previous.x-m.root.x,z=f.previous.z-m.root.z
+    f.previous.x=root.position.x+x*c+z*s
+    f.previous.z=root.position.z+z*c-x*s
+    f.previousYaw+=delta
+   }
+   m.yaw+=delta
+   // The previous draw still displayed the old swing. On changing detail,
+   // transfer that visible sample through one tick of braking, not a whole
+   // interval of distant animation, before the first close reaction.
+   m.time=start
+  }
+  root.rotation.y=m.yaw
+ }
+ if(start===undefined||!(dt>=0&&dt<.3)){
+  root.rotation.y=goal
+  return
+ }
+ // Leave the loaded leg facing down the pavement until the other shoe
+ // catches the body, then follow the turn with the normal stride limit.
+ const age=time-start,delta=wrap(goal-root.rotation.y)
+ const limit=age<=4/60+.00001?Math.min(1/60,dt)*1.4:dt*10.2
+ root.rotation.y+=clamp(delta,-limit,limit)
+ if(age<4/60||Math.abs(delta)>limit)return start
+}

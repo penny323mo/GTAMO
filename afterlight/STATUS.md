@@ -1,5 +1,16 @@
 # GTAmo 接續紀錄
 
+## 2026-12-28 澳門時間 · 手機轉鏡、上車同開源人物動作
+
+- 主選單同暫停畫面顯示 `v0.2.0 · 6ff83948`。封裝 `6ff83948a85b66ad8803` 從暫存樹重新建置後逐檔相同。遊戲測試 2,309/2,309，發佈保護 21/21，跳過 0。私人源碼同公開編譯檔分開處理，沿用兩個固定入口。
+- 素材有 [Quaternius / KinemIQ、100STYLE、ACCAD](public/THIRD-PARTY.txt) 共 19 段，另有原本兩段 Rokoko 步態。九個轉換工具從已核對原檔重新生成並逐項比對。Three.js 播放步行、跑步、跳躍、出拳、踢、擋、閃避、還手、受擊、倒地同起身嘅動作資料。腳鎖、接觸、牆同遊戲時鐘有最終約束。見[步態](design/hero/travel-mixer.md)、[拳擊](design/hero/boxing-player.md)、[回拳](design/hero/reply-take.md)、[同輸入對照](evidence/character-reels-6ff83948a85b66ad8803.json)同[前踢、格擋同側閃](evidence/contact-reel-6ff83948a85b66ad8803.json)。再跑 [360 組閃避](design/hero/dodge-sweep.md)逐列相同。未改創角外觀。
+- [連續操作](evidence/continuous-6ff83948a85b66ad8803.json)包含執罐、投擲、出拳、格擋、反擊、踢倒、截停、拉司機、開車、煞車、落車。未剪接，Chromium 32.84 秒、WebKit 33.08 秒。另錄[五連拳](evidence/contact-tape-6ff83948a85b66ad8803.json)兩段共 612 個畫面，10 次接觸最大間隙 2.80 mm。[12 段獨立錄影](evidence/street-actions-6ff83948a85b66ad8803.json)共 4,210 格。WebKit 兩次還擊各一個中間更新無獨立畫面。中途測試曾經遲咗 9 格先送達踢腿，起手後畀路人早一格打中，保留失敗紀錄。最終兩個瀏覽器都喺實際收到踢腿後下一個模擬畫格起腳。
+- [轉鏡同停車](evidence/touch-response-6ff83948a85b66ad8803.json)以 Mac 上模擬觸控視窗量度。羅馬街 B1 停定 3.5 秒，舊版向上跳 42 次，最大單格位移 1.285 m。修正後 WebGPU、WebGL2 各自零位移。WebKit 首圈轉鏡最長幀距 254 → 28 ms，該兩次最後確認開始到街道首格 2,528 → 3,073 ms。Chromium CPU 四倍壓力 12 輪雙指移動轉鏡最長幀距 194.3 → 38.5 ms，中位 19.1 → 20.3 ms。未能證明所有輸入都更快。
+- [上車](evidence/boarding-6ff83948a85b66ad8803.json)只更新一個泊位。WebKit 兩次首次上車由瀏覽器事件時間至駕駛狀態 76–82 → 26–33 ms，Chromium CPU 四倍壓力 240.6–244.7 → 135.9–150.9 ms，未包括實際屏幕呈現及完成開門動畫。[反覆上落](evidence/curb-soak-6ff83948a85b66ad8803.json)兩個渲染器各十二輪，上車時無新增繪圖管線。保留 JS 堆、事件及 WebGL 頂點陣列趨勢，長時間記憶體及熱機仍待真機量測。
+- [入口、Duo 尺寸同離線](evidence/entry-6ff83948a85b66ad8803.json)以本機瀏覽器測試。遊戲設定可關閉[自動調節 3D 解像度](design/frame-budget.md)。觸控裝置持續慢幀先逐級調節，DPR 3 以 2 開始，依次 1.65、1.35、1.1，恢復須持續有餘裕。顯示器、UI、視距、模型及陰影設定保持原狀。
+- [開車跨區](evidence/drive-stream-6ff83948a85b66ad8803.json)由羅馬街開出，經過四次交接，7,837 個畫面無空白，最長間隔 38 ms，有輕微車損。呢個係單一路線紀錄。新增[開發員短時記錄工具](design/phone-recorder.md)，須手動開啟，已核對九項工具測試同兩項本機瀏覽器操作。
+- [真機驗收項目](docs/mobile-check.md)仍未量度實體 iPhone 穩定 30 FPS、熱機、主畫面版及系統回收。交接包、雲端存檔、實景時效同地標比例待補。正式街景 0/200。
+
 ## 2026-12-28 澳門時間 · 舊大橋、氹仔接岸、主角與街坊收步
 
 - 封裝 `a670592f53a88009eddd` 由暫存程式重建後逐檔相同。本機遊戲測試 2,078/2,078，發布檢查 21/21，無跳過。整批驗證同推送，無開私人 Actions。舊封裝 `0a07a45bec1fd9fa9372` 的三份公開驗證文件只用作前次上線紀錄。

@@ -1,0 +1,1661 @@
+{
+  "build": "6ff83948a85b66ad8803",
+  "manifest": "7a9259e627f01070ccabe0dbdc3d5f2ac7f5990588d13ef4cb393ddfb8c01aed",
+  "physicalDevice": false,
+  "scope": "Chromium desktop, actual user controls via Playwright, 12 consecutive cycles on a single page and one car (6601). Initial failure is an intermediate candidate, not the prior public site. All slow frames and memory review signals retained. Frame intervals are callback gaps and input-to-frame excludes time before pointerdown dispatch and device scanout. Resource counts are API operations, not live GPU bytes or long-term leak tests.",
+  "switchCheck": "cb5b8992177fc05ae5f3259b5217abfec9e90ee5070a5e5b8b54ebbbaa7f5068",
+  "runs": [
+    {
+      "started": "2026-12-28T07:38:15.006Z",
+      "source": {
+        "build": "f20d065eb01ebeb34e5f",
+        "manifest": "0c4e268d3bd26a738740a7b5811e1bc4a67d6ec9ef1dbdf0da0d99f55dd53ede",
+        "worker": "6ee621eb9b0aacd4b8d67054d2c363a9bb15491ef1734f11bb63b289994e5177",
+        "index": "e56ebaca49d58a8d6c2d0afc63cafccdca78e714fe9be922839e968268f87c51"
+      },
+      "script": "fb32066eeab3d63f20529e7ab02a0428401796d0bcd24b8d11334a17e123b8da",
+      "browser": "161.0.8219.4",
+      "forceGL": true,
+      "viewport": {
+        "width": 951,
+        "height": 669
+      },
+      "dpr": 3,
+      "cycles": 12,
+      "audit": {
+        "presses": 24,
+        "transitions": 24,
+        "missing": 0,
+        "lost": 0,
+        "hidden": 0,
+        "changes": 0,
+        "otherCar": 0,
+        "otherZone": 0,
+        "methods": [
+          "createBuffer",
+          "deleteBuffer",
+          "createTexture",
+          "deleteTexture",
+          "createProgram",
+          "deleteProgram",
+          "createShader",
+          "deleteShader",
+          "createFramebuffer",
+          "deleteFramebuffer",
+          "createRenderbuffer",
+          "deleteRenderbuffer",
+          "createVertexArray",
+          "deleteVertexArray",
+          "createSampler",
+          "deleteSampler",
+          "createQuery",
+          "deleteQuery",
+          "createTransformFeedback",
+          "deleteTransformFeedback",
+          "createBuffer",
+          "destroy",
+          "createTexture",
+          "destroy",
+          "createBindGroup",
+          "createShaderModule",
+          "createRenderPipeline",
+          "createRenderPipelineAsync",
+          "createComputePipeline",
+          "createComputePipelineAsync"
+        ],
+        "longTasks": true
+      },
+      "coverage": {
+        "heap": true,
+        "gpuMethods": [
+          "glBufferCreated",
+          "glTextureCreated",
+          "glProgramCreated",
+          "glShaderCreated",
+          "glFramebufferCreated",
+          "glVertexArrayCreated"
+        ]
+      },
+      "review": [
+        {
+          "kind": "board",
+          "name": "JSHeapUsedSize",
+          "drift": 30776152,
+          "perCycle": 5349733.133333333
+        },
+        {
+          "kind": "board",
+          "name": "JSHeapTotalSize",
+          "drift": 28835840,
+          "perCycle": 4759161.904761905
+        },
+        {
+          "kind": "board",
+          "name": "nodes",
+          "drift": 1372,
+          "perCycle": 228.8
+        },
+        {
+          "kind": "board",
+          "name": "jsEventListeners",
+          "drift": 960,
+          "perCycle": 160
+        },
+        {
+          "kind": "exit",
+          "name": "geo",
+          "drift": 4,
+          "perCycle": 0.6190476190476191
+        },
+        {
+          "kind": "exit",
+          "name": "textures",
+          "drift": 4,
+          "perCycle": 0.5857142857142856
+        },
+        {
+          "kind": "exit",
+          "name": "JSHeapTotalSize",
+          "drift": 24117248,
+          "perCycle": 4788497.066666666
+        },
+        {
+          "kind": "exit",
+          "name": "glBufferBalance",
+          "drift": 23,
+          "perCycle": 3.5595238095238093
+        },
+        {
+          "kind": "exit",
+          "name": "glTextureBalance",
+          "drift": 4,
+          "perCycle": 0.5857142857142856
+        },
+        {
+          "kind": "exit",
+          "name": "glVertexArrayBalance",
+          "drift": 11,
+          "perCycle": 1.619047619047619
+        },
+        {
+          "kind": "turn",
+          "name": "geo",
+          "drift": 5,
+          "perCycle": 1
+        },
+        {
+          "kind": "turn",
+          "name": "textures",
+          "drift": 4,
+          "perCycle": 0.775
+        },
+        {
+          "kind": "turn",
+          "name": "JSHeapTotalSize",
+          "drift": 24379392,
+          "perCycle": 4718592
+        },
+        {
+          "kind": "turn",
+          "name": "glBufferBalance",
+          "drift": 29,
+          "perCycle": 5.4625
+        },
+        {
+          "kind": "turn",
+          "name": "glTextureBalance",
+          "drift": 4,
+          "perCycle": 0.775
+        },
+        {
+          "kind": "turn",
+          "name": "glVertexArrayBalance",
+          "drift": 13,
+          "perCycle": 2.083333333333333
+        }
+      ],
+      "timing": {
+        "board": {
+          "frames": 358,
+          "over50": 1,
+          "over100": 1,
+          "maxGap": 330.2999999523163,
+          "medianPhaseP95": 18,
+          "unsafe": 0,
+          "touchToFrameMs": {
+            "median": 35.60000002384186,
+            "max": 330.2000000476837
+          }
+        },
+        "exit": {
+          "frames": 348,
+          "over50": 0,
+          "over100": 0,
+          "maxGap": 25.700000047683716,
+          "medianPhaseP95": 17.40000009536743,
+          "unsafe": 0,
+          "touchToFrameMs": {
+            "median": 23.200000047683716,
+            "max": 25.59999990463257
+          }
+        },
+        "turn": {
+          "frames": 1272,
+          "over50": 0,
+          "over100": 0,
+          "maxGap": 27.899999856948853,
+          "medianPhaseP95": 18.049999952316284,
+          "unsafe": 0,
+          "touchToFrameMs": null
+        }
+      },
+      "finished": "2026-12-28T07:38:57.952Z",
+      "stage": "investigation",
+      "backend": "WebGL2",
+      "report": "3e28504e5320869a267a4074f0200fa3a7cd01e5beda255a2cf8f2b29333d915",
+      "counters": [
+        "glProgramCreated",
+        "glShaderCreated"
+      ],
+      "boardings": [
+        {
+          "cycle": 1,
+          "extraWork": [
+            7,
+            14
+          ],
+          "dispatchToFrameMs": 330.2000000476837,
+          "eventDeliveryMs": 33.89999985694885,
+          "gap": 330.2999999523163
+        },
+        {
+          "cycle": 2,
+          "extraWork": [
+            1,
+            2
+          ],
+          "dispatchToFrameMs": 30.600000143051147,
+          "eventDeliveryMs": 31.399999856948853,
+          "gap": 30.90000009536743
+        },
+        {
+          "cycle": 3,
+          "extraWork": [
+            1,
+            2
+          ],
+          "dispatchToFrameMs": 33.69999980926514,
+          "eventDeliveryMs": 32.5,
+          "gap": 34
+        },
+        {
+          "cycle": 4,
+          "extraWork": [
+            1,
+            2
+          ],
+          "dispatchToFrameMs": 35.700000047683716,
+          "eventDeliveryMs": 32.39999985694885,
+          "gap": 35.90000009536743
+        },
+        {
+          "cycle": 5,
+          "extraWork": [
+            1,
+            2
+          ],
+          "dispatchToFrameMs": 36.09999990463257,
+          "eventDeliveryMs": 32.10000014305115,
+          "gap": 36.299999952316284
+        },
+        {
+          "cycle": 6,
+          "extraWork": [
+            1,
+            2
+          ],
+          "dispatchToFrameMs": 36,
+          "eventDeliveryMs": 32.09999990463257,
+          "gap": 36.19999980926514
+        },
+        {
+          "cycle": 7,
+          "extraWork": [
+            1,
+            2
+          ],
+          "dispatchToFrameMs": 35.200000047683716,
+          "eventDeliveryMs": 32.60000014305115,
+          "gap": 35.5
+        },
+        {
+          "cycle": 8,
+          "extraWork": [
+            1,
+            2
+          ],
+          "dispatchToFrameMs": 35.5,
+          "eventDeliveryMs": 32.10000014305115,
+          "gap": 35.700000047683716
+        },
+        {
+          "cycle": 9,
+          "extraWork": [
+            1,
+            2
+          ],
+          "dispatchToFrameMs": 36.59999990463257,
+          "eventDeliveryMs": 32.5,
+          "gap": 36.799999952316284
+        },
+        {
+          "cycle": 10,
+          "extraWork": [
+            1,
+            2
+          ],
+          "dispatchToFrameMs": 36.10000014305115,
+          "eventDeliveryMs": 32.09999990463257,
+          "gap": 36.30000019073486
+        },
+        {
+          "cycle": 11,
+          "extraWork": [
+            1,
+            2
+          ],
+          "dispatchToFrameMs": 29.200000047683716,
+          "eventDeliveryMs": 32.200000047683716,
+          "gap": 29.40000009536743
+        },
+        {
+          "cycle": 12,
+          "extraWork": [
+            1,
+            2
+          ],
+          "dispatchToFrameMs": 27.299999952316284,
+          "eventDeliveryMs": 32.700000047683716,
+          "gap": 27.5
+        }
+      ],
+      "afterTurns": [
+        {
+          "cycle": 1,
+          "geometry": 282,
+          "textures": 135,
+          "buffers": 1553,
+          "heap": 117625320
+        },
+        {
+          "cycle": 2,
+          "geometry": 281,
+          "textures": 134,
+          "buffers": 1547,
+          "heap": 122212440
+        },
+        {
+          "cycle": 3,
+          "geometry": 284,
+          "textures": 136,
+          "buffers": 1565,
+          "heap": 131237092
+        },
+        {
+          "cycle": 4,
+          "geometry": 284,
+          "textures": 136,
+          "buffers": 1565,
+          "heap": 112877544
+        },
+        {
+          "cycle": 5,
+          "geometry": 283,
+          "textures": 136,
+          "buffers": 1559,
+          "heap": 116393264
+        },
+        {
+          "cycle": 6,
+          "geometry": 283,
+          "textures": 136,
+          "buffers": 1559,
+          "heap": 145095420
+        },
+        {
+          "cycle": 7,
+          "geometry": 284,
+          "textures": 137,
+          "buffers": 1564,
+          "heap": 145801256
+        },
+        {
+          "cycle": 8,
+          "geometry": 284,
+          "textures": 137,
+          "buffers": 1564,
+          "heap": 136134044
+        },
+        {
+          "cycle": 9,
+          "geometry": 288,
+          "textures": 139,
+          "buffers": 1588,
+          "heap": 144332744
+        },
+        {
+          "cycle": 10,
+          "geometry": 288,
+          "textures": 140,
+          "buffers": 1588,
+          "heap": 146936680
+        },
+        {
+          "cycle": 11,
+          "geometry": 288,
+          "textures": 140,
+          "buffers": 1588,
+          "heap": 145688152
+        },
+        {
+          "cycle": 12,
+          "geometry": 291,
+          "textures": 142,
+          "buffers": 1606,
+          "heap": 92456960
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T07:37:23.364Z",
+      "source": {
+        "build": "f20d065eb01ebeb34e5f",
+        "manifest": "0c4e268d3bd26a738740a7b5811e1bc4a67d6ec9ef1dbdf0da0d99f55dd53ede",
+        "worker": "6ee621eb9b0aacd4b8d67054d2c363a9bb15491ef1734f11bb63b289994e5177",
+        "index": "e56ebaca49d58a8d6c2d0afc63cafccdca78e714fe9be922839e968268f87c51"
+      },
+      "script": "fb32066eeab3d63f20529e7ab02a0428401796d0bcd24b8d11334a17e123b8da",
+      "browser": "161.0.8219.4",
+      "forceGL": false,
+      "viewport": {
+        "width": 951,
+        "height": 669
+      },
+      "dpr": 3,
+      "cycles": 12,
+      "audit": {
+        "presses": 24,
+        "transitions": 24,
+        "missing": 0,
+        "lost": 0,
+        "hidden": 0,
+        "changes": 0,
+        "otherCar": 0,
+        "otherZone": 0,
+        "methods": [
+          "createBuffer",
+          "deleteBuffer",
+          "createTexture",
+          "deleteTexture",
+          "createProgram",
+          "deleteProgram",
+          "createShader",
+          "deleteShader",
+          "createFramebuffer",
+          "deleteFramebuffer",
+          "createRenderbuffer",
+          "deleteRenderbuffer",
+          "createVertexArray",
+          "deleteVertexArray",
+          "createSampler",
+          "deleteSampler",
+          "createQuery",
+          "deleteQuery",
+          "createTransformFeedback",
+          "deleteTransformFeedback",
+          "createBuffer",
+          "destroy",
+          "createTexture",
+          "destroy",
+          "createBindGroup",
+          "createShaderModule",
+          "createRenderPipeline",
+          "createRenderPipelineAsync",
+          "createComputePipeline",
+          "createComputePipelineAsync"
+        ],
+        "longTasks": true
+      },
+      "coverage": {
+        "heap": true,
+        "gpuMethods": [
+          "gpuBufferCreated",
+          "gpuTextureCreated",
+          "createBindGroupCreated",
+          "createShaderModuleCreated",
+          "createRenderPipelineCreated"
+        ]
+      },
+      "review": [
+        {
+          "kind": "board",
+          "name": "JSHeapUsedSize",
+          "drift": 38957148,
+          "perCycle": 5925182.133333333
+        },
+        {
+          "kind": "board",
+          "name": "JSHeapTotalSize",
+          "drift": 10223616,
+          "perCycle": 1135957.3333333335
+        },
+        {
+          "kind": "board",
+          "name": "nodes",
+          "drift": 1369,
+          "perCycle": 228.1547619047619
+        },
+        {
+          "kind": "board",
+          "name": "jsEventListeners",
+          "drift": 960,
+          "perCycle": 160
+        },
+        {
+          "kind": "board",
+          "name": "gpuBufferBalance",
+          "drift": 116,
+          "perCycle": 20.45
+        },
+        {
+          "kind": "exit",
+          "name": "JSHeapUsedSize",
+          "drift": 38800396,
+          "perCycle": 5580267.666666666
+        },
+        {
+          "kind": "exit",
+          "name": "JSHeapTotalSize",
+          "drift": 13369344,
+          "perCycle": 1909906.2857142857
+        },
+        {
+          "kind": "exit",
+          "name": "nodes",
+          "drift": 1369,
+          "perCycle": 228.20833333333331
+        },
+        {
+          "kind": "exit",
+          "name": "jsEventListeners",
+          "drift": 960,
+          "perCycle": 160
+        },
+        {
+          "kind": "exit",
+          "name": "gpuBufferBalance",
+          "drift": 116,
+          "perCycle": 20.45
+        },
+        {
+          "kind": "turn",
+          "name": "JSHeapUsedSize",
+          "drift": 36205792,
+          "perCycle": 5657969.6
+        },
+        {
+          "kind": "turn",
+          "name": "JSHeapTotalSize",
+          "drift": 15728640,
+          "perCycle": 2523136
+        },
+        {
+          "kind": "turn",
+          "name": "nodes",
+          "drift": 1369,
+          "perCycle": 228.20833333333331
+        },
+        {
+          "kind": "turn",
+          "name": "jsEventListeners",
+          "drift": 960,
+          "perCycle": 160
+        },
+        {
+          "kind": "turn",
+          "name": "gpuBufferBalance",
+          "drift": 133,
+          "perCycle": 22
+        }
+      ],
+      "timing": {
+        "board": {
+          "frames": 352,
+          "over50": 0,
+          "over100": 0,
+          "maxGap": 29.5,
+          "medianPhaseP95": 18.450000047683716,
+          "unsafe": 0,
+          "touchToFrameMs": {
+            "median": 26.100000023841858,
+            "max": 29.399999856948853
+          }
+        },
+        "exit": {
+          "frames": 348,
+          "over50": 0,
+          "over100": 0,
+          "maxGap": 22.399999856948853,
+          "medianPhaseP95": 18.549999952316284,
+          "unsafe": 0,
+          "touchToFrameMs": {
+            "median": 19.950000047683716,
+            "max": 22.200000047683716
+          }
+        },
+        "turn": {
+          "frames": 1274,
+          "over50": 0,
+          "over100": 0,
+          "maxGap": 22,
+          "medianPhaseP95": 18.100000023841858,
+          "unsafe": 0,
+          "touchToFrameMs": null
+        }
+      },
+      "finished": "2026-12-28T07:38:05.771Z",
+      "stage": "investigation",
+      "backend": "WebGPU",
+      "report": "5687ec31b3685594a15ec32460182a9d6eef6f2fbd00487ef7d4f95484ed8256",
+      "counters": [
+        "createRenderPipelineCreated",
+        "createRenderPipelineAsyncCreated",
+        "createShaderModuleCreated"
+      ],
+      "boardings": [
+        {
+          "cycle": 1,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 29.399999856948853,
+          "eventDeliveryMs": 32.5,
+          "gap": 29.5
+        },
+        {
+          "cycle": 2,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 25.799999952316284,
+          "eventDeliveryMs": 32.700000047683716,
+          "gap": 26
+        },
+        {
+          "cycle": 3,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 26.299999952316284,
+          "eventDeliveryMs": 32.60000014305115,
+          "gap": 26.600000143051147
+        },
+        {
+          "cycle": 4,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 25.299999952316284,
+          "eventDeliveryMs": 31.90000009536743,
+          "gap": 25.5
+        },
+        {
+          "cycle": 5,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 24.899999856948853,
+          "eventDeliveryMs": 32.30000019073486,
+          "gap": 25.09999990463257
+        },
+        {
+          "cycle": 6,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 26.5,
+          "eventDeliveryMs": 32.69999980926514,
+          "gap": 26.59999990463257
+        },
+        {
+          "cycle": 7,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 25.09999990463257,
+          "eventDeliveryMs": 30.800000190734863,
+          "gap": 25.200000047683716
+        },
+        {
+          "cycle": 8,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 26.200000047683716,
+          "eventDeliveryMs": 30.200000047683716,
+          "gap": 26.40000009536743
+        },
+        {
+          "cycle": 9,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 27.09999990463257,
+          "eventDeliveryMs": 32.59999990463257,
+          "gap": 27.299999952316284
+        },
+        {
+          "cycle": 10,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 26,
+          "eventDeliveryMs": 33.799999952316284,
+          "gap": 26.200000047683716
+        },
+        {
+          "cycle": 11,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 25.799999952316284,
+          "eventDeliveryMs": 32.59999990463257,
+          "gap": 25.899999856948853
+        },
+        {
+          "cycle": 12,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 26.799999952316284,
+          "eventDeliveryMs": 32.299999952316284,
+          "gap": 27
+        }
+      ],
+      "afterTurns": [
+        {
+          "cycle": 1,
+          "geometry": 425,
+          "textures": 185,
+          "buffers": 2819,
+          "heap": 129733184
+        },
+        {
+          "cycle": 2,
+          "geometry": 425,
+          "textures": 184,
+          "buffers": 2840,
+          "heap": 148534488
+        },
+        {
+          "cycle": 3,
+          "geometry": 425,
+          "textures": 184,
+          "buffers": 2863,
+          "heap": 146267472
+        },
+        {
+          "cycle": 4,
+          "geometry": 425,
+          "textures": 184,
+          "buffers": 2884,
+          "heap": 159848068
+        },
+        {
+          "cycle": 5,
+          "geometry": 423,
+          "textures": 184,
+          "buffers": 2889,
+          "heap": 152189228
+        },
+        {
+          "cycle": 6,
+          "geometry": 423,
+          "textures": 184,
+          "buffers": 2910,
+          "heap": 167145584
+        },
+        {
+          "cycle": 7,
+          "geometry": 423,
+          "textures": 184,
+          "buffers": 2933,
+          "heap": 172601736
+        },
+        {
+          "cycle": 8,
+          "geometry": 420,
+          "textures": 182,
+          "buffers": 2934,
+          "heap": 178136020
+        },
+        {
+          "cycle": 9,
+          "geometry": 424,
+          "textures": 184,
+          "buffers": 2986,
+          "heap": 166182784
+        },
+        {
+          "cycle": 10,
+          "geometry": 423,
+          "textures": 184,
+          "buffers": 3000,
+          "heap": 184317516
+        },
+        {
+          "cycle": 11,
+          "geometry": 423,
+          "textures": 185,
+          "buffers": 3022,
+          "heap": 196053860
+        },
+        {
+          "cycle": 12,
+          "geometry": 423,
+          "textures": 185,
+          "buffers": 3043,
+          "heap": 203942084
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T08:19:40.674Z",
+      "source": {
+        "build": "6ff83948a85b66ad8803",
+        "manifest": "7a9259e627f01070ccabe0dbdc3d5f2ac7f5990588d13ef4cb393ddfb8c01aed",
+        "worker": "3aebb0ffb86b74aca5421545f95941586b946ad9563c84adb33530ceed67652d",
+        "index": "d387b4e2cad5731e76d5b1bb0414daa5b42ddd176923a2023e187a67ef4dd834"
+      },
+      "script": "fb32066eeab3d63f20529e7ab02a0428401796d0bcd24b8d11334a17e123b8da",
+      "browser": "161.0.8219.4",
+      "forceGL": false,
+      "viewport": {
+        "width": 951,
+        "height": 669
+      },
+      "dpr": 3,
+      "cycles": 12,
+      "audit": {
+        "presses": 24,
+        "transitions": 24,
+        "missing": 0,
+        "lost": 0,
+        "hidden": 0,
+        "changes": 0,
+        "otherCar": 0,
+        "otherZone": 0,
+        "methods": [
+          "createBuffer",
+          "deleteBuffer",
+          "createTexture",
+          "deleteTexture",
+          "createProgram",
+          "deleteProgram",
+          "createShader",
+          "deleteShader",
+          "createFramebuffer",
+          "deleteFramebuffer",
+          "createRenderbuffer",
+          "deleteRenderbuffer",
+          "createVertexArray",
+          "deleteVertexArray",
+          "createSampler",
+          "deleteSampler",
+          "createQuery",
+          "deleteQuery",
+          "createTransformFeedback",
+          "deleteTransformFeedback",
+          "createBuffer",
+          "destroy",
+          "createTexture",
+          "destroy",
+          "createBindGroup",
+          "createShaderModule",
+          "createRenderPipeline",
+          "createRenderPipelineAsync",
+          "createComputePipeline",
+          "createComputePipelineAsync"
+        ],
+        "longTasks": true
+      },
+      "coverage": {
+        "heap": true,
+        "gpuMethods": [
+          "gpuBufferCreated",
+          "gpuTextureCreated",
+          "createBindGroupCreated",
+          "createShaderModuleCreated",
+          "createRenderPipelineCreated"
+        ]
+      },
+      "review": [
+        {
+          "kind": "board",
+          "name": "JSHeapUsedSize",
+          "drift": 38737248,
+          "perCycle": 5755099.75
+        },
+        {
+          "kind": "board",
+          "name": "JSHeapTotalSize",
+          "drift": 1572864,
+          "perCycle": 283989.3333333334
+        },
+        {
+          "kind": "board",
+          "name": "nodes",
+          "drift": 1365,
+          "perCycle": 227.5
+        },
+        {
+          "kind": "board",
+          "name": "jsEventListeners",
+          "drift": 960,
+          "perCycle": 160
+        },
+        {
+          "kind": "exit",
+          "name": "JSHeapUsedSize",
+          "drift": 38400628,
+          "perCycle": 5559863.4
+        },
+        {
+          "kind": "exit",
+          "name": "JSHeapTotalSize",
+          "drift": 1572864,
+          "perCycle": 262144
+        },
+        {
+          "kind": "exit",
+          "name": "nodes",
+          "drift": 1365,
+          "perCycle": 227.5
+        },
+        {
+          "kind": "exit",
+          "name": "jsEventListeners",
+          "drift": 960,
+          "perCycle": 160
+        },
+        {
+          "kind": "turn",
+          "name": "JSHeapUsedSize",
+          "drift": 35972320,
+          "perCycle": 5677226
+        },
+        {
+          "kind": "turn",
+          "name": "JSHeapTotalSize",
+          "drift": 1572864,
+          "perCycle": 332361.14285714284
+        },
+        {
+          "kind": "turn",
+          "name": "nodes",
+          "drift": 1365,
+          "perCycle": 227.5
+        },
+        {
+          "kind": "turn",
+          "name": "jsEventListeners",
+          "drift": 960,
+          "perCycle": 160
+        }
+      ],
+      "timing": {
+        "board": {
+          "frames": 349,
+          "over50": 0,
+          "over100": 0,
+          "maxGap": 32.09999990463257,
+          "medianPhaseP95": 18.549999952316284,
+          "unsafe": 0,
+          "touchToFrameMs": {
+            "median": 25.25,
+            "max": 31.5
+          }
+        },
+        "exit": {
+          "frames": 348,
+          "over50": 0,
+          "over100": 0,
+          "maxGap": 22.299999952316284,
+          "medianPhaseP95": 19.200000047683716,
+          "unsafe": 0,
+          "touchToFrameMs": {
+            "median": 19.649999976158142,
+            "max": 22
+          }
+        },
+        "turn": {
+          "frames": 1272,
+          "over50": 0,
+          "over100": 0,
+          "maxGap": 21.300000190734863,
+          "medianPhaseP95": 18.350000023841858,
+          "unsafe": 0,
+          "touchToFrameMs": null
+        }
+      },
+      "finished": "2026-12-28T08:20:23.260Z",
+      "stage": "release",
+      "backend": "WebGPU",
+      "report": "b3dfc8caeb828d29fe4ad9f87eb9a19481c69095dd6fe08b0a3bbf0d5693b8d1",
+      "counters": [
+        "createRenderPipelineCreated",
+        "createRenderPipelineAsyncCreated",
+        "createShaderModuleCreated"
+      ],
+      "boardings": [
+        {
+          "cycle": 1,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 31.5,
+          "eventDeliveryMs": 32.90000009536743,
+          "gap": 32.09999990463257
+        },
+        {
+          "cycle": 2,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 27.90000009536743,
+          "eventDeliveryMs": 32.5,
+          "gap": 28
+        },
+        {
+          "cycle": 3,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 25,
+          "eventDeliveryMs": 32.299999952316284,
+          "gap": 25.100000143051147
+        },
+        {
+          "cycle": 4,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 22,
+          "eventDeliveryMs": 35.30000019073486,
+          "gap": 22.200000047683716
+        },
+        {
+          "cycle": 5,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 24.5,
+          "eventDeliveryMs": 32.19999980926514,
+          "gap": 24.59999990463257
+        },
+        {
+          "cycle": 6,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 23.299999952316284,
+          "eventDeliveryMs": 33.700000047683716,
+          "gap": 23.5
+        },
+        {
+          "cycle": 7,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 24.799999952316284,
+          "eventDeliveryMs": 32.90000009536743,
+          "gap": 25
+        },
+        {
+          "cycle": 8,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 25.299999952316284,
+          "eventDeliveryMs": 34.30000019073486,
+          "gap": 25.40000009536743
+        },
+        {
+          "cycle": 9,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 25.299999952316284,
+          "eventDeliveryMs": 32.700000047683716,
+          "gap": 25.5
+        },
+        {
+          "cycle": 10,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 25.90000009536743,
+          "eventDeliveryMs": 32.69999980926514,
+          "gap": 26
+        },
+        {
+          "cycle": 11,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 26.200000047683716,
+          "eventDeliveryMs": 32.700000047683716,
+          "gap": 26.299999952316284
+        },
+        {
+          "cycle": 12,
+          "extraWork": [
+            0,
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 25.200000047683716,
+          "eventDeliveryMs": 32.59999990463257,
+          "gap": 25.40000009536743
+        }
+      ],
+      "afterTurns": [
+        {
+          "cycle": 1,
+          "geometry": 425,
+          "textures": 185,
+          "buffers": 2798,
+          "heap": 121278348
+        },
+        {
+          "cycle": 2,
+          "geometry": 425,
+          "textures": 184,
+          "buffers": 2798,
+          "heap": 139961072
+        },
+        {
+          "cycle": 3,
+          "geometry": 425,
+          "textures": 184,
+          "buffers": 2800,
+          "heap": 137574968
+        },
+        {
+          "cycle": 4,
+          "geometry": 425,
+          "textures": 184,
+          "buffers": 2800,
+          "heap": 151184832
+        },
+        {
+          "cycle": 5,
+          "geometry": 423,
+          "textures": 184,
+          "buffers": 2784,
+          "heap": 143501368
+        },
+        {
+          "cycle": 6,
+          "geometry": 423,
+          "textures": 184,
+          "buffers": 2784,
+          "heap": 158288352
+        },
+        {
+          "cycle": 7,
+          "geometry": 423,
+          "textures": 184,
+          "buffers": 2786,
+          "heap": 163869044
+        },
+        {
+          "cycle": 8,
+          "geometry": 420,
+          "textures": 182,
+          "buffers": 2766,
+          "heap": 169279120
+        },
+        {
+          "cycle": 9,
+          "geometry": 424,
+          "textures": 184,
+          "buffers": 2797,
+          "heap": 157331236
+        },
+        {
+          "cycle": 10,
+          "geometry": 423,
+          "textures": 184,
+          "buffers": 2790,
+          "heap": 174638768
+        },
+        {
+          "cycle": 11,
+          "geometry": 423,
+          "textures": 185,
+          "buffers": 2791,
+          "heap": 187157152
+        },
+        {
+          "cycle": 12,
+          "geometry": 423,
+          "textures": 185,
+          "buffers": 2791,
+          "heap": 193349376
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T08:20:23.488Z",
+      "source": {
+        "build": "6ff83948a85b66ad8803",
+        "manifest": "7a9259e627f01070ccabe0dbdc3d5f2ac7f5990588d13ef4cb393ddfb8c01aed",
+        "worker": "3aebb0ffb86b74aca5421545f95941586b946ad9563c84adb33530ceed67652d",
+        "index": "d387b4e2cad5731e76d5b1bb0414daa5b42ddd176923a2023e187a67ef4dd834"
+      },
+      "script": "fb32066eeab3d63f20529e7ab02a0428401796d0bcd24b8d11334a17e123b8da",
+      "browser": "161.0.8219.4",
+      "forceGL": true,
+      "viewport": {
+        "width": 951,
+        "height": 669
+      },
+      "dpr": 3,
+      "cycles": 12,
+      "audit": {
+        "presses": 24,
+        "transitions": 24,
+        "missing": 0,
+        "lost": 0,
+        "hidden": 0,
+        "changes": 0,
+        "otherCar": 0,
+        "otherZone": 0,
+        "methods": [
+          "createBuffer",
+          "deleteBuffer",
+          "createTexture",
+          "deleteTexture",
+          "createProgram",
+          "deleteProgram",
+          "createShader",
+          "deleteShader",
+          "createFramebuffer",
+          "deleteFramebuffer",
+          "createRenderbuffer",
+          "deleteRenderbuffer",
+          "createVertexArray",
+          "deleteVertexArray",
+          "createSampler",
+          "deleteSampler",
+          "createQuery",
+          "deleteQuery",
+          "createTransformFeedback",
+          "deleteTransformFeedback",
+          "createBuffer",
+          "destroy",
+          "createTexture",
+          "destroy",
+          "createBindGroup",
+          "createShaderModule",
+          "createRenderPipeline",
+          "createRenderPipelineAsync",
+          "createComputePipeline",
+          "createComputePipelineAsync"
+        ],
+        "longTasks": true
+      },
+      "coverage": {
+        "heap": true,
+        "gpuMethods": [
+          "glBufferCreated",
+          "glTextureCreated",
+          "glProgramCreated",
+          "glShaderCreated",
+          "glFramebufferCreated",
+          "glVertexArrayCreated"
+        ]
+      },
+      "review": [
+        {
+          "kind": "exit",
+          "name": "glVertexArrayBalance",
+          "drift": 5,
+          "perCycle": 0.7321428571428572
+        },
+        {
+          "kind": "turn",
+          "name": "glVertexArrayBalance",
+          "drift": 9,
+          "perCycle": 1.125
+        }
+      ],
+      "timing": {
+        "board": {
+          "frames": 348,
+          "over50": 0,
+          "over100": 0,
+          "maxGap": 26.200000047683716,
+          "medianPhaseP95": 19.34999990463257,
+          "unsafe": 0,
+          "touchToFrameMs": {
+            "median": 21.450000047683716,
+            "max": 26
+          }
+        },
+        "exit": {
+          "frames": 348,
+          "over50": 0,
+          "over100": 0,
+          "maxGap": 23.200000047683716,
+          "medianPhaseP95": 18.949999928474426,
+          "unsafe": 0,
+          "touchToFrameMs": {
+            "median": 21.049999952316284,
+            "max": 23.100000143051147
+          }
+        },
+        "turn": {
+          "frames": 1272,
+          "over50": 0,
+          "over100": 0,
+          "maxGap": 21.40000009536743,
+          "medianPhaseP95": 18.950000047683716,
+          "unsafe": 0,
+          "touchToFrameMs": null
+        }
+      },
+      "finished": "2026-12-28T08:21:06.455Z",
+      "stage": "release",
+      "backend": "WebGL2",
+      "report": "2f10f6066b9faefab70ce71e9c7b35d7827b3d7eedcdae5b6db7c5559ef7e255",
+      "counters": [
+        "glProgramCreated",
+        "glShaderCreated"
+      ],
+      "boardings": [
+        {
+          "cycle": 1,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 26,
+          "eventDeliveryMs": 32.30000019073486,
+          "gap": 26.200000047683716
+        },
+        {
+          "cycle": 2,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 20.700000047683716,
+          "eventDeliveryMs": 34.09999990463257,
+          "gap": 21
+        },
+        {
+          "cycle": 3,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 20.5,
+          "eventDeliveryMs": 33.19999980926514,
+          "gap": 21
+        },
+        {
+          "cycle": 4,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 21.799999952316284,
+          "eventDeliveryMs": 32.799999952316284,
+          "gap": 22
+        },
+        {
+          "cycle": 5,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 23.299999952316284,
+          "eventDeliveryMs": 31.700000047683716,
+          "gap": 23.399999856948853
+        },
+        {
+          "cycle": 6,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 21.200000047683716,
+          "eventDeliveryMs": 33.799999952316284,
+          "gap": 21.40000009536743
+        },
+        {
+          "cycle": 7,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 21.700000047683716,
+          "eventDeliveryMs": 32,
+          "gap": 22
+        },
+        {
+          "cycle": 8,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 22,
+          "eventDeliveryMs": 32.39999985694885,
+          "gap": 22.399999856948853
+        },
+        {
+          "cycle": 9,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 20,
+          "eventDeliveryMs": 35.700000047683716,
+          "gap": 20.299999952316284
+        },
+        {
+          "cycle": 10,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 20.799999952316284,
+          "eventDeliveryMs": 36.200000047683716,
+          "gap": 21.100000143051147
+        },
+        {
+          "cycle": 11,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 19.899999856948853,
+          "eventDeliveryMs": 34,
+          "gap": 20.200000047683716
+        },
+        {
+          "cycle": 12,
+          "extraWork": [
+            0,
+            0
+          ],
+          "dispatchToFrameMs": 21.799999952316284,
+          "eventDeliveryMs": 31.799999952316284,
+          "gap": 22.09999990463257
+        }
+      ],
+      "afterTurns": [
+        {
+          "cycle": 1,
+          "geometry": 424,
+          "textures": 181,
+          "buffers": 2240,
+          "heap": 203553064
+        },
+        {
+          "cycle": 2,
+          "geometry": 424,
+          "textures": 180,
+          "buffers": 2240,
+          "heap": 202077544
+        },
+        {
+          "cycle": 3,
+          "geometry": 424,
+          "textures": 180,
+          "buffers": 2240,
+          "heap": 210361772
+        },
+        {
+          "cycle": 4,
+          "geometry": 424,
+          "textures": 180,
+          "buffers": 2240,
+          "heap": 212050828
+        },
+        {
+          "cycle": 5,
+          "geometry": 422,
+          "textures": 180,
+          "buffers": 2228,
+          "heap": 213127076
+        },
+        {
+          "cycle": 6,
+          "geometry": 422,
+          "textures": 180,
+          "buffers": 2228,
+          "heap": 212040172
+        },
+        {
+          "cycle": 7,
+          "geometry": 422,
+          "textures": 180,
+          "buffers": 2228,
+          "heap": 107514184
+        },
+        {
+          "cycle": 8,
+          "geometry": 419,
+          "textures": 178,
+          "buffers": 2210,
+          "heap": 103364144
+        },
+        {
+          "cycle": 9,
+          "geometry": 423,
+          "textures": 180,
+          "buffers": 2234,
+          "heap": 111744116
+        },
+        {
+          "cycle": 10,
+          "geometry": 422,
+          "textures": 180,
+          "buffers": 2228,
+          "heap": 111348748
+        },
+        {
+          "cycle": 11,
+          "geometry": 422,
+          "textures": 181,
+          "buffers": 2228,
+          "heap": 134363452
+        },
+        {
+          "cycle": 12,
+          "geometry": 422,
+          "textures": 181,
+          "buffers": 2228,
+          "heap": 121774564
+        }
+      ]
+    }
+  ],
+  "forcedCollection": [
+    {
+      "stage": "diagnostic-only",
+      "build": "f20d065eb01ebeb34e5f",
+      "instrumentation": "218b875d340004caea1bff6332008455f030aa9a2790ab901fff944a8121af69",
+      "report": "85135c040d44471cef39207be6d38230ba3e97915ede587251efc3c1a0de88b5",
+      "diagnostic": "CDP forced GC on each turn. Not an acceptance timing.",
+      "markedBuffers": [
+        66,
+        87,
+        118,
+        131,
+        144
+      ],
+      "apiBalance": [
+        2819,
+        2840,
+        2863,
+        2876,
+        2889
+      ],
+      "nodes": [
+        1083,
+        1083,
+        1083,
+        1084,
+        1083
+      ]
+    },
+    {
+      "stage": "diagnostic-only",
+      "build": "90e362eb811035e94e95",
+      "instrumentation": "218b875d340004caea1bff6332008455f030aa9a2790ab901fff944a8121af69",
+      "report": "ecc6a00404739ab4a9d5bd9d24e22c5b013c631144ece8b224e68948938555e6",
+      "diagnostic": "CDP forced GC on each turn. Not an acceptance timing.",
+      "markedBuffers": [
+        45,
+        45,
+        55,
+        47,
+        39
+      ],
+      "apiBalance": [
+        2798,
+        2798,
+        2800,
+        2792,
+        2784
+      ],
+      "nodes": [
+        1083,
+        1083,
+        1083,
+        1083,
+        1083
+      ]
+    }
+  ]
+}

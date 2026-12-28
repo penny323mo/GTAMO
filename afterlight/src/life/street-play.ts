@@ -106,7 +106,7 @@ export class StreetPlay{
     const id=this.selected?.id
     return id===undefined?this.opponent:this.people.find(n=>n.id===id)
   }
-  private facing(yaw:number){
+  private facing(yaw:number,command:EncounterInput){
     const {hud,playerPose}=this.encounters
     if(playerPose?.action==='talk')return playerPose.yaw
     // A conversation can end with the other person making one last step.
@@ -114,10 +114,18 @@ export class StreetPlay{
     const n=hud.hostiles?this.people.find(o=>o.id===hud.targetId):this.encounters.nearest(this.player,this.people)
     if(!n)return yaw
     const p=this.player,dx=n.x-p.x,dz=n.z-p.z,d=Math.hypot(dx,dz)
-    if(d>2.22||d<.08||dx*Math.sin(yaw)+dz*Math.cos(yaw)<=.12*d)return yaw
+    const front=dx*Math.sin(yaw)+dz*Math.cos(yaw)
+    if(d>2.22||d<.08||front<=0)return yaw
+    // The first hit can stop a passing resident just outside the opening
+    // assist cone. Keep the landed punch's direction through recovery only.
+    // The encounter still checks the actual range, angle and obstruction.
+    const bearing=front>.12*d?Math.atan2(dx,dz):this.encounters.recoveryBearing(n)
+    if(bearing===undefined)return yaw
     const eye={x:p.x,y:p.y+1.17,z:p.z},target={x:n.x,y:n.y+1.17,z:n.z}
     if(this.sight.sight(eye,target)<Math.hypot(d,n.y-p.y)-.004)return yaw
-    return Math.atan2(dx,dz)
+    if(front>.12*d)return bearing
+    command.follow={who:n,yaw:bearing}
+    return yaw
   }
   input(keys:Keys,drive?:Motor,disembarking=false):Motor|undefined{
     const p=this.player,use=keys.take('KeyE'),other=keys.take('KeyH')
@@ -186,8 +194,8 @@ export class StreetPlay{
           if(!this.encounters.hud.locked)this.message(this.life.hailing?'行近停低咗嘅車門。':'行近車門、街坊或可執起嘅物件。')
       }
     }else if(!this.props.held){
-      const yaw=this.facing(keys.yaw)
-      this.command={punch,kick,dodge,guard:keys.down('KeyQ'),yaw}
+      this.command={punch,kick,dodge,guard:keys.down('KeyQ')}
+      this.command.yaw=this.facing(keys.yaw,this.command)
     }
   }
   get locked(){return !!this.life.pulling||this.action.busy||this.encounters.hud.locked}

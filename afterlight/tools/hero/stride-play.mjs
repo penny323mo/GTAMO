@@ -38,12 +38,14 @@ try{
   assert.equal(await p.evaluate(async()=>(await (await fetch('./version.json')).json()).build),build)
   await p.evaluate(()=>{
     const el=document.querySelector('#diagnostics'),rows=[]
+    // Sample the frame clock separately from the time spent submitting WebGL.
+    // A MutationObserver runs after draw and can include shader or GPU stalls.
     window.strideRows=rows
     const log=()=>{
       if(!el.textContent)return
       const {frame,age,phase,action,speed,x,y,z,yaw,heading,camera}=JSON.parse(el.textContent)
       if(frame!=null&&frame!==rows.at(-1)?.frame)
-        rows.push({ms:performance.now(),frame,age,phase,action,speed,x,y,z,yaw,heading,camera})
+        rows.push({ms:performance.now(),timeline:document.timeline.currentTime,frame,age,phase,action,speed,x,y,z,yaw,heading,camera})
     }
     log()
     new MutationObserver(log).observe(el,{childList:true})

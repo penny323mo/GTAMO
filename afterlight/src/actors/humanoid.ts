@@ -3,6 +3,7 @@ import {
   type KeyframeTrack, type Mesh, type Object3D
 } from 'three'
 import { createMotionRig,type PersonState } from './person.ts'
+import {travelPlayer} from './travel.ts'
 import {driverFit} from './seat-motion.ts'
 import {bindTreads} from './tread-contact.ts'
 import { gaitCadence,kneePole } from './locomotion.ts'
@@ -296,6 +297,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     // running. Gather the feet instead of playing the preview speed in place.
     if(state.clearance&&state.speed===0&&state.phase===undefined&&(state.action==='run'||state.action==='walk'))
       state={...state,action:'idle'}
+    src.motion.travel??=travelPlayer(legRatio)
     src.pose(state)
     const moving=src.motion.moving
     const action=state.action??(moving?(src.motion.running?'run':'walk'):'idle')
@@ -330,8 +332,26 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     copyJoint(src,head)
     for(const leg of legs) {
       if(leg.clavicle){
+        const travel=src.motion.travel?.pose,index=leg.s>0?9:21
+        const f=src.motion.activity,r=src.motion.runMix
         const raise=(.017*breath-.027*swing*leg.s)*leg.s
-        put(leg.clavicle,q.copy(chest.delta).multiply(q2.setFromAxisAngle(zAxis,raise)))
+        const shrug=travel?f*leg.s*clamp((travel[index+5]-r*.093)*.16
+          +r*clamp((.79-travel[index])*.307,0,.142),-.041,.144):0
+        const reach=travel?f*leg.s*clamp((travel[index]-(r*.55+.195))*(.194+.051*r+.099*(src.motion.travel?.weight[3]??0)),-.224,.224):0
+        let rise=0,slide=0
+        if(travel&&f>0&&r<1&&(moving||idle)){
+          // Follow the brisk action, not the raw take's contribution. The
+          // same human recording carries the shoulder in both walking clips.
+          const walk=leg.s*f*(1-r)**3
+          const quick=src.motion.travel?.actions[1].getEffectiveWeight()??0
+          const sweep=travel[9]-travel[21]
+          const fold=(travel[index+2]-.61)*.58*(1-.895*quick)
+          const lift=quick*(.030+1.02*sweep*sweep+.115*(.26-travel[index])+.03*(travel[index+2]-.4))
+          rise=walk*(.056+.61*(travel[index+5]+quick*.116)+fold+lift)
+          slide=walk*quick*.10*(travel[index]-.26)
+        }
+        q.copy(chest.delta).multiply(q2.setFromAxisAngle(upAxis,reach+slide))
+        put(leg.clavicle,q.multiply(q2.setFromAxisAngle(zAxis,raise+shrug+rise)))
       }
       copyJoint(src,leg.shoulder)
       copyJoint(src,leg.elbow)
@@ -383,6 +403,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
         }
       }
     }finally{
+      src.motion.travel?.dispose()
       for(let i=0;i<affected.length;i++)affected[i].bone.quaternion.copy(saved[i])
       pelvis.bone.position.copy(origin)
       for(let i=0;i<morphs.length;i++)morphs[i].weights[morphs[i].index]=weights[i]
@@ -419,6 +440,6 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
   }
   return {
     root,joints,motion,clip,reset,pose,
-    dispose(){if(!disposed)reset();disposed=true}
+    dispose(){if(!disposed){reset();motion.travel?.dispose()}disposed=true}
   }
 }

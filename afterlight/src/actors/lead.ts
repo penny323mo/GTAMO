@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, MeshPhongMaterial, MeshStandardMaterial, SkinnedMesh,
+  AdditiveBlending, Mesh, MeshDepthMaterial, MeshPhongMaterial, MeshStandardMaterial, SkinnedMesh,
   type Group, type Skeleton, type Texture,
 } from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -48,7 +48,16 @@ export function fitLead(root:Group,cuts:Group[]=[],initial:Look=baseLook) {
   if(!['Polo','Skin','Hair','Iris','Cornea','Trousers','Trainers','CourierCanvas'].every(n=>fitted.has(n)))
     throw Error('角色模型不完整')
   const maker=sculpt(root,cuts)
+  // Parenting the driver to a vehicle changes the shadow traversal order.
+  // Give each rigid hair mesh a stable depth material so its mapped, two-
+  // sided pass is ready on foot, before that first seat transition.
+  const cutDepths:MeshDepthMaterial[]=[]
   for(const cut of cuts)cut.traverse(node=>{
+    if(node instanceof Mesh&&node.castShadow&&!node.customDepthMaterial){
+      const depth=new MeshDepthMaterial()
+      node.customDepthMaterial=depth
+      cutDepths.push(depth)
+    }
     if('material' in node){
       const map=(node.material as MeshStandardMaterial).map
       if(map)textures.add(map)
@@ -64,6 +73,7 @@ export function fitLead(root:Group,cuts:Group[]=[],initial:Look=baseLook) {
     if(disposed)return
     disposed=true
     rig.dispose()
+    for(const depth of cutDepths)depth.dispose()
     for(const s of skeletons)s.dispose()
     for(const t of textures){
       const bitmap=t.source.data

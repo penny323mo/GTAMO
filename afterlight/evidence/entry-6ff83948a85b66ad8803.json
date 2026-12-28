@@ -1,0 +1,498 @@
+{
+  "build": "6ff83948a85b66ad8803",
+  "manifest": "7a9259e627f01070ccabe0dbdc3d5f2ac7f5990588d13ef4cb393ddfb8c01aed",
+  "physicalDevice": false,
+  "scope": "Local Playwright emulation. Canvas checks use synthetic RAF timestamps and real buffers, not a hardware FPS benchmark. Cache eviction uses a known migration record without its old files and an offline Chromium worker restart. Navigation times end before game readiness.",
+  "tests": [
+    {
+      "kind": "menu",
+      "engine": "webkit",
+      "report": "da2c1a220c639655837b402533326987c0e840db296abd94a93af458d99ef932",
+      "scenarios": 27,
+      "screens": 27
+    },
+    {
+      "kind": "hint",
+      "engine": "webkit",
+      "report": "ee278d532abab3d93183ea2cfecf2fb1d573e9d12ff699690ffe87909fe938ae",
+      "scenarios": 10,
+      "screens": 10
+    },
+    {
+      "kind": "duo-drive",
+      "engine": "webkit",
+      "report": "92a1af6127efc8402ad970cb1c4c3d04d089cacab4821402b91864b720ad3bd2",
+      "scenarios": 20,
+      "screens": 27,
+      "viewports": [
+        "inner-upright",
+        "inner-upright-large",
+        "inner-wide",
+        "inner-wide-large",
+        "outer-upright",
+        "outer-upright-large",
+        "outer-wide",
+        "outer-wide-large",
+        "split",
+        "split-large"
+      ],
+      "controls": "Touch taps, viewport changes, keyboard brake and steering, right-side drags and Playwright mouse holds. Public diagnostics only.",
+      "guides": 2
+    },
+    {
+      "kind": "root-now",
+      "engine": "webkit",
+      "report": "460070e329bdfde11c9b8da7864dbc1c7f9634651a014a60c4321dcbfd575bcf",
+      "scenarios": 6,
+      "screens": 6,
+      "scope": "/GTAMO-play/",
+      "previous": "a670592f53a88009eddd",
+      "steps": [
+        "running",
+        "dialog-kept",
+        "next-visit",
+        "old-live",
+        "offline-continue",
+        "offline-original"
+      ]
+    },
+    {
+      "kind": "root-first",
+      "engine": "webkit",
+      "report": "3863119948877d71df72b83d28f963a73caea3b9926cb942d7c5ba84f248625a",
+      "scenarios": 6,
+      "screens": 6,
+      "scope": "/GTAMO-play/",
+      "previous": "b1695632022f45f315ab",
+      "steps": [
+        "running",
+        "dialog-kept",
+        "next-visit",
+        "old-live",
+        "offline-continue",
+        "offline-original"
+      ]
+    },
+    {
+      "kind": "menu",
+      "engine": "chromium",
+      "report": "22307e847c4a1c16516c05725f300e94455db9ff6c8f33a2b122f9ce2cc8b064",
+      "scenarios": 27,
+      "screens": 27
+    },
+    {
+      "kind": "hint",
+      "engine": "chromium",
+      "report": "01f2065890ae7dc147103e7647e8ba99df82aef6d391f5a57ffdd5a444d515d9",
+      "scenarios": 10,
+      "screens": 10
+    },
+    {
+      "kind": "duo-drive",
+      "engine": "chromium",
+      "report": "e212cb7fd6eb913285543b56bd850b299b6502c8df9a5e914ebb3cf01a4bcf35",
+      "scenarios": 20,
+      "screens": 27,
+      "viewports": [
+        "inner-upright",
+        "inner-upright-large",
+        "inner-wide",
+        "inner-wide-large",
+        "outer-upright",
+        "outer-upright-large",
+        "outer-wide",
+        "outer-wide-large",
+        "split",
+        "split-large"
+      ],
+      "controls": "Touch taps, viewport changes, keyboard brake and steering, right-side drags and CDP multi-touch with asymmetric simulated safe areas. Public diagnostics only.",
+      "guides": 2
+    },
+    {
+      "kind": "root-now",
+      "engine": "chromium",
+      "report": "9aac16d60d6bb2733b446a2b41f431ec1d78c76917f0ddaf1eda562958c9f912",
+      "scenarios": 6,
+      "screens": 6,
+      "scope": "/",
+      "previous": "a670592f53a88009eddd",
+      "steps": [
+        "running",
+        "dialog-kept",
+        "next-visit",
+        "old-live",
+        "offline-continue",
+        "offline-original"
+      ]
+    },
+    {
+      "kind": "root-first",
+      "engine": "chromium",
+      "report": "5222eef496b9c52363c35a55e5a0318cea773b9c990f058c4986419309e80b33",
+      "scenarios": 6,
+      "screens": 6,
+      "scope": "/",
+      "previous": "b1695632022f45f315ab",
+      "steps": [
+        "running",
+        "dialog-kept",
+        "next-visit",
+        "old-live",
+        "offline-continue",
+        "offline-original"
+      ]
+    },
+    {
+      "kind": "scale-auto",
+      "engine": "webkit",
+      "renderer": "auto",
+      "layouts": 12,
+      "report": "14917a9a0ecc7cb2ac8b8b7141ad979f94e40675eb7c0cd64b8f399b83d9dec8",
+      "screens": 4,
+      "observations": [
+        {
+          "phase": "full",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "pressure",
+          "buffer": [
+            630,
+            957
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "paused-pressure",
+          "buffer": [
+            630,
+            957
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "fresh-window",
+          "buffer": [
+            630,
+            957
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "floor",
+          "buffer": [
+            420,
+            638
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "recovery",
+          "buffer": [
+            515,
+            783
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "pressure-again",
+          "buffer": [
+            420,
+            638
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "paused",
+          "buffer": [
+            420,
+            638
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "manual-paused",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "manual-playing",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "manual-stalled",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "session-auto",
+          "buffer": [
+            630,
+            957
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "back-from-portrait",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "isolated-interruptions",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "repeated-foreground-stalls",
+          "buffer": [
+            630,
+            957
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "alternating-24fps",
+          "buffer": [
+            515,
+            783
+          ],
+          "backend": "WebGPU"
+        },
+        {
+          "phase": "interleaved-hangs",
+          "buffer": [
+            420,
+            638
+          ],
+          "backend": "WebGPU"
+        }
+      ]
+    },
+    {
+      "kind": "scale-webgl",
+      "engine": "webkit",
+      "renderer": "webgl",
+      "layouts": 12,
+      "report": "39739a8018296fae6ef36aa115a3c96380d434c63f5d35b91873c72d6f80a3c2",
+      "screens": 4,
+      "observations": [
+        {
+          "phase": "full",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "pressure",
+          "buffer": [
+            630,
+            957
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "paused-pressure",
+          "buffer": [
+            630,
+            957
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "fresh-window",
+          "buffer": [
+            630,
+            957
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "floor",
+          "buffer": [
+            420,
+            638
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "recovery",
+          "buffer": [
+            515,
+            783
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "pressure-again",
+          "buffer": [
+            420,
+            638
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "paused",
+          "buffer": [
+            420,
+            638
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "manual-paused",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "manual-playing",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "manual-stalled",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "session-auto",
+          "buffer": [
+            630,
+            957
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "back-from-portrait",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "isolated-interruptions",
+          "buffer": [
+            764,
+            1160
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "repeated-foreground-stalls",
+          "buffer": [
+            630,
+            957
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "alternating-24fps",
+          "buffer": [
+            515,
+            783
+          ],
+          "backend": "WebGL2"
+        },
+        {
+          "phase": "interleaved-hangs",
+          "buffer": [
+            420,
+            638
+          ],
+          "backend": "WebGL2"
+        }
+      ]
+    }
+  ],
+  "workerRecovery": [
+    {
+      "scope": "/GTAMO-play/",
+      "build": "6ff83948a85b66ad8803",
+      "digest": "7a9259e627f01070ccabe0dbdc3d5f2ac7f5990588d13ef4cb393ddfb8c01aed",
+      "workerRestarted": true,
+      "offline": true,
+      "navigation": {
+        "firstByte": 33,
+        "domContentLoaded": 117.5
+      },
+      "street": "羅馬街\nRua de Roma",
+      "errors": [],
+      "browser": "161.0.8219.4"
+    },
+    {
+      "scope": "/",
+      "build": "6ff83948a85b66ad8803",
+      "digest": "7a9259e627f01070ccabe0dbdc3d5f2ac7f5990588d13ef4cb393ddfb8c01aed",
+      "workerRestarted": true,
+      "offline": true,
+      "navigation": {
+        "firstByte": 32.59999990463257,
+        "domContentLoaded": 125
+      },
+      "street": "羅馬街\nRua de Roma",
+      "errors": [],
+      "browser": "161.0.8219.4"
+    },
+    {
+      "scope": "/GTAMO-play/play/",
+      "build": "6ff83948a85b66ad8803",
+      "digest": "7a9259e627f01070ccabe0dbdc3d5f2ac7f5990588d13ef4cb393ddfb8c01aed",
+      "workerRestarted": true,
+      "offline": true,
+      "navigation": {
+        "firstByte": 29.600000143051147,
+        "domContentLoaded": 110.20000004768372
+      },
+      "street": "羅馬街\nRua de Roma",
+      "errors": [],
+      "browser": "161.0.8219.4"
+    },
+    {
+      "scope": "/play/",
+      "build": "6ff83948a85b66ad8803",
+      "digest": "7a9259e627f01070ccabe0dbdc3d5f2ac7f5990588d13ef4cb393ddfb8c01aed",
+      "workerRestarted": true,
+      "offline": true,
+      "navigation": {
+        "firstByte": 28.299999952316284,
+        "domContentLoaded": 106.29999995231628
+      },
+      "street": "羅馬街\nRua de Roma",
+      "errors": [],
+      "browser": "161.0.8219.4"
+    }
+  ],
+  "independentScript": "a39daeaa3e4a0e4b27f2544fdaad605695112c8e1ca63543f999a3214d0a7b04",
+  "worker": "02b5a6c3df65165cbd2f447b793f4489a36643fa5ef63580a65ecfc3e6b778c8"
+}

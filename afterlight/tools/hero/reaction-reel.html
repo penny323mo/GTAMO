@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#101a26;color:#f6f4ed;font-family:"PingFang TC","Noto Sans CJK TC",sans-serif}
+    #stage{position:absolute;inset:0;width:1280px;height:720px}
+    #top,#bottom{position:absolute;left:0;right:0;background:rgba(12,20,32,.94)}
+    #top{top:0;height:90px;border-bottom:1px solid #526277;padding:12px 28px}
+    #bottom{bottom:0;height:90px;border-top:1px solid #526277;display:flex}
+    .kicker{font-size:16px;letter-spacing:.12em;color:#a9bfd1}
+    .headline{display:flex;align-items:baseline;gap:20px;font-size:27px;font-weight:800}
+    .headline small{font-size:17px;color:#bbc9d7;font-weight:500}
+    .panes{position:absolute;top:91px;left:0;right:0;display:flex;pointer-events:none}
+    .pane{width:50%;padding:10px 28px;font-size:20px;font-weight:800;text-shadow:0 2px 4px #101923}
+    .pane:first-child{border-right:2px solid #8494a4;color:#ffd28d}
+    .pane:last-child{color:#a7e2d4}
+    .pane span{display:block;font-size:13px;font-weight:500;color:#d1dce4}
+    .foot{width:50%;padding:11px 26px;font-size:18px}
+    .foot:first-child{border-right:2px solid #8494a4}
+    .foot small{display:block;color:#b6c5d3;font-size:13px}
+    .load{font-weight:700;color:#f3f0df}
+    #hit{margin-left:auto;padding:5px 14px;border:1px solid #b8c8d5;border-radius:20px;color:#b8c8d5;font-size:17px}
+    #hit.live{border-color:#ffac70;color:#ffac70;background:#533028}
+  </style>
+  <script type="importmap">{"imports":{"three":"/three.js"}}</script>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="top"><div class="kicker">GTAmo · 真實 NPC 骨架逐格重播</div><div class="headline"><span id="phase"></span><small id="clock"></small><span id="hit">命中 tick 519</span></div></div>
+  <div class="panes"><div class="pane"><b id="originLabel">原版</b><span>同一 pickup → throw · 原世界座標</span></div><div class="pane"><b id="afterlightLabel">整合版</b><span>同一地板、相機、光影及模型素材</span></div></div>
+  <div id="bottom"><div class="foot"><span id="leftLoad" class="load"></span><small id="leftDetail"></small></div><div class="foot"><span id="rightLoad" class="load"></span><small id="rightDetail"></small></div></div>
+  <script type="module" src="/render.js"></script>
+</body>
+</html>

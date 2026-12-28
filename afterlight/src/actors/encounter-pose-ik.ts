@@ -141,7 +141,7 @@ export class Arm{
     point.copy(this.chain.point);point.z-=beyond
     this.chain.solve(point,this.chain.rotation,pole.set(this.s*.55,-1,-.24))
   }
-  reach(grasp:Vector3,pitch:number,grip:number,flare:number,twist=0,frame?:Quaternion){
+  reach(grasp:Vector3,pitch:number,grip:number,flare:number,twist=0,frame?:Quaternion,elbow?:Vector3){
     const s=this.s
     palmFrame(point.set(0,Math.sin(pitch),Math.cos(pitch)),
       pole.set(0,Math.cos(pitch),-Math.sin(pitch)),wr)
@@ -149,7 +149,25 @@ export class Arm{
     if(frame)wr.premultiply(frame)
     wr.multiply(this.correction)
     point.copy(grasp).sub(part.copy(this.offset).applyQuaternion(wr))
-    this.chain.solve(point,wr,pole.set(s*flare,-1,-.24))
+    pole.set(s*flare,-1,-.24)
+    if(elbow){
+      // The source pole is relative to a forward reach. Transport it
+      // onto the real, possibly shorter, shoulder-to-wrist direction.
+      this.chain.capture()
+      axis.subVectors(point,this.chain.start).normalize()
+      elbow.applyQuaternion(turn.setFromUnitVectors(y.set(0,0,1),axis))
+      const offset=elbow.length()
+      // A nearly straight arm has no stable bend plane. Back off there
+      // and reject poses folding the elbow across the player's ribcage.
+      if(offset>0){
+        elbow.multiplyScalar(1/offset)
+        pole.normalize()
+        const agreement=Math.max(0,pole.dot(elbow))**2
+        const certainty=smooth(0,.09,offset)
+        pole.lerp(elbow,certainty*agreement)
+      }
+    }
+    this.chain.solve(point,wr,pole)
     if(this.grip)this.grip.rotation.z=-s*1.38*grip
     for(const finger of this.fingers)finger.bone.quaternion.copy(finger.rest).slerp(finger.closed,grip)
   }

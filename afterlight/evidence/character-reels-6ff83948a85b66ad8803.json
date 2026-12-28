@@ -1,0 +1,509 @@
+{
+  "build": "6ff83948a85b66ad8803",
+  "earlier": "a670592f53a88009eddd",
+  "physicalDevice": false,
+  "mode": "Actual game rig in isolated scenes, identical controls at 60 Hz. The earlier character uses the same updated vehicle-collision module as the current character. Neither actor reel boards a car. Video shows both runs simultaneously at normal speed, encoded at 30 Hz.",
+  "clips": [
+    {
+      "movie": "0ca452a488db55dd39019f9012a817245dbd5134fb81d9b0c6ba86df9eb4e8fc",
+      "sheet": "75f8da525991694c99a2822b5360a5bafc9e8bb316998c6f2d842280fa41fe7e",
+      "runner": "35aabf9aa926cb63bb8a5141d783c634eaeda7b425548be0074ff4efd7b42e05",
+      "view": "a280e213240ee694e5bd9fe7ae63838dbef10d1541ebfe205c461357e5d13ec5",
+      "stream": {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1080,
+        "height": 720,
+        "avg_frame_rate": "30/1",
+        "duration": "10.000000",
+        "nb_frames": "300"
+      },
+      "kind": "travel",
+      "receipt": "5319b29cd97f620450cbce505ca87b74c119c5ad0d481c49abfb00d7fc6a81ab",
+      "samples": [
+        {
+          "shape": [
+            52,
+            21,
+            1
+          ],
+          "label": "原動作",
+          "browser": "161.0.8219.4",
+          "backend": "WebGL2",
+          "metrics": {
+            "cycles": [
+              {
+                "shot": 0,
+                "turns": 1.61
+              },
+              {
+                "shot": 1,
+                "turns": 1.61
+              },
+              {
+                "shot": 2,
+                "turns": 1.61
+              },
+              {
+                "shot": 4,
+                "turns": 1.618
+              },
+              {
+                "shot": 5,
+                "turns": 1.618
+              },
+              {
+                "shot": 6,
+                "turns": 1.618
+              }
+            ],
+            "margins": [
+              [
+                "horizontal",
+                0.20323
+              ],
+              [
+                "vertical",
+                0.10673
+              ]
+            ],
+            "L": {
+              "plantedPairs": 202,
+              "worstPlantedSlip": {
+                "i": 590,
+                "v": 0
+              },
+              "minSoleMm": 0,
+              "minKneeOutMm": 102.91877,
+              "contactPairs": 239,
+              "slip95Mm": 3.52779,
+              "worstSlip": {
+                "i": 185,
+                "v": 10.76831
+              }
+            },
+            "R": {
+              "plantedPairs": 213,
+              "worstPlantedSlip": {
+                "i": 599,
+                "v": 0
+              },
+              "minSoleMm": 0,
+              "minKneeOutMm": 74.10348,
+              "contactPairs": 236,
+              "slip95Mm": 1.18658,
+              "worstSlip": {
+                "i": 207,
+                "v": 9.29786
+              }
+            }
+          },
+          "input": "0c0a3f04dc6374ac5d49a49994406f06744e2e86beaee8009087f86efd38eab3",
+          "timeline": "ad1a54eae511fc82c43d821ee28273a2dd3c52403748b140bebf6787a5a5690f",
+          "trace": "c27c41fa0729a2ad32e36c377e23b252cec63eb10e95a8d7daf2fef9423442f2",
+          "sourceFiles": 17,
+          "sourcesDigest": "0fe7ffe289b81748bfff1d7c2d0c7f665d651211c40bf0f53a67e684737da254"
+        },
+        {
+          "shape": [
+            52,
+            21,
+            1
+          ],
+          "label": "動捕套用後",
+          "browser": "161.0.8219.4",
+          "backend": "WebGL2",
+          "metrics": {
+            "cycles": [
+              {
+                "shot": 0,
+                "turns": 1.61
+              },
+              {
+                "shot": 1,
+                "turns": 1.61
+              },
+              {
+                "shot": 2,
+                "turns": 1.61
+              },
+              {
+                "shot": 4,
+                "turns": 1.618
+              },
+              {
+                "shot": 5,
+                "turns": 1.618
+              },
+              {
+                "shot": 6,
+                "turns": 1.618
+              }
+            ],
+            "margins": [
+              [
+                "horizontal",
+                0.21372
+              ],
+              [
+                "vertical",
+                0.10625
+              ]
+            ],
+            "L": {
+              "plantedPairs": 202,
+              "worstPlantedSlip": {
+                "i": 590,
+                "v": 0
+              },
+              "minSoleMm": 0,
+              "minKneeOutMm": 94.00806,
+              "contactPairs": 241,
+              "slip95Mm": 3.3533,
+              "worstSlip": {
+                "i": 519,
+                "v": 9.78028
+              }
+            },
+            "R": {
+              "plantedPairs": 213,
+              "worstPlantedSlip": {
+                "i": 599,
+                "v": 0
+              },
+              "minSoleMm": 0,
+              "minKneeOutMm": 74.05929,
+              "contactPairs": 240,
+              "slip95Mm": 2.01848,
+              "worstSlip": {
+                "i": 75,
+                "v": 8.65687
+              }
+            }
+          },
+          "input": "0c0a3f04dc6374ac5d49a49994406f06744e2e86beaee8009087f86efd38eab3",
+          "timeline": "ad1a54eae511fc82c43d821ee28273a2dd3c52403748b140bebf6787a5a5690f",
+          "trace": "f46966c566bda16c250d9b39452f90c966aef94025b9ec854a219363c6c7f9ef",
+          "sourceFiles": 23,
+          "sourcesDigest": "a1f51de3d22c9a48c11ace0dce89f578c1c6f5ec274a881235206d7b1fe0b8c2"
+        }
+      ],
+      "matchedTicks": 600,
+      "soleHeightDifferences": [
+        {
+          "action": "walk",
+          "side": "L",
+          "ticks": 276,
+          "meanAbsoluteMm": 1.737,
+          "maxAbsoluteMm": 11.872
+        },
+        {
+          "action": "walk",
+          "side": "R",
+          "ticks": 276,
+          "meanAbsoluteMm": 2.495,
+          "maxAbsoluteMm": 17.459
+        },
+        {
+          "action": "run",
+          "side": "L",
+          "ticks": 245,
+          "meanAbsoluteMm": 82.444,
+          "maxAbsoluteMm": 317.878
+        },
+        {
+          "action": "run",
+          "side": "R",
+          "ticks": 245,
+          "meanAbsoluteMm": 87.331,
+          "maxAbsoluteMm": 214.918
+        }
+      ]
+    },
+    {
+      "movie": "7508f9fc1eed0afa20d4e846121b5215b08b0016d18d5745b8d77262d950650f",
+      "sheet": "fe072efd6e94366ffbe35e7195621dd0d0d2247e1d4e0d17647ec3dbdc0251c8",
+      "runner": "6c18b08e506d7a4ff993c594c309a7dccf9e91e5f0d93dbf9bf4432b53c92636",
+      "view": "a7415f60ac5458e027dbc76285fe3ec19984aaae852da270b3819c6c5a34bd99",
+      "stream": {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1080,
+        "height": 720,
+        "avg_frame_rate": "30/1",
+        "duration": "10.000000",
+        "nb_frames": "300"
+      },
+      "kind": "jump",
+      "receipt": "50b66cab6ad792bb435a90152b0c7e9609349c56145e2c6c52c03646dc09b555",
+      "samples": [
+        {
+          "shape": [
+            52,
+            21,
+            1
+          ],
+          "label": "調整前",
+          "browser": "161.0.8219.4",
+          "backend": "WebGL2",
+          "metrics": {
+            "margin": 0.06781,
+            "jumps": [
+              42,
+              42,
+              42,
+              42,
+              42,
+              42
+            ],
+            "highest": 0.98117,
+            "lowest": 0
+          },
+          "input": "587defe67595c8076736a1a72f04330bf44ce5fd1e0ffa679748859aa51e42e8",
+          "timeline": "b3b254b351ef03dc324bef95c4c3bb2dff97f8c19260c7df1d9732557a1225b0",
+          "trace": "9d2430fb95643e1585af8b15add14b5971364c2e6ece1236d5c7077e7ea3cec7",
+          "sourceFiles": 57,
+          "sourcesDigest": "4f0eba0d416fc5284d3a7479d29de808ff519651a2705e939ed1db372c38a8d2"
+        },
+        {
+          "shape": [
+            52,
+            21,
+            1
+          ],
+          "label": "三段跳躍",
+          "browser": "161.0.8219.4",
+          "backend": "WebGL2",
+          "metrics": {
+            "margin": 0.06987,
+            "jumps": [
+              42,
+              42,
+              42,
+              42,
+              42,
+              42
+            ],
+            "highest": 0.98117,
+            "lowest": 0
+          },
+          "input": "587defe67595c8076736a1a72f04330bf44ce5fd1e0ffa679748859aa51e42e8",
+          "timeline": "b3b254b351ef03dc324bef95c4c3bb2dff97f8c19260c7df1d9732557a1225b0",
+          "trace": "003bb87de7a1860860f8cf983c96fe00884bf44940c636faeb5803d4f5e87ca1",
+          "sourceFiles": 75,
+          "sourcesDigest": "a875e9bbbc69ef2da915542d3a2a4ded1e487d53b50e5f8865fc4f797f2f5730"
+        }
+      ]
+    },
+    {
+      "movie": "5f80b6b8ef319529ecdd4814883a7a2bcfaef125145af6efafeccb89713c0892",
+      "sheet": "c7413a85b8a70f3000eec925ce7150ac7791e21f16745144f710f101173b2a7b",
+      "runner": "6c18b08e506d7a4ff993c594c309a7dccf9e91e5f0d93dbf9bf4432b53c92636",
+      "view": "a7415f60ac5458e027dbc76285fe3ec19984aaae852da270b3819c6c5a34bd99",
+      "stream": {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 640,
+        "avg_frame_rate": "30/1",
+        "duration": "10.000000",
+        "nb_frames": "300"
+      },
+      "kind": "punch",
+      "receipt": "81db106151aadb5fcf77d5cf62ccbf6a49b8dc3e20f3a0787983d59cf3e9bc9b",
+      "samples": [
+        {
+          "shape": [
+            52,
+            21,
+            1
+          ],
+          "label": "調整前",
+          "browser": "161.0.8219.4",
+          "backend": "WebGL2",
+          "metrics": {
+            "margin": 0.04482,
+            "hits": [
+              [
+                30,
+                4.922823933448316e-05
+              ],
+              [
+                60,
+                3.325496900032175e-05
+              ],
+              [
+                90,
+                0.0009511483053127279
+              ],
+              [
+                120,
+                4.386234318487074e-05
+              ],
+              [
+                150,
+                0.002660615469019263
+              ],
+              [
+                230,
+                4.922823933448316e-05
+              ],
+              [
+                260,
+                3.3254969055300146e-05
+              ],
+              [
+                290,
+                0.0009511483053127279
+              ],
+              [
+                320,
+                4.386234318487074e-05
+              ],
+              [
+                350,
+                0.002660615469019263
+              ],
+              [
+                430,
+                4.922823933448316e-05
+              ],
+              [
+                460,
+                3.3254969055300146e-05
+              ],
+              [
+                490,
+                0.0009511483053127279
+              ],
+              [
+                520,
+                4.386234318487074e-05
+              ],
+              [
+                550,
+                0.002660615469019263
+              ]
+            ],
+            "worst": 0.002660615469019263
+          },
+          "input": "e33fb06de43277e3cdefbb8f10d00b302591ecd662a4145fa3bc2cbf578838bf",
+          "timeline": "272e69663d89a18b03e7b3a407395c8182f1d3c73d313242572a51bd46e1c7ce",
+          "trace": "d4829815c794c3f13dc4acb75963eb235dc314892a4389419f00b9c0838dc3e4",
+          "sourceFiles": 57,
+          "sourcesDigest": "4f0eba0d416fc5284d3a7479d29de808ff519651a2705e939ed1db372c38a8d2"
+        },
+        {
+          "shape": [
+            52,
+            21,
+            1
+          ],
+          "label": "三拳連擊",
+          "browser": "161.0.8219.4",
+          "backend": "WebGL2",
+          "metrics": {
+            "margin": 0.04694,
+            "hits": [
+              [
+                30,
+                1.0144014969532166e-05
+              ],
+              [
+                60,
+                6.309845502421012e-05
+              ],
+              [
+                90,
+                0.001131189294595834
+              ],
+              [
+                120,
+                4.0864885985665815e-05
+              ],
+              [
+                150,
+                0.0024854250433535984
+              ],
+              [
+                230,
+                1.0144014969532166e-05
+              ],
+              [
+                260,
+                6.309845505284523e-05
+              ],
+              [
+                290,
+                0.001131189294595834
+              ],
+              [
+                320,
+                4.0864885985665815e-05
+              ],
+              [
+                350,
+                0.0024854250433535984
+              ],
+              [
+                430,
+                1.0144014969532166e-05
+              ],
+              [
+                460,
+                6.309845505284523e-05
+              ],
+              [
+                490,
+                0.001131189294595834
+              ],
+              [
+                520,
+                4.0864885985665815e-05
+              ],
+              [
+                550,
+                0.0024854250433535984
+              ]
+            ],
+            "worst": 0.0024854250433535984
+          },
+          "input": "e33fb06de43277e3cdefbb8f10d00b302591ecd662a4145fa3bc2cbf578838bf",
+          "timeline": "272e69663d89a18b03e7b3a407395c8182f1d3c73d313242572a51bd46e1c7ce",
+          "trace": "fa411705a409003330b8d1e5f7d3141e53a85afb8fe3d4b61af29063d6c3f9e7",
+          "sourceFiles": 75,
+          "sourcesDigest": "a875e9bbbc69ef2da915542d3a2a4ded1e487d53b50e5f8865fc4f797f2f5730"
+        }
+      ],
+      "maxGapMm": 2.4854250433535983
+    }
+  ],
+  "sources": {
+    "travel-keys": "a38e1b9707995e03b5ff6942112e1953b966c801c747742a6e1dc161df02ee25",
+    "jump-keys": "f6bcc1086d43bb320b1050b65541a0697ce070f3e42906ed49e3794ee094c51c",
+    "punch-keys": "b5827d56bb02449bdd7227019e5077610c5b90c59a58f4d7798f8ce164db0f99",
+    "locomotion": "154e31df8e4adf10cba7d3ed816beb408882888105c5e805c7fdf1aeb49109b6",
+    "humanoid": "05be6a807195ddb03fd92e8afd2396bd12343f6013de7089f1711594496ac6d2",
+    "jump": "55501a8e2c473c3c7b50c4085c836a821e9fe0d83e0233857a1346164ff68e58",
+    "punch-take": "f37b54b238f13da8f340c082ed4c6acc63d40a209b63af2a3f3b9a47d0844db1",
+    "strike-motion": "af0d78c432b5b0c4315304753e9d020ca234d810f4161f10b6906d44a13cef57",
+    "travel": "1e4392d597c251512d04ce2a1a999c2d9ac62e21b076239f3670f4c01579bb28",
+    "travel-animations": "a385abe90dcb47b08e86ef7d5f28c1da0d0fcf2942e802dc73ccfcb8eeba1928",
+    "travel-run": "c544e6146d9694aa36e80d96d09ac6a1d5f804140e49f3450fa6088cb45dd6b1",
+    "boxing-player": "8823f8f9ff4d6633bf0aee3feda2b7561f8f860c5ac3bbbd329d8233c9c646c4",
+    "boxing-keys": "f4f41f5d92a80a0c78f8efe4dcca940798c821d8e027d6af2c688bfa74743329",
+    "bodyhook-keys": "00ac5456846134545188cfd932699db85d0003d6347c09d919b74a8c62fc9de0",
+    "kick-keys": "88dff1750d77b22233e57e152a50959f5d51c2c6e809e68bc8562e10fe9d33c7",
+    "kick-take": "fcdbcbf5a0562ff97efdadbb34ca8ed82a0a87cfd3dbe3c8fda5729bd0faa531",
+    "kick-contact": "2eba66fed46ac18314a3b52f0481be3418e0c3b37ba0db6e64da52fa0363f02b",
+    "defence-keys": "16676baca9d2821dd5e51152a95ab4206a758011e38f3e005a43d184d36943c1",
+    "defence-take": "4d70b77979a6a50b9b8b81ffcfedbc6ffc156fd0566818941ef3f5ce49116308",
+    "reaction-keys": "a9ffd8c647c7b17e164d454ac88bcc243c31dd89d7d20ffb0fae79daf4be870b",
+    "reaction-take": "b25e2e283c03befee3fa5e555edbd82043c889d69154b4291daaafc8afa6e2fa",
+    "npc-impact": "3b67193c2dc426b67291b3d15c551aa910974d8cc15ce67723e80fdc5d3d30ca",
+    "reply-take": "759c4b740367f0419b5b4291f74ba1c77ed78e74f3d3c9bb307d3825ec3ee504",
+    "reply-contact": "af669cff32112e2011e170c8e23a744589f24b855fd6ee30b7f24e4ddaae3b20",
+    "encounter-pose": "51b754741d2e822e78b3b4b0e44bdb9016dc6a112de03a2c174edf669f8fe9b7",
+    "encounter-pose-ik": "b239a031954759b49ce53f384beafa7871b855589bdc0628b8226809367429e3"
+  }
+}

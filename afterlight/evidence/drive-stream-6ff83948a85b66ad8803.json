@@ -1,0 +1,255 @@
+{
+  "started": "2026-12-28T08:21:13.328Z",
+  "engine": "webkit",
+  "physicalDevice": false,
+  "video": false,
+  "build": "6ff83948a85b66ad8803",
+  "manifestSha": "7a9259e627f01070ccabe0dbdc3d5f2ac7f5990588d13ef4cb393ddfb8c01aed",
+  "route": [
+    [
+      35.295,
+      -6.099
+    ],
+    [
+      43,
+      -3.2
+    ],
+    [
+      55,
+      -1.8
+    ],
+    [
+      100,
+      -1.8
+    ],
+    [
+      125,
+      -1.8
+    ],
+    [
+      135.5,
+      -2.4
+    ],
+    [
+      139,
+      -11
+    ],
+    [
+      139,
+      -105
+    ],
+    [
+      137.5,
+      -145
+    ],
+    [
+      137,
+      -195
+    ],
+    [
+      136.8,
+      -212
+    ],
+    [
+      136.6,
+      -220
+    ],
+    [
+      134.5,
+      -226.5
+    ],
+    [
+      128,
+      -229.52
+    ],
+    [
+      111,
+      -229.52
+    ],
+    [
+      83,
+      -229.52
+    ]
+  ],
+  "routeLength": 378.14820000932815,
+  "input": "New Game; KeyW/KeyD walk; touch Use board B1; KeyW/KeyA/KeyD/Space drive",
+  "timingScope": "concurrent local cold probe, not single-browser or physical-device timing",
+  "errors": [],
+  "valid": true,
+  "browser": "27.2",
+  "viewport": {
+    "width": 951,
+    "height": 669
+  },
+  "dpr": 3,
+  "menu": "#newGame",
+  "start": {
+    "x": 24,
+    "z": -10.56,
+    "frame": 30,
+    "zoneId": 1,
+    "retained": true
+  },
+  "door": {
+    "x": 33.35375399130932,
+    "z": -6.621409014510926,
+    "action": "board"
+  },
+  "boarded": {
+    "x": 35.29545390036322,
+    "z": -6.09874604551328,
+    "heading": 0.3319433461248409,
+    "curb": 6601,
+    "frame": 432,
+    "age": 7.14999999999998,
+    "zoneId": 1
+  },
+  "trafficYieldMs": 14000,
+  "traceSha": "ea84e262b966e2462ae835e6d5e95b8e2f82dae26dd5f6fb41ed130da6cff473",
+  "measure": {
+    "first82": {
+      "frame": 2453,
+      "x": 105.56229360824466,
+      "z": -1.818568645655204,
+      "ms": 43336,
+      "distanceFromSpawn": 82.02938717776837,
+      "zoneId": 1
+    },
+    "changes": [
+      {
+        "zoneId": 2,
+        "atMs": 43355,
+        "frame": 2454,
+        "x": 105.62804149514079,
+        "z": -1.8188634751411419,
+        "retained": true,
+        "geoBefore": 454,
+        "geoAfter": 455,
+        "drawsBefore": 342,
+        "drawsAfter": 352,
+        "maxRafGapMs": 21
+      },
+      {
+        "zoneId": 3,
+        "atMs": 79988,
+        "frame": 4652,
+        "x": 138.94909344585096,
+        "z": -76.80743753019374,
+        "retained": true,
+        "geoBefore": 464,
+        "geoAfter": 462,
+        "drawsBefore": 195,
+        "drawsAfter": 203,
+        "maxRafGapMs": 19
+      },
+      {
+        "zoneId": 4,
+        "atMs": 100520,
+        "frame": 5884,
+        "x": 137.22140308826704,
+        "z": -158.84314638603132,
+        "retained": true,
+        "geoBefore": 465,
+        "geoAfter": 463,
+        "drawsBefore": 150,
+        "drawsAfter": 157,
+        "maxRafGapMs": 20
+      },
+      {
+        "zoneId": 5,
+        "atMs": 137694,
+        "frame": 8113,
+        "x": 95.64991253360415,
+        "z": -229.57757719946926,
+        "retained": false,
+        "geoBefore": 468,
+        "geoAfter": 486,
+        "drawsBefore": 365,
+        "drawsAfter": 245,
+        "maxRafGapMs": 38
+      }
+    ],
+    "rafGaps": {
+      "n": 7835,
+      "p50": 17,
+      "p95": 18,
+      "max": 38
+    },
+    "worstRafGaps": [
+      {
+        "ms": 137689,
+        "delta": 38
+      },
+      {
+        "ms": 133767,
+        "delta": 33
+      },
+      {
+        "ms": 40526,
+        "delta": 26
+      },
+      {
+        "ms": 33758,
+        "delta": 25
+      },
+      {
+        "ms": 135492,
+        "delta": 25
+      },
+      {
+        "ms": 75758,
+        "delta": 24
+      },
+      {
+        "ms": 138172,
+        "delta": 22
+      },
+      {
+        "ms": 33187,
+        "delta": 21
+      },
+      {
+        "ms": 40021,
+        "delta": 21
+      },
+      {
+        "ms": 41536,
+        "delta": 21
+      },
+      {
+        "ms": 12968,
+        "delta": 20
+      },
+      {
+        "ms": 33354,
+        "delta": 20
+      }
+    ],
+    "hitches": {
+      "over50": 0,
+      "over100": 0,
+      "over200": 0
+    },
+    "sampledFrames": 7837,
+    "blankFrames": [],
+    "final": {
+      "x": 87.38920555172729,
+      "z": -229.5630844225625,
+      "speed": 0,
+      "zoneId": 5,
+      "retained": false,
+      "damage": 0.009598025927438858,
+      "buffer": [
+        1902,
+        1338
+      ],
+      "backend": "WebGL2"
+    }
+  },
+  "scriptSha": "54f1d8f89040abe0e155d8308c71e9081f55dbbfaba8c358c132dce0d8b64c0f",
+  "finished": "2026-12-28T08:23:35.203Z",
+  "receipt": "8b40b376f88eddf5ec99e04099a6783723c7271b99b6601d965d9ea5caaa0b87",
+  "inputs": 1770,
+  "endScreen": "2677adec7e6fa3cda818355072ef8ad5c12bc33880f8ad077a3f887d6ce56f95",
+  "notes": "These are gap samples on one curve through four transitions. The small vehicle damage remains in the record. No physical iPhone or city-wide performance claim."
+}

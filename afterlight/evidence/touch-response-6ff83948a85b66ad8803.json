@@ -1,0 +1,858 @@
+{
+  "build": "6ff83948a85b66ad8803",
+  "prior": "a670592f53a88009eddd",
+  "physicalDevice": false,
+  "description": "Desktop Mac, mobile viewport. Real-time controls. Frame gaps measure requestAnimationFrame. Input ends at render return, not device scanout. CPU stress throttles the Chromium renderer only.",
+  "touch": [
+    {
+      "started": "2026-12-28T08:18:43.561Z",
+      "build": "a670592f53a88009eddd",
+      "engine": "chromium-cdp",
+      "site": "loopback",
+      "browser": "161.0.8219.4",
+      "cpuRate": 4,
+      "laps": 1,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "77a5a1abecf0458f9f8fff4d3c13f69fa95e98ed79e5bbcdd657124937bb077a",
+      "session": {
+        "ms": 1680.4,
+        "gaps": {
+          "n": 43,
+          "p50": 26.800000190734863,
+          "p95": 68.5,
+          "max": 255.5
+        },
+        "over50": 6,
+        "over100": 2,
+        "over200": 1,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "734d40a7e5905b65e5bb871a11ded28518a1b7d91b99133080b5393291f3350e",
+      "swipes": [
+        {
+          "camera": 48.5,
+          "walk": 26.3,
+          "samples": 26,
+          "pixel": 450,
+          "p95": 137.1,
+          "max": 255.5,
+          "over100": 2,
+          "travel": 0.848,
+          "turn": 2.7
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T08:18:54.868Z",
+      "build": "6ff83948a85b66ad8803",
+      "engine": "chromium-cdp",
+      "site": "loopback",
+      "browser": "161.0.8219.4",
+      "cpuRate": 4,
+      "laps": 1,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "43b39df5fc6235efbe21c39caf26da1ccfe7bf0eb79b3714983501ad90f862e0",
+      "session": {
+        "ms": 1609.9,
+        "gaps": {
+          "n": 60,
+          "p50": 25.899999856948853,
+          "p95": 32.40000009536743,
+          "max": 41.80000019073486
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "c1a665ed6d068d26d41f9a5fb1215c951310c94e36d1c5dcfbaba9fc8ee05e8f",
+      "swipes": [
+        {
+          "camera": 30.4,
+          "walk": 28.3,
+          "samples": 43,
+          "pixel": 450,
+          "p95": 31.5,
+          "max": 33.3,
+          "over100": 0,
+          "travel": 1.007,
+          "turn": 2.7
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T08:19:06.799Z",
+      "build": "6ff83948a85b66ad8803",
+      "engine": "chromium-cdp",
+      "site": "loopback",
+      "browser": "161.0.8219.4",
+      "cpuRate": 1,
+      "laps": 1,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "c68bc5d34b90ea9267bf4d10b9998e053e06a2ef31ab640fd2294758d113dff8",
+      "session": {
+        "ms": 1403.9,
+        "gaps": {
+          "n": 85,
+          "p50": 16.700000047683716,
+          "p95": 16.899999856948853,
+          "max": 17.299999952316284
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "385d56f970265070e676ca6c50722691eb776d6c2d3eebba889003b68ef65061",
+      "swipes": [
+        {
+          "camera": 6.1,
+          "walk": 6.9,
+          "samples": 66,
+          "pixel": 450,
+          "p95": 16.9,
+          "max": 17.3,
+          "over100": 0,
+          "travel": 1.018,
+          "turn": 2.7
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T08:19:12.688Z",
+      "build": "a670592f53a88009eddd",
+      "engine": "chromium-cdp",
+      "site": "loopback",
+      "browser": "161.0.8219.4",
+      "cpuRate": 1,
+      "laps": 1,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "3102e13ca0182cf9fdf4d511a36dc33b78150e1d6ebe1550ac551e055d807973",
+      "session": {
+        "ms": 1446.8,
+        "gaps": {
+          "n": 85,
+          "p50": 16.700000047683716,
+          "p95": 18.399999856948853,
+          "max": 50.200000047683716
+        },
+        "over50": 1,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "307fb190f6dcb5d7764ffa599de6ca98b3636ff22d12b0f6ed9da9aa381d690e",
+      "swipes": [
+        {
+          "camera": 10.9,
+          "walk": 5.9,
+          "samples": 65,
+          "pixel": 450,
+          "p95": 18.4,
+          "max": 27.2,
+          "over100": 0,
+          "travel": 1.008,
+          "turn": 2.7
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T08:19:17.999Z",
+      "build": "6ff83948a85b66ad8803",
+      "engine": "chromium-cdp",
+      "site": "loopback",
+      "browser": "161.0.8219.4",
+      "cpuRate": 4,
+      "laps": 1,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "7e6eeab48f7b529f1e05367e55a9489854aec17218c4dce7f68ff112afbd7312",
+      "session": {
+        "ms": 1665.9,
+        "gaps": {
+          "n": 59,
+          "p50": 27.799999952316284,
+          "p95": 32.40000009536743,
+          "max": 44.30000019073486
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "56ec9bc4bbf3f2f78190dc890a7da2c67e0ed16e4fb2aded728265bb1e4ca766",
+      "swipes": [
+        {
+          "camera": 30.5,
+          "walk": 29.6,
+          "samples": 42,
+          "pixel": 450,
+          "p95": 29.7,
+          "max": 30.8,
+          "over100": 0,
+          "travel": 1.059,
+          "turn": 2.7
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T08:19:29.779Z",
+      "build": "a670592f53a88009eddd",
+      "engine": "chromium-cdp",
+      "site": "loopback",
+      "browser": "161.0.8219.4",
+      "cpuRate": 4,
+      "laps": 1,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "05629997adf3723fffdddf5bb566678b404f28e199ccf37eb564b5df5257122a",
+      "session": {
+        "ms": 1650.6,
+        "gaps": {
+          "n": 49,
+          "p50": 24.100000143051147,
+          "p95": 63.10000014305115,
+          "max": 214.59999990463257
+        },
+        "over50": 5,
+        "over100": 2,
+        "over200": 1,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "fe03c2ddd4d47f114df496468c05498b9554ef04e86c99495967f24b90ae4c70",
+      "swipes": [
+        {
+          "camera": 45.2,
+          "walk": 24.1,
+          "samples": 31,
+          "pixel": 450,
+          "p95": 160.5,
+          "max": 214.6,
+          "over100": 2,
+          "travel": 0.94,
+          "turn": 2.7
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T06:24:13.882Z",
+      "build": "a670592f53a88009eddd",
+      "engine": "chromium-cdp",
+      "site": "loopback",
+      "browser": "161.0.8219.4",
+      "cpuRate": 4,
+      "laps": 12,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "2949e0178dd5fe9d67a0501c686b77df0731b414fb759d126afc5f32a60227b2",
+      "session": {
+        "ms": 21510.1,
+        "gaps": {
+          "n": 1066,
+          "p50": 19.09999990463257,
+          "p95": 25.09999990463257,
+          "max": 194.29999995231628
+        },
+        "over50": 4,
+        "over100": 2,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "9244c0dfabbf0cb28dc558240e77707481bff2123e2ca5b78a12fbce52e2ca2b",
+      "swipes": [
+        {
+          "camera": 40.4,
+          "walk": 27.2,
+          "samples": 32,
+          "pixel": 450,
+          "p95": 109.6,
+          "max": 194.3,
+          "over100": 2,
+          "travel": 0.905,
+          "turn": 2.7
+        },
+        {
+          "camera": 39.2,
+          "walk": 18.9,
+          "samples": 51,
+          "pixel": 450,
+          "p95": 40,
+          "max": 46.5,
+          "over100": 0,
+          "travel": 1.015,
+          "turn": 2.7
+        },
+        {
+          "camera": 18.3,
+          "walk": 17.4,
+          "samples": 56,
+          "pixel": 450,
+          "p95": 21.8,
+          "max": 23.1,
+          "over100": 0,
+          "travel": 0.99,
+          "turn": 2.7
+        },
+        {
+          "camera": 18.5,
+          "walk": 19.8,
+          "samples": 53,
+          "pixel": 450,
+          "p95": 24.5,
+          "max": 27.1,
+          "over100": 0,
+          "travel": 1.032,
+          "turn": 2.7
+        },
+        {
+          "camera": 20,
+          "walk": 21.4,
+          "samples": 50,
+          "pixel": 450,
+          "p95": 26.2,
+          "max": 32.6,
+          "over100": 0,
+          "travel": 1.041,
+          "turn": 2.7
+        },
+        {
+          "camera": 17.7,
+          "walk": 17,
+          "samples": 54,
+          "pixel": 450,
+          "p95": 26.2,
+          "max": 27.8,
+          "over100": 0,
+          "travel": 1.087,
+          "turn": 2.7
+        },
+        {
+          "camera": 19,
+          "walk": 19.3,
+          "samples": 60,
+          "pixel": 450,
+          "p95": 20.6,
+          "max": 23.2,
+          "over100": 0,
+          "travel": 0.99,
+          "turn": 2.7
+        },
+        {
+          "camera": 19.7,
+          "walk": 18,
+          "samples": 61,
+          "pixel": 450,
+          "p95": 21.7,
+          "max": 24.6,
+          "over100": 0,
+          "travel": 1.008,
+          "turn": 2.7
+        },
+        {
+          "camera": 18.4,
+          "walk": 18.1,
+          "samples": 57,
+          "pixel": 450,
+          "p95": 26.1,
+          "max": 27.2,
+          "over100": 0,
+          "travel": 1.082,
+          "turn": 2.7
+        },
+        {
+          "camera": 21.9,
+          "walk": 21.8,
+          "samples": 48,
+          "pixel": 450,
+          "p95": 25.5,
+          "max": 35.7,
+          "over100": 0,
+          "travel": 0.977,
+          "turn": 2.7
+        },
+        {
+          "camera": 18.7,
+          "walk": 17.6,
+          "samples": 60,
+          "pixel": 450,
+          "p95": 20.9,
+          "max": 25.1,
+          "over100": 0,
+          "travel": 1.051,
+          "turn": 2.7
+        },
+        {
+          "camera": 16.8,
+          "walk": 19.2,
+          "samples": 60,
+          "pixel": 450,
+          "p95": 19.3,
+          "max": 21.1,
+          "over100": 0,
+          "travel": 0.993,
+          "turn": 2.7
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T08:18:11.454Z",
+      "build": "6ff83948a85b66ad8803",
+      "engine": "chromium-cdp",
+      "site": "loopback",
+      "browser": "161.0.8219.4",
+      "cpuRate": 4,
+      "laps": 12,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "d0446b6ce6540a5185ef24f34614e7ded01618863be3b80606c6c486ee327800",
+      "session": {
+        "ms": 21493.2,
+        "gaps": {
+          "n": 1041,
+          "p50": 20.299999952316284,
+          "p95": 24.700000047683716,
+          "max": 38.5
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "ea4e5b560524536c6d0628bc76944ddd02361406be7e11d4ed4ba0c7f1c6f168",
+      "swipes": [
+        {
+          "camera": 23,
+          "walk": 21.4,
+          "samples": 51,
+          "pixel": 450,
+          "p95": 27.5,
+          "max": 29,
+          "over100": 0,
+          "travel": 0.991,
+          "turn": 2.7
+        },
+        {
+          "camera": 21.7,
+          "walk": 21.4,
+          "samples": 56,
+          "pixel": 450,
+          "p95": 23,
+          "max": 26.9,
+          "over100": 0,
+          "travel": 1,
+          "turn": 2.7
+        },
+        {
+          "camera": 19.1,
+          "walk": 20.6,
+          "samples": 53,
+          "pixel": 450,
+          "p95": 23.9,
+          "max": 25.5,
+          "over100": 0,
+          "travel": 0.995,
+          "turn": 2.7
+        },
+        {
+          "camera": 18.5,
+          "walk": 19.7,
+          "samples": 54,
+          "pixel": 450,
+          "p95": 23.2,
+          "max": 24.3,
+          "over100": 0,
+          "travel": 0.972,
+          "turn": 2.7
+        },
+        {
+          "camera": 20.3,
+          "walk": 19.9,
+          "samples": 54,
+          "pixel": 450,
+          "p95": 23.4,
+          "max": 34.8,
+          "over100": 0,
+          "travel": 0.981,
+          "turn": 2.7
+        },
+        {
+          "camera": 18.3,
+          "walk": 21.1,
+          "samples": 51,
+          "pixel": 450,
+          "p95": 25.1,
+          "max": 27.3,
+          "over100": 0,
+          "travel": 0.986,
+          "turn": 2.7
+        },
+        {
+          "camera": 18.2,
+          "walk": 21.9,
+          "samples": 54,
+          "pixel": 450,
+          "p95": 24.2,
+          "max": 27.6,
+          "over100": 0,
+          "travel": 0.993,
+          "turn": 2.7
+        },
+        {
+          "camera": 20.1,
+          "walk": 17.4,
+          "samples": 54,
+          "pixel": 450,
+          "p95": 22.6,
+          "max": 28.8,
+          "over100": 0,
+          "travel": 1.047,
+          "turn": 2.7
+        },
+        {
+          "camera": 20.5,
+          "walk": 19.8,
+          "samples": 54,
+          "pixel": 450,
+          "p95": 24.8,
+          "max": 28.7,
+          "over100": 0,
+          "travel": 1.026,
+          "turn": 2.7
+        },
+        {
+          "camera": 21.2,
+          "walk": 19.4,
+          "samples": 53,
+          "pixel": 450,
+          "p95": 23,
+          "max": 38.5,
+          "over100": 0,
+          "travel": 0.938,
+          "turn": 2.7
+        },
+        {
+          "camera": 18.1,
+          "walk": 20.4,
+          "samples": 50,
+          "pixel": 450,
+          "p95": 27,
+          "max": 27.7,
+          "over100": 0,
+          "travel": 1.042,
+          "turn": 2.7
+        },
+        {
+          "camera": 19.4,
+          "walk": 21.8,
+          "samples": 52,
+          "pixel": 450,
+          "p95": 25.8,
+          "max": 27.6,
+          "over100": 0,
+          "travel": 0.973,
+          "turn": 2.7
+        }
+      ]
+    }
+  ],
+  "camera": [
+    {
+      "build": "a670592f53a88009eddd",
+      "time": "2026-12-28T05:11:18.968Z",
+      "engine": "webkit",
+      "site": "loopback",
+      "receipt": "82ede109ecbe6abe1065927491afde72e0aacf2284967f6d1cbcfaa680dab887",
+      "script": "d6895c5ac895ad613fca70f27fd69000fbac15f2e1eb4c0131fc4ed21882af84",
+      "renderer": "WebGL2",
+      "dpr": 1,
+      "stationary": {
+        "samples": 211,
+        "ms": 3520,
+        "carX": 0,
+        "carZ": 0,
+        "maxSpeed": 0,
+        "axes": [
+          0.0007346274417159293,
+          1.2848455863648747,
+          0.0021312225806617846
+        ],
+        "maxStep": 1.2848475639500838,
+        "jumps": 42
+      },
+      "gas": 1.5499999999999994,
+      "brake": 0
+    },
+    {
+      "build": "6ff83948a85b66ad8803",
+      "time": "2026-12-28T08:17:55.772Z",
+      "engine": "webkit",
+      "site": "loopback",
+      "receipt": "89f4103e6f4a6ef9b957a0c09590b4a470a2e382d5b66ccf39918336c87d50f9",
+      "script": "68d6bf579fa918f364003e82dd250b8dc2d53716c2ba9173991f69c874a78795",
+      "renderer": "WebGL2",
+      "dpr": 1,
+      "stationary": {
+        "samples": 212,
+        "ms": 3514,
+        "carX": 0,
+        "carZ": 0,
+        "maxSpeed": 0,
+        "axes": [
+          0,
+          0,
+          0
+        ],
+        "maxStep": 0,
+        "jumps": 0
+      },
+      "gas": 1.5222197083333326,
+      "brake": 0
+    },
+    {
+      "build": "6ff83948a85b66ad8803",
+      "time": "2026-12-28T08:17:39.433Z",
+      "engine": "webkit",
+      "site": "loopback",
+      "receipt": "ba33f2d4647fda6e843f9f60fea08a70040aee6b79a7e0d5fbef275115c80b66",
+      "script": "68d6bf579fa918f364003e82dd250b8dc2d53716c2ba9173991f69c874a78795",
+      "renderer": "WebGPU",
+      "dpr": 3,
+      "stationary": {
+        "samples": 211,
+        "ms": 3502,
+        "carX": 0,
+        "carZ": 0,
+        "maxSpeed": 0,
+        "axes": [
+          0,
+          0,
+          0
+        ],
+        "maxStep": 0,
+        "jumps": 0
+      },
+      "gas": 1.5499999999999994,
+      "brake": 0
+    }
+  ],
+  "firstOrbit": [
+    {
+      "build": "a670592f53a88009eddd",
+      "time": "2026-12-28T05:23:34.575Z",
+      "engine": "webkit",
+      "site": "loopback",
+      "receipt": "c0b186e2c87e404f2dfccfca6f42681d4836f451a6fa71140f8ddb6d8fde998c",
+      "script": "f5198e7533c9515addd8b9795f9799b5ace18d281041a1aad40143cfe31218bd",
+      "renderer": {
+        "backend": "WebGPU",
+        "buffer": [
+          1902,
+          1338
+        ],
+        "triangles": 2284343,
+        "draws": 470
+      },
+      "turns": [
+        {
+          "pass": 0,
+          "ms": 48,
+          "frames": 122,
+          "span": 2280,
+          "orbit": 4.134,
+          "firstMove": 23,
+          "moveNext": 47,
+          "firstTurn": 23,
+          "turnNext": 47,
+          "gaps": {
+            "min": 7,
+            "p50": 17,
+            "p95": 24,
+            "p99": 43,
+            "max": 254
+          },
+          "slow50": 1,
+          "slow100": 1,
+          "triangles": {
+            "min": 2328483,
+            "p50": 2591957,
+            "p95": 2871060,
+            "p99": 2893336,
+            "max": 2897391
+          },
+          "calls": {
+            "min": 277,
+            "p50": 324,
+            "p95": 380,
+            "p99": 394,
+            "max": 395
+          },
+          "gpuReady": {},
+          "queue": {
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          }
+        },
+        {
+          "pass": 1,
+          "ms": 2772,
+          "frames": 118,
+          "span": 1966,
+          "orbit": 4.134,
+          "firstMove": 15,
+          "moveNext": 32,
+          "firstTurn": 14,
+          "turnNext": 31,
+          "gaps": {
+            "min": 12,
+            "p50": 17,
+            "p95": 18,
+            "p99": 21,
+            "max": 21
+          },
+          "slow50": 0,
+          "slow100": 0,
+          "triangles": {
+            "min": 2433311,
+            "p50": 2582441,
+            "p95": 2791084,
+            "p99": 2892342,
+            "max": 2895147
+          },
+          "calls": {
+            "min": 314,
+            "p50": 323,
+            "p95": 363,
+            "p99": 384,
+            "max": 389
+          },
+          "gpuReady": {},
+          "queue": {
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          }
+        }
+      ]
+    },
+    {
+      "build": "6ff83948a85b66ad8803",
+      "time": "2026-12-28T08:17:30.599Z",
+      "engine": "webkit",
+      "site": "loopback",
+      "receipt": "5071d8bb8da4e2e26166f73c0bea56f37914b6e9a30349a0adc804f575d80de8",
+      "script": "f5198e7533c9515addd8b9795f9799b5ace18d281041a1aad40143cfe31218bd",
+      "renderer": {
+        "backend": "WebGPU",
+        "buffer": [
+          1902,
+          1338
+        ],
+        "triangles": 2282327,
+        "draws": 302
+      },
+      "turns": [
+        {
+          "pass": 0,
+          "ms": 35,
+          "frames": 120,
+          "span": 2005,
+          "orbit": 4.134,
+          "firstMove": 14,
+          "moveNext": 30,
+          "firstTurn": 13,
+          "turnNext": 29,
+          "gaps": {
+            "min": 8,
+            "p50": 17,
+            "p95": 19,
+            "p99": 25,
+            "max": 28
+          },
+          "slow50": 0,
+          "slow100": 0,
+          "triangles": {
+            "min": 2328481,
+            "p50": 2574350,
+            "p95": 2821130,
+            "p99": 2877868,
+            "max": 2898968
+          },
+          "calls": {
+            "min": 277,
+            "p50": 323,
+            "p95": 367,
+            "p99": 382,
+            "max": 390
+          },
+          "gpuReady": {},
+          "queue": {
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          }
+        },
+        {
+          "pass": 1,
+          "ms": 2485,
+          "frames": 121,
+          "span": 2010,
+          "orbit": 4.134,
+          "firstMove": 14,
+          "moveNext": 30,
+          "firstTurn": 14,
+          "turnNext": 30,
+          "gaps": {
+            "min": 13,
+            "p50": 17,
+            "p95": 19,
+            "p99": 20,
+            "max": 21
+          },
+          "slow50": 0,
+          "slow100": 0,
+          "triangles": {
+            "min": 2427545,
+            "p50": 2590651,
+            "p95": 2801778,
+            "p99": 2842974,
+            "max": 2900884
+          },
+          "calls": {
+            "min": 314,
+            "p50": 325,
+            "p95": 365,
+            "p99": 373,
+            "max": 386
+          },
+          "gpuReady": {},
+          "queue": {
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          }
+        }
+      ]
+    }
+  ]
+}

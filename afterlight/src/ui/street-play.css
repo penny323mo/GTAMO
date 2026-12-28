@@ -83,6 +83,12 @@ body[data-focus=street] #play.in-car #touch .jump.pressed{color:#fff;background:
 /* On a narrow upright display keep receipts beside the radar, below
    the speed digits. Reserve two lines before the repair panel begins. */
 @media(max-width:539.98px) and (orientation:portrait){
+  /* Keep the walk prompt on the interaction side, above the object and
+     outside the standing silhouette. Leave the upper HUD and thumbs clear. */
+  body[data-focus=street] #play[data-controls=walk] #context{
+    left:auto;right:var(--r);transform:none;max-width:calc(50vw - var(--r) - 12px);
+    bottom:max(calc(var(--b) + 213px),53dvh)
+  }
   body[data-focus=street] #play #toast{
     left:calc(var(--l) + var(--chart) + 11px);transform:none;
     top:calc(var(--t) + 116px);padding:5px 9px;line-height:1.25;

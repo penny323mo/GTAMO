@@ -150,6 +150,7 @@
         </details>
       </footer>
     </div>
+    <small class="menuVersion" id="pauseVersion">v%VITE_GAME_VERSION%</small>
   </section>
   <dialog id="map" aria-labelledby="guideTitle">
     <div class="guide-top">
@@ -204,7 +205,10 @@
         <div id="launchTrack" role="progressbar" aria-label="載入進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="launchBar"></i></div>
         <button id="retry" hidden>重新載入</button>
       </div>
-      <footer>地圖資料 © OpenStreetMap contributors · ODbL 1.0</footer>
+      <footer>
+        <span>地圖資料 © OpenStreetMap contributors · ODbL 1.0</span>
+        <small class="menuVersion" id="titleVersion">v%VITE_GAME_VERSION%</small>
+      </footer>
     </div>
     <section id="journeySelect" aria-label="選擇起始區" hidden>
       <div class="startHead"><button id="backTitle" aria-label="返回主選單"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><h2>選擇起始區</h2></div>
@@ -222,6 +226,10 @@
     <div class="gameSetting"><b>起始時段</b><div role="group" aria-label="起始時段" data-option="time"><button data-value="11">上午</button><button data-value="15.9">午後</button><button data-value="19.2">夜晚</button></div></div>
     <div class="gameSetting"><b>天氣</b><div role="group" aria-label="天氣" data-option="rain"><button data-value="0">晴天</button><button data-value="1">雨天</button></div></div>
     <div class="gameSetting"><b>步行轉鏡速度</b><div role="group" aria-label="步行轉鏡速度" data-option="look"><button data-value="0.7">慢</button><button data-value="1">標準</button><button data-value="1.35">快</button></div></div>
+    <label id="resolutionSetting" hidden>
+      <span><b id="resolutionTitle">自動調節 3D 解像度</b><small id="resolutionHelp">幀率持續偏低時降低解像度，回順後逐步還原。</small></span>
+      <input type="checkbox" role="switch" id="autoResolution" aria-labelledby="resolutionTitle" aria-describedby="resolutionHelp">
+    </label>
     <div class="dialogActions"><button id="cancelOptions">取消</button><button id="applyOptions" class="accentButton">套用設定</button></div>
   </dialog>
   <dialog id="replaceJourney" class="titleDialog" aria-labelledby="replaceTitle">
