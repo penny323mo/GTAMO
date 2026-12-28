@@ -1,0 +1,124 @@
+{
+  "title": "GTAmo",
+  "build": "6ff83948a85b66ad8803",
+  "manifest": "7a9259e627f01070ccabe0dbdc3d5f2ac7f5990588d13ef4cb393ddfb8c01aed",
+  "physicalDevice": false,
+  "releaseCredit": 0,
+  "method": "Separate complete recordings. The full 25 Hz Playwright video includes the menu and controls. A concurrent canvas read records every rendered game scene at the measured wall time. No interpolation or repeated draws inserted. Capturing affects timings. These are not phone or performance results.",
+  "observations": [
+    {
+      "engine": "chromium",
+      "entry": "https://penny323mo.github.io/GTAMO-play/play/",
+      "browser": "161.0.8219.4",
+      "started": "2026-12-28T08:30:12.348Z",
+      "worldFile": "6aaa36f8ed5d6df808dbb5861ec3a0887de6d8086c8fee813340cc8e05cb0eb3",
+      "pageFile": "c944225a3a21785b0afe98b4c5faa62543eb49369dc0ff21972a72ed41da5182",
+      "trace": "7bd8334a8209a7798feb67486e68e0846d5064c060870f05404664079ba29505",
+      "sceneLedger": "e1143d479503766bea1e6fc8958212e1a486f58c9c4d96ec064a82cd0feec015",
+      "report": "5858738af14e1d404614e92b0e8e3e310b33299cb630c17f7471db7bffec0d6f",
+      "lastTimestampMs": 5168,
+      "width": 669,
+      "height": 867,
+      "decoded": 308,
+      "contacts": [
+        {
+          "frame": 120,
+          "age": 1.9666666666666646,
+          "ms": 1982,
+          "chain": 1,
+          "gap": 6.384675760073846e-05,
+          "sha256": "8b6689725aff8d1d118d06e378ef518be82475208b6603ea1cb69e51cf48ebab"
+        },
+        {
+          "frame": 150,
+          "age": 2.466666666666663,
+          "ms": 2500,
+          "chain": 2,
+          "gap": 7.272782786359653e-05,
+          "sha256": "de7be2d4d1e2f1e7aa14808cfaaa10884cf75854d217505afd7fc30de42aaf66"
+        },
+        {
+          "frame": 179,
+          "age": 2.966666666666661,
+          "ms": 2971,
+          "chain": 3,
+          "gap": 0.0011461498224782046,
+          "sha256": "2bdc4217f14809f174f73fcb48e31f64322c20085880a763dde3e266b0c51af7"
+        },
+        {
+          "frame": 209,
+          "age": 3.4666666666666592,
+          "ms": 3501,
+          "chain": 4,
+          "gap": 0.00017197048809744966,
+          "sha256": "45bb80c105de407f7b8777f5a1adf1b796e273ddfa1dd29f1a0bc5be377de985"
+        },
+        {
+          "frame": 238,
+          "age": 3.9666666666666575,
+          "ms": 3999,
+          "chain": 5,
+          "gap": 0.002502213704069035,
+          "sha256": "3cf9fdb0a698ef00639de7d7a272c1ea69aee28c9bf3af8fff26297d79cc00a7"
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "entry": "https://gtamo.vercel.app/play/",
+      "browser": "27.2",
+      "started": "2026-12-28T08:30:11.730Z",
+      "worldFile": "408ec616714ac153801f8016edf3a74f784fad57ac332b83dae43d72eb435c7a",
+      "pageFile": "4b67dbe03f001ab05bf6127663a086005f89b636b167f153814bbd13d89b79fa",
+      "trace": "cf04b9cc5255b6106d9d3aff0ed078165f8cf31d8d5755e803074ad2afd39ea2",
+      "sceneLedger": "2f2d0606ee52535539a3ad7e7dd7cc31959effd2d2ece2aa34e877da48177ff0",
+      "report": "60c4582e67717e2628fccb8fe447c2f8a0bfe255acf2ea14220e4d7ef0dde0d2",
+      "lastTimestampMs": 5549,
+      "width": 669,
+      "height": 867,
+      "decoded": 324,
+      "contacts": [
+        {
+          "frame": 139,
+          "age": 2.3499999999999965,
+          "ms": 2366,
+          "chain": 1,
+          "gap": 1.5964227739943116e-05,
+          "sha256": "e9e9858c1d6d85f493c971cc2c178904343be30a9f9a67e6b70927afc2631143"
+        },
+        {
+          "frame": 166,
+          "age": 2.8499999999999948,
+          "ms": 2866,
+          "chain": 2,
+          "gap": 0.00011612923948155168,
+          "sha256": "3358f1c538906afa2258fcc2bf89476e169cc8f7fe318c137039e7b2009de084"
+        },
+        {
+          "frame": 194,
+          "age": 3.349999999999993,
+          "ms": 3349,
+          "chain": 3,
+          "gap": 0.0011743103274718442,
+          "sha256": "7daa2f17300fab143f5fd3ecf7f4ebb2359a0ff69177823bb11c103c221e4984"
+        },
+        {
+          "frame": 224,
+          "age": 3.849999999999991,
+          "ms": 3867,
+          "chain": 4,
+          "gap": 4.6285191822157335e-06,
+          "sha256": "c34c1db1265a32fb92f634b68900601eee9dc267c665e1bf76cfef456d51241a"
+        },
+        {
+          "frame": 253,
+          "age": 4.34999999999999,
+          "ms": 4363,
+          "chain": 5,
+          "gap": 0.0036636144780323415,
+          "sha256": "6ca310dfcb66ce0e9a1b524ddf5b1b14ee2e2871ebb19eba329a5180b8e8f1a1"
+        }
+      ]
+    }
+  ]
+}

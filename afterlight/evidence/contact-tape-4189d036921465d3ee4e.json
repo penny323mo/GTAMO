@@ -1,0 +1,124 @@
+{
+  "title": "GTAmo",
+  "build": "4189d036921465d3ee4e",
+  "manifest": "7c2d1dbeef3c910b3ee68a7470fd6dcbee487b70c35c95e8f4523c15c725d30e",
+  "physicalDevice": false,
+  "releaseCredit": 0,
+  "method": "Separate complete recordings. The full 25 Hz Playwright video includes the menu and controls. A concurrent canvas read records every rendered game scene at the measured wall time. No interpolation or repeated draws inserted. Capturing affects timings. These are not phone or performance results.",
+  "observations": [
+    {
+      "engine": "chromium",
+      "entry": "loopback",
+      "browser": "161.0.8219.4",
+      "started": "2026-12-28T09:30:11.315Z",
+      "worldFile": "04c944582253ccb67602661fa0cf5e5d4d4ff7b6593cb7d8bba14bd2690ba883",
+      "pageFile": "a911f6a5e41176a33d460e614e5db2846ccfeefa88554dbbe0dc3e64a8efa093",
+      "trace": "6ebab5eeecd0d083372d10e64c9396b1e587c7de5a5bb6c3ed6026108cdf188b",
+      "sceneLedger": "8f8dd6ed02f103ccbcb9eb7975945f44993727e1d75569a1f01d08c98cd8dd09",
+      "report": "99fbdc77b590dbf10ca300ca8dc08f309f210d6831a314dc5147be4147d21266",
+      "lastTimestampMs": 4965,
+      "width": 669,
+      "height": 867,
+      "decoded": 300,
+      "contacts": [
+        {
+          "frame": 113,
+          "age": 1.8499999999999983,
+          "ms": 1852,
+          "chain": 1,
+          "gap": 2.4312358348596807e-06,
+          "sha256": "311a2c3e4eaa11dd08783c1819caaac52501012a5b65fa775fac0220f92c25c6"
+        },
+        {
+          "frame": 143,
+          "age": 2.3499999999999965,
+          "ms": 2349,
+          "chain": 2,
+          "gap": 1.5271655403893514e-05,
+          "sha256": "f7b1871ba2f86778ac80572b8c8f704af91f88d283d64074acb6b6e5f6cdc86e"
+        },
+        {
+          "frame": 173,
+          "age": 2.8499999999999948,
+          "ms": 2849,
+          "chain": 3,
+          "gap": 0.0011356285049143155,
+          "sha256": "98f4d2b3e4a64871fbce337b90c43f46d397f807bda6eb64b09bf7b0b4677990"
+        },
+        {
+          "frame": 203,
+          "age": 3.349999999999993,
+          "ms": 3349,
+          "chain": 4,
+          "gap": 1.5116528597519453e-05,
+          "sha256": "3ccf7e93c4a108df02708da4d1cc8e3fc1b5b5f17291ac55a13016b4b88c2573"
+        },
+        {
+          "frame": 233,
+          "age": 3.849999999999991,
+          "ms": 3849,
+          "chain": 5,
+          "gap": 0.002479853895018482,
+          "sha256": "3a7245bc621ec7f2fe9079a6cfb3df2e9041fc9391e808d50a5870422890dae8"
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "entry": "loopback",
+      "browser": "27.2",
+      "started": "2026-12-28T09:31:05.485Z",
+      "worldFile": "454e0a7ae462a8395d67a55352d15570f31de15127150c47aa62559889fb60d3",
+      "pageFile": "ddbeb0f02bc6bc93abb18c2829b20e43538feb2ff4b40ce42d1282715f490ba8",
+      "trace": "8d062a7cf53fde4a5734a7ec6938c35daba10cf1f7679b58477e4bfb57f6d225",
+      "sceneLedger": "1060259b2772984ed3b65f71d83349002bdfee97e52610a7d80f00dabf0d7bcc",
+      "report": "acc8069c5dca6db4bbe1bf8b6b710d7e6b73602e7ebf30049866ca63bfe77cab",
+      "lastTimestampMs": 4939,
+      "width": 669,
+      "height": 867,
+      "decoded": 297,
+      "contacts": [
+        {
+          "frame": 110,
+          "age": 1.816666666666665,
+          "ms": 1827,
+          "chain": 1,
+          "gap": 1.2954253658386642e-05,
+          "sha256": "e029340b6f3282c891373615efe3a36dc5a7d2cfe40a6ebdef4b29c04609907e"
+        },
+        {
+          "frame": 140,
+          "age": 2.3166666666666633,
+          "ms": 2324,
+          "chain": 2,
+          "gap": 4.877196263646661e-05,
+          "sha256": "3aa9d8df16c3984767660e432a3ca9dece4681a792f837962482e88f604fd4cc"
+        },
+        {
+          "frame": 170,
+          "age": 2.8166666666666615,
+          "ms": 2818,
+          "chain": 3,
+          "gap": 0.0011326647063674056,
+          "sha256": "d1bfc91aa2b95a70499cd733c31e4393dc7e982c89ab85cbb6f6edbe7ee80d77"
+        },
+        {
+          "frame": 200,
+          "age": 3.3166666666666598,
+          "ms": 3320,
+          "chain": 4,
+          "gap": 0.00011267931796022537,
+          "sha256": "7d88b52f711b5f64271788e850474bf4d4b38a293361885d9b5d2324c062f641"
+        },
+        {
+          "frame": 230,
+          "age": 3.816666666666658,
+          "ms": 3818,
+          "chain": 5,
+          "gap": 0.002482640862523266,
+          "sha256": "b44fbd60ed409c6d53020fc9be057107d888a0605dd5597efe0adc3a78bbd89c"
+        }
+      ]
+    }
+  ]
+}

@@ -55,8 +55,9 @@ class Encounters{
   private move?:Motion
   private approach?:{move:Motion;who:Person;anchor:Vec3}
   private stoppedKick?:{move:Motion;room:number}
-  // Exactly one follow-up edge during recovery. A held button never adds an edge.
-  private buffered=0
+  // One edge, tied to the actual resident. A later recovery input
+  // can supersede a tap made just as the fist landed.
+  private buffered?:{key:number;who:Person;early:boolean}
   private last?:{who:Person;left:number;chain:number;fists:number;offhand:boolean}
   private victim?:Person
   private focus?:Person
@@ -159,6 +160,7 @@ class Encounters{
     this.others.set(n.id,state)
     const chain=kind!=='throw'&&this.last?.who===n?this.last.chain+1:1
     const fists=kind==='strike'?(this.last?.who===n?this.last.fists+1:1):0
+    if(kind==='throw'||hp===0)this.buffered=undefined
     this.last=kind==='throw'||hp===0?undefined:{who:n,left:54,chain,fists,offhand:!!this.move?.offhand}
     this.victim=n
     this.hud.impact={id:n.id,kind,chain,damage:(old?.hp??health)-hp,down:hp===0,frames:hp===0?53:38}
@@ -193,13 +195,16 @@ class Encounters{
     }
     const current=this.move
     if(current&&current.name!=='guard'){
-      if(current.landed&&(current.name==='strike'||current.name==='kick')&&
-        sample(current).stage==='recovery'&&!this.buffered&&this.focus&&this.last?.who===this.focus)
-        this.buffered=down&(button.kick|button.punch)
+      if(this.buffered?.early&&(guarding||down&(button.dodge|button.counter)))this.buffered=undefined
+      const key=down&(button.kick|button.punch)
+      if(key&&current.landed&&(current.name==='strike'||current.name==='kick')&&
+        sample(current).stage==='recovery'&&(!this.buffered||this.buffered.early)&&this.focus&&this.last?.who===this.focus)
+        this.buffered={key,who:this.focus,early:false}
       return
     }
-    if(!down&&this.buffered)down=this.buffered
-    this.buffered=0
+    const queued=!down&&!(guarding&&this.buffered?.early)?this.buffered:undefined
+    this.buffered=undefined
+    if(queued&&this.last?.who===queued.who)down=queued.key
     if(down&button.counter){this.say('擋開或避過一招，再即刻反擊。');return}
     const name=down&button.dodge?'dodge':down&button.kick?'kick':down&button.punch?'strike':
       guarding&&!this.move?'guard':undefined
@@ -209,7 +214,8 @@ class Encounters{
     // run nearest-target selection along it or retarget to a recycled ID.
     // Resolve the buffered action first. A kick, guard, dodge or counter
     // must always retain its own direction even on the exact expiry tick.
-    const follow=name==='strike'?input.follow:undefined
+    const follow=name==='strike'?(queued?{who:queued.who,
+      yaw:input.follow?.who===queued.who?input.follow.yaw:yaw}:input.follow):undefined
     let heading=yaw
     this.focus=undefined
     if(name==='kick'||name==='strike'){
@@ -326,7 +332,7 @@ class Encounters{
       if(!hit.contact){
         // Stay braced for an incoming combo. If it misses, start the
         // full step from rest, never halfway through a forward lunge.
-        if(this.focus===n&&(this.buffered===button.punch||
+        if(this.focus===n&&(this.buffered?.key===button.punch&&this.buffered.who===n||
           this.move?.name==='strike'&&!this.move.landed&&this.move.contact))continue
         hit.age=0
       }
@@ -352,7 +358,7 @@ class Encounters{
       return
     }
     this.counter=undefined;this.focus=undefined
-    this.last=undefined;this.buffered=0
+    this.last=undefined;this.buffered=undefined
     this.grace=25
     this.hud.hp=Math.max(0,this.hud.hp-moves.reply[4])
     if(this.hud.hp===0){
@@ -417,7 +423,7 @@ class Encounters{
     hud.dialogue='';hud.targetId=undefined;hud.targetHp=undefined
     if(hud.impact&&--hud.impact.frames<=0)hud.impact=undefined
     if(this.last&&(--this.last.left<=0||!people.includes(this.last.who)||!available(this.last.who))){
-      this.last=undefined;this.buffered=0
+      this.last=undefined;this.buffered=undefined
     }
     if(this.messageTicks>0)this.messageTicks--
     if(this.grace>0)this.grace--
@@ -442,6 +448,11 @@ class Encounters{
     this.command(p,people,input,down,previous)
     if(!this.move&&!this.busy)this.talk(p,people,!!(down&button.talk))
     this.swing(p,people)
+    // The collision step decides whether the punch landed, including the
+    // very first active tick. Never carry an earlier windup edge or a miss.
+    if(down===button.punch&&!input.guard&&!this.buffered&&this.move?.name==='strike'&&
+      this.move.landed&&sample(this.move).stage==='active'&&this.focus&&this.last?.who===this.focus)
+      this.buffered={key:button.punch,who:this.focus,early:true}
     this.respond(p)
     if(this.busy||this.move?.name==='down')this.quiet=0
     else if(++this.quiet>210&&this.quiet%6===0&&hud.hp<hud.maxHp)hud.hp++
@@ -452,7 +463,7 @@ class Encounters{
     this.impactFrame=false
     this.turns.clear()
     this.poses.clear();this.others.clear();this.impacts.clear()
-    this.buffered=0;this.last=undefined;this.victim=undefined;this.hud.impact=undefined
+    this.buffered=undefined;this.last=undefined;this.victim=undefined;this.hud.impact=undefined
     this.move=undefined;this.focus=undefined;this.approach=undefined;this.playerPose=undefined
     this.chat=undefined;this.counter=undefined;this.message=''
     // Keep held edges latched until release, including a press between two ticks.

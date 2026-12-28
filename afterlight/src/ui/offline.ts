@@ -60,9 +60,19 @@ export async function enableOffline(){
     const registration=!navigator.onLine && haveLocal?existing:
       await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
     if(!navigator.onLine)window.addEventListener('online',()=>{void registration.update().catch(()=>{})},{once:true})
-    const sync=async()=>{
+    // The first controllerchange both wakes attachControl and requests a sync.
+    // Share that one in-flight cache read. A new controller or retry gets its own.
+    const checking=new WeakMap<ServiceWorker,Promise<string|undefined>>()
+    async function sync(){
       const active=navigator.serviceWorker.controller
       if(!active || active.scriptURL!==new URL('sw.js',document.baseURI).href)return
+      const pending=checking.get(active)
+      if(pending)return pending
+      const task=verify(active).finally(()=>checking.delete(active))
+      checking.set(active,task)
+      return task
+    }
+    async function verify(active:ServiceWorker){
       const channel=new MessageChannel()
       const result=await new Promise<{build:string;cache:string}>((resolve,reject)=>{
         const timer=window.setTimeout(()=>reject(Error('Offline status timeout')),6500)
@@ -81,6 +91,7 @@ export async function enableOffline(){
       // can already have a different release at the same network URL.
       if(version.version!==import.meta.env.VITE_GAME_VERSION||!/^[a-f0-9]{20}$/.test(result.build))
         throw Error('Unexpected menu version')
+      if(navigator.serviceWorker.controller!==active)return
       for(const id of ['titleVersion','pauseVersion']){
         const mark=el(id)
         mark.textContent='v'+version.version+' · '+result.build.slice(0,8)

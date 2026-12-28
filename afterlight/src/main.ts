@@ -25,7 +25,7 @@ import {loadLead,type Lead} from './actors/lead.ts'
 import {portrait} from './render/portrait.ts'
 import {ContactPools} from './render/ground-light.ts'
 import {enableOffline} from './ui/offline.ts'
-import {watchStartup} from './ui/startup.ts'
+import {launchAssets,watchStartup} from './ui/startup.ts'
 import {DepotFleet} from './life/depot-fleet.ts'
 import {Vector3} from 'three'
 import {createPerson,createVehicle} from './actors/index.ts'
@@ -668,6 +668,9 @@ class Game {
 }
 
 async function boot(){
+  const assets=launchAssets()
+  window.addEventListener('pagehide',e=>{if(!e.persisted)assets.dispose()},{signal:assets.signal})
+  if(import.meta.hot)import.meta.hot.dispose(()=>assets.dispose())
   const entry=params.get('view')
   const portraitFirst=entry==='lead'||entry==='create'
   let fresh=false
@@ -681,44 +684,51 @@ async function boot(){
     el('launchInfo').hidden=false
     if(portraitFirst)el('progress').textContent='正在準備角色…'
   }
-  const [view,hero]=await Promise.all([
-    opening.wait('renderer',display(el<HTMLCanvasElement>('world'))),
-    opening.wait('model',loadLead())
-  ])
-  let game:Game|undefined,close:(()=>void)|undefined,done=false
-  async function street(){
-    close=undefined
+  function loadView(){
+    return opening.wait('renderer',display(el<HTMLCanvasElement>('world'))).then(assets.keep)
+  }
+  function loadModel(){
+    return opening.wait('model',loadLead()).then(assets.keep)
+  }
+  async function street(portraitView?:{view:Display;hero:Lead}){
     delete document.body.dataset.ready
     el('loading').hidden=false;el('play').inert=true
     el('progress').textContent='正在載入街道…'
-    const stream=new Stream(!lab)
-    const [data,kernel,materials,receipt]=await Promise.all([
+    const stream=assets.keep(new Stream(!lab))
+    stream.onError=assets.dispose
+    // The worker and WASM need neither the character nor the graphics device.
+    // Only KTX2 format negotiation must wait for an initialized renderer.
+    const rendering=portraitView?Promise.resolve(portraitView.view):loadView()
+    const [view,hero,data,kernel,materials,receipt]=await Promise.all([
+      rendering,portraitView?.hero??loadModel(),
       opening.wait('city',stream.open()),
-      opening.wait('roads',fetch('./ribbon.wasm').then(r=>r.arrayBuffer()).then(makeKernel)),
-      opening.wait('surface',loadSurfaces(view)),
+      opening.wait('roads',fetch('./ribbon.wasm',{signal:assets.signal}).then(r=>r.arrayBuffer()).then(makeKernel)),
+      opening.wait('surface',rendering.then(v=>{
+        assets.signal.throwIfAborted()
+        return loadSurfaces(v,assets.signal)
+      })).then(assets.keep),
       opening.wait('save',Promise.resolve(save?.load())),
       opening.wait('physics',Physics.init())
     ])
-    if(done){stream.dispose();materials.dispose();return}
+    assets.signal.throwIfAborted()
     const first=fresh&&start?freshProgress(start):undefined
     const session=save&&receipt?new StreetSession(save,first??receipt.progress):undefined
+    assets.transfer(new Game(view,kernel,stream,data,materials,hero,session))
     // A cancelled menu or a rejected model load must never replace the prior slot.
     if(save&&save.enabled&&first)afterRender=()=>{
       if(first.stop==='roma'&&save.status==='new')rememberRoma()
       else void save.save(first)
     }
-    game=new Game(view,kernel,stream,data,materials,hero,session)
   }
-  function dispose(){
-    if(done)return
-    done=true
-    if(game)game.dispose()
-    else {close?.();hero.dispose();view.dispose()}
-  }
-  window.addEventListener('pagehide',e=>{if(!e.persisted)dispose()})
-  if(import.meta.hot)import.meta.hot.dispose(dispose)
-  if(portraitFirst)close=portrait(view,hero,()=>watchStartup(street(),fail),entry==='create')
-  else await street()
+  if(!portraitFirst)return assets.run(street)
+  await assets.run(async()=>{
+    const [view,hero]=await Promise.all([loadView(),loadModel()])
+    assets.signal.throwIfAborted()
+    const close=portrait(view,hero,()=>{
+      if(!assets.signal.aborted)watchStartup(assets.run(()=>street({view,hero})),fail)
+    },entry==='create')
+    assets.keep({dispose:close})
+  })
 }
 watchStartup(boot(),fail)
 const offline=enableOffline()

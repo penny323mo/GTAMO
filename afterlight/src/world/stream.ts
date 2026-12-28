@@ -3,11 +3,14 @@ import type {Elevations} from './street.ts'
 import type {Coverage,Scenery} from './district.ts'
 export type MapData={resident?:View;scenery?:Scenery;event:'ready';network:Float32Array;circuit:Edge[];meta:City['meta'];land:Feature[]}
 export type View={coverage?:Coverage;event:'view';id:number;x:number;z:number;district:District;altitude:Elevations}
-type Delivery=MapData|View|{event:'route';path:Point[]|null;id:number}|{event:'failure';message:string}
+type Delivery=MapData|View|{event:'route';path:Point[]|null;id:number}|{event:'failure';message:string;transport?:'TypeError'|'AbortError'}
+const cancelled=()=>new DOMException('地圖載入已取消','AbortError')
 export class Stream {
   private preloadStreet:boolean
   constructor(preloadStreet=false){this.preloadStreet=preloadStreet}
   private worker=new Worker(new URL('./worker.ts',import.meta.url),{type:'module'})
+  private closed=false
+  private pending?:(e:Error)=>void
   private viewId=0
   private routeId=0
   private x=Infinity;private z=Infinity
@@ -15,13 +18,27 @@ export class Stream {
   onPath?:(path:Point[]|null)=>void
   onError?:(error:Error)=>void
   async open():Promise<MapData>{
+    if(this.closed)throw cancelled()
     return new Promise((resolve,reject)=>{
-      const fail=(e:Error)=>{reject(e);this.onError?.(e)}
+      this.pending=reject
+      const fail=(e:Error)=>{
+        if(this.closed)return
+        // Until ready, only the caller awaiting open owns the failure.
+        const report=this.pending??this.onError
+        this.pending=undefined
+        this.dispose()
+        report?.(e)
+      }
       this.worker.onerror=e=>fail(new Error(e.message||'未能啟動地圖執行緒'))
       this.worker.onmessage=(e:MessageEvent<Delivery>)=>{
+        if(this.closed)return
         const d=e.data
-        if(d.event==='failure')fail(new Error(d.message))
-        if(d.event==='ready')resolve(d)
+        if(d.event==='failure'){
+          if(d.transport==='TypeError')fail(new TypeError(d.message))
+          else if(d.transport==='AbortError')fail(new DOMException(d.message,'AbortError'))
+          else fail(new Error(d.message))
+        }
+        if(d.event==='ready'){this.pending=undefined;resolve(d)}
         if(d.event==='view' && d.id===this.viewId)this.onView?.(d)
         if(d.event==='route' && d.id===this.routeId)this.onPath?.(d.path)
       }
@@ -29,10 +46,20 @@ export class Stream {
     })
   }
   focus(x:number,z:number,force=false){
-    if(!force && Math.hypot(x-this.x,z-this.z)<82)return
+    if(this.closed||(!force&&Math.hypot(x-this.x,z-this.z)<82))return
     this.x=x;this.z=z
     this.worker.postMessage({event:'view',id:++this.viewId,x,z})
   }
-  direct(from:Point,to:Point){this.worker.postMessage({event:'route',id:++this.routeId,from,to})}
-  dispose(){this.worker.terminate()}
+  direct(from:Point,to:Point){
+    if(!this.closed)this.worker.postMessage({event:'route',id:++this.routeId,from,to})
+  }
+  dispose(){
+    if(this.closed)return
+    this.closed=true
+    this.worker.onmessage=null;this.worker.onerror=null
+    this.onView=this.onPath=this.onError=undefined
+    this.worker.terminate()
+    this.pending?.(cancelled())
+    this.pending=undefined
+  }
 }

@@ -1,0 +1,156 @@
+{
+  "build": "4189d036921465d3ee4e",
+  "manifestSha": "7c2d1dbeef3c910b3ee68a7470fd6dcbee487b70c35c95e8f4523c15c725d30e",
+  "workerSha": "b5e78bcb465e54af2608043e8636419096d67536d2155a4a32f94eed45f4fadb",
+  "indexSha": "cd9a2f37eb42df7f2b410ee120a6601e8ba46ab297a042f5a23f1071672c6ee8",
+  "engine": "WebKit",
+  "backend": "WebGL2",
+  "physicalDevice": false,
+  "releaseCredit": false,
+  "clocks": "ageS 來自遊戲模擬時鐘。B1 input 及 RAF 用 performance.now()，包括原位讓路。HUD 時鐘只係遊戲內時段。",
+  "b1Scope": "951 × 669，DPR 3。觸控上車，鍵盤駕駛。原位等足 14 秒兼等遊戲時間達 27.5 秒。B1 讀每個診斷幀嘅原始車損，無變化亦唔代表無接觸。空白幀按畫布、繪圖、鏡頭及載入層判斷。未量真機、GPU 上屏或熱降頻。",
+  "prior": {
+    "build": "63d8d1f2bfa58d07cece",
+    "manifestSha": "c3335b822238300e1371db41205db6871795672e405e214be1d6bdd182a35342",
+    "workerSha": "e6100e2f2393308c818a6720831cb34ba3ae069c7969af6605cb878e0c96c956",
+    "indexSha": "ad084c0a49338964b1a6c17b6324c5be591dfecc660f580e7baccd7a16d8e360",
+    "failed": {
+      "started": "2026-12-28T09:14:05.276Z",
+      "browser": "27.2",
+      "scriptSha": "7dd1afb463fdcb82765f98245f2aec63ee78b4d87d3a87c4dcc078a4adfe9288",
+      "reportSha": "85d319e073da6d52e7e15e6de49a611b21f73e570a1e43936ca5f043cced5eba",
+      "traceSha": "e9f101013ccc5e8e4609b7ada25c65b465454de1c4d05a84c534db99eb695ef6",
+      "boardToThrottleMs": 14009,
+      "boardAgeS": 7.1666666666666465,
+      "valid": false,
+      "frame": 2011,
+      "ageS": 33.46666666666605,
+      "speedBeforeMps": 8.488875661483618,
+      "speedAfterMps": 0,
+      "damage": 0.15137024037133492,
+      "failureScreenSha": "fdb0eb74b5e248250b8f0d5041eb7c010adbadf492abf6dc2b0c1a4723502e5c",
+      "cause": "羅馬街追撞前面藍色私家車，之後觸發 12 秒無進展檢查。"
+    },
+    "afterYield": {
+      "reportSha": "cc9f3d0e4f589f79aabea1105a5b6cc9af2f0bad6392c5b227144cc259868831",
+      "scriptSha": "4c026e2631734274246a621b34fbd796d6094d4ed1b3541cc2a5ee1dedbf678f",
+      "traceSha": "99635a78e6eda2b278ceecb53f07f11c9169fd10eb2b08e8ce81e9ce0e8c5d21",
+      "valid": true,
+      "boardToThrottleMs": 20355,
+      "damage": {
+        "initial": 0,
+        "final": 0,
+        "changedFrames": []
+      },
+      "releaseAgeS": 27.516666666666385
+    }
+  },
+  "b1": {
+    "started": "2026-12-28T09:40:33.885Z",
+    "browser": "27.2",
+    "scriptSha": "4c026e2631734274246a621b34fbd796d6094d4ed1b3541cc2a5ee1dedbf678f",
+    "reportSha": "690f1628f651c29ec9b5ef7864ecd2f6936877ec3a1c540090c1e23ab4f0a00a",
+    "traceSha": "594ba0b2b7ded4fa86d6fead995768a57e486821d59155d96cf6deb73ea7d1c8",
+    "boardToThrottleMs": 20354,
+    "boardAgeS": 7.14999999999998,
+    "valid": true,
+    "releaseAgeS": 27.516666666666385,
+    "lastAgeS": 113.06666666666153,
+    "sampledFrames": 6353,
+    "blankFrames": 0,
+    "first82Frame": 2419,
+    "handoffs": [
+      {
+        "zoneId": 2,
+        "frame": 2420,
+        "ageS": 40.283,
+        "retained": true,
+        "speedMps": 8.407430593968554,
+        "minRequiredMps": 7,
+        "damage": 0,
+        "maxRafGapWithin2sMs": 19
+      },
+      {
+        "zoneId": 3,
+        "frame": 4264,
+        "ageS": 71.017,
+        "retained": true,
+        "speedMps": 11.281338682377978,
+        "minRequiredMps": 10,
+        "damage": 0,
+        "maxRafGapWithin2sMs": 20
+      },
+      {
+        "zoneId": 4,
+        "frame": 4697,
+        "ageS": 78.233,
+        "retained": true,
+        "speedMps": 11.358633436711076,
+        "minRequiredMps": 10,
+        "damage": 0,
+        "maxRafGapWithin2sMs": 19
+      },
+      {
+        "zoneId": 5,
+        "frame": 6629,
+        "ageS": 110.483,
+        "retained": false,
+        "speedMps": 4.135260849657571,
+        "minRequiredMps": null,
+        "damage": 0,
+        "maxRafGapWithin2sMs": 54
+      }
+    ],
+    "rafGapsMs": {
+      "n": 6351,
+      "p50": 17,
+      "p95": 18,
+      "max": 54
+    },
+    "hitches": {
+      "over50": 1,
+      "over100": 0,
+      "over200": 0
+    },
+    "damage": {
+      "initial": 0,
+      "final": 0,
+      "changedFrames": []
+    },
+    "stopped": true,
+    "maxLateralM": 1.9339066393343824,
+    "endScreenSha": "6db8d3ffcac17f42e5429c130c76b061303ef8335256bddab8c3541ef504ae3d"
+  },
+  "sun": {
+    "started": "2026-12-28T09:42:30.740Z",
+    "browser": "27.2",
+    "scriptSha": "b3f4aa9f9ee7261d58af7e3a5c92414fae7f09db2074ae3311ee86d94930e1a7",
+    "reportSha": "607d34e17fe2d1f4da44c604eda9cfe9735e7db65168f2d97a95f26bb3f61019",
+    "measured": true,
+    "complete": true,
+    "viewport": [
+      594,
+      368
+    ],
+    "dpr": 2,
+    "ways": 8,
+    "zoneObservations": 14,
+    "observedTransitions": 13,
+    "safeCameraSamples": 369,
+    "verifiedPngs": 19,
+    "peakMps": 13.784500925653361,
+    "metresStraightLine": 1133.818271841796,
+    "stoppedAndAlighted": true,
+    "seatedAgeS": 10.033333333333411,
+    "stoppedAgeS": 96.86666666666245,
+    "hudClock": [
+      "15:59",
+      "16:46"
+    ],
+    "roundedBodywork": [
+      "車況 100%",
+      "車況 100%"
+    ],
+    "scope": "搖桿指標操作，截圖會影響時序。抽樣軌跡包含喺報告 SHA 內，無獨立 trace。車況只對照上車同停車時嘅整數百分比，未量精確車損、每幀空白或 RAF 間距。"
+  }
+}

@@ -12,6 +12,7 @@ export class FrameBudget{
   private frames=0
   private misses=0
   private stalls=0
+  private steady=0
   private longest=0
   private clear=0
   private recovery=6
@@ -30,7 +31,7 @@ export class FrameBudget{
   // A discontinuity clears the timing history, not the current resolution.
   reset(){
     this.last=undefined
-    this.duration=this.frames=this.misses=this.longest=this.clear=this.stalls=0
+    this.duration=this.frames=this.misses=this.longest=this.clear=this.stalls=this.steady=0
   }
   private lower(){
     if(this.level>=scales.length-1||this.ratio<=1)return false
@@ -61,10 +62,15 @@ export class FrameBudget{
     this.duration+=bounded
     this.longest=Math.max(this.longest,bounded)
     this.frames++
-    // A single frame between two hangs is not a return to steady playback.
-    if(this.frames>=4)this.stalls=0
+    // Four frames at 20 Hz between two freezes are still overloaded.
+    // Keep the short interruption filter separate from the full window.
+    if(this.stalls){
+      this.steady=ms<=34.4?this.steady+1:0
+      if(this.steady>=4)this.stalls=this.steady=0
+    }
     if(ms>33.8)this.misses++
     if(this.duration<1000)return false
+    this.stalls=this.steady=0
 
     // Rounding 30 Hz to 33/34 ms and an isolated long frame must not count
     // as sustained pressure. Recovery requires spare capacity, not just 30 Hz.

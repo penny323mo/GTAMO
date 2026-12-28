@@ -1,6 +1,7 @@
 // Optional diagnostics for captured QA runs. Never drives hit registration.
 // Compare the actual skinned fist, in metres, to the actual resident triangles.
 import {Box3,Triangle,Vector3,type SkinnedMesh} from 'three'
+import {skinGap} from './strike-samples.ts'
 import type {Body} from './encounter-pose-ik.ts'
 import type {EncounterPose} from '../life/encounters-pose.ts'
 
@@ -34,26 +35,16 @@ function measure(skin:SkinnedMesh,target:SkinnedMesh,hand:string,centre:Vector3,
     body.push(!mask||mask.test(target.skeleton.bones[other.getX(i)].name))
   }
   const face=new Triangle(),p=new Vector3(),bounds=new Box3()
-  let gap=Infinity,nearest=Infinity
+  let nearest=Infinity
   const close:number[]=[]
   for(let k=0;k<indices.count;k+=3){
     const i=indices.getX(k),j=indices.getX(k+1),l=indices.getX(k+2)
     if(zone==='resident'?!body[i]&&!body[j]&&!body[l]:!body[i]||!body[j]||!body[l])continue
     face.set(points[i],points[j],points[l])
     nearest=Math.min(nearest,face.closestPointToPoint(centre,p).distanceTo(centre))
-    if(bounds.setFromPoints([face.a,face.b,face.c]).expandByScalar(.12).intersectsBox(box))close.push(k)
+    if(bounds.setFromPoints([face.a,face.b,face.c]).expandByScalar(.12).intersectsBox(box))close.push(i,j,l)
   }
-  // If no triangle is within 12 cm, record a miss. A null gap never passes.
-  for(const k of close){
-    face.set(points[indices.getX(k)],points[indices.getX(k+1)],points[indices.getX(k+2)])
-    bounds.setFromPoints([face.a,face.b,face.c])
-    for(const v of fist){
-      if(bounds.distanceToPoint(v)>gap)continue
-      const d=face.closestPointToPoint(v,p).distanceTo(v)
-      if(d<gap)gap=d
-    }
-  }
-  return {target:zone,knuckle:nearest,gap:gap<=.12?gap:null,vertices:fist.length,triangles:close.length}
+  return {target:zone,knuckle:nearest,gap:skinGap(fist,points,close),vertices:fist.length,triangles:close.length/3}
 }
 
 export function strikeProbe(actor:Body,npc:Body,p?:EncounterPose,other?:EncounterPose){

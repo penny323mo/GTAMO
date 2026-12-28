@@ -1,4 +1,4 @@
-import {BufferGeometry,Color,Float32BufferAttribute} from 'three'
+import {Box3,BufferAttribute,BufferGeometry,Color,ColorManagement,Float32BufferAttribute,LinearSRGBColorSpace,Sphere,SRGBColorSpace} from 'three'
 
 export type V=[number,number,number]
 export const tau=2*Math.PI
@@ -14,6 +14,8 @@ export function random(seed:number){
 }
 
 const color=new Color()
+const srgb=ColorManagement.spaces[SRGBColorSpace],linear=ColorManagement.spaces[LinearSRGBColorSpace]
+let paint:number|undefined
 /** Indexed solid surfaces. Curved tubes, folded leaves and moulded sections share one buffer. */
 export class Form{
   private xyz:number[]=[]
@@ -22,7 +24,14 @@ export class Form{
   get empty(){return this.idx.length===0}
   vertex(p:V,hex:number,gain=1){
     this.xyz.push(p[0],p[1],p[2])
-    color.setHex(hex)
+    // Most adjacent vertices share one paint. Only reuse the default
+    // conversion, so a change to the working space cannot tint later props.
+    const standard=ColorManagement.enabled&&ColorManagement.workingColorSpace===LinearSRGBColorSpace&&
+      ColorManagement.spaces[SRGBColorSpace]===srgb&&ColorManagement.spaces[LinearSRGBColorSpace]===linear
+    if(hex!==paint||!standard){
+      color.setHex(hex)
+      paint=standard?hex:undefined
+    }
     this.rgb.push(color.r*gain,color.g*gain,color.b*gain)
     return this.xyz.length/3-1
   }
@@ -127,7 +136,40 @@ export class Form{
     const g=new BufferGeometry()
     g.setAttribute('position',new Float32BufferAttribute(this.xyz,3))
     g.setAttribute('color',new Float32BufferAttribute(this.rgb,3))
-    g.setIndex(this.idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere()
+    g.setIndex(this.idx)
+    finish(g)
     return g
   }
+}
+
+// Form always emits packed XYZ triples and an index. Keep the native
+// attribute layout, triangle order and Float32 rounding after every face.
+function finish(g:BufferGeometry){
+  const p=g.attributes.position.array,index=g.index!.array
+  const n=new Float32Array(p.length)
+  for(let i=0;i<index.length;i+=3){
+    const a=index[i]*3,b=index[i+1]*3,c=index[i+2]*3
+    const u=p[c]-p[b],v=p[c+1]-p[b+1],w=p[c+2]-p[b+2]
+    const r=p[a]-p[b],s=p[a+1]-p[b+1],t=p[a+2]-p[b+2]
+    const x=v*t-w*s,y=w*r-u*t,z=u*s-v*r
+    n[a]+=x;n[a+1]+=y;n[a+2]+=z
+    n[b]+=x;n[b+1]+=y;n[b+2]+=z
+    n[c]+=x;n[c+1]+=y;n[c+2]+=z
+  }
+  // No morph targets. The sphere can reuse the box already needed by
+  // the street, and its radius can be scanned while normalizing vertices.
+  const box=g.boundingBox=new Box3().setFromArray(p)
+  const sphere=g.boundingSphere=new Sphere()
+  const center=box.getCenter(sphere.center)
+  let radiusSq=0
+  for(let i=0;i<p.length;i+=3){
+    const x=n[i],y=n[i+1],z=n[i+2],inv=1/(Math.sqrt(x*x+y*y+z*z)||1)
+    n[i]=x*inv;n[i+1]=y*inv;n[i+2]=z*inv
+    const dx=center.x-p[i],dy=center.y-p[i+1],dz=center.z-p[i+2]
+    radiusSq=Math.max(radiusSq,dx*dx+dy*dy+dz*dz)
+  }
+  sphere.radius=Math.sqrt(radiusSq)
+  const normal=new BufferAttribute(n,3)
+  normal.needsUpdate=true
+  g.setAttribute('normal',normal)
 }

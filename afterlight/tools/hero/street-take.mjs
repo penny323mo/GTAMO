@@ -1,4 +1,5 @@
 // ENGINE=chromium|webkit [SITE=fixed-entry] node tools/hero/street-take.mjs DIST NEW_OUTPUT
+// COMBO=1 EARLY=1 taps the next punch on contact instead of waiting for recovery.
 import assert from 'node:assert/strict'
 import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
@@ -12,6 +13,8 @@ import {startTape,archiveTape,encodeTape} from './contact-tape.mjs'
 const [dist,out]=process.argv.slice(2),{ENGINE='chromium',SITE}=process.env
 assert.ok(dist&&out&&process.argv.length===4&&process.env.RECORD==='1')
 assert.ok(['webkit','chromium'].includes(ENGINE))
+const early=process.env.EARLY==='1'
+if(early)assert.equal(process.env.COMBO,'1','EARLY requires COMBO=1')
 if(SITE)assert.ok(['https://gtamo.vercel.app/play/','https://penny323mo.github.io/GTAMO-play/play/'].includes(SITE))
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const bytes=await readFile(join(dist,'version.json')),{build,game,files}=JSON.parse(bytes)
@@ -131,15 +134,33 @@ async function punches(){
     return s.fight&&s.other?.visible&&s.other.gap<1.21&&s.other.x>a.x&&a
   })
   const id=d.streetPlay.other.id,rows=[]
+  // Resolve the visible control once before the first strike. Looking up its
+  // bounds again on every hit would consume part of the five-tick contact.
+  const pad=early?await button('#touch .attack'):null
+  if(pad)await p.touchscreen.tap(pad.x,pad.y)
   for(let i=1;i<=5;i++){
-    await tap('#touch .attack')
-    const h=await p.waitForFunction(({trace,i,id})=>{
+    if(!early)await tap('#touch .attack')
+    const h=early?await p.evaluateHandle(({trace,i,id})=>new Promise((resolve,reject)=>{
+      // Observe the first matching draw, without waiting for the next RAF.
+      // Playwright still sends every trusted tap through the visible button.
+      const watch=new MutationObserver(check)
+      const timer=setTimeout(()=>{watch.disconnect();reject(new Error('no contact '+i))},3800)
+      function check(){
+        const a=trace.frames.at(-1),hit=a?.streetPlay.impact
+        if(hit?.id===id&&hit.kind==='strike'&&hit.chain===i){
+          clearTimeout(timer);watch.disconnect();resolve(a)
+        }
+      }
+      watch.observe(document.querySelector('#diagnostics'),{childList:true})
+      check()
+    }),{trace,i,id}):await p.waitForFunction(({trace,i,id})=>{
       const a=trace.frames.at(-1),s=a.streetPlay
       return s.impact?.id===id&&s.impact.kind==='strike'&&s.impact.chain===i&&a
     },{trace,i,id},{timeout:3800})
+    if(pad&&i<5)await p.touchscreen.tap(pad.x,pad.y)
     const hit=mark('contact-'+i,await h.jsonValue());await h.dispose()
     assert.equal(hit.streetPlay.targetHp,Math.max(0,60-i*14))
-    if(i<5){
+    if(i<5&&!early){
       await when('recover-'+i,t=>{
         const a=t.frames.at(-1),s=a.streetPlay
         return s.pose==='strike'&&s.stage==='recovery'&&a.contact?.stagePhase>=.135&&a
@@ -166,6 +187,42 @@ async function punches(){
   assert.deepEqual(rows.map(r=>r.body),[false,false,true,false,false])
   assert.deepEqual(rows.map(r=>r.fold),[false,false,true,false,false])
   assert.ok(rows[4].arrival-rows[2].arrival>.12,'third punch never changed level')
+}
+
+// Use the trusted pointer event's observed frame, never the timestamp at
+// which Node requested a tap. Keep partial timing evidence on a missed chain.
+function earlyTaps(frames,inputs){
+  const arrivals=Array.from({length:5},(_,i)=>frames.find(f=>{
+    const hit=f.streetPlay.impact
+    return hit?.kind==='strike'&&hit.chain===i+1
+  }))
+  return inputs.filter(e=>e.type==='pointerdown'&&e.control==='KeyF').map((e,i)=>{
+    const index=frames.findIndex(f=>f.frame===e.frame),d=frames[index],s=d?.streetPlay
+    const last=arrivals[i-1],hit=arrivals[i]
+    const next=frames.slice(index+1).find(f=>f.age>d?.age)
+    return {punch:i+1,frame:e.frame,ms:e.ms,trusted:e.trusted,pointer:e.pointer,
+      pose:s?.pose,stage:s?.stage,stagePhase:d?.contact?.stagePhase,chain:s?.impact?.chain,
+      previousId:s?.impact?.id,afterContactMs:last?e.ms-last.ms:null,
+      nextFrame:next?.frame,nextStage:next?.streetPlay.stage,
+      arrival:hit?.frame,arrivalMs:hit?.ms,hand:hit?.contact?.hand,id:hit?.streetPlay.impact?.id}
+  })
+}
+function verifyEarly(){
+  assert.equal(report.earlyTaps.length,5)
+  for(const [i,t] of report.earlyTaps.entries()){
+    const hit=report.punches[i]
+    assert.ok(t.trusted&&t.pointer==='touch'&&t.ms<=t.arrivalMs&&t.frame<t.arrival)
+    assert.equal(t.hand,hit.hand)
+    assert.equal(t.id,hit.id)
+    if(!i)continue
+    assert.equal(t.chain,i)
+    assert.equal(t.previousId,hit.id)
+    assert.equal(t.pose,'strike')
+    assert.equal(t.stage,'active','tap arrived after contact on strike '+i)
+    assert.ok(t.stagePhase>=0&&t.stagePhase<1&&t.afterContactMs!==null&&t.afterContactMs>=0)
+    // A tap on the last active frame might only be consumed during recovery.
+    assert.equal(t.nextStage,'active','no active simulation step left on strike '+i)
+  }
 }
 
 async function play(){
@@ -257,6 +314,7 @@ async function archive(){
   await writeFile(join(out,'trace.json'),bytes,{flag:'wx'})
   report.trace=sha(bytes);report.draws=frames.length;report.actions=inputs.length
   report.untrusted=inputs.filter(i=>!i.trusted).length
+  if(early)report.earlyTaps=earlyTaps(frames,inputs)
   report.frameGaps=frames.filter((d,i)=>i&&(d.frame!==frames[i-1].frame+1||d.age<frames[i-1].age)).length
   if(frames.length)mark('last',frames.at(-1))
   if(tape&&report.punches)scene=await archiveTape(tape,shots,frames,report,out)
@@ -277,6 +335,7 @@ try{
   if(scene)await encodeTape(scene,report,out)
   assert.equal(report.visits,1);assert.equal(report.untrusted,0);assert.equal(report.frameGaps,0)
   assert.deepEqual(report.errors,[])
+  if(early)verifyEarly()
   report.complete=true
   console.log('ONE_TAKE',ENGINE,build,report.draws,points.length,report.visits)
 }catch(e){
