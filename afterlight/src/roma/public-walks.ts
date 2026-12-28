@@ -19,6 +19,7 @@ import type {RoadKernel} from '../world/street.ts'
 import {paintArtsCrossings} from './arts-crossings.ts'
 import {addLakesideLink} from './lakeside-link.ts'
 import {createOrientWalk} from './orient-walk.ts'
+import {paveG} from './amaral-stops.ts'
 import {addApproach} from './amaral-approach-mesh.ts'
 import {streetPlanting} from './public-green.ts'
 
@@ -110,6 +111,7 @@ export function createPublicWalks(data:Scenery,kernel?:RoadKernel,orientClaims?:
  paintArtsCrossings(stripes,data.roads,data.altitude)
  const lake=addWynnLake(root,data,colliders)
  gardens(data,stone,iron,light,colliders,layout.clear,!!lake)
+ paveG(data,stone)
  const pale=finish(stone,calcada(),'NAPE · limestone wave')
  const court=orientClaims&&createOrientWalk(data,orientClaims,pale.material.map)
  if(court?.children.length){

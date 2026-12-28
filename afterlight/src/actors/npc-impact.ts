@@ -1,4 +1,5 @@
 import {Matrix4,Quaternion,Sphere,Vector3,type Bone,type SkinnedMesh} from 'three'
+import {takeRebound} from './throw-response.ts'
 import {createEncounterPose,type EncounterCarry} from './encounter-pose.ts'
 import {Chain,clamp,mix,rotate,smooth,type Body} from './encounter-pose-ik.ts'
 import type {GroundSample} from './locomotion.ts'
@@ -59,7 +60,7 @@ export function createNpcEncounterPose(actor:Body){
     if(bone.isBone)saved.push({bone,base:new Quaternion(),written:new Quaternion(),arm:/^(shoulder|elbow|hand)\./.test(bone.name)})
   })
   const start=new Vector3(),last=new Vector3(),target=new Vector3(),pole=new Vector3(),q=new Quaternion()
-  let applied=false,recoilTime=-1
+  let applied=false,recoilTime=-1,prop:ReturnType<typeof takeRebound>,lastHit=-1
   let windup:EncounterPose|undefined
   // StreetLife can redraw a frame without sampling locomotion again.
   function restore(){
@@ -69,7 +70,10 @@ export function createNpcEncounterPose(actor:Body){
     if(frame.boundingSphere===fallen)frame.boundingSphere=standing
     applied=false
   }
-  function reset(){restore();normal.reset();recoilTime=-1;windup=undefined}
+  function reset(){
+    restore();normal.reset();recoilTime=-1;windup=undefined
+    takeRebound(frame);prop=undefined;lastHit=-1
+  }
 
   function floor(ground:GroundSample|undefined,x:number,z:number){
     if(!ground)return 0
@@ -81,6 +85,10 @@ export function createNpcEncounterPose(actor:Body){
 
   function apply(dt:number,p?:EncounterPose,carry?:EncounterCarry,ground?:GroundSample){
     restore()
+    const rebound=takeRebound(frame)
+    if(carry||p?.action!=='hit'||p.recoil!==undefined||p.phase<lastHit)prop=undefined
+    else if(rebound)prop=rebound
+    lastHit=p?.action==='hit'?p.phase:-1
     const prior=windup
     windup=!carry&&p?.action==='strike'&&p.stage==='windup'?p:undefined
     if(carry||!p||p.action!=='hit'&&p.action!=='down'){
@@ -115,7 +123,10 @@ export function createNpcEncounterPose(actor:Body){
       recoilTime=recoilTime<0||age<recoilTime||elapsed>=1?age:
         clamp(recoilTime+elapsed,age-1+elapsed,age)
     }else recoilTime=-1
-    const t=cover?clamp(recoilTime/contactTicks):p.stage==='recovery'?1:clamp(p.stagePhase)
+    const phase=cover?clamp(recoilTime/contactTicks):p.stage==='recovery'?1:clamp(p.stagePhase)
+    // A broad rim meets the forearm before the body. Begin the flinch on
+    // this confirmed hit, and reach maximum recoil at the original tick.
+    const t=prop?.kind==='bin'?.265+.735*phase:phase
     const u=cover?clamp((recoilTime-contactTicks)/(contactTicks/p.activeEnd-contactTicks)):
       p.stage==='recovery'?clamp(p.stagePhase):0
     if(t===0||u===1)return
@@ -126,7 +137,8 @@ export function createNpcEncounterPose(actor:Body){
     // Contact reaches the ribs before the hips yield. The pelvis hits first,
     // then the shoulders roll back. On the return the palms stay planted
     // through the first push, until the chest has moved over the feet.
-    const shock=down?smooth(0,.066,t)*(1-smooth(.086,.30,t)):smooth(0,.9,t)*(1-smooth(0,1,u))
+    const shock=down?smooth(0,.066,t)*(1-smooth(.086,.30,t)):
+      smooth(0,.9,t)*(1-smooth(0,1,u))*(prop?.kind==='crate'?.77:1)
     const drop=down?smooth(.052,.356,t)*(1-smooth(.255,.963,u)):0
     const lean=down?smooth(.074,.368,t)*(1-smooth(.11,.405,u)):0
     const roll=down?smooth(.346,.535,t)*(1-smooth(0,.255,u)):0
@@ -136,8 +148,16 @@ export function createNpcEncounterPose(actor:Body){
     if(down)frame.boundingSphere=fallen
     const floorY=drop&&ground?Math.max(floor(ground,0,-.46),floor(ground,0,-.82),floor(ground,0,-1.19),
       floor(ground,-.12,-.74),floor(ground,.12,-.74)):0
+    // Pull the elbows away from a broad object as the resident pivots.
+    // The incoming direction stays in world space throughout the turn.
+    const impactYaw=(prop?.sourceYaw??p.yaw)-actor.root.rotation.y
+    const back=prop?Math.cos(impactYaw):1,lateral=prop?Math.sin(impactYaw):0
     hip.position.set(mix(start.x-.045*side*shock,0,drop),start.y-.081*shock,
       mix(start.z-.112*shock,-.462,drop))
+    if(prop){
+      hip.position.x=start.x-.15*lateral*shock
+      hip.position.z=start.z-.15*back*shock
+    }
     hip.quaternion.slerp(q.identity(),drop)
     rotate(hip,-.72*lean-.55*roll+.32*push,-.08*side*shock,.064*side*shock)
     spine.quaternion.slerp(q.identity(),drop)
@@ -147,6 +167,7 @@ export function createNpcEncounterPose(actor:Body){
     rotate(chest,-.194*shock+.107*lean-.114*roll+.139*push,-.121*side*shock,-.053*side*shock)
     rotate(head,-.115*shock+.25*lean+.048*roll-.45*push,.135*side*shock+.097*roll,-.068*side*shock)
 
+    if(prop)rotate(spine,.34*(1-back)*shock,0,.30*lateral*shock)
     // Let the pelvis yield first, then close the arms over the ribs.
     // Keep the existing hit envelope and the same planted leg targets.
     const fold=cover&&p.bodyHook?shock:0
@@ -168,6 +189,11 @@ export function createNpcEncounterPose(actor:Body){
       target.x+=s*outward
       target.y+=(cover?-.067-.024*s*side:.211-.063*s)*shock+(.036+.038*s)*reach-.416*drop
       target.z+=(cover?-.375-.053*s*side:.139+.046*s)*shock+.395*push
+      if(prop){
+        target.x=arm.point.x+(s*.016-lateral*.145)*shock
+        target.y=arm.point.y+.133*shock
+        target.z=arm.point.z-back*.169*shock
+      }
       if(fold){
         target.x-=s*.083*fold
         target.y-=(.133+.082*s*side)*fold
@@ -183,7 +209,7 @@ export function createNpcEncounterPose(actor:Body){
       arm.solve(target,q,pole.set(s*(.22+.76*reach),-1+1.45*brace,-.68))
       grip.rotation.z*=1-brace
     }
-    const blend=down?smooth(.008,.096,t)*(1-smooth(.79,.98,u)):smooth(0,.84,t)*(1-smooth(.54,1,u))
+    const blend=down?smooth(.008,.096,t)*(1-smooth(.79,.98,u)):smooth(0,prop?1:.84,t)*(1-smooth(.54,1,u))
     if(blend<1)for(const {bone,base,arm} of saved)if(arm)bone.quaternion.slerp(base,1-blend)
     last.copy(hip.position)
     for(const item of saved)item.written.copy(item.bone.quaternion)

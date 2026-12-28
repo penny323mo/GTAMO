@@ -7,6 +7,7 @@ import {join} from 'node:path'
 import {chromium,webkit} from 'playwright'
 import {recording,closePage} from './street-video.mjs'
 import {host} from '../static.mjs'
+import {startTape,archiveTape,encodeTape} from './contact-tape.mjs'
 
 const [dist,out]=process.argv.slice(2),{ENGINE='chromium',SITE}=process.env
 assert.ok(dist&&out&&process.argv.length===4&&process.env.RECORD==='1')
@@ -32,7 +33,7 @@ p.on('pageerror',e=>report.errors.push(e.message.slice(0,160)))
 p.on('response',r=>{if(r.status()>=400)report.errors.push([r.status(),new URL(r.url()).pathname])})
 p.on('framenavigated',f=>{if(f===p.mainFrame())report.visits++})
 const client=ENGINE==='chromium'?await p.context().newCDPSession(p):null
-let trace
+let trace,tape,scene
 
 function observe(){
   const el=document.querySelector('#diagnostics'),frames=[],inputs=[]
@@ -171,6 +172,7 @@ async function play(){
   const r=await p.goto(url+'?diagnostics=1&renderer=webgl&contacts=1',{waitUntil:'domcontentloaded'})
   assert.equal(r.status(),200);assert.equal(sha(await r.body()),files['index.html'])
   trace=await p.evaluateHandle(observe)
+  if(process.env.COMBO==='1'&&process.env.TAPE==='1')tape=await p.evaluateHandle(startTape)
   await tap('#newGame')
   await p.waitForTimeout(490)
   await tap('#startJourney')
@@ -249,13 +251,15 @@ async function play(){
 
 async function archive(){
   if(!trace)return
-  const data=await trace.jsonValue(),bytes=JSON.stringify(data)+'\n'
+  const {data,shots}=tape?await trace.evaluate((data,t)=>({data,shots:t.stop()}),tape):{data:await trace.jsonValue()}
+  const bytes=JSON.stringify(data)+'\n'
   const {frames,inputs}=data
   await writeFile(join(out,'trace.json'),bytes,{flag:'wx'})
   report.trace=sha(bytes);report.draws=frames.length;report.actions=inputs.length
   report.untrusted=inputs.filter(i=>!i.trusted).length
   report.frameGaps=frames.filter((d,i)=>i&&(d.frame!==frames[i-1].frame+1||d.age<frames[i-1].age)).length
   if(frames.length)mark('last',frames.at(-1))
+  if(tape&&report.punches)scene=await archiveTape(tape,shots,frames,report,out)
 }
 function time(file){
   const txt=execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_entries','packet=pts_time','-of','json',join(out,file)])
@@ -270,6 +274,7 @@ try{
   const points=time(video[0]);assert.deepEqual(time('journey.mp4'),points)
   assert.ok(points.length>0&&points.every((x,i)=>Math.abs(x-i/25)<.001))
   report.frames=points.length
+  if(scene)await encodeTape(scene,report,out)
   assert.equal(report.visits,1);assert.equal(report.untrusted,0);assert.equal(report.frameGaps,0)
   assert.deepEqual(report.errors,[])
   report.complete=true

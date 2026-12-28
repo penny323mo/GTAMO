@@ -51,7 +51,13 @@ export class StreetPlay{
     this.sight=withTrafficSight(street,()=>this.fleet?.roadVehicles)
     this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y})
     life.encounters=this.encounters
-    this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater})
+    this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,
+      impactSkin:id=>{
+        const hit=this.encounters.hud.impact
+        if(!this.encounters.impactFrame||hit?.kind!=='throw'||hit.id!==id||!hit.damage)return
+        const person=life.residentModel(id)
+        if(person?.root.parent&&person.root.visible)return person.joints.pelvis?.parent
+      }})
     scene.add(this.props)
     this.pull=createDoorPull(hero)
     this.overlay=createEncounterPose(hero)

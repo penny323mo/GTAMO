@@ -536,6 +536,7 @@ class Game {
     for(const c of this.cars)this.pools.atBody(c.motor,night>.32)
     if(curb)this.pools.atBody(curb.motor,night>.32)
     this.life?.draw(camera,this.age,night,this.pools)
+    this.play?.props.presentImpact()
     this.pools.street(this.zone!.street,this.zone!.block.shops,this.zone!.block.colliders,this.focus)
     this.pools.end()
     this.zone!.update(camera.position,night,this.wet)

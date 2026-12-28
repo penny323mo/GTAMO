@@ -4,6 +4,7 @@ import {along,court,courtLevel,skirt,stairLength,terrace} from './guia-profile.t
 import {footprint,rampart,trails} from './guia-survey.ts'
 import {coping,cut,edge,face,iron,lime,triangles,type Works} from './guia-stone.ts'
 import {quarters} from './guia-chapel.ts'
+import {upperAnnex} from './guia-annex.ts'
 
 function yard(w:Works){
   const {stone,middle}=w
@@ -19,9 +20,10 @@ function yard(w:Works){
   }
   // Red tile on the low terrace beside the church steps.
   for(const [id,base,h,flat]of [[230576210,terrace,4.43,false],[643625401,court-1.05,3.89,true],
-      [755265986,court,3.51,false],[1046208156,terrace,2.88,true]] as const){
+      [755265986,court,3.51,false],[1046208156,terrace,2.88,false]] as const){
+    if(id===230576210||id===1046208156){upperAnnex(w,id,base,h);continue}
     const p=footprint[id]
-    quarters(w,id===755265986||id===1046208156?[...p].reverse():p,base,h,flat)
+    quarters(w,id===755265986?[...p].reverse():p,base,h,flat)
     for(const row of triangles(p,base+h+.021))face(stone,row,flat?0xbb9076:0xa95a41)
     if(flat){
       for(const row of triangles(p,base+h+.041))for(let i=5;i<=15;i++){

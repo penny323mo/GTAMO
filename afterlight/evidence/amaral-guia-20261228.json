@@ -1,0 +1,1329 @@
+{
+  "game": "GTAmo",
+  "localDate": "2026-12-28",
+  "physicalDevice": false,
+  "releaseCredit": 0,
+  "method": "Development renderer views, 1060 x 636. Same eye and target per comparison. Hashes cover original PNGs. The dry runs used 15.9, the wet run 21 and 0.7 rain. No frame-rate, source photograph or on-site credit.",
+  "runs": [
+    {
+      "run": "gh-before13",
+      "renderer": "webkit-district-webgl",
+      "report": "e020c6d61e8d3dd68169ee6209f7c66b0f8f2e51e33680c18984b23eec14cbc4",
+      "images": {
+        "ferreira-g": {
+          "sha256": "fbb1c2d8baf952b5f6b830e4e152d6b6dd8211726e5f825ef9cb885dc4307455",
+          "eye": [
+            -923.5,
+            1.63,
+            -325.18
+          ],
+          "to": [
+            -916.39,
+            2.01,
+            -326.74
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 266,
+          "triangles": 1240365
+        },
+        "ferreira-g-back": {
+          "sha256": "1a4b198f8f5bbc935103d5f8c0c5059e995cc0f9ff4a75f39d11a9a8f13a24a0",
+          "eye": [
+            -920.7,
+            1.63,
+            -328.53
+          ],
+          "to": [
+            -914,
+            1.75,
+            -327.21
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 280,
+          "triangles": 1296465
+        },
+        "ferreira-h": {
+          "sha256": "072cf91097fd4dee88a2714a676c1726ce51933894c095d8ff108f6792b71123",
+          "eye": [
+            -855.1,
+            1.63,
+            -313.36
+          ],
+          "to": [
+            -858.52,
+            2.05,
+            -316.54
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 104,
+          "triangles": 522767
+        },
+        "ferreira-walk": {
+          "sha256": "e7db87a8ab3ec9b33fc25f918cd9236d2bc649f983ea5f162931c939ba5eb491",
+          "eye": [
+            -924.44,
+            1.67,
+            -330.31
+          ],
+          "to": [
+            -858.52,
+            2.05,
+            -316.54
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 287,
+          "triangles": 1307193
+        },
+        "ferreira-ab": {
+          "sha256": "33054d0f6375e4be381363596b75fb37bd9e9dbbf293b1eb91361f5c9a287023",
+          "eye": [
+            -864.74,
+            1.68,
+            -356.02
+          ],
+          "to": [
+            -859,
+            3.5,
+            -367
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 106,
+          "triangles": 635830
+        },
+        "ferreira-ef": {
+          "sha256": "1a0d0545a82fae5bc88176ef24a31e567d573517cd21e4b4c737c85a639a5ed1",
+          "eye": [
+            -897.5,
+            1.68,
+            -329
+          ],
+          "to": [
+            -882,
+            3,
+            -371
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 102,
+          "triangles": 567814
+        },
+        "lisboa-park": {
+          "sha256": "f27924d1821b99fe0956316544098d004fda45ce3fb1c9b30ec273cccc3eb079",
+          "eye": [
+            -902.13,
+            1.8,
+            -282.78
+          ],
+          "to": [
+            -804.4,
+            28.2,
+            -377.68
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 125,
+          "triangles": 673478
+        }
+      }
+    },
+    {
+      "run": "gh-crown-base13",
+      "renderer": "webkit-district-webgl",
+      "report": "631806f721294438a84a91f97e06577de40bc3a79fbdb08b44f12fca62611f2d",
+      "images": {
+        "ferreira-g": {
+          "sha256": "ef4170d517abfc3ea36f7abe612eb53482ac2e9a6c3f602658ac4b39a2402e0a",
+          "eye": [
+            -923.5,
+            1.63,
+            -325.18
+          ],
+          "to": [
+            -916.39,
+            2.01,
+            -326.74
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 266,
+          "triangles": 1252711
+        },
+        "ferreira-g-back": {
+          "sha256": "0fe8d210fb0596ee9e62020459a90d4c1edada61674d610a8ac80faf034894e0",
+          "eye": [
+            -920.7,
+            1.63,
+            -328.53
+          ],
+          "to": [
+            -914,
+            1.75,
+            -327.21
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 280,
+          "triangles": 1308811
+        },
+        "ferreira-h-number": {
+          "sha256": "800436ca8c13d8858a330d7249c5f30f8d9eb3d4729a74abf629c62f0d8716b9",
+          "eye": [
+            -853.81,
+            1.63,
+            -313.38
+          ],
+          "to": [
+            -855.9,
+            3.02,
+            -314.78
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 115,
+          "triangles": 664301
+        },
+        "ferreira-h-reverse": {
+          "sha256": "41f08e98c9816765eebec2ae20f89a53e97a59aab5964b3202486a87e178c932",
+          "eye": [
+            -863.24,
+            1.63,
+            -319.72
+          ],
+          "to": [
+            -861.13,
+            3.02,
+            -318.29
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 291,
+          "triangles": 1308270
+        },
+        "ferreira-g-number": {
+          "sha256": "ca5599bd751d89827f44f7e3ba5e5141eb9e6ba47e2ba6b78ce22a19b4961b7d",
+          "eye": [
+            -921.95,
+            1.63,
+            -325.47
+          ],
+          "to": [
+            -919.46,
+            3.02,
+            -326.03
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 263,
+          "triangles": 1254069
+        },
+        "ferreira-h": {
+          "sha256": "91e66e5cefffc233f42cfe88b1f36ed94e57f5769ff19c15c54baddbc7415198",
+          "eye": [
+            -855.1,
+            1.63,
+            -313.36
+          ],
+          "to": [
+            -858.52,
+            2.05,
+            -316.54
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 104,
+          "triangles": 534839
+        },
+        "ferreira-ab": {
+          "sha256": "e053865d0316b2dede02f40c3b4c4eadcfabb78c90d6a1666b75296293f801e0",
+          "eye": [
+            -864.74,
+            1.68,
+            -356.02
+          ],
+          "to": [
+            -859,
+            3.5,
+            -367
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 106,
+          "triangles": 648176
+        },
+        "ferreira-ef": {
+          "sha256": "ab4e8bc289ffc3b1d0d917ebf6dc06336ab81cdbdd05a10eba064a4d28ef6006",
+          "eye": [
+            -897.5,
+            1.68,
+            -329
+          ],
+          "to": [
+            -882,
+            3,
+            -371
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 102,
+          "triangles": 580160
+        },
+        "ferreira-hub": {
+          "sha256": "c0550d0e9d1f99ee87aec29e5b8257b6fd7bd11a74a04ba6949923a385b88dcb",
+          "eye": [
+            -916.78,
+            8.4,
+            -324.72
+          ],
+          "to": [
+            -834.03,
+            6.62,
+            -395.8
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 121,
+          "triangles": 615340
+        },
+        "lisboa-park": {
+          "sha256": "6071f5b29a1d9b7ea15cd0d9a7198033cd474061e144dacd9fe469d2d476cfc0",
+          "eye": [
+            -902.13,
+            1.8,
+            -282.78
+          ],
+          "to": [
+            -804.4,
+            28.2,
+            -377.68
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 128,
+          "triangles": 705392
+        }
+      }
+    },
+    {
+      "run": "guia-pair28",
+      "renderer": "webkit-district-webgl",
+      "report": "8c953de130606086d322d9300b0e6f1566184a5efecc247fa07fa9a097b7fdfb",
+      "images": {
+        "guia-wall": {
+          "sha256": "b787de3d6d152e7a6305bd6f8bc5b6440bed9f5d4237ef0b8f7be62de26a12bb",
+          "eye": [
+            48.27,
+            85.64,
+            -842.93
+          ],
+          "to": [
+            46.3,
+            93.2,
+            -862.19
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 43,
+          "triangles": 320051
+        },
+        "guia-upper-roof": {
+          "sha256": "059f0fa0e185d15f84fac395a5e32a42e6e4e775abb2e6f0a515fb1d444a3107",
+          "eye": [
+            38,
+            91.64,
+            -844
+          ],
+          "to": [
+            46.3,
+            92.2,
+            -862.19
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 43,
+          "triangles": 322122
+        },
+        "guia-leaves": {
+          "sha256": "939152449418098cb18496420fc31f653843e6d89c816fe53c5183131fbd99d6",
+          "eye": [
+            108.613,
+            1.64,
+            -789.608
+          ],
+          "to": [
+            52.482,
+            93.2,
+            -853.97
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 54,
+          "triangles": 346856
+        },
+        "guia-upper-flat": {
+          "sha256": "dfc7c928ee3f26b5743603c064e82a481587e9e94ae82623ff8cee9cd05dd333",
+          "eye": [
+            40.5,
+            91.64,
+            -847
+          ],
+          "to": [
+            52.482,
+            91.55,
+            -853.97
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 43,
+          "triangles": 321785
+        }
+      }
+    },
+    {
+      "run": "gh-crown13",
+      "renderer": "webkit-district-webgl",
+      "report": "0b9be271667d7c2d447cedba1bb3a7c7b0c574d419b411e903f5492d89cd53f0",
+      "images": {
+        "ama-east": {
+          "sha256": "531b47772a45112ada88a18394b1c175703d1e6f029bca27642160794699d0a5",
+          "eye": [
+            -890.48,
+            1.7,
+            -143.12
+          ],
+          "to": [
+            -908.28,
+            1.74,
+            -139.49
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 69,
+          "triangles": 433742
+        },
+        "ama-lisboa": {
+          "sha256": "ae52615b6e75c1f881057d0a1836fb5ec0c62ac820a42f1a0e52be9a4800766f",
+          "eye": [
+            -898.45,
+            1.88,
+            -310.83
+          ],
+          "to": [
+            -798.7,
+            27,
+            -368.6
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 153,
+          "triangles": 892764
+        },
+        "ama-night": {
+          "sha256": "8bf482a2652bc01f08accb3ecf714d92f13ca6ab013fe64181406bd9e0d5a288",
+          "eye": [
+            -963.01,
+            1.67,
+            -328.67
+          ],
+          "to": [
+            -892.7,
+            3.1,
+            -321.9
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 285,
+          "triangles": 1314656
+        },
+        "ferreira-g": {
+          "sha256": "0512406c0e550580b642b1d8aa164938eafa1189cd382fee315d9f1f9035e860",
+          "eye": [
+            -923.5,
+            1.63,
+            -325.18
+          ],
+          "to": [
+            -916.39,
+            2.01,
+            -326.74
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 266,
+          "triangles": 1254825
+        },
+        "ferreira-g-back": {
+          "sha256": "c29d9fc657529d0be20646601c9d84dc385829926fd157718e4b4a59c7524ddd",
+          "eye": [
+            -920.7,
+            1.63,
+            -328.53
+          ],
+          "to": [
+            -914,
+            1.75,
+            -327.21
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 280,
+          "triangles": 1311481
+        },
+        "ferreira-h-number": {
+          "sha256": "800436ca8c13d8858a330d7249c5f30f8d9eb3d4729a74abf629c62f0d8716b9",
+          "eye": [
+            -853.81,
+            1.63,
+            -313.38
+          ],
+          "to": [
+            -855.9,
+            3.02,
+            -314.78
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 115,
+          "triangles": 666971
+        },
+        "ferreira-h-reverse": {
+          "sha256": "39a32d980d32b0c76dea544d99c94ae4e1f2f681a3dfce1425db11032346f6e9",
+          "eye": [
+            -863.24,
+            1.63,
+            -319.72
+          ],
+          "to": [
+            -861.13,
+            3.02,
+            -318.29
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 291,
+          "triangles": 1310940
+        },
+        "ferreira-g-number": {
+          "sha256": "13d0f009a7ab5fc82b572352c187486d3ebe562db27057f59c3bc6681f191f4e",
+          "eye": [
+            -921.95,
+            1.63,
+            -325.47
+          ],
+          "to": [
+            -919.46,
+            3.02,
+            -326.03
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 263,
+          "triangles": 1256739
+        },
+        "ferreira-h": {
+          "sha256": "5c5a664295613458b4b48a121a9c17125d3603bcdf19858d77057d9837224672",
+          "eye": [
+            -855.1,
+            1.63,
+            -313.36
+          ],
+          "to": [
+            -858.52,
+            2.05,
+            -316.54
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 105,
+          "triangles": 557891
+        },
+        "ferreira-walk": {
+          "sha256": "e59b54bdfc4a9a6df2d7836af6e1a2d9a4b0e99d201532b7c16b41d445d1a0d4",
+          "eye": [
+            -924.44,
+            1.67,
+            -330.31
+          ],
+          "to": [
+            -858.52,
+            2.05,
+            -316.54
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 287,
+          "triangles": 1321653
+        },
+        "ferreira-ab": {
+          "sha256": "e053865d0316b2dede02f40c3b4c4eadcfabb78c90d6a1666b75296293f801e0",
+          "eye": [
+            -864.74,
+            1.68,
+            -356.02
+          ],
+          "to": [
+            -859,
+            3.5,
+            -367
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 106,
+          "triangles": 650846
+        },
+        "ferreira-ef": {
+          "sha256": "ab4e8bc289ffc3b1d0d917ebf6dc06336ab81cdbdd05a10eba064a4d28ef6006",
+          "eye": [
+            -897.5,
+            1.68,
+            -329
+          ],
+          "to": [
+            -882,
+            3,
+            -371
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 102,
+          "triangles": 582830
+        },
+        "ferreira-hub": {
+          "sha256": "d76656717fe0d1ff819e71a1638f599cea80052b8dfcd817f0649b84f2ad7ef4",
+          "eye": [
+            -916.78,
+            8.4,
+            -324.72
+          ],
+          "to": [
+            -834.03,
+            6.62,
+            -395.8
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 121,
+          "triangles": 618010
+        },
+        "lisboa-park": {
+          "sha256": "0be551fd36ff02e62e59a6e1178e4fe3a39e3216780755b864da7c27e7fc55ee",
+          "eye": [
+            -902.13,
+            1.8,
+            -282.78
+          ],
+          "to": [
+            -804.4,
+            28.2,
+            -377.68
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 128,
+          "triangles": 708062
+        }
+      }
+    },
+    {
+      "run": "gh-night13",
+      "renderer": "webkit-district-webgl",
+      "report": "4f4d080ae5b9a5924e05b512e063460f4089ed089b75a93b29b64a93c39d1252",
+      "images": {
+        "ama-lisboa": {
+          "sha256": "33c5717629476cd9b9464157523f85105bb5a456b7064f95a79648d4783d2b1b",
+          "eye": [
+            -898.45,
+            1.88,
+            -310.83
+          ],
+          "to": [
+            -798.7,
+            27,
+            -368.6
+          ],
+          "hour": 21,
+          "wet": 0.7,
+          "backend": "WebGL2",
+          "draws": 170,
+          "triangles": 906276
+        },
+        "ferreira-g": {
+          "sha256": "f007e44a549629a74fdfbe12b0dd054b2f92fa77f79f7288fbef0e7fff9fbd73",
+          "eye": [
+            -923.5,
+            1.63,
+            -325.18
+          ],
+          "to": [
+            -916.39,
+            2.01,
+            -326.74
+          ],
+          "hour": 21,
+          "wet": 0.7,
+          "backend": "WebGL2",
+          "draws": 279,
+          "triangles": 1270257
+        },
+        "ferreira-g-back": {
+          "sha256": "a419c403ae06183bddc9f0416e9b748a3d8439e8d55704c9aa851229dfb2b7e1",
+          "eye": [
+            -920.7,
+            1.63,
+            -328.53
+          ],
+          "to": [
+            -914,
+            1.75,
+            -327.21
+          ],
+          "hour": 21,
+          "wet": 0.7,
+          "backend": "WebGL2",
+          "draws": 291,
+          "triangles": 1321870
+        },
+        "ferreira-h-reverse": {
+          "sha256": "39516acc822cbbba0411fe7518a504efbdeb5ce97bd015ae173a7b921e863212",
+          "eye": [
+            -863.24,
+            1.63,
+            -319.72
+          ],
+          "to": [
+            -861.13,
+            3.02,
+            -318.29
+          ],
+          "hour": 21,
+          "wet": 0.7,
+          "backend": "WebGL2",
+          "draws": 304,
+          "triangles": 1306612
+        },
+        "ferreira-walk": {
+          "sha256": "072afc610844b53a6888a71de8529b741cf7de7b156325371ae98a0689e6e06e",
+          "eye": [
+            -924.44,
+            1.67,
+            -330.31
+          ],
+          "to": [
+            -858.52,
+            2.05,
+            -316.54
+          ],
+          "hour": 21,
+          "wet": 0.7,
+          "backend": "WebGL2",
+          "draws": 299,
+          "triangles": 1338387
+        }
+      }
+    },
+    {
+      "run": "annex-final13",
+      "renderer": "webkit-district-webgl",
+      "report": "121806e2aeed7dc62a604ed8850d3f6e1ffbf0894942f85f7a0b66806a510410",
+      "images": {
+        "guia-wall": {
+          "sha256": "e0fa0c152c7a798bdae24fa52ffeac0508ef5757b9593ea804f52bf814beb180",
+          "eye": [
+            48.27,
+            85.64,
+            -842.93
+          ],
+          "to": [
+            46.3,
+            93.2,
+            -862.19
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 43,
+          "triangles": 328431
+        },
+        "guia-oculus": {
+          "sha256": "6ba7a4ff7111f586a6ae2554a279963eb1d2c343b903713cf4ba62385713e51f",
+          "eye": [
+            36.48,
+            91.64,
+            -860.3
+          ],
+          "to": [
+            39.37,
+            95.12,
+            -861.33
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 44,
+          "triangles": 344405
+        },
+        "guia-upper-roof": {
+          "sha256": "e51b447f2aa27c697dd47d67aecb26efb4011bd23b9e9771318200b2c9094b49",
+          "eye": [
+            38,
+            91.64,
+            -844
+          ],
+          "to": [
+            46.3,
+            92.2,
+            -862.19
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 43,
+          "triangles": 330502
+        },
+        "guia-leaves": {
+          "sha256": "939152449418098cb18496420fc31f653843e6d89c816fe53c5183131fbd99d6",
+          "eye": [
+            108.613,
+            1.64,
+            -789.608
+          ],
+          "to": [
+            52.482,
+            93.2,
+            -853.97
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 54,
+          "triangles": 355236
+        },
+        "guia-upper-flat": {
+          "sha256": "768ff702d66d52abf3798e253c8c708df243e42302d8682fdc0fc9f29459af07",
+          "eye": [
+            40.5,
+            91.64,
+            -847
+          ],
+          "to": [
+            52.482,
+            91.55,
+            -853.97
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGL2",
+          "draws": 43,
+          "triangles": 330165
+        }
+      }
+    },
+    {
+      "run": "gh-view13",
+      "renderer": "chromium-district-auto",
+      "report": "451950ffff3ad0ac5b276891255cc9da57f59bfb8ba01f004455581a635a13d7",
+      "images": {
+        "ama-lisboa": {
+          "sha256": "f5635aef04926e7e7e4e10cb1fccd9a62d5f49b65c35ef7372c5c903e43e93e1",
+          "eye": [
+            -898.45,
+            1.88,
+            -310.83
+          ],
+          "to": [
+            -798.7,
+            27,
+            -368.6
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 154,
+          "triangles": 892765
+        },
+        "guia-oculus": {
+          "sha256": "e1ff5a3c942394dfc1305081df46b992ef186fd9bdedb1f6dd31cca2383a31fb",
+          "eye": [
+            36.48,
+            91.64,
+            -860.3
+          ],
+          "to": [
+            39.37,
+            95.12,
+            -861.33
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 45,
+          "triangles": 344406
+        },
+        "guia-upper-roof": {
+          "sha256": "3b56f25f2489567cb86d9acf4a6d47ed78373c0b99e27f2b452d2faf9683eeaa",
+          "eye": [
+            38,
+            91.64,
+            -844
+          ],
+          "to": [
+            46.3,
+            92.2,
+            -862.19
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 44,
+          "triangles": 330503
+        },
+        "guia-upper-flat": {
+          "sha256": "934fd58653679e17c2682f993a3bc6f19b825e24506e015875b1e944be58ce54",
+          "eye": [
+            40.5,
+            91.64,
+            -847
+          ],
+          "to": [
+            52.482,
+            91.55,
+            -853.97
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 44,
+          "triangles": 330166
+        },
+        "ferreira-g": {
+          "sha256": "26bfdde0070d20790ed22592531110985ee8a811444c8020459b6706f407ef2a",
+          "eye": [
+            -923.5,
+            1.63,
+            -325.18
+          ],
+          "to": [
+            -916.39,
+            2.01,
+            -326.74
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 267,
+          "triangles": 1254826
+        },
+        "ferreira-g-back": {
+          "sha256": "8906448765235bf264acd127d38324f7cfd05ec16d7c81dccfd74cfcca78b148",
+          "eye": [
+            -920.7,
+            1.63,
+            -328.53
+          ],
+          "to": [
+            -914,
+            1.75,
+            -327.21
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 281,
+          "triangles": 1311482
+        },
+        "ferreira-h-number": {
+          "sha256": "97cc2eb11bf55dd510d2059a653fa8ef4de730dd27d0c8ebb8d378fd4c4d4b9c",
+          "eye": [
+            -853.81,
+            1.63,
+            -313.38
+          ],
+          "to": [
+            -855.9,
+            3.02,
+            -314.78
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 116,
+          "triangles": 666972
+        },
+        "ferreira-h-reverse": {
+          "sha256": "ef49405476b34472050cf0c27a6a52c410c54bfc29be63a53802a0b4dde66770",
+          "eye": [
+            -863.24,
+            1.63,
+            -319.72
+          ],
+          "to": [
+            -861.13,
+            3.02,
+            -318.29
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 292,
+          "triangles": 1310941
+        },
+        "ferreira-g-number": {
+          "sha256": "a07a52889ff36e0ec1686c00e264792e25738e27702321e91835ccb45062ca9c",
+          "eye": [
+            -921.95,
+            1.63,
+            -325.47
+          ],
+          "to": [
+            -919.46,
+            3.02,
+            -326.03
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 264,
+          "triangles": 1256740
+        },
+        "ferreira-walk": {
+          "sha256": "d6202ab975d0821615b26b6993080a0a16edd1430c2ca1d4282d292173e84b61",
+          "eye": [
+            -924.44,
+            1.67,
+            -330.31
+          ],
+          "to": [
+            -858.52,
+            2.05,
+            -316.54
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 288,
+          "triangles": 1321654
+        },
+        "lisboa-park": {
+          "sha256": "5be051d9bfdec147f5779f2dbad1e7afe7db4ca7cfb0bb92e9f04f44597ab848",
+          "eye": [
+            -902.13,
+            1.8,
+            -282.78
+          ],
+          "to": [
+            -804.4,
+            28.2,
+            -377.68
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 129,
+          "triangles": 708063
+        }
+      }
+    },
+    {
+      "run": "gh-view13b",
+      "renderer": "webkit-district-auto",
+      "report": "6e5a4538ec3e411d522fa15530095de186b7ee2e84828f48a5832f49514d963f",
+      "images": {
+        "ama-lisboa": {
+          "sha256": "a13d0b15a3ed7f4b605ba69e19934df97bad07e68a9514f3d816c53665d4cc6f",
+          "eye": [
+            -898.45,
+            1.88,
+            -310.83
+          ],
+          "to": [
+            -798.7,
+            27,
+            -368.6
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 154,
+          "triangles": 892765
+        },
+        "guia-oculus": {
+          "sha256": "b60951840e8c34ccbbeb67606103775887ca8fe1e4d4466a942e346e488fe8a7",
+          "eye": [
+            36.48,
+            91.64,
+            -860.3
+          ],
+          "to": [
+            39.37,
+            95.12,
+            -861.33
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 45,
+          "triangles": 344406
+        },
+        "guia-upper-roof": {
+          "sha256": "f6fc23ce344cb79dbc7b531c1dfd2367048b9a13fd8e1f772966994d8a4404b3",
+          "eye": [
+            38,
+            91.64,
+            -844
+          ],
+          "to": [
+            46.3,
+            92.2,
+            -862.19
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 44,
+          "triangles": 330503
+        },
+        "guia-upper-flat": {
+          "sha256": "2625ab6b89909eb6629e9e966605cee80e8ea7820f53ec99cf2260a4f244da20",
+          "eye": [
+            40.5,
+            91.64,
+            -847
+          ],
+          "to": [
+            52.482,
+            91.55,
+            -853.97
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 44,
+          "triangles": 330166
+        },
+        "ferreira-g": {
+          "sha256": "2e14935949763eec03d20b0d1fc0494bac9063ea995267915260f7f791bf3a0b",
+          "eye": [
+            -923.5,
+            1.63,
+            -325.18
+          ],
+          "to": [
+            -916.39,
+            2.01,
+            -326.74
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 267,
+          "triangles": 1254826
+        },
+        "ferreira-g-back": {
+          "sha256": "aa1a62e2bd536a3923f5aad530fe1daeed8fd3e0f065cc9600b4282c492ba3df",
+          "eye": [
+            -920.7,
+            1.63,
+            -328.53
+          ],
+          "to": [
+            -914,
+            1.75,
+            -327.21
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 281,
+          "triangles": 1311482
+        },
+        "ferreira-h-number": {
+          "sha256": "58b353bf7b7a0e70f62ef332720d7c889e367eddd9cba8f5f9b6d12e2da39e8a",
+          "eye": [
+            -853.81,
+            1.63,
+            -313.38
+          ],
+          "to": [
+            -855.9,
+            3.02,
+            -314.78
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 116,
+          "triangles": 666972
+        },
+        "ferreira-h-reverse": {
+          "sha256": "1a278983163d91745a79041cbb8d752a1018075206e1ec9076f2bd867377f2f0",
+          "eye": [
+            -863.24,
+            1.63,
+            -319.72
+          ],
+          "to": [
+            -861.13,
+            3.02,
+            -318.29
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 292,
+          "triangles": 1310941
+        },
+        "ferreira-g-number": {
+          "sha256": "8003858cea3b9ad3634bfe663ad1dc956b4e754bc87ad61131ebe07ac56de366",
+          "eye": [
+            -921.95,
+            1.63,
+            -325.47
+          ],
+          "to": [
+            -919.46,
+            3.02,
+            -326.03
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 264,
+          "triangles": 1256740
+        },
+        "ferreira-walk": {
+          "sha256": "9846640b4a30c6f4c96806d7b2e5e0259d703552d8a5844ba066de906d695e3a",
+          "eye": [
+            -924.44,
+            1.67,
+            -330.31
+          ],
+          "to": [
+            -858.52,
+            2.05,
+            -316.54
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 288,
+          "triangles": 1321654
+        },
+        "lisboa-park": {
+          "sha256": "6f62b7be729f6309d06f2075937aa53321fd1662a463b82446f998ea6e913bc7",
+          "eye": [
+            -902.13,
+            1.8,
+            -282.78
+          ],
+          "to": [
+            -804.4,
+            28.2,
+            -377.68
+          ],
+          "hour": 15.9,
+          "wet": 0,
+          "backend": "WebGPU",
+          "draws": 129,
+          "triangles": 708063
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "first": "gh-before13",
+      "second": "gh-crown13",
+      "matched": [
+        "ferreira-g",
+        "ferreira-g-back",
+        "ferreira-h",
+        "ferreira-walk",
+        "ferreira-ab",
+        "ferreira-ef",
+        "lisboa-park"
+      ]
+    },
+    {
+      "first": "gh-crown-base13",
+      "second": "gh-crown13",
+      "matched": [
+        "ferreira-g",
+        "ferreira-g-back",
+        "ferreira-h-number",
+        "ferreira-h-reverse",
+        "ferreira-g-number",
+        "ferreira-h",
+        "ferreira-ab",
+        "ferreira-ef",
+        "ferreira-hub",
+        "lisboa-park"
+      ]
+    },
+    {
+      "first": "guia-pair28",
+      "second": "annex-final13",
+      "matched": [
+        "guia-wall",
+        "guia-upper-roof",
+        "guia-leaves",
+        "guia-upper-flat"
+      ]
+    },
+    {
+      "first": "gh-view13",
+      "second": "gh-view13b",
+      "matched": [
+        "ama-lisboa",
+        "guia-oculus",
+        "guia-upper-roof",
+        "guia-upper-flat",
+        "ferreira-g",
+        "ferreira-g-back",
+        "ferreira-h-number",
+        "ferreira-h-reverse",
+        "ferreira-g-number",
+        "ferreira-walk",
+        "lisboa-park"
+      ]
+    }
+  ]
+}
