@@ -5,6 +5,7 @@ import {DoubleSide,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,ShapeUtils,
 import {dress,plantingMap} from './lisboa-leaves.ts'
 import {HotelGlass,enamel} from './lisboa-enamel.ts'
 import {arrival} from './lisboa-arrival.ts'
+import {birdcageCrown} from './lisboa-crown.ts'
 import {Form,tau,type V} from './furnish-form.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import type {Scenery} from '../world/district.ts'
@@ -278,8 +279,7 @@ function birdcage(q:Layers){
     }
   }
   q.stone.column(x,z,[[hi-.14,18.86],[hi+.29,20.07],[hi+.84,20.87],[hi+1.35,20.87]],cream,44)
-  relief(q,centre,hi+1.35,20.76,9.37,88)
-  lantern(q,centre,52.87,5.41)
+  birdcageCrown(q,centre)
 }
 
 // A fluted, rolled eave supports a shallow, concave bell, not a cone.

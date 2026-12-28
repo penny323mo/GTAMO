@@ -1,10 +1,11 @@
-import {Group,Vector3,type Quaternion} from 'three'
+import {Group,Vector3,type Object3D,type Quaternion} from 'three'
 import {romaCurb} from '../roma/furnish-layout.ts'
 import {groundHeight} from '../roma/road-profile.ts'
 import type {Physics,Vec3} from '../sim/physics.ts'
 import {walkFloor} from '../world/walks.ts'
 import {cityProps,citySurface} from './throwable-city.ts'
 import {contactShade} from './throwable-shadow.ts'
+import {ThrowImpact} from './throw-impact.ts'
 import {ThrowMotion,type StreetProp} from './throwable-motion.ts'
 import {propModels,type ThrowKind} from './throwable-model.ts'
 
@@ -14,6 +15,7 @@ export type ThrowTarget=Vec3&{id:number}
 export type ThrowHit=Vec3&{id:number;item:string;kind:ThrowKind;speed:number;impulse:number}
 export type ThrowOptions={
   physics:Physics;city?:boolean;ground?:(x:number,z:number)=>number|undefined
+  impactSkin?:(id:number)=>Object3D|null|undefined
   onHit?:(hit:ThrowHit)=>void;isWater?:(x:number,z:number,y:number)=>boolean
 }
 type Site=[string,ThrowKind,number,number,number,number]
@@ -35,12 +37,13 @@ class ThrowableStreet extends Group{
   private readonly chest=new Vector3()
   private readonly models=propModels()
   private readonly motion:ThrowMotion
+  private readonly impact?:ThrowImpact
   private readonly shade:ReturnType<typeof contactShade>
   private readonly focus?:Vector3
   private disposed=false
   private carried?:StreetProp
   get held(){return this.carried}
-  constructor({physics,city=false,ground:sample=city?walkFloor:groundHeight,onHit,isWater}:ThrowOptions){
+  constructor({physics,city=false,ground:sample=city?walkFloor:groundHeight,onHit,impactSkin,isWater}:ThrowOptions){
     super()
     this.name=city?'新口岸 · 可提物件':'Rua de Roma · 可提物件'
     this.physics=physics
@@ -54,7 +57,13 @@ class ThrowableStreet extends Group{
       mesh.rotation.y=yaw;this.add(mesh)
       return {id,kind,mass,size,label,mesh,half,position:mesh.position,velocity:new Vector3(),state:'rest'}
     })
-    this.motion=new ThrowMotion(this.items,ground,physics,onHit,isWater)
+    if(impactSkin&&onHit)this.impact=new ThrowImpact(physics,impactSkin,ground)
+    const receive=this.impact&&onHit?(hit:ThrowHit)=>{
+      const item=this.items.find(q=>q.id===hit.item)
+      if(item)this.impact?.queue(hit,item)
+      onHit(hit)
+    }:onHit
+    this.motion=new ThrowMotion(this.items,ground,physics,receive,isWater)
     if(city){this.focus=new Vector3(24,0,-10.56);this.motion.focus(this.focus)}
     this.shade=contactShade(this.items,ground,city);this.add(this.shade.mesh)
   }
@@ -122,20 +131,22 @@ class ThrowableStreet extends Group{
     if(this.disposed||dt<=0||!Number.isFinite(dt))return
     if(this.held&&valid(player)&&Number.isFinite(player.yaw))this.carry(this.held,player,hand,lift)
     if(this.focus&&valid(player))this.motion.focus(this.focus.copy(player))
+    this.impact?.step(dt,people)
     this.motion.brush(player)
     if(this.motion.step(dt,people)&&this.focus)this.motion.focus(this.focus)
     this.shade.update()
   }
+  presentImpact(){this.impact?.present()}
   reset(){
     if(this.disposed)return
-    this.carried=undefined;this.motion.reset()
+    this.impact?.reset();this.carried=undefined;this.motion.reset()
     if(this.focus)this.motion.focus(this.focus)
     this.shade.update()
   }
   dispose(){
     if(this.disposed)return
     this.disposed=true;this.carried=undefined
-    this.motion.dispose();this.shade.dispose();this.models.dispose();this.removeFromParent();this.clear()
+    this.impact?.reset();this.motion.dispose();this.shade.dispose();this.models.dispose();this.removeFromParent();this.clear()
   }
 }
 export function createThrowables(options:ThrowOptions){return new ThrowableStreet(options)}

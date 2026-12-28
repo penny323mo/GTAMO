@@ -83,13 +83,17 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3){
       // including the player's height, before aiming the knuckle. A resident
       // winding up a reply is already leaning towards the incoming glove.
       const cue=p.contact,standard=heavy?1.008:.955
+      // A passerby's shoulders swing away during the first turn. Aim the
+      // opening straight at the sternum without extending forward reach.
+      const opening=cue&&!cue.engaged&&!heavy&&!body
       let reach=standard,level=heavy?1.424:1.37,step=0,progress=0,close=0
       if(cue){
         const depth=body?(waist[cue.variant??-1]??.2):cue.engaged?.221:.124
         const gap=(cue.gap-depth)/scale.z
         reach=Math.min(boundary,clamp(gap,.422,1.48))
+        const chestHeight=cue.engaged?1.342:opening?1.235:1.326
         level=body?clamp((1.086+cue.rise)/scale.y,.924,1.32):
-          clamp(((cue.engaged?1.342:1.326)+cue.rise)/scale.y,1.094,1.454)
+          clamp((chestHeight+cue.rise)/scale.y,1.094,opening?1.4:1.454)
         // At close quarters the shoulder must stop short of its own wrist.
         close=1-smooth(.43,.78,reach)
         const extension=reach-standard
@@ -127,7 +131,7 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3){
         if(s===side){
           // A direct opening jab, then a longer cross on the other side.
           const arc=body?.137*cut:heavy?.046*Math.sin(Math.PI*extend):0
-          point.set(s*(mix(.172+.051*coil,.051,extend)+arc),
+          point.set(s*(mix(.172+.051*coil,opening?.03:.051,extend)+arc),
             mix(1.418-.049*coil-.124*cut,level,extend),mix(.259-.056*coil,reach,extend)+lead)
           const pitch=mix(1.14,body?-.098:.07,extend)
           if(cue){

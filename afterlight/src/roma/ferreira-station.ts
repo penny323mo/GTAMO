@@ -6,6 +6,8 @@ import type {Scenery} from '../world/district.ts'
 import {distance,projectToSegment,type Point} from '../world/types.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import {Form,tau,type V} from './furnish-form.ts'
+import {addOuterStops,paintOuterStops} from './amaral-stops.ts'
+import {atlasHeight,outerTop,paintPosters,platformHeight} from './amaral-info.ts'
 import {covers,frontage,islands,markers,runs} from './ferreira-stops.ts'
 
 const steel=0x859396,light=0xd5d6cb,iron=0x394345,soot=0x293236,tile=0x988a7d
@@ -23,7 +25,7 @@ function matches(data:Scenery){
       !r.tunnel&&!r.bridge&&!r.layer&&same(r.points,q)&&r.nodes.every(id=>data.altitude.get(id)===0))
   })
 }
-type Kit={land:Form;roof:Form;glass:Form;steel:Form;lit:Form;near:Form;signs:Form;uv:number[];walls:Obstacle[]}
+export type Kit={land:Form;roof:Form;glass:Form;steel:Form;lit:Form;near:Form;signs:Form;uv:number[];walls:Obstacle[]}
 const pos=([x,z]:Point,y:number):V=>[x,y,z]
 const mid=(a:Point,b:Point):Point=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5]
 function basis(a:Point,b:Point){
@@ -42,7 +44,7 @@ function basis(a:Point,b:Point){
   }
   return {at,len,u,v,slab,solid}
 }
-type Frame=ReturnType<typeof basis>
+export type Frame=ReturnType<typeof basis>
 function kerb(k:Kit,p:Point[],colour:number){
   const outline=p.map(([x,z])=>new Vector2(x,z))
   const verts=p.map(q=>k.land.vertex(pos(q,.012),colour))
@@ -77,12 +79,12 @@ function kerb(k:Kit,p:Point[],colour:number){
 
 // One atlas for the individually coloured bay plates and bilingual fascia.
 // The platform letter remains legible when a route or operator changes.
-function atlas():Texture{
+function atlas(data:Scenery):Texture{
   if(typeof document==='undefined'){
     const t=new DataTexture(new Uint8Array([255,255,255,255]),1,1)
     t.needsUpdate=true;return t
   }
-  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=768
+  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=atlasHeight
   const c=canvas.getContext('2d')!
   c.fillStyle='#233239';c.fillRect(0,0,1024,768)
   c.textAlign='center';c.textBaseline='middle'
@@ -106,14 +108,16 @@ function atlas():Texture{
   c.fillStyle='#f8c94a';c.font='900 48px sans-serif';c.fillText('M172',104,705)
   c.fillRect(192,662,4,89);c.fillRect(856,662,4,89)
   c.font='bold 43px sans-serif';c.fillText('巴士',936,706)
+  paintPosters(c,data.roads)
+  paintOuterStops(c)
   const tex=new CanvasTexture(canvas)
   tex.colorSpace=SRGBColorSpace;tex.anisotropy=2
   return tex
 }
 function label(k:Kit,a:V,b:V,c:V,d:V,index=-1){
-  const x=index<0?0:index%4*256,y=index<0?640:Math.floor(index/4)*160
+  const x=index<0?0:index%4*256,y=index<0?640:index>=16?outerTop:Math.floor(index/4)*160
   const u=(x+4)/1024,v=(x+(index<0?1020:252))/1024
-  const low=1-(y+(index<0?124:156))/768,hi=1-(y+4)/768
+  const low=1-(y+(index<0||index>=16?124:156))/platformHeight,hi=1-(y+4)/platformHeight
   k.signs.quad(a,b,c,d,0xffffff)
   k.uv.push(u,low,v,low,v,hi,u,hi)
 }
@@ -324,7 +328,11 @@ export function createFerreiraStation(data:Scenery){
     for(const id of Object.keys(covers)){cover(k,+id);claimed.add(+id)}
     mast(k,-888,-331,15.8);mast(k,-861,-332,16.3)
     kiosk(k)
-    texture=atlas()
+    addOuterStops(data,k,basis,label)
+    texture=atlas(data)
+    texture.repeat.y=platformHeight/atlasHeight
+    texture.offset.y=1-texture.repeat.y
+    texture.updateMatrix()
     const bind=(parent:Group,f:Form,label:string,roughness:number,metalness:number,shade:boolean)=>{
       const mat=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness,metalness})
       const obj=new Mesh(f.geometry(),mat)

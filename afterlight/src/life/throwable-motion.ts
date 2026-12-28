@@ -23,12 +23,14 @@ export class ThrowMotion{
   private readonly parts:ReturnType<ThrowMotion['install']>[]
   private readonly ground:Ground
   private readonly sweep:DistrictSweep
+  private readonly physics:Physics
   private readonly onHit?:((hit:ThrowHit)=>void)
   private readonly isWater:ThrowOptions['isWater']
   private remainder=0
   constructor(items:StreetProp[],ground:Ground,physics:Physics,onHit?:((hit:ThrowHit)=>void),isWater?:ThrowOptions['isWater']){
     this.isWater=isWater
     this.onHit=onHit
+    this.physics=physics
     this.sweep=new DistrictSweep(physics)
     this.ground=ground
     this.world.timestep=tick;this.world.numSolverIterations=6;this.world.maxCcdSubsteps=3
@@ -56,7 +58,7 @@ export class ThrowMotion{
     const floor=this.world.createCollider(R.ColliderDesc.cuboid(1.75,.11,1.75)
       .setTranslation(p.x,supportHeight(p.x,p.z,p.y-h.y)-.11,p.z).setFriction(.57).setCollisionGroups(layers.floor))
     body.sleep()
-    return {item,body,floor,active:true,dryX:Infinity,dryZ:Infinity,seen:new Set<number>(),thrown:false,touched:false,home:p.clone(),homeQ:mesh.quaternion.clone(),base:p.y-h.y}
+    return {item,body,floor,active:true,dryX:Infinity,dryZ:Infinity,seen:new Set<number>(),covered:new Set<number>(),thrown:false,touched:false,home:p.clone(),homeQ:mesh.quaternion.clone(),base:p.y-h.y}
   }
   /** Suspend distant objects outside the streamed collision scene. Hysteresis
    * prevents rapid enable/disable cycles at the edge of the active radius. */
@@ -77,7 +79,7 @@ export class ThrowMotion{
   }
   private restore(q:ReturnType<ThrowMotion['install']>){
     const {item,home,homeQ,body,floor}=q
-    q.seen.clear();q.thrown=false;q.touched=false;q.dryX=q.dryZ=Infinity
+    q.seen.clear();q.covered.clear();q.thrown=false;q.touched=false;q.dryX=q.dryZ=Infinity
     if(!q.active){q.active=item.mesh.visible=true;floor.setEnabled(true)}
     item.position.copy(home);item.mesh.quaternion.copy(homeQ)
     item.velocity.set(0,0,0);item.state='rest';item.reserved=false
@@ -129,7 +131,7 @@ export class ThrowMotion{
   release(item:StreetProp,yaw?:number,pitch=0){
     const q=this.parts.find(q=>q.item===item)!,b=q.body
     const p=item.position
-    q.seen.clear();q.thrown=yaw!==undefined;q.dryX=q.dryZ=Infinity
+    q.seen.clear();q.covered.clear();q.thrown=yaw!==undefined;q.dryX=q.dryZ=Infinity
     this.level(q,p)
     b.setEnabled(true);b.setTranslation(p,true);b.setRotation(item.mesh.quaternion,true)
     item.state='air';item.reserved=false
@@ -194,7 +196,7 @@ export class ThrowMotion{
         const {item,body}=q
         if(!q.active||item.state==='held'||item.state==='rest'&&body.isSleeping())continue
         this.sweep.resolve(item,body)
-        if(q.thrown)streetImpact(item,body,people,q.seen,this.onHit)
+        if(q.thrown)streetImpact(item,body,people,q.seen,q.covered,this.physics,this.onHit)
         const pos=body.translation(),rot=body.rotation(),vel=body.linvel()
         if(this.submerged(q,pos,rot)){this.restore(q);restored=true;continue}
         item.position.set(pos.x,pos.y,pos.z)

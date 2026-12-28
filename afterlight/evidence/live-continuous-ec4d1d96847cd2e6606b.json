@@ -1,0 +1,603 @@
+{
+  "title": "GTAmo",
+  "build": "ec4d1d96847cd2e6606b",
+  "manifest": "f4021f269edea4f6d918ce9b95d5b2704286408f2d830b5c17a9a127f95cd698",
+  "physicalDevice": false,
+  "method": "One navigation from the menu per movie. Real controls at normal speed. No internal commands, warp, time changes or cuts. Display refresh, simulation step and video frame rates are independent.",
+  "dailyStreetCredit": 0,
+  "takes": [
+    {
+      "engine": "chromium",
+      "url": "https://penny323mo.github.io/GTAMO-play/play/",
+      "browser": "161.0.8219.4",
+      "started": "2026-12-28T01:02:06.159Z",
+      "inputs": "touch",
+      "script": "0997e26c73835cdfc859d5c8eb1bb3fab2cfcd8a22b1410b8a1d37d574e9e427",
+      "draws": 1671,
+      "visits": 1,
+      "errors": [],
+      "untrusted": 0,
+      "frameGaps": 0,
+      "actions": 48,
+      "trace": "1e733f4a67ea10fea0bc65d36b79b7679e13ac156c79eb24f2c3aba726660add",
+      "frames": 898,
+      "steps": [
+        [
+          "spawn",
+          4
+        ],
+        [
+          "aim",
+          56
+        ],
+        [
+          "throw",
+          96
+        ],
+        [
+          "forward",
+          103
+        ],
+        [
+          "close",
+          142
+        ],
+        [
+          "jab",
+          157
+        ],
+        [
+          "guard",
+          194
+        ],
+        [
+          "counter",
+          206
+        ],
+        [
+          "ready",
+          225
+        ],
+        [
+          "down",
+          245
+        ],
+        [
+          "clear",
+          271
+        ],
+        [
+          "sprint",
+          318
+        ],
+        [
+          "kerb",
+          497
+        ],
+        [
+          "roadside",
+          771
+        ],
+        [
+          "call",
+          774
+        ],
+        [
+          "waiting",
+          1076
+        ],
+        [
+          "pull",
+          1273
+        ],
+        [
+          "vacant",
+          1372
+        ],
+        [
+          "seat",
+          1376
+        ],
+        [
+          "drive",
+          1494
+        ],
+        [
+          "brake",
+          1534
+        ],
+        [
+          "exit",
+          1539
+        ],
+        [
+          "doorOpen",
+          1562
+        ],
+        [
+          "onFoot",
+          1611
+        ],
+        [
+          "free",
+          1618
+        ],
+        [
+          "last",
+          1671
+        ]
+      ],
+      "decoded": 898,
+      "seconds": 35.92,
+      "webm": "33030030ee3702b404fe3ace6fef0f0037cc72e90fc79456a74231fcf5462634",
+      "mp4": "6b446cba069285d600f1b7cdc8e648e15adabaa3276d8c6250e3d5460fd26cab",
+      "combo": false,
+      "report": "13d2ec6a7c66d55646b73cdcdf456317cc1461331e37ed1f34e176c4fc83d402",
+      "door": {
+        "engine": "chromium",
+        "build": "ec4d1d96847cd2e6606b",
+        "frame": 1539,
+        "eye": 0.00012772709442594127,
+        "aim": 0,
+        "steps": 72,
+        "peak": 0.184329149255695,
+        "step": 0.08402553449475347,
+        "open": 37,
+        "early": 0,
+        "end": 1611
+      },
+      "trees": {
+        "build": "ec4d1d96847cd2e6606b",
+        "engine": "chromium",
+        "trace": "1e733f4a67ea10fea0bc65d36b79b7679e13ac156c79eb24f2c3aba726660add",
+        "start": 318,
+        "end": 497,
+        "rendered": 180,
+        "rays": 3240,
+        "hits": 0,
+        "hidden": 0,
+        "peak": 0.14186506140588873,
+        "short": 3.617694404618099,
+        "unsafe": 0
+      }
+    },
+    {
+      "engine": "chromium",
+      "url": "https://penny323mo.github.io/GTAMO-play/play/",
+      "browser": "161.0.8219.4",
+      "started": "2026-12-28T01:02:44.472Z",
+      "inputs": "touch",
+      "script": "0997e26c73835cdfc859d5c8eb1bb3fab2cfcd8a22b1410b8a1d37d574e9e427",
+      "draws": 309,
+      "visits": 1,
+      "errors": [],
+      "untrusted": 0,
+      "frameGaps": 0,
+      "actions": 16,
+      "trace": "2bad8592198d7463eefad91d7e304d5d11e817d9e13367cc0739801071595aa1",
+      "frames": 692,
+      "steps": [
+        [
+          "spawn",
+          3
+        ],
+        [
+          "approach",
+          108
+        ],
+        [
+          "contact-1",
+          123
+        ],
+        [
+          "recover-1",
+          131
+        ],
+        [
+          "contact-2",
+          153
+        ],
+        [
+          "recover-2",
+          160
+        ],
+        [
+          "contact-3",
+          182
+        ],
+        [
+          "recover-3",
+          190
+        ],
+        [
+          "contact-4",
+          212
+        ],
+        [
+          "recover-4",
+          219
+        ],
+        [
+          "contact-5",
+          241
+        ],
+        [
+          "down",
+          242
+        ],
+        [
+          "last",
+          309
+        ]
+      ],
+      "decoded": 692,
+      "seconds": 27.68,
+      "webm": "976b1c215c731bd1c2f15a0358a2456681fd18417ccdbcd613c490eedfbf19d3",
+      "mp4": "4c053f379e15945fab89e9150a1088983c19ec5201a67df0397703375f25db8e",
+      "combo": true,
+      "report": "743806f0d1942c3603b876c5522748fe973aa00d7a12c40ccbf2279fadd4d7ce",
+      "punches": [
+        {
+          "frame": 123,
+          "chain": 1,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "RightHand",
+          "y": 1.3259999999999998,
+          "gap": 0.016321864209823712,
+          "arrival": 1.3259999999999998
+        },
+        {
+          "frame": 153,
+          "chain": 2,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "LeftHand",
+          "y": 1.3420000000000003,
+          "gap": 3.9874806145392944e-05,
+          "arrival": 1.3420000000000003
+        },
+        {
+          "frame": 182,
+          "chain": 3,
+          "id": 1181122989,
+          "body": true,
+          "fold": true,
+          "hand": "RightHand",
+          "y": 1.0859999999999999,
+          "gap": 0.0009814250144956618,
+          "arrival": 1.0859999999999999
+        },
+        {
+          "frame": 212,
+          "chain": 4,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "LeftHand",
+          "y": 1.3419999999999999,
+          "gap": 0.00010049727993975208,
+          "arrival": 1.3419999999999999
+        },
+        {
+          "frame": 241,
+          "chain": 5,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "RightHand",
+          "y": 1.3420000000000003,
+          "gap": 0.0031373292271016954,
+          "arrival": 1.3420000000000003
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "url": "https://gtamo.vercel.app/play/",
+      "browser": "27.2",
+      "started": "2026-12-28T01:03:09.371Z",
+      "inputs": "touch, mouse holds and Shift to sprint",
+      "script": "0997e26c73835cdfc859d5c8eb1bb3fab2cfcd8a22b1410b8a1d37d574e9e427",
+      "draws": 1674,
+      "visits": 1,
+      "errors": [],
+      "untrusted": 0,
+      "frameGaps": 0,
+      "actions": 48,
+      "trace": "ddcf3198a391bb993813c645d5b1f6bca4571bd9cec61436268681e6fced86fc",
+      "frames": 888,
+      "steps": [
+        [
+          "spawn",
+          2
+        ],
+        [
+          "aim",
+          50
+        ],
+        [
+          "throw",
+          88
+        ],
+        [
+          "forward",
+          90
+        ],
+        [
+          "close",
+          135
+        ],
+        [
+          "jab",
+          147
+        ],
+        [
+          "guard",
+          185
+        ],
+        [
+          "counter",
+          192
+        ],
+        [
+          "ready",
+          211
+        ],
+        [
+          "down",
+          230
+        ],
+        [
+          "clear",
+          256
+        ],
+        [
+          "sprint",
+          303
+        ],
+        [
+          "kerb",
+          479
+        ],
+        [
+          "roadside",
+          766
+        ],
+        [
+          "call",
+          767
+        ],
+        [
+          "waiting",
+          1073
+        ],
+        [
+          "pull",
+          1269
+        ],
+        [
+          "vacant",
+          1368
+        ],
+        [
+          "seat",
+          1370
+        ],
+        [
+          "drive",
+          1487
+        ],
+        [
+          "brake",
+          1523
+        ],
+        [
+          "exit",
+          1524
+        ],
+        [
+          "doorOpen",
+          1552
+        ],
+        [
+          "onFoot",
+          1617
+        ],
+        [
+          "free",
+          1623
+        ],
+        [
+          "last",
+          1674
+        ]
+      ],
+      "decoded": 888,
+      "seconds": 35.52,
+      "webm": "1c8328c44e7fa444d55d4f6fdd3f923ababbe868acef24108d580ddc8df40604",
+      "mp4": "29193c39ddf24a6ca1b9545be62581f045c4a981776868832cd855b7af975a14",
+      "combo": false,
+      "report": "1a2b736f969b2519bd52078975eaf1a07a01749cab2a9a1f9dd31e8cc5fe90f2",
+      "door": {
+        "engine": "webkit",
+        "build": "ec4d1d96847cd2e6606b",
+        "frame": 1524,
+        "eye": 0.00012180297442191247,
+        "aim": 0,
+        "steps": 93,
+        "peak": 0.08796279829915626,
+        "step": 0.0433330421802618,
+        "open": 51,
+        "early": 0,
+        "end": 1617
+      },
+      "trees": {
+        "build": "ec4d1d96847cd2e6606b",
+        "engine": "webkit",
+        "trace": "ddcf3198a391bb993813c645d5b1f6bca4571bd9cec61436268681e6fced86fc",
+        "start": 303,
+        "end": 479,
+        "rendered": 177,
+        "rays": 3186,
+        "hits": 0,
+        "hidden": 0,
+        "peak": 0.11164270006459949,
+        "short": 3.6176944046180988,
+        "unsafe": 0
+      }
+    },
+    {
+      "engine": "webkit",
+      "url": "https://gtamo.vercel.app/play/",
+      "browser": "27.2",
+      "started": "2026-12-28T01:03:47.654Z",
+      "inputs": "touch, mouse holds and Shift to sprint",
+      "script": "0997e26c73835cdfc859d5c8eb1bb3fab2cfcd8a22b1410b8a1d37d574e9e427",
+      "draws": 294,
+      "visits": 1,
+      "errors": [],
+      "untrusted": 0,
+      "frameGaps": 0,
+      "actions": 16,
+      "trace": "a34446edf25053d40324a52402754fb475173930003ea00d6e632fa30abd842e",
+      "frames": 299,
+      "steps": [
+        [
+          "spawn",
+          2
+        ],
+        [
+          "approach",
+          98
+        ],
+        [
+          "contact-1",
+          109
+        ],
+        [
+          "recover-1",
+          116
+        ],
+        [
+          "contact-2",
+          138
+        ],
+        [
+          "recover-2",
+          146
+        ],
+        [
+          "contact-3",
+          168
+        ],
+        [
+          "recover-3",
+          176
+        ],
+        [
+          "contact-4",
+          198
+        ],
+        [
+          "recover-4",
+          206
+        ],
+        [
+          "contact-5",
+          228
+        ],
+        [
+          "down",
+          228
+        ],
+        [
+          "last",
+          294
+        ]
+      ],
+      "decoded": 299,
+      "seconds": 11.96,
+      "webm": "3c3b6059f189a087dcf7013c27b9768dba87ff29905eaa1e937d7fc4231b8286",
+      "mp4": "98bb1459445b40bf0940e4539397a0a1a4e7f4e11828e52d588da5506801040d",
+      "combo": true,
+      "report": "98d7d28d684aab1959cd151aef2f9d626a00539df9bc7eb1d173907aa7871084",
+      "punches": [
+        {
+          "frame": 109,
+          "chain": 1,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "RightHand",
+          "y": 1.3259999999999996,
+          "gap": 0.01245343949280654,
+          "arrival": 1.3259999999999996
+        },
+        {
+          "frame": 138,
+          "chain": 2,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "LeftHand",
+          "y": 1.342,
+          "gap": 4.525168230477312e-05,
+          "arrival": 1.342
+        },
+        {
+          "frame": 168,
+          "chain": 3,
+          "id": 1181122989,
+          "body": true,
+          "fold": true,
+          "hand": "RightHand",
+          "y": 1.086,
+          "gap": 0.0009669897942566788,
+          "arrival": 1.086
+        },
+        {
+          "frame": 198,
+          "chain": 4,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "LeftHand",
+          "y": 1.3419999999999999,
+          "gap": 0.00015350739721854562,
+          "arrival": 1.3419999999999999
+        },
+        {
+          "frame": 228,
+          "chain": 5,
+          "id": 1181122989,
+          "body": false,
+          "fold": false,
+          "hand": "RightHand",
+          "y": 1.342,
+          "gap": 0.002824931772171463,
+          "arrival": 1.342
+        }
+      ]
+    }
+  ],
+  "upgrade": [],
+  "interruptedRuns": [
+    {
+      "engine": "webkit",
+      "url": "https://gtamo.vercel.app/play/",
+      "report": "ca4c3ff8b94c14227112739368f46c8e0bd5154102f1d8fd43fa552103e63ac9",
+      "trace": "0a5a51aa54a965d9c8d0734a2edd351c9abed6a90fbb98037764048f57e813e9",
+      "movie": "66326e4d3aef1dad758441db378a64799e03844e83f29e2060da258bb7296f0d",
+      "input": 135,
+      "windup": 136,
+      "initialDistance": 1.4066927183174838,
+      "reach": 1.38,
+      "active": 146,
+      "meshGap": 0.030172070588569518,
+      "outcome": "Attack started out of reach, missed and was answered. Automation stopped while waiting for a hit. Retried the full unmodified route in a new session."
+    }
+  ]
+}
