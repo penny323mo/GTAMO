@@ -54,7 +54,9 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
   touch('hail').hidden=!!drive||!other
   if(other)button('hail',other)
   button('use',s.prompt||(drive?'停定先':'互動'),s.prompt||drive?undefined:'action')
-  touch('use').classList.toggle('ready',!!s.prompt)
+  const use=touch('use')
+  use.disabled=!!s.doorMotion
+  use.classList.toggle('ready',!!s.prompt&&!s.doorMotion)
   touch('attack').classList.toggle('counter',s.canCounter)
   if(s.fight){
     button('attack',s.canCounter?'反擊':'出拳')

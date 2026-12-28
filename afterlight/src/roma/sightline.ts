@@ -9,7 +9,7 @@ import {encore,sands} from './sightline-skyline.ts'
 /** Remove exactly these IDs from the generic building pass, preserving the original district. */
 export const sightlineIds:number[]=[
   192179909,328757047,328757044,192179943,328757027,192179954,334133641,
-  192179976,192179982,164195448,667429625,1201888817,192179934,
+  192179976,192179982,164195448,667429625,1201888817,1418312721,192179934,
 ]
 
 type Sightline=Group&{

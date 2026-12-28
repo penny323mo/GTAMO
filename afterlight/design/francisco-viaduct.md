@@ -70,3 +70,42 @@ approximations. Access to the elevated footway, stairs, lifts, doorways,
 indoor links and surveyed clearance need separate evidence and gameplay work.
 Other flyovers require individual evidence. In particular a two-node segment
 with both ends at zero is not evidence of a raised span.
+
+## Rodrigo Rodrigues turn under both approach spans
+
+Reviewed 2026-12-28 (Macao). [Way 1125564093 v2](https://www.openstreetmap.org/way/1125564093/history/2)
+in the 2026-12-25 PBF (SHA-256 `6e71567d04fb55ea667bf888b5b48dd37f9074f6d6e4afcd6f952420bf8ff175`,
+© OpenStreetMap contributors, ODbL 1.0) connects 206824315 to 192182431.
+The 38 nodes run from 2027471639 to 2027471647. The one-way tertiary road
+has no layer tag and resolves to ground. It shares no node with either
+of [183827690](https://www.openstreetmap.org/way/183827690) or
+[183827699](https://www.openstreetmap.org/way/183827699), both layer 1
+bridges. No mapped height limit, bus restriction, height sign on those
+nodes or bus route relation for this turn was found. The 4.8 m tag belongs
+to 208241286 on a different road.
+
+[DSAT, 2020-12-16](https://www.gov.mo/zh-hant/news/356912/) describes a
+temporary closure of the central U-turn near Av. de Lopo Sarmento de
+Carvalho. [DSAT, 2024-11-18](https://www.dsat.gov.mo/bus/site/bus_croad_detail.aspx?a_id=B195E140694B8BEA544961B2F531CF05)
+lists a 2.2 m restriction there for resurfacing on 2024-11-21 from 00:00
+to 07:00. Neither notice establishes permanent clearance. The October
+bus photo above faces away from this turn. A current sign, legal bus
+access and surveyed dimensions remain unverified. No bus route, traffic
+restriction, real-world clearance claim or release credit follows.
+
+**Requirement.** The rigid game coach must not cut through the visible
+viaduct on the nominal turn. Preserve the ground route, upper grades,
+bearing contacts, guardrails, markings and the open fork. Use a local
+variable-depth slab between supports in both render distances. The
+underside is an estimated game fit, with no change to traffic or physics.
+
+**Acceptance.** Sweep the larger of the measured vehicle and Motor
+bounds along every mapped segment and across all changes of heading,
+including the two junctions. Test the full body from ground through the
+3.09 m chassis roof with 30 mm vertical tolerance against actual triangles
+at both detail levels. Independently probe road height, slab continuity,
+positive casting thickness, pier contact and the unchanged flanking
+profiles. Preserve existing triangle and render-object limits. This
+is a geometry regression on a reference path. It cannot certify arbitrary
+steering, route feasibility for real buses, physical iPhone performance
+or street likeness.

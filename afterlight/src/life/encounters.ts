@@ -20,7 +20,7 @@ export type EncounterHUD={
 }
 const button={talk:1,punch:2,kick:4,dodge:8,counter:16,guard:32}
 type ResidentState={
-  who:Person;hp:number;hostile:boolean;hurt:number;stun:number;quiet:number;yaw:number;apart:number;wait:number;reply?:Motion;recoil?:1|-1
+  who:Person;hp:number;hostile:boolean;hurt:number;stun:number;quiet:number;yaw:number;apart:number;wait:number;reply?:Motion;recoil?:1|-1;bodyHook?:boolean
 }
 const health=60
 const lines=[
@@ -56,7 +56,7 @@ class Encounters{
   private stoppedKick?:{move:Motion;room:number}
   // Exactly one follow-up edge during recovery. A held button never adds an edge.
   private buffered=0
-  private last?:{who:Person;left:number;chain:number;offhand:boolean}
+  private last?:{who:Person;left:number;chain:number;fists:number;offhand:boolean}
   private victim?:Person
   private focus?:Person
   private quiet=0
@@ -143,11 +143,13 @@ class Encounters{
     const hp=Math.max(0,(old?.hp??health)-damage)
     const state:ResidentState={who:n,hp,hostile:hp>0&&distance(p,n)<=4.8,hurt:0,stun:damage>=22?24:17,
       quiet:0,yaw:bearing(n,p),apart:0,wait:0,
+      bodyHook:kind==='strike'&&this.move?.bodyHook,
       recoil:kind==='throw'?undefined:kind==='counter'||this.move?.offhand?-1:1}
     this.impactFrame=true
     this.others.set(n.id,state)
     const chain=kind!=='throw'&&this.last?.who===n?this.last.chain+1:1
-    this.last=kind==='throw'||hp===0?undefined:{who:n,left:54,chain,offhand:!!this.move?.offhand}
+    const fists=kind==='strike'?(this.last?.who===n?this.last.fists+1:1):0
+    this.last=kind==='throw'||hp===0?undefined:{who:n,left:54,chain,fists,offhand:!!this.move?.offhand}
     this.victim=n
     this.hud.impact={id:n.id,kind,chain,damage:(old?.hp??health)-hp,down:hp===0,frames:hp===0?53:38}
     if(!hp)this.say('對方倒地',49)
@@ -195,7 +197,10 @@ class Encounters{
     this.chat=undefined;this.counter=undefined
     this.focus=name==='kick'||name==='strike'?this.select(p,people,name,yaw):undefined
     this.move=start(name,yaw,this.focus?.id)
-    if(this.focus&&this.last?.who===this.focus&&!this.last.offhand)this.move.offhand=true
+    if(this.focus&&this.last?.who===this.focus){
+      if(!this.last.offhand)this.move.offhand=true
+      else if(name==='strike'&&this.last.fists===2)this.move.bodyHook=true
+    }
   }
   // Unlike the target check this also runs on a miss. Stop the visible
   // shoe or fist at a solid surface in the path of the strike.
@@ -238,6 +243,7 @@ class Encounters{
     if(!eligible&&!m.landed)m.contact=undefined
     if(eligible&&distance(p,n)>.08&&this.playerPose.stage!=='recovery'){
       m.contact={gap:distance(p,n),rise:n.y-p.y,engaged:!!this.others.get(n.id)?.hostile,yaw:bearing(p,n)}
+      if(m.bodyHook)m.contact.variant=n.variant
     }
     if(m.contact){
       this.playerPose.contact=m.contact
@@ -333,6 +339,7 @@ class Encounters{
       else if(q.hurt<q.stun){
         const hit=pose('hit',q.yaw,q.hurt,0,6,q.stun-6)
         if(q.hostile&&q.recoil)hit.recoil=q.recoil
+        if(q.bodyHook)hit.bodyHook=true
         this.poses.set(q.who.id,hit)
       }
       else if(q.reply){

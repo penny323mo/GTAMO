@@ -8,7 +8,7 @@ import {contactShade} from './throwable-shadow.ts'
 import {ThrowMotion,type StreetProp} from './throwable-motion.ts'
 import {propModels,type ThrowKind} from './throwable-model.ts'
 
-export type ThrowPlayer=Vec3&{yaw:number;speed?:number}
+export type ThrowPlayer=Vec3&{yaw:number;speed?:number;gripYaw?:number}
 export type ThrowLift={from:Quaternion;amount:number}
 export type ThrowTarget=Vec3&{id:number}
 export type ThrowHit=Vec3&{id:number;item:string;kind:ThrowKind;speed:number;impulse:number}
@@ -92,7 +92,7 @@ class ThrowableStreet extends Group{
     const target=hand&&valid(hand)&&Math.hypot(hand.x-p.x,hand.z-p.z)<(lift?2:1.6)?hand:
       {x:p.x+Math.sin(p.yaw)*reach,y:chest.y,z:p.z+Math.cos(p.yaw)*reach}
     item.position.set(target.x,lift?target.y:Math.max(p.y+item.half.y+.06,target.y),target.z)
-    item.mesh.quaternion.setFromAxisAngle(up,p.yaw)
+    item.mesh.quaternion.setFromAxisAngle(up,p.gripYaw??p.yaw)
     if(lift)item.mesh.quaternion.slerp(lift.from,1-lift.amount)
     this.motion.grip(item,chest)
   }

@@ -1,3 +1,4 @@
+import type {ExitSpace} from './exit-space.ts'
 import type {DuelTurns} from './duel-turns.ts'
 import {surface} from '../world/street.ts'
 import {walkFloor} from '../world/walks.ts'
@@ -100,18 +101,23 @@ export class StreetLife {
       this.parked.push(pose)
     }
   }
-  doorFree(x:number,y:number,z:number,own?:Motor){
+  doorFree(x:number,y:number,z:number,own?:Motor,sweep?:ExitSpace){
     const clear=(car:ParkedVehicle)=>{
-      if(car===own||Math.abs(car.y-y)>1.6)return true
+      if(car===own)return true
+      if(sweep?.vehicle(car))return false
+      if(Math.abs(car.y-y)>1.6)return true
       const dx=x-car.x,dz=z-car.z,s=Math.sin(car.yaw),c=Math.cos(car.yaw)
       const body=vehicleFootprint(car)
       const half=car.kind==='bus'?Math.max(4.66,body.half):body.half
       const side=car.kind==='bus'?Math.max(1.22,body.side):body.side
       return Math.abs(dx*c-dz*s)>side+.35||Math.abs(dx*s+dz*c)>half+.35
     }
-    if(this.displaced.blocks(x,y,z))return false
-    if(this.traffic?.people.some(p=>Math.abs(y-p.y)<1.6&&Math.hypot(x-p.x,z-p.z)<.69))return false
-    return this.parked.every(clear)&&(!this.traffic||this.traffic.cars.every(clear))
+    if(this.displaced.blocks(x,y,z)||sweep&&this.formerDrivers.some(p=>sweep.person(p)))return false
+    if(this.traffic?.people.some(p=>(Math.abs(y-p.y)<1.6&&Math.hypot(x-p.x,z-p.z)<.69)||sweep?.person(p)))return false
+    // Traffic brakes at 4.2 m/s². Prefer another landing if a moving
+    // vehicle cannot stop before the swept area at its current speed.
+    return this.parked.every(clear)&&(!this.traffic||this.traffic.cars.every(c=>
+      clear(c)&&(!sweep||!c.speed||sweep.approach(c)>=c.speed*c.speed/8.4)))
   }
   get hailing(){return this.request?.status}
   private candidate(player:Walker,physics:Physics){
@@ -295,14 +301,14 @@ export class StreetLife {
     this.prune(this.traffic)
     this.furniture.update(this.traffic)
   }
-  step(dt:number,player:Walker,drive?:Driver,previous?:Position) {
+  step(dt:number,player:Walker,drive?:Driver,previous?:Position,exitArea?:ExitSpace) {
     const sim=this.traffic
     if(this.disposed || !sim || dt<=0 || !Number.isFinite(dt))return
     this.driving=!!drive
     if(drive)this.cancelHail()
     const a=drive??player
     sim.step(dt,{x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!drive,
-      kind:drive?.kind,width:drive?.width,length:drive?.length})
+      kind:drive?.kind,width:drive?.width,length:drive?.length,exitArea})
     if(this.request&&!this.grab&&!this.request.advance(dt,player,sim))this.cancelHail()
     if(this.formerDrivers.length)this.displaced.step(dt,a)
     if(this.formerDrivers.some(e=>!e.settled)){
@@ -315,7 +321,7 @@ export class StreetLife {
       })
       for(const e of this.formerDrivers){
         const h=this.heldBy?.hud
-        if(this.heldBy?.holds(e.id)||h?.targetId===e.id&&h.locked)e.speed=0
+        if(this.heldBy?.holds(e.id)||h?.targetId===e.id&&h.locked||exitArea?.person(e,3.45*dt))e.speed=0
         else e.update(dt,cars,people,a)
       }
     }

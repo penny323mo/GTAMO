@@ -141,11 +141,12 @@ export class Arm{
     point.copy(this.chain.point);point.z-=beyond
     this.chain.solve(point,this.chain.rotation,pole.set(this.s*.55,-1,-.24))
   }
-  reach(grasp:Vector3,pitch:number,grip:number,flare:number,twist=0){
+  reach(grasp:Vector3,pitch:number,grip:number,flare:number,twist=0,frame?:Quaternion){
     const s=this.s
     palmFrame(point.set(0,Math.sin(pitch),Math.cos(pitch)),
       pole.set(0,Math.cos(pitch),-Math.sin(pitch)),wr)
     if(twist)wr.multiply(turn.setFromAxisAngle(y.set(0,1,0),twist))
+    if(frame)wr.premultiply(frame)
     wr.multiply(this.correction)
     point.copy(grasp).sub(part.copy(this.offset).applyQuaternion(wr))
     this.chain.solve(point,wr,pole.set(s*flare,-1,-.24))

@@ -14,7 +14,7 @@
     "inventory": {
       "buildings": 1353,
       "roads": 1450,
-      "ordinary": 1259
+      "ordinary": 1251
     },
     "owned": [
       164195448,
@@ -55,11 +55,16 @@
       334133648,
       334133654,
       346900285,
+      346900296,
       347053145,
       356056416,
       376509790,
       378721696,
       404194489,
+      405596035,
+      405596040,
+      405596045,
+      405596046,
       406141284,
       406141285,
       406141286,
@@ -68,6 +73,8 @@
       422413328,
       422413329,
       544119836,
+      544119837,
+      544119838,
       552850820,
       572077913,
       572077915,
@@ -105,7 +112,8 @@
       1026990117,
       1046208156,
       1201888817,
-      1249374776
+      1249374776,
+      1418312721
     ],
     "fronts": [
       192179923,
@@ -137,7 +145,8 @@
         192179982,
         164195448,
         667429625,
-        1201888817
+        1201888817,
+        1418312721
       ],
       "xian": [
         192179981
@@ -241,6 +250,21 @@
       ],
       "president": [
         205784478
+      ],
+      "lakeview": [
+        346900296
+      ],
+      "artsShelters": [
+        405596035,
+        405596040,
+        405596045,
+        405596046
+      ],
+      "ep6": [
+        544119837
+      ],
+      "westParcel": [
+        544119838
       ],
       "kuong": [
         347053145
@@ -899,8 +923,8 @@
       "heightSource": "height",
       "from": "xian",
       "bearing": 19.028,
-      "ref": "central",
-      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "ref": "sands",
+      "gap": "北圓塔 61.8 米，南圓塔、落客簷及實體退台未有實測，欠近期同角度街景",
       "visualApproval": false
     },
     {
@@ -1642,6 +1666,24 @@
       "visualApproval": false
     },
     {
+      "id": 346900296,
+      "version": 11,
+      "edited": "2024-09-13T13:27:55Z",
+      "lon": 113.5424259,
+      "lat": 22.1887286,
+      "module": "lakeview",
+      "points": 24,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 112.8,
+      "heightSource": "height",
+      "from": "ferreira",
+      "bearing": 235.207,
+      "ref": "lakeview",
+      "gap": "地塊及標籤高度已核對。29 與 30 層資料不一致，缺背面、轉角退台及屋簷實測，近照定位有偏差",
+      "visualApproval": false
+    },
+    {
       "id": 347053145,
       "version": 9,
       "edited": "2024-10-02T03:59:58Z",
@@ -1729,6 +1771,78 @@
       "bearing": 18.904,
       "ref": "play",
       "gap": "逐個遊具、棚架和鋪裝範圍尚未完成近距覆核",
+      "visualApproval": false
+    },
+    {
+      "id": 405596035,
+      "version": 1,
+      "edited": "2016-03-25T06:44:36Z",
+      "lon": 113.5449266,
+      "lat": 22.1890197,
+      "module": "artsShelters",
+      "points": 23,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "wynn",
+      "bearing": 233.543,
+      "ref": "artsWest",
+      "gap": "西端亭靠近水池，單層銀板和屋頂箱體有近照，近照早於通道工程，無實測高度或用途",
+      "visualApproval": false
+    },
+    {
+      "id": 405596040,
+      "version": 3,
+      "edited": "2025-01-17T07:35:57Z",
+      "lon": 113.5453537,
+      "lat": 22.1892041,
+      "module": "artsShelters",
+      "points": 23,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "wynn",
+      "bearing": 79.196,
+      "ref": "artsToilet",
+      "gap": "JM22 名稱及位置已核對。當前開放狀態、牆面及出入口淨闊未核",
+      "visualApproval": false
+    },
+    {
+      "id": 405596045,
+      "version": 1,
+      "edited": "2016-03-25T06:44:37Z",
+      "lon": 113.5458333,
+      "lat": 22.1893985,
+      "module": "artsShelters",
+      "points": 14,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "wynn-lake",
+      "bearing": 11.888,
+      "ref": "artsPlay",
+      "gap": "遊樂區旁銀灰亭，有斜柱同形近照。藝園停車場節點不代表行車入口，內部功能未核",
+      "visualApproval": false
+    },
+    {
+      "id": 405596046,
+      "version": 1,
+      "edited": "2016-03-25T06:44:37Z",
+      "lon": 113.5463062,
+      "lat": 22.1895878,
+      "module": "artsShelters",
+      "points": 15,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "wynn-lake",
+      "bearing": 37.567,
+      "ref": "artsEast",
+      "gap": "東端亭只見部份入口、側牆及屋頂，機位、出入口淨闊及外立面細節仍有偏差",
       "visualApproval": false
     },
     {
@@ -1876,6 +1990,42 @@
       "visualApproval": false
     },
     {
+      "id": 544119837,
+      "version": 6,
+      "edited": "2025-04-20T01:30:12Z",
+      "lon": 113.5425292,
+      "lat": 22.188028,
+      "module": "ep6",
+      "points": 4,
+      "zh": "EP6污水泵房",
+      "pt": "Estação Elevatória de Águas Residuais EP6",
+      "heightInputM": 8.8,
+      "heightSource": "height",
+      "from": "ferreira",
+      "bearing": 212.983,
+      "ref": "ep6",
+      "gap": "具名地塊及 8.8 米高度標籤已核對。由坡道只見部分石板牆、綠化、屋頂通風部件，背面、維修門及孔位待測",
+      "visualApproval": false
+    },
+    {
+      "id": 544119838,
+      "version": 1,
+      "edited": "2017-12-02T12:04:22Z",
+      "lon": 113.5426091,
+      "lat": 22.1879035,
+      "module": "westParcel",
+      "points": 4,
+      "zh": "",
+      "pt": "",
+      "heightInputM": null,
+      "heightSource": "unknown",
+      "from": "ferreira",
+      "bearing": 208.679,
+      "ref": "westParcel",
+      "gap": "無名、無實測高度，坡道護欄遮擋基部。小型構築物是否仍存在、用途和高度待核，暫估 3.2 米",
+      "visualApproval": false
+    },
+    {
       "id": 552850820,
       "version": 6,
       "edited": "2025-11-26T01:07:38Z",
@@ -2015,8 +2165,8 @@
       "heightSource": "unknown",
       "from": "ccm",
       "bearing": 32.013,
-      "ref": "central",
-      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "ref": "sands",
+      "gap": "北圓塔 61.8 米，南圓塔、落客簷及實體退台未有實測，欠近期同角度街景",
       "visualApproval": false
     },
     {
@@ -2249,8 +2399,8 @@
       "heightSource": "unknown",
       "from": "ferreira",
       "bearing": 219.395,
-      "ref": "amaralPortals",
-      "gap": "出入口依據地下步道、樓梯與升降機定位，P4 屋頂及立面、玻璃角度及指示牌未有工程後量測",
+      "ref": "p4",
+      "gap": "綠牌內容、弧形鋼架及玻璃已核對。欠工程後同視角相片、簷高、幕牆深度及地下動線實測",
       "visualApproval": false
     },
     {
@@ -2555,8 +2705,8 @@
       "heightSource": "height",
       "from": "xian",
       "bearing": 34.47,
-      "ref": "central",
-      "gap": "校門、住戶入口、轉角及沿街鋪面仍缺同批定向實拍",
+      "ref": "sands",
+      "gap": "北圓塔 61.8 米，南圓塔、落客簷及實體退台未有實測，欠近期同角度街景",
       "visualApproval": false
     },
     {
@@ -2575,6 +2725,24 @@
       "bearing": 216.466,
       "ref": "yoho",
       "gap": "封頂記錄指地上 18 層，仲量聯行指逾 70 米。女兒牆高度 72.1 米、落客層及橋樑細部屬估算",
+      "visualApproval": false
+    },
+    {
+      "id": 1418312721,
+      "version": 1,
+      "edited": "2025-07-29T11:56:17Z",
+      "lon": 113.5548697,
+      "lat": 22.192671,
+      "module": "streets",
+      "points": 19,
+      "zh": "",
+      "pt": "",
+      "heightInputM": 61.8,
+      "heightSource": "height",
+      "from": "xian",
+      "bearing": 13.459,
+      "ref": "sands",
+      "gap": "北圓塔 61.8 米，南圓塔、落客簷及實體退台未有實測，欠近期同角度街景",
       "visualApproval": false
     }
   ],
@@ -3051,6 +3219,290 @@
     "amizadeFuel": 1
   },
   "references": {
+    "artsWest": {
+      "file": "roma/arts-shelters.md",
+      "gap": "西端亭靠近水池，單層銀板和屋頂箱體有近照，近照早於通道工程，無實測高度或用途",
+      "works": "市政署 2026-07-01 公布藝園道路、園圃及圍欄優化。https://www.gov.mo/zh-hant/news/1248991/ 2026-09-30 公布行人通道工程完成，局部拆欄、更新鋪面及增加約 1,100 平方米綠化。低亭高度、工程後外觀及通行淨闊待實測。https://www.gov.mo/zh-hant/news/1270410/",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=143140146",
+          "captured": "2023-12-30 16:05:12",
+          "uploadedUTC": "2023-12-30T14:16:57Z",
+          "published": null,
+          "lon": 113.545158,
+          "lat": 22.189031,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=143140151",
+          "captured": "2023-12-30 16:05:35",
+          "uploadedUTC": "2023-12-30T14:17:01Z",
+          "published": null,
+          "lon": 113.545258,
+          "lat": 22.189214,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ],
+      "worksUpdate": {
+        "agency": "市政署 IAM",
+        "notice": "https://www.gov.mo/zh-hant/news/1270410/",
+        "published": "2026-09-30T19:04:00+08:00",
+        "openingPerNotice": "2026-10-01",
+        "reviewed": "2026-12-28",
+        "captured": null,
+        "inGame": false,
+        "use": "工程事實覆核，無採用公告圖像或版面",
+        "gap": "無四亭實測尺寸，局部拆欄、綠化邊界及鋪面逐段位置待測"
+      }
+    },
+    "artsToilet": {
+      "file": "roma/arts-shelters.md",
+      "gap": "JM22 名稱及位置已核對。當前開放狀態、牆面及出入口淨闊未核",
+      "works": "市政署 2026-07-01 公布藝園道路、園圃及圍欄優化。https://www.gov.mo/zh-hant/news/1248991/ 2026-09-30 公布行人通道工程完成，局部拆欄、更新鋪面及增加約 1,100 平方米綠化。低亭高度、工程後外觀及通行淨闊待實測。https://www.gov.mo/zh-hant/news/1270410/",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=143140148",
+          "captured": "2023-12-30 16:05:05",
+          "uploadedUTC": "2023-12-30T14:16:57Z",
+          "published": null,
+          "lon": 113.545136,
+          "lat": 22.189014,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=143140239",
+          "captured": "2023-12-30 16:08:49",
+          "uploadedUTC": "2023-12-30T14:17:32Z",
+          "published": null,
+          "lon": 113.545831,
+          "lat": 22.189339,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187225582",
+          "captured": "2026-03-20 11:05:11",
+          "uploadedUTC": "2026-03-27T17:25:52Z",
+          "published": null,
+          "lon": 113.545907,
+          "lat": 22.189395,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ],
+      "worksUpdate": {
+        "agency": "市政署 IAM",
+        "notice": "https://www.gov.mo/zh-hant/news/1270410/",
+        "published": "2026-09-30T19:04:00+08:00",
+        "openingPerNotice": "2026-10-01",
+        "reviewed": "2026-12-28",
+        "captured": null,
+        "inGame": false,
+        "use": "工程事實覆核，無採用公告圖像或版面",
+        "gap": "無四亭實測尺寸，局部拆欄、綠化邊界及鋪面逐段位置待測"
+      }
+    },
+    "artsPlay": {
+      "file": "roma/arts-shelters.md",
+      "gap": "遊樂區旁銀灰亭，有斜柱同形近照。藝園停車場節點不代表行車入口，內部功能未核",
+      "works": "市政署 2026-07-01 公布藝園道路、園圃及圍欄優化。https://www.gov.mo/zh-hant/news/1248991/ 2026-09-30 公布行人通道工程完成，局部拆欄、更新鋪面及增加約 1,100 平方米綠化。低亭高度、工程後外觀及通行淨闊待實測。https://www.gov.mo/zh-hant/news/1270410/",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=143140252",
+          "captured": "2023-12-30 16:08:13",
+          "uploadedUTC": "2023-12-30T14:17:38Z",
+          "published": null,
+          "lon": 113.545656,
+          "lat": 22.189417,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187225583",
+          "captured": "2026-03-20 11:05:06",
+          "uploadedUTC": "2026-03-27T17:25:51Z",
+          "published": null,
+          "lon": 113.545907,
+          "lat": 22.189395,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ],
+      "worksUpdate": {
+        "agency": "市政署 IAM",
+        "notice": "https://www.gov.mo/zh-hant/news/1270410/",
+        "published": "2026-09-30T19:04:00+08:00",
+        "openingPerNotice": "2026-10-01",
+        "reviewed": "2026-12-28",
+        "captured": null,
+        "inGame": false,
+        "use": "工程事實覆核，無採用公告圖像或版面",
+        "gap": "無四亭實測尺寸，局部拆欄、綠化邊界及鋪面逐段位置待測"
+      }
+    },
+    "artsEast": {
+      "file": "roma/arts-shelters.md",
+      "gap": "東端亭只見部份入口、側牆及屋頂，機位、出入口淨闊及外立面細節仍有偏差",
+      "works": "市政署 2026-07-01 公布藝園道路、園圃及圍欄優化。https://www.gov.mo/zh-hant/news/1248991/ 2026-09-30 公布行人通道工程完成，局部拆欄、更新鋪面及增加約 1,100 平方米綠化。低亭高度、工程後外觀及通行淨闊待實測。https://www.gov.mo/zh-hant/news/1270410/",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=143140244",
+          "captured": "2023-12-30 16:09:38",
+          "uploadedUTC": "2023-12-30T14:17:34Z",
+          "published": null,
+          "lon": 113.545922,
+          "lat": 22.1895,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187225598",
+          "captured": "2026-03-20 11:07:04",
+          "uploadedUTC": "2026-03-27T17:26:06Z",
+          "published": null,
+          "lon": 113.545896,
+          "lat": 22.189768,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187225583",
+          "captured": "2026-03-20 11:05:06",
+          "uploadedUTC": "2026-03-27T17:25:51Z",
+          "published": null,
+          "lon": 113.545907,
+          "lat": 22.189395,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ],
+      "worksUpdate": {
+        "agency": "市政署 IAM",
+        "notice": "https://www.gov.mo/zh-hant/news/1270410/",
+        "published": "2026-09-30T19:04:00+08:00",
+        "openingPerNotice": "2026-10-01",
+        "reviewed": "2026-12-28",
+        "captured": null,
+        "inGame": false,
+        "use": "工程事實覆核，無採用公告圖像或版面",
+        "gap": "無四亭實測尺寸，局部拆欄、綠化邊界及鋪面逐段位置待測"
+      }
+    },
+    "ep6": {
+      "file": "roma/west-gate.md",
+      "gap": "具名地塊及 8.8 米高度標籤已核對。由坡道只見部分石板牆、綠化、屋頂通風部件，背面、維修門及孔位待測",
+      "works": "交通事務局 3740/2026 說明 2026-12-18 湖東街近金銀島臨時搬運，不能確認改建或拆卸。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278555",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=187224742",
+          "captured": "2026-03-20 10:42:46",
+          "uploadedUTC": "2026-03-27T17:13Z",
+          "published": null,
+          "lon": 113.542701,
+          "lat": 22.187673,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "westParcel": {
+      "file": "roma/west-gate.md",
+      "gap": "無名、無實測高度，坡道護欄遮擋基部。小型構築物是否仍存在、用途和高度待核，暫估 3.2 米",
+      "works": "交通事務局 3740/2026 說明 2026-12-18 湖東街近金銀島臨時搬運，不能確認改建或拆卸。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278555",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=187224742",
+          "captured": "2026-03-20 10:42:46",
+          "uploadedUTC": "2026-03-27T17:13Z",
+          "published": null,
+          "lon": 113.542701,
+          "lat": 22.187673,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "p4": {
+      "file": "roma/west-gate.md",
+      "gap": "綠牌內容、弧形鋼架及玻璃已核對。欠工程後同視角相片、簷高、幕牆深度及地下動線實測",
+      "works": "公共建設局 2026-12-12 公布概念設計競賽，無法證明 P4 已翻新。https://www.gov.mo/zh-hant/news/1288619/",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=187224760",
+          "captured": "2026-03-20 10:48:31",
+          "uploadedUTC": "2026-03-27T17:13Z",
+          "published": null,
+          "lon": 113.542704,
+          "lat": 22.188246,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187224742",
+          "captured": "2026-03-20 10:42:46",
+          "uploadedUTC": "2026-03-27T17:13Z",
+          "published": null,
+          "lon": 113.542701,
+          "lat": 22.187673,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        }
+      ]
+    },
+    "sands": {
+      "file": "roma/sands.md",
+      "gap": "北圓塔 61.8 米，南圓塔、落客簷及實體退台未有實測，欠近期同角度街景",
+      "works": "交通事務局 2026-09-04 孫逸仙大馬路近金沙臨時限行，未確認現況。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=276105",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Macau_Fisherman%27s_Wharf_and_Sands_Macau_13-06-2025%281%29.jpg",
+          "captured": "2025-06-13 17:22:27",
+          "uploadedUTC": "2025-06-13T15:15Z",
+          "published": null,
+          "lon": 113.560464,
+          "lat": 22.189006,
+          "cameraAzimuth": 262.05941770648,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Wongwt_%E6%BE%B3%E9%96%80%E9%87%91%E6%B2%99%E5%A8%9B%E6%A8%82%E5%A0%B4_%2817260783366%29.jpg",
+          "captured": "2015-02-07 12:17",
+          "uploadedUTC": "2015-05-04T09:33Z",
+          "published": null,
+          "lon": 113.555297,
+          "lat": 22.191992,
+          "cameraAzimuth": null,
+          "licence": "CC BY-SA 2.0",
+          "inGame": false
+        }
+      ]
+    },
     "guia": {
       "file": "roma/guia.md",
       "gap": "炮台平台約 90 米，塔身採 15 米，其他資料列 18.3 米。未取得山體實測高程及近期同角度攝影",
@@ -3208,6 +3660,69 @@
           "lon": 113.543725,
           "lat": 22.191131,
           "cameraAzimuth": 349.61962890625,
+          "licence": "CC BY-SA 4.0",
+          "inGame": false
+        }
+      ]
+    },
+    "lakeview": {
+      "file": "roma/lakeview.md",
+      "gap": "地塊及標籤高度已核對。29 與 30 層資料不一致，缺背面、轉角退台及屋簷實測，近照定位有偏差",
+      "works": "市政署 2026-10-07 公布亞馬喇部分綠化帶重整，未核實完工後街角及通道。https://www.gov.mo/zh-hant/news/1272086/",
+      "reviewed": "2026-12-27",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/?curid=187224742",
+          "captured": "2026-03-20 10:42:46",
+          "uploadedUTC": "2026-03-27T17:13Z",
+          "published": null,
+          "lon": 113.542701,
+          "lat": 22.187673,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187224761",
+          "captured": "2026-03-20 10:49:59",
+          "uploadedUTC": "2026-03-27T17:13Z",
+          "published": null,
+          "lon": 113.544,
+          "lat": 22.18912,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187224777",
+          "captured": "2026-03-20 10:51:49",
+          "uploadedUTC": "2026-03-27T17:14Z",
+          "published": null,
+          "lon": 113.54316,
+          "lat": 22.189086,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=187226980",
+          "captured": "2026-03-20 11:01:35",
+          "uploadedUTC": "2026-03-27T17:45Z",
+          "published": null,
+          "lon": 113.543767,
+          "lat": 22.189131,
+          "cameraAzimuth": null,
+          "licence": "CC0 1.0",
+          "inGame": false
+        },
+        {
+          "url": "https://commons.wikimedia.org/?curid=145592343",
+          "captured": "2024-02-20 15:29:01",
+          "uploadedUTC": "2024-02-20T14:02Z",
+          "published": null,
+          "lon": 113.543089,
+          "lat": 22.189383,
+          "cameraAzimuth": 241.63522355507,
           "licence": "CC BY-SA 4.0",
           "inGame": false
         }

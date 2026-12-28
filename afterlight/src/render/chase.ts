@@ -1,9 +1,10 @@
 import type {PerspectiveCamera,Vector3} from 'three'
 import type {Obstacle,Vec3} from '../sim/physics.ts'
 import {clamp} from '../world/types.ts'
+import {cameraTrees} from './tree-lens.ts'
+import type {FramedLook} from './encounter-framing.ts'
 
 type Target=Readonly<Vec3 & {ground:number;yaw?:number;speed?:number}>
-type Look=Readonly<{yaw:number;pitch:number}>
 export type Solid={x:number;z:number;w:number;d:number;c:number;s:number;low:number;high:number;reachX:number;reachZ:number}
 const angle=(n:number)=>Math.atan2(Math.sin(n),Math.cos(n))
 const turnRate=Math.PI*1.85
@@ -55,6 +56,8 @@ export class ChaseCamera {
   private source?:readonly Obstacle[]
   private boxes:Solid[]=[]
   private nearby:Solid[]=[]
+  private trees:Solid[]=[]
+  private branches:Solid[]=[]
   private homeX=Infinity
   private homeZ=Infinity
   private still=0
@@ -63,6 +66,7 @@ export class ChaseCamera {
   private lastYaw=0
   private lastPitch=0
   private eye={x:0,y:0,z:0}
+  private shoulder={x:0,y:0,z:0}
   private guideArm=0
   private lastReach=0
   private angularSpeed=0
@@ -81,11 +85,14 @@ export class ChaseCamera {
     if(items!==this.source){
       this.source=items
       this.boxes=indexSolids(items)
+      this.trees=indexSolids(cameraTrees(items))
       this.homeX=Infinity
     }
     if(Math.abs(this.homeX-p.x)<=2&&Math.abs(this.homeZ-p.z)<=2)return
     this.homeX=p.x;this.homeZ=p.z
-    this.nearby=this.boxes.filter(b=>Math.abs(b.x-p.x)<b.reachX+9&&Math.abs(b.z-p.z)<b.reachZ+9)
+    const close=(b:Solid)=>Math.abs(b.x-p.x)<b.reachX+9&&Math.abs(b.z-p.z)<b.reachZ+9
+    this.nearby=this.boxes.filter(close)
+    this.branches=this.trees.filter(close)
   }
 
   // Find an open strip of pavement before the boom reaches a kerb, car
@@ -108,6 +115,7 @@ export class ChaseCamera {
       for(let i=0;i<=(horizon>0?1:0);i++){
         const body=i?lead:p
         eye.x=body.x+x;eye.y=y;eye.z=body.z+z
+        for(const box of this.branches)if(intersects(box,eye,eye,y,y,radius))return false
         for(const box of this.nearby){
           // Preserve the spread between the feet when a thin obstruction
           // could otherwise pass through one side of the silhouette.
@@ -139,7 +147,7 @@ export class ChaseCamera {
     return this.yaw
   }
 
-  update(camera:PerspectiveCamera,focus:Vector3,p:Target,look:Look,scale:number,items:readonly Obstacle[],elapsed:number){
+  update(camera:PerspectiveCamera,focus:Vector3,p:Target,look:FramedLook,scale:number,items:readonly Obstacle[],elapsed:number){
     const changed=items!==this.source
     this.select(items,p)
     const dt=clamp(elapsed,0,.1)
@@ -153,7 +161,8 @@ export class ChaseCamera {
     const eye=this.eye,last=camera.position
     // Never sweep from an unrelated part of the world after a teleport or
     // through newly loaded solids that already enclose the previous eye.
-    if(changed&&this.nearby.some(b=>intersects(b,last,last,last.y,last.y,radius))||
+    if(changed&&(this.nearby.some(b=>intersects(b,last,last,last.y,last.y,radius))||
+      this.branches.some(b=>intersects(b,last,last,last.y,last.y,radius)))||
        Math.hypot(last.x-p.x,last.z-p.z)>6)this.reset()
     const warm=this.arm>0
     const normal=p.ground+1.26*scale+(p.y-p.ground)*.42
@@ -161,7 +170,8 @@ export class ChaseCamera {
     // Manual orbit and encounter framing retain their original turn rate.
     // Hold the selected side when the character stops against a bumper.
     const drag=look.yaw!==this.lastYaw||look.pitch!==this.lastPitch
-    if(warm&&drag)this.drag=.66
+    if(look.returnTo)this.drag=0
+    else if(warm&&drag)this.drag=.66
     else this.drag=Math.max(0,this.drag-dt)
     if(!warm||this.drag){this.guided=false;this.clearTime=0}
     else if(movement>dt*.04)this.guided=true
@@ -174,7 +184,8 @@ export class ChaseCamera {
     const elevation=Math.atan2(Math.sin(look.pitch)+.08,Math.cos(look.pitch))
     const requested=settled?this.yaw:automatic?
       this.guide(p,look.yaw,dt,far,near,normal,elevation,low,high,radius):look.yaw
-    this.lastX=p.x;this.lastZ=p.z;this.lastYaw=look.yaw;this.lastPitch=look.pitch
+    const input=look.returnTo??look
+    this.lastX=p.x;this.lastZ=p.z;this.lastYaw=input.yaw;this.lastPitch=input.pitch
     const turn=turnRate*dt
     const offset=angle(requested-this.yaw)
     // Velocity and acceleration limits are in radians per second and per
@@ -194,6 +205,12 @@ export class ChaseCamera {
       next={x:p.x+Math.sin(advance)*.75,y:p.y,z:p.z+Math.cos(advance)*.75}
       for(const box of this.nearby)if(intersects(box,p,next,low,high,radius)){next=undefined;break}
     }
+    // Settle with the same 18 cm eye guard as the door camera. During
+    // a manual turn keep the full swept lens test from the last position.
+    const settling=!warm||(!this.drag&&movement<.0001)
+    // Use the actual eye displacement. An orbit which looks slow in
+    // radians can move quickly when the player strafes and the arm grows.
+    let pacing=automatic&&!!look.returnTo&&this.arm>=near*1.45
     let clearance=.135
     const attempt=(yaw:number,pitch:number,arm:number)=>{
       const q=clamp((arm-near)/(far-near),0,1)
@@ -205,6 +222,7 @@ export class ChaseCamera {
       const sin=Math.sin(yaw),cos=Math.cos(yaw)
       const x=p.x-shoulder*cos,z=p.z+shoulder*sin
       eye.x=x-sin*range;eye.y=y+dy;eye.z=z-cos*range
+      if(pacing&&(eye.x-last.x)**2+(eye.y-last.y)**2+(eye.z-last.z)**2>(6.57*dt)**2)return false
       // Endpoints bound the perspective projection of the entire vertical
       // segment, including the extra 3% above nominal standing height.
       const bottom=arm-(low-y)*dy/arm,top=arm-(high-y)*dy/arm
@@ -213,14 +231,30 @@ export class ChaseCamera {
          Math.max(Math.abs(low-y)/bottom,Math.abs(high-y)/top)*range/arm>.92*tangent)return false
       for(const box of this.nearby){
         if(intersects(box,eye,p,low,high,clearance)||
-          !warm&&intersects(box,eye,eye,eye.y,eye.y,radius)||
+          settling&&intersects(box,eye,eye,eye.y,eye.y,Math.max(.18,radius))||
           next&&intersects(box,eye,next,low,high,radius)||
           warm&&intersects(box,eye,last,last.y,last.y,radius))return false
       }
+      // Sweep the lens, not the player. A tall head below a low branch
+      // must not invalidate every camera angle at once.
+      for(const box of this.branches){
+        if(warm?intersects(box,eye,last,last.y,last.y,radius):intersects(box,eye,eye,eye.y,eye.y,radius))return false
+      }
       this.angularSpeed=automatic?clamp(angle(yaw-this.yaw)/dt,-2.42,2.42):0
       this.yaw=yaw;this.pitch=pitch;this.arm=arm;this.safe=true
-      focus.set(x,y,z)
+      // A clear body silhouette does not imply that the parallel,
+      // off-centre focal ray clears a diagonal parked car. Keep the
+      // same safe eye and move the aim back towards the body as needed.
+      const goal=this.shoulder
+      goal.x=x;goal.y=y;goal.z=z
+      for(let n=0;n<6&&shoulder>0;n++){
+        if(!this.nearby.some(b=>intersects(b,eye,goal,y-.1,y+.1,radius)))break
+        const bias=n===5?0:.5**(n+1)
+        goal.x=p.x-shoulder*cos*bias;goal.z=p.z+shoulder*sin*bias
+      }
       last.set(eye.x,eye.y,eye.z)
+      focus.set(goal.x,y,goal.z)
+      if(goal.x!==x||goal.z!==z)focus.sub(last).setLength(arm).add(last)
       camera.lookAt(focus);camera.updateMatrixWorld()
       return true
     }
@@ -234,6 +268,16 @@ export class ChaseCamera {
     // Give a sideways correction priority over a rapid zoom or crane.
     if(automatic){
       if(attempt(wanted,tilt,start))return
+      if(pacing){
+        for(let i=7;i>=0;i--){
+          const f=i/8
+          if(attempt(this.yaw+(wanted-this.yaw)*f,this.pitch+(tilt-this.pitch)*f,start))return
+        }
+        // An obstruction takes priority over comfort. Never substitute
+        // interpolation through a wall for an independently tested orbit.
+        pacing=false
+        if(attempt(wanted,tilt,start))return
+      }
       const direction=wanted<this.yaw?-1:1
       for(let i=0;i<=5;i++){
         const correction=i*dt*.48*direction

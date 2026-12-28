@@ -5,6 +5,7 @@ import type {Physics} from '../sim/physics.ts'
 import type {Walker} from '../sim/walk.ts'
 import type {Position} from '../world/types.ts'
 import {Motor} from '../sim/motor.ts'
+import {ExitSpace} from './exit-space.ts'
 import type {DepotDoor,DepotFleet} from './depot-fleet.ts'
 
 export type Ride={motor:Motor;model:ReturnType<typeof createVehicle>}
@@ -21,7 +22,8 @@ export class StreetFleet{
   private cars:Ride[]
   depot?:DepotFleet
   curb?:{motor:Motor;model:CurbDrive}
-  exitFloor?:(motor:Motor,point:Position)=>number|undefined
+  exitArea?:ExitSpace
+  exitFloor?:(motor:Motor,point:Position,sweep?:ExitSpace)=>number|undefined
   onParking?:(seed:number,motor?:Motor)=>void
   beforePark?:(motor:Motor,model:CurbDrive)=>void
   constructor(world:Physics,walker:Walker,lead:Object3D,scene:Object3D,cars:Ride[],parked:Parked,refresh:()=>void){
@@ -58,6 +60,7 @@ export class StreetFleet{
   }
   private sit(seat:Object3D){
     seat.add(this.lead)
+    this.exitArea=undefined
     this.lead.position.set(0,0,0)
     this.lead.rotation.set(0,0,0)
   }
@@ -109,9 +112,20 @@ export class StreetFleet{
   exit(motor:Motor){
     const owner=this.curb??this.depot?.active
     if(owner&&motor!==owner.motor)return false
-    const floor=this.exitFloor,at=floor?(p:Position)=>floor(motor,p):undefined
+    const floor=this.exitFloor,seat=this.lead.parent
+    const space=!owner&&motor.kind==='car'&&seat?.userData.hingedSaloon===true&&
+      this.cars.some(r=>r.motor===motor&&r.model.seat===seat)?new ExitSpace(motor):undefined
+    const at=floor||space?(p:Position)=>{
+      const sweep=space?.driver(p)?space:undefined
+      const y=floor?floor(motor,p,sweep):motor.y
+      if(y===undefined||!Number.isFinite(y))return
+      if(sweep&&(!sweep.clearStatics(this.world)||this.cars.some(r=>sweep.vehicle(r.motor))))return
+      return y
+    }:undefined
     const left=this.depot?.active?this.depot.exit(this.walker,at):motor.exit(this.walker,at)
     if(!left)return false
+    this.exitArea=space?.driver(this.walker)?space:undefined
+    if(space&&!this.exitArea)motor.door=0
     this.detach(motor)
     return true
   }

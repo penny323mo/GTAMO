@@ -73,7 +73,7 @@ export function strikeProbe(actor:Body,npc:Body,p?:EncounterPose,other?:Encounte
   const receiver=guarded?skin:actor.root.getObjectByName('Polo') as SkinnedMesh|undefined
   const reply=other?.action==='strike'&&other.stage==='active'&&receiver?.isSkinnedMesh&&target?.isSkinnedMesh?
     measure(target,receiver,'RightHand',j['hand.R']!.getWorldPosition(new Vector3()),guarded?'arms':'shirt'):undefined
-  return {surface,kick,reply,hand,knuckle:knuckle?.toArray(),head:f('head'),left:f('hand.L'),right:f('hand.R'),
+  return {surface,kick,reply,hand,bodyHook:!!p?.bodyHook,fold:!!other?.bodyHook,knuckle:knuckle?.toArray(),head:f('head'),left:f('hand.L'),right:f('hand.R'),
     lSole:f('foot.L'),rSole:f('foot.R'),phase:p?.phase,stagePhase:p?.stagePhase,
     heroYaw:actor.root.rotation.y,otherYaw:npc.root.rotation.y}
 }

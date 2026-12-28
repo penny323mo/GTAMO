@@ -4,14 +4,15 @@ import {Arm,Chain,clamp,mix,rotate,smooth,type Body,type Side} from './encounter
 
 import {createReplyMotion} from './reply-contact.ts'
 import {createStrikeMotion} from './strike-motion.ts'
-import {carryPoint,THROW_RELEASE,type EncounterCarry} from './encounter-pose-carry.ts'
+import {carryPoint,scoop,THROW_RELEASE,type EncounterCarry} from './encounter-pose-carry.ts'
 export {THROW_DURATION,THROW_RELEASE,type EncounterCarry} from './encounter-pose-carry.ts'
 const sides=['L','R'] as const
 const axis=new Vector3(1,0,0),pole=new Vector3(),target=new Vector3(),rotation=new Quaternion()
 function limb(a:Body,side:Side){
   const j=a.joints,frame=j.pelvis!.parent!
   const leg=new Chain(frame,j[`thigh.${side}`]!,j[`knee.${side}`]!,j[`foot.${side}`]!)
-  return {arm:new Arm(a,frame,side),leg,s:side==='L'?1:-1}
+  const finger=j[`hand.${side}`]!.getObjectByName((side==='L'?'Left':'Right')+'HandMiddle1')
+  return {arm:new Arm(a,frame,side),leg,s:side==='L'?1:-1,finger}
 }
 function track(bone:Bone){
   return {bone,base:bone.quaternion.clone(),prior:new Quaternion(),from:new Quaternion()}
@@ -88,6 +89,46 @@ export function createEncounterPose(actor:Body){
   // carrier need two palms. A can is thrown with the right hand alone.
   const centre=new Vector3(),scale=new Vector3(),world=new Vector3()
   const leadStep=new Vector3(),backStep=new Vector3()
+  const gripRotation=new Quaternion(),palmRotation=new Quaternion(),gripOffset=new Vector3()
+  const halfTurn=new Quaternion().setFromAxisAngle(new Vector3(0,1,0),Math.PI)
+  function handle(item:EncounterCarry,s:number,follow=0){
+    const bin=item.kind==='bin',handles=item.handles
+    return gripOffset.set(s*(handles?.side??1)*((bin?.317:.303)+.052*follow),bin?.286:.102,bin?.02:0)
+      .multiplyScalar(handles?.size??1).applyQuaternion(gripRotation).divide(scale)
+  }
+  // A diagonal handle can sit up to one grip radius beyond the centre.
+  // Derive the small remaining trunk lean from the solved arm, keeping
+  // the limb lengths fixed and both shoe anchors on their original path.
+  const lean=new Vector3(),error=new Vector3(),identity=new Quaternion()
+  function reachHandles(item:EncounterCarry,flex:number,grasp:number,down:number,follow=0,coil=0){
+    const bin=item.kind==='bin'
+    palmRotation.copy(gripRotation)
+    if(item.handles?.side===-1)palmRotation.multiply(halfTurn)
+    if(flex<1)palmRotation.slerp(identity,1-flex)
+    for(let pass=0;pass<3;pass++){
+      lean.set(0,0,0)
+      for(const {arm,s,finger} of limbs){
+        target.copy(centre).add(handle(item,s,follow))
+        target.x=mix(s*.254,target.x,flex)
+        target.y=mix(.898,target.y,flex)+.079*Math.sin(flex*Math.PI)
+        target.z=mix(.076,target.z,flex)
+        arm.reach(target,mix(-1.18,-.028,flex)+.096*coil-.428*follow,(bin?.155:.638)*grasp,
+          item.pickup?.68+.31*down:.803,0,palmRotation)
+        if(item.handles&&finger&&grasp>0&&pass<2){
+          arm.chain.capture()
+          error.copy(finger.position).applyQuaternion(arm.chain.rotation).add(arm.chain.point).sub(target)
+          if(error.lengthSq()>lean.lengthSq())lean.copy(error)
+        }
+      }
+      if(lean.lengthSq()<.000004)break
+      pelvis.position.addScaledVector(lean,-grasp)
+    }
+  }
+  // The can stays upright. Put the proximal knuckle outside the
+  // cylinder by a hand-sized offset and curl the digits around its side.
+  function canGrip(out:Vector3){
+    return out.copy(centre).add(pole.set(-.036/scale.x-.031,0,.024))
+  }
   function stoop(item:EncounterCarry){
     const {phase:t,distance}=item.pickup!
     const can=item.kind==='can',bin=item.kind==='bin'
@@ -107,26 +148,40 @@ export function createEncounterPose(actor:Body){
     pelvis.position.z+=reach*down
     pelvis.position.x+=.042*down
     const bend=bin?.648:can?1.485:1.305
-    rotate(spine,.03+(bend-.12)*down+(bin?.108:can?0:.052)*up,0,0)
-    rotate(chest,.022+.119*down+(can?0:.02)*up,can?.083*down:0,0)
-    rotate(head,-.73*down,0,0)
-    const flex=smooth(.035,.455,t)
-    for(const {arm,s} of limbs){
-      const right=s<0
-      if(can&&!right){
-        arm.reach(target.set(.249+.117*down,.89-.42*down,.075+(reach+.208)*down),-1.1,.14,.76)
-        continue
-      }
-      const offset=can?-.039:.303*s
-      const elevation=can?.016*(1-up):bin?.286:.102
-      target.copy(centre)
-      target.x+=offset/scale.x;target.y+=elevation/scale.y
-      if(bin)target.z+=.02/scale.z
-      target.x=mix(s*.254,target.x,flex)
+    // Continue the reach through the release pose if the throw was
+    // requested mid-scoop. The free elbow travels with the chest.
+    const push=item.pickup?.direct?smooth(.68,1,t):0
+    rotate(spine,.03+(bend-.12)*down+(bin?.108:can?0:.052)*up+(can?.181:.13)*push,can?.256*push:0,0)
+    rotate(chest,.022+.119*down+(can?0:.02)*up+(can?.087:.047)*push,can?.083*down+.294*push:0,0)
+    rotate(head,-.73*down-(can?.094:.226)*push,can?-.348*push:0,0)
+    if(can&&j['clavicle.R'])rotate(j['clavicle.R'],0,.6*push,0)
+    const flex=item.pickup?.direct?scoop(t/.465):smooth(.035,.455,t)
+    if(!can)reachHandles(item,flex,grasp,down)
+    else{
+      const {arm,finger}=limbs[1]
+      canGrip(target)
+      target.y+=.005*(1-up)/scale.y
+      target.x=mix(-.254,target.x,flex)
       target.y=mix(.898,target.y,flex)+.079*Math.sin(flex*Math.PI)
       target.z=mix(.076,target.z,flex)
-      const pitch=can?mix(-1.22,.14,up):mix(-1.18,-.028,flex)
-      arm.reach(target,pitch,(can?.61:bin?.552:.638)*grasp,.68+.31*down)
+      const pitch=mix(-1.22,.065,flex),flare=.68+.31*down-.125*push
+      arm.reach(target,pitch,.26*grasp,flare)
+      if(finger&&grasp>0){
+        arm.chain.capture()
+        error.copy(finger.position).applyQuaternion(arm.chain.rotation).add(arm.chain.point).sub(target)
+        if(error.lengthSq()>.000001){
+          pelvis.position.addScaledVector(error,-grasp)
+          arm.reach(target,pitch,.26*grasp,flare)
+        }
+      }
+      // Keep the free hand below and ahead of its own shoulder. A
+      // ground-space target can cross the elbow pole during the stoop.
+      const free=limbs[0].arm
+      free.chain.capture()
+      const shoulder=free.chain.start,balance=item.pickup?.direct?up:0
+      target.set(shoulder.x+.066+.063*balance,shoulder.y-.519+.204*down+.455*balance,
+        shoulder.z+.235-.08*down-.037*balance)
+      free.reach(target,-1.1+1.275*balance,.14+.39*balance,.76-.25*balance)
     }
     world.copy(centre).applyMatrix4(pelvis.parent!.matrixWorld)
     return 1
@@ -137,7 +192,8 @@ export function createEncounterPose(actor:Body){
     const support=pelvis.parent!
     support.updateWorldMatrix(true,false)
     scale.setFromMatrixScale(support.matrixWorld)
-    const sy=scale.y,sz=scale.z,sx=scale.x
+    if(item.handles)support.getWorldQuaternion(gripRotation).invert().multiply(item.handles.rotation)
+    else gripRotation.identity()
     const bob=(pelvis.position.y-.955)*.56
     const {coil,thrust,follow}=carryPoint(centre,item.kind,t,scale,bob)
     if(item.centre)support.worldToLocal(centre.copy(item.centre))
@@ -148,25 +204,21 @@ export function createEncounterPose(actor:Body){
       rotate(head,-.094*thrust,-.348*thrust+.245*coil,0)
       // Protract the collarbone with the throwing arm. Locking it down
       // twists the upper arm under the shirt and exposes the shoulder.
-      if(j['clavicle.R'])rotate(j['clavicle.R'],0,.526*thrust,0)
-      limbs[1].arm.reach(target.copy(centre).addScaledVector(pole.set(-1,0,0),.039/sx),
-        .14+1.03*coil+.214*thrust-.59*follow,.61-.53*follow,.555+1.18*coil)
+      if(j['clavicle.R'])rotate(j['clavicle.R'],0,.6*thrust,0)
+      limbs[1].arm.reach(canGrip(target),
+        .065-.59*follow,.26-.18*follow,.555+1.18*coil)
       if(item.phase!==undefined&&t>0){
         const assist=smooth(0,.175,t)*(1-smooth(.532,.931,t))
         limbs[0].arm.reach(target.set(.245+.094*thrust,.876+.325*assist+.127*thrust,.152+.249*coil+.035*thrust),
           -.976+.941*assist+.21*thrust,.53,.51)
       }
     }else{
-      const centreLift=bin?.286:.102
       const dip=(bin?.037:.018)+.067*coil-.019*thrust
       pelvis.position.y-=anchor*dip;pelvis.position.z+=anchor*(.052*thrust-.029*coil)
       rotate(spine,(bin?.138:.082)+.092*coil+.13*thrust,0,0)
       rotate(chest,.042+.047*thrust,0,0)
       rotate(head,-.13-.096*thrust,0,0)
-      for(const {s,arm} of limbs){
-        target.set(s*(.303+.052*follow)/sx,centre.y+centreLift/sy,centre.z+(bin?.02:0)/sz)
-        arm.reach(target,-.028+.096*coil-.428*follow,bin?.552:.638,.803)
-      }
+      reachHandles(item,1,1,0,follow,coil)
     }
     world.copy(centre).applyMatrix4(support.matrixWorld)
     return 1-smooth(.686,1,t)
@@ -190,7 +242,11 @@ export function createEncounterPose(actor:Body){
       fromKick.copy(priorKick);fromPitch=priorPitch;fromPlant.copy(priorPlant)
     }
     elapsed+=delta
-    const span=name==='counter'||name==='hit'||name==='dodge'?.086:name==='down'?.194:.126
+    // Blend the lead into its guard before the range step peaks. Residents
+    // use a separate reply path and retain their own timing.
+    const lead=name==='strike'&&p?.contact&&limbs[1].finger
+    const span=carry?.pickup?.direct ? .055 : lead ? .095 :
+      name==='counter'||name==='hit'||name==='dodge'?.086:name==='down'?.194:.126
     const alpha=smooth(0,span,elapsed)
     // A recoil reaches the shoulders before a raised foot can plant.
     const legAlpha=fromKick.lengthSq()>1e-8?smooth(0,.172,elapsed):alpha

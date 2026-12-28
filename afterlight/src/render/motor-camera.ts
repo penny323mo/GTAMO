@@ -1,3 +1,4 @@
+import {cameraDeck,shelter} from './camera-deck.ts'
 import {vehicleFootprint} from '../life/traffic.ts'
 import {Vector3,type PerspectiveCamera} from 'three'
 import type {Motor} from '../sim/motor.ts'
@@ -55,6 +56,7 @@ function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:
 export class MotorCamera{
   private items?:readonly Obstacle[]
   private extra?:readonly Obstacle[]
+  private deck?:ReturnType<typeof cameraDeck>
   private all:Solid[]=[]
   private near:Solid[]=[]
   private x=Infinity
@@ -68,6 +70,7 @@ export class MotorCamera{
   reset(){this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
   private select(items:readonly Obstacle[],extra:readonly Obstacle[],v:Car){
     if(this.items!==items||this.extra!==extra){
+      this.deck=cameraDeck(items)
       this.all=indexSolids(items).concat(indexSolids(extra))
       this.items=items;this.extra=extra;this.x=Infinity
     }
@@ -98,10 +101,18 @@ export class MotorCamera{
     const yaw=warm&&!look.chassis?this.yaw+clamp(wrap(look.yaw-this.yaw),-5.6*dt,5.6*dt):look.yaw
     const wantTilt=clamp(look.pitch+.155+.235*backing,.105,1.035)
     const nominal=this.pitch-this.lift
-    const tilt=warm?nominal+clamp(wantTilt-nominal,-2.35*dt,2.35*dt):wantTilt
-    const reach=warm?clamp(far,this.arm-dt*3.2,this.arm+dt*3.1):far
+    const requested=warm?nominal+clamp(wantTilt-nominal,-2.35*dt,2.35*dt):wantTilt
+    const covered=look.chassis?shelter(this.deck,v,yaw,far):0
+    // On a low approach shorten the arm before the back of the boom
+    // reaches a shoulder sign. Keep enough space to fit a narrow screen.
+    const underArm=v.length/2+Math.max(4.47,.42+v.width*.50/horizontal,.69+height*.55/vertical)
+    const span=far+(Math.min(far,underArm)-far)*covered
+    const reach=warm?clamp(span,this.arm-dt*3.2,this.arm+dt*3.1):span
     const pad=Math.max(.18,camera.near*Math.hypot(1,vertical,horizontal)+.055)
-    const aim=height*(bike?.644:.77)+(look.chassis?(bus?.24:.32):0)
+    const normalAim=height*(bike?.644:.77)+(look.chassis?(bus?.24:.32):0)
+    const aim=normalAim+(height*.54-normalAim)*covered
+    const low=Math.asin(clamp((2.46-height*.54)/reach,0,1))
+    const tilt=covered?Math.min(requested,wantTilt+(Math.min(wantTilt,low)-wantTilt)*covered):requested
     const attempt=(a:number,elevation:number,max:number,soft=false,full=false)=>{
       const sn=Math.sin(a),cs=Math.cos(a),rise=Math.sin(elevation),range=Math.cos(elevation)
       const relative=a-v.yaw
@@ -115,6 +126,8 @@ export class MotorCamera{
         }
       }
       if(soft)min=Math.max(min,this.arm-dt*3.2)
+      // Preserve the projected body bounds when the low arc needs a longer arm.
+      if(covered&&max<far)max=Math.min(far,Math.max(max,min+.035))
       if(min>max)return false
       const free=(arm:number)=>{
         eye.set(v.x-arm*sn*range,v.y+aim+arm*rise,v.z-arm*cs*range)
@@ -144,14 +157,14 @@ export class MotorCamera{
     // steering and the original static-solid camera authoritative. If a
     // canopy caps the arc, hold the last clear angle instead of snapping.
     if(traffic?.length||this.lift){
-      const target=trafficPitch(traffic??[],v,yaw,reach,aim,tilt)-tilt
+      const target=(trafficPitch(traffic??[],v,yaw,reach,aim,tilt)-tilt)*(1-covered)
       const smooth=(target-this.lift)*(1-Math.exp(-dt*11))
-      const lift=warm?Math.min(1.035-tilt,this.lift+clamp(smooth,-.74*dt,1.27*dt)):target
+      const lift=warm?Math.min((1-covered)*(1.035-tilt),this.lift+clamp(smooth,-.74*dt,1.27*dt)):target
       if(lift>.0001&&attempt(yaw,tilt+lift,reach,warm,true)){
         this.lift=lift;this.safe=true;return
       }
       const held=warm?Math.min(this.lift,this.pitch-tilt):0
-      if(held>.0001&&held<lift&&attempt(yaw,tilt+held,reach,true,true)){
+      if(!covered&&held>.0001&&held<lift&&attempt(yaw,tilt+held,reach,true,true)){
         this.lift=held;this.safe=true;return
       }
       this.lift=0

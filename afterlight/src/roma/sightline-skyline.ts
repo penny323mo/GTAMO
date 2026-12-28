@@ -1,10 +1,14 @@
 import {Group} from 'three'
 import type {Point} from '../world/types.ts'
+import {Form} from './furnish-form.ts'
+import {signs} from './sands-signs.ts'
+import {glazing,monteCarlo,mount,reflectedFronts} from './sands-glass.ts'
+import {arrivalWalls,crest,entries,sides} from './sands-frontage.ts'
 import {anchors} from './sightline-anchors.ts'
 import {edges,layer} from './sightline-kit.ts'
 import type {Batch,Inventory,Library} from './sightline-kit.ts'
 
-const gold=0xd4a54f,gunmetal=0x40454a,cap=0xbdbeb8,cream=0xe4d3aa
+const gunmetal=0x40454a,cap=0xbdbeb8,cream=0xe4d3aa
 const clockwise=Math.PI*2
 
 // Clip the round south pavilion from the upper envelope. OSM also includes
@@ -19,15 +23,6 @@ function northOf(points:Point[],cut:number){
   return output
 }
 
-function glazedRound(b:Batch,x:number,z:number,r:number,bottom:number,top:number,period:number){
-  b.cylinder(x,z,bottom,top,r,r,gold,'aurum')
-  for(let i=0;i<36;i++){
-    const a=clockwise*i/36,s=Math.sin(a),c=Math.cos(a)
-    b.box(x+s*r,(top+bottom)/2,z+c*r,.054,top-bottom,.105,i%3?0x997947:0x584a38,'alloy',a)
-    for(let y=bottom+period;y<top;y+=period)b.box(x+s*(r-.041),y,z+c*(r-.041),r*.176,.051,.073,0x9d814e,'alloy',a)
-  }
-}
-
 function fins(b:Batch,x:number,z:number,r:number,y:number){
   for(let i=0;i<16;i++){
     const a=clockwise*i/16
@@ -37,53 +32,87 @@ function fins(b:Batch,x:number,z:number,r:number,y:number){
   }
 }
 
-function southernLantern(b:Batch){
+function southernLantern(b:Batch,glass:Form,trim:Form){
   // Calibrated to the *high* round lantern behind the shorter, larger pavilion.
   // This is not the 116.7 m rectilinear tower and not the casino's northern corner.
   const x=318.96,z=-14.6,r=11.83
-  glazedRound(b,x,z,r,4.1,57.65,3.1)
-  b.cylinder(x,z,57.65,59.02,r,r+.22,0xe7e8df,'alloy')
-  b.cylinder(x,z,59.02,60.93,r+.21,15.12,0x888a89,'alloy')
-  b.cylinder(x,z,60.93,61.37,15.1,15.29,cap,'alloy')
+  glazing(glass,x,z,r,5.35,57.65,36,17)
+  trim.column(x,z,[[57.65,r],[59.02,r+.22]],0xe7e8df,36)
+  trim.column(x,z,[[59.02,r+.21],[60.93,15.12],[61.37,15.29]],0xaaaead,36)
   fins(b,x,z,7.59,61.3)
-  b.cylinder(x,z,64.36,64.92,10.95,11.41,0x878b8b,'alloy')
+  trim.column(x,z,[[64.36,10.95],[64.92,11.41]],0x878b8b,36)
   b.cylinder(x,z,64.92,65.45,11.41,11.57,cap,'alloy','sands:lantern')
   // Narrow black return and a recessed illuminated metal lattice against the gold glass.
-  b.box(x-r-.05,30.03,z-2.93,2.13,56.51,5.07,gunmetal,'reveal')
+  b.box(x-r-.05,31.8,z-2.93,2.13,52.95,5.07,gunmetal,'reveal')
   b.box(x-r-1.13,34.14,z-2.93,.13,44.29,3.82,0xb08751,'aurum')
   for(let i=0;i<7;i++)b.box(x-r-1.23,34.13,z-4.69+.59*i,.17,44.36,.085,0x6f624b,'alloy')
   for(let i=0;i<41;i++)b.box(x-r-1.24,12.25+i*1.08,z-2.93,.17,.072,3.92,0x75694e,'alloy')
   const sx=317.45,sz=4.12
-  b.cylinder(sx,sz,.12,4.68,15.43,15.49,0x283336,'window')
-  b.cylinder(sx,sz,4.65,5.32,15.62,15.86,cap,'alloy')
-  glazedRound(b,sx,sz,15.55,5.32,23.02,3.4)
-  b.cylinder(sx,sz,23.02,24.09,15.61,15.74,cream,'alloy')
-  b.cylinder(sx,sz,24.09,25.24,15.73,17.43,0x848987,'alloy')
-  b.cylinder(sx,sz,25.24,25.64,17.42,17.55,cap,'alloy')
+  trim.column(sx,sz,[[5.35,15.62],[6.02,15.86]],cap,36)
+  glazing(glass,sx,sz,15.55,6.02,23.02,36,5)
+  trim.column(sx,sz,[[23.02,15.61],[24.09,15.74]],cream,36)
+  trim.column(sx,sz,[[24.09,15.73],[25.24,17.43],[25.64,17.55]],0x999c9b,36)
+}
+
+// A Roma-only load still needs the skyline east of the museum. Keep the
+// surveyed crown heights and centres, without allocating a street atlas,
+// entrance hardware or collision for a parcel that isn't resident yet.
+function skylineDrums(b:Batch){
+  const x=318.96,z=-14.6
+  b.cylinder(x,z,5.35,57.65,11.83,11.83,0xc39a50,'aurum')
+  b.cylinder(x,z,57.65,59.02,11.83,12.05,cream,'alloy')
+  b.cylinder(x,z,59.02,61.37,12.04,15.29,cap,'alloy')
+  fins(b,x,z,7.59,61.3)
+  b.cylinder(x,z,64.36,64.92,10.95,11.41,0x878b8b,'alloy')
+  b.cylinder(x,z,64.92,65.45,11.41,11.57,cap,'alloy','sands:lantern')
+  const sx=317.45,sz=4.12
+  b.cylinder(sx,sz,5.35,23.02,15.55,15.55,0xb88947,'aurum')
+  b.cylinder(sx,sz,23.02,25.64,15.61,17.55,cap,'alloy')
+  const nx=362.34,nz=-252.55
+  b.cylinder(nx,nz,5.35,51.46,20.8,20.8,0xd0a356,'aurum')
+  b.cylinder(nx,nz,51.46,55.02,20.93,26.98,cap,'alloy')
+  fins(b,nx,nz,12.2,55)
+  b.cylinder(nx,nz,58.12,60.25,12.16,12.63,gunmetal,'window')
+  b.cylinder(nx,nz,60.25,61.8,12.63,15.83,cap,'alloy')
+  for(const [u,v,r,h] of [[x,z,11.83,57.65],[nx,nz,20.8,51.46],[sx,sz,15.55,23.02]]){
+    for(let i=0;i<36;i++){
+      const angle=clockwise*i/36
+      b.box(u+r*Math.sin(angle),(h+5.35)/2,v+r*Math.cos(angle),.085,h-5.35,.12,
+        i%3===0?0x665336:0x907546,'alloy',angle)
+    }
+  }
+}
+
+// The north/south split is tied to this exact audited ring order.
+function footprint(data:Inventory,id:number){
+  const measured=anchors[id],raw=data.get(id)?.points
+  return raw?.length===measured.length&&raw.every(([x,z],i)=>x===measured[i][0]&&z===measured[i][1])?raw:measured
 }
 
 export function sands(parent:Group,lib:Library,data:Inventory,visibleFromRoma:boolean){
   const base=data.get(164195448),wing=data.get(667429625),hotel=data.get(1201888817)
-  if(!visibleFromRoma&&!base&&!wing&&!hotel)return
+  const resident=base||wing||hotel||data.has(1418312721)
+  if(!visibleFromRoma&&!resident)return
   const group=layer(parent,'sands'),b=lib.batch(group,'sands')
-  const outer=base?.points??anchors[164195448],slab=hotel?.points??anchors[1201888817]
-  const tip=wing?.points??anchors[667429625]
-  const podium=base?.height??46.7,top=hotel?.height??116.7
-  b.polygon(northOf(outer,-4),0,23.01,0x353b43,'reveal')
-  b.polygon(northOf(outer,-14.1),23.01,podium,0x28333c,'window')
+  const outer=footprint(data,164195448),slab=footprint(data,1201888817),tip=footprint(data,667429625)
+  const podium=base?.height??46.7,highest=hotel?.height??116.7
+  const plan:Point[]=[...outer.slice(0,5),[350,-255],[362,-239],...outer.slice(20)]
+  b.polygon(northOf(plan,-4),5.35,23.01,0x353b43,'reveal')
+  b.polygon(northOf(plan,-14.1),23.01,podium,0x28333c,'window')
   // OSM's 667429625 overlaps the complex and does not carry a height.
   // Use its plan to fit the south flank and the salon bands, not a second solid hotel.
   for(const wall of edges(northOf(tip,-14.1))){
     if(wall.l<10||Math.abs(wall.u)>.9)continue
-    for(const y of [5.1,21.1,35.2,44.8])b.panel(wall,wall.l/2,y,.24,wall.l,.86,.6,0xb5af9d,'alloy')
+    for(const y of [5.87,21.1,35.2,44.8])b.panel(wall,wall.l/2,y,.24,wall.l,.86,.6,0xb5af9d,'alloy')
   }
+  arrivalWalls(b,!!base)
   for(const wall of edges(outer)){
-    if(base)b.wall(wall,wall.l/2,-.25,wall.l+.25,.56,23)
     if(wall.l<11||wall.z> -45)continue
     b.panel(wall,wall.l/2,18.8,.053,wall.l,22,.16,0xb98c4c,'aurum')
     for(const y of [5.43,30.1,45.71])b.panel(wall,wall.l/2,y,.17,wall.l,.71,.41,cap,'alloy')
   }
-  // Broader rectangular hotel with narrow projecting gold fins.
+  // Shallow roof wave nested between the full-height folded fins.
+  const top=highest-5.18
   b.polygon(slab,podium,top,0x8f7148,'aurum')
   for(const wall of edges(slab)){
     if(wall.l<5)continue
@@ -94,18 +123,30 @@ export function sands(parent:Group,lib:Library,data:Inventory,visibleFromRoma:bo
       b.panel(wall,wall.l/2,y,.11,wall.l,.18,.28,0x4a453e,'alloy')
       if(i%4===0)b.panel(wall,wall.l/2,y+.18,.172,wall.l,.106,.33,0xd9c299,'alloy')
     }
-    b.panel(wall,wall.l/2,top-4.26,.26,wall.l,7.52,.63,gunmetal,'window')
+    b.panel(wall,wall.l/2,top-2.87,.26,wall.l,4.82,.63,gunmetal,'window')
     b.panel(wall,wall.l/2,top-.23,.222,wall.l,.46,.716,cap,'alloy')
     if((wall.v<-.74||wall.u>.58)&&wall.l>15){
       for(let j=0;j<4;j++){
         const a=wall.l*.47+(j-1.5)*3.11
-        b.panel(wall,a,top/2,1.2,3.01,top,2.56,gunmetal,'alloy')
-        b.panel(wall,a,top/2-.74,2.51,2.27,top-5.81,.185,0xd3a251,'aurum')
-        b.panel(wall,a,top-.34,1.73,2.99,.67,3.64,cap,'alloy')
+        const out=1.3+.42*j
+        b.panel(wall,a,(highest+5.35)/2,out,3.01,highest-5.35,out*2+.15,gunmetal,'alloy')
+        b.panel(wall,a,(highest-.46)/2,out*2+.16,2.27,highest-11.16,.185,0xd3a251,'aurum')
+        b.panel(wall,a,highest-.34,out,2.99,.67,2*out+.42,cap,'alloy')
       }
     }
   }
-  southernLantern(b)
+  if(!resident){skylineDrums(b);return}
+  const glass=new Form(),trim=new Form()
+  const near=lib.batch(group,'sands',[322,-128,315])
+  monteCarlo(glass,trim)
+  entries(b,near,trim,!!base)
+  sides(b,near)
+  reflectedFronts(glass,near)
+  crest(trim,highest)
+  southernLantern(b,glass,trim)
+  signs(b,trim)
+  mount(b,glass,'glass',true)
+  mount(b,trim,'metal')
 }
 
 export function encore(parent:Group,lib:Library,data:Inventory,visibleFromRoma:boolean){

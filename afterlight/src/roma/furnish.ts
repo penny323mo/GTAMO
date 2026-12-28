@@ -8,6 +8,7 @@ import type {Obstacle} from '../sim/physics.ts'
 import {furnishingPlan} from './furnish-layout.ts'
 import type {FurnishingKind,FurnishingOptions,Location} from './furnish-layout.ts'
 import {Form} from './furnish-form.ts'
+import {trunkProfile} from '../render/tree-lens.ts'
 import {hardware,enamelTexture,enamelUV} from './furnish-hardware.ts'
 import {treeModel,sprayMaps,barkRelief} from './furnish-trees.ts'
 
@@ -115,11 +116,12 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
     batches.push({mesh,poses,distance,active:[]})
     root.add(mesh)
   }
-  const points=new Map<FurnishingKind,Pose[]>(),trees=new Map<number,Pose[]>()
+  const points=new Map<FurnishingKind,Pose[]>(),trees=new Map<number,(Pose&{collider:Obstacle})[]>()
   for(const point of plan){
     const {kind,x,y,z,yaw,size,variant}=point
     const [w,d,h]=dimensions[kind]
-    colliders.push({x,z,width:w*size,depth:d*size,base:y,height:h*size,yaw})
+    const collider={x,z,width:w*size,depth:d*size,base:y,height:h*size,yaw}
+    colliders.push(collider)
     const slot=points.get(kind)??[]
     slot.push(placement(point,'base'));points.set(kind,slot)
     if(kind==='tree'||kind==='sapling'){
@@ -128,7 +130,7 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
       const span=(type===3?1.95:4.18)*size
       canopy.push({x,z,width:span,depth:span,base:y+2.04*size,height:4.25*size,yaw:0})
       const collection=trees.get(type)??[]
-      collection.push(placement(point,'arbor'));trees.set(type,collection)
+      collection.push({...placement(point,'arbor'),collider});trees.set(type,collection)
     }else if(kind==='twin'||kind==='arm'){
       // Pass physical bulb centres to the existing game lighting rig. No extra point lights.
       const reach=kind==='arm'?2.069*size:0
@@ -153,6 +155,8 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
   if(!glass.empty)register('glass',glass.geometry(),lens,fixed,236,false)
   for(const [variant,poses] of trees){
     const tree=treeModel(variant,variant===3)
+    const addLens=trunkProfile(tree.trunk)
+    for(const pose of poses)addLens(pose.collider,pose.transform)
     const suffix=':'+variant
     register('bark'+suffix,tree.trunk,timber,poses,182,true)
     register('shoots'+suffix,tree.twigs,timber,poses,15,false)

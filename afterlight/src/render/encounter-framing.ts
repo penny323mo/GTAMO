@@ -2,6 +2,7 @@ import type {Vec3} from '../sim/physics.ts'
 import {clamp} from '../world/types.ts'
 
 type Look=Readonly<{yaw:number;pitch:number}>
+export type FramedLook=Look&{readonly returnTo?:Look}
 const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
 
 // A short orbit has a soft landing. Longer ones never outrun the real
@@ -41,7 +42,7 @@ export class EncounterFraming{
     this.priorYaw=undefined
     this.yaw=this.pitch=this.manual=this.grace=this.side=0
   }
-  update(dt:number,player:Readonly<Vec3>,look:Look,other:Readonly<Vec3>|undefined,aspect:number):Look{
+  update(dt:number,player:Readonly<Vec3>,look:Look,other:Readonly<Vec3>|undefined,aspect:number):FramedLook{
     dt=Number.isFinite(dt)?clamp(dt,0,.1):0
     const drag=this.priorYaw!==undefined&&
       (Math.abs(wrap(look.yaw-this.priorYaw))>1e-7||Math.abs(look.pitch-this.priorPitch)>1e-7)
@@ -82,6 +83,10 @@ export class EncounterFraming{
         this.pitch+=step(-this.pitch,2.32,8.5,dt)
       }
     }
-    return this.yaw||this.pitch?{yaw:look.yaw+this.yaw,pitch:look.pitch+this.pitch}:look
+    if(!this.yaw&&!this.pitch)return look
+    const yaw=look.yaw+this.yaw,pitch=look.pitch+this.pitch
+    // Ease back to the free view without continually restarting the manual
+    // orbit delay. A new player drag still cancels camera assistance at once.
+    return !this.manual&&!this.grace&&!active?{yaw,pitch,returnTo:look}:{yaw,pitch}
   }
 }

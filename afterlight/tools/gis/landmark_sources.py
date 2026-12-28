@@ -14,7 +14,38 @@ central=photo(186969705,'2026-03-20 11:29:43','2026-03-25T06:10Z',113.549215,22.
 sun='交通事務局 3548/2026 · 12 月 16 至 31 日 18C01 附近重鋪行人路，未核實圍封及完工。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278191'
 light='交通事務局 2882/2026 · 仙德麗街等照明維修及 12 月 29 至 31 日夜間改道安排，未有完工相。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=276855'
 bay='未核實站位改動及行人隧道工程完工後的白線和實際通行淨空'
+east_lake_notice='交通事務局 3740/2026 說明 2026-12-18 湖東街近金銀島臨時搬運，不能確認改建或拆卸。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278555'
+from_ramp=photo(187224742,'2026-03-20 10:42:46','2026-03-27T17:13Z',113.542701,22.187673,None,'CC0 1.0')
+arts_notice=('市政署 2026-07-01 公布藝園道路、園圃及圍欄優化。https://www.gov.mo/zh-hant/news/1248991/ '
+             '2026-09-30 公布行人通道工程完成，局部拆欄、更新鋪面及增加約 1,100 平方米綠化。'
+             '低亭高度、工程後外觀及通行淨闊待實測。https://www.gov.mo/zh-hant/news/1270410/')
+arts_pan=photo(187225583,'2026-03-20 11:05:06','2026-03-27T17:25:51Z',113.545907,22.189395,None,'CC0 1.0')
 sources={
+    'artsWest':reference('roma/arts-shelters','西端亭靠近水池，單層銀板和屋頂箱體有近照，近照早於通道工程，無實測高度或用途',arts_notice,[
+        photo(143140146,'2023-12-30 16:05:12','2023-12-30T14:16:57Z',113.545158,22.189031),
+        photo(143140151,'2023-12-30 16:05:35','2023-12-30T14:17:01Z',113.545258,22.189214)]),
+    'artsToilet':reference('roma/arts-shelters','JM22 名稱及位置已核對。當前開放狀態、牆面及出入口淨闊未核',arts_notice,[
+        photo(143140148,'2023-12-30 16:05:05','2023-12-30T14:16:57Z',113.545136,22.189014),
+        photo(143140239,'2023-12-30 16:08:49','2023-12-30T14:17:32Z',113.545831,22.189339),
+        photo(187225582,'2026-03-20 11:05:11','2026-03-27T17:25:52Z',113.545907,22.189395,None,'CC0 1.0')]),
+    'artsPlay':reference('roma/arts-shelters','遊樂區旁銀灰亭，有斜柱同形近照。藝園停車場節點不代表行車入口，內部功能未核',arts_notice,[
+        photo(143140252,'2023-12-30 16:08:13','2023-12-30T14:17:38Z',113.545656,22.189417),
+        arts_pan]),
+    'artsEast':reference('roma/arts-shelters','東端亭只見部份入口、側牆及屋頂，機位、出入口淨闊及外立面細節仍有偏差',arts_notice,[
+        photo(143140244,'2023-12-30 16:09:38','2023-12-30T14:17:34Z',113.545922,22.189500),
+        photo(187225598,'2026-03-20 11:07:04','2026-03-27T17:26:06Z',113.545896,22.189768,None,'CC0 1.0'),arts_pan]),
+    'ep6':reference('roma/west-gate','具名地塊及 8.8 米高度標籤已核對。由坡道只見部分石板牆、綠化、屋頂通風部件，背面、維修門及孔位待測',
+        east_lake_notice,[from_ramp]),
+    'westParcel':reference('roma/west-gate','無名、無實測高度，坡道護欄遮擋基部。小型構築物是否仍存在、用途和高度待核，暫估 3.2 米',
+        east_lake_notice,[from_ramp]),
+    'p4':reference('roma/west-gate','綠牌內容、弧形鋼架及玻璃已核對。欠工程後同視角相片、簷高、幕牆深度及地下動線實測',
+        '公共建設局 2026-12-12 公布概念設計競賽，無法證明 P4 已翻新。https://www.gov.mo/zh-hant/news/1288619/',[
+        photo(187224760,'2026-03-20 10:48:31','2026-03-27T17:13Z',113.542704,22.188246,None,'CC0 1.0'),
+        from_ramp]),
+    'sands':reference('roma/sands','北圓塔 61.8 米，南圓塔、落客簷及實體退台未有實測，欠近期同角度街景',
+        '交通事務局 2026-09-04 孫逸仙大馬路近金沙臨時限行，未確認現況。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=276105',[
+        photo('Macau_Fisherman%27s_Wharf_and_Sands_Macau_13-06-2025%281%29.jpg','2025-06-13 17:22:27','2025-06-13T15:15Z',113.560464,22.189006,262.05941770648),
+        photo('Wongwt_%E6%BE%B3%E9%96%80%E9%87%91%E6%B2%99%E5%A8%9B%E6%A8%82%E5%A0%B4_%2817260783366%29.jpg','2015-02-07 12:17','2015-05-04T09:33Z',113.555297,22.191992,None,'CC BY-SA 2.0')]),
     'guia':reference('roma/guia','炮台平台約 90 米，塔身採 15 米，其他資料列 18.3 米。未取得山體實測高程及近期同角度攝影',
         '未核實維修竣工狀態及臨時設施。https://geomatics.dsscu.gov.mo/images/geographical_geodetic_control/tripoints2/AB07.jpg'),
     'yoho':reference('roma/yoho','封頂記錄指地上 18 層，仲量聯行指逾 70 米。女兒牆高度 72.1 米、落客層及橋樑細部屬估算',
@@ -39,6 +70,13 @@ sources={
          photo(151229785,'2024-08-06 17:20:26','2024-08-06T14:37Z',113.543839,22.192019,145.20417391304),
          photo(137695457,'2023-09-16 15:19:38','2023-09-16T14:21Z',113.544075,22.191825,142.70809168738),
          photo(137695454,'2023-09-16 15:21:18','2023-09-16T14:21Z',113.543725,22.191131,349.61962890625)]),
+    'lakeview':reference('roma/lakeview','地塊及標籤高度已核對。29 與 30 層資料不一致，缺背面、轉角退台及屋簷實測，近照定位有偏差',
+        '市政署 2026-10-07 公布亞馬喇部分綠化帶重整，未核實完工後街角及通道。https://www.gov.mo/zh-hant/news/1272086/',[
+        photo(187224742,'2026-03-20 10:42:46','2026-03-27T17:13Z',113.542701,22.187673,None,'CC0 1.0'),
+        photo(187224761,'2026-03-20 10:49:59','2026-03-27T17:13Z',113.544000,22.189120,None,'CC0 1.0'),
+        photo(187224777,'2026-03-20 10:51:49','2026-03-27T17:14Z',113.543160,22.189086,None,'CC0 1.0'),
+        photo(187226980,'2026-03-20 11:01:35','2026-03-27T17:45Z',113.543767,22.189131,None,'CC0 1.0'),
+        photo(145592343,'2024-02-20 15:29:01','2024-02-20T14:02Z',113.543089,22.189383,241.63522355507)]),
     'kuong':reference('roma/kuong-fai','西側共牆、門框及地面折角深度未實測，北面被樹冠遮擋',
         '附近候車亭及電纜工程預計至 2027-01-03，未核實實際影響。https://www.dsat.gov.mo/dsat/croad_detail.aspx?id=278451',[
         photo(140954759,'2023-11-17 16:08:01','2023-11-17T11:43:14Z',113.551170,22.189033),
@@ -100,7 +138,22 @@ sources={
     'boc':reference('roma/boc-macau','大堂轉角和地形基準需現地核實',bay,[aerial]),
 }
 
+# The survey review and the later works update have independent dates.
+for key in ('artsWest','artsToilet','artsPlay','artsEast'):
+    sources[key]['worksUpdate']=dict(
+        agency='市政署 IAM',notice='https://www.gov.mo/zh-hant/news/1270410/',
+        published='2026-09-30T19:04:00+08:00',openingPerNotice='2026-10-01',
+        reviewed='2026-12-28',captured=None,inGame=False,
+        use='工程事實覆核，無採用公告圖像或版面',
+        gap='無四亭實測尺寸，局部拆欄、綠化邊界及鋪面逐段位置待測')
+
+
 def ref_for(name, way):
+    if name=='artsShelters':
+        return {405596035:'artsWest',405596040:'artsToilet',405596045:'artsPlay',405596046:'artsEast'}[way]
+    if name=='amaralPortals' and way==826813152:return 'p4'
+    if name=='streets' and way in (164195448,667429625,1201888817,1418312721):
+        return 'sands'
     if name in ('school','hangKei','streets','xian'):
         return 'central'
     if name=='coast':
