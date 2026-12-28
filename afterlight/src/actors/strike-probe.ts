@@ -4,10 +4,10 @@ import {Box3,Triangle,Vector3,type SkinnedMesh} from 'three'
 import type {Body} from './encounter-pose-ik.ts'
 import type {EncounterPose} from '../life/encounters-pose.ts'
 
-type ContactTarget='resident'|'torso'|'arms'|'shirt'
+type ContactTarget='resident'|'torso'|'arms'|'shirt'|'skin'
 const zones={
   resident:/^(head|chest|spine|pelvis)/,torso:/^(chest|spine|pelvis)$/,
-  arms:/^(Left|Right)(Arm|ForeArm|Hand)/,shirt:/^(Spine|Neck|Chest)/i
+  arms:/^(Left|Right)(Arm|ForeArm|Hand)/,shirt:undefined,skin:undefined
 }
 function measure(skin:SkinnedMesh,target:SkinnedMesh,hand:string,centre:Vector3,zone:ContactTarget='resident'){
   const ids=skin.geometry.attributes.skinIndex,other=target.geometry.attributes.skinIndex
@@ -26,10 +26,12 @@ function measure(skin:SkinnedMesh,target:SkinnedMesh,hand:string,centre:Vector3,
     fist.push(v);box.expandByPoint(v)
   }
   if(!fist.length)return
-  const points:Vector3[]=[],body:boolean[]=[]
+  // A slipping shoulder can clear the chest but still hit a sleeve.
+  // Polo and BodySkin include every triangle, including mixed-weight seams.
+  const points:Vector3[]=[],body:boolean[]=[],mask=zones[zone]
   for(let i=0;i<other.count;i++){
     points.push(target.getVertexPosition(i,new Vector3()).applyMatrix4(target.matrixWorld))
-    body.push(zones[zone].test(target.skeleton.bones[other.getX(i)].name))
+    body.push(!mask||mask.test(target.skeleton.bones[other.getX(i)].name))
   }
   const face=new Triangle(),p=new Vector3(),bounds=new Box3()
   let gap=Infinity,nearest=Infinity
@@ -71,8 +73,11 @@ export function strikeProbe(actor:Body,npc:Body,p?:EncounterPose,other?:Encounte
     measure(shoe,target,hand,foot.getWorldPosition(new Vector3()),'torso'):undefined
   const guarded=p?.action==='guard'&&p.stage==='active'
   const receiver=guarded?skin:actor.root.getObjectByName('Polo') as SkinnedMesh|undefined
-  const reply=other?.action==='strike'&&other.stage==='active'&&receiver?.isSkinnedMesh&&target?.isSkinnedMesh?
+  const shell=other?.action==='strike'&&other.stage==='active'&&receiver?.isSkinnedMesh&&target?.isSkinnedMesh?
     measure(target,receiver,'RightHand',j['hand.R']!.getWorldPosition(new Vector3()),guarded?'arms':'shirt'):undefined
+  // Keep both layers in replySurface when the contact recorder serialises the probe.
+  const reply=shell&&p?.action==='dodge'&&skin?.isSkinnedMesh&&target?.isSkinnedMesh?
+    {...shell,skin:measure(target,skin,'RightHand',j['hand.R']!.getWorldPosition(new Vector3()),'skin')}:shell
   return {surface,kick,reply,hand,bodyHook:!!p?.bodyHook,fold:!!other?.bodyHook,knuckle:knuckle?.toArray(),head:f('head'),left:f('hand.L'),right:f('hand.R'),
     lSole:f('foot.L'),rSole:f('foot.R'),phase:p?.phase,stagePhase:p?.stagePhase,
     heroYaw:actor.root.rotation.y,otherYaw:npc.root.rotation.y}

@@ -1,4 +1,5 @@
 import {Matrix4,Quaternion,Sphere,Vector3,type Bone,type SkinnedMesh} from 'three'
+import {absorbHit,reactHand,reactionTake,rollBody} from './reaction-take.ts'
 import {takeRebound} from './throw-response.ts'
 import {createEncounterPose,type EncounterCarry} from './encounter-pose.ts'
 import {Chain,clamp,mix,rotate,smooth,type Body} from './encounter-pose-ik.ts'
@@ -130,6 +131,7 @@ export function createNpcEncounterPose(actor:Body){
     const u=cover?clamp((recoilTime-contactTicks)/(contactTicks/p.activeEnd-contactTicks)):
       p.stage==='recovery'?clamp(p.stagePhase):0
     if(t===0||u===1)return
+    const take=prop?undefined:reactionTake(down,!cover||!!p.bodyHook,t,u)
     for(const item of saved)item.base.copy(item.bone.quaternion)
     start.copy(hip.position)
     for(const {leg,arm} of limbs){leg.capture();arm.capture()}
@@ -163,10 +165,17 @@ export function createNpcEncounterPose(actor:Body){
     spine.quaternion.slerp(q.identity(),drop)
     chest.quaternion.slerp(q.identity(),drop)
     head.quaternion.slerp(q.identity(),drop)
-    rotate(spine,-.236*shock-.246*lean-.073*roll+.39*push+breath,-.227*side*shock,.137*side*shock)
-    rotate(chest,-.194*shock+.107*lean-.114*roll+.139*push,-.121*side*shock,-.053*side*shock)
-    rotate(head,-.115*shock+.25*lean+.048*roll-.45*push,.135*side*shock+.097*roll,-.068*side*shock)
-
+    if(take&&!down){
+      // The local guard leans forward more than the source neutral stance.
+      if(cover)rotate(spine,-(p.bodyHook?.21:.168)*shock,0,0)
+      absorbHit(take,spine,chest,head,t,side,!!p.bodyHook)
+    }
+    else{
+      rotate(spine,-.236*shock-.246*lean-.073*roll+.39*push+breath,-.227*side*shock,.137*side*shock)
+      rotate(chest,-.194*shock+.107*lean-.114*roll+.139*push,-.121*side*shock,-.053*side*shock)
+      rotate(head,-.115*shock+.25*lean+.048*roll-.45*push,.135*side*shock+.097*roll,-.068*side*shock)
+      if(take)rollBody(take,spine,chest,head,t,u,-.859*lean-.737*roll)
+    }
     if(prop)rotate(spine,.34*(1-back)*shock,0,.30*lateral*shock)
     // Let the pelvis yield first, then close the arms over the ribs.
     // Keep the existing hit envelope and the same planted leg targets.
@@ -174,11 +183,6 @@ export function createNpcEncounterPose(actor:Body){
     // Absorb the impulse at the hips before returning to the guard. The
     // high hand stays at the temple while the near arm covers the flank.
     if(cover)hip.position.z-=.149*shock+.042*fold
-    if(fold){
-      rotate(spine,.388*fold,.059*side*fold,-.064*side*fold)
-      rotate(chest,.32*fold,.064*side*fold,.051*side*fold)
-      rotate(head,.188*fold,0,0)
-    }
     if(drop)hip.position.y=mix(hip.position.y,supportHeight()+floorY,drop)
     const reach=down?smooth(.039,.20,t)*(1-smooth(.553,.977,u)):0
     for(const {s,leg,arm,palm,grip} of limbs){
@@ -199,6 +203,7 @@ export function createNpcEncounterPose(actor:Body){
         target.y-=(.133+.082*s*side)*fold
         target.z+=.156*fold
       }
+      if(take)reactHand(take,target,s,side,t,u,down)
       if(brace)target.lerp(pole.set(x,.038+floor(ground,x,z),z),brace)
       q.copy(arm.rotation).slerp(palm,brace)
       // Ease into extension so the elbow doesn't snap straight near the

@@ -1,7 +1,8 @@
 import {PCFShadowMap, SRGBColorSpace, WebGLRenderer, PerspectiveCamera, Scene, ACESFilmicToneMapping} from 'three'
 import type {WebGPURenderer} from 'three/webgpu'
+import {FrameBudget,touchDisplay} from './frame-budget.ts'
 
-// setSize invalidates the drawing buffer. Coalesce toolbar, viewport and
+// Resizing invalidates the drawing buffer. Coalesce toolbar, viewport and
 // observer notifications until the paused street owns the canvas again.
 export function pausedFrame(){
   let width=0,height=0,density=0,pending=false
@@ -40,16 +41,30 @@ export async function display(canvas:HTMLCanvasElement){
   const scene=new Scene()
   const camera=new PerspectiveCamera(60,1,.055,6200)
   const backdrop=pausedFrame()
-  const resize=()=>{
-    const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio,2)
-    const density=backdrop.density
+  const budget=new FrameBudget()
+  let automatic=false
+  const fit=()=>{
+    const w=canvas.clientWidth,h=canvas.clientHeight,ratio=budget.ratio
     if(!backdrop.resize(w,h,ratio))return
     camera.aspect=w/h
     camera.fov=w/h<.78?69:w/h>1.85?56:59
     camera.updateProjectionMatrix()
-    if(density!==ratio)renderer.setPixelRatio(ratio)
-    renderer.setSize(w,h,false)
+    renderer.setDrawingBufferSize(w,h,ratio)
   }
+  const resize=()=>{
+    budget.configure(devicePixelRatio,touchDisplay(),automatic)
+    fit()
+  }
+  function setAutomatic(value:boolean){
+    if(automatic===value)return
+    automatic=value
+    resize()
+  }
+  function trackFrame(now:number){
+    if(budget.sample(now))fit()
+  }
+  const pointer=matchMedia('(pointer:coarse)')
+  pointer.addEventListener('change',resize)
   window.addEventListener('resize',resize)
   window.visualViewport?.addEventListener('resize',resize)
   window.addEventListener('pageshow',backdrop.invalidate)
@@ -57,7 +72,8 @@ export async function display(canvas:HTMLCanvasElement){
   const observer=new ResizeObserver(resize)
   observer.observe(canvas)
   resize()
-  return {scene,camera,renderer,backend,backdrop,dispose(){
+  return {scene,camera,renderer,backend,backdrop,setAutomatic,trackFrame,resetTiming:()=>budget.reset(),dispose(){
+    pointer.removeEventListener('change',resize)
     window.removeEventListener('pageshow',backdrop.invalidate)
     canvas.removeEventListener('webglcontextrestored',backdrop.invalidate)
     observer.disconnect();window.removeEventListener('resize',resize)

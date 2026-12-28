@@ -140,7 +140,9 @@ export class MotorCamera{
       let arm=max
       if(!free(max)){
         if(full||!free(min))return false
-        for(let n=0;n<8;n++){
+        // The interval shrinks between the first fit and the spring update.
+        // Keep the position tolerance sub-millimetre for a normal car boom.
+        for(let n=0;n<12;n++){
           const mid=(min+max)/2
           if(free(mid))min=mid
           else max=mid
@@ -172,10 +174,18 @@ export class MotorCamera{
     // Prefer the requested bearing. Staying below branches can be better
     // than jumping to the other side of the street.
     this.safe=attempt(yaw,tilt,reach,warm)||
+      // A lower pitch may fit only on a much shorter arm. Returning to it
+      // every tick eventually loses the bumper, then the fallback kicks the
+      // eye back up. Keep the previous clear arc while the low route is
+      // blocked. Recheck it against the current heading and all solids.
+      warm&&look.chassis&&!covered&&tilt!==this.pitch&&attempt(yaw,this.pitch,this.arm,true,true)||
       warm&&!look.chassis&&attempt(this.yaw,this.pitch,Math.max(reach,this.arm),true)||
       warm&&attempt(yaw,tilt,reach)
     if(this.safe)return
-    for(const offset of angles)for(const e of [tilt,.22,.5,.73,.96,1.29]){
+    // For an offset fallback, solve from the requested angle. Feeding the
+    // last emergency pitch into the scan can create the same loop to one side.
+    const fallback=look.chassis&&!covered?wantTilt:tilt
+    for(const offset of angles)for(const e of [fallback,.22,.5,.73,.96,1.29]){
       if(attempt(yaw+offset,e,Math.max(reach,far))){this.safe=true;return}
     }
     // Confined to a covered bay. Avoid an old eye from another district.

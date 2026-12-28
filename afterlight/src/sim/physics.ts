@@ -13,6 +13,7 @@ export class Physics {
   private person=this.world.createCollider(R.ColliderDesc.capsule(.56,.31))
   private solids=new Map<number,Obstacle>()
   private bodies:R.Collider[]=[]
+  private parking:{box:Obstacle;prior:Obstacle;body:R.Collider|undefined}[]=[]
   private shape='person'
   private center=.87
   private standing=.87
@@ -31,17 +32,43 @@ export class Physics {
     this.motor.setSlideEnabled(true)
     this.world.step()
   }
-  replace(items:Obstacle[]){
+  private insert(box:Obstacle){
+    const h=box.height??32
+    if(h<=0||box.width<=0||box.depth<=0)return
+    const body=this.world.createCollider(R.ColliderDesc.cuboid(box.width/2,h/2,box.depth/2)
+      .setTranslation(box.x,(box.base??0)+h/2,box.z).setRotation(rotation(box.yaw)))
+    this.solids.set(body.handle,box)
+    return body
+  }
+  replace(items:Obstacle[],parking?:ReadonlySet<Obstacle>){
     for(const b of this.bodies)this.world.removeCollider(b,false)
-    this.bodies=[];this.solids.clear()
+    for(const slot of this.parking)if(slot.body)this.world.removeCollider(slot.body,false)
+    this.bodies=[];this.solids.clear();this.parking=[]
     for(const box of items){
-      const h=box.height??32
-      if(h<=0 || box.width<=0 || box.depth<=0)continue
-      const b=this.world.createCollider(R.ColliderDesc.cuboid(box.width/2,h/2,box.depth/2)
-        .setTranslation(box.x,(box.base??0)+h/2,box.z).setRotation(rotation(box.yaw)))
-      this.bodies.push(b);this.solids.set(b.handle,box)
+      const body=this.insert(box)
+      // Also remember disabled bays. A streamed district can arrive while
+      // their car is being driven and has no static collider.
+      if(parking?.has(box))this.parking.push({box,prior:{...box},body})
+      else if(body)this.bodies.push(body)
     }
     this.world.step()
+  }
+  refreshParking(){
+    let changed=false
+    for(const slot of this.parking){
+      const {box,prior,body}=slot
+      if(box.height===prior.height&&box.x===prior.x&&box.z===prior.z&&box.base===prior.base&&
+        box.width===prior.width&&box.depth===prior.depth&&box.yaw===prior.yaw)continue
+      if(body){
+        this.solids.delete(body.handle)
+        this.world.removeCollider(body,false)
+      }
+      slot.body=this.insert(box)
+      slot.prior={...box}
+      changed=true
+    }
+    // New sight and clearance queries run on the same tick as boarding.
+    if(changed)this.world.step()
   }
   isClear(x:number,y:number,z:number,radius=this.radius+.01){
     const hit=this.world.intersectionWithShape({x,y:y+this.standing,z},rotation(0),new R.Capsule(this.standing-radius,radius),

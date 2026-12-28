@@ -33,7 +33,18 @@ const code=['src/sim/physics.ts','src/sim/walk.ts','src/actors/lead.ts','src/act
   'src/actors/locomotion.ts','src/actors/appearance.ts','src/actors/body.ts','src/actors/sculpt.ts','src/actors/ink.ts',
   'src/actors/foot-clearance.ts','src/actors/tread-contact.ts','src/actors/gait-reference.ts',
   'src/actors/recorded-stride.ts','src/actors/stride-keys.ts']
-const fingerprints=async root=>Object.fromEntries(await Promise.all([...assets,...code].map(async name=>[name,await digest(join(root,name))])))
+const fingerprints=async root=>{
+  const files=[...assets,...code]
+  if((await readFile(join(root,'src/actors/locomotion.ts'),'utf8')).includes('./travel.ts'))
+    files.push('src/actors/travel.ts','src/actors/travel-keys.ts')
+  if(files.includes('src/actors/travel.ts')&&(await readFile(join(root,'src/actors/travel.ts'),'utf8')).includes('./travel-animations.ts'))
+    files.push('src/actors/travel-animations.ts')
+  if((await readFile(join(root,'src/actors/locomotion.ts'),'utf8')).includes('./travel-run.ts'))
+    files.push('src/actors/travel-run.ts')
+  if((await readFile(join(root,'src/actors/person.ts'),'utf8')).includes('./jump.ts'))
+    files.push('src/actors/jump.ts','src/actors/jump-keys.ts')
+  return Object.fromEntries(await Promise.all(files.map(async name=>[name,await digest(join(root,name))])))
+}
 const readJSON=async file=>JSON.parse(await readFile(file,'utf8'))
 const save=async(name,payload)=>writeFile(join(out,name),JSON.stringify(payload,null,2)+'\n',{flag:'wx'})
 const ffmpeg=(...argv)=>execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-nostdin','-n','-filter_threads','2','-filter_complex_threads','2',...argv],{stdio:'inherit'})

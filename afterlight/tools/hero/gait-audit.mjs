@@ -19,7 +19,7 @@ async function bytes(path){
  hashes[path]=createHash('sha256').update(b).digest('hex')
  return b
 }
-for(const n of ['appearance','body','lead','sculpt','humanoid','locomotion','person'])await bytes('src/actors/'+n+'.ts')
+for(const n of ['appearance','body','lead','sculpt','humanoid','locomotion','person','jump','jump-keys','travel','travel-keys','recorded-stride','stride-keys'])await bytes('src/actors/'+n+'.ts')
 await bytes('src/render/chase.ts')
 const loader=new GLTFLoader()
 loader.register(()=>({name:'skipTextureDecode',loadTexture:()=>Promise.resolve(new Texture())}))

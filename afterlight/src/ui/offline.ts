@@ -77,6 +77,15 @@ export async function enableOffline(){
       const html=ok[Object.keys(version.files).indexOf('index.html')]
       if(!stamp||!html||!(await html.text()).includes('<meta name="afterlight-release" content="'+stamp+'">'))
         throw Error('The open document belongs to another release')
+      // Use the active document's verified build. A worker waiting to install
+      // can already have a different release at the same network URL.
+      if(version.version!==import.meta.env.VITE_GAME_VERSION||!/^[a-f0-9]{20}$/.test(result.build))
+        throw Error('Unexpected menu version')
+      for(const id of ['titleVersion','pauseVersion']){
+        const mark=el(id)
+        mark.textContent='v'+version.version+' · '+result.build.slice(0,8)
+        mark.title='GTAmo '+version.version+' · '+result.build
+      }
       show('ready','可離線遊玩 · '+result.build.slice(0,8))
       return result.build
     }

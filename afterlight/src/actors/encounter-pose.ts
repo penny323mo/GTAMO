@@ -2,6 +2,7 @@ import {Quaternion,Vector3,type Bone} from 'three'
 import type {EncounterPose} from '../life/encounters-pose.ts'
 import {Arm,Chain,clamp,mix,rotate,smooth,type Body,type Side} from './encounter-pose-ik.ts'
 
+import {createDefence} from './defence-take.ts'
 import {createReplyMotion} from './reply-contact.ts'
 import {createStrikeMotion} from './strike-motion.ts'
 import {carryPoint,scoop,THROW_RELEASE,type EncounterCarry} from './encounter-pose-carry.ts'
@@ -39,12 +40,13 @@ export function createEncounterPose(actor:Body){
   }
   function reset(){
     restore()
-    front=Infinity;aimedKick=false;wrote=false;previous='';elapsed=lastPhase=priorPitch=0;priorKick.set(0,0,0);priorPlant.set(0,0,0)
+    front=Infinity;aimedMove=false;wrote=false;previous='';elapsed=lastPhase=priorPitch=0;priorKick.set(0,0,0);priorPlant.set(0,0,0)
   }
   const strike=createStrikeMotion(actor,limbs,kick)
   const reply=createReplyMotion(actor,limbs)
+  const defence=createDefence(actor,limbs)
   const size=new Vector3()
-  let front=Infinity,kickSide=-1,aimedKick=false
+  let front=Infinity,kickSide=-1,aimedMove=false
   function respond(p:EncounterPose){
     const t=p.stagePhase,r=p.stage==='recovery'?1-smooth(0,1,t):1
     const anchor=1-smooth(.02,.25,actor.motion?.speed??0)
@@ -72,6 +74,7 @@ export function createEncounterPose(actor:Body){
       for(const {s,arm} of limbs)arm.reach(target.set(.319*s,1.13-.11*s,.19+.052*s),.375,.56,.74)
       return r
     }
+    if(defence&&(p.action==='guard'||p.action==='dodge'))return defence(p,anchor)
     const dodge=p.action==='dodge'?1:0
     pelvis.position.x-=.112*dodge*anchor
     pelvis.position.y-=(.052+.155*dodge)*anchor
@@ -230,10 +233,11 @@ export function createEncounterPose(actor:Body){
     // Two taps can produce consecutive moves of the same type with no
     // intervening idle tick. Only talk and a held guard are cyclic.
     const phase=carry?.phase??p?.phase??0
-    // A retreating resident releases the aim. Keep the current raised knee
-    // and support position while blending into an untargeted recovery.
-    const lost=aimedKick&&name==='kick'&&!p?.contact&&p?.obstacle===undefined
-    aimedKick=name==='kick'&&!!p?.contact
+    // A retreating resident releases the aim. Carry the current stance
+    // into the untargeted arc without snapping the head or the lead foot.
+    const lost=aimedMove&&name===previous&&phase>=lastPhase&&!p?.contact&&
+      (name==='strike'||p?.obstacle===undefined)
+    aimedMove=(name==='kick'||name==='strike')&&!!p?.contact
     const changed=lost||previous!==name||(phase<lastPhase&&name!=='talk'&&name!=='guard')
     lastPhase=phase
     const delta=Number.isFinite(dt)?clamp(dt,0,.25):0

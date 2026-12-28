@@ -200,3 +200,94 @@ test('a nearby conversation partner moving sideways remains in front during a bl
  assert.equal(f.play.encounters.hud.targetHp,16)
  assert.equal(f.keys.yaw,Math.PI/2)
 })
+
+function crossingFighter(f){
+ const p=f.player
+ p.x=27.19;p.z=-10.56;p.yaw=f.keys.yaw=Math.PI/2
+ const n={id:1181122989,x:27.5735,y:p.y,z:-9.69,yaw:-Math.PI/2,visible:true,activity:'walk',speed:1.56}
+ f.people.push(n);f.tick()
+ // StreetLife moves the resident once before the first windup frame.
+ n.x-=n.speed/60
+ return n
+}
+
+for(const delay of [16,23,29])test('a buffered side combo keeps the actual first contact bearing at recovery '+delay,t=>{
+ const f=fixture(t),n=crossingFighter(f)
+ f.tick(1,'KeyF')
+ for(let i=0;i<10;i++){n.x-=1.56/60;f.tick()}
+ n.speed=0
+ for(let hit=1;hit<=5;hit++){
+  const {targetHp,impact}=f.play.state(),pose=f.play.encounters.playerPose
+  assert.equal(impact?.chain,hit)
+  assert.equal(targetHp,Math.max(0,60-14*hit))
+  assert.equal(!!pose.offhand,hit%2===0)
+  assert.equal(!!pose.bodyHook,hit===3)
+  assert.equal(f.keys.yaw,Math.PI/2)
+  if(hit===5)break
+  f.tick(delay-11);f.tick(1,'KeyF');f.tick(40-delay)
+ }
+ assert.ok(f.play.state().impact.down)
+})
+
+for(const mode of ['first','turn','range','wall'])test('a side follow-up cannot manufacture a contact after '+mode,t=>{
+ const f=fixture(t),n=crossingFighter(f)
+ if(mode==='first'){
+  n.x=27.2875;f.tick(1,'KeyF');f.tick(12)
+  assert.equal(f.play.state().impact,undefined);return
+ }
+ f.tick(1,'KeyF')
+ for(let i=0;i<10;i++){n.x-=1.56/60;f.tick()}
+ assert.equal(f.play.state().impact.chain,1)
+ f.tick(9);f.tick(1,'KeyF')
+ if(mode==='turn')f.keys.yaw=Math.PI
+ if(mode==='range')n.z+=2
+ if(mode==='wall')f.world.replace([{x:27.25,z:-10.1,width:3,depth:.16,y:0,height:3,yaw:0}])
+ f.tick(20)
+ assert.ok((f.play.state().impact?.chain??0)<2)
+ assert.notEqual(f.play.state().targetHp,32)
+})
+
+for(const mode of ['nearer','slot reused','departed'])test('a side-facing follow-up stays with its actual opponent, '+mode,t=>{
+ const f=fixture(t),n=crossingFighter(f)
+ f.tick(1,'KeyF')
+ for(let i=0;i<10;i++){n.x-=1.56/60;f.tick()}
+ assert.equal(f.play.state().impact.id,n.id)
+ f.tick(9);f.tick(1,'KeyF')
+ const passer={...n,id:mode==='slot reused'?n.id:555,x:27.2,z:-9.84}
+ f.people.push(passer)
+ if(mode!=='nearer')f.people.shift()
+ f.tick(20)
+ const hit=f.play.state().impact
+ if(mode==='nearer'){
+   assert.equal(hit?.id,n.id)
+   assert.equal(hit?.chain,2)
+   assert.equal(f.play.state().targetHp,32)
+ }else{
+   assert.ok(!hit||hit.chain===1&&hit.id===n.id)
+   assert.equal(f.play.encounters.holds(passer.id),false)
+ }
+})
+
+for(const action of ['kick','dodge','guard'])test('a strike leaving recovery cannot swivel a '+action+' at a side target',t=>{
+ const f=fixture(t),n=crossingFighter(f)
+ f.tick(1,'KeyF')
+ for(let i=0;i<10;i++){n.x-=1.56/60;f.tick()}
+ assert.equal(f.play.state().impact.id,n.id)
+ assert.equal(f.play.state().targetHp,46)
+ if(action==='kick'){
+   f.tick(9);f.tick(1,'KeyG');f.tick(10)
+ }else{
+   f.tick(19)
+   if(action==='guard')f.held.add('KeyQ')
+   f.tick(1,...(action==='dodge'?['KeyC']:[]))
+ }
+ const pose=f.play.encounters.playerPose
+ assert.equal(pose?.action,action)
+ if(action==='kick'){
+   f.tick(18)
+   assert.equal(f.play.state().targetHp,46)
+   assert.notEqual(f.play.state().impact?.kind,'kick')
+ }
+ assert.equal(pose.yaw,f.keys.yaw)
+ assert.equal(f.keys.yaw,Math.PI/2)
+})

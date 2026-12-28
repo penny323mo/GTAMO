@@ -2,6 +2,7 @@ import type {StreetReceipt,StreetProgress} from '../persistence/street-save.ts'
 import {findWalk,journeyStart,walks,type Walk} from '../world/walks.ts'
 import {guidePages} from './guide-index.ts'
 import {el} from './input.ts'
+import {touchDisplay} from '../render/frame-budget.ts'
 
 export const districts=guidePages[0]
 export const freshProgress=(stop:Walk):StreetProgress=>({cash:300,damage:0,stop:stop.id})
@@ -10,14 +11,18 @@ export function resumeAt(receipt:StreetReceipt,started:boolean){
   return walk&&journeyStart(walk)
 }
 type Store=Pick<Storage,'getItem'|'setItem'>
-export type Options={time:number;rain:number;look:number}
+type NumericOptions={time:number;rain:number;look:number}
+export type Options=NumericOptions&{fullResolution?:true}
 const defaults:Options={time:15.9,rain:0,look:1}
 const config='gtamo.options.v1',firstPlay='gtamo.roma.v1'
 export function readOptions(storage?:Store):Options{
   try{
     const row=JSON.parse((storage??localStorage).getItem(config)??'{}')
-    if([11,15.9,19.2].includes(row.time)&&[0,1].includes(row.rain)&&[.7,1,1.35].includes(row.look))
-      return {time:row.time,rain:row.rain,look:row.look}
+    if([11,15.9,19.2].includes(row.time)&&[0,1].includes(row.rain)&&[.7,1,1.35].includes(row.look)){
+      const options:Options={time:row.time,rain:row.rain,look:row.look}
+      if(row.fullResolution===true)options.fullResolution=true
+      return options
+    }
   }catch{/* Blocked storage and old formats use the original street defaults. */}
   return {...defaults}
 }
@@ -41,11 +46,18 @@ const mark=(b:HTMLElement,yes:boolean)=>b.setAttribute('aria-pressed',String(yes
 export function optionsDialog(current:Options,apply:(value:Options,stored:boolean)=>void,closed?:()=>void){
   const dialog=el<HTMLDialogElement>('gameOptions'),next={...current}
   for(const row of dialog.querySelectorAll<HTMLElement>('[data-option]')){
-    const key=row.dataset.option as keyof Options
+    const key=row.dataset.option as keyof NumericOptions
     const buttons=row.querySelectorAll<HTMLButtonElement>('button')
     const update=()=>buttons.forEach(b=>mark(b,Number(b.dataset.value)===next[key]))
     for(const b of buttons)b.onclick=()=>{next[key]=Number(b.dataset.value);update()}
     update()
+  }
+  const auto=el<HTMLInputElement>('autoResolution')
+  el('resolutionSetting').hidden=!touchDisplay()||document.body.dataset.focus==='lab'
+  auto.checked=!current.fullResolution
+  auto.onchange=()=>{
+    if(auto.checked)delete next.fullResolution
+    else next.fullResolution=true
   }
   dialog.onclose=()=>closed?.()
   button('cancelOptions').onclick=()=>dialog.close()

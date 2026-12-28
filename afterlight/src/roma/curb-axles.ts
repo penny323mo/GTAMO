@@ -3,12 +3,12 @@ import {Loft,type Point,tau} from './parked-geometry.ts'
 
 /** Moving parts are requested only while driving. The parked build still
  * writes the original triangles directly into one stream per finish. */
-type Wheel={x:number;r:number;z:number;tyre:Loft;jaw:Loft}
-export type Axles={wheels:Wheel[];fork:Loft;control:Loft;pivot:Point}
+type Wheel<T>={x:number;r:number;z:number;tyre:T;jaw:T}
+export type Axles<T=Loft>={wheels:Wheel<T>[];fork:T;control:T;pivot:Point}
 export const axles=():Axles=>({wheels:[],fork:new Loft(2),control:new Loft(2),pivot:[0,0,.477]})
-type Fit=(part:Loft,parent:Group,x:number,y:number,z:number)=>void
+type Fit<T>=(part:T,parent:Group,x:number,y:number,z:number)=>void
 
-export function articulate(parts:Axles,root:Group,fit:Fit,bike:boolean){
+export function articulate<T>(parts:Axles<T>,root:Group,fit:Fit<T>,bike:boolean){
  const control=new Group()
  control.name='driver-control'
  control.position.set(...parts.pivot)

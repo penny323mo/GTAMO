@@ -15,6 +15,11 @@ assert.equal(manifest.name,ver.game)
 assert.equal(manifest.short_name,ver.game)
 assert.equal(manifest.id,'./')
 assert.ok(html.includes('<title>GTAmo</title>'))
+assert.match(ver.version,/^\d+\.\d+\.\d+$/)
+for(const id of ['titleVersion','pauseVersion']){
+  assert.equal(html.split('<small class="menuVersion" id="'+id+'">v'+ver.version+'</small>').length,2,
+    'Missing or stale menu version: '+id)
+}
 assert.ok(html.includes('name="apple-mobile-web-app-title" content="GTAmo"'))
 assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="./touch.png"'))
 assert.ok(html.includes('src="./assets/macao-dusk.webp"'))

@@ -43,13 +43,18 @@ function collarSupport(mesh:SkinnedMesh){
   const a=new Vector3(),v=a.clone()
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-    if(y<1.4||y>1.553||Math.abs(x)>.18)continue
+    if(y<1.318||y>1.553||Math.abs(x)>.18)continue
     // The rear shoulder blades are covered by the shirt. Give the collar
     // a few millimetres of turning room at the base of the neck.
     const blade=smooth(1.397,1.438,y)*(1-smooth(1.459,1.49,y))*
       (1-smooth(.084,.117,Math.abs(x)))*(1-smooth(-.057,-.028,z))
-    p.setZ(i,z+.012*blade)
-    const band=smooth(1.401,1.472,y)*(1-smooth(.11,.159,Math.abs(x)))
+    // Leave a little ease under the sewn shoulder as it rolls forward.
+    // Taper to zero before the collar, the upper arm and the neck seam.
+    const cap=smooth(.071,.108,Math.abs(x))*(1-smooth(.158,.18,Math.abs(x)))*
+      smooth(1.318,1.408,y)*(1-smooth(1.48,1.504,y))
+    p.setY(i,y-.008*cap)
+    p.setZ(i,z+.012*blade-.11*z*cap)
+    const band=smooth(1.401,1.472,y)*(1-smooth(.074,.126,Math.abs(x)))
     let chest=-1,arm=-1
     for(let k=0;k<4;k++){
       const name=names[j.getComponent(i,k)]

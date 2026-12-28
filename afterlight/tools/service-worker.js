@@ -46,7 +46,9 @@ function gameWindow(url){
 // Bind the resulting window (and its map worker) before returning any bytes.
 // A hashed browser client ID survives worker suspension without recording URLs,
 // user data or messages. Retire the binding cache on natural activation.
-const frontDoor=new URL(root).pathname.endsWith('/play/')
+const scopePath=new URL(root).pathname
+const siteRoot=scopePath==='/'||scopePath==='/GTAMO-play/'
+const frontDoor=siteRoot||scopePath.endsWith('/play/')
 const sessions=prefix+'views:'+BUILD
 const resident={build:BUILD,cache:current,files:FILES,paths}
 const assigned=new Map()
@@ -59,6 +61,24 @@ const legacy=new Map([
   ['9a58ccf24d9d153228f1','b893d379e13b96563a45fde599e1047058ed4fd340e270efc808e30aef110f57'],
   ['b1695632022f45f315ab','10217e6a48c065cf1d083008dcb4bf85b578dfcefb19a7cd0f8b1b49cb104437']
 ])
+// A bookmark at the host root used a cache-first worker long before the
+// dedicated play entry existed. Only these sealed root deployments spoke
+// that protocol. Never opt an immutable child URL into this migration.
+if(siteRoot)for(const [build,hash] of [
+  ['a670592f53a88009eddd','05fe74809f91667610af6b1029a699f935b69de76f9c33329507cf7808e0e1be'],
+  ['0a07a45bec1fd9fa9372','83643b541972092eeadeecda463e44e318902076ed8802ce15adbc061d16d608'],
+  ['ec4d1d96847cd2e6606b','f4021f269edea4f6d918ce9b95d5b2704286408f2d830b5c17a9a127f95cd698'],
+  ['b36e38c5c577cb3afa1f','3996bcde9e87517047883080d0d715164361f8e536c3557be62a0f524337641d'],
+  ['20ad03e9fbaa93a7a139','3de366b603398846235ad78bf5a1e1b917c937bb0a1426e734a19ea9dcbc907a'],
+  ['3a9f2230c303454968e1','038aabb7cad927e2bed016c0738a06aef7b9516f5ca8b0cc0383986c75c9fb31'],
+  ['93b044860d509624a63e','eab4c2c5bd29296b30cc9ee0592cf7818480e614dc949e9a844222ab3d3fafff'],
+  ['df89e32d6273c63988ae','5a723148c2b9268da11654aede8bc62176ffec7decd4adaeca8c84b6dd9c38ab'],
+  ['249b7af328f4891b189c','a07612bf4d2abf293b04d9d8cfc7a74c8f8af0ad79bcc128b2196006c053a844'],
+  ['a98018d23c091c19bb0c','e72354c0fe60f4ef99686d53ed904cd7562ad8c1837ac8959e317f500b3ec6dd'],
+  ['fb36110d203748dc8985','d47ee5f035ed5a550ae224395e7c0eddc9676db2882f4c07414fa69184ef5df1'],
+  ['a38ff6e0d5dfe4bb8911','9aa3b7bbc5d6857f10021047a4fc77b21de646f642b59313e5a7aceaf2d55a9e'],
+  ['cc3172a147e8f0793c00','59f320cc18b5209d58b8700347f5f5dbcc3d41d517063166042910091ad65119']
+])legacy.set(build,hash)
 const marker=new URL('.view/initial',root).href
 let prior
 async function defaultView(){
@@ -69,8 +89,11 @@ async function defaultView(){
     if(!row)return resident
     const data=await row.json()
     if(!legacy.has(data.build)||legacy.get(data.build)!==data.digest)throw Error('Invalid migration')
-    return readRelease(data)
-  })()
+    // Keep the pin even if the browser has evicted its archive. An unknown
+    // client must never silently switch to the active release.
+    try{return await readRelease(data)}
+    catch{return {cache:prefix+data.build,unavailable:true}}
+  })().catch(error=>{prior=undefined;throw error})
   return prior
 }
 async function verifiedHandoff(){
@@ -78,7 +101,7 @@ async function verifiedHandoff(){
   // An earlier installer may be stranded behind the same old controller.
   // It has never served a window, and the browser will supersede it.
   if(waiting&&(waiting.state!=='installed'||waiting.scriptURL!==new URL('sw.js',root).href))return
-  if(!['/play/','/GTAMO-play/play/'].includes(new URL(root).pathname)||
+  if(!siteRoot&&!['/play/','/GTAMO-play/play/'].includes(scopePath)||
     !active||active.state!=='activated'||
     active.scriptURL!==new URL('sw.js',root).href||
     typeof FetchEvent==='undefined'||!('resultingClientId' in FetchEvent.prototype))return
@@ -117,6 +140,7 @@ async function verifiedHandoff(){
 // Disk bindings outlive worker suspension. Bound the memory copy even if a
 // long-lived game keeps the old controller active for many navigations.
 function remember(id,view){
+  if(view.unavailable)return view
   if(assigned.size>=32)assigned.delete(assigned.keys().next().value)
   assigned.set(id,view)
   return view
@@ -124,8 +148,8 @@ function remember(id,view){
 const identity=view=>({build:view.build,cache:view.cache})
 const keyFor=async id=>new URL('.view/'+await sha256(new Response(id)),root).href
 let epoch=0,writers=0
-async function bind(id,view,owner){
-  if(!id||view===await defaultView())return
+async function bind(id,view,base,owner){
+  if(!id||view===base)return
   epoch++;writers++
   try{
     const cache=await caches.open(sessions)
@@ -134,7 +158,12 @@ async function bind(id,view,owner){
     // Some engines only enumerate the top-level client. A dedicated map
     // worker is still protected for the whole life of its owning window.
     if(owner)headers['X-Owner']=(await keyFor(owner)).slice(-64)
-    await cache.put(await keyFor(id),new Response(JSON.stringify(data),{headers}))
+    const key=await keyFor(id),body=JSON.stringify(data)
+    await cache.put(key,new Response(body,{headers}))
+    if(base.unavailable){
+      const proof=await cache.match(key)
+      if(!proof?.ok||await proof.text()!==body)throw Error('Missing release binding')
+    }
     remember(id,view)
   }finally{writers--}
 }
@@ -207,18 +236,22 @@ async function respond(event,asset,landing){
       const next=await successor()??resident
       if(next!==base){
         try{
-          await bind(event.resultingClientId,next)
+          // Without the old fallback, require a complete active cache and a
+          // durable binding before serving the first byte of this document.
+          if(base.unavailable&&next===resident)await verifyCache(resident)
+          await bind(event.resultingClientId,next,base)
           view=next
         }catch{/* A full quota must not split a new document from its assets. */}
       }
     }
   }else{
     view=await viewFor(event.clientId)
-    if(event.request.destination==='worker'&&view!==base){
+    if(event.request.destination==='worker'&&!view.unavailable&&view!==base){
       if(!event.resultingClientId)return Response.error()
-      await bind(event.resultingClientId,view,event.clientId)
+      await bind(event.resultingClientId,view,base,event.clientId)
     }
   }
+  if(view.unavailable){prior=undefined;return Response.error()}
   if(!view.paths.has(asset))return Response.error()
   const cache=await caches.open(view.cache)
   const cached=await cache.match(asset)
@@ -317,7 +350,7 @@ self.addEventListener('message',event=>{
   if(event.data==='installed-release')return answer({build:BUILD,digest:FILES['version.json']})
   if(event.data==='version'){
     if(!frontDoor||!event.source?.id)return answer(identity(resident))
-    return event.waitUntil(viewFor(event.source.id).then(view=>answer(identity(view))))
+    return event.waitUntil(viewFor(event.source.id).then(view=>answer(view.unavailable?null:identity(view))))
   }
   if(event.data==='menu-update'&&frontDoor&&event.source?.type==='window'&&event.source.id){
     const page=new URL(event.source.url)

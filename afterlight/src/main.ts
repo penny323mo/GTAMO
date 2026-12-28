@@ -31,6 +31,7 @@ import {Vector3} from 'three'
 import {createPerson,createVehicle} from './actors/index.ts'
 import {StreetLife} from './life/street-life.ts'
 import {display,type Display} from './render/engine.ts'
+import {prepareArrivalView} from './render/arrival-view.ts'
 import {loadSurfaces,type Surfaces} from './render/materials.ts'
 import {Sky,nightFactor} from './render/sky.ts'
 import {makeGuide} from './ui/guide.ts'
@@ -41,7 +42,7 @@ import {VehicleSupport} from './sim/vehicle-support.ts'
 import {MotorCamera} from './render/motor-camera.ts'
 import {EncounterFraming} from './render/encounter-framing.ts'
 import {ChaseCamera} from './render/chase.ts'
-import {Physics} from './sim/physics.ts'
+import {Physics,type Obstacle} from './sim/physics.ts'
 import {FootClearance} from './actors/foot-clearance.ts'
 import {Walker} from './sim/walk.ts'
 import {Motor,type VehicleKind} from './sim/motor.ts'
@@ -132,6 +133,7 @@ class Game {
   kernel:RoadKernel
   zone?:Zone
   waterfront?:Waterfront
+  private parking?:ReadonlySet<Obstacle>
   focus=new Vector3()
   chase=new ChaseCamera()
   framing=new EncounterFraming()
@@ -147,7 +149,9 @@ class Game {
   pendingWalk?:Walk
   paused=false
   firstFrame=true
+  private prepared=false
   last=0
+  private lastInterval=0
   accumulator=0
   request=0
   debug=new URLSearchParams(location.search).get('diagnostics')==='1'
@@ -169,11 +173,12 @@ class Game {
       if(data.scenery){
         this.waterfront=new Waterfront(data.scenery,kernel,materials,new Set(this.play.props.items.map(p=>p.id)))
         this.session?.restoreOwner(this.waterfront.roma.parked)
+        this.parking=new Set([...this.waterfront.roma.parked.colliders,...this.waterfront.yards.buses.map(b=>b.solid)])
         const refresh=()=>{
           const zone=this.zone!
           // The camera caches a spatial index by array identity.
           zone.obstacles=zone.obstacles.slice()
-          this.physics.replace(zone.obstacles)
+          this.physics.refreshParking()
         }
         this.play.fleet=new StreetFleet(this.physics,this.player,hero.root,view.scene,this.cars,this.waterfront.roma.parked,refresh)
         this.play.fleet.depot=new DepotFleet(this.waterfront.yards.buses,this.physics,refresh,this.support)
@@ -234,7 +239,7 @@ class Game {
     }
     el('pauseOptions').onclick=()=>{
       this.input.reset();this.input.active=false
-      optionsDialog({time:this.hour>=18||this.hour<6?19.2:this.hour>=14?15.9:11,rain:this.wet,look:this.input.lookSpeed},
+      optionsDialog({...preferences,time:this.hour>=18||this.hour<6?19.2:this.hour>=14?15.9:11,rain:this.wet,look:this.input.lookSpeed},
         (value,stored)=>{
           preferences=value;this.applyOptions(value)
           reportOptions(stored)
@@ -271,6 +276,7 @@ class Game {
     else this.stream.focus(...spawn)
   }
   applyOptions(options:Options){
+    this.view.setAutomatic(!lab&&!options.fullResolution)
     this.hour=options.time;this.wet=options.rain;this.input.lookSpeed=options.look
     el('time').querySelector('span')!.textContent=this.hour>18?'入夜':'日間'
     el('weather').querySelector('span')!.textContent=this.wet?'下雨':'晴天'
@@ -283,7 +289,9 @@ class Game {
     if(this.inspection)return
     if(this.drive){notice('停定落車後就可以睇人物。');return}
     this.pause(true);this.input.active=false
+    this.view.setAutomatic(false)
     this.inspection=portrait(this.view,this.hero,()=>{
+      this.view.setAutomatic(!lab&&!preferences.fullResolution)
       this.fitPerson()
       this.inspection=undefined;this.input.active=true;this.pause(false)
     },edit)
@@ -307,7 +315,7 @@ class Game {
   enterDistrict(v:View){
     if(!this.zone?.retain(v)){
       const next=new Zone(v,this.kernel,this.materials,!lab,this.data.resident,this.waterfront)
-      this.physics.replace(next.obstacles)
+      this.physics.replace(next.obstacles,this.parking)
       this.zone?.dispose()
       this.zone=next;this.view.scene.add(next);this.sky.use(next.street)
     }
@@ -351,6 +359,7 @@ class Game {
     this.stream.focus(...spawn,true);this.pause(false)
   }
   private visibility=()=>{
+    this.view.resetTiming()
     if(document.hidden)this.pause(true)
     else this.view.backdrop.invalidate()
   }
@@ -362,10 +371,11 @@ class Game {
       if(this.session)this.serviceHUD()
     }
     this.paused=value
+    this.view.resetTiming()
     this.pedals.reset()
     el('pause').hidden=!value
     this.input.reset()
-    this.last=performance.now();this.accumulator=0
+    this.last=performance.now();this.accumulator=0;this.lastInterval=0
   }
   get curbSeed(){return this.play?.fleet?.curb?.model.target.seed}
   private serviceHUD(){
@@ -541,9 +551,22 @@ class Game {
     this.pools.end()
     this.zone!.update(camera.position,night,this.wet)
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
+    if(!this.prepared&&!lab){
+      prepareArrivalView(this.view,this.focus,()=>{
+        this.life?.draw(camera,this.age,night)
+        this.zone?.roma?.parked.update(camera.position,night,this.wet)
+      },this.waterfront?.roma.parked.driveSample())
+      this.prepared=true
+      // Shadow maps and render statistics are scoped to a display frame.
+      // Only a second, full draw may release the loading overlay.
+      this.view.backdrop.invalidate()
+      return
+    }
     renderer.render(scene,camera)
     this.frames++
     if(this.frames===1){
+      // Initial graphics compilation is not game time.
+      this.last=performance.now()
       opening.done('frame')
       afterRender?.();afterRender=undefined
       document.body.dataset.ready='yes';el('loading').hidden=true;el('play').inert=false
@@ -613,12 +636,14 @@ class Game {
     return !this.drive&&(this.play?.encounters.impactFrame===true||this.life?.holdLatch(dt)===true)
   }
   loop=(now:number)=>{
-    const elapsed=Math.min(.15,Math.max(0,(now-this.last)/1000))
+    const elapsed=this.frames?Math.min(.15,Math.max(0,(now-this.last)/1000)):0
     this.last=now
     if(this.input.take('KeyM'))this.openGuide()
     if(this.input.take('Escape') || this.paused && this.input.take('Enter'))this.pause(!this.paused)
     if(!this.paused){
-      this.accumulator=presentSteps(this.accumulator+elapsed,dt,this.advanceFrame,this.poseWalker)
+      if(this.frames&&!document.hidden)this.view.trackFrame(now)
+      this.accumulator=presentSteps(this.accumulator+elapsed,dt,this.advanceFrame,this.poseWalker,elapsed,this.lastInterval)
+      this.lastInterval=elapsed
       // Repaint the finished transfer on high-refresh displays. Reapplying
       // an overlay to the already mixed camera would blend it twice.
       if((this.exiting||this.boarding?.locked)&&this.age===this.lastPose)

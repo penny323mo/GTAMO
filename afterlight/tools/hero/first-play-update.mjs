@@ -12,7 +12,7 @@ const [from,to,out,middle,last]=process.argv.slice(2)
 assert.equal(Boolean(middle),Boolean(last))
 const {ENGINE='webkit',SCOPE='/play/'}=process.env
 assert.ok(from&&to&&out&&['webkit','chromium'].includes(ENGINE))
-assert.ok(['/play/','/GTAMO-play/play/'].includes(SCOPE))
+assert.ok(['/','/GTAMO-play/','/play/','/GTAMO-play/play/'].includes(SCOPE))
 const sha=raw=>createHash('sha256').update(raw).digest('hex')
 async function release(dir){
   const version=await readFile(join(dir,'version.json'))
@@ -32,7 +32,11 @@ async function release(dir){
 }
 const a=await release(from),b=await release(to)
 const classic=!a.menu
-assert.ok(['0bd974cdab614c5e7797','b1695632022f45f315ab','1cc4534e0ebbc8f0b998','9a58ccf24d9d153228f1'].includes(a.build))
+const rootInstall=SCOPE==='/'||SCOPE==='/GTAMO-play/'
+if(rootInstall&&a.build==='a670592f53a88009eddd'){
+  assert.equal(a.files['version.json'],'05fe74809f91667610af6b1029a699f935b69de76f9c33329507cf7808e0e1be')
+  assert.equal(a.menu,true)
+}else assert.ok(['0bd974cdab614c5e7797','b1695632022f45f315ab','1cc4534e0ebbc8f0b998','9a58ccf24d9d153228f1'].includes(a.build))
 assert.ok(!classic||!middle,'four-generation sequence uses a menu capable initial release')
 assert.notEqual(a.build,b.build)
 await mkdir(out)

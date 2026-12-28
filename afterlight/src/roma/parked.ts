@@ -3,7 +3,9 @@ import {
  MeshPhysicalMaterial,MeshStandardMaterial,PlaneGeometry,Vector3,LinearFilter,NearestFilter,type Material,
 } from 'three'
 import {accessible,curbTarget,dimensions,heading,variant,type CurbTarget,type CurbRecord} from './curb-access.ts'
-import {dentedPanels,driveModel,validPose,type CurbDrive,type CurbPose} from './curb-drive.ts'
+import {dentedPanels} from './curb-forms.ts'
+import {driveForms} from './curb-prefabs.ts'
+import {driveModel,validPose,type CurbDrive,type CurbPose} from './curb-drive.ts'
 import type {Obstacle,Physics,Vec3} from '../sim/physics.ts'
 import {type Quality,Loft,hash,sectors,clamp} from './parked-geometry.ts'
 import {fourWheeler} from './parked-cars.ts'
@@ -20,6 +22,7 @@ export type Parked=Group & {
  colliders:Obstacle[]
  nearest(person:Vec3,scene:Pick<Physics,'sight'>):CurbTarget|undefined
  restoreDamage(seed:number,damage:number):boolean
+ driveSample():Group|undefined
  take(seed:number):CurbDrive|undefined
  park(pose:CurbPose,support?:ParkSupport):boolean
  readonly active?:CurbDrive
@@ -94,7 +97,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  const root=new Group() as Parked
  root.name='羅馬街 · 街邊泊車'
  root.colliders=[]
- const f=finishes(),buckets:Bucket[]=[],catalogue=new Map<string,Bucket[]>()
+ const f={...finishes(),forms:driveForms(placements)},buckets:Bucket[]=[],catalogue=new Map<string,Bucket[]>()
  let weights:Mesh|undefined
  const batch=(label:string,geometry:BufferGeometry,material:Material,size:number,paint=false)=>{
     const mesh=new InstancedMesh(geometry,material,Math.max(size,1))
@@ -161,6 +164,17 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  let sky=0,rain=0,last:CurbTarget|undefined
  let active:ReturnType<typeof driveModel>|undefined,selected:Ride|undefined
  Object.defineProperty(root,'active',{get:()=>active})
+ // Keep one material set alive: disposing the last WebGPU pipeline user
+ // after parking evicts the programs that the next ride will need again.
+ let sample:ReturnType<typeof driveModel>|undefined
+ root.driveSample=()=>{
+   if(disposed)return
+   if(!sample){
+     const car=rides.find(r=>r.vehicle.kind==='car')
+     if(car)sample=driveModel(curbTarget(car),f,marks.geometry)
+   }
+   return sample?.root
+ }
  root.nearest=(person,scene)=>last=disposed||active?undefined:accessible(rides,person,scene)
  root.restoreDamage=(seed,damage)=>{
    if(disposed||active||!Number.isSafeInteger(seed)||!Number.isFinite(damage)||damage<0||damage>1)return false
@@ -294,6 +308,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  root.dispose=()=>{
    if(disposed)return
    disposed=true
+   sample?.dispose();sample=undefined
    active?.dispose();active=undefined;selected=undefined;last=undefined
    for(const {mesh} of buckets){mesh.geometry.dispose();mesh.dispose()}
    for(const resource of Object.values(f))resource.dispose()

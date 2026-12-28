@@ -1,7 +1,9 @@
-// Only the permanent play entry may advance while older windows stay open.
+// Permanent entries may advance while older windows stay open. A pinned
+// release under a build ID remains on its original set of assets.
 // A running game, a picker, an open dialog and a hidden tab never reload.
 export function followRelease(registration:ServiceWorkerRegistration,root:URL,build:string,notice:HTMLElement){
-  if(!root.pathname.endsWith('/play/')||registration.scope!==root.href||
+  if(!(root.pathname==='/'||root.pathname==='/GTAMO-play/'||root.pathname.endsWith('/play/'))||
+    registration.scope!==root.href||
     (location.href!==root.href&&location.href!==new URL('index.html',root).href))return
   const home=document.getElementById('loading'),menu=document.getElementById('titleMenu')
   if(!home||!menu)return

@@ -23,8 +23,41 @@ function bounds(feature:Feature):Area {
   }
   return {x0,x1,z0,z1,points:feature.points};
 }
+// A single street plan tests many sites against the same long coastline.
+// Index only edges that can cross the site's horizontal ray, in ring order.
+function landTest(feature:Feature) {
+  const {x0,x1,z0,z1,points}=bounds(feature);
+  const inBounds=(x:number,z:number)=>x>=x0&&x<=x1&&z>=z0&&z<=z1;
+  const scan=(x:number,z:number)=>inBounds(x,z)&&contains(x,z,points);
+  if(points.length<128||!(z1>z0)||!Number.isFinite(z1-z0))return scan;
+  const rows:number[][]=Array.from({length:32},()=>[]);
+  const row=(z:number)=>Math.min(rows.length-1,Math.floor((z-z0)/(z1-z0)*rows.length));
+  let entries=0;
+  for(let i=0,j=points.length-1;i<points.length;j=i++){
+    const a=points[i][1],b=points[j][1];
+    if(a===b)continue;
+    const first=row(Math.min(a,b)),last=row(Math.max(a,b));
+    // Avoid multiplying storage for long, repeatedly crossing edges.
+    entries+=last-first+1;
+    if(entries>3*points.length)return scan;
+    for(let k=first;k<=last;k++)rows[k].push(i);
+  }
+  return (x:number,z:number)=>{
+    if(!inBounds(x,z))return false;
+    let inside=false;
+    const edges=rows[row(z)];
+    for(let k=0;k<edges.length;k++){
+      const i=edges[k],a=points[i],b=points[i?i-1:points.length-1];
+      if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+    }
+    return inside;
+  };
+}
 function overlaps(a:StreetLocation,b:StreetLocation,pad:number) {
   const dx=a.x-b.x,dz=a.z-b.z;
+  // The sum of both axis extents bounds either world-space displacement.
+  const reach=a.width+a.depth+b.width+b.depth+2*pad;
+  if(Math.abs(dx)>reach||Math.abs(dz)>reach)return false;
   const ca=Math.cos(a.yaw),sa=Math.sin(a.yaw),cb=Math.cos(b.yaw),sb=Math.sin(b.yaw);
   const c=Math.abs(ca*cb+sa*sb),s=Math.abs(sa*cb-ca*sb);
   return Math.abs(dx*ca-dz*sa)<(a.width+b.width*c+b.depth*s)/2+pad &&
@@ -68,14 +101,14 @@ export class StreetPlan {
   readonly rails:Obstacle[]=[];
   private roads:Edge[]=[];
   private barriers:Area[];
-  private land:Area[];
+  private land:ReturnType<typeof landTest>[];
   private occupied:StreetLocation[]=[];
   private crossings:Marker[];
 
   constructor(view:View){
     const {district}=view;
     this.barriers=[...district.buildings.filter(b=>(b.base??0)<4),...district.water].map(bounds);
-    this.land=district.land.map(bounds);
+    this.land=district.land.map(landTest);
     this.crossings=district.crossings;
     for(const road of district.roads){
       if(road.tunnel||road.bridge||road.layer!==0||['proposed','construction'].includes(road.kind))continue;
@@ -90,7 +123,7 @@ export class StreetPlan {
     const {x,z,width,depth}=site;
     if(!Number.isFinite(x+z+site.yaw+width+depth)||width<=0||depth<=0)return false;
     const radius=.09+Math.hypot(width,depth)/2;
-    if(this.land.length && !this.land.some(a=>x>=a.x0&&x<=a.x1&&z>=a.z0&&z<=a.z1&&contains(x,z,a.points)))return false;
+    if(this.land.length && !this.land.some(test=>test(x,z)))return false;
     if(this.barriers.some(b=>blockedBy(site,b,radius)))return false;
     if(this.occupied.some(b=>overlaps(site,b,.28)))return false;
     if(this.crossings.some(q=>(q.p[0]-x)**2+(q.p[1]-z)**2<(radius+1.9)**2))return false;

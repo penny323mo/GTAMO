@@ -1,0 +1,217 @@
+{
+  "physicalDevice": false,
+  "browser": "161.0.8219.4",
+  "tool": {
+    "runner": "7d29f6c2373a3b3dc07020598efedc8beef37df5dde1178019c4b4a15345b9ce",
+    "view": "56f3e5c067f8f83f80fbbfa43e2aeb8a0abdf9829d1cf540502837ce6c89dc2b",
+    "studio": "a7415f60ac5458e027dbc76285fe3ec19984aaae852da270b3819c6c5a34bd99",
+    "virtual": "de1ccec30fa71609c76c922e751769f8abb504aa2e3ed0238b3c5093348d4968"
+  },
+  "physicsHz": 60,
+  "ticks": 300,
+  "preRollTicks": 60,
+  "changes": {
+    "free": {
+      "joint": "ankle",
+      "changed": 40,
+      "peakMetres": 0.19708215469696894
+    },
+    "aimed": {
+      "joint": "ankle",
+      "changed": 21,
+      "peakMetres": 0.42604483860269926
+    },
+    "guard": {
+      "joint": "wrists",
+      "changed": 19,
+      "peakMetres": 0.27099137071131996
+    },
+    "dodge": {
+      "joint": "head",
+      "changed": 30,
+      "peakMetres": 0.6487597416609634
+    }
+  },
+  "timeline": "353474eb18f80cd8517bd2b3e7fc0ca68e6c013e42e1bd5a60047f520eeac409",
+  "movie": "e2fbfb7e2f385451586161eade7893d4db9270cb11c8f6b0c2e0a8143e86b5e9",
+  "sheet": "3159098b9b3ca4b1bd650beee41e173b1fcb7bb80109d1845632e54ed944d310",
+  "stream": {
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1280,
+    "height": 640,
+    "avg_frame_rate": "60/1",
+    "duration": "5.000000",
+    "nb_frames": "300"
+  },
+  "build": "6ff83948a85b66ad8803",
+  "earlier": "a670592f53a88009eddd",
+  "scope": "Isolated game characters, identical simulation inputs. Both use the updated vehicle collision module. These are encoded video frames, not a performance benchmark.",
+  "receipt": "b350b0d8f0368a93bc39b3585bd2d9936a1ba93ac75934b4771958e7ea2bfd5b",
+  "samples": [
+    {
+      "shape": [
+        52,
+        21,
+        1
+      ],
+      "backend": "WebGL2",
+      "metrics": {
+        "minMargin": 0.05313,
+        "free": [
+          32,
+          33,
+          34,
+          35,
+          36,
+          37
+        ],
+        "nearestMiss": {
+          "tick": 32,
+          "vertex": 1021,
+          "face": 3410,
+          "gap": 1.1530469088953788,
+          "sole": [
+            -0.09228456482066971,
+            0.9140922583260267,
+            1.0525101733825097
+          ],
+          "torso": [
+            -0.0022049638245972766,
+            0.8747387323129912,
+            2.201359223339865
+          ]
+        },
+        "approachMetres": 0.88,
+        "hit": {
+          "tick": 120,
+          "damage": 22,
+          "hp": 38,
+          "vertex": 686,
+          "face": 3545,
+          "gap": 0.0030072503723812694,
+          "sole": [
+            -0.0018815847789347834,
+            1.0044027818802856,
+            2.2127724189805256
+          ],
+          "torso": [
+            -0.0023220642875253572,
+            1.0044784078915114,
+            2.2157462739385094
+          ]
+        },
+        "block": {
+          "tick": 166,
+          "armGap": 0.0010336676128609456
+        },
+        "slip": {
+          "tick": 256,
+          "shirtGap": 0.11150159534809714
+        },
+        "playerHp": 100
+      },
+      "trace": "6408cd28163505fb89704980b3f009e8460109d40ab3bf16d2204922e460e683",
+      "sourceFiles": 58,
+      "sourceHash": "1b631277517701e41a4f14467c414dcd3fc327e6971d8861010126673d6582de"
+    },
+    {
+      "shape": [
+        52,
+        21,
+        1
+      ],
+      "backend": "WebGL2",
+      "metrics": {
+        "minMargin": 0.04639,
+        "free": [
+          32,
+          33,
+          34,
+          35,
+          36,
+          37
+        ],
+        "nearestMiss": {
+          "tick": 32,
+          "vertex": 1021,
+          "face": 3410,
+          "gap": 1.1546322753635883,
+          "sole": [
+            -0.10264120646773281,
+            0.9916013156781208,
+            1.057055334906266
+          ],
+          "torso": [
+            -0.0022049638245972766,
+            0.8747387323129912,
+            2.201359223339865
+          ]
+        },
+        "approachMetres": 0.88,
+        "hit": {
+          "tick": 120,
+          "damage": 22,
+          "hp": 38,
+          "vertex": 686,
+          "face": 3545,
+          "gap": 0.0030072503723812694,
+          "sole": [
+            -0.0018815847789347834,
+            1.0044027818802856,
+            2.2127724189805256
+          ],
+          "torso": [
+            -0.0023220642875253572,
+            1.0044784078915114,
+            2.2157462739385094
+          ]
+        },
+        "block": {
+          "tick": 166,
+          "armGap": 0.006468194608302103
+        },
+        "slip": {
+          "tick": 256,
+          "shirtGap": 0.044976900146821173
+        },
+        "playerHp": 100
+      },
+      "trace": "e3a64ad4ee2c04ff69d07075e993400eb8c6d3efb0d2752e4ab17bab78ee0686",
+      "sourceFiles": 76,
+      "sourceHash": "ebf9aa99423791ba19d584c91eedaf1b0263de3a9ba2cc1ade1119b149692061",
+      "fullSleeveAndSkinMetres": [
+        [
+          256,
+          0.044976900146821173,
+          0.05700423364494554
+        ],
+        [
+          257,
+          0.04650268552281176,
+          0.058341113804802995
+        ],
+        [
+          258,
+          0.04984227538995168,
+          0.061597036809012184
+        ],
+        [
+          259,
+          0.05333819729931987,
+          0.06499400696030866
+        ],
+        [
+          260,
+          0.056443847056508525,
+          0.06688920948853783
+        ],
+        [
+          261,
+          0.056703407207417955,
+          0.06664953852557101
+        ]
+      ]
+    }
+  ]
+}
