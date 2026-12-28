@@ -1,4 +1,4 @@
-// ENGINE=webkit|chromium [RATE=4] [PROFILE=1] [LAPS=2] node tools/hero/curb-latency.mjs STAGE NEW_OUT
+// ENGINE=webkit|chromium [GL=1] [RATE=4] [PROFILE=1] [LAPS=2] node tools/hero/curb-latency.mjs STAGE NEW_OUT
 // Fresh browser per trial. The stage is read only. PROFILE builds a separate,
 // sealed copy with wall-clock marks. No clock, simulation, camera or shader edits.
 import assert from 'node:assert/strict'
@@ -11,10 +11,12 @@ import {host} from '../static.mjs'
 import {enterGame} from './enter-game.mjs'
 
 const [stage,dir]=process.argv.slice(2)
-const {ENGINE='webkit',RATE='1',PROFILE='0',LAPS='1'}=process.env
+const {ENGINE='webkit',GL='0',RATE='1',PROFILE='0',LAPS='1'}=process.env
 assert.ok(stage&&dir&&process.argv.length===4&&['webkit','chromium'].includes(ENGINE))
 assert.ok(['1','4'].includes(RATE)&&(ENGINE==='chromium'||RATE==='1'))
 assert.ok(['0','1'].includes(PROFILE)&&/^[1-5]$/.test(LAPS))
+assert.ok(['0','1'].includes(GL),'GL must be 0 or 1')
+const forceGL=GL==='1',expectedBackend=forceGL?'WebGL2':'WebGPU'
 const profile=PROFILE==='1',out=resolve(dir),viewport={width:951,height:669}
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const json=async(path,data)=>writeFile(join(out,path),JSON.stringify(data,null,2)+'\n',{flag:'wx'})
@@ -30,7 +32,7 @@ const inspect=async dist=>{
 const source=await inspect(stage)
 await mkdir(out)
 const report={started:new Date().toISOString(),source,script:sha(await readFile(new URL(import.meta.url))),
- engine:ENGINE,rate:+RATE,profile,viewport,dpr:3,physicalDevice:false,complete:false,trials:[]}
+ engine:ENGINE,forceGL,expectedBackend,rate:+RATE,profile,viewport,dpr:3,physicalDevice:false,complete:false,trials:[]}
 
 // In-memory build hook. Fail closed if the measured source lines changed.
 // The native stage and the uninstrumented rebuild must match byte for byte.
@@ -159,6 +161,7 @@ function observe(profile){
 const round=x=>Math.round(x*100)/100
 function summary(log){
  const {frames,events,marks,acks,pipeline,raf,longtasks}=log
+ assert.ok(frames.every(f=>f.backend===expectedBackend),'expected '+expectedBackend+' throughout trial')
  assert.equal(events.length,3)
  const rows=events.map((e,i)=>{
   assert.ok(e.trusted&&e.type==='touch'&&e.result>e.frame,'real touch and transition')
@@ -226,7 +229,8 @@ async function trial(dist,number){
   page.on('pageerror',e=>record.errors.push(e.message.slice(0,190)))
   page.on('response',r=>{if(r.status()>=400)record.errors.push([r.status(),new URL(r.url()).pathname])})
   await page.addInitScript(observe,profile)
-  const response=await page.goto(local.url+'?diagnostics=1',{waitUntil:'domcontentloaded'})
+  const url=local.url+'?diagnostics=1'+(forceGL?'&renderer=webgl':'')
+  const response=await page.goto(url,{waitUntil:'domcontentloaded'})
   assert.equal(response.status(),200);assert.equal(sha(await response.body()),report.served.index)
   assert.equal(await enterGame(page),'#newGame')
   await page.locator('body[data-ready=yes]').waitFor({timeout:90000})
@@ -235,7 +239,14 @@ async function trial(dist,number){
   const sample=()=>page.evaluate(()=>window.__curbLog.frames.at(-1))
   const start=await sample()
   record.backend=start.backend;record.initial=start
-  assert.equal(start.backend,'WebGPU')
+  assert.equal(start.backend,expectedBackend,'expected '+expectedBackend+' at arrival, got '+start.backend)
+  if(forceGL){
+   record.webgl2Context=await page.evaluate(()=>{
+    const gl=document.querySelector('#world').getContext('webgl2')
+    return !!gl&&!gl.isContextLost()
+   })
+   assert.equal(record.webgl2Context,true,'GL=1 requires a live WebGL2 context on #world')
+  }
   const move=async(key,axis,at)=>{
    await page.keyboard.down(key)
    try{await wait(([k,to])=>window.__curbLog.frames.at(-1)[k]>to,[axis,at])}

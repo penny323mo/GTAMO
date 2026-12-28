@@ -1,0 +1,252 @@
+{
+  "build": "4189d036921465d3ee4e",
+  "prior": "9996f6e1fbc262788336947a9f900eabbfbb480b",
+  "physicalDevice": false,
+  "releaseCredit": 0,
+  "scope": "Component CPU samples, not total city loading, WebKit, FPS or attribution of whole launch gains.",
+  "geometry": {
+    "method": "Same factories and OSM data with previous and candidate Form implementations. Compare index and vertex arrays, types and stored bounds by hash per area. A separate paired CPU sample creates hardware, trees and landmark scenes.",
+    "old": "ede60577dbd04c493e56de82390946e6e5d71163acbef0ee917c8ffbee840b0b",
+    "candidate": "ae3ed46cf4aa0cd118be37358a10744f2a0befff09511b3dedbe304ffd564bd8",
+    "report": "7edec9bf0baa9c88a5485a4f4e5f7dd4b1b86fa4da08d762037d45705b1f2d2d",
+    "probe": "c9912842eb235d1f8924c62832972c16e83d9c7df0b827c3d4acd5861e3a71b0",
+    "areas": {
+      "park": {
+        "chunks": 20,
+        "vc": 184424,
+        "ic": 371541,
+        "digest": "c3296a67894d315a2f032272367515b4a902e4db069ac5f0920e89496fe8bbf6"
+      },
+      "mainStreet": {
+        "chunks": 32,
+        "vc": 72210,
+        "ic": 155202,
+        "digest": "1dca88104315f7d21876b83a74b89d6ecd4ff2daa4c36efbaf5f6b756a0255e9"
+      },
+      "guia": {
+        "chunks": 7,
+        "vc": 114116,
+        "ic": 217140,
+        "digest": "f4348b0e28412d238fb71a5d1442a6f1e75ec508ee3016e3e5205a498a97aa03"
+      },
+      "grandLisboa": {
+        "chunks": 7,
+        "vc": 112495,
+        "ic": 208221,
+        "digest": "5e8030bca4ff18eeb277d22884cbd926101c686e2af7b9b08c675fdd97a3d6df"
+      },
+      "oldLisboa": {
+        "chunks": 7,
+        "vc": 134299,
+        "ic": 226389,
+        "digest": "654c9c3dd39d198eba3e59f0f9578f32c38339380ffb4de6115ab370096be1ad"
+      },
+      "amaral": {
+        "chunks": 9,
+        "vc": 114812,
+        "ic": 268656,
+        "digest": "32aaa48b742129b36ce40ca90082940e3eaab631ec61c9d1de2f3123ed85411f"
+      }
+    },
+    "chunks": 82,
+    "vertices": 732356,
+    "cpuMs": {
+      "pairs": [
+        [
+          211.85,
+          222.13
+        ],
+        [
+          214.9,
+          191.74
+        ],
+        [
+          225.25,
+          173.54
+        ],
+        [
+          187.63,
+          157.38
+        ],
+        [
+          199.48,
+          133.92
+        ],
+        [
+          202.9,
+          157.11
+        ],
+        [
+          196.95,
+          198.91
+        ],
+        [
+          230.61,
+          205.78
+        ],
+        [
+          292.6,
+          213.69
+        ],
+        [
+          183.93,
+          174.73
+        ],
+        [
+          196.61,
+          153.46
+        ],
+        [
+          170.46,
+          168.59
+        ]
+      ],
+      "median": [
+        201.19,
+        174.135
+      ],
+      "faster": 10
+    }
+  },
+  "glass": {
+    "warm": {
+      "node": "v26.7.0",
+      "scope": "isolated warm CPU generation in milliseconds, including texture creation, excluding comparison/disposal",
+      "order": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "bytes": 2097152,
+      "pixelHash": "80884abd2508440279332fecfc3e35da205a406de32e88881bc0e9f85b00b4cf",
+      "pixels": "exact",
+      "meta": "exact",
+      "refs": [
+        {
+          "file": "before.ts",
+          "sha": "a8d36336de6f788633fd91f9760c8b2b57a8aed42732f50a8c6d5bc500c4b34a",
+          "samples": [
+            24.754,
+            21.827,
+            21.104,
+            21.552,
+            21.027,
+            22.748,
+            24.046,
+            29.566,
+            21.485,
+            29.279,
+            28.58,
+            21.014
+          ],
+          "median": 22.288,
+          "mean": 23.915
+        },
+        {
+          "file": "hang-kei-glass.ts",
+          "sha": "71d2dd03233c502debaa0a8107bcbcb13463cc82ce01374d7948f45da7c6e803",
+          "samples": [
+            12.973,
+            10.958,
+            10.451,
+            10.266,
+            10.032,
+            9.676,
+            11.01,
+            12.562,
+            10.062,
+            10.139,
+            18.944,
+            15.313
+          ],
+          "median": 10.704,
+          "mean": 11.865
+        }
+      ]
+    },
+    "cold": {
+      "method": "six fresh node processes per case, after import and before sha + disposal, milliseconds",
+      "order": [
+        "before",
+        "v2",
+        "v2",
+        "before",
+        "v2",
+        "before",
+        "before",
+        "v2",
+        "before",
+        "v2",
+        "v2",
+        "before"
+      ],
+      "results": {
+        "before": [
+          32.103,
+          33.742,
+          36.056,
+          34.121,
+          34.85,
+          33.122
+        ],
+        "v2": [
+          24.023,
+          24.211,
+          23.317,
+          21.397,
+          29.581,
+          23.514
+        ]
+      },
+      "beforeMedian": 33.9315,
+      "afterMedian": 23.7685
+    },
+    "warmReport": "85edca4052f4e30e7b40ad43ee3282e7ea3377915f9398271b1c547be8745cf7",
+    "coldReport": "3ec5494e4674b10d94d216b575e7489b4937e7021ce0ed1cf593d9322c22e16d"
+  }
+}

@@ -19,25 +19,28 @@ const fract=(n:number)=>n-Math.floor(n)
 const W=1024,H=512
 export function makeProbe(){
   const d=new Uint8Array(W*H*4)
+  // Each longitude is reused across the scanlines. Keep double precision so
+  // the reflection samples on window frames and leaf edges remain identical.
+  const dx=new Float64Array(W),dz=new Float64Array(W)
   for(let col=0;col<W;col++){
     const a=((col+.5)/W-.5)*Math.PI*2
-    const dx=Math.cos(a),dz=Math.sin(a)
-    for(let row=0;row<H;row++){
-      const e=((row+.5)/H-.5)*Math.PI
-      const up=Math.sin(e),flat=Math.cos(e)
-      const x=dx*flat,y=up,z=dz*flat
-      const fog=Math.min(1,Math.max(0,y))
-      const haze=(noise(x*5+3,z*5)+noise(11*y+3,7*x+2)*.59+noise(z*19,x*27)*.22)*.53
-      let r=186-fog*105+haze*56,g=206-fog*81+haze*52,b=219-fog*47+haze*47
-      if(y<0){
-        const road=Math.min(1,-y/.44)
-        const c=57+road*62+noise(x*14,y*16)*17
-        r=c+4;g=c;b=c-7
-      }
-      // Curved streetscape at finite height. Distinct angular shape in each compass quadrant.
-      const dist=21/Math.max(.05,Math.abs(z))
+    dx[col]=Math.cos(a);dz[col]=Math.sin(a)
+  }
+  for(let row=0;row<H;row++){
+    const e=((row+.5)/H-.5)*Math.PI
+    const y=Math.sin(e),flat=Math.cos(e)
+    const fog=Math.min(1,Math.max(0,y)),road=Math.min(1,-y/.44)
+    for(let col=0;col<W;col++){
+      const x=dx[col]*flat,z=dz[col]*flat
+      let r:number,g:number,b:number
+      // Pick the visible surface before evaluating any sky or road noise.
+      const dist=z>0?21/Math.max(.05,z):0
       const px=x*dist+7.720,py=y*dist+2.80
-      if(Math.abs(px)<78&&py>0&&py<21.6&&z>0){
+      if(z>0&&Math.abs(x)>.899&&y<.71&&y>.096){
+        const fac=fract(19*x/z),ty=fract(y/z*3.78)
+        const cg=fac>.33&&ty>.41?106:191
+        r=cg+10;g=cg+9;b=cg+4
+      }else if(z>0&&Math.abs(px)<78&&py>0&&py<21.6){
         const bay=Math.floor(px/7.40)
         const u=fract(px/7.4),v=fract((py-4.6)/3.76)
         const warm=u>.18&&u<.84
@@ -54,19 +57,24 @@ export function makeProbe(){
         else{r=87;g=83;b=74}
         const lit=shadow*(ledge?.67:1)
         r*=lit;g*=lit;b*=lit
-      }
-      if(z>0&&Math.abs(x)>.899&&y<.71&&y>.096){
-        const fac=fract(19*x/z),ty=fract(y/z*3.78)
-        const cg=fac>.33&&ty>.41?106:191
-        r=cg+10;g=cg+9;b=cg+4
+      }else if(y<0){
+        const c=57+road*62+noise(x*14,y*16)*17
+        r=c+4;g=c;b=c-7
+      }else{
+        const haze=(noise(x*5+3,z*5)+noise(11*y+3,7*x+2)*.59+noise(z*19,x*27)*.22)*.53
+        r=186-fog*105+haze*56;g=206-fog*81+haze*52;b=219-fog*47+haze*47
       }
       if(z>0&&y<.57&&y>-.41){
         const qx=x*13/z+1.8,qy=y*13/z+2.12
         const trunk=Math.floor(qx/9.5)
         const delta=fract(qx/9.5)*9.5-4.75
-        const mottling=noise(qx*2.1,qy*1.89)*.25+noise(qx*9.41,qy*11.4)*.23+noise(qx*.61,qy*.52)*.57
         const deltaY=qy-4.68-hash(trunk,93)*1.35
-        if(((delta/3.25)**2+(deltaY/2.72)**2)<.46+mottling&&mottling>.303){
+        const radius2=(delta/3.25)**2+(deltaY/2.72)**2
+        // Interpolated noise is bounded by 1. Beyond the largest possible
+        // crown (.46 + .25 + .23 + .57), only the trunk can be visible.
+        const mottling=radius2>1.51?0:
+          noise(qx*2.1,qy*1.89)*.25+noise(qx*9.41,qy*11.4)*.23+noise(qx*.61,qy*.52)*.57
+        if(radius2<.46+mottling&&mottling>.303){
           const value=(.22+mottling*.98)*(.88+.31*Math.tanh(deltaY))
           r=47*value;g=76*value;b=42*value
         }else if(Math.abs(delta-.11*qy)<.131&&qy<5.51&&qy>0){r=48;g=44;b=36}

@@ -12,9 +12,21 @@ import {gradedRoads, type Elevations} from './street.ts'
 type Ask={event:'start';preloadStreet:boolean;url:string} | {event:'view';x:number;z:number;id:number} | {event:'route';from:Point;to:Point;id:number}
 let index:CityIndex, graph:StreetNetwork, heights:Elevations
 async function load(url:string,preloadStreet:boolean){
-  const res=await fetch(url)
-  if(!res.ok)throw Error('地圖 '+res.status)
-  const bytes=await res.arrayBuffer(), prefix=new Uint8Array(bytes,0,2)
+  let bytes:ArrayBuffer
+  try{
+    const res=await fetch(url)
+    if(!res.ok)throw Error('地圖 '+res.status)
+    bytes=await res.arrayBuffer()
+  }catch(e){
+    // Only preserve transport errors from the request and body read. Decoding
+    // errors below must still surface immediately during navigation.
+    if(e instanceof TypeError)self.postMessage({event:'failure',transport:'TypeError',message:e.message})
+    else if(e instanceof DOMException&&e.name==='AbortError')
+      self.postMessage({event:'failure',transport:'AbortError',message:e.message})
+    else throw e
+    return
+  }
+  const prefix=new Uint8Array(bytes,0,2)
   const doc=prefix[0]===31 && prefix[1]===139
     ?new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')))
     :new Response(bytes)

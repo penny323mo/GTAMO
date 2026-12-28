@@ -291,3 +291,82 @@ for(const action of ['kick','dodge','guard'])test('a strike leaving recovery can
  assert.equal(pose.yaw,f.keys.yaw)
  assert.equal(f.keys.yaw,Math.PI/2)
 })
+
+// A second F edge may coincide with contact. It must not advance the pose,
+// steer the camera or grant aim assist before the original recovery window.
+function sideContact(f,delay){
+ const n=crossingFighter(f)
+ f.tick(1,'KeyF')
+ for(let i=1;i<=delay;i++){
+  if(i<=10)n.x-=n.speed/60
+  f.tick(1,...(i===delay?['KeyF']:[]))
+ }
+ n.speed=0
+ const duel=f.play.encounters
+ assert.equal(duel.hud.impact?.id,n.id)
+ assert.equal(duel.hud.impact?.chain,1)
+ assert.equal(duel.hud.targetHp,46)
+ assert.equal(duel.playerPose?.stage,'active')
+ assert.equal(duel.recoveryBearing(n),undefined)
+ return n
+}
+
+for(const delay of [10,11,14])test('a side punch tapped at contact tick '+delay+' keeps all five impacts on time',t=>{
+ const f=fixture(t),n=sideContact(f,delay),duel=f.play.encounters
+ for(let tick=delay+1;tick<=130;tick++){
+  const age=tick%30
+  f.tick(1,...(age===delay&&tick<120?['KeyF']:[]))
+  const pose=duel.playerPose
+  assert.equal(f.keys.yaw,Math.PI/2)
+  assert.equal(duel.impactFrame,age===10,'contact at tick '+tick)
+  if(age<15)assert.equal(duel.recoveryBearing(n),undefined)
+  else{
+   assert.ok(Number.isFinite(pose?.contact?.yaw))
+   assert.equal(duel.recoveryBearing(n),pose.contact.yaw)
+  }
+  if(age!==10)continue
+  const hit=1+Math.floor(tick/30)
+  assert.equal(duel.hud.impact?.id,n.id)
+  assert.equal(duel.hud.impact?.chain,hit)
+  assert.equal(duel.hud.targetHp,Math.max(0,60-hit*14))
+  assert.equal(!!pose.offhand,hit%2===0)
+  assert.equal(!!pose.bodyHook,hit===3)
+ }
+ assert.equal(duel.hud.impact?.down,true)
+})
+
+for(const mode of ['turn','wall','range','departed','slot reused'])test('an active side punch cannot follow through after '+mode,t=>{
+ const f=fixture(t),n=sideContact(f,11)
+ if(mode==='turn')f.keys.yaw=Math.PI
+ if(mode==='wall')f.world.replace([{x:27.25,z:-10.1,width:3,depth:.16,y:0,height:3,yaw:0}])
+ if(mode==='range')n.z+=2
+ if(mode==='departed'||mode==='slot reused'){
+  f.people.splice(0,1,{...n,id:mode==='departed'?555:n.id,x:f.player.x+1,z:f.player.z})
+ }
+ const yaw=f.keys.yaw
+ for(let tick=12;tick<=45;tick++){
+  f.tick()
+  assert.equal(f.play.encounters.impactFrame,false)
+  assert.equal(f.keys.yaw,yaw)
+ }
+ assert.notEqual(f.play.encounters.hud.targetHp,32)
+ if(f.people[0]!==n)assert.equal(f.play.encounters.holds(f.people[0].id),false)
+})
+
+for(const action of ['guard','kick','dodge'])test('a later '+action+' supersedes an active side tap without adopting its aim',t=>{
+ const f=fixture(t)
+ sideContact(f,11)
+ f.tick(7)
+ if(action==='guard')f.held.add('KeyQ')
+ f.tick(11,...(action==='kick'?['KeyG']:[]))
+ f.tick(1,...(action==='dodge'?['KeyC']:[]))
+ const pose=f.play.encounters.playerPose
+ assert.equal(pose?.action,action)
+ assert.equal(pose.yaw,Math.PI/2)
+ assert.equal(f.keys.yaw,Math.PI/2)
+ f.tick(17)
+ assert.equal(f.play.encounters.hud.impact?.chain,1)
+ f.tick()
+ assert.equal(f.play.encounters.hud.impact,undefined)
+ assert.equal(f.play.encounters.hud.targetHp,46)
+})

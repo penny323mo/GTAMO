@@ -1,0 +1,893 @@
+{
+  "build": "4189d036921465d3ee4e",
+  "manifest": "7c2d1dbeef3c910b3ee68a7470fd6dcbee487b70c35c95e8f4523c15c725d30e",
+  "physicalDevice": false,
+  "releaseCredit": 0,
+  "limits": "Playwright on macOS. DPR 3 in a 951 by 669 viewport. Timings end at an observed diagnostic state change or RAF in the browser. They exclude scanout and completion of door animation. Chromium fourfold CPU slowdown is synthetic. No iPhone, thermal or sustained FPS claim.",
+  "orbit": [
+    {
+      "id": 0,
+      "renderer": {
+        "backend": "WebGPU",
+        "buffer": [
+          1902,
+          1338
+        ],
+        "css": [
+          951,
+          669
+        ],
+        "dpr": 3,
+        "draws": 302,
+        "triangles": 2282313
+      },
+      "start": "2026-12-28T09:40:03.692Z",
+      "script": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "trace": "326088a0011d504ef8a9622625b39ed80a358b7f8db8023ac795bf55b1d0a984",
+      "report": "e74976a517680d4b44699d6c8b5d4f546f45fe5671f781e71bd42418c1d43d5b",
+      "image": "651d830d82b5302e2a9361f59127da81ca83b8da7d862fee683bcb3d174a4dba",
+      "source": "loopback",
+      "session": {
+        "ms": 21263.4,
+        "gaps": {
+          "n": 1115,
+          "p50": 18.799999952316284,
+          "p95": 22.200000047683716,
+          "max": 38.59999990463257
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "twoContactEvents": 115,
+      "walkResponseMs": {
+        "n": 12,
+        "low": 16.9,
+        "p50": 18.05,
+        "p95": 22.7,
+        "maximum": 22.7
+      },
+      "turnResponseMs": {
+        "n": 12,
+        "low": 16.2,
+        "p50": 17.9,
+        "p95": 22.6,
+        "maximum": 22.6
+      },
+      "firstTrial": {
+        "trial": 1,
+        "valid": true,
+        "firstFrameToPadMs": 194.9,
+        "sessionToPadMs": 194.9,
+        "arrivalRafGapsMs": {
+          "n": 72,
+          "p50": 20.5,
+          "p95": 26.5,
+          "max": 38.59999990463257
+        },
+        "padRafGapsMs": {
+          "n": 66,
+          "p50": 20.399999856948853,
+          "p95": 23.200000047683716,
+          "max": 24.09999990463257
+        },
+        "pointerIds": [
+          2,
+          3
+        ],
+        "walkInputMs": 7014.2,
+        "lookInputMs": 7345.3,
+        "twoTouchEvents": 8,
+        "cameraSweepEventMs": 148.4,
+        "cameraSweepPx": 450,
+        "stickHoldMs": 1385.1,
+        "dualHoldMs": 1107.8,
+        "travelM": 0.979,
+        "turnRad": 2.7,
+        "walk": {
+          "inputToFirstResponseMs": 22.7,
+          "inputToNextRafMs": 0.1,
+          "responseToNextRafMs": 1.5
+        },
+        "camera": {
+          "inputToFirstResponseMs": 22.6,
+          "inputToNextRafMs": 0.1,
+          "responseToNextRafMs": 0.6
+        },
+        "gestureRafGapsMs": {
+          "n": 53,
+          "p50": 20.299999952316284,
+          "p95": 23.200000047683716,
+          "max": 24.09999990463257
+        },
+        "hitches": {
+          "over50": 0,
+          "over100": 0,
+          "over200": 0
+        },
+        "boundaryGaps": [],
+        "padFrames": 67,
+        "dualFrames": 54,
+        "draws": {
+          "n": 54,
+          "p50": 303,
+          "p95": 389,
+          "max": 389
+        },
+        "triangles": {
+          "n": 54,
+          "p50": 2442043,
+          "p95": 2857053,
+          "max": 2893479
+        }
+      }
+    },
+    {
+      "id": 1,
+      "renderer": {
+        "backend": "WebGL2",
+        "buffer": [
+          1902,
+          1338
+        ],
+        "css": [
+          951,
+          669
+        ],
+        "dpr": 3,
+        "draws": 301,
+        "triangles": 2282312
+      },
+      "start": "2026-12-28T09:39:34.059Z",
+      "script": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "trace": "f74544712324f4a8fa6b76f75779f36f75128d37d8e8ea2be5b75ab8e7dc4e10",
+      "report": "d361229ae8e2f49780dbb597c3c9106e7c00e5dbf49b2f7150b5f2e812e6d520",
+      "image": "11a0e4562c82b60d2653607b239efe852dec1609746494ef261d995b0b82c4d4",
+      "source": "loopback",
+      "session": {
+        "ms": 20727.1,
+        "gaps": {
+          "n": 1243,
+          "p50": 16.700000047683716,
+          "p95": 17.59999990463257,
+          "max": 28.5
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "twoContactEvents": 125,
+      "walkResponseMs": {
+        "n": 12,
+        "low": 6.6,
+        "p50": 8.45,
+        "p95": 13.6,
+        "maximum": 13.6
+      },
+      "turnResponseMs": {
+        "n": 12,
+        "low": 7.3,
+        "p50": 8.7,
+        "p95": 13.9,
+        "maximum": 13.9
+      },
+      "firstTrial": {
+        "trial": 1,
+        "valid": true,
+        "firstFrameToPadMs": 170.1,
+        "sessionToPadMs": 170.1,
+        "arrivalRafGapsMs": {
+          "n": 87,
+          "p50": 16.699999809265137,
+          "p95": 20.600000143051147,
+          "max": 28.5
+        },
+        "padRafGapsMs": {
+          "n": 80,
+          "p50": 16.699999809265137,
+          "p95": 18.59999990463257,
+          "max": 20.700000047683716
+        },
+        "pointerIds": [
+          2,
+          3
+        ],
+        "walkInputMs": 6577.8,
+        "lookInputMs": 6910.4,
+        "twoTouchEvents": 10,
+        "cameraSweepEventMs": 150.9,
+        "cameraSweepPx": 450,
+        "stickHoldMs": 1348.1,
+        "dualHoldMs": 1090.1,
+        "travelM": 0.976,
+        "turnRad": 2.7,
+        "walk": {
+          "inputToFirstResponseMs": 13.6,
+          "inputToNextRafMs": 0.1,
+          "responseToNextRafMs": 3.2
+        },
+        "camera": {
+          "inputToFirstResponseMs": 13.9,
+          "inputToNextRafMs": 0.1,
+          "responseToNextRafMs": 4.3
+        },
+        "gestureRafGapsMs": {
+          "n": 64,
+          "p50": 16.700000047683716,
+          "p95": 18.5,
+          "max": 20.700000047683716
+        },
+        "hitches": {
+          "over50": 0,
+          "over100": 0,
+          "over200": 0
+        },
+        "boundaryGaps": [],
+        "padFrames": 81,
+        "dualFrames": 65,
+        "draws": {
+          "n": 65,
+          "p50": 302,
+          "p95": 387,
+          "max": 388
+        },
+        "triangles": {
+          "n": 65,
+          "p50": 2442044,
+          "p95": 2852134,
+          "max": 2912694
+        }
+      }
+    }
+  ],
+  "stationary": [
+    {
+      "site": "loopback",
+      "engine": "webkit",
+      "script": "68d6bf579fa918f364003e82dd250b8dc2d53716c2ba9173991f69c874a78795",
+      "started": "2026-12-28T09:39:17.903Z",
+      "browser": "27.2",
+      "still": {
+        "samples": 212,
+        "ms": 3513,
+        "carX": 0,
+        "carZ": 0,
+        "maxSpeed": 0,
+        "axes": [
+          0,
+          0,
+          0
+        ],
+        "maxStep": 0,
+        "jumps": 0
+      },
+      "backend": "WebGPU",
+      "buffer": [
+        1902,
+        1338
+      ],
+      "inputs": [
+        [
+          "pointerdown",
+          "ShiftLeft",
+          true
+        ],
+        [
+          "pointerup",
+          "ShiftLeft",
+          true
+        ],
+        [
+          "pointerdown",
+          "BrakeReverse",
+          true
+        ],
+        [
+          "pointerup",
+          "BrakeReverse",
+          true
+        ]
+      ],
+      "shots": {
+        "boarded": "a4d7f07aaff7aabde0d11c15035b9405c13e03c3d78a75607f4a4548674415fe",
+        "stationary": "413f775404ba1f4ec1947968557049650fd0e63a4bc26da98b423949090dec3a",
+        "still-end": "4dcfdde8f89dda9c7433537cedfbf696e8487176c91d8dea8a23e680216b69b8",
+        "braked": "d00b84313d3253c48ca22747d41cb0afdc86d92423cd924f493c28d7ffeff055"
+      },
+      "report": "053555efafe5931847d0967983d8442f37bcc863f7c27cd2dfcde5aaa7c4a041",
+      "uncutMp4": "596b46463bcc7ad9abad5c5f36fde569af2a72cd1e4be529cccd50a230d4c3dc"
+    },
+    {
+      "site": "loopback",
+      "engine": "webkit",
+      "script": "68d6bf579fa918f364003e82dd250b8dc2d53716c2ba9173991f69c874a78795",
+      "started": "2026-12-28T09:39:02.342Z",
+      "browser": "27.2",
+      "still": {
+        "samples": 211,
+        "ms": 3508,
+        "carX": 0,
+        "carZ": 0,
+        "maxSpeed": 0,
+        "axes": [
+          0,
+          0,
+          0
+        ],
+        "maxStep": 0,
+        "jumps": 0
+      },
+      "backend": "WebGL2",
+      "buffer": [
+        1902,
+        1338
+      ],
+      "inputs": [
+        [
+          "pointerdown",
+          "ShiftLeft",
+          true
+        ],
+        [
+          "pointerup",
+          "ShiftLeft",
+          true
+        ],
+        [
+          "pointerdown",
+          "BrakeReverse",
+          true
+        ],
+        [
+          "pointerup",
+          "BrakeReverse",
+          true
+        ]
+      ],
+      "shots": {
+        "boarded": "80eddefac0b8e6199ba0e133a35f5eb15a69f6584f4784984782bbc9990ab5e1",
+        "stationary": "9aef77706e85242560238b78c1ee5649eb4ea009abbb65a575e2202ad0eab8e7",
+        "still-end": "9f615376b1d405fc15807d273d19c1e166803c6016d26d7dc04c7124a5fff4b0",
+        "braked": "e1d35ffe95b4add2a0619275629e04c0f9834ccf611193daf969454c8137a62b"
+      },
+      "report": "40e4a6725e8fd6390b789624387e2fc46061fb10aba38b9de70dbd541299d88c",
+      "uncutMp4": "ac16390c79568dd2ff089f6727760022747abca3614c13502a68d84076be3401"
+    }
+  ],
+  "transitions": [
+    {
+      "engine": "webkit",
+      "browser": "27.2",
+      "backend": "WebGPU",
+      "rate": 1,
+      "trial": 1,
+      "report": "8cee3ed61241bf60c6a96233855adb08239cd94a8b2363f658c875aa993a80d1",
+      "trace": "e3bc8221ce54dbca2b5bfa65dbf300255bdbd21fc593874a24aa3504b5f23071",
+      "script": "b25794c81773b97096443fdf5ee2df98f4737704f61a0d450ae352c7d7388ead",
+      "results": [
+        {
+          "event": "first",
+          "frame": 431,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 32,
+          "frameGapMs": 34,
+          "touchToFollowingRafMs": 41,
+          "maxRafGapMs": 30,
+          "slowestAfter": {
+            "frame": 436,
+            "gap": 18
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 32
+        },
+        {
+          "event": "exit",
+          "frame": 467,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 30,
+          "frameGapMs": 22,
+          "touchToFollowingRafMs": 36,
+          "maxRafGapMs": 19,
+          "slowestAfter": {
+            "frame": 476,
+            "gap": 19
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 30
+        },
+        {
+          "event": "repeat",
+          "frame": 503,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 28,
+          "frameGapMs": 30,
+          "touchToFollowingRafMs": 33,
+          "maxRafGapMs": 22,
+          "slowestAfter": {
+            "frame": 512,
+            "gap": 18
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 28
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "browser": "27.2",
+      "backend": "WebGPU",
+      "rate": 1,
+      "trial": 2,
+      "report": "8cee3ed61241bf60c6a96233855adb08239cd94a8b2363f658c875aa993a80d1",
+      "trace": "5913e156a17e3257129f6a177fb6a86abca888e750d68d0930745f88950ee39c",
+      "script": "b25794c81773b97096443fdf5ee2df98f4737704f61a0d450ae352c7d7388ead",
+      "results": [
+        {
+          "event": "first",
+          "frame": 432,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 31,
+          "frameGapMs": 32,
+          "touchToFollowingRafMs": 41,
+          "maxRafGapMs": 33,
+          "slowestAfter": {
+            "frame": 443,
+            "gap": 21
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 31
+        },
+        {
+          "event": "exit",
+          "frame": 467,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 11,
+          "frameGapMs": 12,
+          "touchToFollowingRafMs": 19,
+          "maxRafGapMs": 18,
+          "slowestAfter": {
+            "frame": 475,
+            "gap": 18
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 11
+        },
+        {
+          "event": "repeat",
+          "frame": 503,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 27,
+          "frameGapMs": 29,
+          "touchToFollowingRafMs": 34,
+          "maxRafGapMs": 23,
+          "slowestAfter": {
+            "frame": 510,
+            "gap": 19
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 27
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "browser": "161.0.8219.4",
+      "backend": "WebGPU",
+      "rate": 4,
+      "trial": 1,
+      "report": "0fa328d9cda0d1f788605f9453c4543c5000b4c5703083c335132a6cd353bdca",
+      "trace": "b680451154fec931403f198484c0563c165a3e422e99e77c3df11a3a5377e93c",
+      "script": "b25794c81773b97096443fdf5ee2df98f4737704f61a0d450ae352c7d7388ead",
+      "results": [
+        {
+          "event": "first",
+          "frame": 294,
+          "eventDeliveryMs": 92.6,
+          "touchToFrameMs": 98.3,
+          "frameGapMs": 100.3,
+          "touchToFollowingRafMs": 111.8,
+          "maxRafGapMs": 107.5,
+          "slowestAfter": {
+            "frame": 295,
+            "gap": 39.1
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 190.9
+        },
+        {
+          "event": "exit",
+          "frame": 341,
+          "eventDeliveryMs": 51.6,
+          "touchToFrameMs": 38.2,
+          "frameGapMs": 39.1,
+          "touchToFollowingRafMs": 40.3,
+          "maxRafGapMs": 37.7,
+          "slowestAfter": {
+            "frame": 342,
+            "gap": 20.9
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 89.8
+        },
+        {
+          "event": "repeat",
+          "frame": 388,
+          "eventDeliveryMs": 74.4,
+          "touchToFrameMs": 70.2,
+          "frameGapMs": 71.4,
+          "touchToFollowingRafMs": 74.2,
+          "maxRafGapMs": 73,
+          "slowestAfter": {
+            "frame": 389,
+            "gap": 33.2
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 144.6
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "browser": "161.0.8219.4",
+      "backend": "WebGPU",
+      "rate": 4,
+      "trial": 2,
+      "report": "0fa328d9cda0d1f788605f9453c4543c5000b4c5703083c335132a6cd353bdca",
+      "trace": "215fbc55484ee9ecb50eb0132a7c1945a28e92d224cfe7342a5da9b2f0445053",
+      "script": "b25794c81773b97096443fdf5ee2df98f4737704f61a0d450ae352c7d7388ead",
+      "results": [
+        {
+          "event": "first",
+          "frame": 346,
+          "eventDeliveryMs": 72.9,
+          "touchToFrameMs": 71.5,
+          "frameGapMs": 73.1,
+          "touchToFollowingRafMs": 75,
+          "maxRafGapMs": 73.2,
+          "slowestAfter": {
+            "frame": 347,
+            "gap": 23.6
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 144.4
+        },
+        {
+          "event": "exit",
+          "frame": 392,
+          "eventDeliveryMs": 53,
+          "touchToFrameMs": 43.7,
+          "frameGapMs": 43.8,
+          "touchToFollowingRafMs": 45.6,
+          "maxRafGapMs": 42.4,
+          "slowestAfter": {
+            "frame": 393,
+            "gap": 21
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 96.7
+        },
+        {
+          "event": "repeat",
+          "frame": 439,
+          "eventDeliveryMs": 62.2,
+          "touchToFrameMs": 55.5,
+          "frameGapMs": 57,
+          "touchToFollowingRafMs": 58.2,
+          "maxRafGapMs": 57.3,
+          "slowestAfter": {
+            "frame": 440,
+            "gap": 23.7
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 117.7
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "browser": "27.2",
+      "backend": "WebGL2",
+      "rate": 1,
+      "trial": 1,
+      "report": "1989621d10a3470344e78d99d27beaa01d8a82da73c26adaae001a18f45a743e",
+      "trace": "25e9feb8b45bd718c782e42a5bfd522cdcc115841f748fc812f87743b95d7dbf",
+      "script": "b25794c81773b97096443fdf5ee2df98f4737704f61a0d450ae352c7d7388ead",
+      "results": [
+        {
+          "event": "first",
+          "frame": 433,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 36,
+          "frameGapMs": 28,
+          "touchToFollowingRafMs": 46,
+          "maxRafGapMs": 28,
+          "slowestAfter": {
+            "frame": 444,
+            "gap": 20
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 36
+        },
+        {
+          "event": "exit",
+          "frame": 469,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 15,
+          "frameGapMs": 18,
+          "touchToFollowingRafMs": 21,
+          "maxRafGapMs": 19,
+          "slowestAfter": {
+            "frame": 471,
+            "gap": 18
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 15
+        },
+        {
+          "event": "repeat",
+          "frame": 505,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 8,
+          "frameGapMs": 16,
+          "touchToFollowingRafMs": 16,
+          "maxRafGapMs": 18,
+          "slowestAfter": {
+            "frame": 512,
+            "gap": 19
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 8
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "browser": "27.2",
+      "backend": "WebGL2",
+      "rate": 1,
+      "trial": 2,
+      "report": "1989621d10a3470344e78d99d27beaa01d8a82da73c26adaae001a18f45a743e",
+      "trace": "8708a7e637be55743482e854650079cf219e2ec9f2379394c28eefbcd8279b0f",
+      "script": "b25794c81773b97096443fdf5ee2df98f4737704f61a0d450ae352c7d7388ead",
+      "results": [
+        {
+          "event": "first",
+          "frame": 434,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 22,
+          "frameGapMs": 29,
+          "touchToFollowingRafMs": 33,
+          "maxRafGapMs": 25,
+          "slowestAfter": {
+            "frame": 440,
+            "gap": 18
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 22
+        },
+        {
+          "event": "exit",
+          "frame": 470,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 14,
+          "frameGapMs": 20,
+          "touchToFollowingRafMs": 24,
+          "maxRafGapMs": 17,
+          "slowestAfter": {
+            "frame": 482,
+            "gap": 18
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 14
+        },
+        {
+          "event": "repeat",
+          "frame": 507,
+          "eventDeliveryMs": 0,
+          "touchToFrameMs": 14,
+          "frameGapMs": 22,
+          "touchToFollowingRafMs": 25,
+          "maxRafGapMs": 19,
+          "slowestAfter": {
+            "frame": 511,
+            "gap": 17
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 14
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "browser": "161.0.8219.4",
+      "backend": "WebGL2",
+      "rate": 4,
+      "trial": 1,
+      "report": "4901f8a4c158d92f21f1b495d020b3228d153dbe42739fa7cea6ba388e0eeb58",
+      "trace": "1b11c33c0eca5c5b29bdc965c42e4c9fc107ea6f9c37bd3ac1f613c7a4b7ce64",
+      "script": "b25794c81773b97096443fdf5ee2df98f4737704f61a0d450ae352c7d7388ead",
+      "results": [
+        {
+          "event": "first",
+          "frame": 408,
+          "eventDeliveryMs": 30,
+          "touchToFrameMs": 55.4,
+          "frameGapMs": 55.5,
+          "touchToFollowingRafMs": 58.8,
+          "maxRafGapMs": 49.7,
+          "slowestAfter": {
+            "frame": 414,
+            "gap": 17.8
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 85.4
+        },
+        {
+          "event": "exit",
+          "frame": 444,
+          "eventDeliveryMs": 31,
+          "touchToFrameMs": 37.8,
+          "frameGapMs": 39.2,
+          "touchToFollowingRafMs": 39.9,
+          "maxRafGapMs": 32,
+          "slowestAfter": {
+            "frame": 455,
+            "gap": 18.1
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 68.8
+        },
+        {
+          "event": "repeat",
+          "frame": 479,
+          "eventDeliveryMs": 21.8,
+          "touchToFrameMs": 37.4,
+          "frameGapMs": 46.2,
+          "touchToFollowingRafMs": 40.7,
+          "maxRafGapMs": 39.9,
+          "slowestAfter": {
+            "frame": 485,
+            "gap": 19.9
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 59.2
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "browser": "161.0.8219.4",
+      "backend": "WebGL2",
+      "rate": 4,
+      "trial": 2,
+      "report": "4901f8a4c158d92f21f1b495d020b3228d153dbe42739fa7cea6ba388e0eeb58",
+      "trace": "719f5a67f9a60da92673255c7b6ff163d8ac57ce2a1eea2599ecba068dcfa03b",
+      "script": "b25794c81773b97096443fdf5ee2df98f4737704f61a0d450ae352c7d7388ead",
+      "results": [
+        {
+          "event": "first",
+          "frame": 408,
+          "eventDeliveryMs": 31,
+          "touchToFrameMs": 53.2,
+          "frameGapMs": 54.5,
+          "touchToFollowingRafMs": 55.5,
+          "maxRafGapMs": 47,
+          "slowestAfter": {
+            "frame": 412,
+            "gap": 17.8
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 84.2
+        },
+        {
+          "event": "exit",
+          "frame": 443,
+          "eventDeliveryMs": 24.3,
+          "touchToFrameMs": 30.3,
+          "frameGapMs": 41.9,
+          "touchToFollowingRafMs": 31.6,
+          "maxRafGapMs": 30.4,
+          "slowestAfter": {
+            "frame": 453,
+            "gap": 19.3
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 54.6
+        },
+        {
+          "event": "repeat",
+          "frame": 480,
+          "eventDeliveryMs": 23,
+          "touchToFrameMs": 28,
+          "frameGapMs": 38.7,
+          "touchToFollowingRafMs": 29.8,
+          "maxRafGapMs": 28.6,
+          "slowestAfter": {
+            "frame": 485,
+            "gap": 18.5
+          },
+          "buffer": [
+            1902,
+            1338
+          ],
+          "eventToDriveChangeMs": 51.0
+        }
+      ]
+    }
+  ]
+}

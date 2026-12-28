@@ -1,6 +1,10 @@
 // New Game -> walk to B1 -> drive east along Rua de Roma -> southbound avenue -> west on Rua de Berlim.
 // Only public controls and read-only diagnostics. No teleport, clock or physics writes.
 // ENGINE=webkit|chromium VIDEO=0|1 node tools/hero/drive-stream82.mjs STAGE NEW_OUTPUT
+// B1_FAST=1 raises only the two straight-line targets. The stock run switches
+// zones near route metres 71, 176, 258 and 366. Preserve the bay, both bends
+// and final stop. Require measured speed at the first three handoffs and
+// report the owner's unrounded damage separately from render continuity.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises'
@@ -8,9 +12,20 @@ import {join} from 'node:path'
 import {webkit,chromium} from 'playwright'
 import {host} from '../static.mjs'
 import {enterGame} from './enter-game.mjs'
-const [dist,out]=process.argv.slice(2),{ENGINE='webkit',VIDEO='0',BUILD}=process.env
+const [dist,out]=process.argv.slice(2),{ENGINE='webkit',VIDEO='0',BUILD,B1_FAST='0'}=process.env
 assert.ok(dist&&out&&process.argv.length===4)
 assert.ok(['webkit','chromium'].includes(ENGINE)&&['0','1'].includes(VIDEO))
+assert.ok(['0','1'].includes(B1_FAST),'B1_FAST must be 0 or 1')
+const fast=B1_FAST==='1'
+const straights=[
+  {from:27,to:75,targetMps:8.5,minHandoffMps:7,expectedHandoffs:1},
+  {from:142,to:284,targetMps:11.5,minHandoffMps:10,expectedHandoffs:2}
+]
+function targetSpeed(s){
+  const straight=fast&&straights.find(b=>s>=b.from&&s<b.to)
+  if(straight)return straight.targetMps
+  return s<75?4.1:s<105?3.0:s<142?2.25:s>304&&s<354?2.25:4.1
+}
 const sha=x=>createHash('sha256').update(x).digest('hex')
 const pct=(a,q)=>a.length?[...a].sort((x,y)=>x-y)[Math.max(0,Math.ceil(a.length*q)-1)]:null
 const stats=a=>({n:a.length,p50:pct(a,.5),p95:pct(a,.95),max:pct(a,1)})
@@ -38,6 +53,42 @@ function project(d,min=0){
   }
   return best
 }
+// Analyse displayed diagnostics after driving. The command targets alone
+// cannot establish how fast the car was travelling during a zone change.
+function fastEvidence(frames,events){
+  const samples=frames.map(f=>({f,pos:project(f)}))
+  const crossings=[],impacts=[]
+  let maxLateralM=0,maxStepM=0
+  for(const [i,{f,pos}] of samples.entries()){
+    maxLateralM=Math.max(maxLateralM,pos.error)
+    if(!i)continue
+    const prev=frames[i-1]
+    maxStepM=Math.max(maxStepM,distance(prev,f))
+    if(f.zoneId===prev.zoneId&&f.damage===prev.damage)continue
+    const event={frame:f.frame,ms:f.ms,routeM:pos.s,x:f.x,z:f.z,zoneId:f.zoneId,
+      speedMps:f.speed,previousSpeedMps:prev.speed,damage:f.damage,previousDamage:prev.damage}
+    if(f.zoneId!==prev.zoneId)crossings.push({...event,fromZone:prev.zoneId,retained:f.retained})
+    if(f.damage!==prev.damage)impacts.push(event)
+  }
+  const legs=straights.map(b=>{
+    const inside=s=>s>=b.from&&s<b.to
+    const speedMps=stats(samples.filter(v=>inside(v.pos.s)).map(v=>v.f.speed))
+    const changes=crossings.filter(c=>inside(c.routeM))
+    const reached=changes.filter(c=>c.speedMps>=b.minHandoffMps)
+    return {...b,speedMps,handoffs:changes.map(c=>c.frame),
+      passed:new Set(reached.map(c=>c.zoneId)).size>=b.expectedHandoffs}
+  })
+  const keys=events.filter(e=>e.ms>=frames[0].ms&&e.ms<=frames.at(-1).ms&&e.type==='keydown')
+  const codes=[...new Set(keys.map(e=>e.code))]
+  const trusted=keys.every(e=>e.trust)&&codes.includes('KeyW')&&codes.includes('Space')&&
+    (codes.includes('KeyA')||codes.includes('KeyD'))
+  const ownerReadings=frames.every(f=>f.drive==='car'&&f.curb===6601&&Number.isFinite(f.damage)&&
+    f.damage>=0&&f.damage<1&&Number.isFinite(f.speed))
+  const damage={ownerReadings,initial:frames[0].damage,final:frames.at(-1).damage,impacts}
+  const stopped=Math.abs(frames.at(-1).speed)<.02
+  return {legs,crossings,damage,maxLateralM,maxStepM,stopped,trusted,codes,
+    passed:legs.every(b=>b.passed)&&ownerReadings&&trusted&&stopped&&maxLateralM<=5.5}
+}
 await mkdir(out)
 const manifestBytes=await readFile(join(dist,'version.json')),manifest=JSON.parse(manifestBytes)
 assert.match(manifest.build,/^[a-f0-9]{20}$/)
@@ -45,6 +96,7 @@ if(BUILD)assert.equal(manifest.build,BUILD)
 const report={started:new Date().toISOString(),engine:ENGINE,physicalDevice:false,video:VIDEO==='1',
   build:manifest.build,manifestSha:sha(manifestBytes),route,routeLength:length,
   input:'New Game; KeyW/KeyD walk; touch Use board B1; KeyW/KeyA/KeyD/Space drive',timingScope:'concurrent local cold probe, not single-browser or physical-device timing',errors:[],control:[],valid:false}
+if(fast)report.fastProfile=straights
 let local,browser,context,page,video,failure
 const held=new Set()
 try{
@@ -116,6 +168,16 @@ try{
   assert.ok(distance(boarded,{x:35.295,z:-6.099})<.6&&boarded.speed===0)
   report.trafficYieldMs=14000
   await page.waitForTimeout(report.trafficYieldMs) // stationary at legal B1 bay while through traffic clears
+  if(fast){
+    // A launch at age 21 ran into the stationary saloon at x=101, ahead
+    // of the eastbound green at 36 s. Stay in the bay until the fast run
+    // can reach that queue after it clears. Observe time, never set it.
+    const releaseAge=27.5
+    await wait(age=>JSON.parse(document.querySelector('#diagnostics').textContent).age>=age,releaseAge)
+    const ready=await state()
+    assert.ok(ready.speed===0&&distance(ready,boarded)<.02,'moved while yielding in B1')
+    report.departure={releaseAge,age:ready.age,frame:ready.frame,damage:ready.service?.damage}
+  }
   async function press(want){
     for(const key of [...held])if(!want.has(key)){await page.keyboard.up(key);held.delete(key)}
     for(const key of want)if(!held.has(key)){await page.keyboard.down(key);held.add(key)}
@@ -137,7 +199,7 @@ try{
     const desired=Math.atan2(target.x-d.x,target.z-d.z)
     const dt=Math.max(1/60,Math.min(.22,d.age-last.age||.05)),yawRate=wrap(d.heading-last.heading)/dt
     const error=wrap(desired-d.heading)-yawRate*.105
-    const speedTarget=pos.s<75?4.1:pos.s<105?3.0:pos.s<142?2.25:pos.s>304&&pos.s<354?2.25:4.1
+    const speedTarget=targetSpeed(pos.s)
     const want=new Set()
     if(d.x<88&&d.z< -215&&d.zoneId>=boarded.zoneId+4){want.add('Space');stopping=true}
     else{
@@ -187,8 +249,12 @@ try{
       damage:end.damage,buffer:end.buffer,backend:end.backend}}
   report.valid=!!first82&&changes.length>=4&&changes.some(c=>c.retained===false)&&
     !report.measure.blankFrames.length&&report.measure.final.x<88&&report.measure.final.z< -215&&!report.errors.length
+  if(fast){
+    report.measure.fast=fastEvidence(frames,log.events)
+    report.valid=report.valid&&report.measure.fast.passed
+  }
   await page.screenshot({path:join(out,'end.png')}) // only after timed driving
-  assert.ok(report.valid,'incomplete route or render continuity')
+  assert.ok(report.valid,fast?'incomplete B1 fast drive, handoff speed or continuity':'incomplete route or render continuity')
 }catch(e){failure=e;report.failure=String(e.stack??e).slice(0,1400);if(page){const log=await page.evaluate(()=>window.drive82).catch(()=>null);if(log){await writeFile(join(out,'trace-failure.json'),JSON.stringify(log)+'\n',{flag:'wx'}).catch(()=>{});report.failureFrames=log.frames.length;report.lastFrame=log.frames.at(-1)}}}
 finally{
   if(page&&held.size)for(const key of held)await page.keyboard.up(key).catch(()=>{})

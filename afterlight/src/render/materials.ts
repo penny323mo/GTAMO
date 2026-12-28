@@ -6,31 +6,54 @@ import type {Display} from './engine.ts'
 interface Finish {color:Texture;normal:Texture;arm:Texture}
 export type Surfaces={grass?:Texture;road:Finish;slab:Finish;walk:Finish;dispose:()=>void}
 
-export async function loadSurfaces(view:Display):Promise<Surfaces>{
+export async function loadSurfaces(view:Display,signal?:AbortSignal):Promise<Surfaces>{
+  signal?.throwIfAborted()
   const loader=new KTX2Loader().setWorkerLimit(2)
   loader.detectSupport(view.renderer)
-  const maps:Texture[]=[]
-  const dispose=()=>{for(const map of maps)map.dispose();maps.length=0}
+  const maps:Texture[]=[],pending:Promise<Texture>[]=[]
+  let disposed=false
+  const dispose=()=>{disposed=true;for(const map of maps)map.dispose();maps.length=0}
   async function read(id:string,channel:'diff'|'nor_gl'|'arm'){
-    const t=await loader.loadAsync('./assets/'+id+'_'+channel+'_1k.ktx2')
+    const request=loader.loadAsync('./assets/'+id+'_'+channel+'_1k.ktx2')
+    pending.push(request)
+    const t=await request
+    if(disposed){t.dispose();return t}
+    maps.push(t)
     t.name=id+' '+channel
     t.wrapS=t.wrapT=RepeatWrapping
     t.colorSpace=channel==='diff'?SRGBColorSpace:NoColorSpace
     t.anisotropy=8
     t.userData.sharedSurface=true
-    maps.push(t)
     return t
   }
   async function material(id:string){
     const [color,normal,arm]=await Promise.all([read(id,'diff'),read(id,'nor_gl'),read(id,'arm')])
     return {color,normal,arm}
   }
+  // FileLoader shares same-URL requests across managers. Cancel ownership
+  // locally so an unrelated consumer can still finish its own request.
+  let stop:(()=>void)|undefined
+  const cancelled=signal&&new Promise<never>((_,reject)=>{
+    stop=()=>{dispose();reject(signal.reason)}
+    signal.addEventListener('abort',stop,{once:true})
+  })
   try{
-    const [road,slab,walk]=await Promise.all([material('asphalt_03'),material('brushed_concrete_04'),material('concrete_pavement')])
+    const ready=Promise.all([material('asphalt_03'),material('brushed_concrete_04'),material('concrete_pavement')])
+    const [road,slab,walk]=await (cancelled?Promise.race([ready,cancelled]):ready)
+    signal?.throwIfAborted()
     const grass=lawnTile()
     grass.userData.sharedSurface=true;maps.push(grass)
     return {road,slab,walk,grass,dispose}
-  }catch(e){dispose();throw e}finally{loader.dispose()}
+  }catch(e){
+    dispose()
+    throw e
+  }finally{
+    if(stop)signal?.removeEventListener('abort',stop)
+    // WorkerPool.dispose drops unresolved transcodes without rejecting them.
+    // Report the error now, drain all nine reads before closing the pool.
+    if(disposed)void Promise.allSettled(pending).then(()=>loader.dispose())
+    else loader.dispose()
+  }
 }
 function stone(f:Finish,scale:number){
   return new MeshStandardMaterial({map:f.color,normalMap:f.normal,normalScale:new Vector2(scale,scale),

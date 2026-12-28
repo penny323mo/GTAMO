@@ -7,20 +7,74 @@ const sha256=async response=>{
   const sum=await crypto.subtle.digest('SHA-256',await response.arrayBuffer())
   return Array.from(new Uint8Array(sum),b=>b.toString(16).padStart(2,'0')).join('')
 }
-async function fetchChecked(url,view=resident){
-  const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error'})
+async function fetchChecked(url,view=resident,cache='no-store'){
+  const response=await fetch(url,{cache,credentials:'same-origin',redirect:'error'})
   if(!response.ok || response.type==='opaque' || !view.paths.has(url))throw Error('Cannot cache '+url)
   if(await sha256(response.clone())!==view.files[view.paths.get(url)])throw Error('Wrong asset '+view.paths.get(url))
   return response
+}
+// The page may already have fetched the entry module before installation.
+// Allow HTTP cache reuse for these build-addressed files only. The sealed
+// digest is mandatory even on a cache hit. Runtime repairs always bypass it.
+async function installAsset(url){
+  const file=paths.get(url)
+  if(/^assets\/(?:index-[\w-]+\.(?:js|css)|rapier_wasm3d_bg-[\w-]+\.wasm)$/.test(file)){
+    try{
+      const response=await fetchChecked(url,resident,'force-cache')
+      const type=response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
+      const correct=file.endsWith('.css')?type==='text/css':file.endsWith('.wasm')?
+        type==='application/wasm':type==='text/javascript'||type==='application/javascript'
+      if(correct&&response.status===200&&!response.redirected&&!response.headers.get('Vary')?.includes('*'))
+        return response
+    }catch{
+      // A stale or interrupted HTTP cache entry gets one verified network read.
+    }
+  }
+  return fetchChecked(url)
+}
+// Only this registration's active worker can nominate its installed cache.
+// Its release manifest and every reusable response must independently match.
+async function installSource(){
+  const {active}=self.registration
+  if(!active||active.state!=='activated'||active.scriptURL!==new URL('sw.js',root).href)return
+  const ch=new MessageChannel()
+  let timer
+  try{
+    const data=await new Promise((resolve,reject)=>{
+      timer=setTimeout(()=>reject(Error('Previous version unavailable')),1200)
+      ch.port1.onmessage=e=>resolve(e.data)
+      active.postMessage('installed-release',[ch.port2])
+    })
+    if(data?.build===BUILD||active!==self.registration.active)return
+    const view=await readRelease(data)
+    return {cache:await caches.open(view.cache),files:view.files}
+  }finally{
+    clearTimeout(timer)
+    ch.port1.close()
+  }
+}
+async function copyVerified(url,source){
+  const file=paths.get(url)
+  if(!source||file==='version.json'||file==='index.html'||source.files[file]!==FILES[file])return
+  const response=await source.cache.match(url)
+  if(!response||response.url!==url||response.type!=='basic'||response.status!==200||
+    response.redirected||response.headers.get('Vary')?.includes('*'))return
+  const mime=response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
+  if(file.endsWith('.wasm')&&mime!=='application/wasm'||
+    file.endsWith('.css')&&mime!=='text/css'||
+    file.endsWith('.js')&&mime!=='text/javascript'&&mime!=='application/javascript')return
+  if(await sha256(response.clone())===FILES[file])return response
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const existing=await caches.has(current)
   const cache=await caches.open(current)
   try{
+    const source=await installSource().catch(()=>undefined)
     // Bound the number of concurrent buffers for mobile Safari.
     const entries=[...paths.keys()]
     for(let i=0;i<entries.length;i+=2)await Promise.all(entries.slice(i,i+2).map(async url=>{
-      const result=await fetchChecked(url)
+      const verified=await copyVerified(url,source).catch(()=>undefined)
+      const result=verified??await installAsset(url)
       await cache.put(url,result)
     }))
   }catch(error){if(!existing)await caches.delete(current);throw error}

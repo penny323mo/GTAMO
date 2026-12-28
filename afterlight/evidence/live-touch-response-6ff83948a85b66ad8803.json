@@ -1,0 +1,223 @@
+{
+  "build": "6ff83948a85b66ad8803",
+  "prior": "a670592f53a88009eddd",
+  "physicalDevice": false,
+  "description": "Desktop Mac, mobile viewport. Real-time controls. Frame gaps measure requestAnimationFrame. Input ends at render return, not device scanout. CPU stress throttles the Chromium renderer only.",
+  "touch": [
+    {
+      "started": "2026-12-28T08:30:45.686Z",
+      "build": "6ff83948a85b66ad8803",
+      "engine": "chromium-cdp",
+      "site": "https://penny323mo.github.io/GTAMO-play/play/",
+      "browser": "161.0.8219.4",
+      "cpuRate": 1,
+      "laps": 1,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "b0e0f1934e92ccd7904a2e1aba8371fc65e034a5ab486a6fc4a1ea1b5491b997",
+      "session": {
+        "ms": 1412.8,
+        "gaps": {
+          "n": 85,
+          "p50": 16.700000047683716,
+          "p95": 18,
+          "max": 18.5
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "097f9abb265ba851bb41d77aa77aeb734e22f5653bcf17f3cdabb575f2428340",
+      "swipes": [
+        {
+          "camera": 5.6,
+          "walk": 5.3,
+          "samples": 65,
+          "pixel": 450,
+          "p95": 18.2,
+          "max": 18.5,
+          "over100": 0,
+          "travel": 1.026,
+          "turn": 2.7
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T08:32:22.428Z",
+      "build": "6ff83948a85b66ad8803",
+      "engine": "chromium-cdp",
+      "site": "https://gtamo.vercel.app/play/",
+      "browser": "161.0.8219.4",
+      "cpuRate": 1,
+      "laps": 1,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "df886c192589b42fb4764d3a8773a203808c74f3ea3de41424f2d025fea86b21",
+      "session": {
+        "ms": 1399.4,
+        "gaps": {
+          "n": 84,
+          "p50": 16.600000143051147,
+          "p95": 18.299999952316284,
+          "max": 18.59999990463257
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "d12ed0c45640a36bcc7f75b3923e4e4dfd423b7dac18e7e9a99238a7e9524d49",
+      "swipes": [
+        {
+          "camera": 7.1,
+          "walk": 7.4,
+          "samples": 66,
+          "pixel": 450,
+          "p95": 18.3,
+          "max": 18.6,
+          "over100": 0,
+          "travel": 1.018,
+          "turn": 2.7
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T08:32:34.014Z",
+      "build": "6ff83948a85b66ad8803",
+      "engine": "chromium-cdp",
+      "site": "https://penny323mo.github.io/GTAMO-play/play/",
+      "browser": "161.0.8219.4",
+      "cpuRate": 4,
+      "laps": 1,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "9292f124dad4aa18e6602d810688f88f0ca73de1973e2893207c38b13ea9a044",
+      "session": {
+        "ms": 1677.6,
+        "gaps": {
+          "n": 57,
+          "p50": 28.5,
+          "p95": 35.89999985694885,
+          "max": 46.09999990463257
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "ec35a730c4772176f937a0847139752d75cecc16a1590482cad63aeb737098d2",
+      "swipes": [
+        {
+          "camera": 28.1,
+          "walk": 29.8,
+          "samples": 39,
+          "pixel": 450,
+          "p95": 34.5,
+          "max": 35.9,
+          "over100": 0,
+          "travel": 1.075,
+          "turn": 2.7
+        }
+      ]
+    },
+    {
+      "started": "2026-12-28T08:32:51.161Z",
+      "build": "6ff83948a85b66ad8803",
+      "engine": "chromium-cdp",
+      "site": "https://gtamo.vercel.app/play/",
+      "browser": "161.0.8219.4",
+      "cpuRate": 4,
+      "laps": 1,
+      "scriptSha": "bc649a02b7652f5e22b6cc425ffd749c352b50d2433727dd89e50dff9838797c",
+      "traceSha": "50a8fc29b97c6223ecb7df90c495481b1d370ecacec385ed759f3f58e36c3030",
+      "session": {
+        "ms": 1704.9,
+        "gaps": {
+          "n": 61,
+          "p50": 27.100000143051147,
+          "p95": 33.09999990463257,
+          "max": 49.89999985694885
+        },
+        "over50": 0,
+        "over100": 0,
+        "over200": 0,
+        "rates": [
+          "1902x1338"
+        ]
+      },
+      "receipt": "a04a727fc43971ecf6d0eba7cc9af1f1ac4b62c4df7883320f2d9fb90061ca12",
+      "swipes": [
+        {
+          "camera": 30.5,
+          "walk": 29.9,
+          "samples": 42,
+          "pixel": 450,
+          "p95": 31.3,
+          "max": 33.1,
+          "over100": 0,
+          "travel": 1.083,
+          "turn": 2.7
+        }
+      ]
+    }
+  ],
+  "camera": [
+    {
+      "build": "6ff83948a85b66ad8803",
+      "time": "2026-12-28T08:33:08.322Z",
+      "engine": "webkit",
+      "site": "https://penny323mo.github.io/GTAMO-play/play/",
+      "receipt": "8121a94f8354d0171af04f77d5ec46c3133cb38ffab47834d950b5065e4ea834",
+      "script": "68d6bf579fa918f364003e82dd250b8dc2d53716c2ba9173991f69c874a78795",
+      "renderer": "WebGPU",
+      "dpr": 3,
+      "stationary": {
+        "samples": 211,
+        "ms": 3503,
+        "carX": 0,
+        "carZ": 0,
+        "maxSpeed": 0,
+        "axes": [
+          0,
+          0,
+          0
+        ],
+        "maxStep": 0,
+        "jumps": 0
+      },
+      "gas": 1.5499999999999994,
+      "brake": 0
+    },
+    {
+      "build": "6ff83948a85b66ad8803",
+      "time": "2026-12-28T08:33:42.727Z",
+      "engine": "webkit",
+      "site": "https://gtamo.vercel.app/play/",
+      "receipt": "a10b011e75a9261ba6b9d7a155fea0aea9496aa608f39df37dc0b11e53468dc4",
+      "script": "68d6bf579fa918f364003e82dd250b8dc2d53716c2ba9173991f69c874a78795",
+      "renderer": "WebGPU",
+      "dpr": 3,
+      "stationary": {
+        "samples": 211,
+        "ms": 3510,
+        "carX": 0,
+        "carZ": 0,
+        "maxSpeed": 0,
+        "axes": [
+          0,
+          0,
+          0
+        ],
+        "maxStep": 0,
+        "jumps": 0
+      },
+      "gas": 1.5499999999999994,
+      "brake": 0
+    }
+  ],
+  "firstOrbit": []
+}

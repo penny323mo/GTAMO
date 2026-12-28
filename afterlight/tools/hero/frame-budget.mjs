@@ -1,6 +1,7 @@
 // ENGINE=webkit RENDERER=auto node tools/hero/frame-budget.mjs dist NEW_DIRECTORY
 // Synthetic callback timestamps on the real game. This does not measure FPS.
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {dirname,join} from 'node:path'
 import {chromium,webkit} from 'playwright'
@@ -10,15 +11,20 @@ import {duo} from './duo-sizes.mjs'
 
 const [dist,out]=process.argv.slice(2),{ENGINE='webkit',RENDERER='auto'}=process.env
 assert.ok(dist&&out&&['webkit','chromium'].includes(ENGINE)&&['auto','webgl'].includes(RENDERER))
-const {build}=JSON.parse(await readFile(join(dist,'version.json')))
+const sha=b=>createHash('sha256').update(b).digest('hex')
+const manifest=await readFile(join(dist,'version.json'))
+const {build,files}=JSON.parse(manifest)
+for(const [file,hash] of Object.entries(files))assert.equal(sha(await readFile(join(dist,file))),hash,file)
 const rows=[],layouts=[],errors=[]
-const report={build,engine:ENGINE,renderer:RENDERER,physicalDevice:false,syntheticRaf:true,rows,layouts,errors,complete:false}
+const report={build,manifest:sha(manifest),script:sha(await readFile(new URL(import.meta.url))),
+  started:new Date().toISOString(),engine:ENGINE,renderer:RENDERER,physicalDevice:false,syntheticRaf:true,rows,layouts,errors,complete:false}
 await mkdir(dirname(out),{recursive:true})
 await mkdir(out)
 const server=await host(dist)
 let browser
 try{
   browser=await (ENGINE==='webkit'?webkit:chromium).launch(ENGINE==='webkit'?{}:{channel:'chromium'})
+  report.version=browser.version()
   const url=server.url+'?diagnostics=1&renderer='+RENDERER
   const viewport={width:382,height:580}
   const page=await browser.newPage({hasTouch:true,isMobile:true,deviceScaleFactor:3,viewport})
@@ -112,6 +118,7 @@ try{
     rows.push({label,...state})
     const size=[Math.floor(viewport.width*ratio),Math.floor(viewport.height*ratio)]
     assert.equal(state.dpr,3)
+    if(RENDERER==='webgl')assert.equal(state.backend,'WebGL2')
     assert.deepEqual(state.world,[0,0,viewport.width,viewport.height])
     assert.deepEqual(state.size,size,label+' render target')
     assert.deepEqual(state.buffer,size,label+' canvas buffer')
@@ -123,6 +130,26 @@ try{
     console.log(label,state.backend,state.size,state.writes)
   }
   await record('full',2)
+  // Prime the timestamp after resize. Keep every interval of a case inside
+  // one callback sequence so Playwright cannot insert healthy frames.
+  const steady=1000/30,burst=[2000,50,50,50,50]
+  const foreground=async(intervals,label,ratio,delta=0)=>{
+    assert.equal(await page.evaluate(()=>document.visibilityState),'visible')
+    assert.equal(await checked(),true)
+    await cadence([steady,...intervals],intervals.length+1,true)
+    await record(label,ratio,delta)
+  }
+  await foreground([2000,2000,steady,steady,steady,steady,2000,2000],'four-steady-frames-reset',2)
+  await foreground([...burst,...burst],'two-slow-bursts',2)
+  await foreground([...burst,...burst,...burst],'three-slow-bursts',1.65,1)
+  // Return through the public portrait view to start the original sequence
+  // at full size, without carrying over pressure or a recovery probation.
+  await tap('#heroView')
+  await loc('#portrait').waitFor()
+  await tap('#backToStreet')
+  await loc('#hud').waitFor()
+  await cadence(steady,4)
+  await record('full-after-slow-bursts',2,1)
   await cadence(50,32,true)
   await record('pressure',1.65,1)
   await tap('#menu')

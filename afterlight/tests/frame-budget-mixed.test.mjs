@@ -39,3 +39,25 @@ test('ignore a single outlier on a rounded 30 Hz timeline and do not join separa
   assert.deepEqual(sequence([1000/60,1000/15],100,true,false),[])
   assert.deepEqual(sequence([1000/60,1000/15],100,false,true),[])
 })
+
+test('four or more slow intervals between long foreground hangs do not erase pressure',()=>{
+  for(const gap of [800,2000,3000])for(const slow of [
+    [50,50,50,50],[80,80,80,80,80],[16,67,16,67],[60,44,60,44,60,44,60,44],
+  ]){
+    const burst=[gap,...slow]
+    assert.deepEqual(sequence(burst,2),[])
+    assert.deepEqual(sequence(burst,3),[1.65])
+    assert.deepEqual(sequence(burst,12),[1.65,1.35,1.1])
+    assert.deepEqual(sequence(burst,12,true,false),[])
+    assert.deepEqual(sequence(burst,12,false,true),[])
+  }
+})
+
+test('four frames back on budget separate isolated interruptions, as do resets',()=>{
+  for(const stable of [[33,33,34,33],[16,17,16,17],[34,34,34,34]]){
+    assert.deepEqual(sequence([2000,...stable],12),[])
+    assert.deepEqual(sequence([2000,50,50,50,50,...stable],12),[])
+  }
+  assert.deepEqual(sequence([3001,50,50,50,50],12),[])
+  assert.deepEqual(sequence([2000,50,50,50,50,2000,50,50,50,50,4000],12),[])
+})

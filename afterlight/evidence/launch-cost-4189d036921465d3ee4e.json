@@ -1,0 +1,693 @@
+{
+  "build": "4189d036921465d3ee4e",
+  "prior": "6ff83948a85b66ad8803",
+  "scope": "Mac desktop Playwright. Click confirming a destination to the first rendered diagnostics. Normal installation, including warm-up. Does not measure display scanout, iPhone performance, heat or production transfer speeds.",
+  "physicalDevice": false,
+  "streetCredit": 0,
+  "manifest": "7c2d1dbeef3c910b3ee68a7470fd6dcbee487b70c35c95e8f4523c15c725d30e",
+  "pairs": [
+    {
+      "engine": "webkit",
+      "backend": "WebGPU",
+      "observations": [
+        {
+          "label": "A",
+          "started": "2026-12-28T09:31:27.047Z",
+          "toFirstMs": 2837,
+          "firstMoveMs": 11,
+          "firstTurnMs": 10,
+          "maxFirstGapMs": 21,
+          "maxBothGapMs": 21,
+          "bothOver50": 0,
+          "report": "be601430ecd8995589c94ea533db87955da1a3911272d076ddde1300ec6eb07b"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:31:35.530Z",
+          "toFirstMs": 2666,
+          "firstMoveMs": 11,
+          "firstTurnMs": 11,
+          "maxFirstGapMs": 19,
+          "maxBothGapMs": 23,
+          "bothOver50": 0,
+          "report": "8a5f28c8615dfef97521dd6e22fe0b0dfc4020355bc6811c58e721aedda92c5d"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:31:43.777Z",
+          "toFirstMs": 2695,
+          "firstMoveMs": 23,
+          "firstTurnMs": 17,
+          "maxFirstGapMs": 18,
+          "maxBothGapMs": 27,
+          "bothOver50": 0,
+          "report": "e1447d8d50d4cf2c467889242bd78d7f062aa2eddfe831511207ec7ab6eb0d53"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:31:52.107Z",
+          "toFirstMs": 2868,
+          "firstMoveMs": 6,
+          "firstTurnMs": 16,
+          "maxFirstGapMs": 23,
+          "maxBothGapMs": 23,
+          "bothOver50": 0,
+          "report": "71a7e3e6fb289c32075101f06df4a94081dedd4a2bd7276440abf397777df49f"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:32:00.674Z",
+          "toFirstMs": 2685,
+          "firstMoveMs": 9,
+          "firstTurnMs": 8,
+          "maxFirstGapMs": 20,
+          "maxBothGapMs": 20,
+          "bothOver50": 0,
+          "report": "741717eacd8d33097cadd3fc1ccf77d45c9a3cfa5a621478076de86d34ec93b4"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:32:09.037Z",
+          "toFirstMs": 2948,
+          "firstMoveMs": 14,
+          "firstTurnMs": 14,
+          "maxFirstGapMs": 19,
+          "maxBothGapMs": 20,
+          "bothOver50": 0,
+          "report": "64a82b529508759adf546afa613cbb15bffd3c49e24a7fabd8edbee4a8309850"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:32:17.610Z",
+          "toFirstMs": 2794,
+          "firstMoveMs": 17,
+          "firstTurnMs": 16,
+          "maxFirstGapMs": 20,
+          "maxBothGapMs": 21,
+          "bothOver50": 0,
+          "report": "b4712014316a02d42a13189d5541f3e7678960eaa9c64648bc01d406f1ea4a34"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:32:25.872Z",
+          "toFirstMs": 2547,
+          "firstMoveMs": 14,
+          "firstTurnMs": 14,
+          "maxFirstGapMs": 23,
+          "maxBothGapMs": 23,
+          "bothOver50": 0,
+          "report": "e90c92d3f7b11e1e49f7b60280ebad81bb6a55716cf860ac1aefa3fe4aa7bfaa"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:32:33.987Z",
+          "toFirstMs": 2807,
+          "firstMoveMs": 17,
+          "firstTurnMs": 16,
+          "maxFirstGapMs": 21,
+          "maxBothGapMs": 21,
+          "bothOver50": 0,
+          "report": "79f0b73e7f1f1c10f86f00d48296e2ce29827ae7754510219b43cc3095154c27"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:32:42.496Z",
+          "toFirstMs": 2784,
+          "firstMoveMs": 15,
+          "firstTurnMs": 14,
+          "maxFirstGapMs": 23,
+          "maxBothGapMs": 24,
+          "bothOver50": 0,
+          "report": "bb70d14181a94ee7f04acbe8ccffe64e7881618075a36f72db02468631b31f4f"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:32:50.936Z",
+          "toFirstMs": 2671,
+          "firstMoveMs": 11,
+          "firstTurnMs": 10,
+          "maxFirstGapMs": 21,
+          "maxBothGapMs": 21,
+          "bothOver50": 0,
+          "report": "cc9b523d4b8bbb8f12b1d99d3d00c321e7b39c93b07a496743bdccbed53820e6"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:32:59.308Z",
+          "toFirstMs": 2813,
+          "firstMoveMs": 16,
+          "firstTurnMs": 15,
+          "maxFirstGapMs": 20,
+          "maxBothGapMs": 20,
+          "bothOver50": 0,
+          "report": "477bb3516a174ced0b0cee667f4253bbb043e5c8f13fcb16c3d578bea3020f3b"
+        }
+      ],
+      "script": "f5198e7533c9515addd8b9795f9799b5ace18d281041a1aad40143cfe31218bd",
+      "renderer": {
+        "backend": "WebGPU",
+        "buffer": [
+          1902,
+          1338
+        ],
+        "triangles": 2282327,
+        "draws": 302
+      },
+      "viewport": {
+        "width": 951,
+        "height": 669
+      },
+      "browser": "27.2",
+      "A": {
+        "build": "6ff83948a85b66ad8803",
+        "runs": 6,
+        "medianStartMs": 2825.0,
+        "worstStartMs": 2948,
+        "maxFirstGapMs": 23,
+        "maxBothGapMs": 23,
+        "late50": 0,
+        "worstMoveMs": 17,
+        "worstTurnMs": 16
+      },
+      "B": {
+        "build": "4189d036921465d3ee4e",
+        "runs": 6,
+        "medianStartMs": 2678.0,
+        "worstStartMs": 2784,
+        "maxFirstGapMs": 23,
+        "maxBothGapMs": 27,
+        "late50": 0,
+        "worstMoveMs": 23,
+        "worstTurnMs": 17
+      },
+      "pairSavingsMs": [
+        171,
+        173,
+        263,
+        247,
+        23,
+        142
+      ],
+      "medianPairSavingsMs": 172.0
+    },
+    {
+      "engine": "webkit",
+      "backend": "WebGL2",
+      "observations": [
+        {
+          "label": "B",
+          "started": "2026-12-28T09:35:06.875Z",
+          "toFirstMs": 2065,
+          "firstMoveMs": 8,
+          "firstTurnMs": 6,
+          "maxFirstGapMs": 20,
+          "maxBothGapMs": 21,
+          "bothOver50": 0,
+          "report": "875bfd2cd5f9a89d4d67df35a8539b5aa13c4908beba628bb9fb5d81cfd8a419"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:35:15.256Z",
+          "toFirstMs": 2052,
+          "firstMoveMs": 4,
+          "firstTurnMs": 24,
+          "maxFirstGapMs": 19,
+          "maxBothGapMs": 22,
+          "bothOver50": 0,
+          "report": "95948335c0cbafe392c222f302f797ad69ed9f1fcebb7c6a0bbef95a4e3ee15f"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:35:22.866Z",
+          "toFirstMs": 2054,
+          "firstMoveMs": 4,
+          "firstTurnMs": 11,
+          "maxFirstGapMs": 19,
+          "maxBothGapMs": 20,
+          "bothOver50": 0,
+          "report": "8ce196360f05cc69e437a7ec05f20af32997a3a96ecde4700819b0dfda2eabe3"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:35:30.472Z",
+          "toFirstMs": 1833,
+          "firstMoveMs": 9,
+          "firstTurnMs": 8,
+          "maxFirstGapMs": 20,
+          "maxBothGapMs": 21,
+          "bothOver50": 0,
+          "report": "8a764d9aa60fffeb1519cb6ff585b9fe497a60d954fa8e37f5287cbd7550eab7"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:35:37.820Z",
+          "toFirstMs": 1819,
+          "firstMoveMs": 4,
+          "firstTurnMs": 4,
+          "maxFirstGapMs": 20,
+          "maxBothGapMs": 21,
+          "bothOver50": 0,
+          "report": "8344d53c8808174b9fcc6e64acaa36dbbced10c0e2555ff26109b21a148a2a15"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:35:45.221Z",
+          "toFirstMs": 2392,
+          "firstMoveMs": 17,
+          "firstTurnMs": 15,
+          "maxFirstGapMs": 19,
+          "maxBothGapMs": 21,
+          "bothOver50": 0,
+          "report": "863a30f5408244de07b049e20ec706a8fbaeb07bf9723ddbea0198a7bbf2e327"
+        }
+      ],
+      "script": "f5198e7533c9515addd8b9795f9799b5ace18d281041a1aad40143cfe31218bd",
+      "renderer": {
+        "backend": "WebGL2",
+        "buffer": [
+          1902,
+          1338
+        ],
+        "triangles": 2282326,
+        "draws": 301
+      },
+      "viewport": {
+        "width": 951,
+        "height": 669
+      },
+      "browser": "27.2",
+      "A": {
+        "build": "6ff83948a85b66ad8803",
+        "runs": 3,
+        "medianStartMs": 2054,
+        "worstStartMs": 2392,
+        "maxFirstGapMs": 19,
+        "maxBothGapMs": 22,
+        "late50": 0,
+        "worstMoveMs": 17,
+        "worstTurnMs": 24
+      },
+      "B": {
+        "build": "4189d036921465d3ee4e",
+        "runs": 3,
+        "medianStartMs": 1833,
+        "worstStartMs": 2065,
+        "maxFirstGapMs": 20,
+        "maxBothGapMs": 21,
+        "late50": 0,
+        "worstMoveMs": 9,
+        "worstTurnMs": 8
+      },
+      "pairSavingsMs": [
+        -13,
+        221,
+        573
+      ],
+      "medianPairSavingsMs": 221
+    },
+    {
+      "engine": "chromium",
+      "backend": "WebGPU",
+      "observations": [
+        {
+          "label": "B",
+          "started": "2026-12-28T09:33:07.689Z",
+          "toFirstMs": 1916.5,
+          "firstMoveMs": 12.5,
+          "firstTurnMs": 6.8,
+          "maxFirstGapMs": 20.6,
+          "maxBothGapMs": 20.6,
+          "bothOver50": 0,
+          "report": "7893a973bc30805fa1acbfb7ccd84afdc0a133a8ecf9e101df4604dc552056df"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:33:18.478Z",
+          "toFirstMs": 2033.5,
+          "firstMoveMs": 16.2,
+          "firstTurnMs": 7.5,
+          "maxFirstGapMs": 20.5,
+          "maxBothGapMs": 20.7,
+          "bothOver50": 0,
+          "report": "d70b902e0558f519f9150fb5ed91e5fee92e506a19102aa5c69dcb2087428008"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:33:28.423Z",
+          "toFirstMs": 2131.6,
+          "firstMoveMs": 11.5,
+          "firstTurnMs": 8.2,
+          "maxFirstGapMs": 20.9,
+          "maxBothGapMs": 20.9,
+          "bothOver50": 0,
+          "report": "25141b84b5863382d487d29b57cdc54c30d854660bfe3c33c4e74c81a9b669d8"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:33:38.501Z",
+          "toFirstMs": 1879.4,
+          "firstMoveMs": 7.8,
+          "firstTurnMs": 6.9,
+          "maxFirstGapMs": 20.8,
+          "maxBothGapMs": 20.8,
+          "bothOver50": 0,
+          "report": "4794d70df327f19aa619b4487cd199e4d1f349157c964ef9cc19cfb07941ba80"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:33:48.242Z",
+          "toFirstMs": 1805.2,
+          "firstMoveMs": 7.5,
+          "firstTurnMs": 6.9,
+          "maxFirstGapMs": 21.2,
+          "maxBothGapMs": 21.2,
+          "bothOver50": 0,
+          "report": "29f4d8216b14ef35a783c305fec52c231a14e4a68fcc9b5a85cb9de361a73ba9"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:33:57.912Z",
+          "toFirstMs": 2032.6,
+          "firstMoveMs": 14.6,
+          "firstTurnMs": 7.1,
+          "maxFirstGapMs": 22.5,
+          "maxBothGapMs": 22.5,
+          "bothOver50": 0,
+          "report": "d602b2f8dab86df49389f8b9ea0a05aba51f97c61abecd6a65e65626c217f115"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:34:07.831Z",
+          "toFirstMs": 1975,
+          "firstMoveMs": 14.2,
+          "firstTurnMs": 7.2,
+          "maxFirstGapMs": 20.2,
+          "maxBothGapMs": 20.2,
+          "bothOver50": 0,
+          "report": "f0bd4e54f9181dbef88e526399b7236f65ba5ea7ac8c8645e7a26b1ba50934cf"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:34:17.718Z",
+          "toFirstMs": 1777.6,
+          "firstMoveMs": 13.1,
+          "firstTurnMs": 7,
+          "maxFirstGapMs": 20.2,
+          "maxBothGapMs": 20.2,
+          "bothOver50": 0,
+          "report": "44bbc576490c7e877fa5f115a891dcff7403810d5b4e482887f51c465fc4d651"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:34:27.404Z",
+          "toFirstMs": 1813.8,
+          "firstMoveMs": 13.1,
+          "firstTurnMs": 7.7,
+          "maxFirstGapMs": 20.4,
+          "maxBothGapMs": 20.4,
+          "bothOver50": 0,
+          "report": "431e2af66a2bdabd4f82196d2dd3e74211f384a03939c301ec1f11f51070c2a3"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:34:37.034Z",
+          "toFirstMs": 2062.1,
+          "firstMoveMs": 11.4,
+          "firstTurnMs": 7.4,
+          "maxFirstGapMs": 20.4,
+          "maxBothGapMs": 20.4,
+          "bothOver50": 0,
+          "report": "fb856b4ecb7e4609d7bf3ea345d87ff6246d34abd720c15c356490b29e44aa95"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:34:47.015Z",
+          "toFirstMs": 2066.2,
+          "firstMoveMs": 10.6,
+          "firstTurnMs": 7.2,
+          "maxFirstGapMs": 21.3,
+          "maxBothGapMs": 21.3,
+          "bothOver50": 0,
+          "report": "34dc5de8ecee15148c9dc562b9d1a40e53a1e55540324dc53c9e38c16a9a07fd"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:34:56.974Z",
+          "toFirstMs": 2014.2,
+          "firstMoveMs": 11.6,
+          "firstTurnMs": 7.1,
+          "maxFirstGapMs": 20.8,
+          "maxBothGapMs": 20.8,
+          "bothOver50": 0,
+          "report": "3fd87d008a185ada78a7a408f7f5e739c86d2ae6c2d84d5543e852a1debdf53b"
+        }
+      ],
+      "script": "f5198e7533c9515addd8b9795f9799b5ace18d281041a1aad40143cfe31218bd",
+      "renderer": {
+        "backend": "WebGPU",
+        "buffer": [
+          1902,
+          1338
+        ],
+        "triangles": 2282327,
+        "draws": 302
+      },
+      "viewport": {
+        "width": 951,
+        "height": 669
+      },
+      "browser": "161.0.8219.4",
+      "A": {
+        "build": "6ff83948a85b66ad8803",
+        "runs": 6,
+        "medianStartMs": 2047.8,
+        "worstStartMs": 2131.6,
+        "maxFirstGapMs": 22.5,
+        "maxBothGapMs": 22.5,
+        "late50": 0,
+        "worstMoveMs": 16.2,
+        "worstTurnMs": 8.2
+      },
+      "B": {
+        "build": "4189d036921465d3ee4e",
+        "runs": 6,
+        "medianStartMs": 1846.6,
+        "worstStartMs": 2014.2,
+        "maxFirstGapMs": 21.2,
+        "maxBothGapMs": 21.2,
+        "late50": 0,
+        "worstMoveMs": 13.1,
+        "worstTurnMs": 7.7
+      },
+      "pairSavingsMs": [
+        117.0,
+        252.2,
+        227.4,
+        197.4,
+        248.3,
+        52.0
+      ],
+      "medianPairSavingsMs": 212.4
+    },
+    {
+      "engine": "chromium",
+      "backend": "WebGL2",
+      "observations": [
+        {
+          "label": "A",
+          "started": "2026-12-28T09:35:53.300Z",
+          "toFirstMs": 2623.4,
+          "firstMoveMs": 12.3,
+          "firstTurnMs": 4.2,
+          "maxFirstGapMs": 20.1,
+          "maxBothGapMs": 20.1,
+          "bothOver50": 0,
+          "report": "8ae2ca3514aabccee4e81aa8000075b73b2f0dee6233c73b037e27b6a0cec882"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:36:04.632Z",
+          "toFirstMs": 2069.4,
+          "firstMoveMs": 11.2,
+          "firstTurnMs": 3.5,
+          "maxFirstGapMs": 19.8,
+          "maxBothGapMs": 20.7,
+          "bothOver50": 0,
+          "report": "7603de98cbe643a103790ad6b83bee717f8d6ca2627b54ebccdc91268854ea27"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:36:14.490Z",
+          "toFirstMs": 2069.9,
+          "firstMoveMs": 11,
+          "firstTurnMs": 3.8,
+          "maxFirstGapMs": 20.4,
+          "maxBothGapMs": 21.4,
+          "bothOver50": 0,
+          "report": "1e580277b285ea0b11d418406a21f32f88608ef48347c070067ff8eb915f438d"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:36:24.395Z",
+          "toFirstMs": 2291.6,
+          "firstMoveMs": 13.3,
+          "firstTurnMs": 3.8,
+          "maxFirstGapMs": 21.2,
+          "maxBothGapMs": 21.6,
+          "bothOver50": 0,
+          "report": "ed3665da52f2bfe8382522805fde3dfbb57066e93771eb8c5eac499f359c1906"
+        },
+        {
+          "label": "A",
+          "started": "2026-12-28T09:36:34.578Z",
+          "toFirstMs": 2396.6,
+          "firstMoveMs": 13.5,
+          "firstTurnMs": 5,
+          "maxFirstGapMs": 20.7,
+          "maxBothGapMs": 20.7,
+          "bothOver50": 0,
+          "report": "a6bc32a9353e39ae1bc01415ef720495399272e4abcdc0d51d8dd280240e51a0"
+        },
+        {
+          "label": "B",
+          "started": "2026-12-28T09:36:44.870Z",
+          "toFirstMs": 2290.9,
+          "firstMoveMs": 11,
+          "firstTurnMs": 4.7,
+          "maxFirstGapMs": 20.6,
+          "maxBothGapMs": 20.9,
+          "bothOver50": 0,
+          "report": "187e0c75c94b1a82f2fc71bfc5fe234d663cfd43abfb2d2372c2a905217159b3"
+        }
+      ],
+      "script": "f5198e7533c9515addd8b9795f9799b5ace18d281041a1aad40143cfe31218bd",
+      "renderer": {
+        "backend": "WebGL2",
+        "buffer": [
+          1902,
+          1338
+        ],
+        "triangles": 2282326,
+        "draws": 301
+      },
+      "viewport": {
+        "width": 951,
+        "height": 669
+      },
+      "browser": "161.0.8219.4",
+      "A": {
+        "build": "6ff83948a85b66ad8803",
+        "runs": 3,
+        "medianStartMs": 2396.6,
+        "worstStartMs": 2623.4,
+        "maxFirstGapMs": 21.2,
+        "maxBothGapMs": 21.6,
+        "late50": 0,
+        "worstMoveMs": 13.5,
+        "worstTurnMs": 5
+      },
+      "B": {
+        "build": "4189d036921465d3ee4e",
+        "runs": 3,
+        "medianStartMs": 2069.9,
+        "worstStartMs": 2290.9,
+        "maxFirstGapMs": 20.6,
+        "maxBothGapMs": 21.4,
+        "late50": 0,
+        "worstMoveMs": 11.2,
+        "worstTurnMs": 4.7
+      },
+      "pairSavingsMs": [
+        554.0,
+        221.7,
+        105.7
+      ],
+      "medianPairSavingsMs": 221.7
+    }
+  ],
+  "overlap": [
+    {
+      "build": "6ff83948a85b66ad8803",
+      "engine": "webkit",
+      "held": {
+        "progress": "10%",
+        "inert": true,
+        "ready": false,
+        "loading": true,
+        "retry": false
+      },
+      "missing": [
+        "macao.json.gz",
+        "ribbon.wasm",
+        "assets/asphalt_03_arm_1k.ktx2",
+        "assets/asphalt_03_diff_1k.ktx2",
+        "assets/asphalt_03_nor_gl_1k.ktx2",
+        "assets/brushed_concrete_04_arm_1k.ktx2",
+        "assets/brushed_concrete_04_diff_1k.ktx2",
+        "assets/brushed_concrete_04_nor_gl_1k.ktx2",
+        "assets/concrete_pavement_arm_1k.ktx2",
+        "assets/concrete_pavement_diff_1k.ktx2",
+        "assets/concrete_pavement_nor_gl_1k.ktx2"
+      ],
+      "script": "f6b5d679e5b1f434390274cfe895784db0a183e430309d45077973e1693f7e88",
+      "report": "37049543e4bcc0282b295b08bc9a182b29f04ce055567df0871458f879c98c13"
+    },
+    {
+      "build": "4189d036921465d3ee4e",
+      "engine": "webkit",
+      "held": {
+        "progress": "60%",
+        "inert": true,
+        "ready": false,
+        "loading": true,
+        "retry": false
+      },
+      "missing": [],
+      "script": "f6b5d679e5b1f434390274cfe895784db0a183e430309d45077973e1693f7e88",
+      "report": "b550ae64635bd5fba69b8d7bf6dbb03259f5a6e268fb3b5e445503865361f61e"
+    },
+    {
+      "build": "4189d036921465d3ee4e",
+      "engine": "chromium",
+      "held": {
+        "progress": "60%",
+        "inert": true,
+        "ready": false,
+        "loading": true,
+        "retry": false
+      },
+      "missing": [],
+      "script": "f6b5d679e5b1f434390274cfe895784db0a183e430309d45077973e1693f7e88",
+      "report": "c80ff8f2098928fddce7e5e1b5ab5a9213c04d633021a6afa11d4c50f732bf3d"
+    }
+  ],
+  "payload": {
+    "6ff83948a85b66ad8803": {
+      "indexBytes": 6857679,
+      "assets": [
+        {
+          "file": "index-CcWfrPTD.js",
+          "sha": "1242640cdc77b0fcb6e53c9b6bc919154b7ccdcf21b9438ecab165e6f25a5145",
+          "bytes": 6857679
+        }
+      ],
+      "standaloneGzip6Bytes": 2590569
+    },
+    "4189d036921465d3ee4e": {
+      "indexBytes": 2751114,
+      "assets": [
+        {
+          "file": "index-Ba-BOUxU.js",
+          "sha": "faa2f61f0ff2ca260d3b0f4cb9e546e3776b538e47d8cffdbc1a65b70c4cc0cf",
+          "bytes": 2751114
+        },
+        {
+          "file": "rapier_wasm3d_bg-C6GCbKVJ.wasm",
+          "sha": "17cfa80eebd8de0291b948496dbffba724b98b489687f8272ca236a7bbf1dd4b",
+          "bytes": 3082103
+        }
+      ],
+      "standaloneGzip6Bytes": 2147769
+    }
+  }
+}
