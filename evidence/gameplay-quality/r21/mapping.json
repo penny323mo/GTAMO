@@ -1,0 +1,61 @@
+{
+  "clips": {
+    "turn": [
+      "footRef38/pivot.mp4",
+      "footScene38/pivot.mp4"
+    ]
+  },
+  "recordings": {
+    "footRef38/pivot.mp4": {
+      "build": "2a1185f5d85269ea476e",
+      "sha256": "8eb2b43d872072680c3eeaaddd5e29c340913f0448a182d6ed54736bc0d87418",
+      "engine": "chromium",
+      "trigger": "pivot",
+      "figure": "natural",
+      "mode": "N",
+      "events": 38,
+      "seconds": 33.854,
+      "p95": 17.7,
+      "p99": 18.5,
+      "unsafe": 0,
+      "gameManifest": "a90781caf95a5d70e7e499576ecb7ff03449473713e9f310475f3e4e70a2e214"
+    },
+    "footScene38/pivot.mp4": {
+      "build": "9a6e8f2fdeece63dc7b2",
+      "sha256": "e0267e356ace365f5b8e6fe915b30d444e889b7e1537168d0337d1e313b1ccd7",
+      "engine": "chromium",
+      "trigger": "pivot",
+      "figure": "natural",
+      "mode": "O",
+      "events": 38,
+      "seconds": 33.863,
+      "p95": 17.7,
+      "p99": 18.5,
+      "unsafe": 0,
+      "gameManifest": "4f3b2064c897dcf28bfd89481ce0993a93256693b2b42107b83dcdda64a9d730"
+    }
+  },
+  "blindAssignments": {
+    "willow38": {
+      "J.mp4": [
+        "footScene38/pivot.mp4",
+        "e0267e356ace365f5b8e6fe915b30d444e889b7e1537168d0337d1e313b1ccd7"
+      ],
+      "R.mp4": [
+        "footRef38/pivot.mp4",
+        "8eb2b43d872072680c3eeaaddd5e29c340913f0448a182d6ed54736bc0d87418"
+      ]
+    },
+    "tide38": {
+      "P.mp4": [
+        "footRef38/pivot.mp4",
+        "8eb2b43d872072680c3eeaaddd5e29c340913f0448a182d6ed54736bc0d87418"
+      ],
+      "S.mp4": [
+        "footScene38/pivot.mp4",
+        "e0267e356ace365f5b8e6fe915b30d444e889b7e1537168d0337d1e313b1ccd7"
+      ]
+    }
+  },
+  "note": "羅馬街 2a1185f5d85269ea476e N → 9a6e8f2fdeece63dc7b2 O。兩位獨立盲評均無法分辨轉身及接地有明顯提升，原速 25 fps。回放對照只從左片開局前略過三幀，盲審使用原片。短停後立即出招另見髖轉突跳。O 不採用。上一對 r18 只覆蓋 17 分，不能用覆蓋率差異推論質素進步。其餘系統待正式評分。"
+}

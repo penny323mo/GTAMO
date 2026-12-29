@@ -258,6 +258,12 @@ export class StreetPlay{
     if(this.life.pulling)return 'pull'
     return this.props.held?'carry':'free'
   }
+  // Solve planted shoes in the frame the duel will actually draw. An
+  // explicit stick attack already feeds its own bounded turn into Walker.
+  get groundYaw(){
+    if(this.life.pulling||this.action.yaw!==undefined||this.encounters.directedYaw!==undefined)return
+    return this.encounters.turns.hero
+  }
   get combatFootwork(){
     const {punch,kick,guard,dodge}=this.command
     return !!(punch||kick||guard||dodge||this.locked||this.props.held)

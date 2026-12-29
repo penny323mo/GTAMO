@@ -1,5 +1,11 @@
 # GTAmo · 核心玩法修復進行中
 
+2026-12-29 09:10 UTC。私人 main 基準 741288f，R21。四個實際名額含主代理，stance38、bike38、footcrit38、willow38、tide38、turnarch39、contactcrit38 分段完成實作及審查。O 實驗撤出，正式動作開關沿用 N，TypeScript + 封裝 9fa66a72da0201a85db7。公開站未改。
+
+- R01s 同一路線 38 次輸入，左右片只對齊開始時間，原片分開盲評。7/37 細項、20/100 權重，N、O 各 8.6 分，差 0。其餘 80 分未驗，不能與上次 17 分權重原始分數比較。短停 .15 秒後第一或第二步即攻擊，實際骨架髖角 N 0.461/0.444、O 0.560/0.531 rad。結果撤出 O，保留 afterlight/output/gameplay-quality/round-21/{before,after,pivot}.mp4 及 rejected-step/pivot37-v2.patch、重現程式及輸出。分數及原票見 evidence/gameplay-quality/r21。Mac WebKit 路線 p95 25ms，非 iPhone。
+- R03s 無搖桿方向、停步對 ±1.1 rad 目標的首七幀，同一承重鞋底低點最大偏移 54.63 → <0.15 mm，敵對格擋 40.01 → <0.01 mm。保持第 10 幀命中。明確搖桿出拳與起腳未解決。Chromium 羅馬街中途建置 9e7f1357ad065d5449f0（含後述電單車實驗）sceneFight38 34.37 秒，七次擊中 NPC、兩次被擊中，見 round-21/combat.mp4。錄影見出拳之間雙臂突然垂低，待改。
+- R02s 暫緩。contactcrit38 在斜向離開（x=1.3、z=−3.8、yaw=.15、8.9 m/s）發現並無遮擋卻額外升鏡 .07808 rad，故本批不納入車尾修改。車尾偏軸電單車遮擋測試 38 → 0 / 528，非實景量測。roadTail38 使用保留 N、含關閉的 O 實驗碼之中途建置 0a2178ce1232cbf2a5fa，兩指轉向經五區 131.65 秒。對照 lineRider36 同 274 幀排隊路段，鏡頭 13.35–13.52° 無額外變動。見 round-21/road.mp4。無新素材加分，未將上述控制檢查當品質通過。
+
 2026-12-29 08:53 UTC。私人 main 基準 d364264。R01q、R02q、R03r 候選 2a1185f5d85269ea476e，沿用 N 及 rack。四個實際名額含主代理，plant36、crash37、guardcrit37、reversecrit37、pivot37 分批執行。上次 d364264 的 Vercel Preview 仍在執行，公開站未覆蓋。
 
 - 羅馬街 12 次接招、52 個模擬觸控事件，guardTouch37 與 guardFace37 交接當格無共同支撐由 4 → 0。第 2 次放手後格擋原本轉 180° 再轉回，修後路線 12 次可見角色朝向最大額外偏轉低於 0.01°。guardFace37 在最後退車修正之前，原速左右對照片 afterlight/output/gameplay-quality/round-20/guard-compare.mp4，右邊略去開局前 5 格。實際目標仍可反擊。側面敵人轉向時腳掌滑動、原 B2 早段擺膝仍待改善。
