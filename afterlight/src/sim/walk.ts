@@ -23,15 +23,41 @@ export class Walker {
   private pushX=0;private pushZ=0
   private jumping=false
   private scene:Physics
+  // A streamed wall can block the second half of a crossing. Recheck
+  // the actual support under the centre instead of holding the predicted
+  // landing or treating the street below the planter as the only floor.
+  private lowerGround?:number
+  private contactHeight=0
+  private readonly plane=()=>this.contactHeight
+  get supportPlane(){return this.lowerGround===undefined?undefined:this.plane}
+  private resolveTop(){
+    const top=this.scene.walkableTop(this)
+    if(top!==undefined){
+      this.contactHeight=top
+      this.lowerGround??=this.ground
+      this.ground=this.y
+      this.vy=0
+    }else if(this.lowerGround!==undefined){
+      this.ground=this.lowerGround
+      this.lowerGround=undefined
+    }
+  }
   private vault?:{handle:number;dist:number;age:number;angle:number;plan?:ReturnType<typeof vaultPlan>;landing?:{x:number;y:number;z:number;seconds:number}}
+  // The preflight sweep and the committed arc must agree for this tap.
+  strideVault=false
   get vaultLanding(){return this.vault?.landing}
   get vaultSupport(){
     const v=this.vault,a=v?.plan
-    if(v&&a)return {top:this.ground+a.top,rise:a.rise,descend:a.descend,distance:vaultAt(a,v.age).distance}
+    if(v&&a){
+      const span='stride'in a?a.stride:a
+      const support={top:this.ground+span.top,rise:span.rise,descend:span.descend,distance:vaultAt(a,v.age).distance}
+      return 'stride'in a?{...support,strideVault:true}:support
+    }
   }
   constructor(physics:Physics,x:number,z:number){this.scene=physics;this.x=x;this.z=z}
   place(x:number,z:number,y=0){
     this.travel.reset()
+    this.lowerGround=undefined
     this.x=x;this.z=z;this.ground=this.y=y;this.movingInput=this.jumping=false
     this.grace=this.buffered=0
     this.vx=this.vy=this.vz=this.speed=this.phase=0;this.vault=undefined;this.action='idle'
@@ -39,6 +65,7 @@ export class Walker {
   /** Adopt a kerb or ramp after physics has resolved this frame's XZ, prior
    * to posing the feet. Only a planted person follows a short step down. */
   followGround(y:number){
+    if(this.lowerGround!==undefined){this.lowerGround=y;return}
     const planted=this.y<=this.ground+.002&&this.vy<=0&&!this.vault
     if(planted&&Math.abs(y-this.ground)<=.14)this.y=y
     this.ground=y
@@ -98,9 +125,9 @@ export class Walker {
     const heading=vx||vz?Math.atan2(vx,vz):this.yaw
     if(launch){
       this.travel.reset()
-      const rail=grounded&&this.scene.railAhead(this,heading,this.speed)
+      const rail=grounded&&this.scene.railAhead(this,heading,this.speed,this.strideVault)
       if(rail){
-        const plan=vaultPlan(rail,this.speed)
+        const plan=vaultPlan(rail,this.speed,this.strideVault)
         const landing=plan?{x:this.x+Math.sin(heading)*rail.dist,y:floor,z:this.z+Math.cos(heading)*rail.dist,seconds:plan.duration}:undefined
         this.vault={...rail,age:0,angle:heading,plan,landing}
       }
@@ -124,8 +151,9 @@ export class Walker {
       if(this.phase>=1){
         this.vault=undefined;this.vy=0
         // A moving obstruction can stop the sweep on top of a planter.
-        // Keep its resolved height and let the next step find the floor.
+        // Keep the resolved height only if there is still support.
         if(this.y<=floor+.002)this.y=floor
+        if(this.lowerGround!==undefined||plan&&this.y>floor+.002)this.resolveTop()
         if(plan){
           // Only a fraction of this simulation step belonged to the
           // vault. Preserve the swept direction, not pre-jump velocity.
@@ -169,8 +197,10 @@ export class Walker {
     this.vy-=15.8*dt
     const move=this.scene.move(this,{x:this.vx*dt,y:Math.max(floor-this.y,this.vy*dt),z:this.vz*dt})
     this.x+=move.x; this.z+=move.z; this.y+=move.y
+    const landedAboveRoad=this.vy<0&&move.y>this.vy*dt+.001&&this.y>floor+.002
     if(this.y<floor+.002 && this.vy<=0){this.y=floor;this.vy=0}
     else if(this.vy>0&&move.y<this.vy*dt-.001||this.vy<0&&move.y>this.vy*dt+.001)this.vy=0
+    if(this.lowerGround!==undefined||landedAboveRoad)this.resolveTop()
     this.speed=Math.hypot(move.x,move.z)/dt
     if(capture&&grounded&&!launch&&this.speed+.01<Math.hypot(this.vx,this.vz)){
       // Collision consumes the blocked part of the request. Never store it
@@ -181,7 +211,7 @@ export class Walker {
     // Classify actual movement after collision, with a small gap on deceleration.
     const runThreshold=this.action==='run'?2.85:3
     const reversing=direct&&this.movingInput&&this.speed>.001&&Math.hypot(this.vx,this.vz)<.1
-    this.action=this.y>floor+.01?'jump':this.speed>runThreshold?'run':this.speed>.1||reversing?'walk':'idle'
+    this.action=this.y>this.ground+.01?'jump':this.speed>runThreshold?'run':this.speed>.1||reversing?'walk':'idle'
     this.phase=this.action==='jump'?clamp((5.7-this.vy)/11.4,0,1):0
   }
 }

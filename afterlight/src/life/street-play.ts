@@ -47,7 +47,7 @@ export class StreetPlay{
   private threat?:{who:Resident|DriverEscape;view:number}
   private view=0
   constructor(physics:Physics,player:Walker,life:StreetLife,hero:Actor,scene:Object3D,
-      isWater:ThrowOptions['isWater'],message:(text:string)=>void,surfaceMarks=true){
+      isWater:ThrowOptions['isWater'],message:(text:string)=>void,surfaceMarks=true,finish:'print'|'wick'='print'){
     this.physics=physics;this.player=player;this.life=life;this.message=message
     // An occupied traffic car leaves Traffic as soon as its driver
     // surrenders it. Keep its live footprint until it leaves StreetFleet.
@@ -55,7 +55,7 @@ export class StreetPlay{
     const street=withTrafficSight(physics,()=>life.traffic?.cars)
     this.sight=withTrafficSight(street,()=>this.fleet?.roadVehicles)
     const actor=(id:number)=>life.residentModel(id)
-    this.blood=new BloodSpray(scene,hero,actor,this.sight,walkFloor,surfaceMarks?new ClothContact(scene,actor):undefined,'surface')
+    this.blood=new BloodSpray(scene,hero,actor,this.sight,walkFloor,surfaceMarks?new ClothContact(scene,actor,finish):undefined,surfaceMarks?'surface':'bone')
     this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:this.blood.emit})
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,

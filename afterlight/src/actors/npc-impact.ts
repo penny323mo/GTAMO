@@ -2,6 +2,7 @@ import {Matrix4,Quaternion,Sphere,Vector3,type Bone,type SkinnedMesh} from 'thre
 import {absorbHit,reactHand,reactionTake,rollBody} from './reaction-take.ts'
 import {fistReaction} from './exchange-sequence.ts'
 import {receiveBlow} from './exchange.ts'
+import {createImpactBrace} from './impact-brace.ts'
 import {createNpcResponse} from './npc-response.ts'
 import {npcFloorTake,type NpcImpactOptions} from './npc-floor-take.ts'
 import {takeRebound} from './throw-response.ts'
@@ -16,6 +17,7 @@ export type {NpcImpactOptions} from './npc-floor-take.ts'
 export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
   const floorTake=npcFloorTake(actor,options)
   const response=createNpcResponse(actor,options)
+  const impactBrace=options?.response==='brace'?createImpactBrace(actor):undefined
   const normal=createEncounterPose(actor,options),bones=actor.joints
   const fists=normal.sequence?fistReaction(actor,normal.sequence):undefined
   const knockback=receiveBlow(actor,normal.sampleTake)
@@ -225,6 +227,7 @@ export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
     const punch=cover&&!p.blow&&fists?.begin(side,!!p.bodyHook,t,u)
     const strong=cover&&p.blow&&knockback.yieldBody(p.blow,t,u,side)
     if(absorbed)response!.turn(absorbed)
+    if(cover)impactBrace?.absorb(p,t,u)
     if(drop)hip.position.y=mix(hip.position.y,supportHeight()+floorY,drop)
     const reach=down?smooth(.039,.20,t)*(1-smooth(.553,.977,u)):0
     for(const {s,leg,arm,palm,grip} of limbs){
@@ -253,6 +256,7 @@ export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
       // Ease into extension so the elbow doesn't snap straight near the
       // chain limit. Keep its pole outside the ribs throughout the push.
       arm.capture()
+      if(cover)impactBrace?.hand(target,s,arm.start)
       const d=target.distanceTo(arm.start)
       if(d>.516)target.lerp(arm.start,1-(.516+.037*Math.tanh((d-.516)/.037))/d)
       arm.solve(target,q,pole.set(s*(.22+.76*reach),-1+1.45*brace,-.68))

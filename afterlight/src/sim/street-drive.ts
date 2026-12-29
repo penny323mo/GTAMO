@@ -10,6 +10,7 @@ import type {View} from '../world/stream.ts'
 import {clamp} from '../world/types.ts'
 import {walkFloor} from '../world/walks.ts'
 import {stickSteering} from './stick-steering.ts'
+import {rackSteering,reverseClearance} from './steering-rack.ts'
 import {wrap} from './walk.ts'
 
 export function driveFloor(x:number,z:number,deck:number){
@@ -89,8 +90,10 @@ export class StreetDrive {
   readonly exchange?:ParkingImpact
   private readonly manifold:boolean
   private readonly cage:boolean
-  constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'|'exchange'|'manifold'|'cage'){
-    this.cage=mode==='cage'
+  private readonly rack:boolean
+  constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'|'exchange'|'manifold'|'cage'|'rack'){
+    this.rack=mode==='rack'
+    this.cage=mode==='cage'||this.rack
     this.manifold=mode==='manifold'||this.cage
     if(mode==='exchange'||this.manifold)this.exchange=new ParkingImpact()
     this.articulated=mode==='articulated'||!!this.exchange
@@ -122,18 +125,20 @@ export class StreetDrive {
     b.cage?.beginStep()
     this.exchange?.advance(physics,m,dt,clamp(this.wet,0,1))
     this.support.tyreHeights(m,view,b)
-    const max=.59/(1+.071*Math.abs(b.u))
-    const steer=stickSteering('car',b.base,max,b.u,b.steer,cmd.right??0,dt)
+    const max=.59/(1+.071*Math.abs(b.u)),mu=1.04-.49*clamp(this.wet,0,1)
+    const request=shaft(b,cmd,dt,m.damage,m.limping)
+    if((m.limping&&m.impact>0||this.exchange?.recovering)&&!cmd.forward)request.braking=true
+    if(b.cage?.loading){request.torque=0;request.braking=true}
+    let steer=this.rack?rackSteering(b,max,cmd,dt,mu,request):
+      stickSteering('car',b.base,max,b.u,b.steer,cmd.right??0,dt)
+    if(this.rack&&(b.u<0||b.u===0&&(cmd.forward??0)<0))steer=reverseClearance(m,b,physics,steer,dt)
     // Only after a genuine veto, check if the geometry still needs straight
     // wheels. Repeatedly generating and discarding cornering force would
     // consume all starting torque when reversing along a parallel vehicle.
     const predicted=(b.u||cmd.forward||0)*Math.tan(steer)*dt/b.base
     this.constrained=!!(this.constrained&&predicted&&clearTurn&&!clearTurn(m,m.yaw+predicted))
     m.steer=b.steer=this.constrained?0:steer
-    const request=shaft(b,cmd,dt,m.damage,m.limping)
-    if((m.limping&&m.impact>0||this.exchange?.recovering)&&!cmd.forward)request.braking=true
-    if(b.cage?.loading){request.torque=0;request.braking=true}
-    const grade=b.advance(request,1.04-.49*clamp(this.wet,0,1),dt)
+    const grade=b.advance(request,mu,dt)
     b.contact?.step(b,m.x,m.z,m.yaw,dt)
     // A damaged powertrain limits engine torque, never the momentum
     // exchanged with the other body. Let the tyres stop the wreck first.

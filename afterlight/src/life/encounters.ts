@@ -355,6 +355,9 @@ class Encounters{
     const aligned=!m.directed&&m.name!=='kick'||Math.cos(aim-(this.turns.hero??p.yaw))>=Math.cos(.16)
     if(eligible&&aligned){
       m.landed=true
+      // A late hit gets the same first contact pose. A windup cue by
+      // itself must never trigger the follow-through on a miss.
+      if(m.contact)m.contact.impactPhase=this.playerPose.phase
       if(m.name==='strike'||m.name==='kick'||m.name==='counter')this.hurt(p,n,moves[m.name][4],m.name)
     }else if(m.age===moves[m.name][0]+moves[m.name][1]-1)this.say('距離唔啱，今次打空咗。')
   }
@@ -421,6 +424,7 @@ class Encounters{
       return
     }
     this.move=start('hit',p.yaw)
+    this.move.blow={damage:before-this.hud.hp,gap:d,yaw:bearing(p,n)}
     this.playerPose=sample(this.move)
     this.say('中咗一拳，退開啲！')
   }

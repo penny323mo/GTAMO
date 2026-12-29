@@ -65,7 +65,8 @@ const params=new URLSearchParams(location.search)
 const profile=gameplayProfile(params,import.meta.env.GTAMO_RECOVERY===true)
 const capturedPace=profile.pace==='recorded'
 const vaultMode=params.get('vault')
-const vaultMotion=vaultMode==='step'||vaultMode==='leap'
+const footVault=vaultMode==='step'||vaultMode==='stride'
+const vaultMotion=footVault||vaultMode==='leap'
 const lab=params.get('mode')==='lab'
 document.body.dataset.focus=lab?'lab':'street'
 const repairPoint:Point=[serviceBay.x,serviceBay.z]
@@ -153,7 +154,8 @@ class Game {
   private fovLift=0
   support=new VehicleSupport()
   private dynamics=profile.vehicle
-  roadDriver=this.dynamics==='cage'?new StreetDrive(this.support,'cage'):
+  roadDriver=this.dynamics==='rack'?new StreetDrive(this.support,'rack'):
+    this.dynamics==='cage'?new StreetDrive(this.support,'cage'):
     this.dynamics==='manifold'?new StreetDrive(this.support,'manifold'):
     this.dynamics==='exchange'?new StreetDrive(this.support,'exchange'):
     this.dynamics==='articulated'?new StreetDrive(this.support,'articulated'):
@@ -186,6 +188,7 @@ class Game {
     this.trees=trees
     this.session=session
     this.hero=hero
+    this.player.strideVault=vaultMode==='stride'
     const motion=profile.motion
     if(isLocomotionMode(motion))hero.setLocomotion(motion)
     this.fitPerson()
@@ -217,7 +220,7 @@ class Game {
         onSample:sample,onSequenceSample:sample,onStrikeSample:sample,onResponseSample:sample}
     }
     const response=params.get('response')
-    exchange.response=response==='load'||response==='disabled'?response:'prior'
+    exchange.response=response==='brace'||response==='load'||response==='disabled'?response:'prior'
     exchange.floorObstacles=()=>this.zone?.obstacles??[]
     this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor),exchange)
     if(!lab){
@@ -225,7 +228,7 @@ class Game {
       this.play=new StreetPlay(this.physics,this.player,this.life,hero,view.scene,(x,z,y)=>{
         const v=this.zone?.data
         return !!v&&surface(v.district,v.altitude,x,z,y).kind==='sea'
-      },notice,params.get('blood')!=='bone'&&params.get('blood')!=='off')
+      },notice,params.get('blood')!=='bone'&&params.get('blood')!=='off',params.get('blood')==='wick'?'wick':'print')
       this.play.blood.enabled=params.get('blood')!=='off'
       if(data.scenery){
         this.waterfront=new Waterfront(data.scenery,kernel,materials,new Set(this.play.props.items.map(p=>p.id)))
@@ -594,8 +597,8 @@ class Game {
     root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw
     this.hero.pose({time:this.age,speed:p.speed,action:p.action,groundTravel:p.travel,
       vaultSeconds:vaultMotion?p.vaultLanding?.seconds:undefined,
-      vaultSupport:vaultMode==='step'?p.vaultSupport:undefined,
-      reacting:this.play?.encounters.directedYaw!==undefined,ready:this.play?.combatFootwork,ground:lab?undefined:this.zone!.street.footGround,
+      vaultSupport:footVault?p.vaultSupport:undefined,
+      reacting:this.play?.encounters.directedYaw!==undefined,ready:this.play?.combatFootwork,ground:p.supportPlane??(lab?undefined:this.zone!.street.footGround),
       clearance:p.action==='walk'||p.action==='run'||p.action==='idle'||p.action==='jump'?
         this.footRoom.at(p,this.cars,this.life?.traffic?.cars,this.play?.fleet?.curb?.motor):undefined,
       phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})

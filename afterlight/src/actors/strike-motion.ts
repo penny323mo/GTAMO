@@ -2,6 +2,7 @@ import {Vector3} from 'three'
 import {openingJab,type Exchange} from './exchange.ts'
 import {combination} from './exchange-sequence.ts'
 import {boxingLayer} from './boxing-player.ts'
+import type {createImpactBrace} from './impact-brace.ts'
 import type {createStrikeTake} from './strike-take.ts'
 import {createKickMotion} from './kick-contact.ts'
 import type {EncounterPose} from '../life/encounters-pose.ts'
@@ -18,7 +19,7 @@ type Arms=readonly {arm:Arm,leg:Chain,s:number}[]
  * sampled from that same timeline, including replays and skipped draw ticks.
  * Coordinates are in the rig frame (+Z forward, -X on the right). */
 export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:Exchange,
-  sampleTransfer?:ReturnType<typeof createStrikeTake>['sample']){
+  sampleTransfer?:ReturnType<typeof createStrikeTake>['sample'],brace?:ReturnType<typeof createImpactBrace>){
   const j=actor.joints,hips=j.pelvis!,spine=j.spine!,chest=j.chest!,head=j.head!
   const point=new Vector3()
   const targeted=createKickMotion(actor,arms,kick)
@@ -112,6 +113,7 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:E
     const recorded=series?.start(p,anchor,rear,result.lift)?series:undefined
     const openingTake=!body&&!heavy&&jab?.start(p,anchor)?jab:undefined
     transfer?.torso(anchor)
+    if(cue)brace?.drive(p,anchor,dir,close)
     const collar=side<0?j['clavicle.R']:j['clavicle.L']
     if(collar)rotate(collar,0,dir*(.285*extend-.073*coil),dir*-.086*extend)
     for(const {s,arm} of arms){
@@ -135,6 +137,7 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:E
           // Keep the wrist ahead of the actual moving shoulder through
           // recoil so the two-bone solver cannot reverse its elbow.
           arm.chain.capture()
+          brace?.release(point,s)
           point.z=Math.max(point.z,arm.chain.start.z+.155+.116*Math.cos(pitch))
           point.y=Math.min(point.y,arm.chain.start.y+.082+.36*stroke**3+.09*(take?.ready??0))
         }

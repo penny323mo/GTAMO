@@ -1,6 +1,6 @@
 export type EncounterAction='talk'|'strike'|'kick'|'guard'|'dodge'|'counter'|'hit'|'down'
 export type EncounterStage='windup'|'active'|'recovery'
-export type StrikeContact={counterAim?:{depth:number;level:number;x:number};gap:number;rise:number;engaged:boolean;yaw:number;variant?:number}
+export type StrikeContact={impactPhase?:number;counterAim?:{depth:number;level:number;x:number};gap:number;rise:number;engaged:boolean;yaw:number;variant?:number}
 export type EncounterPose={
   blow?:{damage:number;gap:number;yaw:number}
   action:EncounterAction;stage:EncounterStage;phase:number;stagePhase:number
@@ -25,7 +25,7 @@ export const moves={
   down:[0,70,44,0,0],
 } as const
 export type MoveName=keyof typeof moves
-export type Motion={name:MoveName;age:number;yaw:number;landed:boolean;target?:number;directed?:boolean;offhand?:boolean;bodyHook?:boolean;contact?:StrikeContact}
+export type Motion={blow?:EncounterPose['blow'];name:MoveName;age:number;yaw:number;landed:boolean;target?:number;directed?:boolean;offhand?:boolean;bodyHook?:boolean;contact?:StrikeContact}
 export function start(name:MoveName,yaw:number,target?:number):Motion{
   return {name,age:0,yaw,target,landed:false}
 }
@@ -37,6 +37,7 @@ export function advance(m:Motion){
 export function sample(m:Motion){
   const [lead,active,out]=moves[m.name]
   const result=pose(m.name==='reply'?'strike':m.name,m.yaw,m.age,lead,active,out)
+  if(m.blow)result.blow=m.blow
   if(m.offhand)result.offhand=true
   if(m.bodyHook)result.bodyHook=true
   return result

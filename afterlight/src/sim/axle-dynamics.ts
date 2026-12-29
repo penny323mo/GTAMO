@@ -12,6 +12,12 @@ export const saloon={
   force:8900,reverse:4750,top:26,spring:33000,damper:3500
 } as const
 const {mass,com,inertia,spring,damper}=saloon
+// Cornering stiffness in N/rad, service brake force in N and the lateral
+// shares protected by the combined-slip solver, ordered front then rear.
+export const axleTyres=[
+  {stiffness:83500,brake:.62*mass*9.6,brakeReserve:.73,powerReserve:.72},
+  {stiffness:97000,brake:.38*mass*9.6,brakeReserve:.92,powerReserve:.79}
+] as const
 const g=9.81
 export type Shaft={torque:number;coast:number;braking:boolean;handbrake:boolean}
 export function shaft(s:{u:number;throttle:number},cmd:DriverInput,h:number,damage=0,limping=false):Shaft{
@@ -109,18 +115,18 @@ export class AxleBody {
       const rolling=this.u*c+vx*w,sliding=vx*c-this.u*w
       const alpha=Math.atan2(sliding,Math.max(2.5,Math.abs(rolling)))
       const limit=mu*load,locked=handbrake&&i===1&&!this.sprung
-      const brake=braking?(i?.38:.62)*mass*9.6:0
+      const tyre=axleTyres[i],brake=braking?tyre.brake:0
       const loss=Math.min(coast*.5+brake+(locked?mass*5:0),Math.abs(rolling)*mass/(2*h))
       let fx=clamp(torque*.5-Math.sign(rolling)*loss,-limit,limit)
       if(this.sprung&&(braking||torque)&&sliding&&limit>0){
         // Keep lateral authority under power or service braking. Reserve
         // more on the rear axle to reduce lift-off oversteer.
-        const corner=(braking?(i?.92:.73):(i?.79:.72))*limit*Math.tanh((i?97000:83500)*alpha/limit)
+        const corner=(braking?tyre.brakeReserve:tyre.powerReserve)*limit*Math.tanh(tyre.stiffness*alpha/limit)
         const available=Math.sqrt(limit*limit-corner*corner)
         fx=clamp(fx,-available,available)
       }
       const maxSide=Math.sqrt(Math.max(0,limit*limit-fx*fx))*(locked?.12:1)
-      let fy=maxSide>0?-maxSide*Math.tanh((i?97000:83500)*alpha/maxSide):0
+      let fy=maxSide>0?-maxSide*Math.tanh(tyre.stiffness*alpha/maxSide):0
       if(i&&lever){
         // The locked tyre opposes the full slip vector, not just forward
         // travel. Both end points of the blend lie within the friction circle.

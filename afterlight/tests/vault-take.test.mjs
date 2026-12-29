@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3} from 'three'
+import {FootClearance} from '../src/actors/foot-clearance.ts'
+import {baseLook,proportions} from '../src/actors/appearance.ts'
 import {Walker} from '../src/sim/walk.ts'
 import {Physics} from '../src/sim/physics.ts'
 import {figure} from './figure-ground-sample.mjs'
@@ -98,4 +100,72 @@ test('a repeated pose, reset, combat, invalid clock and an unrelated seek cannot
  }
  rig.pose(frame);rig.reset();assert.equal(rig.vaultTake(),undefined)
  rig.setLocomotion('A');rig.pose(frame);assert.equal(rig.vaultTake(),undefined)
+})
+
+test('a missed draw cannot carry the walking toe through the near face',async t=>{
+ const {hero,root,mesh}=await figure('natural',1.786)
+ t.after(()=>hero.dispose())
+ const route=routes.find(r=>r.name==='right'),{physics,island}=lab
+ const size=proportions({...baseLook,height:179}),yaw=Math.PI/2
+ physics.sizePerson(size.height,size.radius)
+ const room=new FootClearance(physics),v=new Vector3(),p=mesh.geometry.attributes.position
+ const c=Math.cos(island.yaw),s=Math.sin(island.yaw)
+ const shoes=[]
+ for(let i=0;i<p.count;i++)if(p.getY(i)<.14)shoes.push(i)
+ for(const hz of [60,120])for(let shift=0;shift<hz/30;shift++){
+  const w=new Walker(physics,route.x,route.z),pre=Math.round(route.seconds*hz)
+  w.yaw=yaw
+  hero.reset();hero.setLocomotion('K')
+  for(let i=-pre-Math.ceil(hz*.38);i<hz*.25;i++){
+   w.step({yaw,forward:i< -pre?0:1,groundResponse:'capture',jump:i===0},1/hz)
+   if((i+shift)%(hz/30))continue
+   const vault=w.action==='vault'
+   root.position.set(w.x,w.y,w.z);root.rotation.y=w.yaw
+   hero.pose({time:1+(pre+i)/hz,speed:w.speed,action:w.action,groundTravel:w.travel,
+    ground:lab.zone.street.footGround,clearance:vault?undefined:room.at(w),
+    phase:vault?w.phase:undefined,vaultSeconds:w.vaultLanding?.seconds,vaultSupport:w.vaultSupport})
+   root.updateMatrixWorld(true)
+   if(i<0)continue
+   assert.ok(vault&&hero.vaultTake())
+   for(const id of shoes){
+    mesh.getVertexPosition(id,v).applyMatrix4(mesh.matrixWorld)
+    const x=v.x-island.x,z=v.z-island.z
+    if(Math.abs(x*c-z*s)<=island.width/2&&Math.abs(z*c+x*s)<=island.depth/2)
+     assert.ok(v.y>=island.height-.003,JSON.stringify({hz,shift,i,id,y:v.y}))
+   }
+  }
+ }
+})
+
+test('an interrupted sweep releases the loaded leg without snapping back to flight',t=>{
+ const scene=new Physics(),{root,rig}=actor(baseHeight)
+ t.after(()=>{scene.dispose();rig.dispose()})
+ const bed={x:0,z:2.3,width:5,depth:2.61,height:.76,yaw:0,vault:true}
+ for(const hz of [30,60,120])for(const z of [1.9,2.62,3.2]){
+  scene.replace([bed])
+  const w=new Walker(scene,0,0)
+  rig.reset();rig.setLocomotion('K');w.yaw=0
+  let blocked=false,prior
+  for(let i=-Math.ceil(.38*hz);i<2*hz;i++){
+   if(!blocked&&w.z>z-.70){
+    scene.replace([bed,{x:0,z,width:5,depth:.08,height:3.2,yaw:0}])
+    blocked=true
+   }
+   w.step({yaw:0,forward:i>=0?1:0,run:true,jump:i===0,groundResponse:'capture'},1/hz)
+   root.position.set(w.x,w.y,w.z);root.rotation.y=w.yaw
+   rig.pose({time:1+i/hz,speed:w.speed,action:w.action,ground,groundTravel:w.travel,
+    phase:i<0?undefined:w.phase,vaultSeconds:w.vaultLanding?.seconds,vaultSupport:w.vaultSupport})
+   root.updateMatrixWorld(true)
+   if(i<0)continue
+   assert.equal(w.action,'vault')
+   const pose=['pelvis','foot.L','foot.R'].map(k=>rig.joints[k].getWorldPosition(new Vector3()).sub(root.position))
+   if(prior)for(const [j,p]of pose.entries()){
+    const speed=p.distanceTo(prior[j])*hz
+    assert.ok(speed<(j?16:6),JSON.stringify({hz,z,i,j,speed}))
+   }
+   prior=pose
+   if(w.phase===1)break
+  }
+  assert.ok(blocked&&w.phase===1&&w.z<z&&w.y>=bed.height)
+ }
 })

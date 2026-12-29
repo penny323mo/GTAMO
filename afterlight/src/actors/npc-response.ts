@@ -2,7 +2,7 @@ import {Quaternion,Vector3} from 'three'
 import type {EncounterPose} from '../life/encounters-pose.ts'
 import {clamp,rotate,smooth,type Body} from './encounter-pose-ik.ts'
 export type ResponseOptions={
- response?:'prior'|'disabled'|'load'
+ response?:'prior'|'disabled'|'load'|'brace'
  onResponseSample?:(name:string,frame:number)=>void
 }
 
@@ -10,7 +10,8 @@ export type ResponseOptions={
 // Take the incoming load at the shoulders while preserving the ankle solve,
 // the actor transform, the simulation's hit tick and the authored fall.
 export function createNpcResponse(actor:Body,options?:ResponseOptions){
- if(options?.response!=='load')return
+ const braced=options?.response==='brace'
+ if(!braced&&options?.response!=='load')return
  const j=actor.joints,hip=j.pelvis!,spine=j.spine!,chest=j.chest!,head=j.head!
  const posture=[hip,spine,chest,head].map(bone=>({bone,rest:new Quaternion(),guard:new Quaternion()}))
  // A narrower coat needs more forward lean to keep the same protective
@@ -29,7 +30,7 @@ export function createNpcResponse(actor:Body,options?:ResponseOptions){
  function apply(dt:number,p?:EncounterPose,t=0,u=0){
   if(!p){guard=0;return}
   const {action,stage,stagePhase:f}=p
-  const load=action==='hit'&&!!p.recoil&&(!!p.blow||guard>0)
+  const load=action==='hit'&&!!p.recoil&&(braced||!!p.blow||guard>0)
   const down=action==='down'
   // Only a held, non-attacking guard takes the forward set. The reply
   // owns its stride and returns upright until the guard is established.
@@ -46,14 +47,14 @@ export function createNpcResponse(actor:Body,options?:ResponseOptions){
   start.copy(hip.position)
   for(const s of posture)s.guard.copy(s.bone.quaternion)
   prepared=true
-  const name=down?'Load down':load?p.blow?'Load heavy':'Load punch':'Brace guard'
+  const name=down?'Load down':load?braced?'Brace impact':p.blow?'Load heavy':'Load punch':'Brace guard'
   mark(name,load?p.phase*6/p.activeEnd:down?0:p.phase*(action==='guard'?60:50),dt)
  }
  // The force-dependent clip owns the directional travel. Take it off the
  // generic hip excursion budget first, then resolve the combined turn of
  // ribs, neck and head about the stored stance before contact IK.
  function absorb(t:number,heavy:boolean){
-  const gain=prepared?(heavy?.43:.24)*smooth(.12,.59,t):0
+  const gain=prepared?braced?.79:(heavy?.43:.24)*smooth(.12,.59,t):0
   if(gain)hip.position.lerp(start,gain)
   return gain
  }

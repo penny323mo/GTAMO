@@ -144,7 +144,18 @@ export class Physics {
       return true
     })
   }
-  railAhead(from:Vec3,yaw:number,speed=0){
+  /** The query is only needed after landing above the road. A vertical
+   * wall, an empty landing or the underside of a beam cannot give support.
+   * Keep the controller's 18 mm clearance, not a guessed collider height. */
+  walkableTop(p:Vec3){
+    const above=.04
+    const ray=new R.Ray({x:p.x,y:p.y+above,z:p.z},{x:0,y:-1,z:0})
+    const hit=this.world.castRay(ray,above+.022,true,undefined,undefined,this.person)
+    if(!hit||hit.timeOfImpact<above-.001)return
+    const box=this.solids.get(hit.collider.handle)
+    if(box?.vault)return (box.base??0)+(box.height??0)
+  }
+  railAhead(from:Vec3,yaw:number,speed=0,strideVault=false){
     const ray=new R.Ray({x:from.x,y:from.y+.46,z:from.z},{x:Math.sin(yaw),y:0,z:Math.cos(yaw)})
     const hit=this.world.castRay(ray,1.35,true,undefined,undefined,this.person)
     if(!hit)return
@@ -156,7 +167,7 @@ export class Physics {
     if(!this.isClear(from.x+ray.dir.x*dist,from.y,from.z+ray.dir.z*dist))return
     // Only probe on jump intent. A ground ray misses a beam or an
     // overhanging side wall even when the far landing is unobstructed.
-    const plan=vaultPlan(path,speed),shape=this.body(),q=rotation(0)
+    const plan=vaultPlan(path,speed,strideVault),shape=this.body(),q=rotation(0)
     const filter=(body:R.Collider)=>body.handle!==hit.collider.handle
     const duration=plan?.duration??.64,count=Math.ceil(duration/.04)
     const origin={x:from.x,y:from.y+this.standing,z:from.z}

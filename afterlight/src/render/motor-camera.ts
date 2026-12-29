@@ -21,6 +21,15 @@ type Passing=Pick<Car,'x'|'y'|'z'|'kind'|'yaw'|'speed'>
 function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:number,tilt:number){
   const sx=Math.sin(yaw),sz=Math.cos(yaw),limit=(reach+11)**2,endStop=reach*Math.cos(tilt)
   const tail=(Math.abs(Math.cos(yaw-v.yaw))*v.length+Math.abs(Math.sin(yaw-v.yaw))*v.width)/2
+  // The camera moves on an arc of fixed radius. Extend the ray from
+  // the near bumper (.5 m above the road) over the roof to that arc.
+  function clearRoof(enter:number,top:number){
+    const rise=top-.5
+    if(rise<=0)return
+    const span=Math.max(.01,enter-tail)
+    const angle=Math.atan2(rise,span)-Math.asin(clamp((tail*rise+(aim-.5)*span)/(reach*Math.hypot(span,rise)),0,1))
+    tilt=Math.max(tilt,Math.min(.89,angle))
+  }
   for(const c of cars){
     const dx=v.x-c.x,dz=v.z-c.z
     if(dx*dx+dz*dz>limit||Math.abs(c.y-v.y)>2.1)continue
@@ -41,13 +50,17 @@ function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:
       enter=Math.max(enter,Math.min(u,r));end=Math.min(end,Math.max(u,r))
     }
     if(end<=enter||end<=tail)continue
-    // The camera moves on an arc of fixed radius. From the near bumper
-    // (.5 m above the road), extend the ray over the traffic roof to that arc.
-    const rise=c.y-v.y+(c.kind==='bus'?3.18:c.kind==='bike'?1.96:1.61)-.5
-    if(rise<=0)continue
-    const span=Math.max(.01,enter-tail)
-    const angle=Math.atan2(rise,span)-Math.asin(clamp((tail*rise+(aim-.5)*span)/(reach*Math.hypot(span,rise)),0,1))
-    tilt=Math.max(tilt,Math.min(.89,angle))
+    // A rider sits well behind the front tyre. Above 1.37 m the rider
+    // spans a radius of .33 m, versus 1.02 m for the bike below it.
+    // Keep the swept footprint for cross traffic. Only project the two
+    // heights ahead when the gap along the boom is actually closing.
+    if(c.kind==='bike'){
+      const alongView=dx*sx+dz*sz
+      const closingView=c.speed*(s*sx+k*sz)-v.speed*Math.cos(yaw-v.yaw)
+      const centre=alongView-clamp(.56*(closingView-.9),0,5.2)
+      clearRoof(Math.max(enter,centre-1.16),c.y-v.y+1.37)
+      clearRoof(Math.max(enter,centre-.44),c.y-v.y+1.96)
+    }else clearRoof(enter,c.y-v.y+(c.kind==='bus'?3.18:1.61))
   }
   return tilt
 }
@@ -154,7 +167,10 @@ export class MotorCamera{
     this.select(items,extra,v)
     const bike=v.kind==='bike',bus=v.kind==='bus',dt=clamp(elapsed,0,.15)
     const height=bus?3.36:bike?1.92:v.length>=4.8?1.96:1.57
-    const speed=clamp(Math.abs(v.speed)/26,0,1),backing=clamp(-v.speed/2.1,0,1)
+    // Ignore the brief rollback of a chassis settling after contact.
+    const saloon=look.chassis&&!bus&&!bike
+    const deadband=saloon?.2:0,reverse=Math.max(0,-v.speed-deadband)
+    const speed=clamp(Math.max(v.speed,reverse)/26,0,1),backing=clamp(reverse/(2.1-deadband),0,1)
     if(this.adjusted&&this.adjusted!==camera)this.restoreZoom()
     if(!this.adjusted)this.baseZoom=camera.zoom
     const vertical=Math.tan(camera.fov*Math.PI/360)/this.baseZoom*.925
@@ -162,7 +178,6 @@ export class MotorCamera{
     const radius=Math.hypot(v.width,v.length)/2
     // A side-on vehicle is wider than it is tall. Preserve the user's full
     // orbit on narrow screens rather than clamping the bearing.
-    const saloon=look.chassis&&!bus&&!bike
     const orbit=saloon?Math.abs(Math.sin(look.yaw-v.yaw)):1
     const sideView=radius*Math.hypot(1,1/horizontal)+.31*height
     const far=Math.max(v.length*.72+(bike?4.08:4.7),sideView*orbit,
@@ -174,7 +189,10 @@ export class MotorCamera{
     // Smooth only the automatic parking offset, never a deliberate drag.
     const reverseArc=saloon?.151:.235
     const rear=reverseArc*backing
-    this.reversePitch=warm?this.reversePitch+clamp(rear-this.reversePitch,-.68*dt,.68*dt):rear
+    const change=rear-this.reversePitch
+    // The aim and pitch share one eased offset, including on a hard stop.
+    const shift=saloon?clamp(change*(1-Math.exp(-dt*16)),-.31*dt,.36*dt):clamp(change,-.68*dt,.68*dt)
+    this.reversePitch=warm?this.reversePitch+shift:rear
     const wantTilt=clamp(look.pitch+.155+this.reversePitch,.105,1.035)
     const nominal=this.pitch-this.lift
     const requested=warm?nominal+clamp(wantTilt-nominal,-2.35*dt,2.35*dt):wantTilt
@@ -193,15 +211,16 @@ export class MotorCamera{
     // In reverse, aim closer to the tyres. The road behind the tail now
     // enters the frame even where foliage forbids lifting the actual eye.
     const parking=saloon?clamp(this.reversePitch/reverseArc,0,1):0
-    const drop=parking*.91*(1-shade-covered)
+    const drop=parking*.98*(1-shade-covered)
     const aim=normalAim+(height*.54-normalAim)*covered+(height*.71-normalAim)*shade-drop
     const low=Math.asin(clamp((2.46-height*.54)/reach,0,1))
     // Crown boxes extend beyond their lowest clusters. They are a
     // ceiling for *extra* elevation (parking, passing or orbit), not a
     // reason to push the neutral road view down at each roadside tree.
+    // Leave part of the parking drop in the eye height under low leaves.
     // The original solid sweep is still mandatory at every pitch.
     const neutral=(bus?.105:.078)+.155
-    const cap=look.chassis?Math.max(neutral+Math.atan2(drop,reach),canopyPitch(this.leaves,v,yaw,reach,aim)):1.035
+    const cap=look.chassis?Math.max(neutral+Math.atan2(.74*drop,reach),canopyPitch(this.leaves,v,yaw,reach,aim)):1.035
     const limit=wantTilt-Math.max(0,wantTilt-.19)*shade-Math.max(0,wantTilt-low)*covered
     const roadTilt=covered||shade?Math.min(requested,limit):requested
     const tilt=cap<roadTilt&&warm?Math.max(nominal-1.05*dt,cap):Math.min(roadTilt,cap)
