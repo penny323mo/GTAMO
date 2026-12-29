@@ -1,4 +1,4 @@
-// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay|rearcombo|jog|pivot|stopguard|landings
+// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay|rearcombo|jog|pivot|stopguard|landings|relaunch
 // Public inputs and read-only diagnostics. Fresh profile, real clock, no player or NPC placement.
 import {chromium,webkit} from 'playwright'
 import {createHash} from 'node:crypto'
@@ -11,7 +11,7 @@ import {recording,closePage} from './street-video.mjs'
 import {enterGame} from './enter-game.mjs'
 
 const [dist,out,action]=process.argv.slice(2),engine=process.env.ENGINE??'chromium'
-assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay','rearcombo','jog','pivot','stopguard','landings'].includes(action))
+assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay','rearcombo','jog','pivot','stopguard','landings','relaunch'].includes(action))
 assert.ok(['chromium','webkit'].includes(engine))
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const raw=await readFile(join(dist,'version.json')),{build,game,files}=JSON.parse(raw)
@@ -1221,7 +1221,16 @@ async function continuity(){
  // A short strip in front of the shops avoids the tree at x=39.2.
  // Mirror repeated reversals, and include short side steps in both
  // directions. Keep the collision-inclusive continuity route unchanged.
- const steps=action==='landings'?[
+ const steps=action==='relaunch'?[
+   // Release the jump button in mid-air, then press again just as the
+   // knees start to yield. No pose, clock or placement overrides.
+   ...Array.from({length:10},(_,i)=>{
+     const y=i%2?.34:-.34
+     return [['walk-in',.32,0,y],['run-up',.48,0,y,1],['jump',.22,0,y,1,1],
+       ['float',i%4<2?.54:.60,0,y,1],['repeat',.80,0,y,1,1],
+       ['load',.31,0,y,1],['recover',.33,0,y],['release',.63]]
+   }).flat()
+ ]:action==='landings'?[
    // Alternate front and rear views using the stick alone. Every pass
    // includes a real takeoff, held sprint on contact and a walking exit.
    ...Array.from({length:10},(_,i)=>{
@@ -1334,11 +1343,16 @@ async function continuity(){
    heldInputs:inputs.filter(e=>e.control==='pad'&&e.type==='pointerdown').length,
    trusted:inputs.every(e=>e.trusted),samples:frames.length}
  console.log(report.contactRun)
- assert.equal(report.contactRun.heldInputs,action==='landings'?10:action==='pivot'?7:action==='interrupt'?14:action==='brake'?11:4,'stick must stay down across all direction and run changes')
- if(action==='landings'){
+ assert.equal(report.contactRun.heldInputs,action==='landings'||action==='relaunch'?10:action==='pivot'?7:action==='interrupt'?14:action==='brake'?11:4,'stick must stay down across all direction and run changes')
+ if(action==='landings'||action==='relaunch'){
    const landings=frames.filter((d,i)=>frames[i-1]?.action==='jump'&&d.action!=='jump')
-   assert.equal(landings.length,10,'each pass must return from a real jump')
+   assert.equal(landings.length,action==='relaunch'?20:10,'each pass must return from a real jump')
    assert.ok(landings.every(d=>d.speed>5&&d.action==='run'&&d.locomotion?.clip==='B18'),'missing sprint contact')
+   if(action==='relaunch'){
+     const jumps=frames.filter((d,i)=>frames[i-1]?.action!=='jump'&&d.action==='jump')
+     const gaps=report.groundTimes=landings.filter((_,i)=>i%2===0).map((d,i)=>jumps[i*2+1].age-d.age)
+     assert.ok(gaps.every(s=>s>0&&s<.2),'second jump must interrupt the first landing')
+   }
    report.landings=landings.map(({frame,age,x,z,speed})=>({frame,age,x,z,speed}))
  }
  if(action==='pivot')assert.ok(clips.B15>72,'walking reversal must reach the rendered character')
@@ -1380,7 +1394,7 @@ try{
   else if(action==='parklook')await parkingView()
   else if(action==='cast'||action==='bin'||action==='crate'||action==='median')await throwAtPasserby()
   else if(action==='road')await roadTest()
-  else if(action==='continuity'||action==='shuttle'||action==='brake'||action==='interrupt'||action==='jog'||action==='pivot'||action==='landings')await continuity()
+  else if(action==='continuity'||action==='shuttle'||action==='brake'||action==='interrupt'||action==='jog'||action==='pivot'||action==='landings'||action==='relaunch')await continuity()
   else if(action==='walk')await streetWalk()
   else if(action==='fight'||action==='grounding')await fight()
   else if(action==='replay')await replayBout()

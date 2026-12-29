@@ -6,12 +6,13 @@ export function followRelease(registration:ServiceWorkerRegistration|undefined,r
   // A /latest/ tab uses the pinned worker for its assets, even after
   // Safari restores the tab. Re-enter the verified launcher on change,
   // never ask an immutable worker to replace itself.
-  const launcher=registration?undefined:new URL('../latest/',root).href
+  const game=root.pathname==='/GTAMO-play/game/play/'
+  const launcher=registration?undefined:new URL(game?'../':'../latest/',root).href
   if(registration){
     if(!(root.pathname==='/'||root.pathname==='/GTAMO-play/'||root.pathname.endsWith('/play/'))||
       registration.scope!==root.href||
       (location.href!==root.href&&location.href!==new URL('index.html',root).href))return
-  }else if(!probe||!['/play/','/GTAMO-play/play/'].includes(root.pathname)||location.href!==launcher)return
+  }else if(!probe||(!game&&!['/play/','/GTAMO-play/play/'].includes(root.pathname))||location.href!==launcher)return
   const home=document.getElementById('loading'),menu=document.getElementById('titleMenu')
   if(!home||!menu)return
   const key=(launcher?'gtamo.latest-update:':'gtamo.menu-update:')+root.pathname

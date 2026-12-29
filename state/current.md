@@ -1,5 +1,7 @@
 # GTAmo · 核心玩法修復進行中
 
+2026-12-29 10:34 UTC。私人 main 189c729 上整合 R01v 連跳及 R02v 斜撞倒車。獨立 rigcheck43 重現左手單拍 .438 → .021 m，roadcritic44 揾到巴士消失但鄰車阻擋仍殘留 90 拍，已加對照修正。95 項針對性檢查，Pages 封裝 d8854f5abd6fd94bf84f，無參數對照主角 N、recorded、rack、CMU、brace，街道倒車 3.490 米再起步。見 evidence/gameplay-quality/r25/street.json。4 個並行名額含主代理，drive44 交車輛修正，roadfinal44 獨立驗證，willow43 盲審，stride45 跟進全身步態替代。未驗收真機，未提高分數。按 Owner 最新指示只部署 Pages，固定 https://penny323mo.github.io/GTAMO-play/game/ 屬獨立目錄，原有站點保留。
+
 2026-12-29 10:22 UTC。私人 main 4362b45。R01u 同一路線各 10 次跑跳，角色落地時以首隻承重腳吸震，60 Hz 最低點 .200 → .117 秒。測試先 9 項失敗再通過，連相關回歸 76/76。pearl42b、sail42b 兩位獨立評審分別在兩組盲片判定持平，A05/07/08 樣本 3.2 → 3.2/8，不加分。見 evidence/gameplay-quality/r24/mapping.json。並行峰值 4（含主代理），另由 rejump43 重現下一次起跳雙手跳位，rigcheck43 獨立覆核。sole43 量度前腳掌滾動，stride45 查不同全身動捕，drive44 查偏角碰撞恢復。未驗收真機。Vercel 限額中，公開庫未更新。
 
 2026-12-29 09:45 UTC。私人 main 基準 e4957b9，R01t。4 個並行名額含主代理。turncarry40 交付動捕對照，harbor40 與 reef40 獨立原速盲審，pivotcrit40 獨立重現並確認轉攻與加速交接。streetfight41、motionarch41、landing41 接手出招、全身移動替代方案與跑跳承重。

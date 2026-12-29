@@ -1,8 +1,8 @@
 import {roadEdge,groundHeight,westReturn,eastReturn} from '../roma/road-profile.ts'
 import {saloon,type AxleBody} from './axle-dynamics.ts'
 import type {Obstacle,Physics,Strike} from './physics.ts'
-import type {Motor} from './motor.ts'
-import type {TrafficCar} from '../life/traffic.ts'
+import type {Motor,TurnCheck} from './motor.ts'
+import {vehicleFootprint,type TrafficCar} from '../life/traffic.ts'
 import {clamp} from '../world/types.ts'
 
 // Only a curb vehicle with a live mesh/ownership binding can leave its bay.
@@ -83,7 +83,37 @@ export class ParkingImpact {
   readonly last={seed:0,closing:0,normal:0,friction:0,lever:0,otherLever:0,
     energyIn:0,energyOut:0,absorbedJ:0,otherSpeed:0,otherSpin:0,blocked:false}
   private trafficPose?:{x:number;z:number;speed:number;yaw:number}
-  reset(){this.moving.clear();this.recovering=false;this.trafficPose=undefined}
+  private flank?:{car:TrafficCar;x:number;z:number;yaw:number;nx:number;nz:number;plane:number}
+  reset(){this.moving.clear();this.recovering=false;this.trafficPose=undefined;this.flank=undefined}
+
+  // The traffic sweep clips the whole translation at first contact. At
+  // a parallel stop the tyres can reintroduce a tiny velocity into the
+  // same flank on every tick, rejecting even metres of tangential travel.
+  // Carry that real contact plane into the next reverse sweep. Only remove
+  // closing normal velocity, never add travel or skip either collision pass.
+  guideReverse(b:AxleBody,m:Motor,sn:number,cs:number,clearTurn?:TurnCheck){
+    const f=this.flank
+    if(!f)return
+    const {car,nx,nz}=f
+    const along=sn*nx+cs*nz,side=cs*nx-sn*nz
+    const into=b.u*along+b.v*side
+    const dx=m.x-f.x,dz=m.z-f.z
+    const box=vehicleFootprint(m)
+    const span=vehicleFootprint(car).half+box.half*Math.abs(side)+box.side*Math.abs(along)
+    // Turning away can open a gap even with the centre still stationary.
+    // Compare the nearest corner with the actual accepted witness plane.
+    const face=dx*nx+dz*nz-box.half*Math.abs(along)-box.side*Math.abs(side)
+    // Ask the live contact set for 12 mm of rear corner travel (the
+    // sweep stops 8 mm short). An unloaded district leaves no guide.
+    const check=m.yaw+Math.sign(side)*Math.atan2(.012,m.length/2)
+    if(b.u>=0||into>=0||into<.2*b.u||Math.abs(along)>.12||!car.stoppedFor||car.speed||
+      car.x!==f.x||car.z!==f.z||car.yaw!==f.yaw||Math.abs(dx*nz-dz*nx)>span||
+      face>f.plane+.001||!clearTurn||clearTurn(m,check,undefined,car)){
+      this.flank=undefined
+      return
+    }
+    b.u-=into*along;b.v-=into*side
+  }
 
   // Traffic runs after the motor. Retain its accepted tangential velocity
   // and recoil only if nobody else rejected or changed that exact pose.
@@ -93,12 +123,18 @@ export class ParkingImpact {
     return !!p&&p.x===m.x&&p.z===m.z&&p.speed===m.speed&&p.yaw===m.yaw
   }
 
-  traffic(b:AxleBody,a:{x:number;z:number;yaw:number},car:TrafficCar,t:number,nx:number,nz:number){
+  traffic(b:AxleBody,a:{x:number;z:number;yaw:number;width?:number;length?:number},car:TrafficCar,t:number,nx:number,nz:number){
     const {x,z,yaw}=a,sn=Math.sin(yaw),cs=Math.cos(yaw)
     const along=sn*nx+cs*nz,side=cs*nx-sn*nz
     const lane=Math.sin(car.yaw)*nx+Math.cos(car.yaw)*nz
     const approach=b.u*along+b.v*side
     const closing=car.speed*lane-approach
+    this.flank=undefined
+    if(car.stoppedFor&&!car.speed&&b.u<0&&closing>0&&Math.abs(along)<.12&&Math.abs(lane)<1e-6){
+      const box=vehicleFootprint(a)
+      const plane=(x-car.x)*nx+(z-car.z)*nz-box.half*Math.abs(along)-box.side*Math.abs(side)
+      this.flank={car,x:car.x,z:car.z,yaw:car.yaw,nx,nz,plane}
+    }
     b.sprung!.traffic(b,t,0,yaw,nx,nz,car.kind)
     // A bus holding a signal or boarding cannot be launched across it.
     // Its brake and tyre reaction close the impulse path to the street.

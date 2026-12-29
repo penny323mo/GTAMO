@@ -23,7 +23,7 @@ import {DoorBoard,doorLook,doorFrame} from './actors/door-board.ts'
 import {StreetFleet} from './life/player-fleet.ts'
 import {proportions} from './actors/appearance.ts'
 import {isLocomotionMode} from './actors/player-capture.ts'
-import {gameplayProfile} from './gameplay-profile.ts'
+import {streetProfile} from './gameplay-profile.ts'
 import {loadLead,type Lead} from './actors/lead.ts'
 import {portrait} from './render/portrait.ts'
 import {ContactPools} from './render/ground-light.ts'
@@ -63,9 +63,9 @@ import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
 import {type Point} from './world/types.ts'
 
 const params=new URLSearchParams(location.search)
-const profile=gameplayProfile(params,import.meta.env.GTAMO_RECOVERY===true)
+const profile=streetProfile(params,import.meta.env.GTAMO_RECOVERY===true,import.meta.env.GTAMO_PAGES===true)
 const capturedPace=profile.pace==='recorded'
-const vaultMode=params.get('vault')
+const vaultMode=profile.vault
 const footVault=vaultMode==='step'||vaultMode==='stride'
 const vaultMotion=footVault||vaultMode==='leap'
 const lab=params.get('mode')==='lab'
@@ -198,7 +198,7 @@ class Game {
     this.sky=new Sky(view.scene)
     // Compare the same street and skeleton using an explicit source. Fault
     // injection is restricted to a diagnostic session and reports invalid.
-    const strike=params.get('strike')
+    const strike=profile.strike
     let exchange:NpcImpactOptions={floorTake:true,strikeSource:strike==='cmu'?'cmu':'prior'}
     if(this.debug){
       const mode=params.get('combat')
@@ -220,7 +220,7 @@ class Game {
         strikeData:strike==='invalid'?{}:undefined,
         onSample:sample,onSequenceSample:sample,onStrikeSample:sample,onResponseSample:sample}
     }
-    const response=params.get('response')
+    const response=profile.response
     exchange.response=response==='brace'||response==='load'||response==='disabled'?response:'prior'
     exchange.floorObstacles=()=>this.zone?.obstacles??[]
     this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor),exchange)

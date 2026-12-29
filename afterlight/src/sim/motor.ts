@@ -1,3 +1,4 @@
+import type {TrafficCar} from '../life/traffic.ts'
 import type {StreetDrive} from './street-drive.ts'
 import type {AxleBody} from './axle-dynamics.ts'
 import {approach,wrap,type Walker} from './walk.ts'
@@ -14,7 +15,7 @@ export type DriverInput={forward?:number;right?:number;brake?:boolean;stick?:boo
 /** The swept and straight body centres after the same short reverse travel. */
 type ReverseSample={arc:Position & {yaw:number};straight:Position}
 export type ReversePath=ReverseSample & {near:ReverseSample;mid:ReverseSample;exit?:ReverseSample}
-export type TurnCheck=(v:Motor,yaw:number,path?:ReversePath)=>boolean
+export type TurnCheck=(v:Motor,yaw:number,path?:ReversePath,contact?:TrafficCar)=>boolean
 export type Bodywork={damage:number;impact:number;limping?:boolean}
 /** Static geometry and moving traffic share the same impact and recovery rules.
  * A real write-off lets the seated driver clear the carriageway at walking pace.

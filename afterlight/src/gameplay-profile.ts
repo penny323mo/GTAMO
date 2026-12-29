@@ -10,3 +10,18 @@ export function gameplayProfile(params:URLSearchParams,preview:boolean){
     vehicle:params.get('vehicle')??(preview?'compliant':null)
   }
 }
+
+export function streetProfile(params:URLSearchParams,preview:boolean,pages:boolean){
+  const profile=pages?{
+    figure:figureChoice(params.get('figure')??'natural'),
+    motion:params.get('motion')??'N',
+    pace:params.get('pace')??'recorded',
+    vehicle:params.get('vehicle')??'rack'
+  }:gameplayProfile(params,preview)
+  return {
+    ...profile,
+    strike:params.get('strike')??(pages?'cmu':null),
+    response:params.get('response')??(pages?'brace':null),
+    vault:params.get('vault')??(pages?'step':null)
+  }
+}

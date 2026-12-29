@@ -586,7 +586,19 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       f.previousYaw=frame+heading
     }
   }
+  // The drive rig has no ribs, neck or clavicles. Preserve their visible
+  // rotations over the same push-off interval as the main joints.
+  const carry=new Map<Joint,Quaternion>()
+  function putExtra(link:Joint,value:Quaternion,weight:number){
+    const start=weight&&carry.get(link)
+    put(link,start?value.slerp(start,weight):value)
+  }
   function launchFromCapture(src:Source){
+    if(src.landing){
+      if(!carry.size)for(const joint of [ribs,neck,...legs.map(l=>l.clavicle)])
+        if(joint)carry.set(joint,new Quaternion())
+      for(const [joint,rotation] of carry)rotation.copy(joint.delta)
+    }
     // JumpLayer takes its initial pose from the motion rig. The independent
     // ground path has deliberately left that rig untouched for every stride.
     const pivot=src.joints.pelvis
@@ -629,10 +641,12 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       if(returning)direct!.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
     }
     else{
-      if(player.nativeGround){
-        if(state.action==='jump'&&!src.landing&&Number.isFinite(src.motion.time))launchFromCapture(src)
-        direct?.reset()
-      }
+      // A fresh jump may interrupt B18 while the feet are still loaded.
+      // Its final skin already includes the contact IK and impact fold,
+      // which are absent from the underlying stride on the motion rig.
+      if(state.action==='jump'&&(src.landing?src.leap?.recovering:player.nativeGround)&&Number.isFinite(src.motion.time))
+        launchFromCapture(src)
+      if(player.nativeGround)direct?.reset()
       src.motion.travel??=travelPlayer(legRatio)
       src.motion.reach=reach
       if(player.mode==='D'&&state.action==='idle'&&state.ground&&src.motion.moving)gatherCapture(src.motion)
@@ -683,21 +697,21 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     }
     // Apply the impact above the pelvis in the current heading. These
     // joints are absolute, so carry the lean through the retargeted chain.
-    const fold=leap?.fold??0
+    const fold=leap?.fold??0,relaunch=leap?.relaunch??0
     if(fold)lateralAxis.copy(xAxis).applyAxisAngle(upAxis,src.motion.yawOffset)
     copyJoint(src,spine,weight*.75,fold?q2.setFromAxisAngle(lateralAxis,fold):undefined)
     if(ribs){
       q.copy(spine.delta).slerp(q2.setFromRotationMatrix(src.joints.chest.matrixWorld),.54)
       if(weight)q.slerp(player.target.ribs,weight*.75)
       if(fold)q.premultiply(q2.setFromAxisAngle(lateralAxis,fold*.875))
-      put(ribs,q)
+      putExtra(ribs,q,relaunch)
     }
     copyJoint(src,chest,weight*.75,fold?q2.setFromAxisAngle(lateralAxis,fold):undefined)
     if(neck){
       q.copy(chest.delta).slerp(q2.setFromRotationMatrix(src.joints.head.matrixWorld),.44)
       if(weight)q.slerp(player.target.neck,weight*.65)
       if(fold)q.premultiply(q2.setFromAxisAngle(lateralAxis,fold*.32))
-      put(neck,q)
+      putExtra(neck,q,relaunch)
     }
     copyJoint(src,head,weight*.56)
     for(const leg of legs) {
@@ -721,7 +735,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
           slide=walk*quick*.10*(travel[index]-.26)
         }
         q.copy(chest.delta).multiply(q2.setFromAxisAngle(upAxis,reach+slide))
-        put(leg.clavicle,q.multiply(q2.setFromAxisAngle(zAxis,raise+shrug+rise)))
+        putExtra(leg.clavicle,q.multiply(q2.setFromAxisAngle(zAxis,raise+shrug+rise)),relaunch)
       }
       // Let the outstretched arms close as weight passes over the lead knee.
       const tuck=fold?q2.setFromAxisAngle(

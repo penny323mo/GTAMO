@@ -1,0 +1,256 @@
+{
+  "release": "d8854f5abd6fd94bf84f",
+  "scope": "GitHub Pages game/ only. No private files, no Vercel publish. Existing site unchanged.",
+  "environment": "Mac Chromium WebGL2, simulated touch and keyboard, uncut 25 fps capture. No physical iPhone review.",
+  "baseline": "189c729784faec4fa01ae07b079cac441cab15fe",
+  "controls": "Relaunch A/B uses the same N street script. Last two recordings use the sealed Pages default without any gameplay overrides.",
+  "path": "afterlight/output/gameplay-quality/round-25/",
+  "rig60Hz": {
+    "firstRejumpHandMetres": [
+      0.438372,
+      0.020897
+    ],
+    "review": "rigcheck43",
+    "limit": "Independent rig comparison before the redundant in-flight copy was removed. Normal takeoff and ground contact tested again. Landing directly into a strike still has a large hand displacement."
+  },
+  "caseset": {
+    "before": [
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 0.03576625080964391,
+        "frozen": 109,
+        "margin": 0.024000259755038833,
+        "speed": -4.655019504582893,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 0.03564296238829456,
+        "frozen": 109,
+        "margin": 0.024000334574195037,
+        "speed": -4.6548413958633645,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 1.0758786825101367,
+        "frozen": 69,
+        "margin": 0.024000396901863397,
+        "speed": -4.663226516969605,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 0.03576625945311207,
+        "frozen": 109,
+        "margin": 0.024000265741105142,
+        "speed": -4.655019507961741,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 1.0758934218939658,
+        "frozen": 69,
+        "margin": 0.024000396901839416,
+        "speed": -4.6632265197641,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 0.03565307682981711,
+        "frozen": 109,
+        "margin": 0.02400033457442108,
+        "speed": -4.654841399241854,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 0.03576625945311207,
+        "frozen": 109,
+        "margin": 0.024000265741105142,
+        "speed": -4.655019507961741,
+        "damage": 0.5430730818407008
+      }
+    ],
+    "after": [
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 5.19574714580736,
+        "frozen": 1,
+        "margin": 0.024000259517698463,
+        "speed": -4.674797621581634,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 5.1901707476448,
+        "frozen": 1,
+        "margin": 0.02400033433660509,
+        "speed": -4.595898131958078,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 5.197996011898994,
+        "frozen": 0,
+        "margin": 0.02400039776068086,
+        "speed": -4.674577125698766,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 5.195747154450828,
+        "frozen": 1,
+        "margin": 0.024000265503764773,
+        "speed": -4.674797621606149,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 5.198010751282823,
+        "frozen": 0,
+        "margin": 0.024000397760656877,
+        "speed": -4.674577125729952,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 5.190180862086322,
+        "frozen": 1,
+        "margin": 0.02400033433683113,
+        "speed": -4.595898131976009,
+        "damage": 0.5430730818407008
+      },
+      {
+        "hit": 2,
+        "reverse": 34,
+        "retreat": 2.627973664963349,
+        "frozen": 1,
+        "margin": 0.024000007238170085,
+        "speed": -1.3877787807814457e-17,
+        "damage": 0.5430730818407008
+      }
+    ]
+  },
+  "receipts": {
+    "relaunchBefore43": {
+      "build": "e517f92def06716ef23f",
+      "script": "b9f33216b216157f193806af37fbf9b3cd1bfd582b1d06a61c00fed2eafbe7c3",
+      "figure": "natural",
+      "mode": "N",
+      "pace": "recorded",
+      "response": "brace",
+      "strike": "cmu",
+      "frameCount": 2240,
+      "unsafeCamera": 0,
+      "inputs": 86,
+      "sha": "a5820fc57cc5f02c977058dec40eeee9588c5f11e80cb69aac466df283306993",
+      "seconds": 40.88,
+      "landings": 20,
+      "groundTimes": [
+        0.0833,
+        0.0833,
+        0.1333,
+        0.1333,
+        0.0833,
+        0.0833,
+        0.15,
+        0.15,
+        0.0833,
+        0.0833
+      ],
+      "blood": 0
+    },
+    "relaunchAfter43": {
+      "build": "bdb63768917c5558ae37",
+      "script": "b9f33216b216157f193806af37fbf9b3cd1bfd582b1d06a61c00fed2eafbe7c3",
+      "figure": "natural",
+      "mode": "N",
+      "pace": "recorded",
+      "response": "brace",
+      "strike": "cmu",
+      "frameCount": 2238,
+      "unsafeCamera": 0,
+      "inputs": 86,
+      "sha": "ebd6336fff0f2ed74082f96fec787bf1968a471c3c9fd2b606e05ec09f34d7c8",
+      "seconds": 40.72,
+      "landings": 20,
+      "groundTimes": [
+        0.0833,
+        0.0833,
+        0.1333,
+        0.1333,
+        0.0833,
+        0.0833,
+        0.15,
+        0.15,
+        0.0833,
+        0.0833
+      ],
+      "blood": 0
+    },
+    "pagesDrive44b": {
+      "build": "d8854f5abd6fd94bf84f",
+      "script": "b9f33216b216157f193806af37fbf9b3cd1bfd582b1d06a61c00fed2eafbe7c3",
+      "figure": "natural",
+      "mode": "N",
+      "pace": "recorded",
+      "response": "brace",
+      "strike": "cmu",
+      "model": "rack",
+      "frameCount": 1606,
+      "unsafeCamera": 0,
+      "inputs": 76,
+      "sha": "8a20fbe43e587b35c09fe6b6a16c85c17a57bb67f993051034fe4ead112b3c80",
+      "seconds": 30,
+      "impact": 1,
+      "gear": "R",
+      "retreat": 3.489830170534209,
+      "restart": 2.728831100367657,
+      "blood": 0
+    },
+    "pagesFight44b": {
+      "build": "d8854f5abd6fd94bf84f",
+      "script": "b9f33216b216157f193806af37fbf9b3cd1bfd582b1d06a61c00fed2eafbe7c3",
+      "figure": "natural",
+      "mode": "N",
+      "pace": "recorded",
+      "response": "brace",
+      "strike": "cmu",
+      "frameCount": 384,
+      "unsafeCamera": 0,
+      "inputs": 26,
+      "sha": "79380b741e3f91c4b2173f3efffe67c0352308adc0840b47a4cab446aef85e7e",
+      "seconds": 9.6,
+      "hits": [
+        [
+          60,
+          46
+        ],
+        [
+          46,
+          24
+        ],
+        [
+          24,
+          10
+        ]
+      ],
+      "blood": 3
+    }
+  },
+  "limits": "The six oblique wall and bus pairs are 60 Hz physics runs with the street car, not the road crash in the video. The 30 s road recording verifies steering, impact and reverse restart on a separate route. No quality score credited."
+}

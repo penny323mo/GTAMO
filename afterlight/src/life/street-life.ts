@@ -149,7 +149,10 @@ export class StreetLife {
       (!this.traffic||this.traffic.cars.every(clear)&&this.traffic.people.every(person))
   }
   // The active traffic lists are already local to the loaded district.
-  readonly clearTurn:TurnCheck=(v,yaw,path)=>{
+  readonly clearTurn:TurnCheck=(v,yaw,path,contact)=>{
+    // A retained side reaction needs the very same live vehicle. A
+    // veto from a different corner cannot extend an expired contact.
+    if(contact)return !this.traffic?.cars.includes(contact)||!turnClips(v,yaw,contact,path)
     for(const c of this.parked)if(c!==v&&!c.seated&&!this.shifted.has(c)&&turnClips(v,yaw,c,path))return false
     const sim=this.traffic
     if(sim){

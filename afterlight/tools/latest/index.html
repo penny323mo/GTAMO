@@ -59,11 +59,13 @@ small{display:block;color:#d3cbd0}
 (async () => {
   const status = document.getElementById('status')
   const entry = location.href
-  const site = {
+  const gameEntry = location.origin === 'https://penny323mo.github.io' && location.pathname === '/GTAMO-play/game/'
+  const site = gameEntry ? '/GTAMO-play/game/' : {
     'https://penny323mo.github.io': '/GTAMO-play/',
     'https://gtamo.vercel.app': '/'
   }[location.origin]
-  if (!site || location.pathname !== site + 'latest/') {
+  const address = gameEntry ? site : site + 'latest/'
+  if (!site || location.pathname !== address) {
     status.textContent = '請使用官方最新版本入口。'
     return
   }
@@ -73,7 +75,7 @@ small{display:block;color:#d3cbd0}
     document.getElementById('play').href = play
     document.getElementById('fallback').hidden = false
   }
-  if (entry !== location.origin + site + 'latest/') {
+  if (entry !== location.origin + address) {
     fallback('網址含額外資料，已停止自動跳轉。')
     return
   }

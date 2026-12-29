@@ -7,17 +7,24 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {verifyRelease} from '../../.github/afterlight/release.mjs'
 import {fileURLToPath} from 'node:url'
 const game=fileURLToPath(new URL('../',import.meta.url))
-const [id,destination]=process.argv.slice(2)
+const [id,destination,mode]=process.argv.slice(2)
+assert.ok(mode===undefined||mode==='--pages-game')
 assert.match(id,/^[a-f0-9]{20}$/)
 assert.ok(destination)
 const target=resolve(destination)
 const landing=await readFile(new URL('./latest/index.html',import.meta.url))
-assert.equal(createHash('sha256').update(landing).digest('hex'),'7ba9b1a380f55c26678683cb8fad5c4b841b2ce1bc3bf72533b3910924010a93')
-// verifyRelease requires an empty destination which it creates itself.
-for(const path of [target,join(target,'play'),join(target,'play',id)]){
+assert.equal(createHash('sha256').update(landing).digest('hex'),'cec486d6e8bc531c8436c67f67f186f92973aefd5b7b4da5a2511a1c7b6473c4')
+// The Pages gameplay channel has a separate bookmark, manifest and
+// offline scope. Never stage a replacement for the existing site root.
+const scoped=mode==='--pages-game'
+if(scoped)await mkdir(target)
+else assert.equal(await verifyRelease(game,id,target),id)
+for(const path of [join(target,'play'),join(target,'play',id)]){
   assert.equal(await verifyRelease(game,id,path),id)
 }
-await mkdir(join(target,'latest'))
-await writeFile(join(target,'latest','index.html'),landing,{flag:'wx'})
-await writeFile(join(target,'.nojekyll'),'',{flag:'wx'})
+if(!scoped){
+  await mkdir(join(target,'latest'))
+  await writeFile(join(target,'.nojekyll'),'',{flag:'wx'})
+}
+await writeFile(join(scoped?target:join(target,'latest'),'index.html'),landing,{flag:'wx'})
 console.log('Prepared stable entries and immutable game',id)

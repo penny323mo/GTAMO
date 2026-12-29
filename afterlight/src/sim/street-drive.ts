@@ -164,6 +164,7 @@ export class StreetDrive {
       if(b.u<2.6&&Math.abs(b.v)<1.5){b.v=0;this.constrained=true}
     }
     const mid=m.yaw+turn*.5,sn=Math.sin(mid),cs=Math.cos(mid)
+    if(this.rack)this.exchange!.guideReverse(b,m,sn,cs,clearTurn)
     const dx=(b.u*sn+b.v*cs)*dt,dz=(b.u*cs-b.v*sn)*dt
     const step=b.u*dt
     const delta={x:dx,y:step*grade,z:dz}

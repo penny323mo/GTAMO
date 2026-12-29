@@ -67,6 +67,8 @@ export class JumpLayer {
   load=0
   contactY=NaN
   fold=0
+  relaunch=0
+  private repeating=false
   private sprintWeight=0
   private compression=0
   private prior=new Pose()
@@ -74,6 +76,7 @@ export class JumpLayer {
   private time=-Infinity
   private phase=-1
   private contact=NaN
+  get recovering(){return Number.isFinite(this.contact)}
   private arrival?:Grounded
   private speed=0
   private approach=0
@@ -96,6 +99,7 @@ export class JumpLayer {
       this.arrival=undefined
       this.approach=0;this.bend=0;this.plane=undefined
       const age=state.time-rig.motion.time
+      this.repeating=this.recovering&&age>0&&age<.22
       if(age>0&&age<.22)this.prior.copy(rig)
       else{
         this.prior.position.set(0,.93,0)
@@ -127,6 +131,7 @@ export class JumpLayer {
       p.sample(0,key)
     }else p.sample(1,75*(phase-.68)/.21)
     const rise=smooth(phase/.195),reach=smooth((phase-.76)/.205)
+    this.relaunch=this.repeating?1-rise:0
     // Estimate time to contact once the descent starts. Cache one support
     // height for the arc. If the tile is absent, the velocity clock still
     // predicts a level landing. A clip preview has no terrain or foot target.
@@ -222,6 +227,7 @@ export class JumpLayer {
     const dt=state.time-this.time
     if(dt<0||dt>.22||state.phase!==undefined||this.phase<.45)return false
     const first=!Number.isFinite(this.contact)
+    this.relaunch=0
     if(first)this.contact=state.time
     // Use the touchdown speed for the whole recovery, even if input is
     // released half-way through. Scrubbing backwards would repeat the dip.
