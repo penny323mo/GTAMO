@@ -1,6 +1,8 @@
 import {readFile,readdir,stat} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {resolve,relative,sep} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {releaseStamp} from './mark-release.mjs'
 import assert from 'node:assert/strict'
 const base=resolve(process.argv[2]||'dist')
 const raw=async name=>readFile(resolve(base,name))
@@ -20,6 +22,11 @@ for(const id of ['titleVersion','pauseVersion']){
   assert.equal(html.split('<small class="menuVersion" id="'+id+'">v'+ver.version+'</small>').length,2,
     'Missing or stale menu version: '+id)
 }
+const time=html.match(/<time id="titleUpdated" datetime="([^"]+)"[^>]*>更新 ([^<]+)<\/time>/)
+assert.ok(time,'Missing release time')
+const {updatedAt:updated}=await releaseStamp(resolve(fileURLToPath(new URL('../',import.meta.url))),undefined,true)
+assert.equal(time[1],updated)
+assert.equal(time[2],new Date(Date.parse(updated)+8*3600000).toISOString().slice(0,16).replaceAll('-','/').replace('T',' '))
 assert.ok(html.includes('name="apple-mobile-web-app-title" content="GTAmo"'))
 assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="./touch.png"'))
 assert.ok(html.includes('src="./assets/macao-dusk.webp"'))

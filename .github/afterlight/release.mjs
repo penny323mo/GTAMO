@@ -104,6 +104,7 @@ export async function checkPaths(root,names){
 }
 export async function checkSource(root){
   const paths=['package.json','package-lock.json','tsconfig.json','vite.config.ts','index.html','vercel.json',
+    'release-time.json','tools/mark-release.mjs',
     'tools/check-release.mjs','tools/service-worker.js','tools/seal.mjs','public/GEODATA.txt','public/THIRD-PARTY.txt',
     'public/macao.json.gz','public/ribbon.wasm','public/assets/long.glb','public/assets/cuts.glb','design/surfaces.json',
     licence,...launchFiles.map(name=>'public/'+name)]
@@ -113,7 +114,12 @@ export async function checkSource(root){
       if(!/\.(?:ts|mjs)$/.test(name))continue
       const file=join(root,dir,name)
       const text=await readFile(file,'utf8')
-      for(const match of text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|new URL\(\s*)['"](\.\.?\/[^'"\n]+?\.(?:ts|mjs|js|css|json|wasm|gz|glb))['"]/g)){
+      // Match the reference token before its opening quote. Skip complete
+      // string literals containing generated source (e.g. node -e or a
+      // simulated output chunk), which resolve outside the source module.
+      const refs=/(?:\bfrom\s*|\bimport\s*\(?\s*|new URL\(\s*)['"](\.\.?\/[^'"\n]+?\.(?:ts|mjs|js|css|json|wasm|gz|glb))['"]|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g
+      for(const match of text.matchAll(refs)){
+        if(!match[1])continue
         if(match[0].startsWith('new URL')&&!/^,\s*import\.meta\.url/.test(text.slice(match.index+match[0].length)))continue
         imports.add(relative(root,resolve(dirname(file),match[1])).split(sep).join('/'))
       }

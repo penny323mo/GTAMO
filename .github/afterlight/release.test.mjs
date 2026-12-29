@@ -169,12 +169,26 @@ test('requires the source artwork, font, licence and full credit ahead of the bu
   }
   for(const name of ['src','tests'])await mkdir(join(root,name))
   for(const name of ['package-lock.json','tsconfig.json','vite.config.ts','vercel.json',
-      'tools/check-release.mjs','tools/seal.mjs','design/surfaces.json'])await put(name,'{}')
+      'tools/check-release.mjs','tools/seal.mjs','design/surfaces.json','tools/mark-release.mjs'])await put(name,'{}')
   for(const name of ['manifest.webmanifest','touch.png','mark.svg','assets/macao-dusk.webp',logoPath,fontPath,
       'GEODATA.txt','THIRD-PARTY.txt','macao.json.gz','ribbon.wasm','assets/long.glb','assets/cuts.glb',...icons.map(i=>i.src)])
     await put('public/'+name,await readFile(join(dist,name)))
   await put('index.html',markup)
   await put('design/type/OFL.txt',ofl)
+  await assert.rejects(checkSource(root),/Missing file.*release-time\.json/)
+  await put('release-time.json','{}')
+  await checkSource(root)
+  // A generated Rollup chunk and a node -e program live in string
+  // literals. Relative references in the module itself still have to exist.
+  await put('tests/reference.mjs',[`const chunk='new URL("./generated.wasm",import.meta.url)'`,
+    `const command="import example from './vite.config.ts'"`].join('\n'))
+  await checkSource(root)
+  for(const reference of ["import './absent.ts'","import('./absent.mjs')","export {a} from './absent.js'",
+    "new URL('./absent.wasm',import.meta.url)","new URL('./absent.wasm', import.meta.url)"]){
+    await put('tests/checked.mjs',"const fixture='ignore'; "+reference)
+    await assert.rejects(checkSource(root),/Missing file/)
+  }
+  await put('tests/checked.mjs',"import '../vite.config.ts'")
   await checkSource(root)
   for(const name of ['public/'+logoPath,'public/'+fontPath,'design/type/OFL.txt','public/THIRD-PARTY.txt','index.html']){
     const file=join(root,name),before=await readFile(file)
