@@ -288,6 +288,10 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions&Response
       }else weight=respond(p)
     }
     pelvis.position.lerp(base,1-weight).lerp(from,1-alpha)
+    // The stop is already loading the hips. Introduce the extra crouch
+    // over the first half of the jab wind-up without delaying the fist.
+    if(name==='strike'&&actor.capture?.finishingBrake&&elapsed<.08)
+      pelvis.position.y=mix(base.y,pelvis.position.y,smooth(0,.08,elapsed))
     kick.lerp(fromKick,1-legAlpha);pitch=mix(fromPitch,pitch,legAlpha)
     plant.lerp(fromPlant,1-legAlpha)
     const free=smooth(0,.144,carry?.phase??0)

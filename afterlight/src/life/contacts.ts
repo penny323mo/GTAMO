@@ -42,8 +42,16 @@ export function turnClips(a:Driver,yaw:number,b:Body,path?:ReversePath){
     return after> -skin&&after>overlap(a.yaw,straight.x-b.x,straight.z-b.z)+1e-8
   }
   if(!path)return clips(yaw,a,a)
-  return clips(path.near.arc.yaw,path.near.arc,path.near.straight)||
-    clips(path.mid.arc.yaw,path.mid.arc,path.mid.straight)||clips(yaw,path.arc,path.straight)
+  if(clips(path.near.arc.yaw,path.near.arc,path.near.straight)||
+    clips(path.mid.arc.yaw,path.mid.arc,path.mid.straight)||clips(yaw,path.arc,path.straight))return true
+  if(!path.exit||!clips(path.exit.arc.yaw,path.exit.arc,path.exit.straight))return false
+  // The half-length forecast assumes uninterrupted lock. If the line
+  // straight back is blocked sooner, keep the arc that clears it now.
+  for(const {arc,straight} of [path.near,path.mid,path]){
+    const back=overlap(a.yaw,straight.x-b.x,straight.z-b.z)
+    if(back> -skin&&overlap(arc.yaw,arc.x-b.x,arc.z-b.z)<back-1e-8)return false
+  }
+  return true
 }
 
 /** Sweep the mover's centre against the Minkowski sum of two oriented bodies.

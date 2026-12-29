@@ -125,7 +125,7 @@ const transfers={
 } as const
 const stopToe=[0,10,22,37,48,48,41,30,17,5,0]
 type Impulse=keyof typeof impulses
-const reversalGather=.12
+const reversalGather=.12,brakeBlend=.135
 type PathCut={key:keyof typeof cornerTakes;mirror:boolean;at:number;prior:number}
 type Lift={cut?:PathCut;id:Impulse;start:number;mirror:boolean;phase:number;weight:number;from:number;afterPivot?:boolean}
 const matchBones=['thigh.L','thigh.R','knee.L','knee.R','shoulder.L','shoulder.R','elbow.L','elbow.R'] as const
@@ -157,6 +157,7 @@ export class PlayerCapture {
  // An explicit window authorizes the ground solver to release a shoe
  // even while input is zero. Outside the take, return control to stride.
  support(side:'L'|'R'){
+  if(this.swingBrake)return (side==='R')!==this.swingBrake.mirror
   if(!this.loadedSteps||!this.lift||this.influence<.30)return
   const {id,mirror}=this.lift
   if(id!=='B2'&&id!=='C2'&&id!=='C1'&&id!=='B1')return
@@ -182,6 +183,10 @@ export class PlayerCapture {
   const at=Math.max(0,Math.min(stopToe.length-1,(frame-129)/5)),i=Math.min(stopToe.length-2,Math.floor(at))
   return (stopToe[i]+(stopToe[i+1]-stopToe[i])*(at-i))*.001
  }
+ private swingBrake?:Lift
+ get rollingBrake(){return !!this.swingBrake}
+ private brakeRelease=-Infinity
+ get finishingBrake(){return this.lastTime-this.brakeRelease<brakeBlend}
  private stopShift=0
  private stopHeading=0
  private releaseAt=-Infinity
@@ -233,6 +238,8 @@ export class PlayerCapture {
   }
  }
  reset(){
+  this.brakeRelease=-Infinity
+  this.swingBrake=undefined
   this.lift=undefined;this.lastSpeed=0;this.releaseAt=-Infinity;this.stopShift=0
   this.turning=undefined;this.priorSpeed.setScalar(0)
   this.previous=undefined
@@ -436,6 +443,20 @@ export class PlayerCapture {
   const request=state.groundTravel,id=request?.clip
   const owned=!!m.elapsed&&m.time-this.lastTime<.22&&m.time>this.lastTime&&
     !state.ready&&!state.reacting&&state.phase===undefined&&!!request
+  // A stick-directed jab sets both ready and reacting. Its heading is
+  // already owned by DuelTurns, so retain the same lower-body handoff.
+  if(!m.elapsed||m.moving||state.phase!==undefined||state.reacting&&!state.ready||id&&id!=='B2'){
+   this.brakeRelease=-Infinity
+   this.swingBrake=undefined
+  }
+  else if(this.weightedStops&&state.ready&&this.lift?.id==='B2'&&!this.lift.afterPivot&&
+          (m.L.planted||m.R.planted)){
+   // Guard can arrive on either side of the recorded heel strike. Start
+   // from the leg pose that actually supported the last rendered frame.
+   this.entry.copy(this.outgoing)
+   this.brakeRelease=this.lastTime
+   this.swingBrake=this.lift
+  }
   if(!owned)this.lift=undefined
   if(!owned||m.moving||id)this.releaseAt=-Infinity
   else if(this.loadedSteps&&(this.lift?.id==='C16'||this.lift?.id==='B15')){
@@ -457,6 +478,27 @@ export class PlayerCapture {
    // Keep the visible turn rate bounded until the stance has settled.
    m.activity=1-smooth((m.time-this.releaseAt)/reversalGather)
    this.cycle.mix(this.entry,m.activity)
+   return
+  }
+  if(this.swingBrake){
+   // If guard arrives mid-swing, let the recording carry the free shoe
+   // up to the actual B2 heel strike. Never restart the take at its end.
+   const {first,last,seconds,take}=transfers.B2
+   const at=(m.time-this.swingBrake.start)/seconds
+   if(first+(last-first)*at<210){
+    this.entry.sample(take,at,this.swingBrake.mirror)
+    this.brakeRelease=m.time
+   }else this.swingBrake=undefined
+  }
+  if(this.finishingBrake){
+   // Ready owns the clip and upper body on its first tick. The separate
+   // world-space braking displacement is still applied by settleBrake.
+   const w=1-smooth((m.time-this.brakeRelease)/brakeBlend)
+   this.cycle.position.lerp(this.entry.position,w)
+   for(const k of captureJoints){
+    if(k==='pelvis'||k.startsWith('thigh.')||k.startsWith('knee.')||k.startsWith('foot.')||k.startsWith('toes.'))
+     this.cycle.angles[k].slerp(this.entry.angles[k],w)
+   }
    return
   }
   const lift=this.lift
@@ -485,10 +527,10 @@ export class PlayerCapture {
  // stance ankle is .123 leg lengths ahead. Follow a quarter of the
  // remaining measured displacement, independently of the pose blend.
  private settleBrake(m:Motion){
-  const lift=this.lift
+  const lift=this.swingBrake??this.lift
   if(!m.elapsed)this.stopShift=0
-  if(lift?.id==='B2'&&!lift.afterPivot&&this.clip==='CMUStopWalk'){
-   const passed=Math.max(0,.123-this.cue.legDepth(lift.mirror?'L':'R'))
+  if(lift?.id==='B2'&&!lift.afterPivot&&(this.clip==='CMUStopWalk'||this.swingBrake)){
+   const passed=Math.max(0,.123-(this.swingBrake?this.entry:this.cue).legDepth(lift.mirror?'L':'R'))
    this.stopShift=.818*.25*passed*smooth(passed/.04)*this.influence
    this.stopHeading=m.yaw
   }else{

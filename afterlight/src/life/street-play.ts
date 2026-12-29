@@ -144,10 +144,18 @@ export class StreetPlay{
   private facing(yaw:number,command:EncounterInput){
     const {hud,playerPose}=this.encounters
     if(playerPose?.action==='talk')return playerPose.yaw
+    // A guard on a quiet pavement belongs to the walker. Re-evaluating
+    // it against the free view would turn around twice on press/release.
+    if(command.guard&&!command.punch&&!command.kick&&!command.dodge&&!hud.hostiles)return this.player.yaw
     // A conversation can end with the other person making one last step.
     // Keep guarding that visible opponent without rotating the free camera.
     const n=hud.hostiles?this.people.find(o=>o.id===hud.targetId):this.encounters.nearest(this.player,this.people)
-    if(!n)return yaw
+    if(!n){
+      // Keep neutral swings in the direction of travel only on an empty
+      // line. Never promote an expired stick aim to a new target.
+      if(!playerPose&&!hud.hostiles&&!command.dodge&&(command.punch||command.kick))return this.player.yaw
+      return yaw
+    }
     const p=this.player,dx=n.x-p.x,dz=n.z-p.z,d=Math.hypot(dx,dz)
     const front=dx*Math.sin(yaw)+dz*Math.cos(yaw)
     if(d>2.22||d<.08||front<=0)return yaw

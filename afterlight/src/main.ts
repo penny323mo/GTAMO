@@ -707,7 +707,7 @@ class Game {
       const contact=resident&&id!==undefined?strikeProbe(this.hero,resident,this.play?.encounters.playerPose,
         this.play?.encounters.npcPose(id)):undefined
       output.textContent=JSON.stringify({mode:'street',contact,locomotion:{mode,clip,progress,influence,plant,vault:this.hero.vaultTake(),pace:capturedPace?'recorded':'direct',rootTake:p.travel.clip,rootTime:p.travel.phase},blood:{...this.play?.blood.stats,cloth:this.play?.blood.cloth?.stats},exchange:{floor:this.floorStatus,response:this.life?.exchange?.response,status:this.play?.captures,sequence:this.play?.sequenceStatus,strike:this.play?.strikeStatus,samples:this.samples},figure:this.hero.finish,look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
-        speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,zoneId:this.zone!.data.id,retained:!!this.zone!.resident,roma:!!this.zone!.roma,ground:p.ground,
+        speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,modelYaw:root.rotation.y,frame:this.frames,zoneId:this.zone!.data.id,retained:!!this.zone!.resident,roma:!!this.zone!.roma,ground:p.ground,
         boarding:driving?this.boarding?.progress:undefined,disembark:this.exiting?.progress,
         doorFrame:doorFrame(this.hero,this.life?.root,this.life?.pulling,this.exiting??this.boarding),
         fieldOfView:camera.fov,orbit:driving?{yaw:ctrl.orbit.yaw,pitch:ctrl.orbit.pitch,active:ctrl.orbit.active}:undefined,

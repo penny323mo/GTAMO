@@ -1,4 +1,4 @@
-// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay|rearcombo|jog|pivot
+// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay|rearcombo|jog|pivot|stopguard
 // Public inputs and read-only diagnostics. Fresh profile, real clock, no player or NPC placement.
 import {chromium,webkit} from 'playwright'
 import {createHash} from 'node:crypto'
@@ -11,7 +11,7 @@ import {recording,closePage} from './street-video.mjs'
 import {enterGame} from './enter-game.mjs'
 
 const [dist,out,action]=process.argv.slice(2),engine=process.env.ENGINE??'chromium'
-assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay','rearcombo','jog','pivot'].includes(action))
+assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay','rearcombo','jog','pivot','stopguard'].includes(action))
 assert.ok(['chromium','webkit'].includes(engine))
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const raw=await readFile(join(dist,'version.json')),{build,game,files}=JSON.parse(raw)
@@ -42,9 +42,9 @@ function observe(){
     if(!el.textContent)return
     const d=JSON.parse(el.textContent)
     if(!d.streetPlay||log.frames.at(-1)?.frame===d.frame)return
-    const {doorFrame,blood,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,x,y,z,age,frame,speed,yaw,heading,camera,target,drive,backend,safeCamera,action,boarding,streetPlay:s,contact:c}=d
+    const {doorFrame,blood,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,x,y,z,age,frame,speed,yaw,heading,modelYaw,camera,target,drive,backend,safeCamera,action,boarding,streetPlay:s,contact:c}=d
     const {other,impact,pose,stage,hp,targetHp,fight,near,curb,doorMotion}=s
-    log.frames.push({doorFrame,blood,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,camera,target,zone:d.zoneId,retained:d.retained,disembark:d.disembark,frame,age,ms:performance.now(),x,y,z,speed,yaw,heading,drive,backend,safeCamera,action,boarding,
+    log.frames.push({doorFrame,blood,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,modelYaw,camera,target,zone:d.zoneId,retained:d.retained,disembark:d.disembark,frame,age,ms:performance.now(),x,y,z,speed,yaw,heading,drive,backend,safeCamera,action,boarding,
       other,impact,pose,stage,hp,targetHp,fight,near,curb,doorMotion,canCounter:s.canCounter,
       held:s.held,thrown:s.thrown,aiming:s.aiming,props:s.held||s.thrown?s.props:undefined,hint:s.hint,hostiles:s.hostiles,hud:s.action,hero:c?.heroYaw,gap:(c?.kick??c?.surface)?.gap,
       bearing:Math.atan2(target[0]-camera[0],target[2]-camera[2]),gear:document.querySelector('#gear')?.textContent,
@@ -154,6 +154,40 @@ async function rear(){
   assert.ok(strike.some(d=>d.gap!=null&&d.gap<(action==='kick'?.022:.06)),'no mesh contact')
   assert.ok(strike.every(d=>Math.abs(wrap(d.yaw-before.yaw))<1e-5))
   console.log('rear hit',report.behind,hit.frame,hit.targetHp,hit.gap)
+}
+// Walk and release the thumb on Rua de Roma. Press guard or jab as the
+// second shoe comes down. The sole timing signal is the displayed take.
+async function stopGuard(){
+  assert.ok(cdp,'stopguard requires Chromium touch')
+  const cuts=report.stopGuard=[],origin=await last()
+  for(let i=0;i<12;i++){
+    const button=i===3||i===7||i===11?'attack':'guard'
+    const from=await last(),pad=await point('#pad',0,i%2?.34:-.34)
+    await start(pad)
+    try{await keep(i%4<2?1.60:1.88)}finally{await release()}
+    const pt=await point('#touch .'+button)
+    const stop=await wait(({watch,arg})=>{
+      const d=watch.frames.at(-1),l=d.locomotion
+      return d.frame>arg.frame&&l.clip==='CMUStopWalk'&&l.progress>=arg.at&&d
+    },{frame:from.frame,at:i%3===0?.60:.55},1900)
+    await start(pt)
+    let entry
+    try{
+      entry=await wait(({watch,arg})=>watch.frames.find(f=>f.frame>arg.frame&&f.pose===arg.pose),
+        {frame:stop.frame,pose:button==='guard'?'guard':'strike'},1200)
+      if(button==='guard')await keep(.39)
+    }finally{await release()}
+    const end=await keep(button==='guard'?.35:.91)
+    cuts.push({button,from:from.frame,to:end.frame,stop:stop.frame,progress:stop.locomotion.progress,
+      entry:entry.frame,metres:Math.hypot(end.x-from.x,end.z-from.z)})
+  }
+  const {frames,inputs}=await readTrace()
+  const seconds=frames.at(-1).age-origin.age
+  const before=cuts.map(c=>frames.findLast(d=>d.frame<c.entry&&d.locomotion.clip==='CMUStopWalk')?.locomotion.progress)
+  console.log({seconds,before,trust:inputs.every(e=>e.trusted),cuts:cuts.length})
+  assert.ok(seconds>=30&&inputs.every(e=>e.trusted&&e.pointer==='touch'))
+  assert.ok(cuts.every(c=>c.metres>.5&&c.entry-c.stop<7))
+  assert.ok(before.every(p=>p>.55&&p<.86),'missed the incoming foot')
 }
 async function rearCombo(){
   assert.ok(cdp,'rearcombo requires Chromium touch')
@@ -1318,7 +1352,7 @@ try{
   const response=await p.goto(local.url+'?'+query,{waitUntil:'domcontentloaded'})
   assert.equal(sha(await response.body()),files['index.html'])
   watch=await p.evaluateHandle(observe)
-  await enterGame(p)
+  await enterGame(p,{touch:action==='stopguard'})
   await p.locator('body[data-ready=yes]').waitFor({timeout:90000})
   await wait(({watch})=>watch.frames.length>1)
   report.initial=await last()
@@ -1338,6 +1372,7 @@ try{
   else if(action==='replay')await replayBout()
   else if(action==='chain')await chain()
   else if(action==='rearcombo')await rearCombo()
+  else if(action==='stopguard')await stopGuard()
   else await rear()
   assert.deepEqual(errors,[])
   report.complete=true

@@ -1,5 +1,10 @@
 # GTAmo · 核心玩法修復進行中
 
+2026-12-29 08:53 UTC。私人 main 基準 d364264。R01q、R02q、R03r 候選 2a1185f5d85269ea476e，沿用 N 及 rack。四個實際名額含主代理，plant36、crash37、guardcrit37、reversecrit37、pivot37 分批執行。上次 d364264 的 Vercel Preview 仍在執行，公開站未覆蓋。
+
+- 羅馬街 12 次接招、52 個模擬觸控事件，guardTouch37 與 guardFace37 交接當格無共同支撐由 4 → 0。第 2 次放手後格擋原本轉 180° 再轉回，修後路線 12 次可見角色朝向最大額外偏轉低於 0.01°。guardFace37 在最後退車修正之前，原速左右對照片 afterlight/output/gameplay-quality/round-20/guard-compare.mp4，右邊略去開局前 5 格。實際目標仍可反擊。側面敵人轉向時腳掌滑動、原 B2 早段擺膝仍待改善。
+- 撞牆斜泊夾位 30 km/h rack 退車 1.36 → 6.73 m。獨立覆核揭發第一個修補會誤鎖近處避讓路徑，已改為優先處理首個衝突。新反例短牆、真車各 6.59、4.52 m，正後車仍擋到。實際羅馬街 reverseAfter37 由入口上車、撞車、長按煞車入 R、退後 3.45 m，保留車損再起步，攝影機無報錯，見 round-20/crash-reverse.mp4。Chromium 模擬，無 iPhone 真機證據，未加分。
+
 2026-12-29 08:37 UTC。私人 main 基準 bb9f962。候選 9b2d4eda8364db23fc88，?motion=N&vehicle=rack&strike=cmu&response=brace&vault=step。兩個公開站保留原版。四個並行名額含主代理，stopcrit36、streetdriver36、ridercrit36、facade36 分批獨立查驗。
 
 - R04p 尾隨電單車，lineNew35 及 lineRider36 由羅馬街實際起步，同向重疊段 274 個取樣，舊鏡 14.20–16.31°，新鏡 13.35–13.52°。全程 381.44 m，退車 2.68 m，鏡頭報危險 0 次。外側近身電單車仍可能遮部分尾燈，未解決。原速錄影 afterlight/output/gameplay-quality/round-19/scooter.mp4。

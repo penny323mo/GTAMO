@@ -1,7 +1,8 @@
 import {Euler, Matrix4, Quaternion, Vector3, type Bone, type Object3D} from 'three'
 import type {JointName} from './humanoid.ts'
 
-export type Body={root:Object3D;joints:Partial<Record<JointName,Bone>>;motion?:{speed:number;rightSupportIn?:number}}
+export type Body={root:Object3D;joints:Partial<Record<JointName,Bone>>;motion?:{speed:number;rightSupportIn?:number}
+  capture?:{readonly finishingBrake:boolean}}
 export type Side='L'|'R'
 export const clamp=(n:number,a=0,b=1)=>Math.min(b,Math.max(a,n))
 export function smooth(a:number,b:number,v:number){

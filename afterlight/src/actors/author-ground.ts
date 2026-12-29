@@ -10,6 +10,7 @@ type Side='L'|'R'
 type Put=(j:Joint,q:Quaternion)=>void
 const up=new Vector3(0,1,0),acrossSole=new Vector3(1,0,0)
 const poleStart=.010,poleRange=.044
+const brakeGatherTime=.18
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
 const smooth=(v:number)=>{const t=clamp(v,0,1);return t*t*(3-2*t)}
 const blend=(a:number,b:number,t:number)=>a+(b-a)*t
@@ -254,6 +255,13 @@ class Contact {
   lastBreak=-Infinity
   gatherUntil=-Infinity
   gatherError=0
+  brakeGather=false
+  private loweringBrake=false
+  private get guided(){return this.brakeGather||this.loweringBrake}
+  resetGather(){
+    this.gatherUntil=-Infinity
+    this.loweringBrake=this.brakeGather=false
+  }
   lastPatch?:Marker
   touch=0
   leave=0
@@ -261,7 +269,10 @@ class Contact {
     const a=this.leg,s=a.side,body=m.yaw
     this.transverse.set(a.s*Math.cos(m.yawOffset),0,-a.s*Math.sin(m.yawOffset))
     this.releasedAcross=false;this.settle=0
-    const wasLoaded=this.wasLoaded=this.load&&m.elapsed>0
+    // A restart during the low part of the gather can ask for this shoe
+    // again. Keep its last patch available to the new stance.
+    const finishing=this.guided&&m.moving&&m[s].previousLift*m.scale.y<.012
+    const wasLoaded=this.wasLoaded=(this.load||finishing)&&m.elapsed>0
     this.wasLocked=this.locked&&wasLoaded
     const run=m.runMix,phase=cycle(m.phase+(s==='R'?.5:0))
     // CMU phase zero is the measured first low-speed contact. A second
@@ -285,6 +296,7 @@ class Contact {
     if(this.catchStep)this.load=true
     else if(this.blocked&&!idle)this.load=false
     if(!idle||!m.elapsed)this.gatherUntil=-Infinity
+    if(m.time>=this.gatherUntil)this.brakeGather=false
     this.gatherError=0
     if(m.time<this.gatherUntil)this.load=false
     if(this.load&&wasLoaded){
@@ -389,7 +401,7 @@ class Contact {
     // next swing or touch would skip a portion of the arc, transport that
     // error across the remaining swing rather than snapping on one tick.
     if(!m.elapsed||!player.loadedSteps){this.recoveryUntil=-Infinity;this.returning=false;return false}
-    const clip=player.clip
+    const clip=player.rollingBrake?'CMUStopWalk':player.clip
     if(clip==='CMUStartRun'||clip==='CMUStopRun'||clip==='CMUStartWalk'||clip==='CMUStopWalk'){
       this.recoveryUntil=m.time+.1
       this.footSpeed=clip==='CMUStartRun'||clip==='CMUStopRun'?12:6.3
@@ -422,7 +434,8 @@ class Contact {
       this.acquired=m.time
       this.startYaw=m.yaw
     }
-    if(this.load&&(!wasLoaded||swivel)){
+    const lowering=this.loweringBrake&&player.finishingBrake&&this.load
+    if(!lowering&&this.load&&(!wasLoaded||swivel)){
       const across=temp.set(1,0,0).applyQuaternion(this.foot)
       this.entry=Math.atan2(-across.z,across.x)+frameYaw(m)
     }
@@ -511,7 +524,7 @@ class Contact {
     }
     // Carry the material point that has just taken the load, not an
     // all-purpose ankle anchor. This lets heel, ball and toe take turns.
-    if(this.held){
+    if(this.held||lowering){
       const pivot=this.locked&&!this.wasLocked&&this.lastPatch?this.lastPatch:patch
       const point=this.offset(this.contactPoint,pivot,this.priorFoot,this.priorToe)
       point.multiply(m.scale).add(this.previous)
@@ -526,7 +539,10 @@ class Contact {
       // tread. Restoring the entry yaw here moves the ankle around the toe.
       patch=this.stepReach(m,state,patch,launch||bendRelease)
     }else this.rocker=0
-    if(this.held)this.released=-Infinity
+    if(this.brakeGather){
+      if(wasLoaded)this.residual.copy(this.previous)
+      this.released=-Infinity
+    }else if(this.held)this.released=-Infinity
     else if(wasLoaded&&(sprintRelease||bendRelease)&&m.elapsed){
       // The shoe and the recorded ankle rarely coincide on the final
       // loaded frame. Transport that exact IK offset into the free leg.
@@ -573,6 +589,17 @@ class Contact {
         this.duration=Math.min(.097,.15/m.cadence)
       }
     }
+    if(this.brakeGather){
+      // Lift before translating or turning. The middle of this short
+      // arc clears the street, with both endpoints over fixed treads.
+      const at=1-(this.gatherUntil-m.time)/brakeGatherTime
+      const mix=smooth((at-.21)/.58)
+      this.ankle.lerp(local(this.projected,this.residual,m),1-mix)
+      const across=temp.set(1,0,0).applyQuaternion(this.foot)
+      this.foot.setFromUnitVectors(up,this.normal).multiply(turn.setFromAxisAngle(up,Math.atan2(-across.z,across.x)))
+      this.foot.slerp(this.flat,1-mix)
+      this.toes.copy(this.foot)
+    }
     const projected=this.redirect(m,player)
     if(state.clearance){
       const across=temp.set(1,0,0).applyQuaternion(this.foot)
@@ -583,9 +610,22 @@ class Contact {
         this.reason='obstacle';this.locked=false
       }
     }
-    if(projected||this.held||this.catchStep||clearance>0||state.clearance||release<1)patch=this.support(m,state)
+    if(lowering||this.brakeGather||projected||this.held||this.catchStep||clearance>0||state.clearance||release<1)patch=this.support(m,state)
     this.lastPatch=patch
+    if(this.brakeGather)this.ankle.y=this.floor+.034*Math.sin(Math.PI*(this.gatherUntil-m.time)/brakeGatherTime)**2/m.scale.y
     if(this.load)this.ankle.y=this.floor
+    this.loweringBrake=false
+    if(player.finishingBrake&&this.load&&!wasLoaded){
+      // Descend to the new patch at a bounded speed. Until then the
+      // opposite shoe stays loaded and this one has no contact.
+      const lower=(this.previous.y-m.root.y-1.28*m.elapsed)/m.scale.y
+      if(lower>this.floor){
+        this.ankle.y=lower
+        this.loweringBrake=true
+        this.load=this.locked=false
+        this.reason='free'
+      }
+    }
     this.offset(this.contactPoint,patch,this.foot,this.toes)
   }
   attainable(m:Motion,adaptive=false){
@@ -593,12 +633,13 @@ class Contact {
     // until the contact sample would lower the pelvis an entire step in
     // one frame on a downhill street.
     const approach=cycle(this.phase-this.touch)
-    if(!this.load&&!this.settle&&(m.standing||this.blocked||approach<.865||this.gap<.026))return 0
+    if(!this.guided&&!this.load&&!this.settle&&(m.standing||this.blocked||approach<.865||this.gap<.026))return 0
     const r=this.leg.thighLength+this.leg.shinLength-.00025
     const x=this.ankle.x-this.base.x,z=this.ankle.z-this.base.z
-    const correction=Math.min(0,this.floor+Math.sqrt(Math.max(.001,r*r-x*x-z*z))-this.base.y)
+    const contact=this.guided?this.ankle.y:this.floor
+    const correction=Math.min(0,contact+Math.sqrt(Math.max(.001,r*r-x*x-z*z))-this.base.y)
     const landing=adaptive&&m.moving?Math.max(correction,-.046):correction
-    return this.load?correction:landing*(this.settle||smooth((approach-.865)/.135))
+    return this.load||this.guided?correction:landing*(this.settle||smooth((approach-.865)/.135))
   }
   // Soft reach for a rolling stance. At the captured hip-to-ankle
   // distance the slope is one. As the leg extends, use its own remaining
@@ -629,7 +670,7 @@ class Contact {
   solve(m:Motion,drop:number,put:Put,player:PlayerCapture){
     const a=this.leg,f=m[a.side],dt=m.elapsed
     this.base.y+=drop;this.knee.y+=drop;this.raw.y+=drop
-    if(!this.load){
+    if(!this.load&&!this.guided){
       const f=(m.time-this.released)/this.duration
       const lift=Math.max(.016,player.toeClearance(a.side),m.standing&&f<1?.034*Math.sin(Math.PI*f):0)
       const residual=f<1?this.residual.y*(1-smooth(f)):0
@@ -875,7 +916,10 @@ export class AuthorGround {
     this.resumed=-Infinity
     this.reachDrop=this.follow=0
     this.lastSupport=-Infinity
-    for(const f of this.feet)f.catchStep=f.blocked=f.locked=f.load=f.held=false
+    for(const f of this.feet){
+      f.resetGather()
+      f.catchStep=f.blocked=f.locked=f.load=f.held=false
+    }
   }
   apply(m:Motion,state:PersonState,hip:Vector3,pelvis:Quaternion,put:Put,player:PlayerCapture){
     let drop=0
@@ -921,9 +965,10 @@ export class AuthorGround {
       // shoe accepts the load. Never rotate a high heel onto a flat plate
       // in place, or leave the previous corner's wide stance at rest.
       const trailing=left.gatherError>right.gatherError?left:right
-      if(trailing.gatherError>.075){
+      if(trailing.gatherError>.075&&(!player.finishingBrake||left.wasLocked&&right.wasLocked)){
         trailing.load=trailing.catchStep=false
-        trailing.gatherUntil=m.time+.107
+        trailing.brakeGather=player.finishingBrake
+        trailing.gatherUntil=m.time+(trailing.brakeGather?brakeGatherTime:.107)
       }
     }
     // A normal sprint has flight, but C16 brakes through a planted
@@ -985,7 +1030,7 @@ export class AuthorGround {
     if(player.mode==='F')this.followSupport(m,hip)
     for(const f of this.feet){
       if(player.support(f.leg.side)!==undefined){
-        if(player.clip==='CMUStopRun'||player.clip==='CMUStopWalk')f.brakeLanding(m)
+        if(player.clip==='CMUStopRun'||player.clip==='CMUStopWalk'||player.rollingBrake)f.brakeLanding(m)
       }else if(player.measuredSteps)f.fitLanding(m)
       if(player.contactGraph&&player.clip.startsWith('CMUBrisk'))this.unload(f,m)
       f.prepare(m,state,adaptive,player)

@@ -1,8 +1,7 @@
 import {axleTyres,saloon,type AxleBody,type Shaft} from './axle-dynamics.ts'
 import type {DriverInput,Motor,TurnCheck} from './motor.ts'
 import type {Physics} from './physics.ts'
-import {separation} from './parking-impact.ts'
-import {reverseArc,reverseTurnBlocked} from './reverse-path.ts'
+import {reverseTurnRoom} from './reverse-path.ts'
 import {stickSteering} from './stick-steering.ts'
 import {approach} from './walk.ts'
 import {clamp} from '../world/types.ts'
@@ -16,19 +15,7 @@ const {mass,inertia}=saloon
 export function reverseClearance(m:Motor,b:AxleBody,world:Physics,angle:number,h:number,
     clearTurn?:TurnCheck,lock=angle){
   if(!angle)return 0
-  if(clearTurn&&reverseTurnBlocked(m,clearTurn,angle,lock,b.base,b.rear))
-    return approach(b.steer,0,.59*h/.095)
-  const reach=Math.hypot(m.width,m.length)/2+.9
-  const {arc,straight}=reverseArc(m,-Math.max(.3,-b.u*.15),Math.tan(angle)/b.base,b.rear)
-  let fraction=1
-  world.visitSolids({x:m.x,y:m.y+.77,z:m.z},{x:reach,y:.64,z:reach},box=>{
-    const base=box.base??0
-    if(base>=m.y+1.41||base+(box.height??32)<=m.y+.13)return
-    const gap=separation(arc,box)
-    if(gap>=.025)return
-    const free=separation(straight,box)
-    if(free>gap+.00001)fraction=Math.min(fraction,clamp((free-.025)/(free-gap),0,1))
-  })
+  const fraction=reverseTurnRoom(m,clearTurn,angle,lock,b.base,b.rear,world,b.u)
   // Do not snap from full lock to straight on the first reverse tick.
   return fraction===1?angle:approach(b.steer,Math.atan(Math.tan(angle)*fraction),.59*h/.095)
 }

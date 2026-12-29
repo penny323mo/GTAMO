@@ -13,7 +13,7 @@ export type VehicleKind='car'|'bike'|'bus'
 export type DriverInput={forward?:number;right?:number;brake?:boolean;stick?:boolean;handbrake?:boolean}
 /** The swept and straight body centres after the same short reverse travel. */
 type ReverseSample={arc:Position & {yaw:number};straight:Position}
-export type ReversePath=ReverseSample & {near:ReverseSample;mid:ReverseSample}
+export type ReversePath=ReverseSample & {near:ReverseSample;mid:ReverseSample;exit?:ReverseSample}
 export type TurnCheck=(v:Motor,yaw:number,path?:ReversePath)=>boolean
 export type Bodywork={damage:number;impact:number;limping?:boolean}
 /** Static geometry and moving traffic share the same impact and recovery rules.
@@ -116,10 +116,10 @@ export class Motor {
     const step=this.speed*dt
     const guard=step<0||this.limping||this.impact>0
     let turn=step*Math.tan(this.steer)/wheelbase
-    if(turn&&guard&&clearTurn){
+    if(turn&&guard){
       const lock=cmd.stick?stickSteering(this.kind,wheelbase,maxSteer,this.speed,0,right,.28):-right*maxSteer
-      if(step<0&&reverseTurnBlocked(this,clearTurn,this.steer,lock,wheelbase,0)||
-          !clearTurn(this,this.yaw+turn))turn=0
+      if(step<0&&reverseTurnBlocked(this,clearTurn,this.steer,lock,wheelbase,0,this.scene)||
+          clearTurn&&!clearTurn(this,this.yaw+turn))turn=0
     }
     const heading=this.yaw+turn*.5
     const support=this.kind==='bus'&&view&&step?this.support(view,heading):undefined
