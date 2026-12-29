@@ -7,26 +7,40 @@ type Person=ReturnType<typeof createPerson>
 const up=new Vector3(0,1,0),pole=new Vector3(),q=new Quaternion(),angles=new Euler()
 const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
 const beat=.14,delay=.16,rate=5.4
+// A landing looks half a beat ahead. Allow both shoes to face the route.
+const riseSteps=(angle:number)=>Math.max(2,Math.ceil(Math.abs(angle)/(rate*beat)+.5))
 
-function begin(a:Person){
+function begin(a:Person,riseFrom?:number){
  const j=a.joints,m=a.motion
- const heading=m.yaw+clamp((m.L.startYaw+m.R.startYaw)*.5,-.32,.32)
+ const rising=riseFrom!==undefined,first=rising?m.yaw+wrap(riseFrom-m.yaw):m.yaw
+ const heading=rising?first:m.yaw+clamp((m.L.startYaw+m.R.startYaw)*.5,-.32,.32)
  const legs=(['L','R'] as const).map(side=>{
   const f=m[side],thigh=j['thigh.'+side],knee=j['knee.'+side],shoe=j['foot.'+side]
+  const lead=rising?side===(m.yaw>first?'L':'R'):f.settleAt<.1
   return {side,s:side==='L'?1:-1,thigh,reach:knee.position.length()+shoe.position.length()-.001,
-   chain:new Chain(j.pelvis.parent!,thigh,knee,shoe),offset:f.settleAt<.1?0:1,
-   start:f.start.clone(),pitch:f.startPitch,angle:m.yaw+f.startYaw}
+   chain:new Chain(j.pelvis.parent!,thigh,knee,shoe),offset:lead?0:1,
+   start:(rising?f.sole:f.start).clone(),pitch:rising?f.pitch:f.startPitch,angle:first+(rising?f.heading:f.startYaw)}
  })
- return {heading,legs,stop:m.stopTime,first:m.yaw,last:m.yaw,travel:m.yaw-heading,handoff:Infinity,skip:0,poseYaw:m.yaw-m.yawOffset}
+ return {heading,legs,stop:m.stopTime,first,last:m.yaw,travel:m.yaw-heading,handoff:Infinity,skip:0,
+  poseYaw:m.yaw-m.yawOffset,rising,started:rising?m.time-m.elapsed:m.stopTime}
 }
 const turns=new WeakMap<Person,ReturnType<typeof begin>>()
 
 // A route-end pause turns the heading without moving the capsule. Transfer
 // weight before rotating the hips. Each landing faces the middle of its
 // support interval and stays on that patch until the opposite foot lands.
-export function turnResident(a:Person,browse:boolean,ground?:GroundSample){
+export function turnResident(a:Person,browse:boolean,ground?:GroundSample,riseFrom?:number,remaining=0){
  const m=a.motion
- let turn=turns.get(a),age=m.time-m.stopTime
+ let turn=turns.get(a)
+ // A fall can interrupt an existing route-end pause. Both feet are back
+ // in stance, so turn from the recovered heading, not the old walking stop.
+ // Reserve enough of the existing pause for the largest turn. A short
+ // pause must hand the planted feet straight to the first walking stride.
+ if(browse&&riseFrom!==undefined&&m.elapsed&&remaining>=riseSteps(Math.PI)*beat&&
+    Math.abs(wrap(m.yaw-riseFrom))>.073){
+  turn=begin(a,riseFrom);turns.set(a,turn)
+ }
+ let age=m.time-(turn?.started??m.stopTime)
  if(turn&&m.time-turn.handoff>beat&&age>=.318){turns.delete(a);return}
  if(!m.standing||age>=6*beat+(turn?.skip??0)||age<0||m.stopTurn){
   turns.delete(a)
@@ -47,9 +61,11 @@ export function turnResident(a:Person,browse:boolean,ground?:GroundSample){
   }
  }
  age-=turn.skip
- const {travel,heading,legs,poseYaw:yaw}=turn
+ const {travel,heading,legs,poseYaw:yaw,rising}=turn
+ const steps=rising?riseSteps(travel):6
+ if(age>=steps*beat){turns.delete(a);return}
  const facing=(at:number)=>{
-  const arc=rate*Math.max(0,at-delay)
+  const arc=rate*Math.max(0,at-(rising?0:delay))
   return heading+clamp(travel,-arc,arc)-yaw
  }
  const release=smooth(0,beat,m.time-turn.handoff)
@@ -58,7 +74,7 @@ export function turnResident(a:Person,browse:boolean,ground?:GroundSample){
  const hips=a.joints.pelvis,scale=m.scale,c=Math.cos(owner),s=Math.sin(owner)
  const lead=legs[0].offset===step%2?1:-1
  hips.position.x-=lead*.015*shift
- hips.position.y-=.014*(1-release)*smooth(0,.8,phase)*(1-smooth(5.2,6,phase))
+ hips.position.y-=.014*(1-release)*smooth(0,.8,phase)*(1-smooth(steps-.8,steps,phase))
  q.setFromAxisAngle(up,lag-m.yawOffset)
  hips.position.applyQuaternion(q);hips.quaternion.premultiply(q)
  a.joints.spine.rotation.y-=.3*lag

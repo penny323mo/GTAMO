@@ -1,5 +1,7 @@
 # GTAmo · 核心玩法修復進行中
 
+2026-12-29 12:37 UTC。GitHub Pages 封裝 d779bdfa70ffa572aea4，澳門時間 20:36，固定入口 https://penny323mo.github.io/GTAMO-play/game/ 。兩個 GitHub repo 經讀回均為公開。分開管理源碼同編譯站，只用 GitHub Pages，不部署 Vercel。Mac WebKit 核實舊書籤及離線開啟後上網由 08f87b2c 換到 d779bdfa。人物保留 N，駕駛預設 touring。86 項針對性測試通過。R38 樹邊轉鏡 3.2→3.8/8，R39 駕駛 7.4→8.4/20，兩份獨立評審，唔可跨場景相加。R40 撞巴士後煞停及路面微斜已作針對性修正。全損、長時間連續遊玩、iPhone 真機同整體品質仍未驗收。下輪比較煞停全身動捕及對手起身，唔將未通過盲評嘅實驗設成預設。
+
 2026-12-29 11:28 UTC。以私人 main 0da824a 為基準，R01w、R02w、R03w、R06w 已整合。GitHub Pages 封裝 08f87b2c2a2746d88dde，主畫面澳門 19:26，固定入口 https://penny323mo.github.io/GTAMO-play/game/ 。只發布已編譯的 game/，保留舊版封裝及其他入口，不部署 Vercel。Mac WebKit 實測 d8854f5a 舊書籤、離線及重新連線更新。最終線上狀態須另讀回。
 
 R30 相同 105 次輸入，第二名對手由只中首腳變為 11.283、12.717、14.150 秒命中，HP 38、16、0。stone49 和 willow49 盲評 C01、C03 小樣本 2.4 → 3.0／6。R31 WebGL2 同一位置 350 draws、2,296,110 三角、184 貼圖，預熱後 528 → 19.4 ms，無錄影 367.1 → 20.2 ms。快速反推修正前的 7680a91d，134 秒街道 7,837 個樣本最長 25.9 ms，238 次觸控按下與鬆開相符。最後再修正近中心直角與銳角掃桿，149 項相關驗證通過。release50 獨立覆核已解除阻塞。08f87b2c 再播 105 次觸控仍見同三次命中。見 evidence/gameplay-quality/r27 至 r31，原速影片留在外置 SSD 的 afterlight/output/gameplay-quality。

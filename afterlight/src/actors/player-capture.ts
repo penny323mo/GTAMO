@@ -1,6 +1,7 @@
 import {Quaternion,Vector3} from 'three'
 import {captureJoints,movementTakes} from './player-takes.ts'
 import {transferTakes} from './transfer-takes.ts'
+import {pivotSeconds} from '../sim/pivot-arc.ts'
 import {PivotMotion} from './pivot-motion.ts'
 import {pivotTakes} from './pivot-takes.ts'
 import {cornerTakes} from './corner-takes.ts'
@@ -8,10 +9,11 @@ import {cmuTakes} from './cmu-takes.ts'
 import {gait,steps} from './cmu-blend.ts'
 import {strideTakes} from './stride-takes.ts'
 import {authorParents,authorTakes} from './author-takes.ts'
+import type {AnchorEvent} from '../sim/anchor-motion.ts'
 import type {Motion} from './locomotion.ts'
 import type {PersonState} from './person.ts'
 
-const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L','M','N','P','Q','R','S'] as const
+const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L','M','N','P','Q','R','S','T'] as const
 export type LocomotionMode=typeof locomotionModes[number]
 export function isLocomotionMode(s:string|null):s is LocomotionMode{
  return locomotionModes.some(mode=>mode===s)
@@ -141,9 +143,9 @@ function isImpulse(k?:string):k is Impulse{
 export class PlayerCapture {
  mode:LocomotionMode='A'
  private readonly pivotTake=new PivotMotion()
- get pivot(){return this.mode==='P'?this.pivotTake:undefined}
+ get pivot(){return this.mode==='P'||this.mode==='T'?this.pivotTake:undefined}
  get rolledSteps(){return this.mode==='Q'||this.mode==='S'}
- get weightedStops(){return this.mode==='N'||this.mode==='P'||this.mode==='R'||this.rolledSteps}
+ get weightedStops(){return this.mode==='T'||this.mode==='N'||this.mode==='P'||this.mode==='R'||this.rolledSteps}
  get pivotSteps(){return this.mode==='M'||this.weightedStops}
  get startingPivot(){
   if(!this.pivotSteps||this.clip!=='CMUStartWalk')return false
@@ -163,7 +165,9 @@ export class PlayerCapture {
  get reversalAge(){return this.lift?this.lastTime-this.lift.start:Infinity}
  // An explicit window authorizes the ground solver to release a shoe
  // even while input is zero. Outside the take, return control to stride.
+ get sprintExit(){return this.anchor?.pivotSprint&&this.pivotTake.frame>=460}
  support(side:'L'|'R'){
+  if(this.sprintExit)return
   if(this.pivot?.active)return this.pivot.support(side)
   if(this.swingBrake)return (side==='R')!==this.swingBrake.mirror
   if(!this.loadedSteps||!this.lift||this.influence<.30)return
@@ -200,6 +204,9 @@ export class PlayerCapture {
  private releaseAt=-Infinity
  get gatheringReversal(){return this.lastTime-this.releaseAt<reversalGather}
  get brakingReversal(){return this.lift?.afterPivot}
+ anchor?:AnchorEvent
+ anchorRelease=-Infinity
+ private readonly interrupted=new Performance()
  private lift?:Lift
  private lastSpeed=0
  private turning?:{id:Clip;phase:number;time:number;mirror:boolean;rate:number;sign?:number}
@@ -247,6 +254,7 @@ export class PlayerCapture {
   }
  }
  reset(){
+  this.anchor=undefined;this.anchorRelease=-Infinity
   this.pivotTake.reset()
   this.brakeRelease=-Infinity
   this.swingBrake=undefined
@@ -453,6 +461,16 @@ export class PlayerCapture {
   const request=state.groundTravel,id=request?.clip
   const owned=!!m.elapsed&&m.time-this.lastTime<.22&&m.time>this.lastTime&&
     !state.ready&&!state.reacting&&state.phase===undefined&&!!request
+  const anchor=this.mode==='T'&&owned?request.anchor?.event:undefined
+  if(this.anchor&&this.anchor!==anchor){
+   if(this.anchor.cancelled&&m.elapsed){
+    this.interrupted.copy(this.outgoing)
+    this.anchorRelease=this.lastTime
+   }
+   this.lift=undefined
+  }
+  if(!m.elapsed||anchor)this.anchorRelease=-Infinity
+  this.anchor=anchor
   // A stick-directed jab sets both ready and reacting. Its heading is
   // already owned by DuelTurns, so retain the same lower-body handoff.
   if(!m.elapsed||m.moving||state.phase!==undefined||state.reacting&&!state.ready||id&&id!=='B2'){
@@ -478,10 +496,11 @@ export class PlayerCapture {
   }
   const pivot=this.pivot
   if(pivot?.active){
-   if(pivot.age<=m.elapsed+.00001)this.entry.copy(this.outgoing)
+   if((anchor?.age??pivot.age)<=m.elapsed+.00001)this.entry.copy(this.outgoing)
    this.lift=undefined;this.lastTime=m.time;this.lastSpeed=m.speed
    this.clip='CMUPivot';this.progress=pivot.progress
-   const fade=smooth((.46-pivot.age)/.136),enter=smooth(pivot.age/.071)
+   const fade=anchor?.pivotSprint?smooth((pivotSeconds-pivot.age)/.23):smooth((.46-pivot.age)/.136)
+   const enter=smooth(pivot.age/.071)
    this.influence=enter*fade
    this.cue.sample(this.clip,this.progress,pivot.mirror)
    this.cycle.mix(this.cue,fade)
@@ -501,6 +520,7 @@ export class PlayerCapture {
    if(!this.lift||this.lift.id!==id||request.phase<this.lift.phase)
     this.lift=this.startImpulse(id,m,request.phase)
    this.lift.phase=request.phase
+   if(anchor?.kind==='stop')this.lift.mirror=anchor.entry==='L'
   }
   this.lastTime=m.time;this.lastSpeed=m.speed
   if(this.gatheringReversal){
@@ -539,12 +559,12 @@ export class PlayerCapture {
   const {id:key}=lift
   const target=this.wholeSteps&&(key==='C2'||key==='B2'||key==='C1'||key==='B1')?transfers[key]:undefined
   const take=target?.take??key
-  const duration=target?.seconds??impulses[key][0]
+  const duration=anchor?.duration??target?.seconds??impulses[key][0]
   const end=target?1:impulses[key][2],enter=impulses[key][3],exit=target?.fade??impulses[key][4]
-  const age=m.time-lift.start
+  const age=anchor?.age??m.time-lift.start
   const brake=lift.id==='B2'||lift.id==='C2'
   if(age>=duration||brake&&m.moving&&!id||!brake&&m.standing&&!id){this.lift=undefined;return}
-  const phase=lift.from+(end-lift.from)*age/duration
+  const phase=anchor?.progress??(lift.from+(end-lift.from)*age/duration)
   const t=lift.weight*smooth((duration-age)/exit)
   this.cue.sample(take,phase,lift.mirror)
   this.clip=take;this.progress=phase;this.influence=t*smooth(age/enter)
@@ -619,6 +639,17 @@ export class PlayerCapture {
     const age=m.time-this.pivot.released
     if(age<=m.elapsed+.00001)this.pivotExit.copy(this.outgoing)
     this.cycle.mix(this.pivotExit,1-smooth(age/.122))
+   }
+   // The live input owns the new clip and heading immediately. Transport
+   // the outgoing load through the legs while combat can own the arms.
+   const age=m.time-this.anchorRelease
+   if(age>=0&&age<.14&&(!this.pivot||this.pivot.released!==this.anchorRelease)){
+    const w=1-smooth(age/.14)
+    this.cycle.position.lerp(this.interrupted.position,w)
+    for(const k of captureJoints){
+     if(k==='pelvis'||k.startsWith('thigh.')||k.startsWith('knee.')||k.startsWith('foot.')||k.startsWith('toes.'))
+      this.cycle.angles[k].slerp(this.interrupted.angles[k],w)
+    }
    }
    this.outgoing.copy(this.cycle)
   }else if(this.mode==='F'||this.mode==='G')this.cornerPose(m,state)

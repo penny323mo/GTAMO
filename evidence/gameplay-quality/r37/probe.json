@@ -1,0 +1,1318 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "failedContact": {
+    "trial": "tourC53",
+    "build": "b91efb2eff0b5df5ebfb",
+    "complete": false,
+    "video": "afterlight/output/gameplay-quality/round-37/failed-contact.mp4",
+    "sha256": "264c772dead6176e5a7a0cd6decb967b602e799cb857b8efa946e5c8190391bc"
+  },
+  "candidate": {
+    "trial": "tourD53",
+    "build": "d00b2afff191f4f58f11",
+    "started": "2026-12-29T12:04:53.393Z",
+    "script": "64561e4bca4ce2106ef9e5628861bbac882612ffb4b03978df73ad3c31b6fb85",
+    "video": "afterlight/output/gameplay-quality/round-37/parking.mp4",
+    "sha256": "7883bb5c91f43a8ee55a242fc725e8b8a062a52d4dd41582fd93a99f86857d59",
+    "seconds": 46.24,
+    "inputs": 57,
+    "backend": [
+      "WebGL2"
+    ],
+    "frameSamples": 2557,
+    "observedFps": 60.03,
+    "ms": {
+      "median": 16.7,
+      "p95": 17.5,
+      "p99": 18.5,
+      "max": 35.9
+    },
+    "action": "coast"
+  },
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-37/reverse.mp4",
+    "sha256": "f45b3ab128479992b4ed4c221881bfd5b9bb9c1b6e12be49328eaa5173f822be",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 10
+    },
+    "windowOffsets": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      9,
+      10,
+      10,
+      10,
+      20,
+      6
+    ]
+  },
+  "played": [
+    {
+      "file": "tourC53/coast.mp4",
+      "seconds": 45.8,
+      "rate": 1,
+      "total": 1145,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "tourD53/coast.mp4",
+      "seconds": 46.24,
+      "rate": 1,
+      "total": 1156,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "candidateDrive": {
+    "trial": "tourD53",
+    "model": "touring",
+    "driveSamples": 891,
+    "observedInputs": 57,
+    "pedalTimes": [
+      [
+        1659,
+        "ShiftLeft",
+        "pointerdown"
+      ],
+      [
+        1717,
+        "ShiftLeft",
+        "pointerup"
+      ],
+      [
+        1725,
+        "ShiftLeft",
+        "pointerdown"
+      ],
+      [
+        1765,
+        "ShiftLeft",
+        "pointerup"
+      ],
+      [
+        1771,
+        "ShiftLeft",
+        "pointerdown"
+      ],
+      [
+        1785,
+        "ShiftLeft",
+        "pointerup"
+      ],
+      [
+        1791,
+        "ShiftLeft",
+        "pointerdown"
+      ],
+      [
+        1932,
+        "ShiftLeft",
+        "pointerup"
+      ],
+      [
+        1968,
+        "BrakeReverse",
+        "pointerdown"
+      ],
+      [
+        2141,
+        "BrakeReverse",
+        "pointerup"
+      ],
+      [
+        2460,
+        "ShiftLeft",
+        "pointerdown"
+      ],
+      [
+        2544,
+        "ShiftLeft",
+        "pointerup"
+      ]
+    ],
+    "turnEdges": 17,
+    "driftTicks": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "samples": {
+      "graze": {
+        "frame": 1700,
+        "age": 28.299999999999674,
+        "x": 36.02690908319449,
+        "z": -5.189360331386296,
+        "speed": 3.266197453584755,
+        "gear": "D",
+        "direction": "forward"
+      },
+      "coast": {
+        "frame": 1932,
+        "age": 32.166666666666124,
+        "x": 59.12598964578604,
+        "z": -1.8607756931003214,
+        "speed": 11.29865286444155,
+        "gear": "D",
+        "direction": "forward"
+      },
+      "brake": {
+        "frame": 1968,
+        "age": 32.76666666666609,
+        "x": 65.72164176411127,
+        "z": -1.8883803899650493,
+        "speed": 10.626406614139695,
+        "gear": "D",
+        "direction": "forward"
+      },
+      "rest": {
+        "frame": 2036,
+        "age": 33.89999999999936,
+        "x": 71.62215410354213,
+        "z": -1.9115785893357033,
+        "speed": 0,
+        "gear": "N",
+        "direction": "stopped"
+      },
+      "reverse": {
+        "frame": 2055,
+        "age": 34.21666666666601,
+        "x": 71.62159882389199,
+        "z": -1.9115764063127463,
+        "speed": -0.018887213887091053,
+        "gear": "R",
+        "direction": "reverse"
+      },
+      "release": {
+        "frame": 2141,
+        "age": 35.64999999999926,
+        "x": 70.1975303155715,
+        "z": -1.9059778321690137,
+        "speed": -2.060740423530636,
+        "gear": "R",
+        "direction": "reverse"
+      },
+      "settled": {
+        "frame": 2158,
+        "age": 35.93333333333258,
+        "x": 69.9471875839746,
+        "z": -1.9049936362840745,
+        "speed": 0,
+        "gear": "N",
+        "direction": "stopped"
+      },
+      "restart": {
+        "frame": 2460,
+        "age": 40.966666666665624,
+        "x": 69.9471875839746,
+        "z": -1.9049936362840745,
+        "speed": 0,
+        "gear": "N",
+        "direction": "stopped"
+      },
+      "end": {
+        "frame": 2544,
+        "age": 42.366666666665544,
+        "x": 75.3423416242232,
+        "z": -1.9262041117126492,
+        "speed": 7.217802092689363,
+        "gear": "D",
+        "direction": "forward"
+      }
+    },
+    "coastSeconds": 0.6,
+    "lossKmh": 2.4201,
+    "travelM": 6.5957,
+    "coastNoseDeg": 0.5367,
+    "brakeEntryKmh": 38.2551,
+    "stoppingDistanceM": 5.9006,
+    "reverseDelay": 0.3167,
+    "peakReverseArmM": 9.3184,
+    "peakReverseTilt": 20.8234,
+    "directionErrorDeg": 0,
+    "unsafe": 0,
+    "damageAfterExit": 0.0021,
+    "peakKmh": 40.6752,
+    "reverseKmh": 7.4187
+  },
+  "decision": "With the same touch schedule the initial reverse contacts the following scooter. Meter parking torque on the shared brake only, retain full reverse on a long hold. No score from a single review.",
+  "review": {
+    "verdict": "Approved with minor notes",
+    "scope": "parking throttle and vehicle controls only",
+    "blockingFindings": [],
+    "evidence": {
+      "sameTimeline": "tourC53 and tourD53 have identical touch pedal frames: coast 1932, BrakeReverse down 1968, up 2141, forward restart 2460, end 2544; both traces use touring and simulated multitouch in Chromium",
+      "reverseDelay": "Both stop at frame 2036 (33.90 s); C first reverse at 2054 (34.20 s), D at 2055 (34.22 s). The 0.26 s stopped dwell is preserved.",
+      "collision": "C reverses from x=71.622 to x=69.239 by release, adds one impact near frame 2128-2132 and reports complete=false. D reverses to x=70.198 by release, settles at x=69.947, adds no impact and reports complete=true. D avoids the contact by roughly 0.71 m less rearward travel; it does not merely disable reverse.",
+      "restart": "Both hold N/0 after reverse release and move forward again after frame 2460; at frame 2544 C reaches 7.19 m/s and D 7.22 m/s.",
+      "visual": "Sequential paired images 0126-0157 show braking, R engagement, a motorcycle close behind, then stationary vehicles; images 0168-0172 show both cars pull away. No visible teleport or loss of control in this sample.",
+      "code": "src/main.ts passes parking=true only for touring cars; src/ui/pedals.ts preserves stop dwell and release braking, starts combined-touch reverse at 0.58 request and ramps to full request on a longer hold. src/sim/axle-dynamics.ts leaves reverse and service brake paths outside the touring forward coast branch."
+    },
+    "advisories": [
+      "The new powerClear travel/gap gate is not exercised by tourD53 because it has no impact. src/sim/street-drive.ts still calls endRecovery when b.u===0 before powerClear; a post-impact full stop can therefore clear recovery without the documented separation. Verify that contract with a targeted collision trace before claiming the recovery gate is proven.",
+      "These recordings are Chromium simulated touch, not physical-device input or wider traffic coverage. The motorcycle remains visually very close to the rear bumper when D settles."
+    ],
+    "verification": "Read both reports/traces, inspected paired decoded images, reviewed changed source bytes and git diff --check. No builds or large tests run."
+  },
+  "matched": {
+    "method": "Straight and flat. AxleBody.advance, 60 Hz full throttle, 1350 kg car, mu 1.04 dry or 0.55 wet. No rolling start throttle precharge. SI except v in km/h.",
+    "cases": {
+      "dry": {
+        "inertia": {
+          "timesFromRest": {
+            "10": 0.5166666666666666,
+            "15": 0.7333333333333333,
+            "20": 0.95,
+            "30": 1.3833333333333333,
+            "40": 1.8166666666666667,
+            "50": 2.2666666666666666,
+            "60": 2.716666666666667,
+            "70": 3.1666666666666665,
+            "80": 3.6333333333333333,
+            "90": 4.116666666666666
+          },
+          "top": 92.98673669337371,
+          "runs": {
+            "10": {
+              "firstAccel": 0.9538894893747597,
+              "v0p4": 17.319132719194464,
+              "v2": 53.84772845222636,
+              "vNext20Sec": 0.9666666666666667,
+              "beforeLift": 6.352967460341528,
+              "liftAx": -0.6605415444811868,
+              "liftJerk": -420.8105402893629,
+              "liftLossAt0p6": 1.411767171558111,
+              "vAfter3": 10.546996514006771,
+              "coastAx": -0.5907098765432098,
+              "coastLossAt0p6": 1.2641491074636928,
+              "coastLossAt3": 6.094806359346521,
+              "coastRestSec": 5.083333333333333,
+              "brakeAx": -8.956139263817951,
+              "stopSec": 0.31666666666666665,
+              "stopMetres": 0.3922364213040403
+            },
+            "30": {
+              "firstAccel": 0.8859882548068584,
+              "v0p4": 37.20733812215291,
+              "v2": 72.87505016597176,
+              "vNext20Sec": 0.9666666666666667,
+              "beforeLift": 6.262177313621989,
+              "liftAx": -0.8962215632240239,
+              "liftJerk": -429.5039326107608,
+              "liftLossAt0p6": 1.9087855074214914,
+              "vAfter3": 28.174425631467646,
+              "coastAx": -0.8030555555555555,
+              "coastLossAt0p6": 1.7125292774852348,
+              "coastLossAt3": 8.143853448006372,
+              "coastRestSec": 13.166666666666666,
+              "brakeAx": -9.062312103324123,
+              "stopSec": 0.9,
+              "stopMetres": 3.656680714149142
+            },
+            "50": {
+              "firstAccel": 0.750185785671056,
+              "v0p4": 56.99887440793875,
+              "v2": 90.86901628973725,
+              "vNext20Sec": 1,
+              "beforeLift": 6.105097949465394,
+              "liftAx": -1.197411535241685,
+              "liftJerk": -438.15056908242474,
+              "liftLossAt0p6": 2.541420293695566,
+              "vAfter3": 45.13021587848774,
+              "coastAx": -1.0833024691358024,
+              "coastLossAt0p6": 2.302055143172751,
+              "coastLossAt3": 10.800888490794712,
+              "coastRestSec": 19.15,
+              "brakeAx": -9.202435560114248,
+              "stopSec": 1.4833333333333334,
+              "stopMetres": 10.121266072748965
+            }
+          }
+        },
+        "touring": {
+          "timesFromRest": {
+            "10": 0.5166666666666666,
+            "15": 0.7333333333333333,
+            "20": 0.9666666666666667,
+            "30": 1.8333333333333333,
+            "40": 2.9,
+            "50": 4.016666666666667,
+            "60": 5.383333333333333,
+            "70": 7.166666666666667,
+            "80": 9.55,
+            "90": 12.95
+          },
+          "top": 92.98673669337371,
+          "runs": {
+            "10": {
+              "firstAccel": 0.9538894893747597,
+              "v0p4": 17.29203811805446,
+              "v2": 35.69796669995857,
+              "vNext20Sec": 1.4,
+              "beforeLift": 6.14573499277231,
+              "liftAx": -0.6328614739864746,
+              "liftJerk": -406.7157880055271,
+              "liftLossAt0p6": 1.4418121693808903,
+              "vAfter3": 10.491764291158082,
+              "coastAx": -0.5907098765432098,
+              "coastLossAt0p6": 1.2641491074636928,
+              "coastLossAt3": 6.094806359346521,
+              "coastRestSec": 5.083333333333333,
+              "brakeAx": -8.956139263817951,
+              "stopSec": 0.31666666666666665,
+              "stopMetres": 0.3922364213040403
+            },
+            "30": {
+              "firstAccel": 0.2600193297677223,
+              "v0p4": 32.90800967943061,
+              "v2": 47.562471538184795,
+              "vNext20Sec": 2.283333333333333,
+              "beforeLift": 2.557344662649802,
+              "liftAx": -0.39750613839675647,
+              "liftJerk": -177.29104806279352,
+              "liftLossAt0p6": 2.830889108721305,
+              "vAfter3": 19.216553364740975,
+              "coastAx": -1.537163475899122,
+              "coastLossAt0p6": 3.2693915782429954,
+              "coastLossAt3": 12.528563191636803,
+              "coastRestSec": 11.366666666666667,
+              "brakeAx": -9.062312103324123,
+              "stopSec": 0.9,
+              "stopMetres": 3.656680714149142
+            },
+            "50": {
+              "firstAccel": 0.09966905964999295,
+              "v0p4": 52.471628244112324,
+              "v2": 63.31751360585984,
+              "vNext20Sec": 3.25,
+              "beforeLift": 2.1518346560017045,
+              "liftAx": -0.4905243241967714,
+              "liftJerk": -158.54153881190857,
+              "liftLossAt0p6": 2.4764360054141648,
+              "vAfter3": 39.09413709684886,
+              "coastAx": -1.309204597830753,
+              "coastLossAt0p6": 2.7901479608425106,
+              "coastLossAt3": 13.946700990727926,
+              "coastRestSec": 15.45,
+              "brakeAx": -9.202435560114248,
+              "stopSec": 1.4833333333333334,
+              "stopMetres": 10.121266072748965
+            }
+          }
+        }
+      },
+      "wet": {
+        "inertia": {
+          "timesFromRest": {
+            "10": 0.6,
+            "15": 0.8666666666666667,
+            "20": 1.1333333333333333,
+            "30": 1.65,
+            "40": 2.183333333333333,
+            "50": 2.716666666666667,
+            "60": 3.2666666666666666,
+            "70": 3.8,
+            "80": 4.35,
+            "90": 4.916666666666667
+          },
+          "top": 92.98673669337371,
+          "runs": {
+            "10": {
+              "firstAccel": 0.9538894893747597,
+              "v0p4": 16.36011560630373,
+              "v2": 46.49712524789318,
+              "vNext20Sec": 1.1333333333333333,
+              "beforeLift": 5.169752245140568,
+              "liftAx": -0.6508738843878715,
+              "liftJerk": -349.2375677717064,
+              "liftLossAt0p6": 1.3913400017368573,
+              "vAfter3": 9.681552129225427,
+              "coastAx": -0.5907098765432098,
+              "coastLossAt0p6": 1.2641491074636928,
+              "coastLossAt3": 6.094806359346521,
+              "coastRestSec": 5.083333333333333,
+              "brakeAx": -5.395500000000001,
+              "stopSec": 0.5166666666666666,
+              "stopMetres": 0.6917008625191277
+            },
+            "30": {
+              "firstAccel": 0.8859882548068584,
+              "v0p4": 36.296033381698095,
+              "v2": 66.07575421191923,
+              "vNext20Sec": 1.1333333333333333,
+              "beforeLift": 5.129661224500198,
+              "liftAx": -0.8839545499766064,
+              "liftJerk": -360.81694646860825,
+              "liftLossAt0p6": 1.8829607446221317,
+              "vAfter3": 27.379843847074113,
+              "coastAx": -0.8030555555555555,
+              "coastLossAt0p6": 1.7125292774852348,
+              "coastLossAt3": 8.143853448006372,
+              "coastRestSec": 13.166666666666666,
+              "brakeAx": -5.395500000000001,
+              "stopSec": 1.55,
+              "stopMetres": 6.365905524847001
+            },
+            "50": {
+              "firstAccel": 0.750185785671056,
+              "v0p4": 56.174426284564,
+              "v2": 85.42969305117597,
+              "vNext20Sec": 1.1666666666666667,
+              "beforeLift": 5.059019510520856,
+              "liftAx": -1.1835377380767822,
+              "liftJerk": -374.5534349158583,
+              "liftLossAt0p6": 2.5123370979881443,
+              "vAfter3": 44.435183088448156,
+              "coastAx": -1.0833024691358024,
+              "coastLossAt0p6": 2.302055143172751,
+              "coastLossAt3": 10.800888490794712,
+              "coastRestSec": 19.15,
+              "brakeAx": -5.395500000000001,
+              "stopSec": 2.5833333333333335,
+              "stopMetres": 17.76034689211977
+            }
+          }
+        },
+        "touring": {
+          "timesFromRest": {
+            "10": 0.6,
+            "15": 0.8666666666666667,
+            "20": 1.1333333333333333,
+            "30": 2,
+            "40": 3.0833333333333335,
+            "50": 4.2,
+            "60": 5.55,
+            "70": 7.333333333333333,
+            "80": 9.733333333333333,
+            "90": 13.133333333333333
+          },
+          "top": 92.98673669337371,
+          "runs": {
+            "10": {
+              "firstAccel": 0.9538894893747597,
+              "v0p4": 16.35739893354936,
+              "v2": 34.972231812153225,
+              "vNext20Sec": 1.4833333333333334,
+              "beforeLift": 5.140937775543271,
+              "liftAx": -0.641608169277936,
+              "liftJerk": -346.9527566892724,
+              "liftLossAt0p6": 1.395286243728087,
+              "vAfter3": 9.675404371585696,
+              "coastAx": -0.5907098765432098,
+              "coastLossAt0p6": 1.2641491074636928,
+              "coastLossAt3": 6.094806359346521,
+              "coastRestSec": 5.083333333333333,
+              "brakeAx": -5.395500000000001,
+              "stopSec": 0.5166666666666666,
+              "stopMetres": 0.6917008625191277
+            },
+            "30": {
+              "firstAccel": 0.2600193297677223,
+              "v0p4": 32.90800967943061,
+              "v2": 47.562471538184795,
+              "vNext20Sec": 2.283333333333333,
+              "beforeLift": 2.557344662649802,
+              "liftAx": -0.39750613839675647,
+              "liftJerk": -177.29104806279352,
+              "liftLossAt0p6": 2.830889108721305,
+              "vAfter3": 19.216553364740975,
+              "coastAx": -1.537163475899122,
+              "coastLossAt0p6": 3.2693915782429954,
+              "coastLossAt3": 12.528563191636803,
+              "coastRestSec": 11.366666666666667,
+              "brakeAx": -5.395500000000001,
+              "stopSec": 1.55,
+              "stopMetres": 6.365905524847001
+            },
+            "50": {
+              "firstAccel": 0.09966905964999295,
+              "v0p4": 52.471628244112324,
+              "v2": 63.31751360585984,
+              "vNext20Sec": 3.25,
+              "beforeLift": 2.1518346560017045,
+              "liftAx": -0.4905243241967714,
+              "liftJerk": -158.54153881190857,
+              "liftLossAt0p6": 2.4764360054141648,
+              "vAfter3": 39.09413709684886,
+              "coastAx": -1.309204597830753,
+              "coastLossAt0p6": 2.7901479608425106,
+              "coastLossAt3": 13.946700990727926,
+              "coastRestSec": 15.45,
+              "brakeAx": -5.395500000000001,
+              "stopSec": 2.5833333333333335,
+              "stopMetres": 17.76034689211977
+            }
+          }
+        }
+      }
+    }
+  },
+  "handling": {
+    "method": "60 Hz Rapier, Pedals, sprung 6601 fitted car in rack-control fixture, actual StreetDrive with in-memory optional shaft toggle. Steering pulse 20 percent for 250 ms, then centre, with throttle held 400 ms or coasting. Straight stop and brake/reverse with 10 percent steer compared for full state equality.",
+    "result": [
+      {
+        "wet": 0,
+        "kph": 10,
+        "name": "turn",
+        "inertia": {
+          "heading15": 0.3786335381044328,
+          "heading33": 0.40731499121512904,
+          "steer15": 1.9863087764690677,
+          "steer60": 0,
+          "endKph": 7.90437604582262,
+          "x": 0.02369041959173046,
+          "peakAy": 1.1813363503337448,
+          "peakGrip": 0.24338105429680584,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.3786335381044328,
+          "heading33": 0.40731499121512904,
+          "steer15": 1.9863087764690677,
+          "steer60": 0,
+          "endKph": 7.90437604582262,
+          "x": 0.02369041959173046,
+          "peakAy": 1.1813363503337448,
+          "peakGrip": 0.24338105429680584,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 0,
+        "kph": 10,
+        "name": "throttle",
+        "inertia": {
+          "heading15": 0.46038579657214207,
+          "heading33": 0.5410388428038557,
+          "steer15": 1.91164505816745,
+          "steer60": 0,
+          "endKph": 15.904708718240173,
+          "x": 0.046556586676160805,
+          "peakAy": 0.8869719497476407,
+          "peakGrip": 0.9177476909627421,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.46038579657214207,
+          "heading33": 0.5410358241535053,
+          "steer15": 1.91164505816745,
+          "steer60": 0,
+          "endKph": 15.847784556445017,
+          "x": 0.0464899957732996,
+          "peakAy": 0.8869719497476407,
+          "peakGrip": 0.9177476909627421,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 0,
+        "kph": 10,
+        "name": "stop",
+        "inertia": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -19.195584222877464,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 18,
+          "stopDist": 0.39111952064558864,
+          "reverseTick": 35
+        },
+        "touring": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -19.195584222877464,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 18,
+          "stopDist": 0.39111952064558864,
+          "reverseTick": 35
+        }
+      },
+      {
+        "wet": 0,
+        "kph": 10,
+        "name": "reverse",
+        "inertia": {
+          "heading15": 0.055122342899632436,
+          "heading33": 0.05670028815536312,
+          "steer15": 0.6523811297022776,
+          "steer60": 0.630749946221573,
+          "endKph": 0,
+          "x": 0.009583798153698808,
+          "peakAy": 0.41144841624552225,
+          "peakGrip": 1,
+          "restTick": 18,
+          "stopDist": 0.391127411974594,
+          "reverseTick": 35
+        },
+        "touring": {
+          "heading15": 0.055122342899632436,
+          "heading33": 0.05670028815536312,
+          "steer15": 0.6523811297022776,
+          "steer60": 0.630749946221573,
+          "endKph": 0,
+          "x": 0.009583798153698808,
+          "peakAy": 0.41144841624552225,
+          "peakGrip": 1,
+          "restTick": 18,
+          "stopDist": 0.391127411974594,
+          "reverseTick": 35
+        }
+      },
+      {
+        "wet": 0,
+        "kph": 30,
+        "name": "turn",
+        "inertia": {
+          "heading15": 0.3962178892413691,
+          "heading33": 0.5526146479237348,
+          "steer15": 0.9777847657164239,
+          "steer60": 0,
+          "endKph": 27.168393330675872,
+          "x": 0.06885604338458506,
+          "peakAy": 0.44397508271989583,
+          "peakGrip": 0.11244732611582355,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.392167154490097,
+          "heading33": 0.5424934161935806,
+          "steer15": 0.9897270071416187,
+          "steer60": 0,
+          "endKph": 24.67487336334492,
+          "x": 0.06461299495276762,
+          "peakAy": 0.43744012757969586,
+          "peakGrip": 0.16683809132363725,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 0,
+        "kph": 30,
+        "name": "throttle",
+        "inertia": {
+          "heading15": 0.3997060937509413,
+          "heading33": 0.547687928056979,
+          "steer15": 0.6453755148313024,
+          "steer60": 0,
+          "endKph": 35.29698402761368,
+          "x": 0.08309278998058289,
+          "peakAy": 0.42311552575117917,
+          "peakGrip": 0.8963808287295387,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.41164200904547543,
+          "heading33": 0.58639575469454,
+          "steer15": 0.9472548687455657,
+          "steer60": 0,
+          "endKph": 30.075081085195286,
+          "x": 0.07974177608411992,
+          "peakAy": 0.4608931211629706,
+          "peakGrip": 0.2989856668093011,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 0,
+        "kph": 30,
+        "name": "stop",
+        "inertia": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -19.06733880220897,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 54,
+          "stopDist": 3.6465135662583634,
+          "reverseTick": 71
+        },
+        "touring": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -19.06733880220897,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 54,
+          "stopDist": 3.6465135662583634,
+          "reverseTick": 71
+        }
+      },
+      {
+        "wet": 0,
+        "kph": 30,
+        "name": "reverse",
+        "inertia": {
+          "heading15": 0.07819681895878462,
+          "heading33": 0.26525598823437047,
+          "steer15": 0.26121820270496743,
+          "steer60": 0.6809871847514607,
+          "endKph": 0,
+          "x": 0.005559771036132588,
+          "peakAy": 0.3809004661171266,
+          "peakGrip": 0.9999999999999996,
+          "restTick": 54,
+          "stopDist": 3.6464891996001825,
+          "reverseTick": 71
+        },
+        "touring": {
+          "heading15": 0.07819681895878462,
+          "heading33": 0.26525598823437047,
+          "steer15": 0.26121820270496743,
+          "steer60": 0.6809871847514607,
+          "endKph": 0,
+          "x": 0.005559771036132588,
+          "peakAy": 0.3809004661171266,
+          "peakGrip": 0.9999999999999996,
+          "restTick": 54,
+          "stopDist": 3.6464891996001825,
+          "reverseTick": 71
+        }
+      },
+      {
+        "wet": 0,
+        "kph": 50,
+        "name": "turn",
+        "inertia": {
+          "heading15": 0.354103078109976,
+          "heading33": 0.5161966455903113,
+          "steer15": 0.5315936832277157,
+          "steer60": 0,
+          "endKph": 46.2034663912951,
+          "x": 0.09467058592053945,
+          "peakAy": 0.45172733112703733,
+          "peakGrip": 0.1242691132518837,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.350668134571168,
+          "heading33": 0.5098923875569981,
+          "steer15": 0.5269482145543153,
+          "steer60": 0,
+          "endKph": 45.38970078043051,
+          "x": 0.09269894144381396,
+          "peakAy": 0.4459006303014722,
+          "peakGrip": 0.14348157805530534,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 0,
+        "kph": 50,
+        "name": "throttle",
+        "inertia": {
+          "heading15": 0.30047428024836875,
+          "heading33": 0.42129373287699967,
+          "steer15": 0.2451507896778636,
+          "steer60": 0,
+          "endKph": 54.45647437064084,
+          "x": 0.0887480709097872,
+          "peakAy": 0.36137411505423717,
+          "peakGrip": 0.8651056884619099,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.3546963285223317,
+          "heading33": 0.5219483637764508,
+          "steer15": 0.46947479475203663,
+          "steer60": 0,
+          "endKph": 49.9936330153329,
+          "x": 0.10183176299324259,
+          "peakAy": 0.42825514629124817,
+          "peakGrip": 0.24375048260152618,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 0,
+        "kph": 50,
+        "name": "stop",
+        "inertia": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -18.42475637328526,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 89,
+          "stopDist": 10.092075318912975,
+          "reverseTick": 106
+        },
+        "touring": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -18.42475637328526,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 89,
+          "stopDist": 10.092075318912975,
+          "reverseTick": 106
+        }
+      },
+      {
+        "wet": 0,
+        "kph": 50,
+        "name": "reverse",
+        "inertia": {
+          "heading15": 0.051443195290417236,
+          "heading33": 0.1775895023641209,
+          "steer15": 0.08661215900921435,
+          "steer60": 0.44417059496936107,
+          "endKph": 0,
+          "x": 0.04053906947933683,
+          "peakAy": 0.09773634261382226,
+          "peakGrip": 0.9999999151284062,
+          "restTick": 89,
+          "stopDist": 10.092062206298579,
+          "reverseTick": 106
+        },
+        "touring": {
+          "heading15": 0.051443195290417236,
+          "heading33": 0.1775895023641209,
+          "steer15": 0.08661215900921435,
+          "steer60": 0.44417059496936107,
+          "endKph": 0,
+          "x": 0.04053906947933683,
+          "peakAy": 0.09773634261382226,
+          "peakGrip": 0.9999999151284062,
+          "restTick": 89,
+          "stopDist": 10.092062206298579,
+          "reverseTick": 106
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 10,
+        "name": "turn",
+        "inertia": {
+          "heading15": 0.3784186852395434,
+          "heading33": 0.4082279504581669,
+          "steer15": 1.9863089058425658,
+          "steer60": 0,
+          "endKph": 7.904340293877387,
+          "x": 0.023736456365440972,
+          "peakAy": 1.1243510124455949,
+          "peakGrip": 0.43995262578451116,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.3784186852395434,
+          "heading33": 0.4082279504581669,
+          "steer15": 1.9863089058425658,
+          "steer60": 0,
+          "endKph": 7.904340293877387,
+          "x": 0.023736456365440972,
+          "peakAy": 1.1243510124455949,
+          "peakGrip": 0.43995262578451116,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 10,
+        "name": "throttle",
+        "inertia": {
+          "heading15": 0.4452124439211137,
+          "heading33": 0.5581460324931716,
+          "steer15": 1.9164194839174766,
+          "steer60": 0,
+          "endKph": 14.94562314279782,
+          "x": 0.04585244777263142,
+          "peakAy": 0.5914292267789986,
+          "peakGrip": 0.9999035912396989,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.4452124439211137,
+          "heading33": 0.5581454755161926,
+          "steer15": 1.9164194839174766,
+          "steer60": 0,
+          "endKph": 14.939447587785896,
+          "x": 0.045844786131056026,
+          "peakAy": 0.5914292267789986,
+          "peakGrip": 0.999903588926712,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 10,
+        "name": "stop",
+        "inertia": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -19.17095815817069,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 31,
+          "stopDist": 0.6916935418266803,
+          "reverseTick": 48
+        },
+        "touring": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -19.17095815817069,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 31,
+          "stopDist": 0.6916935418266803,
+          "reverseTick": 48
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 10,
+        "name": "reverse",
+        "inertia": {
+          "heading15": 0.07271416822250233,
+          "heading33": 0.11247990298199563,
+          "steer15": 0.614747114408565,
+          "steer60": 0.66135196079825,
+          "endKph": 0,
+          "x": 0.002310520930450366,
+          "peakAy": 0.40417392796925294,
+          "peakGrip": 1,
+          "restTick": 31,
+          "stopDist": 0.6917735680472106,
+          "reverseTick": 48
+        },
+        "touring": {
+          "heading15": 0.07271416822250233,
+          "heading33": 0.11247990298199563,
+          "steer15": 0.614747114408565,
+          "steer60": 0.66135196079825,
+          "endKph": 0,
+          "x": 0.002310520930450366,
+          "peakAy": 0.40417392796925294,
+          "peakGrip": 1,
+          "restTick": 31,
+          "stopDist": 0.6917735680472106,
+          "reverseTick": 48
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 30,
+        "name": "turn",
+        "inertia": {
+          "heading15": 0.291271134687016,
+          "heading33": 0.4070284203877796,
+          "steer15": 0.7133472906047774,
+          "steer60": 0,
+          "endKph": 27.169266104941006,
+          "x": 0.050686542948824354,
+          "peakAy": 0.31043685287322703,
+          "peakGrip": 0.18518594709570133,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.27800034880004043,
+          "heading33": 0.3843542629404984,
+          "steer15": 0.6876856095293183,
+          "steer60": 0,
+          "endKph": 24.675759362224937,
+          "x": 0.04577063877150067,
+          "peakAy": 0.2886996138331357,
+          "peakGrip": 0.30346935902030303,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 30,
+        "name": "throttle",
+        "inertia": {
+          "heading15": 0.21687409496373983,
+          "heading33": 0.3114186197582682,
+          "steer15": 0.3483396047596177,
+          "steer60": 0,
+          "endKph": 34.4175850431238,
+          "x": 0.04620217739648069,
+          "peakAy": 0.2478171714576841,
+          "peakGrip": 0.9999793843874459,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.2821423067812473,
+          "heading33": 0.3890819474351279,
+          "steer15": 0.5512206620439667,
+          "steer60": 0,
+          "endKph": 30.076269770226315,
+          "x": 0.05324861978806439,
+          "peakAy": 0.2847715273996696,
+          "peakGrip": 0.5507678842739316,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 30,
+        "name": "stop",
+        "inertia": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -18.261640703442588,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 93,
+          "stopDist": 6.365897912415676,
+          "reverseTick": 110
+        },
+        "touring": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -18.261640703442588,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 93,
+          "stopDist": 6.365897912415676,
+          "reverseTick": 110
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 30,
+        "name": "reverse",
+        "inertia": {
+          "heading15": 0.04601163799471729,
+          "heading33": 0.1571336503242679,
+          "steer15": 0.1409445624939269,
+          "steer60": 0.49246964729472503,
+          "endKph": 0,
+          "x": 0.030084197019732528,
+          "peakAy": 0.0695037999438577,
+          "peakGrip": 1,
+          "restTick": 93,
+          "stopDist": 6.366265330929309,
+          "reverseTick": 110
+        },
+        "touring": {
+          "heading15": 0.04601163799471729,
+          "heading33": 0.1571336503242679,
+          "steer15": 0.1409445624939269,
+          "steer60": 0.49246964729472503,
+          "endKph": 0,
+          "x": 0.030084197019732528,
+          "peakAy": 0.0695037999438577,
+          "peakGrip": 1,
+          "restTick": 93,
+          "stopDist": 6.366265330929309,
+          "reverseTick": 110
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 50,
+        "name": "turn",
+        "inertia": {
+          "heading15": 0.1862421442242222,
+          "heading33": 0.28272237033703995,
+          "steer15": 0.2770094575261836,
+          "steer60": 0,
+          "endKph": 46.20471660397048,
+          "x": 0.05147200613828318,
+          "peakAy": 0.23611151956691553,
+          "peakGrip": 0.21191769062555352,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.18299171545288279,
+          "heading33": 0.2810489381129761,
+          "steer15": 0.2723335060766121,
+          "steer60": 0,
+          "endKph": 45.39095053585264,
+          "x": 0.050609918325790204,
+          "peakAy": 0.23117344879053453,
+          "peakGrip": 0.25580740976137994,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 50,
+        "name": "throttle",
+        "inertia": {
+          "heading15": 0.1339044359738438,
+          "heading33": 0.2033189939237739,
+          "steer15": 0.1434584010579673,
+          "steer60": 0,
+          "endKph": 53.66763424699369,
+          "x": 0.04186015414597932,
+          "peakAy": 0.17621057231055937,
+          "peakGrip": 0.999999972693848,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.18335145136579561,
+          "heading33": 0.2795990481418346,
+          "steer15": 0.2310755358774967,
+          "steer60": 0,
+          "endKph": 49.99479815304924,
+          "x": 0.054232544327533105,
+          "peakAy": 0.21341404372086623,
+          "peakGrip": 0.4552457512163438,
+          "restTick": null,
+          "stopDist": null,
+          "reverseTick": null
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 50,
+        "name": "stop",
+        "inertia": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -8.901504728937157,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 155,
+          "stopDist": 17.76033934915904,
+          "reverseTick": 172
+        },
+        "touring": {
+          "heading15": 0,
+          "heading33": 0,
+          "steer15": 0,
+          "steer60": 0,
+          "endKph": -8.901504728937157,
+          "x": 0,
+          "peakAy": 0,
+          "peakGrip": 1,
+          "restTick": 155,
+          "stopDist": 17.76033934915904,
+          "reverseTick": 172
+        }
+      },
+      {
+        "wet": 1,
+        "kph": 50,
+        "name": "reverse",
+        "inertia": {
+          "heading15": 0.029263735641779844,
+          "heading33": 0.09225356940405093,
+          "steer15": 0.05383356443550398,
+          "steer60": 0.11878229195535683,
+          "endKph": 0,
+          "x": 0.07211566169371508,
+          "peakAy": 0.16038623137482225,
+          "peakGrip": 1,
+          "restTick": 155,
+          "stopDist": 17.761356866336428,
+          "reverseTick": null
+        },
+        "touring": {
+          "heading15": 0.029263735641779844,
+          "heading33": 0.09225356940405093,
+          "steer15": 0.05383356443550398,
+          "steer60": 0.11878229195535683,
+          "endKph": 0,
+          "x": 0.07211566169371508,
+          "peakAy": 0.16038623137482225,
+          "peakGrip": 1,
+          "restTick": 155,
+          "stopDist": 17.761356866336428,
+          "reverseTick": null
+        }
+      }
+    ]
+  }
+}

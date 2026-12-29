@@ -826,6 +826,7 @@ export class Resident implements Pose {
   private pause=0
   private pace:number
   private wait=0
+  get browseRemaining(){return this.activity==='browse'?Math.max(0,this.pause):0}
   constructor(plan:WalkPlan) {
     this.plan=plan;this.id=plan.id;this.variant=hash(plan.id,29)%8
     this.crossingId=plan.crossingId

@@ -10,7 +10,7 @@ import {leafBounds} from './tree-lens.ts'
 import {nearSolids,indexSolids,intersects,type Solid} from './chase.ts'
 
 type Car=Pick<Motor,'x'|'y'|'z'|'yaw'|'speed'|'kind'|'length'|'width'>
-type Look={yaw:number;pitch:number;chassis?:boolean}
+type Look={yaw:number;pitch:number;chassis?:boolean;reverseHeld?:boolean}
 const empty:Obstacle[]=[]
 const angles=[0,.09,-.09,.21,-.21,.38,-.38,.58,-.58,.84,-.84,1.17,-1.17,1.55,-1.55,2.1,-2.1,2.7,-2.7,Math.PI]
 
@@ -148,6 +148,40 @@ function arcade(boxes:readonly Solid[],v:Car){
   return pressure
 }
 
+// Only a low bay with a tall side obstruction needs extra room on exit.
+// Use the existing local solids and leave the wall sweep authoritative.
+function bayShoulder(boxes:readonly Solid[],v:Car){
+  const sn=Math.sin(v.yaw),cs=Math.cos(v.yaw)
+  let room=0
+  for(const b of boxes){
+    if(b.low>v.y+.35||b.high<v.y+1.35||b.high>v.y+2.45)continue
+    const x=b.x-v.x,z=b.z-v.z
+    const side=Math.abs(x*cs-z*sn),along=Math.abs(x*sn+z*cs)
+    if(side<v.width*.5||along>v.length*.5)continue
+    room=Math.max(room,clamp((v.width*.5+2.6-side)/.78,0,1)*clamp((v.length*.5-along)/.75,0,1))
+  }
+  const t=clamp(v.speed/2.55,0,1)
+  return room*t*t*(3-2*t)
+}
+
+// A low reverse sightline can run into another parked roof before the
+// camera reaches it. Reserve height on approach, blending across both
+// edges of the footprint. Walls and ceilings still use the solid sweep.
+function parkingRoof(boxes:readonly Solid[],v:Car,yaw:number){
+  let pressure=0
+  const s=Math.sin(yaw),c=Math.cos(yaw)
+  for(const b of boxes){
+    if(b.low>v.y+.35||b.high<v.y+1.2||b.high>v.y+2.45)continue
+    const x=v.x-b.x,z=v.z-b.z,along=x*s+z*c
+    if(along<0||along>12)continue
+    const side=Math.abs(x*c-z*s)
+    const width=b.w*Math.abs(c*b.c+s*b.s)+b.d*Math.abs(c*b.s-s*b.c)
+    const t=clamp((12-along)/3,0,1)*clamp((width+.9-side)/1.1,0,1)
+    pressure=Math.max(pressure,t*t*(3-2*t))
+  }
+  return pressure
+}
+
 /** Keep the player vehicle in frame. Frame the chassis first, then select
  * a clear boom length. The manual orbit remains independent from steering. */
 export class MotorCamera{
@@ -166,6 +200,8 @@ export class MotorCamera{
   private arm=0
   private lift=0
   private reversePitch=0
+  private reverseLead=0
+  private rollback=0
   private adjusted?:PerspectiveCamera
   private baseZoom=1
   // The pedestrian lens shares this camera. Restore its original optics
@@ -178,7 +214,7 @@ export class MotorCamera{
   }
   private rear?:RearScreen
   safe=false
-  reset(){this.rear?.clear();this.rear=undefined;this.restoreZoom();this.reversePitch=0;this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
+  reset(){this.rear?.clear();this.rear=undefined;this.restoreZoom();this.reversePitch=0;this.reverseLead=0;this.rollback=0;this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
   private select(items:readonly Obstacle[],extra:readonly Obstacle[],v:Car){
     if(this.items!==items||this.extra!==extra){
       if(this.items!==items)this.crowns=indexSolids(leafBounds(items))
@@ -192,22 +228,26 @@ export class MotorCamera{
   }
   // The neutral pose is rigidly aligned with the chassis. Manual offsets
   // are computed independently from the driver's steering and pedals.
-  follow(camera:PerspectiveCamera,focus:Vector3,v:Car,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0,traffic?:readonly Passing[],offset?:{yaw:number;pitch:number}){
-    this.update(camera,focus,v,{yaw:v.yaw+(offset?.yaw??0),pitch:(v.kind==='bus'?.105:.078)+(offset?.pitch??0),chassis:true},items,extra,elapsed,traffic)
+  follow(camera:PerspectiveCamera,focus:Vector3,v:Car,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0,traffic?:readonly Passing[],offset?:{yaw:number;pitch:number},reverseHeld=false){
+    this.update(camera,focus,v,{yaw:v.yaw+(offset?.yaw??0),pitch:(v.kind==='bus'?.105:.078)+(offset?.pitch??0),chassis:true,reverseHeld},items,extra,elapsed,traffic)
   }
   update(camera:PerspectiveCamera,focus:Vector3,v:Car,look:Look,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0,traffic?:readonly Passing[]){
     this.rear?.clear()
     this.select(items,extra,v)
     const bike=v.kind==='bike',bus=v.kind==='bus',dt=clamp(elapsed,0,.15)
     const height=bus?3.36:bike?1.92:v.length>=4.8?1.96:1.57
-    // Ignore the brief rollback of a chassis settling after contact.
+    // A stopped hold identifies the combined pedal only. Keyboard and
+    // stick reverse also work from motion alone. Ignore contact rebound
+    // until either speed or actual backward travel establishes intent.
     const saloon=look.chassis&&!bus&&!bike
+    this.rollback=saloon&&v.speed<0?Math.min(.11,this.rollback-v.speed*dt):0
+    const deliberate=look.reverseHeld&&this.reverseLead>=.08
+    const reversing=saloon&&v.speed<0&&(deliberate||v.speed<-.34||this.rollback>=.11)
     // A scooter squeezing in from behind can reach the bumper before
     // a swept lift has time to settle. Keep the normal chassis view and
     // clear the tail locally. Reverse and side views need the full hazard.
-    const screen=!!saloon&&v.speed>=-.2&&Math.cos(look.yaw-v.yaw)>.98
-    const deadband=saloon?.2:0,reverse=Math.max(0,-v.speed-deadband)
-    const speed=clamp(Math.max(v.speed,reverse)/26,0,1),backing=clamp(reverse/(2.1-deadband),0,1)
+    const screen=!!saloon&&!reversing&&Math.cos(look.yaw-v.yaw)>.98
+    const speed=clamp(Math.abs(v.speed)/26,0,1),backing=clamp(-v.speed/2.1,0,1)
     if(this.adjusted&&this.adjusted!==camera)this.restoreZoom()
     if(!this.adjusted)this.baseZoom=camera.zoom
     const vertical=Math.tan(camera.fov*Math.PI/360)/this.baseZoom*.925
@@ -217,20 +257,41 @@ export class MotorCamera{
     // orbit on narrow screens rather than clamping the bearing.
     const orbit=saloon?Math.abs(Math.sin(look.yaw-v.yaw)):1
     const sideView=radius*Math.hypot(1,1/horizontal)+.31*height
-    const far=Math.max(v.length*.72+(bike?4.08:4.7),sideView*orbit,
-      Math.hypot(radius,.77*height)*Math.hypot(1,1/vertical)+.04)+speed*1.4+backing*(1.26+.19*v.length)
+    const base=Math.max(v.length*.72+(bike?4.08:4.7),sideView*orbit,
+      Math.hypot(radius,.77*height)*Math.hypot(1,1/vertical)+.04)
     const eye=this.eye,old=camera.position
-    const warm=this.arm>0&&Math.hypot(old.x-v.x,old.z-v.z)<far+4
+    const warm=this.arm>0&&Math.hypot(old.x-v.x,old.z-v.z)<Math.max(base,this.arm)+4
     const yaw=warm&&!look.chassis?this.yaw+clamp(wrap(look.yaw-this.yaw),-5.6*dt,5.6*dt):look.yaw
-    // Rear visibility and passing traffic are independent controls.
-    // Smooth only the automatic parking offset, never a deliberate drag.
-    const reverseArc=saloon?.151:.235
-    const rear=reverseArc*backing
-    const change=rear-this.reversePitch
-    // The aim and pitch share one eased offset, including on a hard stop.
-    const shift=saloon?clamp(change*(1-Math.exp(-dt*16)),-.31*dt,.36*dt):clamp(change,-.68*dt,.68*dt)
-    this.reversePitch=warm?this.reversePitch+shift:rear
-    const wantTilt=clamp(look.pitch+.155+this.reversePitch,.105,1.035)
+    // The combined pedal has a stopped hold before reverse. Let only a
+    // small part of the framing lead that crossing, never a moving brake.
+    // Slew the demand, then ease the *same* phase for aim, arc and arm so
+    // dropping out of reverse mid-transition cannot flip the boom velocity.
+    const reverseArc=saloon?.012:.235
+    if(saloon){
+      const preview=look.reverseHeld&&v.speed===0&&!orbit
+      const goal=reversing?1:preview?.10:0
+      this.reverseLead=warm?this.reverseLead+clamp(goal-this.reverseLead,-1.27*dt,(reversing?1.49:.42)*dt):goal
+      const wanted=reverseArc*this.reverseLead
+      this.reversePitch=warm?this.reversePitch+(wanted-this.reversePitch)*(1-Math.exp(-dt*10)):wanted
+    }else{
+      const rear=reverseArc*backing
+      this.reversePitch=warm?this.reversePitch+clamp(rear-this.reversePitch,-.68*dt,.68*dt):rear
+    }
+    const parking=saloon?clamp(this.reversePitch/reverseArc,0,1):0
+    // On the open road anchor the chase on the windscreen, easing back
+    // towards the axle for parking. Trace the boom to the chassis centre
+    // as before, with the same side-orbit and narrow-screen fit limits.
+    const lead=saloon?1.03*(1-.82*parking)*(1-orbit):0
+    const rest=base-lead
+    // The game widens the lens on acceleration. Keep the tail lamp's
+    // projected width constant through that change instead of pulling away.
+    const lens=camera.aspect<.78?69:camera.aspect>1.85?56:59
+    const ratio=saloon?clamp(Math.tan(lens*Math.PI/360)/Math.tan(camera.fov*Math.PI/360),.9,1):1
+    const tailDepth=rest-v.length*.5*Math.cos(.233)+(height*.77-.5)*Math.sin(.233)
+    const far=saloon?rest+.45*parking+tailDepth*(ratio-1)*(1-parking):
+      base+speed*1.4+backing*(1.26+.19*v.length)
+    const roof=parking>.0001?parkingRoof(this.near,v,yaw)*parking:0
+    const wantTilt=clamp(look.pitch+.155+this.reversePitch+.07*roof,.105,1.035)
     const nominal=this.pitch-this.lift
     const requested=warm?nominal+clamp(wantTilt-nominal,-2.35*dt,2.35*dt):wantTilt
     const covered=look.chassis?shelter(this.deck,v,yaw,far):0
@@ -239,16 +300,16 @@ export class MotorCamera{
     // reaches a shoulder sign. Keep enough space to fit a narrow screen.
     const underArm=v.length/2+Math.max(4.47,.42+v.width*.50/horizontal,.69+height*.55/vertical)
     // Leave extra space for the tail corners in portrait.
-    const short=v.length/2+3.08+clamp((.55-horizontal)*1.28,0,.22)
+    const shoulder=shade&&v.speed>0?bayShoulder(this.near,v):0
+    const short=v.length/2+3.08+.53*shoulder+clamp((.55-horizontal)*1.28,0,.22)
     const span=far+(Math.min(far,underArm)-far)*covered+(Math.min(far,short)-far)*shade
     const reach=warm?clamp(span,this.arm-dt*3.2,this.arm+dt*3.1):span
     const zoomLimit=saloon?clamp(horizontal*1.5,.5,.97):1
     const pad=Math.max(.18,camera.near*Math.hypot(1,vertical/zoomLimit,horizontal/zoomLimit)+.055)
-    const normalAim=height*(bike?.644:.77)+(look.chassis?(bus?.24:.32):0)
+    const normalAim=height*(bike?.644:.77)+(look.chassis&&!saloon?(bus?.24:.32):0)
     // In reverse, aim closer to the tyres. The road behind the tail now
     // enters the frame even where foliage forbids lifting the actual eye.
-    const parking=saloon?clamp(this.reversePitch/reverseArc,0,1):0
-    const drop=parking*.98*(1-shade-covered)
+    const drop=(parking*(normalAim-.05)-.16*roof)*(1-shade-covered)
     const aim=normalAim+(height*.54-normalAim)*covered+(height*.71-normalAim)*shade-drop
     const low=Math.asin(clamp((2.46-height*.54)/reach,0,1))
     // Crown boxes extend beyond their lowest clusters. They are a
@@ -320,7 +381,8 @@ export class MotorCamera{
         }
       }else this.restoreZoom()
       this.arm=arm;this.yaw=a;this.pitch=elevation
-      focus.set(v.x,v.y+aim,v.z);old.copy(eye)
+      const ahead=lead*(1-shade-covered)
+      focus.set(v.x+ahead*sn*range,v.y+aim-ahead*rise,v.z+ahead*cs*range);old.copy(eye)
       camera.lookAt(focus);camera.updateMatrixWorld()
       if(screen&&Math.cos(a-v.yaw)>.98){
         this.rear=rearScreen(camera)

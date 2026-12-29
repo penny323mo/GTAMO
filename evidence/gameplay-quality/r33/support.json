@@ -1,0 +1,1108 @@
+{
+  "node": "v26.7.0",
+  "hashes": {
+    "macao.json.gz": "5cab2d6077ea3fdd4765f80277ede4c770a1020df1407518b52cba96d0c30540",
+    "afterlight/output/playwright/roadWarm50/trace.json": "9bc789777ee02b0d9a9baa93eee3555769192ba098477a5aa7b18695e1843c9a",
+    "afterlight/src/sim/parking-impact.ts": "9c977b40388cf04294c9b937f19ef6ea62cf99a9de95b3877442666ea0b3a86f",
+    "prototype/src/sim/parking-impact.ts": "3912f3b8a07140e588f0f2f913d391cb02d1b5e4e136b3626766a1aa4f400f22",
+    "afterlight/src/sim/street-drive.ts": "ee816c3a6254e22e439a977a8a06137735222fd2f42146d48484966c18ba2518",
+    "afterlight/src/sim/axle-dynamics.ts": "85723a2f7b22587599123cf47d8c40c284e4e110a8850f31c9f47e8076ce6798",
+    "afterlight/src/sim/vehicle-support.ts": "15c8656948d9209e8c04bdb4cc5b985b34ab996f6db79f2f5688cbe7daa9f6b8",
+    "afterlight/src/roma/road-profile.ts": "db47a02e5cc895f8f7369d612f8869628a521a321f18fd9fc398c686fd9d7aaf",
+    "roma-check.mjs": "473fdda77df628b44033c26e045a1221a79f390a08113131e72e1aa99a43916c",
+    "logs/bumper51/guarded.mjs": "5e17551402fcec4e298e2dca0cb6264a6de2953ebae296d5517348afb36a8618",
+    "logs/bumper51/prototype.mjs": "a3d18a2be10969fb39a838095fe6428fc378d7908f81c1542842d97f7f5965ff"
+  },
+  "scope": "226 fixed 60 Hz steps per run. roadWarm50 through f1700. Then centre steering, gas until f1850 and release. Only three parked cars on a synthetic width-440 road unless local. Flat moves all three cars +200 m in X, with identical relative geometry. Prototype removes only the separation guard. Static-only map check excludes moving traffic and browser or device evidence.",
+  "cases": [
+    {
+      "label": "rack-0-0",
+      "variant": "fixture",
+      "frames": 226,
+      "minWheelCount": 2,
+      "minSamples": 4,
+      "maxGripUse": 1,
+      "minLoad": 0,
+      "minGap": 0.017950738076460304,
+      "firstHit": {
+        "frame": 1700,
+        "impulse": 890.4467067231374,
+        "gap": 14.244405800461408,
+        "travel": 0,
+        "halfWheelbase": 1.3465,
+        "recovering": true,
+        "ax": 5.74270800571317,
+        "speed": 3.266197453584755
+      },
+      "secondHit": {
+        "frame": 1800,
+        "impulse": 11737.019536579739,
+        "gap": 0.07124088072651524,
+        "travel": 0,
+        "halfWheelbase": 1.3465,
+        "recovering": true,
+        "ax": 5.021030520764573,
+        "speed": 4.735290036462359
+      },
+      "freeClosing": [
+        1807,
+        1808,
+        1809,
+        1810,
+        1811,
+        1812,
+        1822,
+        1823
+      ],
+      "milestones": [
+        {
+          "frame": 1816,
+          "impulse": 172.66446240466362,
+          "gap": 0.045132885187598504,
+          "travel": 0,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.469382620608377,
+          "speed": 4.727448827953826
+        },
+        {
+          "frame": 1817,
+          "impulse": 116.37380106910857,
+          "gap": 0.045132283772121085,
+          "travel": 0,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.469906107776143,
+          "speed": 4.718970520357605
+        },
+        {
+          "frame": 1818,
+          "impulse": 130.49852588060995,
+          "gap": 0.04513415970460599,
+          "travel": 0,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.469994206390236,
+          "speed": 4.699995542746332
+        },
+        {
+          "frame": 1851,
+          "impulse": 0,
+          "gap": 0.020672245048844573,
+          "travel": 0,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": -7.993789552205428,
+          "speed": 3.035696384868333
+        },
+        {
+          "frame": 1880,
+          "impulse": 0,
+          "gap": 0.16726023297366233,
+          "halfWheelbase": 1.3465,
+          "recovering": false,
+          "ax": 0,
+          "speed": 0
+        }
+      ],
+      "unloaded": [
+        {
+          "frame": 1792,
+          "heights": [
+            0,
+            0.105,
+            0,
+            0
+          ],
+          "normalForces": [
+            0,
+            2024.1239996177865,
+            4168.635296987048,
+            4464.612660719312
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 42.815068938264226,
+              "z": 6.614183206522359,
+              "facadeZ": 6.613591873637825,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3397.8391982831617,
+              "damping": -1589.6467317429388,
+              "unclamped": -1736.8533641144772
+            }
+          ]
+        },
+        {
+          "frame": 1793,
+          "heights": [
+            0,
+            0.105,
+            0,
+            0
+          ],
+          "normalForces": [
+            0,
+            1865.3641679186517,
+            4311.040595807664,
+            4233.42942169627
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 42.93175601256785,
+              "z": 6.793636385762586,
+              "facadeZ": 6.613883792647038,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3584.5428807718354,
+              "damping": -1188.1143431097412,
+              "unclamped": -1522.0246579699533
+            }
+          ]
+        },
+        {
+          "frame": 1794,
+          "heights": [
+            0,
+            0.105,
+            0.105,
+            0
+          ],
+          "normalForces": [
+            0,
+            1834.0744611032903,
+            7853.813674382792,
+            3966.8244275309034
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 43.04910665793118,
+              "z": 6.974110071027173,
+              "facadeZ": 6.614177371728779,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3703.373569031474,
+              "damping": -756.19528892497,
+              "unclamped": -1208.9362920448207
+            }
+          ]
+        },
+        {
+          "frame": 1795,
+          "heights": [
+            0,
+            0.105,
+            0.105,
+            0
+          ],
+          "normalForces": [
+            0,
+            2137.559014808443,
+            7319.238568558954,
+            3571.576073810635
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 43.16714602751431,
+              "z": 7.15564294573058,
+              "facadeZ": 6.6144726738093444,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3783.773721630946,
+              "damping": -511.63733472391465,
+              "unclamped": -1044.7784904432374
+            }
+          ]
+        },
+        {
+          "frame": 1796,
+          "heights": [
+            0,
+            0.105,
+            0.105,
+            0
+          ],
+          "normalForces": [
+            0,
+            2444.3594808762427,
+            6837.8901574930205,
+            3207.503284830132
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 43.285909355112885,
+              "z": 7.338289190494908,
+              "facadeZ": 6.614769787034013,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3827.5173932131315,
+              "damping": -278.36881915936146,
+              "unclamped": -855.2536464608697
+            }
+          ]
+        },
+        {
+          "frame": 1797,
+          "heights": [
+            0,
+            0,
+            0.105,
+            0
+          ],
+          "normalForces": [
+            0,
+            0,
+            6425.915373127696,
+            2885.1871663440456
+          ],
+          "gripUse": 0.4366296553274764,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 43.40543226195273,
+              "z": 7.522103596889867,
+              "facadeZ": 6.6150688005173075,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3837.67871601619,
+              "damping": -64.66296329218352,
+              "unclamped": -651.7091133967501
+            },
+            {
+              "wheelIndex": 1,
+              "x": 44.67972861076522,
+              "z": 6.693509115009155,
+              "facadeZ": 6.61825673996827,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3607.0701765845492,
+              "damping": -370.9997095074741,
+              "unclamped": -727.4373201804001
+            }
+          ]
+        },
+        {
+          "frame": 1798,
+          "heights": [
+            0,
+            0,
+            0.105,
+            0
+          ],
+          "normalForces": [
+            0,
+            38.705554712341836,
+            5874.097720129072,
+            2761.251265680345
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 43.525458381006096,
+              "z": 7.706691895091428,
+              "facadeZ": 6.615369072899343,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3800.5234104369056,
+              "damping": 236.44285368634942,
+              "unclamped": -313.4479908389329
+            }
+          ]
+        },
+        {
+          "frame": 1810,
+          "heights": [
+            0,
+            0,
+            0,
+            0.105
+          ],
+          "normalForces": [
+            3440.984081702274,
+            3434.165692175015,
+            0,
+            3061.9425828682915
+          ],
+          "gripUse": 0.9457401241892737,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 2,
+              "x": 42.8487978238357,
+              "z": 6.664228106575912,
+              "facadeZ": 6.613676254045138,
+              "walkFloor": null,
+              "rest": 3371.1174340883776,
+              "spring": -2863.574939710702,
+              "damping": -903.7815219821248,
+              "unclamped": -396.2390276044491
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "inertia-0-0",
+      "variant": "fixture",
+      "frames": 226,
+      "minWheelCount": 2,
+      "minSamples": 4,
+      "maxGripUse": 1,
+      "minLoad": 0,
+      "minGap": 0.017950738076460304,
+      "firstHit": {
+        "frame": 1700,
+        "impulse": 890.4467067231374,
+        "gap": 14.244405800461408,
+        "travel": 0,
+        "halfWheelbase": 1.3465,
+        "recovering": true,
+        "ax": 5.74270800571317,
+        "speed": 3.266197453584755
+      },
+      "secondHit": {
+        "frame": 1800,
+        "impulse": 11737.019536579739,
+        "gap": 0.07124088072651524,
+        "travel": 0,
+        "halfWheelbase": 1.3465,
+        "recovering": true,
+        "ax": 5.021030520764573,
+        "speed": 4.735290036462359
+      },
+      "freeClosing": [
+        1807,
+        1808,
+        1809,
+        1810,
+        1811,
+        1812,
+        1822,
+        1823
+      ],
+      "milestones": [
+        {
+          "frame": 1816,
+          "impulse": 172.66446240466362,
+          "gap": 0.045132885187598504,
+          "travel": 1.3852987138853337,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.469382620608377,
+          "speed": 4.727448827953826
+        },
+        {
+          "frame": 1817,
+          "impulse": 116.37380106910857,
+          "gap": 0.045132283772121085,
+          "travel": 1.464601405612398,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.469906107776143,
+          "speed": 4.718970520357605
+        },
+        {
+          "frame": 1818,
+          "impulse": 130.49852588060995,
+          "gap": 0.04513415970460599,
+          "travel": 1.5433798145998179,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.469994206390236,
+          "speed": 4.699995542746332
+        },
+        {
+          "frame": 1851,
+          "impulse": 0,
+          "gap": 0.020672245048844573,
+          "travel": 3.670706837192367,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": -7.993789552205428,
+          "speed": 3.035696384868333
+        },
+        {
+          "frame": 1880,
+          "impulse": 0,
+          "gap": 0.16726023297366233,
+          "halfWheelbase": 1.3465,
+          "recovering": false,
+          "ax": 0,
+          "speed": 0
+        }
+      ],
+      "unloaded": [
+        {
+          "frame": 1792,
+          "heights": [
+            0,
+            0.105,
+            0,
+            0
+          ],
+          "normalForces": [
+            0,
+            2024.1239996177865,
+            4168.635296987048,
+            4464.612660719312
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 42.815068938264226,
+              "z": 6.614183206522359,
+              "facadeZ": 6.613591873637825,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3397.8391982831617,
+              "damping": -1589.6467317429388,
+              "unclamped": -1736.8533641144772
+            }
+          ]
+        },
+        {
+          "frame": 1793,
+          "heights": [
+            0,
+            0.105,
+            0,
+            0
+          ],
+          "normalForces": [
+            0,
+            1865.3641679186517,
+            4311.040595807664,
+            4233.42942169627
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 42.93175601256785,
+              "z": 6.793636385762586,
+              "facadeZ": 6.613883792647038,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3584.5428807718354,
+              "damping": -1188.1143431097412,
+              "unclamped": -1522.0246579699533
+            }
+          ]
+        },
+        {
+          "frame": 1794,
+          "heights": [
+            0,
+            0.105,
+            0.105,
+            0
+          ],
+          "normalForces": [
+            0,
+            1834.0744611032903,
+            7853.813674382792,
+            3966.8244275309034
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 43.04910665793118,
+              "z": 6.974110071027173,
+              "facadeZ": 6.614177371728779,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3703.373569031474,
+              "damping": -756.19528892497,
+              "unclamped": -1208.9362920448207
+            }
+          ]
+        },
+        {
+          "frame": 1795,
+          "heights": [
+            0,
+            0.105,
+            0.105,
+            0
+          ],
+          "normalForces": [
+            0,
+            2137.559014808443,
+            7319.238568558954,
+            3571.576073810635
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 43.16714602751431,
+              "z": 7.15564294573058,
+              "facadeZ": 6.6144726738093444,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3783.773721630946,
+              "damping": -511.63733472391465,
+              "unclamped": -1044.7784904432374
+            }
+          ]
+        },
+        {
+          "frame": 1796,
+          "heights": [
+            0,
+            0.105,
+            0.105,
+            0
+          ],
+          "normalForces": [
+            0,
+            2444.3594808762427,
+            6837.8901574930205,
+            3207.503284830132
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 43.285909355112885,
+              "z": 7.338289190494908,
+              "facadeZ": 6.614769787034013,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3827.5173932131315,
+              "damping": -278.36881915936146,
+              "unclamped": -855.2536464608697
+            }
+          ]
+        },
+        {
+          "frame": 1797,
+          "heights": [
+            0,
+            0,
+            0.105,
+            0
+          ],
+          "normalForces": [
+            0,
+            0,
+            6425.915373127696,
+            2885.1871663440456
+          ],
+          "gripUse": 0.4366296553274764,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 43.40543226195273,
+              "z": 7.522103596889867,
+              "facadeZ": 6.6150688005173075,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3837.67871601619,
+              "damping": -64.66296329218352,
+              "unclamped": -651.7091133967501
+            },
+            {
+              "wheelIndex": 1,
+              "x": 44.67972861076522,
+              "z": 6.693509115009155,
+              "facadeZ": 6.61825673996827,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3607.0701765845492,
+              "damping": -370.9997095074741,
+              "unclamped": -727.4373201804001
+            }
+          ]
+        },
+        {
+          "frame": 1798,
+          "heights": [
+            0,
+            0,
+            0.105,
+            0
+          ],
+          "normalForces": [
+            0,
+            38.705554712341836,
+            5874.097720129072,
+            2761.251265680345
+          ],
+          "gripUse": 1,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 0,
+              "x": 43.525458381006096,
+              "z": 7.706691895091428,
+              "facadeZ": 6.615369072899343,
+              "walkFloor": null,
+              "rest": 3250.6325659116233,
+              "spring": -3800.5234104369056,
+              "damping": 236.44285368634942,
+              "unclamped": -313.4479908389329
+            }
+          ]
+        },
+        {
+          "frame": 1810,
+          "heights": [
+            0,
+            0,
+            0,
+            0.105
+          ],
+          "normalForces": [
+            3440.984081702274,
+            3434.165692175015,
+            0,
+            3061.9425828682915
+          ],
+          "gripUse": 0.9457401241892737,
+          "zeroLoadWheels": [
+            {
+              "wheelIndex": 2,
+              "x": 42.8487978238357,
+              "z": 6.664228106575912,
+              "facadeZ": 6.613676254045138,
+              "walkFloor": null,
+              "rest": 3371.1174340883776,
+              "spring": -2863.574939710702,
+              "damping": -903.7815219821248,
+              "unclamped": -396.2390276044491
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "rack-200-0",
+      "variant": "flat",
+      "frames": 226,
+      "minWheelCount": 4,
+      "minSamples": 4,
+      "maxGripUse": 1,
+      "minLoad": 1577.3272301332695,
+      "minGap": 0.017875112455944198,
+      "firstHit": {
+        "frame": 1700,
+        "impulse": 890.5690862856062,
+        "gap": 14.244360514052183,
+        "travel": 0,
+        "halfWheelbase": 1.3465,
+        "recovering": true,
+        "ax": 5.74270800571317,
+        "speed": 3.2691896283961577
+      },
+      "secondHit": {
+        "frame": 1801,
+        "impulse": 12109.282323672365,
+        "gap": 0.018091817564094725,
+        "travel": 0,
+        "halfWheelbase": 1.3465,
+        "recovering": true,
+        "ax": 6.246388073822394,
+        "speed": 4.986068360989317
+      },
+      "freeClosing": [
+        1808,
+        1809,
+        1810,
+        1811,
+        1812,
+        1813
+      ],
+      "milestones": [
+        {
+          "frame": 1816,
+          "impulse": 279.2449334593108,
+          "gap": 0.018103637638518855,
+          "travel": 0,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.310527258793198,
+          "speed": 4.803894320358315
+        },
+        {
+          "frame": 1817,
+          "impulse": 0,
+          "gap": 0.018340136298840903,
+          "travel": 0,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.311972165579535,
+          "speed": 4.87578211789019
+        },
+        {
+          "frame": 1818,
+          "impulse": 201.10399004062128,
+          "gap": 0.018103348737293246,
+          "travel": 0,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.311206729897846,
+          "speed": 4.799018609615402
+        },
+        {
+          "frame": 1851,
+          "impulse": 0,
+          "gap": 0.020789602126233042,
+          "travel": 0,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": -8.033637104309378,
+          "speed": 3.1687992066350468
+        },
+        {
+          "frame": 1880,
+          "impulse": 0,
+          "gap": 0.18221218112565474,
+          "halfWheelbase": 1.3465,
+          "recovering": false,
+          "ax": 0,
+          "speed": 0
+        }
+      ],
+      "unloaded": []
+    },
+    {
+      "label": "inertia-200-0",
+      "variant": "flat",
+      "frames": 226,
+      "minWheelCount": 4,
+      "minSamples": 4,
+      "maxGripUse": 1,
+      "minLoad": 1577.3272301332695,
+      "minGap": 0.017875112455944198,
+      "firstHit": {
+        "frame": 1700,
+        "impulse": 890.5690862856062,
+        "gap": 14.244360514052183,
+        "travel": 0,
+        "halfWheelbase": 1.3465,
+        "recovering": true,
+        "ax": 5.74270800571317,
+        "speed": 3.2691896283961577
+      },
+      "secondHit": {
+        "frame": 1801,
+        "impulse": 12109.282323672365,
+        "gap": 0.018091817564094725,
+        "travel": 0,
+        "halfWheelbase": 1.3465,
+        "recovering": true,
+        "ax": 6.246388073822394,
+        "speed": 4.986068360989317
+      },
+      "freeClosing": [
+        1808,
+        1809,
+        1810,
+        1811,
+        1812,
+        1813
+      ],
+      "milestones": [
+        {
+          "frame": 1816,
+          "impulse": 279.2449334593108,
+          "gap": 0.018103637638518855,
+          "travel": 1.3226949785182782,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.310527258793198,
+          "speed": 4.803894320358315
+        },
+        {
+          "frame": 1817,
+          "impulse": 0,
+          "gap": 0.018340136298840903,
+          "travel": 1.403958015868832,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.311972165579535,
+          "speed": 4.87578211789019
+        },
+        {
+          "frame": 1818,
+          "impulse": 201.10399004062128,
+          "gap": 0.018103348737293246,
+          "travel": 1.4838548109759255,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.311206729897846,
+          "speed": 4.799018609615402
+        },
+        {
+          "frame": 1851,
+          "impulse": 0,
+          "gap": 0.020789602126233042,
+          "travel": 3.675876151547689,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": -8.033637104309378,
+          "speed": 3.1687992066350468
+        },
+        {
+          "frame": 1880,
+          "impulse": 0,
+          "gap": 0.18221218112565474,
+          "halfWheelbase": 1.3465,
+          "recovering": false,
+          "ax": 0,
+          "speed": 0
+        }
+      ],
+      "unloaded": []
+    },
+    {
+      "label": "prototype-inertia-200-0",
+      "variant": "prototype",
+      "frames": 226,
+      "minWheelCount": 4,
+      "minSamples": 4,
+      "maxGripUse": 0.9999906057543532,
+      "minLoad": 1661.8722105960521,
+      "minGap": 0.017875112455944198,
+      "firstHit": {
+        "frame": 1700,
+        "impulse": 890.5690862856062,
+        "gap": 14.244360514052183,
+        "travel": 0,
+        "halfWheelbase": 1.3465,
+        "recovering": true,
+        "ax": 5.74270800571317,
+        "speed": 3.2691896283961577
+      },
+      "secondHit": {
+        "frame": 1801,
+        "impulse": 12109.282323672365,
+        "gap": 0.018091817564094725,
+        "travel": 0,
+        "halfWheelbase": 1.3465,
+        "recovering": true,
+        "ax": 6.246388073822394,
+        "speed": 4.986068360989317
+      },
+      "freeClosing": [
+        1808,
+        1809,
+        1810,
+        1811,
+        1812,
+        1813
+      ],
+      "milestones": [
+        {
+          "frame": 1816,
+          "impulse": 279.2449334593108,
+          "gap": 0.018103637638518855,
+          "travel": 1.3226949785182782,
+          "halfWheelbase": 1.3465,
+          "recovering": true,
+          "ax": 4.310527258793198,
+          "speed": 4.803894320358315
+        },
+        {
+          "frame": 1817,
+          "impulse": 0,
+          "gap": 0.018340136298840903,
+          "halfWheelbase": 1.3465,
+          "recovering": false,
+          "ax": 4.311972165579535,
+          "speed": 4.87578211789019
+        },
+        {
+          "frame": 1818,
+          "impulse": 201.10399004062128,
+          "gap": 0.018103348737293246,
+          "halfWheelbase": 1.3465,
+          "recovering": false,
+          "ax": 4.311206729897846,
+          "speed": 4.799018609615402
+        },
+        {
+          "frame": 1851,
+          "impulse": 0,
+          "gap": 0.018723208804504843,
+          "halfWheelbase": 1.3465,
+          "recovering": false,
+          "ax": -0.6078685815462792,
+          "speed": 3.292562015347765
+        },
+        {
+          "frame": 1880,
+          "impulse": 192.57911595361787,
+          "gap": 0.01809945587932571,
+          "halfWheelbase": 1.3465,
+          "recovering": false,
+          "ax": -0.5381142208412023,
+          "speed": 0.8842951356473843
+        }
+      ],
+      "unloaded": []
+    }
+  ],
+  "local": {
+    "scope": "Map roads, surface and driveFloor, local static obstacle subset and actual Roma parking. No dynamic traffic, clearTurn, browser or device.",
+    "tree": "S-tree-43.58",
+    "actualB3": {
+      "kind": "van",
+      "seed": 6603,
+      "x": 41.009872551849554,
+      "z": -6.006234842231925,
+      "y": 0,
+      "yaw": 0.3319693386808504,
+      "color": 1652298,
+      "style": 0
+    },
+    "dummy": {
+      "x": 46.4,
+      "z": 10.76,
+      "yaw": 0.57654,
+      "width": 1.768,
+      "depth": 4.81
+    },
+    "schoolOverlaps": 3,
+    "tests": [
+      {
+        "mode": "rack",
+        "frames": 226,
+        "stage": "School walls, street furniture and all Roma parking",
+        "slots": 53,
+        "firstRaisedSample": 1781,
+        "firstImpactAfter1735": {
+          "frame": 1782,
+          "w": 4,
+          "s": 4,
+          "grip": 0.5503099925668877,
+          "loads": [
+            5215.818407461155,
+            2216.6149289527666,
+            4050.8917439353477,
+            4516.688265426959
+          ],
+          "heights": [
+            0.105,
+            0,
+            0,
+            0
+          ],
+          "z": 3.4173080552220663,
+          "maxWheelZ": 4.892264519297971,
+          "margin": 1.7185262849606513,
+          "impulse": 7039.8577844445535,
+          "treeGap": 0.015117363743952339,
+          "schoolGap": 0.6521938857552567
+        },
+        "maxWheelZ": 5.127607406429673,
+        "minFacadeMargin": 1.483566181818695,
+        "maxCenterZ": 3.417310140933524,
+        "minSamples": 4,
+        "maxGrip": 0.9999999999999998,
+        "unloaded": []
+      },
+      {
+        "mode": "inertia",
+        "frames": 226,
+        "stage": "School walls, street furniture and all Roma parking",
+        "slots": 53,
+        "firstRaisedSample": 1781,
+        "firstImpactAfter1735": {
+          "frame": 1782,
+          "w": 4,
+          "s": 4,
+          "grip": 0.5503099925668877,
+          "loads": [
+            5215.818407461155,
+            2216.6149289527666,
+            4050.8917439353477,
+            4516.688265426959
+          ],
+          "heights": [
+            0.105,
+            0,
+            0,
+            0
+          ],
+          "z": 3.4173080552220663,
+          "maxWheelZ": 4.892264519297971,
+          "margin": 1.7185262849606513,
+          "impulse": 7039.8577844445535,
+          "treeGap": 0.015117363743952339,
+          "schoolGap": 0.6521938857552567
+        },
+        "maxWheelZ": 5.127607406429673,
+        "minFacadeMargin": 1.483566181818695,
+        "maxCenterZ": 3.417310140933524,
+        "minSamples": 4,
+        "maxGrip": 0.9999999999999998,
+        "unloaded": []
+      },
+      {
+        "mode": "inertia",
+        "frames": 226,
+        "stage": "School walls plus B1 and B2 only",
+        "slots": 2,
+        "firstRaisedSample": 1781,
+        "firstImpactAfter1735": {
+          "frame": 1786,
+          "w": 4,
+          "s": 4,
+          "grip": 0.47761555928053434,
+          "loads": [
+            3416.0405258732744,
+            5133.056115745672,
+            3468.223084165986,
+            5185.2386740383845
+          ],
+          "heights": [
+            0.105,
+            0.105,
+            0,
+            0
+          ],
+          "z": 4.058352027446063,
+          "maxWheelZ": 5.5643648695587045,
+          "margin": 1.0475192497652825,
+          "impulse": 11939.38638399101,
+          "treeGap": -0.7767701362978887,
+          "schoolGap": 0.012380716699661676
+        },
+        "maxWheelZ": 6.551783967165151,
+        "minFacadeMargin": 0.08314207866630419,
+        "maxCenterZ": 5.562840282547087,
+        "minSamples": 4,
+        "maxGrip": 1.0000000000000002,
+        "unloaded": [
+          1793,
+          1794,
+          1795,
+          1796,
+          1797,
+          1798,
+          1799,
+          1800,
+          1801,
+          1802,
+          1803,
+          1804,
+          1805,
+          1806
+        ]
+      }
+    ]
+  }
+}

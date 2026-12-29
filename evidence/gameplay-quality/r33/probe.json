@@ -1,0 +1,847 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "coastN52",
+      "build": "08f87b2c2a2746d88dde",
+      "started": "2026-12-29T11:49:31.526Z",
+      "script": "64561e4bca4ce2106ef9e5628861bbac882612ffb4b03978df73ad3c31b6fb85",
+      "video": "afterlight/output/gameplay-quality/round-33/before.mp4",
+      "sha256": "5485119d01ab104c12a133f1a29b8bc253db11b9eadabd3ddce55e0b997ce133",
+      "seconds": 45.8,
+      "inputs": 52,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2556,
+      "observedFps": 60.01,
+      "ms": {
+        "median": 16.7,
+        "p95": 18,
+        "p99": 18.6,
+        "max": 24.4
+      },
+      "action": "coast"
+    },
+    {
+      "trial": "coastC52",
+      "build": "914cb756708e7bc7b8d5",
+      "started": "2026-12-29T11:48:27.792Z",
+      "script": "692d6689a645d7ad0d239671405b867b19ce8a53800e73f9cc7928d0c5701108",
+      "video": "afterlight/output/gameplay-quality/round-33/after.mp4",
+      "sha256": "6351d76c1ec21c306ee54f7b2899e4fb98d5ab0953cc91d5e5356ec21f7f0a8c",
+      "seconds": 46.28,
+      "inputs": 54,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2556,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.9,
+        "p99": 18.6,
+        "max": 27.3
+      },
+      "action": "coast"
+    }
+  ],
+  "played": [
+    {
+      "file": "coastN52/coast.mp4",
+      "seconds": 45.8,
+      "rate": 1,
+      "total": 1145,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "coastC52/coast.mp4",
+      "seconds": 46.28,
+      "rate": 1,
+      "total": 1157,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-33/coast.mp4",
+    "sha256": "10445663aeeb780dd9eb24ff74c9a7fe52c311618123e06496dbfb1463a22aa9",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 12
+    },
+    "windowOffsets": [
+      12,
+      12,
+      12,
+      11,
+      11,
+      11,
+      11,
+      11,
+      9,
+      8,
+      19,
+      20
+    ]
+  },
+  "score": {
+    "reviewId": "r33",
+    "evaluated": "2026-12-29T11:55:18.909Z",
+    "previous": 8.6,
+    "current": 7.4,
+    "delta": -1.2,
+    "weight": 20,
+    "items": [
+      {
+        "id": "B01",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.2,
+        "delta": -0.6
+      },
+      {
+        "id": "B02",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.2,
+        "delta": -0.6
+      },
+      {
+        "id": "B05",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "B06",
+        "weight": 3,
+        "previous": 0,
+        "current": 0,
+        "delta": 0,
+        "status": "UNVERIFIED"
+      },
+      {
+        "id": "B07",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      },
+      {
+        "id": "D02",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.8,
+        "delta": 0
+      },
+      {
+        "id": "D03",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r33/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "Anonymous 1x reviews before giving speed or button data. B06 remains unverified. One reviewer saw less controllable acceleration and a later stop. Do not promote the coast-only model for a numeric win."
+  },
+  "samples": [
+    {
+      "trial": "coastN52",
+      "model": "rack",
+      "driveSamples": 891,
+      "observedInputs": 52,
+      "pedalTimes": [
+        [
+          1659,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1717,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1725,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1765,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1771,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1785,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1791,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1932,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1968,
+          "BrakeReverse",
+          "pointerdown"
+        ],
+        [
+          2141,
+          "BrakeReverse",
+          "pointerup"
+        ],
+        [
+          2460,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          2544,
+          "ShiftLeft",
+          "pointerup"
+        ]
+      ],
+      "turnEdges": 17,
+      "driftTicks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "samples": {
+        "graze": {
+          "frame": 1700,
+          "age": 28.31666666666634,
+          "x": 36.02690908319449,
+          "z": -5.189360331386296,
+          "speed": 3.266197453584755,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "coast": {
+          "frame": 1932,
+          "age": 32.18333333333279,
+          "x": 64.28669115907644,
+          "z": -1.8349568361579705,
+          "speed": 17.61078231615583,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "brake": {
+          "frame": 1968,
+          "age": 32.783333333332756,
+          "x": 73.1512160152862,
+          "z": -1.9603580597020018,
+          "speed": 12.019302243274808,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "rest": {
+          "frame": 2044,
+          "age": 34.04999999999935,
+          "x": 80.64433518687395,
+          "z": -2.0663585038298597,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "reverse": {
+          "frame": 2062,
+          "age": 34.34999999999933,
+          "x": 80.64375118658893,
+          "z": -2.066350242346288,
+          "speed": -0.02533896940088979,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "release": {
+          "frame": 2141,
+          "age": 35.666666666665925,
+          "x": 77.89608536949629,
+          "z": -2.027480747930439,
+          "speed": -4.260076920949478,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "settled": {
+          "frame": 2176,
+          "age": 36.249999999999226,
+          "x": 76.73362465340426,
+          "z": -2.011036149662231,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "restart": {
+          "frame": 2460,
+          "age": 40.98333333333229,
+          "x": 76.73362465340426,
+          "z": -2.011036149662231,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "end": {
+          "frame": 2544,
+          "age": 42.38333333333221,
+          "x": 82.39797232513331,
+          "z": -2.0911661020722923,
+          "speed": 8.451665885448941,
+          "gear": "D",
+          "direction": "forward"
+        }
+      },
+      "coastSeconds": 0.6,
+      "lossKmh": 20.1293,
+      "travelM": 8.8654,
+      "coastNoseDeg": 2.5437,
+      "brakeEntryKmh": 43.2695,
+      "stoppingDistanceM": 7.4939,
+      "reverseDelay": 0.3,
+      "peakReverseArmM": 10.4738,
+      "peakReverseTilt": 17.3545,
+      "directionErrorDeg": 0,
+      "unsafe": 0,
+      "damageAfterExit": 0.0021,
+      "peakKmh": 63.3988,
+      "reverseKmh": 15.3363
+    },
+    {
+      "trial": "coastC52",
+      "model": "inertia",
+      "driveSamples": 891,
+      "observedInputs": 54,
+      "pedalTimes": [
+        [
+          1659,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1717,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1725,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1765,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1771,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1785,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1791,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1932,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1968,
+          "BrakeReverse",
+          "pointerdown"
+        ],
+        [
+          2141,
+          "BrakeReverse",
+          "pointerup"
+        ],
+        [
+          2460,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          2544,
+          "ShiftLeft",
+          "pointerup"
+        ]
+      ],
+      "turnEdges": 17,
+      "driftTicks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "samples": {
+        "graze": {
+          "frame": 1700,
+          "age": 28.299999999999674,
+          "x": 36.02690908319449,
+          "z": -5.189360331386296,
+          "speed": 3.266197453584755,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "coast": {
+          "frame": 1932,
+          "age": 32.166666666666124,
+          "x": 65.8608062864015,
+          "z": -1.8562149486122044,
+          "speed": 18.24390563875412,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "brake": {
+          "frame": 1968,
+          "age": 32.76666666666609,
+          "x": 76.55952736741995,
+          "z": -1.997473155063516,
+          "speed": 17.448900502071442,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "rest": {
+          "frame": 2079,
+          "age": 34.616666666665985,
+          "x": 92.37912801473533,
+          "z": -2.1939785892207047,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "reverse": {
+          "frame": 2097,
+          "age": 34.91666666666597,
+          "x": 92.378544001048,
+          "z": -2.1939713384199413,
+          "speed": -0.02533896940088979,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "release": {
+          "frame": 2141,
+          "age": 35.64999999999926,
+          "x": 91.56294196631018,
+          "z": -2.183845261098212,
+          "speed": -2.3005166412813436,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "settled": {
+          "frame": 2160,
+          "age": 35.96666666666591,
+          "x": 91.24820086990906,
+          "z": -2.1799376044300507,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "restart": {
+          "frame": 2460,
+          "age": 40.966666666665624,
+          "x": 91.24820086990906,
+          "z": -2.1799376044300507,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "end": {
+          "frame": 2544,
+          "age": 42.366666666665544,
+          "x": 96.91267874676225,
+          "z": -2.2502647233045527,
+          "speed": 8.451665885448941,
+          "gear": "D",
+          "direction": "forward"
+        }
+      },
+      "coastSeconds": 0.6,
+      "lossKmh": 2.862,
+      "travelM": 10.6997,
+      "coastNoseDeg": 0.9409,
+      "brakeEntryKmh": 62.816,
+      "stoppingDistanceM": 15.8208,
+      "reverseDelay": 0.3,
+      "peakReverseArmM": 9.3111,
+      "peakReverseTilt": 18.0199,
+      "directionErrorDeg": 0,
+      "unsafe": 0,
+      "damageAfterExit": 0.0021,
+      "peakKmh": 65.6781,
+      "reverseKmh": 8.2819
+    }
+  ],
+  "controls": "Curb exit replays the 17 original touch edges and 12 identical pedal edges in each take. Steering is closed loop after 1791. Coast begins at slightly different speeds. Time and position at which the brake is pressed must not be mistaken for identical brake-entry speeds.",
+  "result": "Automatic braking after a cleared glancing contact removed. Depression of BrakeReverse at frame 1968 retains full braking and a 0.30 s pause before indicated R. Matched 10/30/50 braking is separate. Inertia-only candidate stops too close to a van in the same-speed-input street test. Retain second-contact fix. Try alternate powertrain and framing.",
+  "checks": "tests/inertia-coast.test.mjs, tests/parking-framing.test.mjs, tools/hero/street-controls.mjs coast",
+  "reviewers": [
+    "calder52",
+    "meadow52",
+    "shore52",
+    "bumper51",
+    "wheelcontact52"
+  ],
+  "beforeSafetyReview": {
+    "verdict": "Needs fix before selecting inertia as Pages default",
+    "scope": {
+      "checkout": "verify/controls20/afterlight",
+      "source": [
+        "src/sim/street-drive.ts:93-165",
+        "src/sim/axle-dynamics.ts:23-36",
+        "src/ui/pedals.ts:17-58",
+        "src/ui/input.ts:126-155",
+        "src/gameplay-profile.ts:14-21",
+        "src/main.ts:157-167"
+      ],
+      "baseline": "rack",
+      "candidate": "inertia",
+      "pagesDefaultNow": "rack",
+      "boundary": "Source review plus occupied-car 60 Hz solver replay on a flat road with actual Roma placements; no rendered browser, live traffic, road validation, or physical device acceptance."
+    },
+    "checked": {
+      "test": "node --test tests/inertia-coast.test.mjs",
+      "result": "7 passed, 0 failed",
+      "testLog": "../logs/bumper51/inertia-test.log",
+      "diffCheck": "git diff --check -- src/sim/street-drive.ts src/main.ts passed",
+      "traceSha256": "9bc789777ee02b0d9a9baa93eee3555769192ba098477a5aa7b18695e1843c9a",
+      "probe": "../logs/bumper51/probe.mjs",
+      "probeOutput": "../logs/bumper51/probe.json"
+    },
+    "blockers": [
+      {
+        "id": "B1",
+        "summary": "Sub-threshold touch-axis input clears recovery and changes neutral release from service braking to coasting.",
+        "cause": "Pedals clears steeringOnly when |pad.forward|<0.05 but still passes that nonzero axis; StreetDrive clears recovering on request.torque*b.u>0 with no minimum driver intent or braking threshold.",
+        "source": [
+          "src/ui/pedals.ts:41-58",
+          "src/sim/street-drive.ts:135-143",
+          "src/ui/input.ts:126-155"
+        ],
+        "reproduction": "Replay real roadWarm50 controls through Roma van impact frame 1700; hold ShiftLeft 25 ticks, apply pad.forward=0.03 for frames 1726-1727, then neutral. 0.03 maps to about 1.32 CSS px at the test pad radius 44.16 px, above the 1 px stick dead zone.",
+        "pureNeutral": {
+          "frame1726": {
+            "frame": 1726,
+            "forward": 0,
+            "speed": 5.704958190282771,
+            "impact": 0.006666666666666758,
+            "recovering": true,
+            "ax": -7.6150931142595235,
+            "impulse": 0,
+            "phase": "free"
+          },
+          "frame1727": {
+            "frame": 1727,
+            "forward": 0,
+            "speed": 5.578016067731955,
+            "impact": 0,
+            "recovering": true,
+            "ax": -7.616527353048506,
+            "impulse": 0,
+            "phase": "free"
+          },
+          "endFrame1770": {
+            "speed": 0,
+            "gap": 0.05488074781582197
+          }
+        },
+        "slightVerticalAxis": {
+          "frame1726": {
+            "frame": 1726,
+            "forward": 0.03,
+            "speed": 5.920894459906878,
+            "impact": 0.006666666666666758,
+            "recovering": true,
+            "ax": 5.341083063186876,
+            "impulse": 0,
+            "phase": "free"
+          },
+          "frame1727": {
+            "frame": 1727,
+            "forward": 0.03,
+            "speed": 5.994935393628514,
+            "impact": 0,
+            "recovering": false,
+            "ax": 4.442456023298734,
+            "impulse": 0,
+            "phase": "free"
+          },
+          "neutralFrame1728": {
+            "frame": 1728,
+            "forward": 0,
+            "speed": 5.983178702034418,
+            "impact": 0,
+            "recovering": false,
+            "ax": -0.7054014956454993,
+            "impulse": 0,
+            "phase": "free"
+          },
+          "endFrame1770": {
+            "speed": 5.496207037033599,
+            "gap": 1.1892387327128118
+          }
+        },
+        "consequence": "A barely displaced steering thumb leaves the car moving at 5.50 m/s after 45 ticks, while the same collision with exact neutral stops. Release behaviour is discontinuous around zero."
+      }
+    ],
+    "observations": {
+      "earlyExactNeutral": "With gas for 25 ticks after the hit and exact neutral, contact phase is free and impulse zero at frame 1726, but impact timer 0.0067 s keeps recovery braking at -7.615 m/s2. At 30 ticks of gas, impact timer has expired and inertia coasts at about -0.72 m/s2. This may be intentional 0.44 s safety hold, but is a remaining abrupt lift case.",
+      "repeatedHit": {
+        "placement": {
+          "seed": 6603,
+          "x": 46.4,
+          "z": 10.76,
+          "yaw": 0.57654
+        },
+        "firstHit": {
+          "frame": 1700,
+          "seed": 6602,
+          "impulse": 890.4467067231374,
+          "damage": 0.0021071185475269294,
+          "speed": 3.266197453584755
+        },
+        "secondHit": {
+          "frame": 1800,
+          "seed": 6603,
+          "impulse": 11737.019536579739,
+          "damage": 0.49755408753835645,
+          "speed": 4.735290036462359
+        },
+        "release": {
+          "frame": 1851,
+          "speed": 3.035696384868333,
+          "impact": 0,
+          "recovering": true,
+          "impulse": 0,
+          "seed": 6603,
+          "ax": -7.993789552205428
+        },
+        "stop": {
+          "frame": 1880,
+          "speed": 0,
+          "impact": 0,
+          "recovering": false,
+          "impulse": 0,
+          "seed": 6603,
+          "ax": 0
+        },
+        "result": "second physical parked-van hit re-armed latch; neutral release braked to zero"
+      },
+      "reverse": "The existing reverse test and bounded early_reverse replay match rack through stop, held BrakeReverse, and final release; no regression observed.",
+      "handbrake": {
+        "inputBoundary": "Direct DriverInput handbrake plus throttle, not wired by current Pages UI",
+        "rack": {
+          "name": "gas_handbrake",
+          "mode": "rack",
+          "hits": [
+            {
+              "frame": 1700,
+              "impulse": 890.4467067231374,
+              "damage": 0.0021071185475269294
+            },
+            {
+              "frame": 1703,
+              "impulse": 155.201704476858,
+              "damage": 0.0021071185475269294
+            }
+          ],
+          "releases": [
+            {
+              "frame": 1736,
+              "ax": -9.793294976413643,
+              "speed": 5.16874713254647,
+              "recovering": true
+            }
+          ],
+          "final": {
+            "speed": 0,
+            "damage": 0.0021071185475269294,
+            "gap": 0.054882693805012206
+          },
+          "minGap": 0.018258041045505102,
+          "maxYaw": 0.5765427571836851
+        },
+        "inertia": {
+          "name": "gas_handbrake",
+          "mode": "inertia",
+          "hits": [
+            {
+              "frame": 1700,
+              "impulse": 890.4467067231374,
+              "damage": 0.0021071185475269294
+            },
+            {
+              "frame": 1703,
+              "impulse": 155.201704476858,
+              "damage": 0.0021071185475269294
+            }
+          ],
+          "releases": [
+            {
+              "frame": 1736,
+              "ax": -4.448566288054984,
+              "speed": 5.257825944019114,
+              "recovering": false
+            }
+          ],
+          "final": {
+            "speed": 2.237906219738701,
+            "damage": 0.0021071185475269294,
+            "gap": 1.7695699736758996
+          },
+          "minGap": 0.018258041045505102,
+          "maxYaw": 0.5765429262207986
+        },
+        "risk": "Throttle can clear recovering while handbrake is held because the release predicate does not inspect request.handbrake; a later handbrake-only step decelerates less than rack."
+      },
+      "steering": {
+        "controls": "After 30 ticks of post-impact throttle, release with right=-1,-0.5,0.5,1 for 50 ticks",
+        "summary": [
+          {
+            "right": -1,
+            "mode": "rack",
+            "minGap": 0.03184619218977769,
+            "newImpulseCount": 0,
+            "endSpeed": 0,
+            "endYaw": 0.7576678274292716
+          },
+          {
+            "right": -1,
+            "mode": "inertia",
+            "minGap": 0.03049798569128459,
+            "newImpulseCount": 0,
+            "endSpeed": 5.396396580933568,
+            "endYaw": 1.087437426752845
+          },
+          {
+            "right": -0.5,
+            "mode": "rack",
+            "minGap": 0.041681371540693846,
+            "newImpulseCount": 0,
+            "endSpeed": 0,
+            "endYaw": 0.6501209494320945
+          },
+          {
+            "right": -0.5,
+            "mode": "inertia",
+            "minGap": 0.042637865657029206,
+            "newImpulseCount": 0,
+            "endSpeed": 5.742876211831221,
+            "endYaw": 0.744317235807862
+          },
+          {
+            "right": 0.5,
+            "mode": "rack",
+            "minGap": 0.04909971099091326,
+            "newImpulseCount": 0,
+            "endSpeed": 0,
+            "endYaw": 0.5029625151736234
+          },
+          {
+            "right": 0.5,
+            "mode": "inertia",
+            "minGap": 0.04047527457560207,
+            "newImpulseCount": 0,
+            "endSpeed": 5.742876218206518,
+            "endYaw": 0.4087662367192754
+          },
+          {
+            "right": 1,
+            "mode": "rack",
+            "minGap": 0.016228818667415545,
+            "newImpulseCount": 0,
+            "endSpeed": 0,
+            "endYaw": 0.3954156238892564
+          },
+          {
+            "right": 1,
+            "mode": "inertia",
+            "minGap": 0.006834909140283951,
+            "newImpulseCount": 0,
+            "endSpeed": 5.396396584706795,
+            "endYaw": 0.06564602421485077
+          }
+        ],
+        "result": "No additional impulse above 100 Ns or sampled overlap; this only covers these fixed controls and placements."
+      },
+      "cold": "Existing test compares rack and inertia exactly at 10, 30, 50 km/h on dry/wet cold starts, stops, turn, release, and top speed."
+    },
+    "recommendation": "Keep Pages default rack. Define the intended post-impact coast threshold from actual driver input and collision state, then add a regression for slight vertical touch-axis drift during an early throttle release. Re-run a rendered road and device acceptance before changing default."
+  },
+  "afterSafetyReview": {
+    "scope": "Independent read-only review of current afterlight worktree against private HEAD aca6b37; sealed candidate build 914cb756708e7bc7b8d5",
+    "verdict": "Approved with minor notes",
+    "blockers": [],
+    "advisories": [
+      {
+        "severity": "minor",
+        "location": "src/render/motor-camera.ts:226-258",
+        "detail": "The full reverse camera target begins at speed below -0.2 m/s even when reverseHeld is false. A brief post-impact rollback may lower the aim and extend the arm; the new camera tests exercise deliberate reverse and stopped preview, not this rollback boundary. This is a visual acceptance check, not a demonstrated release blocker."
+      }
+    ],
+    "evidence": [
+      "src/gameplay-profile.ts:14-20 and src/main.ts:155-163 select the new inertia mode for Pages; the rack override remains available.",
+      "src/sim/street-drive.ts:135-136 retains post-impact braking while recovering without command; lines 191-195 require powered accepted travel and a free contact phase before powerClear.",
+      "src/sim/parking-impact.ts:82-103 binds recovery to the last struck target, tracks powered travel and separation; lines 184 and 281 restart recovery on a second qualifying hit.",
+      "src/ui/pedals.ts:25-38 preserves the 0.26 s stopped hold for BrakeReverse; lines 41-60 reject pad vertical drift below 0.05 without removing deliberate held reverse.",
+      "src/main.ts:644-649 passes the real BrakeReverse held state to the camera and excludes simultaneous other drive buttons.",
+      "node --test tests/inertia-coast.test.mjs: 11 passed, 0 failed; includes stop, reverse, deadzone, second-hit and handbrake cases.",
+      "node --test tests/parking-framing.test.mjs: 4 passed, 0 failed; includes stopped preview, reverse easing, wall and covered bay cases.",
+      "npm run typecheck passed; git diff --check passed."
+    ],
+    "limits": [
+      "No browser, physical-device, or visual acceptance performed under delegated scope.",
+      "The candidate ID is a sealed build ID, not a local Git revision; reviewed changed worktree bytes against aca6b37."
+    ]
+  }
+}

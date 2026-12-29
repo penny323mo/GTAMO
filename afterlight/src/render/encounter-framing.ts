@@ -1,7 +1,7 @@
 import type {Vec3} from '../sim/physics.ts'
 import {clamp} from '../world/types.ts'
 
-type Look=Readonly<{yaw:number;pitch:number}>
+type Look=Readonly<{yaw:number;pitch:number;dragOrigin?:number}>
 export type FramedLook=Look&{
   readonly returnTo?:Look
   readonly opponent?:Readonly<Vec3>
@@ -39,6 +39,7 @@ export class EncounterFraming{
   private pitch=0
   private priorYaw?:number
   private priorPitch=0
+  private dragOrigin=0
   private manual=0
   private grace=0
   private side=0
@@ -52,13 +53,19 @@ export class EncounterFraming{
 
   reset(){
     this.priorYaw=undefined
+    this.dragOrigin=0
     this.opponent=undefined
     this.yaw=this.pitch=this.manual=this.grace=this.side=0
   }
   update(dt:number,player:Readonly<Vec3>,look:Look,other:Readonly<Vec3>|undefined,aspect:number):FramedLook{
     dt=Number.isFinite(dt)?clamp(dt,0,.1):0
+    // Controls has already incorporated the last visible shoulder angle
+    // on the first drag delta. Adding it here again can swing the orbit
+    // through an obstacle, then undo that false turn when assistance ends.
+    const rebased=look.dragOrigin!==undefined&&look.dragOrigin!==this.dragOrigin
+    if(rebased){this.dragOrigin=look.dragOrigin!;this.yaw=0}
     const drag=this.priorYaw!==undefined&&
-      (Math.abs(wrap(look.yaw-this.priorYaw))>1e-7||Math.abs(look.pitch-this.priorPitch)>1e-7)
+      (rebased||Math.abs(wrap(look.yaw-this.priorYaw))>1e-7||Math.abs(look.pitch-this.priorPitch)>1e-7)
     this.priorYaw=look.yaw;this.priorPitch=look.pitch
     if(drag){
       // Freeze only the assistance. Raw drag deltas pass through immediately.

@@ -16,6 +16,9 @@ export class Controls {
   readonly orbit=new DriverLook()
   private inCar=false
   private firstDrag=false
+  // Bump once per touch that takes over an already framed yaw. The
+  // simulation may consume several pointer moves together.
+  dragOrigin=0
   visibleYaw?:number
   // A new gesture is relative to the last presented street frame, not
   // the orbit before combat assistance. Don't rotate a held direction
@@ -115,7 +118,10 @@ export class Controls {
       else{
         // The unassisted yaw can be on the far side of the camera after
         // passing a wall. Start at the last rendered sightline instead.
-        if(this.firstDrag&&this.visibleYaw!==undefined)this.yaw=this.visibleYaw
+        if(this.firstDrag&&this.visibleYaw!==undefined){
+          this.yaw=this.visibleYaw
+          this.dragOrigin++
+        }
         this.stickView=undefined
         this.yaw-=dx*.006*this.lookSpeed
         this.pitch=clamp(this.pitch+dy*.004*this.lookSpeed,-.25,.88)

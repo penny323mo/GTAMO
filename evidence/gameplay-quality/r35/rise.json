@@ -1,0 +1,326 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "standN52",
+      "build": "08f87b2c2a2746d88dde",
+      "started": "2026-12-29T11:47:41.589Z",
+      "script": "40dcc1497f85e47cc3a0fca0eb9eea7affce173309188c8d0abcdf837b8ade3e",
+      "video": "afterlight/output/gameplay-quality/round-35/before.mp4",
+      "sha256": "602021f637100fc22c8b813af51367cfa354ea14aa76882961c3b2f584be25f6",
+      "seconds": 38.32,
+      "inputs": 194,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2106,
+      "observedFps": 60.04,
+      "ms": {
+        "median": 16.7,
+        "p95": 18,
+        "p99": 19.4,
+        "max": 26.7
+      },
+      "action": "replay"
+    },
+    {
+      "trial": "standC52",
+      "build": "914cb756708e7bc7b8d5",
+      "started": "2026-12-29T11:50:57.297Z",
+      "script": "64561e4bca4ce2106ef9e5628861bbac882612ffb4b03978df73ad3c31b6fb85",
+      "video": "afterlight/output/gameplay-quality/round-35/after.mp4",
+      "sha256": "54c13642ab00fa01eaf62c56688830fbae0a2a9d572abf8c245e448040fdf9c4",
+      "seconds": 38.4,
+      "inputs": 194,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2105,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.4,
+        "p99": 19.2,
+        "max": 25.7
+      },
+      "action": "replay"
+    }
+  ],
+  "played": [
+    {
+      "file": "standN52/replay.mp4",
+      "seconds": 38.32,
+      "rate": 1,
+      "total": 958,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "standC52/replay.mp4",
+      "seconds": 38.4,
+      "rate": 1,
+      "total": 960,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-35/rise.mp4",
+    "sha256": "82098d2c881820b5bdbf7c80f89fc930e50ea22c519107b480c421c0c8e1bdfb",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 2
+    },
+    "windowOffsets": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ]
+  },
+  "summary": [
+    {
+      "id": "standN52",
+      "target": 1414925908,
+      "visible": 18,
+      "contactTime": [
+        1.917,
+        3,
+        4.4,
+        5.8,
+        11.283,
+        12.717,
+        14.15
+      ],
+      "commands": 86,
+      "touchDriftTicks": [
+        0,
+        3
+      ],
+      "manualRequested": -49.8473,
+      "manualDisplayedOrigin": -49.8473,
+      "danger": 0,
+      "start": 44.5505,
+      "end": 9.5101,
+      "arcPeakDegSec": 169.2488,
+      "startSec": 17.05,
+      "endSec": 17.3,
+      "loweringSec": 0.25
+    },
+    {
+      "id": "standC52",
+      "target": 1414925908,
+      "visible": 18,
+      "contactTime": [
+        1.917,
+        3,
+        4.4,
+        5.8,
+        11.283,
+        12.717,
+        14.15
+      ],
+      "commands": 86,
+      "touchDriftTicks": [
+        0,
+        1
+      ],
+      "manualRequested": -49.8473,
+      "manualDisplayedOrigin": -49.8473,
+      "danger": 0,
+      "start": 44.5505,
+      "end": 9.5101,
+      "arcPeakDegSec": 169.2488,
+      "startSec": 17.05,
+      "endSec": 17.3,
+      "loweringSec": 0.25
+    }
+  ],
+  "setup": "Touch input from title; kick, wait and swipe at the tree to watch the same resident recover. One 145 px look around a stationary player. All 7 contact ages match. The clip is too occluded for a numerical foot placement claim.",
+  "instrumentedRig": {
+    "residentId": 1414925908,
+    "evidence": "Trace-matched StreetLife and Encounters reconstruction. The camera in the original 25 fps gameplay turns away for part of the get-up. The 60 fps side-by-side uses the two reconstructed skeletons in a neutral scene.",
+    "traceSha256": "c5e5bd09952aaed430fe3dbf949fa31cfef25e554037be76405b76a018c3dc16",
+    "videoSourceSha256": "c85482c391dfa1d60acf7e3dfcb1916257dfe6b1cd150c5fea7736cc9866322b",
+    "observedTraceFrames": 369,
+    "ticks": 1474,
+    "sameResidentObjects": 1,
+    "sameRigObjects": 1,
+    "namedPositionErrorM": 0,
+    "namedPoseMismatches": 0,
+    "times": [
+      {
+        "tick": 677,
+        "age": 11.28333,
+        "hp": 38,
+        "x": 38.89,
+        "z": -11.5,
+        "action": "idle",
+        "pose": "hit",
+        "headAboveStreetM": 1.3862593036033948
+      },
+      {
+        "tick": 763,
+        "age": 12.71667,
+        "hp": 16,
+        "x": 38.89,
+        "z": -11.5,
+        "action": "idle",
+        "pose": "hit",
+        "headAboveStreetM": 1.3325254630658039
+      },
+      {
+        "tick": 849,
+        "age": 14.15,
+        "hp": 0,
+        "x": 38.89,
+        "z": -11.5,
+        "action": "idle",
+        "pose": "down",
+        "headAboveStreetM": 1.337920937196278
+      },
+      {
+        "tick": 920,
+        "age": 15.33333,
+        "hp": 0,
+        "x": 38.89,
+        "z": -11.5,
+        "action": "idle",
+        "pose": "down",
+        "headAboveStreetM": 0.22814811640356691
+      },
+      {
+        "tick": 965,
+        "age": 16.08333,
+        "hp": 0,
+        "x": 38.89,
+        "z": -11.5,
+        "action": "idle",
+        "pose": "down",
+        "headAboveStreetM": 0.42509228260582455
+      },
+      {
+        "tick": 990,
+        "age": 16.5,
+        "hp": 0,
+        "x": 38.89,
+        "z": -11.5,
+        "action": "idle",
+        "pose": "down",
+        "headAboveStreetM": 0.7373257438915306
+      },
+      {
+        "tick": 1019,
+        "age": 16.98333,
+        "hp": 30,
+        "x": 38.89,
+        "z": -11.5,
+        "action": "idle",
+        "pose": null,
+        "headAboveStreetM": 1.400821739505569
+      },
+      {
+        "tick": 1154,
+        "age": 19.23333,
+        "hp": 50,
+        "x": 38.91583333333333,
+        "z": -11.5,
+        "action": "walk",
+        "pose": null,
+        "headAboveStreetM": 1.3964180421516499
+      },
+      {
+        "tick": 1209,
+        "age": 20.15,
+        "hp": 60,
+        "x": 40.336666666666666,
+        "z": -11.5,
+        "action": "walk",
+        "pose": null,
+        "headAboveStreetM": 1.3791552763655552
+      },
+      {
+        "tick": 1473,
+        "age": 24.55,
+        "hp": 46,
+        "x": 47.05333333333327,
+        "z": -11.5,
+        "action": "idle",
+        "pose": "hit",
+        "headAboveStreetM": 1.371662309885346
+      }
+    ],
+    "sweepTicksInclusive": [
+      1019,
+      1034
+    ],
+    "before": {
+      "peakTreadMm": 47.2051,
+      "sumSmallerTreadMm": 187.569,
+      "bothShoesAir": 0,
+      "leftRightAir": [
+        0,
+        0
+      ]
+    },
+    "after": {
+      "peakTreadMm": 1.9902,
+      "sumSmallerTreadMm": 0,
+      "bothShoesAir": 0,
+      "leftRightAir": [
+        7,
+        7
+      ]
+    },
+    "metric": "For each shoe with all tread vertices below 12 mm on consecutive samples, take the largest corresponding vertex horizontal shift. Otherwise zero. Sum the smaller of each pair across the turn to detect simultaneous sliding.",
+    "video": {
+      "first": 1019,
+      "last": 1034,
+      "changed": 16,
+      "qa": {
+        "maxAnkle": 0,
+        "maxFootMatrix": 0,
+        "maxJointMatrix": 0,
+        "checked": 756,
+        "backend": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "modelType": [
+          "SkinnedMesh",
+          "SkinnedMesh"
+        ],
+        "chromiumVersion": "161.0.8219.4",
+        "physicalDevice": false,
+        "checksFile": "matrix-checks.json",
+        "checksSha256": "6c783a2988c0608e7008f370a0b1643096cc13254ced0c482d87d27fde961efa"
+      }
+    },
+    "scope": "The take and route are unchanged. Use the existing footstep IK only after a completed rise during a long browsing pause. Test-only fixture includes mirrored sides, repeated display frames, a short pause and a legal immediate punch.",
+    "checks": {
+      "baselineRed": 3,
+      "baselinePass": 2,
+      "typecheck": true,
+      "targetedPass": 96,
+      "targetedFail": 0,
+      "patchRoundTrip": true
+    },
+    "sha256": {
+      "recover51.patch": "292d01164d3570b638d25ff3c7cb84f1c503edafabc867f22eab7d1e5c179ca5",
+      "recover51-1x.mp4": "47d2bec3bc603655381b3c24cfd9686eded2c262ac611cdf8ec807cfa3b39a8d",
+      "tests-final.log": "3370acf7e746129a6c2a3acb1cebbe8219cd9e49b15fcbb33c1c85d93678f894",
+      "red-final.log": "2f088999e7ef7b1387fc13377d05e1d4006581df96e0c9024ee9a72be80d2411",
+      "tsc-final.log": "981f1c630ff3e5ab6ff201555ed89081ae7a9cbaefcc92955b2ded886e2caed9",
+      "reel/after.log": "26d78b7187c61a45d9d1f36a03d555de95ea7f2f479fe92ead5fac393e7471a0",
+      "reel/before.log": "b849d14d060223f327fde960ab39984527dc32d93d374283c98e4eb399a67dd8",
+      "reel/before-metrics.json": "bcbdd16f5d2116c4754fb4e28ded0fff3689c78f897fb93f8bac2b6f95308e0e",
+      "reel/after-metrics.json": "63cbc1c7c8566a9153738c401bd366b283a52276b408349f134bbcfa04368701"
+    }
+  },
+  "limitation": "The tread distances here come from an isolated instrumented rig replay and are not read from screen pixels. In the scene, an unexpected camera plunge of 169 deg/s in 0.25 s hides the attempted change. No quality credit."
+}

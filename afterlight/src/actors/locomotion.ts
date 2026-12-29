@@ -1,3 +1,4 @@
+import type {AnchorMotion} from '../sim/anchor-motion.ts'
 import {runningHips,runningShoe,runTarget} from './travel-run.ts'
 import {travelAt,type travelPlayer} from './travel.ts'
 import type {FootClearance} from './foot-clearance.ts'
@@ -10,7 +11,7 @@ export type GroundSample=((x:number,z:number)=>number|undefined|null)&{
 }
 export type MotionInput={
   /** Controller-owned, collision-resolved timing. The pose never drives it. */
-  groundTravel?:Readonly<{clip?:string;phase:number;pivoting?:boolean}>
+  groundTravel?:Readonly<{clip?:string;phase:number;pivoting?:boolean;anchor?:AnchorMotion}>
   time:number;speed:number;phase?:number
   /** Residents take shorter steps between kerbs than on an open pavement. */
   crossing?:boolean

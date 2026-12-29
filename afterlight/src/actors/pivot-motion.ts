@@ -37,7 +37,8 @@ export class PivotMotion {
  advance(m:Motion,state:PersonState,dt:number,dx:number,dz:number,turn:number){
   if(!dt||state.phase!==undefined){this.reset();return}
   const clip=state.groundTravel?.clip
-  const free=!state.ready&&!state.reacting&&state.action!=='run'
+  const sprint=state.groundTravel?.anchor?.event?.pivotSprint
+  const free=!state.ready&&!state.reacting&&(state.action!=='run'||sprint)
   const swept=Math.hypot(dx,dz)>.00001
   const heading=Math.atan2(dx,dz)
   const marker=state.groundTravel?.pivoting

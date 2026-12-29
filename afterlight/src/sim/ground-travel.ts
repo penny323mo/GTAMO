@@ -1,4 +1,5 @@
 import {pivotFraction,pivotSeconds} from './pivot-arc.ts'
+import {AnchorMotion} from './anchor-motion.ts'
 import {rootSpeed} from './pace-keys.ts'
 
 type Action=keyof typeof rootSpeed
@@ -25,6 +26,7 @@ function progress(id:Action,t:number){
  * gets the actual requested velocity exactly once. A corner transfers weight
  * to the new foot before accelerating out along the live stick direction. */
 export class GroundTravel {
+ anchor?:AnchorMotion
  x=0
  z=0
  clip?:Action
@@ -41,10 +43,11 @@ export class GroundTravel {
  private pivotZ=0
  private pivotOrigin=0
  private pivotAngle=0
- get pivotYaw(){return this.pivoting?this.pivotOrigin+this.pivotAngle*pivotFraction(this.phase):undefined}
- get pivoting(){return !!(this.pivotX||this.pivotZ)}
+ get pivotYaw(){return this.anchor?.event?.yaw??(this.pivoting?this.pivotOrigin+this.pivotAngle*pivotFraction(this.phase):undefined)}
+ get pivoting(){return this.anchor?.event?.clip==='B1'||!!(this.pivotX||this.pivotZ)}
 
  reset(){
+   this.anchor?.cancel('reset')
    this.clip=undefined
    this.pivotX=this.pivotZ=0
    this.elapsed=this.phase=this.duration=this.target=this.blend=0
@@ -56,10 +59,21 @@ export class GroundTravel {
    this.duration=seconds
    this.startX=x;this.startZ=z
  }
- solve(x:number,z:number,dx:number,dz:number,dt:number,pivotFrom?:number){
+ solve(x:number,z:number,dx:number,dz:number,dt:number,pivotFrom?:number,origin?:{x:number;z:number;yaw:number}){
    const v=Math.hypot(x,z),goal=Math.hypot(dx,dz)
    const wanted=goal>1e-5
    const ux=wanted?dx/goal:0,uz=wanted?dz/goal:0
+   if(origin){
+     const anchor=this.anchor??=new AnchorMotion(),prior=anchor.event
+     const event=anchor.request(origin,x,z,dx,dz,dt)
+     if(event){
+       this.clip=event.clip;this.phase=event.phase
+       this.x=event.requestX/dt;this.z=event.requestZ/dt
+       this.aimX=ux;this.aimZ=uz;this.target=goal
+       return
+     }
+     if(prior){this.clip=undefined;this.phase=0;this.target=prior.cancelled?0:goal}
+   }else this.anchor=undefined
    // The 143_32 turn has two small support exchanges before push-off.
    // Keep every displacement on the normal swept path, including tick one.
    // Compare against the original ray so slow changes of mind can cancel too.

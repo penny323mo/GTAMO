@@ -6,7 +6,10 @@ import {streetProfile} from '../src/gameplay-profile.ts'
 test('the Pages release boots the street setup without a query or saved appearance change',()=>{
  const params=new URLSearchParams()
  const page=streetProfile(params,false,true)
- assert.deepEqual(page,{figure:'natural',motion:'N',pace:'recorded',vehicle:'rack',strike:'cmu',response:'brace',vault:'step'})
+ const rack={figure:'natural',motion:'N',pace:'recorded',vehicle:'rack',strike:'cmu',response:'brace',vault:'step'}
+ assert.deepEqual(streetProfile(new URLSearchParams('vehicle=rack'),false,true),rack)
+ assert.deepEqual(streetProfile(new URLSearchParams('vehicle=inertia'),false,true),{...rack,vehicle:'inertia'})
+ assert.deepEqual(page,{...rack,vehicle:'touring'})
  assert.equal(params.size,0)
  assert.deepEqual(streetProfile(new URLSearchParams('figure=ink&motion=A&vehicle=prior&pace=direct&strike=prior&response=prior&vault=prior'),false,true),
   {figure:'ink',motion:'A',pace:'direct',vehicle:'prior',strike:'prior',response:'prior',vault:'prior'})

@@ -11,6 +11,8 @@ export type WalkInput={
   groundResponse?:'direct'|'combat'|'capture'
   /** Pair the captured near-standstill half turn with its push-off. */
   pivot?:boolean
+  /** Share the last posed stance with the next recorded sweep. */
+  anchor?:boolean
 }
 export const approach=(value:number,goal:number,max:number)=>value+clamp(goal-value,-max,max)
 export const wrap=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle))
@@ -173,7 +175,7 @@ export class Walker {
         // as far as a standing jump with the same stick displacement.
         if(dot>=0&&speed<2.2*Math.hypot(vx,vz)){this.vx=vx*2.2;this.vz=vz*2.2}
       }else if(grounded&&capture){
-        this.travel.solve(this.vx,this.vz,vx*target,vz*target,dt,input.pivot&&!input.run?this.yaw:undefined)
+        this.travel.solve(this.vx,this.vz,vx*target,vz*target,dt,input.pivot&&!input.run?this.yaw:undefined,input.anchor?this:undefined)
         this.vx=this.travel.x;this.vz=this.travel.z
       }else if(grounded){
         // Solve the two axes together. Idle is immediate in physics while
@@ -209,15 +211,17 @@ export class Walker {
     else if(this.vy>0&&move.y<this.vy*dt-.001||this.vy<0&&move.y>this.vy*dt+.001)this.vy=0
     if(this.lowerGround!==undefined||landedAboveRoad)this.resolveTop()
     this.speed=Math.hypot(move.x,move.z)/dt
-    if(capture&&grounded&&!launch&&this.speed+.01<Math.hypot(this.vx,this.vz)){
+    const blocked=this.travel.anchor?.resolve(move,dt)
+    if(capture&&grounded&&!launch&&(blocked||this.speed+.01<Math.hypot(this.vx,this.vz))){
       // Collision consumes the blocked part of the request. Never store it
       // across frames, including a release while leaning against a wall.
       this.travel.reset()
-      this.vx=move.x/dt;this.vz=move.z/dt
+      if(blocked&&!this.movingInput)this.vx=this.vz=0
+      else{this.vx=move.x/dt;this.vz=move.z/dt}
     }
     // Classify actual movement after collision, with a small gap on deceleration.
     const runThreshold=this.action==='run'?2.85:3
-    const reversing=direct&&this.movingInput&&this.speed>.001&&Math.hypot(this.vx,this.vz)<.1
+    const reversing=this.travel.anchor?.event?.kind==='reverse'||direct&&this.movingInput&&this.speed>.001&&Math.hypot(this.vx,this.vz)<.1
     this.action=this.y>this.ground+.01?'jump':this.speed>runThreshold?'run':this.speed>.1||reversing?'walk':'idle'
     this.phase=this.action==='jump'?clamp((5.7-this.vy)/11.4,0,1):0
   }

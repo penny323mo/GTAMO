@@ -1,0 +1,276 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "trials": [
+    {
+      "id": "runout54",
+      "build": "2b03aeaae4c4015e28f3",
+      "video": "afterlight/output/gameplay-quality/round-40/bus-before.mp4",
+      "sha256": "d6ee06e36849e594de0ab2491ed0914e9c964fc75e641edc1be135690709e4a7",
+      "seconds": 35,
+      "complete": false,
+      "originalFailure": "Full loss assertion not reached by this impact",
+      "speedAtLastTick": 0,
+      "damage": 0.8380202444889497,
+      "passiveTravelX": 3.0799584097954806,
+      "reverseGear": "N",
+      "reverseSpeed": 0,
+      "reverseTravel": 0.6978507957929827
+    },
+    {
+      "id": "bus56",
+      "build": "d779bdfa70ffa572aea4",
+      "video": "afterlight/output/gameplay-quality/round-40/bus-after.mp4",
+      "sha256": "b42a4069bba951432f43763da6dcc4b3c6b7e6cdaad99ec67127b5d91b15936a",
+      "seconds": 32.88,
+      "complete": false,
+      "originalFailure": "Full loss assertion not reached by this impact",
+      "speedAtLastTick": 0,
+      "damage": 0.8363397567404751,
+      "passiveTravelX": 0,
+      "reverseGear": "R",
+      "reverseSpeed": -0.9919879497552734,
+      "reverseTravel": 0.8777626585648772
+    },
+    {
+      "id": "junction55",
+      "build": "2b03aeaae4c4015e28f3",
+      "video": "afterlight/output/gameplay-quality/round-40/slope-before.mp4",
+      "sha256": "878ca56aafce61075d938da8b8e270144f137a1b74131c32117dce4d0a4bc984",
+      "seconds": 63.88,
+      "complete": false,
+      "originalFailure": "Timeout waiting for a real stop",
+      "speedAtLastTick": 0.0008931284014154348,
+      "damage": 0,
+      "passiveTravelX": null
+    },
+    {
+      "id": "slope56",
+      "build": "d779bdfa70ffa572aea4",
+      "video": "afterlight/output/gameplay-quality/round-40/slope-after.mp4",
+      "sha256": "6c835d7dc758bbe0473841d9096c4eba7b3922679fc0953992e0a6350b937c24",
+      "seconds": 58.8,
+      "complete": false,
+      "originalFailure": "Full loss assertion not reached by this impact",
+      "speedAtLastTick": 0,
+      "damage": 0,
+      "passiveTravelX": -0.0036259333573980257,
+      "reverseGear": "R",
+      "reverseSpeed": -2.1127624744516744,
+      "reverseTravel": 2.3339581072387614
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-40/bus.mp4",
+    "sha256": "b599f8780fed325c2218cafca9311d9f61e14729130331165b7599a7ec0c4717",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 24
+    },
+    "windowOffsets": [
+      27,
+      28,
+      29,
+      31,
+      22,
+      23,
+      22,
+      22,
+      22,
+      24,
+      24,
+      24
+    ]
+  },
+  "played": [
+    {
+      "file": "runout54/crash.mp4",
+      "seconds": 35,
+      "rate": 1,
+      "total": 875,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "bus56/crash.mp4",
+      "seconds": 32.88,
+      "rate": 1,
+      "total": 822,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "matched": [
+    [
+      {
+        "timing": "fixed",
+        "impact": 1512,
+        "stop": 1732,
+        "reverse": 1741,
+        "release": 1859,
+        "finish": 1860,
+        "incoming": 16.74571927393754,
+        "damage": 0.8380202444901115,
+        "lossBeforeStop": 3.0799584097952817,
+        "lastRecovery": 1512,
+        "forwardAtCompression": 4.146624632000528,
+        "heldRecovery": false,
+        "early": "loading",
+        "reverseObserved": 0,
+        "retreat": 0.6978498882420183,
+        "relaunch": 0.8710629748966312,
+        "rebound": -1.8844775466484625,
+        "fullBodyTravel": 3.3465292423296944,
+        "minRear": 0.02429301505032111,
+        "minFront": 0.0320156272234815,
+        "maxGrip": 0.9999999789545716,
+        "trafficHits": [
+          [
+            1512,
+            1
+          ],
+          [
+            1850,
+            5
+          ],
+          [
+            1858,
+            5
+          ],
+          [
+            1859,
+            5
+          ]
+        ],
+        "maxDX": 1.5702994460298214e-11,
+        "maxDV": 5.762217369920108e-10
+      },
+      {
+        "timing": "adaptive",
+        "impact": 1512,
+        "stop": 1732,
+        "reverse": 1741,
+        "release": 1859,
+        "finish": 1860,
+        "incoming": 16.74571927393754,
+        "damage": 0.8380202444901115,
+        "lossBeforeStop": 3.0799584097952817,
+        "lastRecovery": 1512,
+        "forwardAtCompression": 4.146624632000528,
+        "heldRecovery": false,
+        "early": "loading",
+        "reverseObserved": 0,
+        "retreat": 0.6978498882420183,
+        "relaunch": 0.8710629748966312,
+        "rebound": -1.8844775466484625,
+        "fullBodyTravel": 3.3465292423296944,
+        "minRear": 0.02429301505032111,
+        "minFront": 0.0320156272234815,
+        "maxGrip": 0.9999999789545716,
+        "trafficHits": [
+          [
+            1512,
+            1
+          ],
+          [
+            1850,
+            5
+          ],
+          [
+            1858,
+            5
+          ],
+          [
+            1859,
+            5
+          ]
+        ],
+        "maxDX": 1.5702994460298214e-11,
+        "maxDV": 5.762217369920108e-10
+      }
+    ],
+    [
+      {
+        "timing": "fixed",
+        "impact": 1512,
+        "stop": 1531,
+        "reverse": 1741,
+        "release": 1859,
+        "finish": 1863,
+        "incoming": 16.74571927393754,
+        "damage": 0.8380202444901115,
+        "lossBeforeStop": 0,
+        "lastRecovery": 1530,
+        "forwardAtCompression": 4.146624632000528,
+        "heldRecovery": true,
+        "early": "loading",
+        "reverseObserved": -0.98958261184676,
+        "retreat": 0.8111596117727515,
+        "relaunch": 0.8120699715568094,
+        "rebound": -1.26595343246255,
+        "fullBodyTravel": 0.17245923047534006,
+        "minRear": 0.028840388227254543,
+        "minFront": 0.03110526625553245,
+        "maxGrip": 1,
+        "trafficHits": [
+          [
+            1512,
+            1
+          ],
+          [
+            1863,
+            5
+          ],
+          [
+            1917,
+            1
+          ]
+        ],
+        "maxDX": 3.17406988947846,
+        "maxDV": 1.7816956762046594
+      },
+      {
+        "timing": "adaptive",
+        "impact": 1512,
+        "stop": 1531,
+        "reverse": 1540,
+        "release": 1658,
+        "finish": 1667,
+        "incoming": 16.74571927393754,
+        "damage": 0.8380202444901115,
+        "lossBeforeStop": 0,
+        "lastRecovery": 1530,
+        "forwardAtCompression": 4.146624632000528,
+        "heldRecovery": true,
+        "early": "loading",
+        "reverseObserved": -0.98958261184676,
+        "retreat": 0.8365462196292413,
+        "relaunch": 0.8365462196292555,
+        "rebound": -1.26595343246255,
+        "fullBodyTravel": 0.17245923047534006,
+        "minRear": 1.1914545675293509,
+        "minFront": 0.0320156272234815,
+        "maxGrip": 1,
+        "trafficHits": [
+          [
+            1512,
+            1
+          ],
+          [
+            1722,
+            1
+          ]
+        ],
+        "maxDX": 3.074638010053306,
+        "maxDV": 2.330703326727749
+      }
+    ]
+  ],
+  "review": "brakeguard56 checked phase, dry and wet contact recovery and the tyre force limits. No full loss or device claim.",
+  "scope": "Same B1 route via live controls. Adaptive steering and workload caused minor variations. Both post-fix runs stopped and reversed. Full damage criterion preserved and unmet, no gameplay credit.",
+  "tests": {
+    "targeted": 86,
+    "failed": 0
+  },
+  "physicalDevice": false,
+  "fullLoss": "UNVERIFIED"
+}

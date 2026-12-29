@@ -94,6 +94,7 @@ export class ChaseCamera {
   private guideArm=0
   private lastReach=0
   private angularSpeed=0
+  private descentSpeed=0
   private clearTime=0
   private drag=0
   private guided=false
@@ -104,7 +105,7 @@ export class ChaseCamera {
   private readonly ahead={x:0,y:0,z:0}
 
   reset(){
-    this.arm=this.drag=this.clearTime=this.angularSpeed=0
+    this.arm=this.drag=this.clearTime=this.angularSpeed=this.descentSpeed=0
     this.guided=this.closeOrbit=this.safe=this.landingLift=false
     this.duelSide=0
   }
@@ -342,7 +343,15 @@ export class ChaseCamera {
     const velocity=automatic&&!settled?this.angularSpeed+clamp(demand-this.angularSpeed,-dt*22,dt*22):0
     const wanted=warm?this.yaw+(automatic?velocity*dt:clamp(offset,-turn,turn)):requested
     const climb=this.landingLift?1.9:3
-    const tilt=warm?this.pitch+clamp(orbitPitch-this.pitch,-climb*dt,climb*dt):orbitPitch
+    // After a close orbit over a car or tree the crest can be held for
+    // several seconds. Start the descent from the last accepted velocity,
+    // not the velocity of an orbit blocked by the obstruction. A fresh
+    // drag, walking or a vault always retains its existing response.
+    const settle=warm&&this.closeOrbit&&!manual&&!opponent&&!this.landingLift&&
+      movement<.0001&&this.pitch>orbitPitch&&dt>0
+    const lower=settle?Math.min(1.13,this.descentSpeed+4.8*dt,
+      Math.sqrt(2*4.8*(this.pitch-orbitPitch))):climb
+    const tilt=warm?this.pitch+clamp(orbitPitch-this.pitch,-lower*dt,climb*dt):orbitPitch
     // Keep the boom pulled in until it clears the roof. Extending it
     // while tilted creates a crane shot and a second drop on the far side.
     const end=warm?Math.max(this.arm-dt*7,near):near
@@ -392,6 +401,7 @@ export class ChaseCamera {
         if(warm?intersects(box,eye,last,last.y,last.y,radius):intersects(box,eye,eye,eye.y,eye.y,radius))return false
       }
       this.angularSpeed=automatic?clamp(angle(yaw-this.yaw)/dt,-2.42,2.42):0
+      this.descentSpeed=settle?clamp((this.pitch-pitch)/dt,0,lower):0
       this.yaw=yaw;this.pitch=pitch;this.arm=arm;this.safe=true
       // A clear body silhouette does not imply that the parallel,
       // off-centre focal ray clears a diagonal parked car. Keep the

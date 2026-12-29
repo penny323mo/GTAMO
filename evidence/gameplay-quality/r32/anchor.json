@@ -1,0 +1,334 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "source": "aca6b37c5edb5b7e2c9e15736f195eeccc371561",
+  "experiments": "Matched N/T from the same candidate build, N is the unchanged release selection. T shares achieved tread, a root sweep and CMU stop/pivot clocks. No teleport.",
+  "score": {
+    "reviewId": "r32",
+    "evaluated": "2026-12-29T11:42:17.652Z",
+    "previous": 11.8,
+    "current": 11.8,
+    "delta": 0,
+    "weight": 25,
+    "items": [
+      {
+        "id": "A01",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.8,
+        "delta": 0
+      },
+      {
+        "id": "A02",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.8,
+        "delta": 0
+      },
+      {
+        "id": "A03",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A04",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A05",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A06",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A07",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.8,
+        "delta": 0
+      },
+      {
+        "id": "A08",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      },
+      {
+        "id": "A09",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r32/anchor.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "Independent pair at normal speed. No discernible difference. Nine movement probes, jump only and no vault. Do not carry this scenario into the formal score."
+  },
+  "footage": [
+    {
+      "trial": "anchorN51",
+      "build": "26f8fbc9af9801729a1c",
+      "started": "2026-12-29T11:32:12.246Z",
+      "script": "7e7ad1aa0daf4f15f84648a43bfe5c792ab408571267c3d52881fa9960cc94a1",
+      "video": "afterlight/output/gameplay-quality/round-32/before.mp4",
+      "sha256": "f26e146f4387ec17e500da88f9b4cf5e4cfed0c59a85c18170f818546e7143bc",
+      "seconds": 35.12,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1921,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.3,
+        "p99": 18.8,
+        "max": 19.5
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 373,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 132,
+        "C5": 62,
+        "CMUSprint1": 299,
+        "CMUSprint2": 167,
+        "CMUStopRun": 319,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      }
+    },
+    {
+      "trial": "anchorT51",
+      "build": "26f8fbc9af9801729a1c",
+      "started": "2026-12-29T11:31:28.776Z",
+      "script": "7e7ad1aa0daf4f15f84648a43bfe5c792ab408571267c3d52881fa9960cc94a1",
+      "video": "afterlight/output/gameplay-quality/round-32/after.mp4",
+      "sha256": "626a7eb6a723384692553b39e3dc702f59bcc4682d5b6e9a872cc28856cc5a31",
+      "seconds": 35.32,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1924,
+      "observedFps": 60.01,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.2,
+        "p99": 17.6,
+        "max": 20.2
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 430,
+        "CMUStartWalk": 68,
+        "CMUBrisk1": 99,
+        "CMUBrisk2": 97,
+        "C5": 60,
+        "CMUSprint1": 292,
+        "CMUSprint2": 180,
+        "CMUStopRun": 263,
+        "CMUPivot": 64,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "CMUJog1": 1,
+        "B18": 55,
+        "C16": 20
+      }
+    }
+  ],
+  "review": "review.json",
+  "played": [
+    {
+      "file": "anchorN51/brake.mp4",
+      "seconds": 35.12,
+      "rate": 1,
+      "total": 878,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "anchorT51/brake.mp4",
+      "seconds": 35.32,
+      "rate": 1,
+      "total": 883,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-32/braking.mp4",
+    "sha256": "4eacbe69d07e94c3047232a8ba4bccc39990454d8d4335d8aae7700347ab8013",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 3
+    },
+    "windowOffsets": [
+      3,
+      3,
+      3,
+      3,
+      5,
+      2,
+      5,
+      5,
+      1,
+      5,
+      1,
+      -4
+    ]
+  },
+  "pairedEdges": 49,
+  "frameTagged": 43,
+  "frameOffset": 1,
+  "distinct": [
+    {
+      "frame": 139,
+      "kind": "stop",
+      "foot": "L",
+      "ticks": 33,
+      "alongMm": 417
+    },
+    {
+      "frame": 215,
+      "kind": "pivot",
+      "foot": "R",
+      "ticks": 2,
+      "alongMm": 11
+    },
+    {
+      "frame": 292,
+      "kind": "stop",
+      "foot": "L",
+      "ticks": 33,
+      "alongMm": 428
+    },
+    {
+      "frame": 363,
+      "kind": "pivot",
+      "foot": "R",
+      "ticks": 2,
+      "alongMm": 11
+    },
+    {
+      "frame": 456,
+      "kind": "stop",
+      "foot": "R",
+      "ticks": 33,
+      "alongMm": 428
+    },
+    {
+      "frame": 525,
+      "kind": "pivot",
+      "foot": "R",
+      "ticks": 2,
+      "alongMm": 11
+    },
+    {
+      "frame": 605,
+      "kind": "stop",
+      "foot": "L",
+      "ticks": 33,
+      "alongMm": 428
+    },
+    {
+      "frame": 685,
+      "kind": "pivot",
+      "foot": "R",
+      "ticks": 27,
+      "alongMm": 522
+    },
+    {
+      "frame": 816,
+      "kind": "pivot",
+      "foot": "R",
+      "ticks": 2,
+      "alongMm": 11
+    },
+    {
+      "frame": 889,
+      "kind": "stop",
+      "foot": "R",
+      "ticks": 7,
+      "alongMm": 315
+    },
+    {
+      "frame": 929,
+      "kind": "stop",
+      "foot": "R",
+      "ticks": 33,
+      "alongMm": 428
+    },
+    {
+      "frame": 992,
+      "kind": "pivot",
+      "foot": "R",
+      "ticks": 27,
+      "alongMm": 546
+    },
+    {
+      "frame": 1232,
+      "kind": "stop",
+      "foot": "R",
+      "ticks": 33,
+      "alongMm": 454
+    },
+    {
+      "frame": 1318,
+      "kind": "pivot",
+      "foot": "R",
+      "ticks": 2,
+      "alongMm": 11
+    },
+    {
+      "frame": 1400,
+      "kind": "stop",
+      "foot": "L",
+      "ticks": 33,
+      "alongMm": 428
+    },
+    {
+      "frame": 1470,
+      "kind": "pivot",
+      "foot": "R",
+      "ticks": 2,
+      "alongMm": 11
+    },
+    {
+      "frame": 1553,
+      "kind": "reverse",
+      "foot": "R",
+      "ticks": 22,
+      "alongMm": 464
+    },
+    {
+      "frame": 1644,
+      "kind": "stop",
+      "foot": "L",
+      "ticks": 33,
+      "alongMm": 428
+    }
+  ],
+  "finding": "A genuine pad press at 214 invokes CMUPivot at 215/216. ShiftLeft at 216 switches the requested speed from walk to sprint. CMUStartRun supplants the pivot at 217. T walkers share the new clock, but the run animation also has a separate cancellation gate.",
+  "decision": "Keep N. Redirect work to a captured pivot with a deliberate hand-off on push-off. Recheck against the same touch sequence including an early sprint command."
+}

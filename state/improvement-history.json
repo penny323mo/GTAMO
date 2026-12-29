@@ -29625,6 +29625,358 @@
       "confidence": "LIMITED",
       "fullRating": "UNVERIFIED",
       "reason": "Two independent reviews on the live encounter. Restrict to direction and visible contact. Keep C01 flat because one reviewer saw no difference. C03 improves for this encounter. Separate 105-press matched trace validates contact. Other responses differ after that hit. Do not add this narrow probe to a different movement baseline."
+    },
+    {
+      "reviewId": "r32",
+      "evaluated": "2026-12-29T11:42:17.652Z",
+      "previous": 11.8,
+      "current": 11.8,
+      "delta": 0,
+      "weight": 25,
+      "items": [
+        {
+          "id": "A01",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "A02",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "A03",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A04",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A06",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A07",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "A08",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        },
+        {
+          "id": "A09",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r32/anchor.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Independent pair at normal speed. No discernible difference. Nine movement probes, jump only and no vault. Do not carry this scenario into the formal score."
+    },
+    {
+      "reviewId": "r33",
+      "evaluated": "2026-12-29T11:55:18.909Z",
+      "previous": 8.6,
+      "current": 7.4,
+      "delta": -1.2,
+      "weight": 20,
+      "items": [
+        {
+          "id": "B01",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.2,
+          "delta": -0.6
+        },
+        {
+          "id": "B02",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.2,
+          "delta": -0.6
+        },
+        {
+          "id": "B05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "B06",
+          "weight": 3,
+          "previous": 0,
+          "current": 0,
+          "delta": 0,
+          "status": "UNVERIFIED"
+        },
+        {
+          "id": "B07",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        },
+        {
+          "id": "D02",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "D03",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r33/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Anonymous 1x reviews before giving speed or button data. B06 remains unverified. One reviewer saw less controllable acceleration and a later stop. Do not promote the coast-only model for a numeric win."
+    },
+    {
+      "reviewId": "r34",
+      "evaluated": "2026-12-29T12:00:08.316Z",
+      "previous": 11.2,
+      "current": 10.6,
+      "delta": -0.6,
+      "weight": 25,
+      "items": [
+        {
+          "id": "A01",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "A02",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.2,
+          "delta": -0.6
+        },
+        {
+          "id": "A03",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A04",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A06",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A07",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A08",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        },
+        {
+          "id": "A09",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r34/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Second matched stop and turn probe. Lower of two blind votes. The 23-tick pivot is now really played but one reviewer preferred N, the other scored a tie. Two different T probes failed to establish a perceptible overall gain."
+    },
+    {
+      "reviewId": "r36",
+      "evaluated": "2026-12-29T12:05:33.024Z",
+      "previous": 3.8,
+      "current": 3.8,
+      "delta": 0,
+      "weight": 8,
+      "items": [
+        {
+          "id": "C06",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        },
+        {
+          "id": "D01",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "D03",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r36/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "No clear improvement for the identified occlusion. Longer automatic descent did not prevent tree and actor overlap."
+    },
+    {
+      "reviewId": "r38",
+      "evaluated": "2026-12-29T12:16:54.874Z",
+      "previous": 3.2,
+      "current": 3.8,
+      "delta": 0.6,
+      "weight": 8,
+      "items": [
+        {
+          "id": "C06",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        },
+        {
+          "id": "D01",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "D03",
+          "weight": 3,
+          "previous": 0.6,
+          "current": 1.2,
+          "delta": 0.6
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r38/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Two observers agree the tree-side camera no longer dives during the 17–19 s get-up. No shared credit for get-up quality."
+    },
+    {
+      "reviewId": "r39",
+      "evaluated": "2026-12-29T12:16:54.805Z",
+      "previous": 7.4,
+      "current": 8.4,
+      "delta": 1,
+      "weight": 20,
+      "items": [
+        {
+          "id": "B01",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "B02",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.8,
+          "delta": 0.6
+        },
+        {
+          "id": "B05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "B06",
+          "weight": 3,
+          "previous": 0,
+          "current": 0,
+          "delta": 0,
+          "status": "UNVERIFIED"
+        },
+        {
+          "id": "B07",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 1.2,
+          "delta": 0.4
+        },
+        {
+          "id": "D02",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "D03",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r39/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "B02 and B07 improved for both observers, B06 unobservable and no consensus on acceleration. Do not promote this into an overall score."
     }
   ]
 }

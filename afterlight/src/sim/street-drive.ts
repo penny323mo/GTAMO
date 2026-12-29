@@ -91,9 +91,13 @@ export class StreetDrive {
   private readonly manifold:boolean
   private readonly cage:boolean
   private readonly rack:boolean
+  private readonly inertia:boolean
+  private readonly touring:boolean
   private readonly parkingAssist:boolean
-  constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'|'exchange'|'manifold'|'cage'|'rack'){
-    this.rack=mode==='rack'
+  constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'|'exchange'|'manifold'|'cage'|'rack'|'inertia'|'touring'){
+    this.touring=mode==='touring'
+    this.inertia=mode==='inertia'||this.touring
+    this.rack=mode==='rack'||this.inertia
     // Keep the original force/contact comparison rigs independent of
     // the production preview and assisted-rack parking controller.
     this.parkingAssist=mode==='compliant'||this.rack
@@ -130,7 +134,7 @@ export class StreetDrive {
     this.exchange?.advance(physics,m,dt,clamp(this.wet,0,1))
     this.support.tyreHeights(m,view,b)
     const max=.59/(1+.071*Math.abs(b.u)),mu=1.04-.49*clamp(this.wet,0,1)
-    const request=shaft(b,cmd,dt,m.damage,m.limping)
+    const request=shaft(b,cmd,dt,m.damage,m.limping,this.touring&&m.kind==='car')
     if((m.limping&&m.impact>0||this.exchange?.recovering)&&!cmd.forward)request.braking=true
     if(b.cage?.loading){request.torque=0;request.braking=true}
     let steer=this.rack?rackSteering(b,max,cmd,dt,mu,request):
@@ -154,7 +158,9 @@ export class StreetDrive {
     b.contact?.step(b,m.x,m.z,m.yaw,dt)
     // A damaged powertrain limits engine torque, never the momentum
     // exchanged with the other body. Let the tyres stop the wreck first.
-    if(this.exchange?.recovering&&b.u===0)this.exchange.recovering=false
+    // The bumper can be stationary while the cabin is still compressing.
+    // Keep recovery braking available through the subsequent rebound.
+    if(this.exchange?.recovering&&b.u===0&&b.contact?.diagnostics.phase==='free')this.exchange.endRecovery()
     if(m.limping&&!this.exchange?.recovering)b.u=clamp(b.u,-2.5,4)
     let turn=b.r*dt
     if(turn&&clearTurn&&!clearTurn(m,m.yaw+turn)){
@@ -186,6 +192,12 @@ export class StreetDrive {
     b.rollWheels(along,side,actual.turnBlocked?0:turn,!!cmd.handbrake)
     m.distance+=along
     if(b.cage?.frameImpulse)b.normalImpulse=b.cage.frameImpulse
+    if(this.inertia&&this.exchange?.recovering){
+      const powered=!m.limping&&!actual.turnBlocked&&!b.cage?.loading&&!request.handbrake&&
+        !request.braking&&Math.abs(cmd.forward??0)>=.05&&request.torque*along>0&&lost<=2.3
+      this.exchange.powerClear(m,powered?Math.abs(along)*ratio:0,b.base,
+        !b.normalImpulse&&!lost&&b.contact?.diagnostics.phase==='free')
+    }
     m.speed=b.driverSpeed
     this.lastX=m.x;this.lastZ=m.z;this.lastYaw=m.yaw
   }

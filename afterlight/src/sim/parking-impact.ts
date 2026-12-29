@@ -79,12 +79,34 @@ function catchKerb(s:Slide,h:number){
  * tyres until they stick or a second full-size obstacle arrests the skid. */
 export class ParkingImpact {
   private readonly moving=new Map<Obstacle,Slide>()
-  recovering=false
+  private recovery?:{target:Obstacle|TrafficCar;travel:number;gap:number}
+  get recovering(){return !!this.recovery}
+  endRecovery(){this.recovery=undefined}
+  private beginRecovery(target:Obstacle|TrafficCar){this.recovery={target,travel:0,gap:Infinity}}
+  // Count powered travel along a flank but wait for an actual separation.
+  // The solver can have a free tick in the middle of a scrape. A closing
+  // gap or the 18 mm navigation skin must not cancel the post-impact stop.
+  powerClear(m:Motor,travel:number,wheelbase:number,clear:boolean){
+    const state=this.recovery
+    if(!state)return
+    const other=state.target
+    let box:Pose
+    if('depth' in other)box=other
+    else{
+      const size=vehicleFootprint(other)
+      box={x:other.x,z:other.z,yaw:other.yaw,width:size.side*2,depth:size.half*2}
+    }
+    const previous=state.gap
+    state.gap=separation({x:m.x,z:m.z,yaw:m.yaw,width:m.width,depth:m.length},box)
+    state.travel+=travel
+    if(clear&&travel>0&&state.travel>=wheelbase*.5&&state.gap>.019&&
+        (state.gap>=previous-.0001||state.gap>m.width*.5))this.endRecovery()
+  }
   readonly last={seed:0,closing:0,normal:0,friction:0,lever:0,otherLever:0,
     energyIn:0,energyOut:0,absorbedJ:0,otherSpeed:0,otherSpin:0,blocked:false}
   private trafficPose?:{x:number;z:number;speed:number;yaw:number}
   private flank?:{car:TrafficCar;x:number;z:number;yaw:number;nx:number;nz:number;plane:number}
-  reset(){this.moving.clear();this.recovering=false;this.trafficPose=undefined;this.flank=undefined}
+  reset(){this.moving.clear();this.endRecovery();this.trafficPose=undefined;this.flank=undefined}
 
   // The traffic sweep clips the whole translation at first contact. At
   // a parallel stop the tyres can reintroduce a tiny velocity into the
@@ -159,7 +181,7 @@ export class ParkingImpact {
       b.sprung!.strike(j,along,side,closing)
       b.contact!.cancel()
     }
-    if(closing>2.3)this.recovering=true
+    if(closing>2.3)this.beginRecovery(car)
     if(b.cage?.frameImpulse)b.normalImpulse=b.cage.frameImpulse
     this.trafficPose={x,z,speed:b.driverSpeed,yaw}
     return b.driverSpeed
@@ -256,7 +278,7 @@ export class ParkingImpact {
     b.normalImpulse=jn
     b.sprung!.accept(fraction)
     b.sprung!.strike(jn,along,side,closing,absorbedJ)
-    if(closing>2.3)this.recovering=true
+    if(closing>2.3)this.beginRecovery(box)
     Object.assign(this.last,{seed:binding.seed,closing,normal:jn,friction:jt,lever:an,otherLever:bn,
       energyIn,energyOut,absorbedJ,otherSpeed:Math.hypot(s.vx,s.vz),otherSpin:s.spin,blocked:false})
     return closing

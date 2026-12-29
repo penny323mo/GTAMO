@@ -11,9 +11,10 @@ export class Pedals{
   private steeringOnly=false
   private stopOnRelease=false
   private stoppedTime=0
+  private backingTime=0
   private wait=0
-  reset(){this.stick=this.steeringOnly=this.stopOnRelease=false;this.wait=this.stoppedTime=0}
-  command(pad:Pad,speed:number,dt:number):DriverInput{
+  reset(){this.stick=this.steeringOnly=this.stopOnRelease=false;this.wait=this.stoppedTime=this.backingTime=0}
+  command(pad:Pad,speed:number,dt:number,parking=false):DriverInput{
     const right=pad.right,brake=pad.down('Space'),reverse=pad.down('Reverse')
     const up=pad.down('KeyW','ArrowUp','ShiftLeft','ShiftRight'),down=pad.down('KeyS','ArrowDown')
     const forward=reverse||down?-1:up?1:0
@@ -26,18 +27,23 @@ export class Pedals{
       this.steeringOnly=this.stopOnRelease=true
       this.wait=0
       // A new contact can arrive between simulation ticks, even after cancel.
-      if(pad.take?.('BrakeReverse'))this.stoppedTime=0
+      if(pad.take?.('BrakeReverse'))this.stoppedTime=this.backingTime=0
       if(brake||reverse||up||down||speed>0){
-        this.stoppedTime=0
+        this.stoppedTime=this.backingTime=0
         return stop
       }
       if(this.stoppedTime<reverseHold){
         this.stoppedTime=speed===0?this.stoppedTime+dt:0
         return stop
       }
-      return {right,stick,forward:-1,brake:false}
+      // A combined touch brake has no analogue travel. Engage reverse
+      // without a second delay, at parking torque. A deliberate longer
+      // hold has full authority, including when the bumper is wedged.
+      const t=Math.min(1,Math.max(0,(this.backingTime-1)/1.25))
+      this.backingTime+=dt
+      return {right,stick,forward:parking?-(.58+.42*t*t*(3-2*t)):-1,brake:false}
     }
-    this.stoppedTime=0
+    this.stoppedTime=this.backingTime=0
     if(reverse||up||down||brake)this.steeringOnly=true
     else if(Math.abs(pad.forward)<.05)this.steeringOnly=false
     this.stopOnRelease=reverse||this.stopOnRelease&&speed!==0&&!up&&!down
@@ -45,7 +51,9 @@ export class Pedals{
       this.wait=0
       return stop
     }
-    const axis=forward||(this.steeringOnly?0:pad.forward)
+    // Returning to centre releases steering-only mode. The same touch
+    // sample must not also become a fresh accelerator or reverse command.
+    const axis=forward||(this.steeringOnly||Math.abs(pad.forward)<.05?0:pad.forward)
     if(!axis)this.wait=0
     if(speed*axis<0){
       this.wait=.14

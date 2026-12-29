@@ -1,0 +1,28 @@
+{
+  "privateMain": "aca6b37c5edb5b7e2c9e15736f195eeccc371561",
+  "compiledMain": "84a3acdcb82a778a971a08aac77f3cb65caf90b7",
+  "receipt": {
+    "build": "08f87b2c2a2746d88dde",
+    "version": "0.2.0",
+    "root": "https://penny323mo.github.io/GTAMO-play/game/",
+    "eng": "webkit",
+    "device": false,
+    "redirects": [
+      "/GTAMO-play/game/",
+      "/GTAMO-play/game/play/08f87b2c2a2746d88dde/",
+      "/GTAMO-play/game/",
+      "/GTAMO-play/game/"
+    ],
+    "errors": [],
+    "http": [],
+    "checked": 65,
+    "bookmark": "https://penny323mo.github.io/GTAMO-play/game/",
+    "resolvedBase": "https://penny323mo.github.io/GTAMO-play/game/play/08f87b2c2a2746d88dde/",
+    "release": "v0.2.0 · 08f87b2c",
+    "stamp": "更新 2026/12/29 19:26",
+    "street": "羅馬街Rua de Roma",
+    "passed": true
+  },
+  "menu": "bf27742a85288f409562edff598fe592c3aee8510a1df8da3df144201b584b45",
+  "street": "553acc2ede211478f189e7c5b1792221b03c19c07ee253e261727f6c2a66fbda"
+}

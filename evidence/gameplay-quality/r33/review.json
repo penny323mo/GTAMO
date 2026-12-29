@@ -1,0 +1,180 @@
+{
+  "calder52": {
+    "labels": {
+      "H": {
+        "trial": "coastC52",
+        "sha": "6351d76c1ec21c306ee54f7b2899e4fb98d5ab0953cc91d5e5356ec21f7f0a8c",
+        "build": "914cb756708e7bc7b8d5"
+      },
+      "K": {
+        "trial": "coastN52",
+        "sha": "5485119d01ab104c12a133f1a29b8bc253db11b9eadabd3ddce55e0b997ce133",
+        "build": "08f87b2c2a2746d88dde"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 46.28,
+        "rate": 1,
+        "total": 1157,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 45.8,
+        "rate": 1,
+        "total": 1145,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "calder52",
+      "labels": [
+        "H",
+        "K"
+      ],
+      "verdict": "Needs fix",
+      "rows": {
+        "B01": [
+          3,
+          3,
+          "30–34.5s：兩版由 N0 駛出車位，H 在 31/33/34.5s 顯示 D12/25/59 km/h，K 為 D9/32/59；可控但加速偏急。未有可獨立識別的放油片段，K 的速度差不能證明手感較好。"
+        ],
+        "B02": [
+          3,
+          3,
+          "H 35.0s D65 至 37.5s N0；K 34.5s D59 至 36.5s N0。兩者可平順煞停，但車身點頭與重量回饋很弱；煞車起點不同，無同輸入證據支持加分。"
+        ],
+        "B05": [
+          2,
+          2,
+          "30–32s 駛離窄車位及 35–37.5s 高速減速時，車殼幾乎保持水平，少見側傾、點頭或懸掛壓縮；動作似整車平移，重量感偏薄。"
+        ],
+        "B06": [
+          0,
+          0,
+          "30.5–32s 貼近左邊白色 SUV，37–43s 近左邊白色車及後方電單車；片段不能確證擦碰，車況一直顯示 100%，無可評估的輕擦反應。0 代表本片未提供證據，不推斷系統沒有此功能。"
+        ],
+        "B07": [
+          3,
+          3,
+          "H 37.5s N0→38.0s R5→約 39s 停→44s D7；K 36.5s N0→37.0s R5、37.5s R11→約 39s 停→43.5s D6。倒車轉向前進可用，但中間停滯數秒，逃離動作僵硬。"
+        ],
+        "D02": [
+          3,
+          3,
+          "30–33s 鏡頭由近車尾升高轉為追車位，35–45s 前進、停車、倒車都大致保持紅車置中及路面可讀；樹冠間歇遮住上方視野，鏡頭高度與車身動態略僵。"
+        ],
+        "D03": [
+          2,
+          2,
+          "35–38s 左側白色車伸入通道旁，H/K 各自煞停、轉 R 倒出；約 39–43s 原地等候後又沿同一直線前進。未見清晰繞避或持續路徑修正，過渡可用但避障說服力不足。"
+        ]
+      },
+      "naturalness": "兩版加速與煞停均可操作，但車身姿態幾乎無變化，缺重量和接觸回饋。",
+      "control": "畫面可見油門、煞車及停止/落車控件，HUD 顯示 D/N/R 與速度；未見獨立放油或輸入遙測，不推斷未顯示的按鍵時序。",
+      "weight": "高速煞停及近距離通過停車位時，無明顯點頭、側傾或懸掛反應。",
+      "camera": "追鏡基本置中且倒車時仍易辨認紅車；樹冠遮擋及偏高、偏固定的視角削弱臨場感。",
+      "defects": [
+        "B06 未捕捉到確定的輕擦事件，不能驗證接觸、聲畫回饋或車況變化。",
+        "35–45s 避障段停車、倒車後長時間原地等待，再沿原路前進；缺清晰繞避動作。"
+      ],
+      "regressions": "未能確認。K 較早停車及較早倒車，惟片段無相同輸入證據；速度與位置差異不構成駕駛手感改善或回歸證明。",
+      "nextAlternative": "H/K 暫列平手。下一版以同步可見輸入做固定速度放油、煞車、確定輕擦及倒車繞障；重播同一鏡頭路線，驗證重量、接觸和追鏡。",
+      "blockers": [
+        "B06 缺可評估的確定擦碰",
+        "B05 車身重量感及 D03 避障轉接仍粗糙"
+      ],
+      "advisories": [
+        "要比較 H/K 的調校，需同一輸入時序；現有影像只足以比較可見駕駛結果。"
+      ]
+    }
+  },
+  "meadow52": {
+    "labels": {
+      "Y": {
+        "trial": "coastN52",
+        "sha": "5485119d01ab104c12a133f1a29b8bc253db11b9eadabd3ddce55e0b997ce133",
+        "build": "08f87b2c2a2746d88dde"
+      },
+      "B": {
+        "trial": "coastC52",
+        "sha": "6351d76c1ec21c306ee54f7b2899e4fb98d5ab0953cc91d5e5356ec21f7f0a8c",
+        "build": "914cb756708e7bc7b8d5"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 45.8,
+        "rate": 1,
+        "total": 1145,
+        "dropped": 1,
+        "ended": true
+      },
+      {
+        "seconds": 46.28,
+        "rate": 1,
+        "total": 1157,
+        "dropped": 1,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "meadow52",
+      "labels": [
+        "Y",
+        "B"
+      ],
+      "scale": "0 unavailable; 1 prototype; 2 rough; 3 playable stiff; 4 convincing; 5 high quality",
+      "rows": {
+        "B01": [
+          3,
+          2,
+          "29–34s: Y shows D 0→12→13→22→45→56 km/h; B 0→3→9→15→37→61. Y pulls away more promptly, while B hesitates then surges. Neither clip isolates a clean throttle lift, so coasting quality remains unproven."
+        ],
+        "B02": [
+          3,
+          2,
+          "34.5–37s: Y falls 40→6→0 km/h by 36s with space ahead; B remains 64→40→6→0 by 37s and ends close to the white van projecting from the left. Both stop, but B's later slowdown feels less controlled in the narrow street; input onset is not independently known."
+        ],
+        "B05": [
+          2,
+          2,
+          "32–37s: the sedan stays visually level through the rise to roughly 56–64 km/h and the stop. There is little visible pitch, roll or rebound, giving both a light, rigid chassis impression."
+        ],
+        "B06": [
+          0,
+          0,
+          "30–36s includes close passes by parked vehicles and B's near approach to a white van, but no definite contact, scrape, recoil or collision feedback is visible. Graze quality cannot be scored from these clips."
+        ],
+        "B07": [
+          2,
+          2,
+          "36.5–39s: Y changes to R and reaches 6–12 km/h before returning to 0; B reaches R 5→3→0 km/h around 37.5–38.5s. Reverse is available in both, but the manoeuvre is brief and neither shows a convincing obstacle escape."
+        ],
+        "D02": [
+          3,
+          3,
+          "30–45s: the chase view settles behind and mostly centres the sedan in both clips. The rapid pullback/elevation change around 31–33s makes the car small; tree canopy occupies much of the upper view near 34–42s, but the road and car remain legible."
+        ],
+        "D03": [
+          2,
+          2,
+          "35–39s: a white van protrudes from the left ahead. Y halts by 36s, briefly reverses at 36.5–37.5s, then waits; B halts by 37s nose close to the van and backs only briefly. The transition functions, but neither demonstrates a clear bypass or decisive recovery before forward travel resumes at 43–44s."
+        ]
+      },
+      "naturalness": "Y's earlier pull-away and shorter stop are more controllable here, though its 22→56 km/h rise from 32–34s still feels abrupt. B's 15→61 km/h rise and later stop feel more uneven.",
+      "control": "Visible speed and gear readouts support forward, stop, reverse and resume. The clips do not establish exact input onset or a dedicated lift test.",
+      "weight": "Neither version shows distinct body pitch or suspension settling under braking.",
+      "camera": "Both chase cameras keep the sedan centred, but the 31–33s pullback creates a distant, high viewpoint.",
+      "defects": [
+        "B06 remains unobservable: close passes do not demonstrate a graze response.",
+        "Around 35–39s both versions reverse only a short distance and wait; the obstruction sequence does not clearly show escape.",
+        "The car becomes small after the 31–33s camera pullback."
+      ],
+      "regressions": "No chronological Y/B mapping was supplied, so these are comparative observations, not a regression claim. B visibly has the more hesitant launch and later stop in this pair.",
+      "nextAlternative": "Try Y's prompt launch and earlier stopping with a smoother 32–34s acceleration ramp and a closer, lower chase view. Capture a separate controlled graze and longer reverse-around-obstacle sequence before scoring those behaviours."
+    }
+  }
+}

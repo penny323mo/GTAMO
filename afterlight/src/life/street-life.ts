@@ -495,7 +495,8 @@ export class StreetLife {
       // The impact is drawn one simulation tick before traffic stops walking.
       person.pose({time:poseTime,speed:p.speed,action:hit&&p.action==='walk'?'idle':p.action,ground,
         crossing,reacting:!!response,impact:hit})
-      turnResident(person,browsing,ground)
+      const rising=browsing&&entry.response?.action==='down'&&entry.response.stage==='recovery'
+      turnResident(person,browsing,ground,rising?entry.facing:undefined,p.browseRemaining)
       if(response&&!entry.overlay)entry.overlay=createEncounterPose(person,this.exchange)
       entry.overlay?.apply(Math.min(.15,Math.max(0,time-entry.last)),response,undefined,ground)
       if(response)finishResidentTurn(person)

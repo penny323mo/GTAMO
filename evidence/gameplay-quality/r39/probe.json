@@ -1,0 +1,537 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "coastN52",
+      "build": "08f87b2c2a2746d88dde",
+      "started": "2026-12-29T11:49:31.526Z",
+      "script": "64561e4bca4ce2106ef9e5628861bbac882612ffb4b03978df73ad3c31b6fb85",
+      "video": "afterlight/output/gameplay-quality/round-39/before.mp4",
+      "sha256": "5485119d01ab104c12a133f1a29b8bc253db11b9eadabd3ddce55e0b997ce133",
+      "seconds": 45.8,
+      "inputs": 52,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2556,
+      "observedFps": 60.01,
+      "ms": {
+        "median": 16.7,
+        "p95": 18,
+        "p99": 18.6,
+        "max": 24.4
+      },
+      "action": "coast"
+    },
+    {
+      "trial": "driver54",
+      "build": "2b03aeaae4c4015e28f3",
+      "started": "2026-12-29T12:08:51.674Z",
+      "script": "64561e4bca4ce2106ef9e5628861bbac882612ffb4b03978df73ad3c31b6fb85",
+      "video": "afterlight/output/gameplay-quality/round-39/after.mp4",
+      "sha256": "1691d4a2d0824ae291d0509b8fc41070daf437b64fd211c441331fb50d1ce948",
+      "seconds": 45.88,
+      "inputs": 57,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2556,
+      "observedFps": 60.01,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.8,
+        "p99": 18.4,
+        "max": 28
+      },
+      "action": "coast"
+    }
+  ],
+  "played": [
+    {
+      "file": "coastN52/coast.mp4",
+      "seconds": 45.8,
+      "rate": 1,
+      "total": 1145,
+      "dropped": 1,
+      "ended": true
+    },
+    {
+      "file": "driver54/coast.mp4",
+      "seconds": 45.88,
+      "rate": 1,
+      "total": 1147,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-39/car.mp4",
+    "sha256": "c93835efa42657944dc32a547c65294a34aeb9ca308921bc056620b98c0f836f",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 1
+    },
+    "windowOffsets": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -19,
+      19,
+      20
+    ]
+  },
+  "metrics": [
+    {
+      "trial": "coastN52",
+      "model": "rack",
+      "driveSamples": 891,
+      "observedInputs": 52,
+      "pedalTimes": [
+        [
+          1659,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1717,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1725,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1765,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1771,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1785,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1791,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1932,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1968,
+          "BrakeReverse",
+          "pointerdown"
+        ],
+        [
+          2141,
+          "BrakeReverse",
+          "pointerup"
+        ],
+        [
+          2460,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          2544,
+          "ShiftLeft",
+          "pointerup"
+        ]
+      ],
+      "turnEdges": 17,
+      "driftTicks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "samples": {
+        "graze": {
+          "frame": 1700,
+          "age": 28.31666666666634,
+          "x": 36.02690908319449,
+          "z": -5.189360331386296,
+          "speed": 3.266197453584755,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "coast": {
+          "frame": 1932,
+          "age": 32.18333333333279,
+          "x": 64.28669115907644,
+          "z": -1.8349568361579705,
+          "speed": 17.61078231615583,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "brake": {
+          "frame": 1968,
+          "age": 32.783333333332756,
+          "x": 73.1512160152862,
+          "z": -1.9603580597020018,
+          "speed": 12.019302243274808,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "rest": {
+          "frame": 2044,
+          "age": 34.04999999999935,
+          "x": 80.64433518687395,
+          "z": -2.0663585038298597,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "reverse": {
+          "frame": 2062,
+          "age": 34.34999999999933,
+          "x": 80.64375118658893,
+          "z": -2.066350242346288,
+          "speed": -0.02533896940088979,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "release": {
+          "frame": 2141,
+          "age": 35.666666666665925,
+          "x": 77.89608536949629,
+          "z": -2.027480747930439,
+          "speed": -4.260076920949478,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "settled": {
+          "frame": 2176,
+          "age": 36.249999999999226,
+          "x": 76.73362465340426,
+          "z": -2.011036149662231,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "restart": {
+          "frame": 2460,
+          "age": 40.98333333333229,
+          "x": 76.73362465340426,
+          "z": -2.011036149662231,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "end": {
+          "frame": 2544,
+          "age": 42.38333333333221,
+          "x": 82.39797232513331,
+          "z": -2.0911661020722923,
+          "speed": 8.451665885448941,
+          "gear": "D",
+          "direction": "forward"
+        }
+      },
+      "coastSeconds": 0.6,
+      "lossKmh": 20.1293,
+      "travelM": 8.8654,
+      "coastNoseDeg": 2.5437,
+      "brakeEntryKmh": 43.2695,
+      "stoppingDistanceM": 7.4939,
+      "reverseDelay": 0.3,
+      "peakReverseArmM": 10.4738,
+      "peakReverseTilt": 17.3545,
+      "directionErrorDeg": 0,
+      "unsafe": 0,
+      "damageAfterExit": 0.0021,
+      "peakKmh": 63.3988,
+      "reverseKmh": 15.3363
+    },
+    {
+      "trial": "driver54",
+      "model": "touring",
+      "driveSamples": 891,
+      "observedInputs": 57,
+      "pedalTimes": [
+        [
+          1659,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1717,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1725,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1765,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1771,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1785,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1791,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          1932,
+          "ShiftLeft",
+          "pointerup"
+        ],
+        [
+          1968,
+          "BrakeReverse",
+          "pointerdown"
+        ],
+        [
+          2141,
+          "BrakeReverse",
+          "pointerup"
+        ],
+        [
+          2460,
+          "ShiftLeft",
+          "pointerdown"
+        ],
+        [
+          2544,
+          "ShiftLeft",
+          "pointerup"
+        ]
+      ],
+      "turnEdges": 17,
+      "driftTicks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "samples": {
+        "graze": {
+          "frame": 1700,
+          "age": 28.31666666666634,
+          "x": 36.02690908319449,
+          "z": -5.189360331386296,
+          "speed": 3.266197453584755,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "coast": {
+          "frame": 1932,
+          "age": 32.18333333333279,
+          "x": 59.12598964578604,
+          "z": -1.8607756931003214,
+          "speed": 11.298652864441598,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "brake": {
+          "frame": 1968,
+          "age": 32.783333333332756,
+          "x": 65.72164176411127,
+          "z": -1.8883803899650493,
+          "speed": 10.626406614139746,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "rest": {
+          "frame": 2036,
+          "age": 33.916666666666025,
+          "x": 71.62215410354213,
+          "z": -1.9115785893357033,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "reverse": {
+          "frame": 2055,
+          "age": 34.23333333333267,
+          "x": 71.62159882389199,
+          "z": -1.9115764063127463,
+          "speed": -0.018887213887091053,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "release": {
+          "frame": 2141,
+          "age": 35.666666666665925,
+          "x": 70.1975303155715,
+          "z": -1.9059778321094418,
+          "speed": -2.060740423530636,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "settled": {
+          "frame": 2158,
+          "age": 35.94999999999924,
+          "x": 69.9471875839746,
+          "z": -1.9049936362135886,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "restart": {
+          "frame": 2460,
+          "age": 40.98333333333229,
+          "x": 69.9471875839746,
+          "z": -1.9049936362135886,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "end": {
+          "frame": 2544,
+          "age": 42.38333333333221,
+          "x": 75.3423416242232,
+          "z": -1.926204111714923,
+          "speed": 7.217802092689363,
+          "gear": "D",
+          "direction": "forward"
+        }
+      },
+      "coastSeconds": 0.6,
+      "lossKmh": 2.4201,
+      "travelM": 6.5957,
+      "coastNoseDeg": 0.5367,
+      "brakeEntryKmh": 38.2551,
+      "stoppingDistanceM": 5.9006,
+      "reverseDelay": 0.3167,
+      "peakReverseArmM": 8.5484,
+      "peakReverseTilt": 21.9191,
+      "directionErrorDeg": 0,
+      "unsafe": 0,
+      "damageAfterExit": 0.0021,
+      "peakKmh": 40.6752,
+      "reverseKmh": 7.4187
+    }
+  ],
+  "score": {
+    "reviewId": "r39",
+    "evaluated": "2026-12-29T12:16:54.805Z",
+    "previous": 7.4,
+    "current": 8.4,
+    "delta": 1,
+    "weight": 20,
+    "items": [
+      {
+        "id": "B01",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "B02",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.8,
+        "delta": 0.6
+      },
+      {
+        "id": "B05",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "B06",
+        "weight": 3,
+        "previous": 0,
+        "current": 0,
+        "delta": 0,
+        "status": "UNVERIFIED"
+      },
+      {
+        "id": "B07",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 1.2,
+        "delta": 0.4
+      },
+      {
+        "id": "D02",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.8,
+        "delta": 0
+      },
+      {
+        "id": "D03",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r39/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "B02 and B07 improved for both observers, B06 unobservable and no consensus on acceleration. Do not promote this into an overall score."
+  },
+  "comparisonLimits": "Same 12 pedal edges and initial 17 steering edges. Later steering tracks the road, not a bit-identical replay. Different brake entry speeds. For matched speeds see round 37. At 25 fps one frame dropped in left lead playback.",
+  "partialImpact": {
+    "trial": "impact54",
+    "build": "2b03aeaae4c4015e28f3",
+    "complete": false,
+    "video": "afterlight/output/gameplay-quality/round-39/partial-impact.mp4",
+    "sha256": "96d3fa72a5d1b12ea9cd56c1374b52567d7f87971ef2c37f565ed3c6b2f315eb",
+    "damage": 0.5863702638232019,
+    "retreat": 1.3102359991069967,
+    "reason": "Short approach insufficient to meet sustained damage=1 assertion. Not a total-loss recovery pass."
+  },
+  "decision": "Paired brake and reverse improvement. Keep direction fixed to chassis except explicit swipe. Do not infer iPhone timing, blind-spot coverage, body weight or a perfect collision recovery."
+}

@@ -62,7 +62,8 @@ export function authorClock(m:Motion,state:PersonState,root:Object3D,ratio:numbe
       Math.cos(Math.atan2(dx,dz)-before)<-.68)
   const launch=pivotSteps&&m.startTurn&&clip==='B1'
   const angle=enter&&m.phase%.5<.025?Math.min(.078,10.2*dt):(launch?16.3:10.2)*dt
-  const recorded=pivot?.advance(m,state,dt,dx,dz,turn)
+  const recorded=pivot?.advance(m,state,dt,dx,dz,turn)??
+    (state.groundTravel?.anchor?.event?.kind==='reverse'?turn:undefined)
   const rotation=recorded??(limited?clamp(turn,-angle,angle):turn)
   m.turnRate=dt?rotation/dt:0
   m.yawOffset=wrap(tangent-yaw+m.slide+rotation-turn);m.yaw=yaw+m.yawOffset
@@ -79,7 +80,9 @@ export function authorClock(m:Motion,state:PersonState,root:Object3D,ratio:numbe
   // translation. Travel speed and root position still belong to Walker.
   if(dt&&Math.abs(m.turnRate)>3.5)m.pivotUntil=m.time+.33
   else if(!dt)m.pivotUntil=-Infinity
-  if(about||pivot?.active)m.walkPivotUntil=m.time+.5
+  // A sprint needs the turn clock only for this sample. Carrying the
+  // walking recovery across toe-off would cap the next swing at 6.4 m/s.
+  if(about||pivot?.active)m.walkPivotUntil=m.time+(state.groundTravel?.anchor?.event?.pivotSprint?dt*.5:.5)
   if(curve)m.walkPivotUntil=m.time+.5
   const straight=walking&&(m.time>=m.pivotUntil||m.time<m.walkPivotUntil)
   const switchRun=moving?(paired?motionLevel(speed,straight):smooth((speed-2.23)/2.74)):m.runMix
@@ -101,7 +104,11 @@ export function authorClock(m:Motion,state:PersonState,root:Object3D,ratio:numbe
   const sync=enter?half+.095+.30*(m.phase%.5):m.phase
   const at=state.phase??(pivot?.active?pivot.phase:!dt?state.time*speed/stride:start?(launch&&m.turnRate<0?.755:.255):sync+advance)
   if(paired&&dt&&!start&&!pivot?.active&&state.phase===undefined&&Math.abs(Math.floor(at))%2===1)m.secondStep=!m.secondStep
-  m.phase=cycle(at)
+  const event=state.groundTravel?.anchor?.event
+  if(event?.exit){
+    const released=event.exit
+    m.phase=cycle((released.side==='L'?0:.5)+.145+(event.distance-released.distance)/length)
+  }else m.phase=cycle(at)
   m.cadence=moving?speed/stride:0
   m.stepLength=stride/2
   m.standing=!moving;m.moving=moving;m.running=run;m.speed=speed
@@ -355,6 +362,7 @@ class Contact {
     this.ankle.addScaledVector(ahead,clamp(offset,-room,room)-offset)
   }
   private rocker=0
+  private cutUntil=-Infinity
   private stepReach(m:Motion,state:PersonState,patch:Marker,startingTurn:boolean,roll=false){
     const x=this.ankle.x-this.base.x,z=this.ankle.z-this.base.z
     const r=this.leg.thighLength+this.leg.shinLength-.00025
@@ -385,10 +393,11 @@ class Contact {
     // A shoe can stay flat until the reach deficit consumes most of
     // the measured ankle-to-sole distance. Then the metatarsals pivot.
     const pivot=m.time<m.pivotUntil&&m.runMix<.05&&!this.catchStep
-    if(this.locked&&!this.rocker&&deficit<this.leg.height*(pivot?1:.75))return patch
+    const release=m.time<this.cutUntil
+    if(!release&&this.locked&&!this.rocker&&deficit<this.leg.height*(pivot?1:.75))return patch
     const about=this.projected.set(0,0,1).applyQuaternion(this.foot)
     const prior=-Math.asin(clamp(about.y,-1,1))
-    const pitch=clamp(prior+(deficit-.034)/.18,0,.90)
+    const pitch=clamp(prior+(deficit-(release?.016:.034))/.18,0,.90)
     this.rocker=Math.max(this.rocker,pitch)
     if(!this.rocker||prior>=this.rocker)return patch
     // A turning launch may have only partly reached its intended yaw.
@@ -466,10 +475,20 @@ class Contact {
     // error across the remaining swing rather than snapping on one tick.
     if(!m.elapsed||!player.loadedSteps){this.recoveryUntil=-Infinity;this.returning=false;return false}
     const clip=player.rollingBrake?'CMUStopWalk':player.clip
+    if(player.anchor?.kind==='reverse'||m.time-player.anchorRelease<.14){
+      this.recoveryUntil=m.time+.1
+      this.footSpeed=11.8
+    }
     if(player.pivot?.settling){this.recoveryUntil=m.time+m.elapsed*2;this.footSpeed=4.6}
     if(clip==='CMUStartRun'||clip==='CMUStopRun'||clip==='CMUStartWalk'||clip==='CMUStopWalk'||clip==='CMUPivot'){
       this.recoveryUntil=m.time+.1
       this.footSpeed=clip==='CMUStartRun'||clip==='CMUStopRun'?12:clip==='CMUPivot'?4.6:6.3
+    }
+    if(player.anchor?.pivotSprint){
+      // The inside foot must reach the running heel strike before the
+      // centre passes it. A walking recovery cap is slower than this swing.
+      this.footSpeed=12
+      this.returning=false
     }
     // During a continuous recorded launch the source swing already
     // owns its speed. Only bound actual take changes and recoveries.
@@ -482,7 +501,7 @@ class Contact {
     const dx=this.ankle.x-from.x,dz=this.ankle.z-from.z
     const length=Math.hypot(dx*m.scale.x,dz*m.scale.z)
     const reach=(reversal==='C16'?10.3:clip==='CMUPivot'?this.footSpeed:walking||reversal?6.4:this.footSpeed)*m.elapsed
-    this.returning=walking&&length>reach
+    this.returning=walking&&!player.anchor?.pivotSprint&&length>reach
     if(length<=reach)return false
     // Retire the correction by distance, not a fixed timeout. A shorter
     // display interval can leave part of the same swing pending.
@@ -493,6 +512,8 @@ class Contact {
   prepare(m:Motion,state:PersonState,adaptive:boolean,player:PlayerCapture,measured:boolean){
     const a=this.leg,run=m.runMix,{touch,leave,phase:localPhase,wasLoaded}=this
     const rolling=measured&&!this.catchStep
+    if(!m.elapsed)this.cutUntil=-Infinity
+    else if(player.anchor?.kind==='reverse'||player.anchor?.pivotSprint)this.cutUntil=m.time+.26
     const turningLaunch=player.pivotSteps&&m.startTurn&&player.clip==='CMUStartWalk'
     const swivel=turningLaunch&&player.startingPivot
     const rollingStop=m.standing&&m.activity>0&&wasLoaded&&this.load&&!this.catchStep
@@ -533,7 +554,7 @@ class Contact {
     // missed sub-frame contact is not held at heel strike for another tick.
     // During a turn the heel still follows the blended walk/run duration.
     const heelSample=Math.min(.5*m.elapsed,heelDuration)*m.cadence
-    const flatten=player.pivot?.active?1:this.catchStep?smooth((m.time-this.acquired+m.elapsed)/.029):m.standing?1:
+    const flatten=player.pivot?.active||player.anchor?.kind==='reverse'?1:this.catchStep?smooth((m.time-this.acquired+m.elapsed)/.029):m.standing?1:
       Math.min(smooth((localPhase-touch+heelSample)/heel),smooth((leave-localPhase)/toe))
     this.locked=rollingStop?this.wasLocked:this.load&&flatten>.99999
     // A rotating sole keeps one material point, not a flat lock.
@@ -569,10 +590,10 @@ class Contact {
     const sprintRelease=player.racing&&m.running&&run>.72&&!this.load&&m.time>=m.pivotUntil&&
       (wasLoaded||m.time<this.released+this.duration)
     const bendRelease=player.contactGraph&&player.clip.startsWith('Curve')&&m.runMix<.05
-    if(player.loadedSteps&&m.elapsed&&(player.rolledSteps&&m.moving||sprintRelease||bendRelease||player.clip.startsWith('CMUSt')||m.time<this.recoveryUntil)){
+    if(player.loadedSteps&&m.elapsed&&(player.anchor?.kind==='reverse'||player.rolledSteps&&m.moving||sprintRelease||bendRelease||player.clip.startsWith('CMUSt')||m.time<this.recoveryUntil)){
       // Release the heel under the actual leg instead of changing sole
       // angle by an entire key on the very first airborne sample.
-      const rate=(rolling?18:player.pivot?.active||player.pivot?.settling?20:turningLaunch?Math.max(10,Math.abs(m.turnRate)):player.clip.endsWith('Run')||m.running?15:10)*m.elapsed
+      const rate=(rolling||player.anchor?.kind==='reverse'?18:player.pivot?.active||player.pivot?.settling?20:turningLaunch?Math.max(10,Math.abs(m.turnRate)):player.clip.endsWith('Run')||m.running?15:10)*m.elapsed
       const heel=turn.setFromAxisAngle(up,-frameYaw(m)).multiply(this.priorFoot)
       if(heel.angleTo(this.foot)>rate)this.locked=false
       this.foot.copy(heel.rotateTowards(this.foot,rate))
@@ -917,6 +938,36 @@ export class AuthorGround {
       f.ankle.copy(f.raw)
     }
   }
+  private readonly carry=new Vector3()
+  private readonly pressurePoint=new Vector3()
+  private transferHeight=NaN
+  // Transfer the measured remainder over the actual patch. This displacement
+  // lives in the rig only. Keep a cancelled transfer in world space until
+  // the torso has shed it, including a redirect on the very next sweep.
+  private transferLoad(m:Motion,player:PlayerCapture,hip:Vector3){
+    const e=player.anchor,dt=m.elapsed
+    const goal=this.pressurePoint.setScalar(0)
+    if(!dt){this.carry.setScalar(0);this.transferHeight=NaN;return}
+    if(e){
+      const p=e.plant,x=Math.cos(m.yaw),z=-Math.sin(m.yaw)
+      const across=p?clamp((p.x-m.root.x)*x+(p.z-m.root.z)*z,-.14,.14)*e.load*.24:0
+      goal.set(e.ux*e.carry+across*x,0,e.uz*e.carry+across*z)
+    }
+    const recovery=(m.time-player.anchorRelease)/.25
+    if(e||recovery<1){
+      // Limit the velocity of the captured weight change before leg reach
+      // and ground clearance. IK still has authority to lower the body.
+      if(Number.isFinite(this.transferHeight)){
+        const previous=this.transferHeight
+        const target=blend(previous,hip.y,1-Math.exp(-37*dt))
+        const reach=step(previous,target,2.2*dt/m.scale.y)
+        hip.y=blend(reach,hip.y,smooth(((e?.phase??recovery)-.64)/.36))
+      }
+    }
+    this.transferHeight=hip.y
+    this.carry.add(goal.sub(this.carry).clampLength(0,dt*.74))
+    hip.add(goal.copy(this.carry).applyAxisAngle(up,-frameYaw(m)).divide(m.scale))
+  }
   private lastSupport=-Infinity
   constructor(root:Object3D,legs:Leg[]){
     const mesh=figureSurface(root,'Trainers')
@@ -991,6 +1042,7 @@ export class AuthorGround {
   reset(){
     this.resetBalance()
     this.resumed=-Infinity
+    this.carry.setScalar(0);this.transferHeight=NaN
     this.reachDrop=this.follow=0
     this.lastSupport=-Infinity
     for(const f of this.feet){
@@ -1002,6 +1054,7 @@ export class AuthorGround {
     let drop=0
     const adaptive=player.mode==='F'||player.measuredSteps,rolling=measuredRoll(player,m)
     if(player.contactGraph)this.supportBalance(m,player,hip,pelvis)
+    if(player.mode==='T')this.transferLoad(m,player,hip)
     for(const f of this.feet){
       f.source(hip,pelvis)
       f.plan(m,player.measuredSteps,player.loadedSteps,player.gait,rolling)
@@ -1084,9 +1137,27 @@ export class AuthorGround {
         take.phase=take.leave*.5
       }
     }
+    // An outgoing support cannot carry a sprint past its reach sphere.
+    // Release before the next push would pull the pelvis down over the
+    // trailing leg. Preserve the opposing shoe through the zero crossing.
+    if(player.anchor?.kind==='reverse'&&(player.anchor.age<.05||player.anchor.age>.165)){
+      for(const f of this.feet){
+        if(!f.load||!f.wasLoaded)continue
+        const p=local(f.projected,f.previous,m)
+        const span=Math.hypot(p.x-f.base.x,p.z-f.base.z)
+        if(span>.305){
+          const support=f===left?right:left
+          if(player.anchor.age>=.05&&player.anchor.age<=.205&&!support.load){
+            if(support.wasLoaded||support.releasedAcross)continue
+            support.load=support.catchStep=true;support.blocked=false
+          }
+          f.load=f.catchStep=false;f.blocked=true;f.lastBreak=m.time
+        }
+      }
+    }
     // A turning restart can put the old foot behind both hip sockets.
     // Release it during double support before it drags the pelvis down.
-    const start=player.pivot?.active||player.loadedSteps&&player.clip==='CMUStartWalk'&&m.startTime<m.pivotUntil
+    const start=player.pivot?.active&&!player.sprintExit||player.loadedSteps&&player.clip==='CMUStartWalk'&&m.startTime<m.pivotUntil
     if(start&&left.load&&right.load)for(const f of this.feet){
       const p=local(f.projected,f.previous,m)
       const span=Math.hypot(p.x-f.base.x,p.z-f.base.z)
@@ -1188,5 +1259,14 @@ export class AuthorGround {
     this.reachDrop=drop
     hip.y+=drop
     for(const f of this.feet)f.solve(m,drop,put,player)
+    const anchor=state.groundTravel?.anchor
+    if(anchor&&player.mode==='T'&&!state.ready&&!state.reacting&&state.phase===undefined){
+      const patch=(f:Contact)=>{
+        const p=world(f.worldPoint,m[f.leg.side].sole,m)
+        return {side:f.leg.side,x:p.x,z:p.z,loaded:f.load,gap:m[f.leg.side].previousLift*m.scale.y}
+      }
+      const centre=world(this.com,hip,m)
+      anchor.observe({root:{x:m.root.x,z:m.root.z},hip:{x:centre.x,z:centre.z},L:patch(left),R:patch(right)})
+    }
   }
 }

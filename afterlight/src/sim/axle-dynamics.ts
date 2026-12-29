@@ -18,9 +18,15 @@ export const axleTyres=[
   {stiffness:83500,brake:.62*mass*9.6,brakeReserve:.73,powerReserve:.72},
   {stiffness:97000,brake:.38*mass*9.6,brakeReserve:.92,powerReserve:.79}
 ] as const
-const g=9.81
+const g=9.81,rollingResistance=.13
 export type Shaft={torque:number;coast:number;braking:boolean;handbrake:boolean}
-export function shaft(s:{u:number;throttle:number},cmd:DriverInput,h:number,damage=0,limping=false):Shaft{
+type DriveState={u:number;throttle:number;overrun?:number}
+function blend(t:number){
+  const x=clamp(t,0,1)
+  return x*x*(3-2*x)
+}
+
+export function shaft(s:DriveState,cmd:DriverInput,h:number,damage=0,limping=false,touring=false):Shaft{
   const request=clamp(cmd.forward??0,-1,1),opposes=request*s.u<-.1
   const braking=Boolean(cmd.brake||opposes||damage>=1&&!limping)
   const throttle=braking?0:request*(.45+.55*Math.abs(request))
@@ -31,8 +37,26 @@ export function shaft(s:{u:number;throttle:number},cmd:DriverInput,h:number,dama
   // A live write-off needs starting torque to clear a collision. Its speed
   // is capped by the recovery gear, with no restart for a loaded wreck.
   const power=limping?(forward?.6:1):1-.6*damage
-  const torque=s.throttle*(forward?saloon.force:saloon.reverse)*clamp((top-speed)/(limping?.32:1.3),0,1)*power
-  const coast=mass*(.13+.0011*speed*speed+(!request?.38+.026*speed:0))
+  let torque=s.throttle*(forward?saloon.force:saloon.reverse)*clamp((top-speed)/(limping?.32:1.3),0,1)*power
+  let coast=mass*(rollingResistance+.0011*speed*speed+(!request?.38+.026*speed:0))
+  if(touring&&s.u>4.2&&!braking&&!limping&&!cmd.handbrake&&request>=0&&forward){
+    // Ease out of the parking converter into a 3.8 kN, 50 kW wheel envelope.
+    // The existing governor remains the final limit, also on damaged cars.
+    const coupled=blend((speed-4.2)/3.5)
+    const available=Math.min(3800,50000/speed)*s.throttle*power
+    torque+=coupled*(Math.min(torque,available)-torque)
+
+    // Blend adjacent overall ratios through each shift. Closed-throttle
+    // pumping torque (Nm) rises with engine speed (rad/s). Take up driveline
+    // lash over 120 ms on lift, with no residual thrust or brake command.
+    const ratio=9.4-2.8*blend((speed-9)/3)-1.8*blend((speed-16)/4)
+    const reduction=ratio/designs.car.radius
+    const drag=(48+.05*speed*reduction)*reduction
+    const closed=clamp(1-request/.22,0,1)
+    s.overrun=Math.min(closed,1-(1-(s.overrun??1))*Math.exp(-h/.12))
+    const rolling=mass*(rollingResistance+.0011*speed*speed)
+    coast+=coupled*(rolling+drag*s.overrun-coast)
+  }
   return {torque,braking,coast,handbrake:!!cmd.handbrake}
 }
 
@@ -46,7 +70,7 @@ export class AxleBody {
   // The outer sweep remains anchored at the bumper during compression.
   // Controls and the driver experience the velocity of the moving cabin.
   get driverSpeed(){return this.u+(this.cage?.velocity??0)}
-  u=0;v=0;r=0;steer=0;spin=0;throttle=0
+  u=0;v=0;r=0;steer=0;spin=0;throttle=0;overrun=1
   y=0;dy=0;roll=0;rollRate=0;pitch=0;pitchRate=0;ax=0;ay=0
   front:number=designs.car.front;rear:number=designs.car.rear
   halfTrack:number=designs.car.halfTrack;radius:number=designs.car.radius
@@ -179,6 +203,18 @@ export class AxleBody {
     const blend=clamp(1-Math.hypot(this.u,this.v)/2.6,0,1)*(1-Math.exp(-h*20))
     this.r+=(this.u*Math.tan(this.steer)/this.base-this.r)*blend
     this.v+=clamp((-this.rear*this.r-this.v)*blend,-2*h,2*h)
+    // Rolling drag was limited by the incoming wheel speed, then gravity
+    // added one tick of creep forever. At rest only the passive rolling
+    // resistance (not engine braking) can balance a shallow grade.
+    if(!torque&&!braking&&grade&&mu>0&&this.wheelCount===4&&Math.abs(this.u)<=rollingResistance*h&&
+      Math.abs(this.v)<.001&&Math.abs(this.r)<.001&&Math.abs(grade)*g<=rollingResistance){
+      const capacity=Math.min(coast/mass,mu*(1-usage)*Math.min(...this.loads)*4/mass)
+      const needed=grade*g-prior/h-this.r*this.v
+      if(Math.abs(needed)<=capacity){
+        this.ax=needed;this.u=0
+        this.gripUse=Math.max(this.gripUse,Math.abs(needed)*mass/(4*mu*Math.min(...this.loads)))
+      }
+    }
     if(!torque&&braking&&Math.abs(this.u)<.04&&Math.abs(this.v)<.05&&Math.abs(this.r)<.06){
       this.u=0;this.v=0;this.r=0
     }

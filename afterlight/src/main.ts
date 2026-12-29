@@ -155,7 +155,9 @@ class Game {
   private fovLift=0
   support=new VehicleSupport()
   private dynamics=profile.vehicle
-  roadDriver=this.dynamics==='rack'?new StreetDrive(this.support,'rack'):
+  roadDriver=this.dynamics==='touring'?new StreetDrive(this.support,'touring'):
+    this.dynamics==='inertia'?new StreetDrive(this.support,'inertia'):
+    this.dynamics==='rack'?new StreetDrive(this.support,'rack'):
     this.dynamics==='cage'?new StreetDrive(this.support,'cage'):
     this.dynamics==='manifold'?new StreetDrive(this.support,'manifold'):
     this.dynamics==='exchange'?new StreetDrive(this.support,'exchange'):
@@ -538,10 +540,11 @@ class Game {
       const jump=ctrl.take('Space'),locked=this.play?.locked||!!this.exiting
       this.player.step({yaw:ctrl.motionYaw,forward:locked?0:ctrl.forward,right:locked?0:ctrl.right,
         run:ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
-        pivot:profile.motion==='P',
+        pivot:profile.motion==='P',anchor:profile.motion==='T',
         groundResponse:locked||this.play?.combatFootwork?'combat':capturedPace?'capture':'direct'},dt)
     }
-    const cmd=this.boarding?.locked?{brake:true}:this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt):
+    const cmd=this.boarding?.locked?{brake:true}:this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt,
+      this.dynamics==='touring'&&this.drive.kind==='car'):
       {forward:ctrl.forward,right:ctrl.right,brake:ctrl.down('Space')}
     this.braking=!!cmd.brake
     if(this.roadDriver)this.roadDriver.wet=this.wet
@@ -642,7 +645,9 @@ class Game {
     if(Math.abs(camera.fov-fov)>.0001){camera.fov=fov;camera.updateProjectionMatrix()}
     if(driving){
       this.chase.reset();this.framing.reset()
-      this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed,this.life?.traffic?.cars,ctrl.orbit)
+      this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed,this.life?.traffic?.cars,ctrl.orbit,
+        !!this.play&&!this.boarding?.locked&&ctrl.down('BrakeReverse')&&
+        !ctrl.down('Space','Reverse','KeyW','ArrowUp','ShiftLeft','ShiftRight','KeyS','ArrowDown'))
       if(this.carCamera.safe)this.boarding?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
     }else if(!this.chase.safe){
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
@@ -708,7 +713,11 @@ class Game {
       const resident=id===undefined?undefined:this.life?.residentModel(id)
       const contact=resident&&id!==undefined?strikeProbe(this.hero,resident,this.play?.encounters.playerPose,
         this.play?.encounters.npcPose(id)):undefined
-      output.textContent=JSON.stringify({mode:'street',contact,locomotion:{mode,clip,progress,influence,plant,vault:this.hero.vaultTake(),pace:capturedPace?'recorded':'direct',rootTake:p.travel.clip,rootTime:p.travel.phase},blood:{...this.play?.blood.stats,cloth:this.play?.blood.cloth?.stats},exchange:{floor:this.floorStatus,response:this.life?.exchange?.response,status:this.play?.captures,sequence:this.play?.sequenceStatus,strike:this.play?.strikeStatus,samples:this.samples},figure:this.hero.finish,look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
+      output.textContent=JSON.stringify({mode:'street',contact,locomotion:{mode,clip,progress,influence,plant,vault:this.hero.vaultTake(),pace:capturedPace?'recorded':'direct',rootTake:p.travel.clip,rootTime:p.travel.phase,
+        support:p.travel.anchor?.event&&{kind:p.travel.anchor.event.kind,age:p.travel.anchor.event.age,
+          side:p.travel.anchor.event.entry,load:p.travel.anchor.event.load,travel:p.travel.anchor.event.distance,
+          requested:[p.travel.anchor.event.requestX,p.travel.anchor.event.requestZ],
+          achieved:[p.travel.anchor.event.achievedX,p.travel.anchor.event.achievedZ]}},blood:{...this.play?.blood.stats,cloth:this.play?.blood.cloth?.stats},exchange:{floor:this.floorStatus,response:this.life?.exchange?.response,status:this.play?.captures,sequence:this.play?.sequenceStatus,strike:this.play?.strikeStatus,samples:this.samples},figure:this.hero.finish,look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
         speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,modelYaw:root.rotation.y,frame:this.frames,zoneId:this.zone!.data.id,retained:!!this.zone!.resident,roma:!!this.zone!.roma,ground:p.ground,
         boarding:driving?this.boarding?.progress:undefined,disembark:this.exiting?.progress,
         doorFrame:doorFrame(this.hero,this.life?.root,this.life?.pulling,this.exiting??this.boarding),

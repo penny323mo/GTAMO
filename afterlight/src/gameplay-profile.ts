@@ -16,7 +16,7 @@ export function streetProfile(params:URLSearchParams,preview:boolean,pages:boole
     figure:figureChoice(params.get('figure')??'natural'),
     motion:params.get('motion')??'N',
     pace:params.get('pace')??'recorded',
-    vehicle:params.get('vehicle')??'rack'
+    vehicle:params.get('vehicle')??'touring'
   }:gameplayProfile(params,preview)
   return {
     ...profile,

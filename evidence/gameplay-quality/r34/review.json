@@ -1,0 +1,233 @@
+{
+  "swift52": {
+    "labels": {
+      "G": {
+        "trial": "heelT52",
+        "sha": "224de75c114f1bb2daef11b401f6397ff1ffa7451897b6312bee08090dbe48d8",
+        "build": "914cb756708e7bc7b8d5"
+      },
+      "W": {
+        "trial": "anchorN51",
+        "sha": "f26e146f4387ec17e500da88f9b4cf5e4cfed0c59a85c18170f818546e7143bc",
+        "build": "26f8fbc9af9801729a1c"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 35.2,
+        "rate": 1,
+        "total": 880,
+        "dropped": 1,
+        "ended": true
+      },
+      {
+        "seconds": 35.12,
+        "rate": 1,
+        "total": 878,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "swift52",
+      "labels": [
+        "G",
+        "W"
+      ],
+      "scale": {
+        "0": "unusable",
+        "1": "prototype",
+        "2": "rough",
+        "3": "playable stiff",
+        "4": "convincing",
+        "5": "excellent"
+      },
+      "rows": {
+        "A01": [
+          3,
+          3,
+          "2.6–5.2s及13.9–16.5s：兩者都有連續交替步，但上身與手臂擺幅偏少；W 未見有意義步行改善。"
+        ],
+        "A02": [
+          2,
+          3,
+          "6.2–7.2s、24.5–25.1s及28.6–29.1s：W 跑時手臂較收攏、有較清楚前傾；G 手臂偶爾向側甩出。W 仍偏硬。"
+        ],
+        "A03": [
+          2,
+          3,
+          "5.5–6.2s 起跑及7.2–7.9s、22.8–23.5s、29.6–30.1s 停步：W 有短暫前傾及多一拍收勢，G 較快切入靜止；兩者反應均可見。"
+        ],
+        "A04": [
+          2,
+          2,
+          "5.8–6.2s、24.1–24.8s及28.1–28.6s：方向逆轉仍主要靠軀幹快速旋向另一邊，未見清楚踏步轉向；W 的低身起步不足以構成轉向改善。"
+        ],
+        "A05": [
+          2,
+          2,
+          "6.2–7.2s、24.5–25.1s：W 前傾較明顯，但骨盆與軀幹仍接近同塊移動，左右承重與落地壓縮不清楚。"
+        ],
+        "A06": [
+          2,
+          2,
+          "2.6–5.2s、13.9–16.5s及28.1–28.6s：可辨交替腳步，但轉身時雙腳位置與身體旋轉不吻合，接地／蹬地感偏弱；未見 W 有穩定改善。"
+        ],
+        "A07": [
+          2,
+          3,
+          "6.2–7.2s及24.5–25.1s：W 跑步時手腳節奏較一致，G 有外張手臂；但兩者轉向時頭、軀幹、骨盆協調仍生硬。"
+        ],
+        "A08": [
+          2,
+          2,
+          "21.0–21.8s：兩者均見起跳、滯空、落地；滯空較平直，落地屈膝緩衝不足，未見有意義差異。此項不評 vault。"
+        ],
+        "A09": [
+          2,
+          3,
+          "7.2–7.9s及22.8–23.5s：W 停步後手臂與身體多一拍回正；G 較突然回到靜態。30.1–33.8s 的慢行回復兩者近似。"
+        ]
+      },
+      "timecodes": {
+        "walk": [
+          "2.6–5.2s",
+          "13.9–16.5s",
+          "31.1–33.8s"
+        ],
+        "run": [
+          "6.2–7.2s",
+          "24.5–25.1s",
+          "27.1–29.1s"
+        ],
+        "start_stop": [
+          "5.5–6.2s",
+          "7.2–7.9s",
+          "22.8–23.5s",
+          "29.6–30.1s"
+        ],
+        "turn_pivot": [
+          "5.8–6.2s",
+          "24.1–24.8s",
+          "28.1–28.6s"
+        ],
+        "jump": [
+          "21.0–21.8s"
+        ],
+        "idle_recovery": [
+          "7.2–7.9s",
+          "22.8–23.5s",
+          "30.1–33.8s"
+        ]
+      },
+      "naturalness": "W 的跑步手臂與起停收勢較 G 自然，但整體仍屬可玩而偏硬；轉向像原地旋身，腳底承重與跳躍落地缺少力度。只在 A02、A03、A07、A09 給 W 提升。",
+      "control": "可見兩段均能向前、折返、停下及跳起，路線大致相近；影片不能證實輸入延遲或操控手感。",
+      "reference": "沒有提供獨立動作 reference 影片；以一般第三身人物自然步跑的可見原則（交替落腳、重心轉移、轉向踏步、落地緩衝）作質性比較。",
+      "regressions": "未見可確認的 W 操控退步；W 在5.8–6.2s和24.1–24.8s 的低身前衝略顯誇張，仍需修整。跳躍沒有可見改善。",
+      "next_alternative": "以 W 跑姿及起停收勢作下一版基礎，優先加入轉向踏步與骨盆滯後、腳掌接地鎖定、跳躍落地屈膝；再用相同鏡位與時序盲驗。",
+      "limitations": "只檢視約35秒、952×586、25fps 的 G／W 影片及對齊影格；無輸入記錄、互動操控、獨立 reference 或 vault 片段。曾有一次視像工具連線中斷；該步行段另由本機對齊影格核對。未檢查 mapping、source、trace 或其他 reviewer。"
+    }
+  },
+  "fir52": {
+    "labels": {
+      "C": {
+        "trial": "anchorN51",
+        "sha": "f26e146f4387ec17e500da88f9b4cf5e4cfed0c59a85c18170f818546e7143bc",
+        "build": "26f8fbc9af9801729a1c"
+      },
+      "X": {
+        "trial": "heelT52",
+        "sha": "224de75c114f1bb2daef11b401f6397ff1ffa7451897b6312bee08090dbe48d8",
+        "build": "914cb756708e7bc7b8d5"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 35.12,
+        "rate": 1,
+        "total": 878,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 35.2,
+        "rate": 1,
+        "total": 880,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "fir52",
+      "labels": [
+        "C",
+        "X"
+      ],
+      "scale": "0 unusable; 1 prototype; 2 rough; 3 playable stiff; 4 convincing; 5 excellent",
+      "rows": {
+        "A01": [
+          3,
+          3,
+          "Walk at 2.86-4.20s and 12.59-15.53s reads clearly in both, but trunk and arm swing stay small and rather rigid; no meaningful difference."
+        ],
+        "A02": [
+          3,
+          3,
+          "Run at 4.20-5.27s, 16.06-17.61s and 28.53-29.85s is readable in both, with similar short foot cycle and limited torso follow-through; no meaningful gain."
+        ],
+        "A03": [
+          2,
+          2,
+          "At 7.59-8.13s, 17.61-18.13s and 29.85-30.13s C carries an exaggerated extra lean or step while X returns to vertical sharply. Neither gives a convincing deceleration and settle."
+        ],
+        "A04": [
+          2,
+          2,
+          "At the facing changes near 5.78-6.28s, 11.33-12.35s and 24.26-24.80s C folds or braces conspicuously; X is tidier but rotates with little planted-foot preparation. Trade-off, no clear improvement."
+        ],
+        "A05": [
+          2,
+          2,
+          "At 5.78-6.03s and 17.61-18.13s C visibly bends but overdoes it; X remains more vertical and loses weight transfer through the pelvis. Neither convincingly carries mass through the turn or stop."
+        ],
+        "A06": [
+          2,
+          2,
+          "Foot placement near 5.78-6.28s, 17.61-18.13s and 29.85-30.13s looks like quick repositioning rather than a secure planted push and brake in both; X's cleaner torso does not fix the foot contact."
+        ],
+        "A07": [
+          2,
+          2,
+          "At 5.78-6.03s and 17.86s C's arms flare with an abrupt lower-body stop; X suppresses that but has minimal counter-swing. Arms, torso and legs still do not coordinate convincingly at transitions."
+        ],
+        "A08": [
+          3,
+          3,
+          "The single visible jump at 20.80-21.87s has clear takeoff and airborne travel in both. Arms and legs hold a simple shape and the landing lacks a visible compression/recovery; no vault is shown."
+        ],
+        "A09": [
+          2,
+          2,
+          "At 8.13-9.19s, 18.13-18.66s and 33.26-35.12s both quickly settle into a near-static upright idle. X removes some residual motion but the recovery is still abrupt rather than natural."
+        ]
+      },
+      "timecodes": {
+        "opening_idle_and_walk": "2.08-4.20s",
+        "first_run_pivot_stop": "4.20-8.13s",
+        "repeated_direction_changes": "9.19-12.59s; 15.80-18.66s; 24.26-30.13s",
+        "jump_no_vault": "20.80-21.87s",
+        "final_walk_and_idle": "31.69-35.12s"
+      },
+      "naturalness": "C 2/5, X 2/5 overall. C has more visible anticipation but sometimes crouches too far; X appears tidier in isolated frames yet markedly upright through stops and pivots. The pair does not show a meaningful net naturalness improvement.",
+      "control": "C 3/5, X 3/5 visually: both move, turn, stop and jump through the shown route. No input record was inspected, so command-to-motion latency and exact response cannot be certified.",
+      "reference": "Blind pairwise visual comparison of C and X only. No independent motion reference or input trace was supplied or inspected.",
+      "regressions": [
+        "X loses some of C's visible bracing/anticipation on the 5.78-6.03s pivot and 17.86s stop, making the torso seem to snap upright.",
+        "No meaningful improvement in foot planting, landing recovery or idle life is visible."
+      ],
+      "next_alternative": "Try a third variant retaining restrained pre-turn lean while anchoring a support foot before yaw, then add a short deceleration and a visible knee/pelvis settle on stopping and landing. Review the same movements with matched input and closer feet/pelvis views.",
+      "limitations": "One roughly 35.2s paired capture, viewed in ordered samples about 0.265s apart; timing, camera and pedestrians can obscure small motion differences. No vault appears. This is visual motion assessment only, not a source or runtime review.",
+      "verdict": "No meaningful overall improvement from C to X in this capture."
+    }
+  }
+}

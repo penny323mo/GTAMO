@@ -1,0 +1,201 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "standN52",
+      "build": "08f87b2c2a2746d88dde",
+      "started": "2026-12-29T11:47:41.589Z",
+      "script": "40dcc1497f85e47cc3a0fca0eb9eea7affce173309188c8d0abcdf837b8ade3e",
+      "video": "afterlight/output/gameplay-quality/round-38/before.mp4",
+      "sha256": "602021f637100fc22c8b813af51367cfa354ea14aa76882961c3b2f584be25f6",
+      "seconds": 38.32,
+      "inputs": 194,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2106,
+      "observedFps": 60.04,
+      "ms": {
+        "median": 16.7,
+        "p95": 18,
+        "p99": 19.4,
+        "max": 26.7
+      },
+      "action": "replay"
+    },
+    {
+      "trial": "clearView54",
+      "build": "2b03aeaae4c4015e28f3",
+      "started": "2026-12-29T12:08:10.069Z",
+      "script": "64561e4bca4ce2106ef9e5628861bbac882612ffb4b03978df73ad3c31b6fb85",
+      "video": "afterlight/output/gameplay-quality/round-38/after.mp4",
+      "sha256": "02311c41bc97b1340a4d377856c02fdd7683f97ad39be0bff86ffb4d6540f24a",
+      "seconds": 38.44,
+      "inputs": 194,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2106,
+      "observedFps": 60.04,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.5,
+        "p99": 19.2,
+        "max": 26.9
+      },
+      "action": "replay"
+    }
+  ],
+  "played": [
+    {
+      "file": "standN52/replay.mp4",
+      "seconds": 38.32,
+      "rate": 1,
+      "total": 958,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "clearView54/replay.mp4",
+      "seconds": 38.44,
+      "rate": 1,
+      "total": 961,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-38/view.mp4",
+    "sha256": "70b4830ba72832e78d494b1e52bd4b38a8afbeb9db7bc0c81fde89a13202a1c9",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 3
+    },
+    "windowOffsets": [
+      4,
+      3,
+      3,
+      3,
+      3,
+      -20,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ]
+  },
+  "metrics": [
+    {
+      "id": "standN52",
+      "target": 1414925908,
+      "visible": 18,
+      "contactTime": [
+        1.917,
+        3,
+        4.4,
+        5.8,
+        11.283,
+        12.717,
+        14.15
+      ],
+      "commands": 86,
+      "touchDriftTicks": [
+        0,
+        3
+      ],
+      "manualRequested": -49.8473,
+      "manualDisplayedOrigin": -49.8473,
+      "danger": 0,
+      "start": 44.5505,
+      "end": 9.5101,
+      "arcPeakDegSec": 169.2488,
+      "peakTilt": 44.5505,
+      "startSec": 17.05,
+      "endSec": 17.3,
+      "loweringSec": 0.25
+    },
+    {
+      "id": "clearView54",
+      "target": 1414925908,
+      "visible": 18,
+      "contactTime": [
+        1.917,
+        3,
+        4.4,
+        5.8,
+        11.283,
+        12.717,
+        14.15
+      ],
+      "commands": 86,
+      "touchDriftTicks": [
+        0,
+        1
+      ],
+      "manualRequested": -49.8473,
+      "manualDisplayedOrigin": -49.8473,
+      "danger": 0,
+      "start": 9.5527,
+      "end": 9.5101,
+      "arcPeakDegSec": 0.338,
+      "peakTilt": 9.5527,
+      "startSec": null,
+      "endSec": null,
+      "loweringSec": 0
+    }
+  ],
+  "drag": [
+    {
+      "frames": 79,
+      "bearingAtEnd": -2.3372491320246254,
+      "aimAtEnd": -2.135015085491175,
+      "offsetEnd": 11.59,
+      "peakPitch": 44.55053916286045
+    },
+    {
+      "frames": 79,
+      "bearingAtEnd": -2.135015085491175,
+      "aimAtEnd": -2.135015085491175,
+      "offsetEnd": 0,
+      "peakPitch": 11.204530810520827
+    }
+  ],
+  "score": {
+    "reviewId": "r38",
+    "evaluated": "2026-12-29T12:16:54.874Z",
+    "previous": 3.2,
+    "current": 3.8,
+    "delta": 0.6,
+    "weight": 8,
+    "items": [
+      {
+        "id": "C06",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      },
+      {
+        "id": "D01",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.8,
+        "delta": 0
+      },
+      {
+        "id": "D03",
+        "weight": 3,
+        "previous": 0.6,
+        "current": 1.2,
+        "delta": 0.6
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r38/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "Two observers agree the tree-side camera no longer dives during the 17–19 s get-up. No shared credit for get-up quality."
+  },
+  "decision": "Consume the prior framing correction once when the player starts dragging. Retain manual priority, collision sweep and get-up timing. Check remaining tree overlap later in the route."
+}

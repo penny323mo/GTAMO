@@ -1,4 +1,4 @@
-// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay|rearcombo|jog|pivot|stopguard|landings|relaunch
+// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|coast|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay|rearcombo|jog|pivot|stopguard|landings|relaunch
 // Public inputs and read-only diagnostics. Fresh profile, real clock, no player or NPC placement.
 import {chromium,webkit} from 'playwright'
 import {createHash} from 'node:crypto'
@@ -11,7 +11,7 @@ import {recording,closePage} from './street-video.mjs'
 import {enterGame} from './enter-game.mjs'
 
 const [dist,out,action]=process.argv.slice(2),engine=process.env.ENGINE??'chromium'
-assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay','rearcombo','jog','pivot','stopguard','landings','relaunch'].includes(action))
+assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','coast','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay','rearcombo','jog','pivot','stopguard','landings','relaunch'].includes(action))
 assert.ok(['chromium','webkit'].includes(engine))
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const raw=await readFile(join(dist,'version.json')),{build,game,files}=JSON.parse(raw)
@@ -33,8 +33,8 @@ function observe(){
   for(const type of ['pointerdown','pointermove','pointerup','pointercancel','keydown','keyup']){
     document.addEventListener(type,e=>{
       if(e.repeat)return
-      const b=e.target.closest?.('button,#pad,#world')
-      log.inputs.push({type,ms:performance.now(),frame:log.frames.at(-1)?.frame,control:e.code||b?.dataset.key||b?.id,
+      const b=e.target.closest?.('button,#pad,#world'),d=log.frames.at(-1)
+      log.inputs.push({type,ms:performance.now(),frame:d?.frame,age:d?.age,gear:d?.gear,direction:d?.direction,control:e.code||b?.dataset.key||b?.id,
         trusted:e.isTrusted,id:e.pointerId,pointer:e.pointerType,x:e.clientX,y:e.clientY})
     },{capture:true,passive:true})
   }
@@ -48,6 +48,7 @@ function observe(){
       other,impact,pose,stage,hp,targetHp,fight,near,curb,doorMotion,canCounter:s.canCounter,
       held:s.held,thrown:s.thrown,aiming:s.aiming,props:s.held||s.thrown?s.props:undefined,hint:s.hint,hostiles:s.hostiles,hud:s.action,hero:c?.heroYaw,gap:(c?.kick??c?.surface)?.gap,
       bearing:Math.atan2(target[0]-camera[0],target[2]-camera[2]),gear:document.querySelector('#gear')?.textContent,
+      direction:drive?(speed>0?'forward':speed<0?'reverse':'stopped'):undefined,
       damage:d.service?.damage,impacts:d.life?.impacts,
       condition:document.querySelector('#bodywork')?.textContent,stick:document.querySelector('#stick').style.transform})
   }
@@ -282,14 +283,37 @@ async function driving(){
   }
   try{
     let d=ready
+    if(action==='crash'&&process.env.RUNOUT==='1'&&process.env.YIELD_UNTIL){
+      const depart=Number(process.env.YIELD_UNTIL)
+      assert.ok(Number.isFinite(depart)&&depart>ready.age&&depart<60)
+      d=await untilAge(depart,65000)
+    }
     while(d.x<52){
-      assert.ok(d.age<31,'stuck pulling out')
+      assert.ok(d.age<(process.env.RUNOUT==='1'&&process.env.YIELD_UNTIL?Number(process.env.YIELD_UNTIL)+18:31),'stuck pulling out')
       await press(pilot(d))
       d=await holdFor(d.age+.065)
     }
   }finally{await press(new Set())}
   report.straight=await last()
   console.log('aligned',report.straight.age,report.straight.x,report.straight.z,report.straight.heading)
+  // The old approach grazes the van at 52 km/h in the touring car. For
+  // the separate total-loss case take the through lane and use the full
+  // length of the block. The original short approach remains reproducible.
+  if(action==='crash'&&process.env.RUNOUT==='1'){
+    const thumb=await roadThumbs(),power=new Set(['w'])
+    let prev=report.straight,d=prev
+    try{
+      while(d.x<102){
+        assert.ok(d.damage===0&&d.age-report.straight.age<10,'collision before the through lane')
+        const rate=wrap(d.heading-prev.heading)/Math.max(1/60,d.age-prev.age)
+        await thumb.set(power,wrap(Math.atan2(7,-1.72-d.z)-d.heading)-rate*.12,7,d.speed)
+        prev=d
+        d=await holdFor(d.age+.063)
+      }
+    }finally{await thumb.end()}
+    report.runout=d
+    console.log('runout',d.age,d.speed,d.x,d.z,d.heading)
+  }
   const [gas,stick,brake]=await Promise.all([point('#touch .run'),point('#pad',.069,0),point('#touch .jump')])
   if(cdp)await start(gas)
   else await p.keyboard.down('Shift')
@@ -413,7 +437,8 @@ async function dragOrbit(px,n){
     }
   }finally{await release()}
   const r=await last(),log={from:d.frame,to:r.frame,move:n,pixels:px,steps,
-    expected:px*.006*degree,input:wrap(r.yaw-d.yaw)*degree,observed:wrap(r.bearing-d.bearing)*degree}
+    expected:px*.006*degree,input:wrap(r.yaw-d.yaw)*degree,observed:wrap(r.bearing-d.bearing)*degree,
+    fromPresented:wrap(r.yaw-d.bearing)*degree}
   console.log('look',d.drive,n,log.expected,log.input,log.observed)
   return log
 }
@@ -698,7 +723,7 @@ async function boardBay(){
 }
 // One real thumb holds the pad while the other changes between the two
 // pedals. No keyboard events and no camera steering during the driving test.
-async function roadThumbs(){
+async function roadThumbs(beforeStart){
  assert.ok(cdp,'Chromium touch transport required')
  const [origin,max,gas,brake]=await Promise.all([point('#pad'),point('#pad',.345,0),
    point('#touch .run'),point('#touch .jump')])
@@ -707,9 +732,10 @@ async function roadThumbs(){
  let pedal,axis=0,steer=origin
  const send=(type,...pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts})
  const tip=(pt,id)=>({...pt,id})
+ if(beforeStart)await beforeStart()
  await start(origin)
  return {
-  async set(keys,error,distance,speed){
+  async set(keys,error,distance,speed,recordedX){
    const next=keys.has('Space')?brake:keys.has('w')?gas:undefined
    const maxLock=Math.min(.59/(1+.071*Math.abs(speed)),Math.atan2(2.654*1.05,Math.abs(speed)),
      Math.atan2(2.654*11.4,speed**2))
@@ -718,7 +744,7 @@ async function roadThumbs(){
    const wheel=Math.atan2(2*2.654*Math.sin(error),distance)
    const u=Math.min(1,Math.abs(wheel)/maxLock)
    const x=(Math.sqrt(.45**2+4*.55*u)-.45)/1.10
-   const side=Math.abs(error)<.014?0:-Math.sign(error)*(.06+.94*x)
+   const side=recordedX!==undefined?(recordedX-origin.x)/radius:Math.abs(error)<.014?0:-Math.sign(error)*(.06+.94*x)
    if(pedal&&next!==pedal){
      await send('touchEnd',tip(pedal,2))
      entry.released++;pedal=undefined
@@ -816,6 +842,98 @@ async function roadTest(ready){
    const block=inputs.filter(i=>i.ms>=report.board.ms)
    assert.ok(block.every(i=>i.trusted&&!i.type.startsWith('key'))&&block.some(i=>i.control==='BrakeReverse'))
  }
+}
+
+// Match the B1 curb departure in roadWarm50. Frame numbers are observed
+// draw frames, x is the pad contact in CSS pixels at the 951 x 585 viewport.
+// The pedal transitions and steering moves are separate, simultaneous touches.
+const curbTape=[
+ [1654,'pad'],[1656,50.1636467],[1659,'gas'],[1717,'lift'],[1725,'gas'],
+ [1761,50.5980568],[1765,'lift'],[1767,51.3915291],[1769,52.8644829],[1771,'gas'],
+ [1773,54.4888687],[1777,55.3619423],[1781,56.0664482],[1785,'lift'],
+ [1787,56.8181610],[1789,57.8392334],[1791,'gas']
+]
+async function coastTest(){
+ assert.ok(cdp&&viewport.width===951&&viewport.height===585)
+ const ready=await walkToBay()
+ // Account for two frames of Playwright polling and CDP delivery. Reject
+ // timing drift from real-clock contention using the observed events below.
+ const at=frame=>wait(({watch,arg})=>watch.frames.at(-1).frame>=arg,frame-2,38000)
+ assert.ok(ready.frame<curbTape[0][0]-5,'late B1 boarding')
+ const hand=await roadThumbs(()=>at(curbTape[0][0]))
+ const gas=new Set(['w']),brake=new Set(['Space']),off=new Set()
+ const probe=report.coast={tape:curbTape,frames:{coast:1932,brake:1968,release:2141,restart:2460,end:2544}}
+ const {coast,brake:stop,release:lift,restart,end}=probe.frames
+ let keys=off,x=94
+ try{
+   for(const [frame,op] of curbTape.slice(1)){
+     await at(frame)
+     if(typeof op==='number')x=op
+     else keys=op==='gas'?gas:off
+     await hand.set(keys,0,1,0,x)
+   }
+   let prev=await last()
+   for(let f=1795;f<coast-5;f+=4){
+     await at(f)
+     const d=await last(),s=project(d).s,target=routePoint(s+6.2)
+     const desired=Math.atan2(target.x-d.x,target.z-d.z)
+     const rate=wrap(d.heading-prev.heading)/Math.max(1/60,d.age-prev.age)
+     await hand.set(gas,wrap(desired-d.heading)-rate*.105,Math.max(1,Math.hypot(target.x-d.x,target.z-d.z)),d.speed)
+     prev=d
+   }
+   await at(coast-4);await hand.set(gas,0,1,0)
+   await at(coast);await hand.set(off,0,1,0)
+   await at(stop);await hand.set(brake,0,1,0)
+   await at(lift);await hand.set(off,0,1,0)
+   await at(restart);await hand.set(gas,0,1,0)
+   await at(end)
+ }finally{await hand.end()}
+ await keep(.1)
+ const {frames,inputs}=await readTrace()
+ const block=inputs.filter(e=>e.ms>=ready.ms),drive=frames.filter(d=>d.frame>=ready.frame)
+ const match=curbTape.map(([n,op],i)=>{
+   const e=block[i]
+   const type=typeof op==='number'?'pointermove':op==='lift'?'pointerup':'pointerdown'
+   assert.equal(e.type,type)
+   assert.equal(e.control,typeof op==='number'||op==='pad'?'pad':'ShiftLeft')
+   if(typeof op==='number')assert.ok(Math.abs(e.x-op)<.01&&e.y===486)
+   return e.frame-n
+ })
+ const contacts=block.filter(e=>e.control!=='pad')
+ const edges=contacts.slice(-5)
+ const [start,braking,released,pull,finish]=edges.map(e=>drive.find(d=>d.frame===e.frame))
+ const graze=drive.find(d=>d.dynamics?.parkedImpact?.seed===6602&&d.dynamics.parkedImpact.normal>0)
+ const rest=drive.find(d=>d.frame>braking.frame&&d.speed===0&&d.gear==='N')
+ const back=drive.find(d=>d.frame>braking.frame&&d.speed<0&&d.gear==='R')
+ const settle=drive.find(d=>d.frame>released.frame&&d.speed===0&&d.gear==='N')
+ const point=d=>d&&{frame:d.frame,age:d.age,x:d.x,z:d.z,speed:d.speed,gear:d.gear,direction:d.direction}
+ probe.drift=match
+ probe.pedals=contacts.map(e=>[e.frame,e.control,e.type])
+ probe.stages={graze:point(graze),coast:point(start),brake:point(braking),rest:point(rest),reverse:point(back),release:point(released),settled:point(settle),restart:point(pull),end:point(finish)}
+ probe.seconds=braking.age-start.age
+ probe.loss=start.speed-braking.speed
+ probe.distance=Math.hypot(start.x-braking.x,start.z-braking.z)
+ probe.maxError=Math.max(...drive.map(d=>project(d).error))
+ console.log('coast',JSON.stringify(probe))
+ assert.ok(match.every(n=>n===0),'B1 input drift')
+ assert.deepEqual(edges.map(e=>e.frame),[coast,stop,lift,restart,end])
+ assert.ok(inputs.every(e=>e.trusted&&e.pointer==='touch'&&e.type!=='pointercancel'))
+ assert.ok(block.every(e=>Number.isInteger(e.frame)&&e.gear&&e.direction))
+ const pad=block.filter(e=>e.control==='pad')
+ assert.ok(pad.every(e=>e.id===pad[0].id)&&pad.at(-1).type==='pointerup'&&pad.at(-1).frame===end)
+ assert.ok(pad.filter(e=>e.type==='pointermove'&&e.frame>1791&&e.frame<coast).length>=10)
+ assert.equal(report.touchRoad.pressed,report.touchRoad.released)
+ assert.ok(report.touchRoad.simultaneous>=10)
+ assert.deepEqual(edges.map(e=>e.control+':'+e.type),['ShiftLeft:pointerup','BrakeReverse:pointerdown','BrakeReverse:pointerup','ShiftLeft:pointerdown','ShiftLeft:pointerup'])
+ assert.equal(contacts.length,12)
+ assert.ok(drive.every(d=>d.drive==='car'&&d.curb===6601&&d.damage<1&&d.safeCamera)&&probe.maxError<5.5)
+ assert.ok(graze&&graze.frame<=1785&&start.speed>5&&braking.speed>0)
+ assert.ok(drive.filter(d=>d.frame>=1785).every(d=>d.damage===start.damage&&d.impacts===start.impacts),'additional impact after B1')
+ assert.ok(probe.seconds>=.5&&probe.seconds<=1.5)
+ assert.ok(rest&&back&&back.age-rest.age>=.26&&back.frame<released.frame&&released.gear==='R')
+ assert.ok(edges[1].id===edges[2].id&&edges[1].id!==pad[0].id)
+ assert.ok(Math.hypot(rest.x-released.x,rest.z-released.z)>.75)
+ assert.ok(settle&&settle.frame<pull.frame&&pull.speed===0&&finish.gear==='D'&&finish.speed>2&&finish.x>pull.x+1)
 }
 
 async function stepOut(){
@@ -1192,7 +1310,10 @@ async function replayBout(){
  assert.ok(cdp&&viewport.width===951&&viewport.height===585)
  const buttons={KeyF:{x:822,y:521},KeyQ:{x:56,y:388},KeyG:{x:826,y:401},KeyC:{x:111,y:388},ShiftLeft:{x:890,y:514}},active=[]
  const screen=process.env.REPLAY_SCREEN==='1'
- const sequence=screen?screenBout:streetBout
+ const rise=screen&&process.env.RISE_VIEW==='1'
+ // Leave the opponent room to regain footing. Turn with a real swipe and
+ // stay still through the recovery before resuming the rest of the tape.
+ const sequence=rise?screenBout.filter(([tick])=>tick<871||tick>=1156):screen?screenBout:streetBout
  const startAt=(screen?5:4)/60
  const at=async n=>{
   const t=startAt+n/60
@@ -1201,6 +1322,10 @@ async function replayBout(){
  try{
   for(let i=0;i<sequence.length;i++){
    const [down,up,k,x,y]=sequence[i]
+   if(rise&&down===1156){
+     await at(876)
+     report.riseLook=await dragOrbit(-145,14)
+   }
    await at(down)
    active.push(screen||k==='pad'?{x,y}:buttons[k])
    await touch('touchStart',...active)
@@ -1222,7 +1347,18 @@ async function replayBout(){
   }
  }finally{if(active.length)await release()}
  await keep(screen?1.45:.92)
- const trace=await readTrace(),press=trace.inputs.filter(e=>e.type==='pointerdown'&&e.frame)
+ const trace=await readTrace(),press=trace.inputs.filter(e=>e.type==='pointerdown'&&e.frame&&(!rise||e.control!=='world'))
+ if(rise){
+   const drag=trace.inputs.filter(e=>e.frame&&e.control==='world')
+   assert.ok(drag.length>=3&&drag.every(e=>e.trusted))
+   assert.ok(Math.abs(report.riseLook.fromPresented-report.riseLook.expected)<1)
+   assert.ok(trace.frames.some(f=>f.age>14&&f.age<15&&f.targetHp===0))
+   const held=trace.frames.filter(f=>f.age>=16.98&&f.age<=17.28)
+   const fallen=trace.frames.find(f=>f.age>14&&f.age<15&&f.targetHp===0&&f.impact)?.impact.id
+   assert.ok(fallen&&held.length>=14&&held.every(f=>f.safeCamera&&f.speed===0&&
+     f.other?.id===fallen&&f.other.visible))
+   report.riseHold=held.map(f=>[f.frame,f.age,f.bearing,f.other?.id,f.other?.visible])
+ }
  const signature=sequence.map(e=>e[2])
  const errors=press.map((e,i)=>e.frame-press[0].frame-sequence[i][0])
  report.replay={sha:sha(JSON.stringify(sequence)),startAt,presses:press.length,first:press[0].frame,driftTicks:errors,summary:summarizeFight(trace)}
@@ -1489,7 +1625,7 @@ try{
   const response=await p.goto(local.url+'?'+query,{waitUntil:'domcontentloaded'})
   assert.equal(sha(await response.body()),files['index.html'])
   watch=await p.evaluateHandle(observe)
-  await enterGame(p,{touch:action==='stopguard'})
+  await enterGame(p,{touch:action==='stopguard'||action==='coast'})
   await p.locator('body[data-ready=yes]').waitFor({timeout:90000})
   await wait(({watch})=>watch.frames.length>1)
   report.initial=await last()
@@ -1503,6 +1639,7 @@ try{
   else if(action==='parklook')await parkingView()
   else if(action==='cast'||action==='bin'||action==='crate'||action==='median')await throwAtPasserby()
   else if(action==='road')await roadTest()
+  else if(action==='coast')await coastTest()
   else if(action==='continuity'||action==='shuttle'||action==='brake'||action==='interrupt'||action==='jog'||action==='pivot'||action==='landings'||action==='relaunch')await continuity()
   else if(action==='walk')await streetWalk()
   else if(action==='fight'||action==='grounding')await fight()

@@ -1,0 +1,99 @@
+{
+  "reviewer": "bodyreset54 independent architecture review",
+  "scope": "Read-only GTAMO SSD source, R29/R32/R34 evidence, actual N51 versus T52 braking videos and traces. Current worktree bytes inspected; no source edit, downloads, broad tests, commit or push.",
+  "verdict": "Needs fix before any T promotion or naturalness claim. Keep production N as the current release selection, but N itself remains visibly stiff and is not accepted as a movement-quality solution.",
+  "priorEvidence": {
+    "R29": "Contact-aware event/root controller recommended as a bounded trial; no visual win established then.",
+    "R32": "N51 versus T51: 11.8/25 to 11.8/25, no discernible improvement; early sprint input cancelled the first pivot.",
+    "R34": "N51 versus T52: lower blind vote 11.2/25 to 10.6/25 (A02 -0.6); other reviewer tied overall. T now plays the pivot but no net win. Both scores LIMITED and full rating UNVERIFIED."
+  },
+  "observations": {
+    "playback": "node ../logs/view-dynamic.cjs ../logs/bodyreset54 output/playwright/anchorN51/brake.mp4 output/playwright/heelT52/brake.mp4 completed at 1x: 143 ordered samples; N 35.12 s/878 decoded/0 dropped, T 35.20 s/880 decoded/0 dropped. Inspected sequential images 0024-0036, 0072-0076, 0085-0090 and 0117-0122.",
+    "visual": "At roughly 5.6-6.4 s N has a conspicuous, sometimes excessive crouched push and contained arms; T is more upright and at points spreads its arms while entering a sprint. Around 7.4-8.1 s and 18.1-18.7 s both settle into nearly fixed idle rapidly. Jump 21.0-22.0 s has a readable flight but little landing compression in either. This is a qualitative visual diagnosis, not a blinded new vote.",
+    "trace": "At game age 3.8 s N and T each report speed 3.47 m/s, yaw 1.57 rad and X 30.83/30.86 m; N shows CMUStartRun, T CMUPivot. At 4.1 s N still shows CMUStartRun and T has CMUSprint2, at virtually the same root path. Across traces N has 198 CMUStartRun sampled frames; T has zero, replaced in part by 192 CMUPivot frames. This isolates a large pose-vocabulary substitution more strongly than clip-tick success or small shoe metrics.",
+    "identity": "N video SHA-256 f26e146f4387ec17e500da88f9b4cf5e4cfed0c59a85c18170f818546e7143bc; T video SHA-256 224de75c114f1bb2daef11b401f6397ff1ffa7451897b6312bee08090dbe48d8. Separate builds and scripts, each 49 recorded inputs; compare by game age, not frame-perfect pixels."
+  },
+  "architectureFindings": [
+    {
+      "id": "B1",
+      "severity": "blocker for T promotion",
+      "finding": "The shared event improved clock continuity but displaced the whole-body start-run performance. PivotMotion keeps the half-turn active on a sprint command, PlayerCapture.transfer returns CMUPivot until handoff, and the high-speed fallback does not restart CMUStartRun. The root accelerates almost identically while the displayed upper/lower body vocabulary changes visibly.",
+      "source": [
+        "src/actors/pivot-motion.ts:37-65",
+        "src/actors/player-capture.ts:497-509",
+        "src/sim/anchor-motion.ts:110-140,177-201",
+        "src/sim/ground-travel.ts:62-75",
+        "output/playwright/anchorN51/trace.json",
+        "output/playwright/heelT52/trace.json"
+      ]
+    },
+    {
+      "id": "B2",
+      "severity": "architectural blocker to current tune-only approach",
+      "finding": "Four clocks and authorities dilute a coherent performance: Walker sweeps collision-resolved velocity and sets action from resulting speed; authorClock derives cyclic feet/pelvis from speed and root distance; PlayerCapture mixes that cycle with idle and short captures; AuthorGround then changes hip/contact/reach after the capture. T adds small display-rig carry/height only, while spine/chest/arms are written from the capture afterward. Correct foot-contact numbers do not guarantee a readable full-body load, brake or recovery.",
+      "source": [
+        "src/sim/walk.ts:170-225",
+        "src/actors/locomotion.ts:767-889,901-959,1017-1055",
+        "src/actors/player-capture.ts:598-662",
+        "src/actors/author-ground.ts:859-904,941-969,1053-1065,1258-1269",
+        "src/actors/humanoid.ts:487-527,638-666",
+        "src/actors/person.ts:580-594"
+      ]
+    },
+    {
+      "id": "A1",
+      "severity": "non-blocking advisory",
+      "finding": "Normal chase framing is designed for obstacle clearance and street visibility: approximately 3.88-4.30 m far arm, 59 degree normal FOV. In the actual paired images heel/toe and pelvis shifts are much less legible than whole-body lean and arm timing. Camera-only gains must not be mistaken for animation gains.",
+      "source": [
+        "src/render/chase.ts:290-300,375-425",
+        "src/main.ts:642-645",
+        "../logs/bodyreset54/0026.jpg"
+      ]
+    },
+    {
+      "id": "A2",
+      "severity": "non-blocking advisory",
+      "finding": "The inspected clips are separate Chromium WebGL2 simulated-touch recordings at 25 fps, not physical iPhone, scanout timing, or interactive control feel. N and T source builds and script hashes differ, so trace and normal-scale visual agreement bound the conclusion.",
+      "source": [
+        "../evidence/gameplay-quality/r34/probe.json",
+        "output/playwright/anchorN51/report.json",
+        "output/playwright/heelT52/report.json"
+      ]
+    }
+  ],
+  "substantiallyDifferentPaths": [
+    {
+      "path": "Whole-body pose authority on the existing N root and camera (recommended diagnostic)",
+      "change": "For one sprint-release stop, sample the complete already-baked CMUStopRun performance as one pelvis/spine/arms/legs trajectory, with only a short entry/exit inertial handoff. During this diagnostic window bypass the cyclic idle mix and post-hoc AuthorGround leg rewrite on a flat clear strip; preserve Walker collision and camera.",
+      "cost": "Medium implementation; reuse embedded capture data and current hero mesh, low new asset/runtime cost.",
+      "risk": "Raw retarget may reveal sliding, penetration or an unconvincing source take; diagnostic bypass is not release-ready.",
+      "test": "Matched N-path root replay, same camera and 1x game-scale blinded film; inspect torso load, reciprocal arms, foot continuity and idle recovery. If it reads better, rebuild contact around the performance. If not, replace the source performance or rig rather than tune IK."
+    },
+    {
+      "path": "Support/COM dynamics as movement authority",
+      "change": "Plan support exchange and centre-of-mass acceleration before the sweep, use resolved collision to update both physical root and body; drive pelvis, spine and arms by one reaction state.",
+      "cost": "High engineering and tuning cost; continuous solver and collision cases on mobile.",
+      "risk": "Rubbery mass response, control latency, unstable transitions at wall/jump/combat boundaries.",
+      "test": "Root latency, collision, energy/COM continuity and blind 1x stops/cuts must all improve versus N."
+    },
+    {
+      "path": "Camera and presentation reset",
+      "change": "Raise player screen occupancy or briefly reframe during high-value movement actions while retaining swept-lens safety; compare normal camera with a side diagnostic.",
+      "cost": "Low to medium implementation, little animation CPU or asset cost.",
+      "risk": "Occlusion, zoom pumping, lost street awareness; can expose rather than fix weak motion.",
+      "test": "If only enlarged views show a gain and current gameplay framing does not, treat animation improvement as unproven."
+    }
+  ],
+  "recommendedReversibleExperiment": {
+    "name": "Direct full-body brake performance, fixed N travel",
+    "implementationBoundary": "Add a diagnostic-only mode U or local flag, not a release default. Use the current embedded CMUStopRun/127_20 full-body position and quaternions (PlayerCapture.Performance.sample and transfers.C2) on one flat, obstruction-free sprint release. Latch current support side once, apply the full take through the bound hero joints, then inertialize to idle. Keep N Walker, Physics.move, input and ChaseCamera identical. Do not add another pivot, heel-roll or IK parameter.",
+    "whyNew": "R32/R34 coupled short root/support events to the existing layered pose/IK graph; this experiment temporarily removes that graph as the pose authority for one complete action. It tests whether source motion itself or the compositing chain is destroying player-visible weight.",
+    "assets": "Embedded CMUStopRun is already sampled with full-body joints and pelvis in src/actors/cmu-takes.ts and PlayerCapture.Performance.sample. The bound hero GLB is public/assets/long.glb; public/assets/tee.glb and casual.glb also exist. Repository credits identify CMU motion for research/commercial use without separate resale, Quaternius/KinemIQ CC0, and ACCAD CC BY 3.0; raw external source availability and any new redistribution conditions were not verified. No download is needed for this first trial.",
+    "decision": "Require two independent blind viewers at 1x normal game framing to prefer the experimental stop for A03 braking and A05 weight, with no A06 foot-contact or control-path regression; event-aligned root position/yaw/speed must remain within N replay tolerance and collision remains clean. A close side view diagnoses foot errors but cannot by itself approve the result. If visible advantage fails, reject this architecture slice and audit the source take/retarget or acquire a better licensed performance. Do not promote T or U based on clip activity alone."
+  },
+  "verification": {
+    "sourceInspection": "Current changed bytes and contracts read; source SHA-256 walk 441415f8fc4a3d4614479b29e9864de544d0925d2e2d6e549721ba33dab228c8, player-capture 2a30f8cd05cc6ec94d4051d126cc0625638e6663a827743fa81f9b8b4dce67ff, author-ground ab9165f63f9633caab1e1cd9d65ed5bf966d2806127bc5fe929bf1cf5111bb7c.",
+    "tests": "No tests or source edits run for this architecture review.",
+    "boundary": "Visual and source conclusion only; no physical-device or hands-on acceptance."
+  }
+}
