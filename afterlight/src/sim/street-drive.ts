@@ -145,7 +145,12 @@ export class StreetDrive {
     const predicted=(b.u||cmd.forward||0)*Math.tan(steer)*dt/b.base
     this.constrained=!!(this.constrained&&predicted&&clearTurn&&!clearTurn(m,m.yaw+predicted))
     m.steer=b.steer=this.constrained?0:steer
-    const grade=b.advance(request,mu,dt)
+    // Right stick is negative yaw. When easing to centre or
+    // countersteering under power, unwind the old yaw at the rear too.
+    const right=cmd.right??0
+    const recover=this.rack&&!b.normalImpulse&&b.contact?.diagnostics.phase==='free'&&
+      !this.exchange?.recovering?clamp((.18+right*Math.sign(b.r))/.12,0,1):0
+    const grade=b.advance(request,mu,dt,recover)
     b.contact?.step(b,m.x,m.z,m.yaw,dt)
     // A damaged powertrain limits engine torque, never the momentum
     // exchanged with the other body. Let the tyres stop the wreck first.

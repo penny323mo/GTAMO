@@ -1,4 +1,4 @@
-// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay|rearcombo|jog
+// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay|rearcombo|jog|pivot
 // Public inputs and read-only diagnostics. Fresh profile, real clock, no player or NPC placement.
 import {chromium,webkit} from 'playwright'
 import {createHash} from 'node:crypto'
@@ -11,7 +11,7 @@ import {recording,closePage} from './street-video.mjs'
 import {enterGame} from './enter-game.mjs'
 
 const [dist,out,action]=process.argv.slice(2),engine=process.env.ENGINE??'chromium'
-assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay','rearcombo','jog'].includes(action))
+assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay','rearcombo','jog','pivot'].includes(action))
 assert.ok(['chromium','webkit'].includes(engine))
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const raw=await readFile(join(dist,'version.json')),{build,game,files}=JSON.parse(raw)
@@ -1187,7 +1187,21 @@ async function continuity(){
  // A short strip in front of the shops avoids the tree at x=39.2.
  // Mirror repeated reversals, and include short side steps in both
  // directions. Keep the collision-inclusive continuity route unchanged.
- const steps=action==='interrupt'?[
+ const steps=action==='pivot'?[
+   // With the thumb held down, vary which shoe is in stance when
+   // reversing. Offset the return direction on successive passes.
+   ...[.84,1.04,1.21,1.38].flatMap((s,i)=>{
+     const side=i%2?-.077:.077
+     return [
+       ['approach',s,0,-.34],['turn',s,side,.334],['recover',s,-side,-.334],
+       ['return',s,0,.34],['stand',.78]
+     ]
+   }),
+   ['approach',1.12,0,-.34],['short-turn',.13,0,.34],['check',.15],
+   ['walk-on',1.22,0,.34],['settle',1.05],['walk',1.21,0,-.34],
+   ['rush',1.43,0,-.34,1],['leap',.79,0,-.34,1,1],['land',.76,0,-.34,1],
+   ['pivot',1.25,0,.34,1],['home',2.21,0,.34],['rest',1.22]
+ ]:action==='interrupt'?[
    ...[-1,1,-1,1].flatMap((d,i)=>[
      ['run-in',1.32,0,d*.34,1],['countersteer',[.15,.1,.183,.117][i],0,-d*.34,1],['cut-release',1.15]
    ]),
@@ -1278,7 +1292,8 @@ async function continuity(){
    heldInputs:inputs.filter(e=>e.control==='pad'&&e.type==='pointerdown').length,
    trusted:inputs.every(e=>e.trusted),samples:frames.length}
  console.log(report.contactRun)
- assert.equal(report.contactRun.heldInputs,action==='interrupt'?14:action==='brake'?11:4,'stick must stay down across all direction and run changes')
+ assert.equal(report.contactRun.heldInputs,action==='pivot'?7:action==='interrupt'?14:action==='brake'?11:4,'stick must stay down across all direction and run changes')
+ if(action==='pivot')assert.ok(clips.B15>72,'walking reversal must reach the rendered character')
  assert.ok(report.contactRun.seconds>30&&report.contactRun.trusted)
  assert.ok(actions.jump&&actions.walk&&actions.run&&path.reduce((s,d)=>s+d.travel,0)>30)
 }
@@ -1317,7 +1332,7 @@ try{
   else if(action==='parklook')await parkingView()
   else if(action==='cast'||action==='bin'||action==='crate'||action==='median')await throwAtPasserby()
   else if(action==='road')await roadTest()
-  else if(action==='continuity'||action==='shuttle'||action==='brake'||action==='interrupt'||action==='jog')await continuity()
+  else if(action==='continuity'||action==='shuttle'||action==='brake'||action==='interrupt'||action==='jog'||action==='pivot')await continuity()
   else if(action==='walk')await streetWalk()
   else if(action==='fight'||action==='grounding')await fight()
   else if(action==='replay')await replayBout()

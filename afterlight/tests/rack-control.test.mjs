@@ -220,3 +220,28 @@ test('a red-light bus remains in place while the original pedal backs a live wri
   assert.ok(wreck.every(r=>r.speed===0&&r.z===0&&r.damage===1))
   t.diagnostic(JSON.stringify({stop,reverse,retreat:a[stop].z-a.at(-1).z}))
 })
+
+// Swipe through the centre while the other thumb stays on the gas.
+// Opposite input must unload the turn, without taking away the first bend.
+for(const [kph,held,free,opposed,minSpeed] of [
+  [10,9.2,5.2,3.6,7.2],[30,7.2,2.4,1.45,13],[50,4.7,1.6,.95,18.5]
+])test('powered release and countersteer stay inside the old bend at '+kph+' km/h',t=>{
+  for(const sign of [-1,1]){
+    const gas='ShiftLeft'
+    const off=run('rack',kph,74,i=>({right:i<24?sign:0,key:gas}))
+    const back=run('rack',kph,104,i=>({right:sign*(i<24?1:i<27?[.45,0,-.45][i-24]:i<51?-1:0),key:i<51?gas:''}))
+    const extra=(rows,start)=>Math.max(...rows.slice(start).map(r=>sign*(r.heading-rows[start-1].heading)))
+    const release=extra(off,24),counter=extra(back,26)
+    t.diagnostic(JSON.stringify({kph,sign,release,counter,held:sign*back[23].heading,speed:back[50].speed}))
+    assert.ok(sign*back[23].heading>=held&&back[50].speed>=minSpeed)
+    assert.ok(sign*back[50].rate< -12&&Math.abs(off.at(-1).rate)<.1)
+    assert.ok(release>0&&release<free&&counter>0&&counter<opposed)
+  }
+})
+
+test('rubbing the edge of the pad dead zone cannot drop rear recovery in one tick',()=>{
+ for(const speed of [10,30,50])for(const sign of [-1,1]){
+  const yaw=right=>run('rack',speed,25,i=>({right:sign*(i<24?1:right),key:'ShiftLeft'})).at(-1).rate
+  assert.ok(Math.abs(yaw(.059)-yaw(.061))<.05,'discontinuous rear torque at '+speed)
+ }
+})

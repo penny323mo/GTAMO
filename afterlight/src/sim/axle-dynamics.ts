@@ -100,7 +100,7 @@ export class AxleBody {
     return (this.heights[0]+this.heights[1]-this.heights[2]-this.heights[3])/(2*base)
   }
 
-  advance({torque,coast,braking,handbrake}:Shaft,mu:number,h:number){
+  advance({torque,coast,braking,handbrake}:Shaft,mu:number,h:number,recover=0){
     // The previous step has now passed both the static and traffic sweeps.
     // The sprung body receives only accepted traction plus collision moments.
     this.sprung?.advance(this,h)
@@ -147,6 +147,21 @@ export class AxleBody {
         const dx=share*(-.91*limit-fx),dy=-share*fy
         moment+=turn*this.halfTrack*(dx*c-dy*w)
         fx+=dx;fy+=dy
+      }
+      // Preserve the rear drive force. Give one tyre +split and the
+      // other -split, for a restoring moment across the rear track.
+      // Lateral force follows normal load. Budget both longitudinal
+      // forces against the lighter tyre, including its lateral share.
+      if(i&&recover&&fx>0&&!braking&&!handbrake&&!lever&&this.u>1.6&&Math.abs(this.r)>.105){
+        const weight=Math.min(this.loads[2],this.loads[3])/load
+        const room=weight*Math.sqrt(Math.max(0,limit*limit-fy*fy))-.5*fx
+        if(room>0){
+          // Leave small heading corrections alone (about 6 degrees/s).
+          const demand=inertia*(Math.abs(this.r)-.105)*clamp((this.u-1.6)/1.4,0,1)/.12
+          const split=recover*Math.min(.5*fx,room,demand/(2*this.halfTrack))
+          moment-=Math.sign(this.r)*this.halfTrack*2*split
+          usage=Math.max(usage,Math.hypot((.5*fx+split)/weight,fy)/limit)
+        }
       }
       usage=Math.max(usage,Math.hypot(fx,fy)/limit)
       const lateral=fy*c+fx*w

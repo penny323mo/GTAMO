@@ -24,7 +24,7 @@ export function authorStride(run:number,ratio:number){
 }
 
 /** Time and actual displacement only. No procedural leg or travel layer. */
-export function authorClock(m:Motion,state:PersonState,root:Object3D,ratio:number,paired=false,walking=false,racing=false,contactGraph=false){
+export function authorClock(m:Motion,state:PersonState,root:Object3D,ratio:number,paired=false,walking=false,racing=false,contactGraph=false,pivotSteps=false){
   root.updateWorldMatrix(true,false)
   const e=root.matrixWorld.elements,yaw=Math.atan2(e[8],e[10])
   const elapsed=state.time-m.time,seek=state.phase!==undefined&&!state.lockFeet
@@ -49,7 +49,16 @@ export function authorClock(m:Motion,state:PersonState,root:Object3D,ratio:numbe
   // toe this first tick to peel off before crossing the centre line.
   const about=walking&&limited&&clip==='B15'
   const enter=about&&state.time>=m.walkPivotUntil
-  const angle=enter&&m.phase%.5<.025?Math.min(.078,10.2*dt):10.2*dt
+  // A reversed launch covers its first step before a normal walking
+  // turn has finished. Use the first swept movement for classification,
+  // and follow the bounded heading from Walker until the new heel lands.
+  // B2 can interrupt the launch before Walker reaches idle. Its next
+  // straight B1 must not inherit the previous swivel and unlock a sole.
+  if(pivotSteps&&(!dt||start||!moving||state.ready||state.reacting||clip&&clip!=='B1'))
+    m.startTurn=!!(start&&limited&&clip==='B1'&&previous>.00001&&
+      Math.cos(Math.atan2(dx,dz)-before)<-.68)
+  const launch=pivotSteps&&m.startTurn&&clip==='B1'
+  const angle=enter&&m.phase%.5<.025?Math.min(.078,10.2*dt):(launch?16.3:10.2)*dt
   const rotation=limited?clamp(turn,-angle,angle):turn
   m.turnRate=dt?rotation/dt:0
   m.yawOffset=wrap(tangent-yaw+m.slide+rotation-turn);m.yaw=yaw+m.yawOffset
@@ -84,7 +93,7 @@ export function authorClock(m:Motion,state:PersonState,root:Object3D,ratio:numbe
   // or late support. The controller still owns all translation and yaw.
   const half=m.L.planted!==m.R.planted?(m.L.planted?0:.5):m.phase>=.5?.5:0
   const sync=enter?half+.095+.30*(m.phase%.5):m.phase
-  const at=state.phase??(!dt?state.time*speed/stride:start?.255:sync+advance)
+  const at=state.phase??(!dt?state.time*speed/stride:start?(launch&&m.turnRate<0?.755:.255):sync+advance)
   if(paired&&dt&&!start&&state.phase===undefined&&Math.abs(Math.floor(at))%2===1)m.secondStep=!m.secondStep
   m.phase=cycle(at)
   m.cadence=moving?speed/stride:0
@@ -406,10 +415,14 @@ class Contact {
   }
   prepare(m:Motion,state:PersonState,adaptive:boolean,player:PlayerCapture){
     const a=this.leg,run=m.runMix,{touch,leave,phase:localPhase,wasLoaded}=this
+    const turningLaunch=player.pivotSteps&&m.startTurn&&player.clip==='CMUStartWalk'
+    const swivel=turningLaunch&&player.startingPivot
     const rollingStop=m.standing&&m.activity>0&&wasLoaded&&this.load&&!this.catchStep
     if(this.load&&!wasLoaded){
       this.acquired=m.time
       this.startYaw=m.yaw
+    }
+    if(this.load&&(!wasLoaded||swivel)){
       const across=temp.set(1,0,0).applyQuaternion(this.foot)
       this.entry=Math.atan2(-across.z,across.x)+frameYaw(m)
     }
@@ -444,6 +457,8 @@ class Contact {
     const flatten=this.catchStep?smooth((m.time-this.acquired+m.elapsed)/.029):m.standing?1:
       Math.min(smooth((localPhase-touch+heelSample)/heel),smooth((leave-localPhase)/toe))
     this.locked=rollingStop?this.wasLocked:this.load&&flatten>.99999
+    // A rotating sole keeps one material point, not a flat lock.
+    if(swivel)this.locked=false
     this.reason=this.load?this.locked?'support':'roll':'free'
     if(rollingStop){
       // A toe-off cannot snap back to a flat sole when the stick is
@@ -473,7 +488,7 @@ class Contact {
     if(player.loadedSteps&&m.elapsed&&(sprintRelease||bendRelease||player.clip.startsWith('CMUSt')||m.time<this.recoveryUntil)){
       // Release the heel under the actual leg instead of changing sole
       // angle by an entire key on the very first airborne sample.
-      const rate=(player.clip.endsWith('Run')||m.running?15:10)*m.elapsed
+      const rate=(turningLaunch?Math.max(10,Math.abs(m.turnRate)):player.clip.endsWith('Run')||m.running?15:10)*m.elapsed
       const heel=turn.setFromAxisAngle(up,-frameYaw(m)).multiply(this.priorFoot)
       if(heel.angleTo(this.foot)>rate)this.locked=false
       this.foot.copy(heel.rotateTowards(this.foot,rate))

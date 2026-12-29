@@ -1,5 +1,11 @@
 # GTAmo · 核心玩法修復進行中
 
+2026-12-29 08:15 UTC。私人 main 由 8cdfb0f 向前。封裝 34db28a3360424808d7a，65/65，候選用 ?motion=M&vehicle=rack&strike=cmu&response=brace&vault=step。未更換公開站。以後每批直接推私人 main 並讀回，獨立 Preview 跟公開成品分開。
+
+- R01n 靜止反向起步，先揀支撐側再帶動肩膊及髖部。羅馬街同一段輸入重播，三次最闊鞋底中心橫距 529/625/443 → 385/385/389 mm，髖部對準後承重鞋偏角 92/83/76 → 17/18/17°。B2 短放手再順向推，程式原型兩腳都冇鎖，右腳單格移 11.83 mm。沿用實際承重腳後，兩鞋近地材質點最大滑移低於 1 mm。唔計作動態評分。負方向起步前後步幅仍長。R01m 嘅整段 B15 及 C16 換片實驗未達門檻，未採用。
+- R02n、R04n 帶油反打過衝分別由 4.24/1.65/1.12° 降至 3.38/1.33/0.84°（10/30/50 km/h 測試場）。斜後方車身遮擋及回軚臨界已按獨立覆核修正。rearShip35 實際觸控拳腳拳同一個身後目標 60→46→24→10。模擬觸控並非實體電話。
+- 玩家驗收仍然未通過。本輪四個並行名額含主代理，restartcrit35、drivecritic35 獨立覆核腳步及車輛。blind1835、opal1835 審查 pivotOld34 / pivotNew35（重入修正前）。R18 對照影片在 afterlight/output/gameplay-quality/round-18/pivot.mp4，裁走右邊開局前 33 幀，原速未插格，左右錄影均保留。
+
 2026-12-29 07:44 UTC。**Owner 拒收，核心玩法仍在重建。** 私人 main 已合入 #14、#15、#16。公開 GTAMO-play main 63ad3d7，Vercel 及 GitHub Pages 都由 /latest/ 進入 b1cbca6fbe3d6b9a8656，澳門 15:33，每邊 63/63 及羅馬街。新主選單返前台、復線重新查版。部署前舊分頁仍須從固定連結重開一次。指定版同離線存檔保留。公開編譯只更新選單相關模組。
 
 - 私人候選 ebdbd66130be4fdc5579，65 個封裝資產。無參數 natural/F/recorded/compliant，實驗參數 ?motion=L&vehicle=rack&strike=cmu&response=brace&vault=step。未放上公開站。rearOld32 真觸控背後出拳再接腳轉錯 180°，rearFix32、整合版 rearAll33 再現同一目標 60→46→24→10。車頭撞牆旁邊有等燈巴士，stock 固定步倒 2.25 秒，右側間隙 8/30 cm 由 0.22/0.41 m 變 6.57/6.50 m。保留正後方碰撞及原始力學對照，未作實機駕駛驗收。

@@ -8,7 +8,7 @@ import {authorParents,authorTakes} from './author-takes.ts'
 import type {Motion} from './locomotion.ts'
 import type {PersonState} from './person.ts'
 
-const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L'] as const
+const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L','M'] as const
 export type LocomotionMode=typeof locomotionModes[number]
 export function isLocomotionMode(s:string|null):s is LocomotionMode{
  return locomotionModes.some(mode=>mode===s)
@@ -131,7 +131,13 @@ function isImpulse(k?:string):k is Impulse{
  * timeline. Only the immutable recording samples are shared. */
 export class PlayerCapture {
  mode:LocomotionMode='A'
- get contactGraph(){return this.mode==='L'}
+ get pivotSteps(){return this.mode==='M'}
+ get startingPivot(){
+  if(!this.pivotSteps||this.clip!=='CMUStartWalk')return false
+  const {first,last}=transfers.B1
+  return first+(last-first)*this.progress<204
+ }
+ get contactGraph(){return this.mode==='L'||this.pivotSteps}
  get racing(){return this.mode==='K'||this.contactGraph}
  get loadedSteps(){return this.mode==='J'||this.racing}
  private get wholeSteps(){return this.mode==='I'||this.loadedSteps}
@@ -364,6 +370,14 @@ export class PlayerCapture {
   const target=this.wholeSteps&&(id==='C2'||id==='B2'||id==='C1'||id==='B1')?transfers[id]:undefined
   const end=target?1:impulses[id][2]
   let from:number=target?0:impulses[id][1],mirror=id==='C16'?m.turnRate>0:id==='B15'&&m.turnRate<0
+  // Start the free leg on the inside of the turn. Mirror the whole
+  // take, not just the knees, so the supporting shoulder changes too.
+  if(this.pivotSteps&&id==='B1'){
+   if(m.startTurn)mirror=m.turnRate<0
+   // On a check step the planted side can be the opposite of a fresh
+   // launch. Don't transfer the load to the other shoe mid-brake.
+   else if(this.lift?.id==='B2'&&m.L.planted!==m.R.planted)mirror=m.L.planted
+  }
   if(!corner(id)&&id!=='B1'&&id!=='C1'){
    let best=Infinity
    for(let side=0;side<2;side++){

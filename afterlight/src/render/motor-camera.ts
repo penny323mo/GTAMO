@@ -60,6 +60,24 @@ function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:
       const centre=alongView-clamp(.56*(closingView-.9),0,5.2)
       clearRoof(Math.max(enter,centre-1.16),c.y-v.y+1.37)
       clearRoof(Math.max(enter,centre-.44),c.y-v.y+1.96)
+    }else if(c.kind==='car'&&s*sx+k*sz>.8){
+      // The saloon's cabin ends behind the front wheels. A single
+      // roof-height box above the bumper turns tiny changes in closing
+      // speed into a crane shot. Bound the actual bonnet, screen and
+      // roof separately. Cross traffic retains its full swept envelope.
+      const parallel=s*sx+k*sz
+      const across=Math.abs(k*sx-s*sz)
+      const closingView=c.speed*parallel-v.speed*Math.cos(yaw-v.yaw)
+      const projected=dx*sx+dz*sz-across*1.09
+      const centre=projected-clamp(.56*(closingView-.9),0,5.2)
+      // The outer tail lamps span a cone, not the central boom ray.
+      // Restore the full swept hull near a bumper or a diagonal corner.
+      const gap=projected-parallel*h-tail
+      const blend=clamp((parallel-.8)/.17,0,1)*clamp((gap-.18)/.50,0,1)
+      const top=c.y-v.y
+      clearRoof(Math.max(enter,centre-2.28*parallel),top+.86)
+      clearRoof(Math.max(enter,centre-1.8*parallel),top+1.08)
+      clearRoof(enter+blend*Math.max(0,centre-.69*parallel-enter),top+1.61)
     }else clearRoof(enter,c.y-v.y+(c.kind==='bus'?3.18:1.61))
   }
   return tilt
