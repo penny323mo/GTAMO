@@ -1,0 +1,67 @@
+{
+  "scope": "Mac Chromium, normal street menu. Simulated touch and keys, WebGL2. No phone or visual grade from timing.",
+  "case": "Rua de Roma, approach florist with stick held, jump into the left planter. Original pad + run + jump sequence on all three builds.",
+  "trials": [
+    {
+      "name": "shirtThrow30",
+      "build": "ef5c44f6e0d7f4104736",
+      "inputs": 126,
+      "sha256": "703afb1a2174feb356761f476c9c06b20938e41f3ec0cfde2995ff891d4f1140",
+      "frames": 1879,
+      "jump": 696,
+      "return": 927,
+      "action": "walk",
+      "elapsedMs": 3850.2,
+      "unsafeFrames": []
+    },
+    {
+      "name": "landing30",
+      "build": "60c172815f48684bcf99",
+      "inputs": 126,
+      "sha256": "e2d623ad0896f2f94ba6b6c92f64842c611e22278cd8025fccd5227c41ffce63",
+      "frames": 1880,
+      "jump": 697,
+      "return": 750,
+      "action": "run",
+      "elapsedMs": 883.8,
+      "unsafeFrames": [
+        738,
+        739,
+        740,
+        741,
+        742,
+        743
+      ]
+    },
+    {
+      "name": "flower31",
+      "build": "aa1f202ff84ee533ab07",
+      "inputs": 126,
+      "sha256": "aac49c4ff0a03b5e43d45bdbeb6add0ae0b402b7f2399b32c62d348488ba7510",
+      "frames": 1880,
+      "jump": 698,
+      "return": 751,
+      "action": "run",
+      "elapsedMs": 881.8,
+      "unsafeFrames": []
+    }
+  ],
+  "footage": "afterlight/output/gameplay-quality/round-15/landing.mp4",
+  "editing": "Two full-speed 25 fps captures side by side. Remove 8 startup frames from the right for alignment. No interpolation.",
+  "independent": [
+    "kind1531",
+    "rock1531"
+  ],
+  "dropFromRest": {
+    "scenario": "tests/storefront-landing.test.mjs",
+    "oldHeightAt90On60Hz": 0.719948432,
+    "landingFramesAtHz": {
+      "30": 14,
+      "60": 27,
+      "120": 53
+    },
+    "overlaps": 0
+  },
+  "failure": "Initial slope alone allowed camera obstruction during the drop and did not fix a zero-input landing. The final candidate retries the same blocked sweep under gravity and uses the same sloped surface for visibility.",
+  "remaining": "Character still brushes the storefront. The blood garment comparison did not distinguish the variants."
+}

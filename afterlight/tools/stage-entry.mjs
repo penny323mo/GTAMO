@@ -12,7 +12,7 @@ assert.match(id,/^[a-f0-9]{20}$/)
 assert.ok(destination)
 const target=resolve(destination)
 const landing=await readFile(new URL('./latest/index.html',import.meta.url))
-assert.equal(createHash('sha256').update(landing).digest('hex'),'16fb7b5e650ea6819a4811636b2c378ee0eea0c8c0e6342b63cc42ed38dab69b')
+assert.equal(createHash('sha256').update(landing).digest('hex'),'7ba9b1a380f55c26678683cb8fad5c4b841b2ce1bc3bf72533b3910924010a93')
 // verifyRelease requires an empty destination which it creates itself.
 for(const path of [target,join(target,'play'),join(target,'play',id)]){
   assert.equal(await verifyRelease(game,id,path),id)

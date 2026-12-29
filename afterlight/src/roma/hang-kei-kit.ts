@@ -349,7 +349,9 @@ export class Face{
   }
   obstacle(u:number,d:number,width:number,depth:number,height=3.95,base=0){
     const [x,,z]=this.point(u,0,d)
-    this.owner.colliders.push({x,z,width,depth,height,base,yaw:this.yaw})
+    const box:Obstacle={x,z,width,depth,height,base,yaw:this.yaw}
+    this.owner.colliders.push(box)
+    return box
   }
   /** Shading belongs to the structure and is independent of the realtime sun direction. */
   wash(a:number,b:number,lo:number,hi:number,d:number,kind:'shadow'|'minerals'|'edge'|'light'='shadow',power=.45){

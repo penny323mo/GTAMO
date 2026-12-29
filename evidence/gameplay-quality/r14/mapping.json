@@ -1,0 +1,122 @@
+{
+  "clips": {
+    "hand": [
+      "handsAct28/replay.mp4",
+      "handsBrace29/replay.mp4"
+    ],
+    "cast": [
+      "bloodStep28/bin.mp4",
+      "braceBin29/bin.mp4"
+    ],
+    "park": [
+      "carK27/crash.mp4",
+      "gripCrash29/crash.mp4"
+    ]
+  },
+  "recordings": {
+    "handsAct28/replay.mp4": {
+      "build": "020be7cd31beb01ecdb1",
+      "sha256": "792a72f807623a3d6017bbe6df2930a0dc07a0b8096eed73af60bf8540924978",
+      "engine": "chromium",
+      "trigger": "replay",
+      "figure": "natural",
+      "mode": "K"
+    },
+    "handsBrace29/replay.mp4": {
+      "build": "f3646c0f92a7d1342ae7",
+      "sha256": "54d76523295a82b6f9f54305718a9e42f7655c6b7a41b32bfe7a8685f84c4eff",
+      "engine": "chromium",
+      "trigger": "replay",
+      "figure": "natural",
+      "mode": "K"
+    },
+    "bloodStep28/bin.mp4": {
+      "build": "c0beed4318b400ba33c9",
+      "sha256": "5738fee1d3f16d144aaf6ecbc4af55169c415399dabe04ebd6377d391d7c1e83",
+      "engine": "chromium",
+      "trigger": "bin",
+      "figure": "natural",
+      "mode": "K"
+    },
+    "braceBin29/bin.mp4": {
+      "build": "f3646c0f92a7d1342ae7",
+      "sha256": "43fa1443dff5e24b115879a42803a58c195418a40a8137560862f3a891bfe115",
+      "engine": "chromium",
+      "trigger": "bin",
+      "figure": "natural",
+      "mode": "K"
+    },
+    "carK27/crash.mp4": {
+      "build": "ee3fbab89677ba061d29",
+      "sha256": "f5ae910fbbe6e7107fcb775ad831b8d37fd30ce59cdf27531d9d77ec95587587",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "natural",
+      "mode": "K",
+      "car": "cage"
+    },
+    "gripCrash29/crash.mp4": {
+      "build": "f3646c0f92a7d1342ae7",
+      "sha256": "46b8c058254a10a30ebd87f733ff61ceca336a18506f884e773f88eb5630c968",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "natural",
+      "mode": "K",
+      "car": "rack"
+    }
+  },
+  "blindAssignments": {
+    "mica1429": {
+      "hand-G.mp4": [
+        "handsAct28/replay.mp4",
+        "792a72f807623a3d6017bbe6df2930a0dc07a0b8096eed73af60bf8540924978"
+      ],
+      "hand-P.mp4": [
+        "handsBrace29/replay.mp4",
+        "54d76523295a82b6f9f54305718a9e42f7655c6b7a41b32bfe7a8685f84c4eff"
+      ],
+      "cast-G.mp4": [
+        "bloodStep28/bin.mp4",
+        "5738fee1d3f16d144aaf6ecbc4af55169c415399dabe04ebd6377d391d7c1e83"
+      ],
+      "cast-P.mp4": [
+        "braceBin29/bin.mp4",
+        "43fa1443dff5e24b115879a42803a58c195418a40a8137560862f3a891bfe115"
+      ],
+      "park-G.mp4": [
+        "carK27/crash.mp4",
+        "f5ae910fbbe6e7107fcb775ad831b8d37fd30ce59cdf27531d9d77ec95587587"
+      ],
+      "park-P.mp4": [
+        "gripCrash29/crash.mp4",
+        "46b8c058254a10a30ebd87f733ff61ceca336a18506f884e773f88eb5630c968"
+      ]
+    },
+    "tulip1429": {
+      "hand-V.mp4": [
+        "handsAct28/replay.mp4",
+        "792a72f807623a3d6017bbe6df2930a0dc07a0b8096eed73af60bf8540924978"
+      ],
+      "hand-C.mp4": [
+        "handsBrace29/replay.mp4",
+        "54d76523295a82b6f9f54305718a9e42f7655c6b7a41b32bfe7a8685f84c4eff"
+      ],
+      "cast-V.mp4": [
+        "bloodStep28/bin.mp4",
+        "5738fee1d3f16d144aaf6ecbc4af55169c415399dabe04ebd6377d391d7c1e83"
+      ],
+      "cast-C.mp4": [
+        "braceBin29/bin.mp4",
+        "43fa1443dff5e24b115879a42803a58c195418a40a8137560862f3a891bfe115"
+      ],
+      "park-V.mp4": [
+        "carK27/crash.mp4",
+        "f5ae910fbbe6e7107fcb775ad831b8d37fd30ce59cdf27531d9d77ec95587587"
+      ],
+      "park-C.mp4": [
+        "gripCrash29/crash.mp4",
+        "46b8c058254a10a30ebd87f733ff61ceca336a18506f884e773f88eb5630c968"
+      ]
+    }
+  }
+}

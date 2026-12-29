@@ -199,6 +199,9 @@ export class Walker {
     this.x+=move.x; this.z+=move.z; this.y+=move.y
     const landedAboveRoad=this.vy<0&&move.y>this.vy*dt+.001&&this.y>floor+.002
     if(this.y<floor+.002 && this.vy<=0){this.y=floor;this.vy=0}
+    // A sloped planter redirects the fall. Resetting gravity on every
+    // glancing contact would suspend the capsule above the pavement.
+    else if(move.sliding)this.vy=Math.max(this.vy,-5.7)
     else if(this.vy>0&&move.y<this.vy*dt-.001||this.vy<0&&move.y>this.vy*dt+.001)this.vy=0
     if(this.lowerGround!==undefined||landedAboveRoad)this.resolveTop()
     this.speed=Math.hypot(move.x,move.z)/dt

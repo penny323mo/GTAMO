@@ -5,7 +5,7 @@ import {cameraTrees} from './tree-lens.ts'
 import type {FramedLook} from './encounter-framing.ts'
 
 type Target=Readonly<Vec3 & {ground:number;yaw?:number;speed?:number;vaultLanding?:Vec3&{seconds:number}}>
-export type Solid={x:number;z:number;w:number;d:number;c:number;s:number;low:number;high:number;reachX:number;reachZ:number}
+export type Solid={x:number;z:number;w:number;d:number;c:number;s:number;low:number;high:number;fall:number;reachX:number;reachZ:number}
 const angle=(n:number)=>Math.atan2(Math.sin(n),Math.cos(n))
 const turnRate=Math.PI*1.85,manualRate=9.2
 
@@ -32,7 +32,16 @@ export function intersects(box:Solid,a:Vec3,end:Vec3,low:number,high:number,pad:
   }
   const bottom=a.y+(low-a.y)*(low>a.y?start:stop)
   const top=a.y+(high-a.y)*(high>a.y?stop:start)
-  return bottom<=box.high+pad&&top>=box.low-pad
+  if(bottom>box.high+pad||top<box.low-pad)return false
+  // A planter falls toward local +Z. The foot ray can clear its sloping
+  // face while still inside the bounding box. Project the same padding
+  // along both Y and local Z onto the plane y + fall * (v + d) = high.
+  if(box.fall){
+    const change=low-a.y+box.fall*dv
+    const gap=a.y-box.high+box.fall*(v+box.d)+change*(change>0?start:stop)
+    if(gap>pad*(1+Math.abs(box.fall)))return false
+  }
+  return true
 }
 
 export function indexSolids(items:readonly Obstacle[]){
@@ -41,6 +50,7 @@ export function indexSolids(items:readonly Obstacle[]){
     const w=b.width*.5,d=b.depth*.5,c=Math.cos(b.yaw),s=Math.sin(b.yaw)
     const low=b.base??0,high=low+(b.height??32)
     if(w>0&&d>0&&high>low)boxes.push({x:b.x,z:b.z,w,d,c,s,low,high,
+      fall:b.frontHeight===undefined?0:(high-low-b.frontHeight)/b.depth,
       reachX:Math.abs(c)*w+Math.abs(s)*d,reachZ:Math.abs(c)*d+Math.abs(s)*w})
   }
   return boxes

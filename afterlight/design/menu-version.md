@@ -11,3 +11,9 @@
 - 固定遊戲入口 `/play/` 連線及回到主選單即用獨立請求查核線上版本。伺服器回應只用來選擇目標，仍由既有 service worker 逐檔核對。唔會重載遊戲、設定、任務選擇或背景分頁。自動換頁失敗有防循環保護。
 - 每次發佈另用 `node tools/stage-entry.mjs <核准封裝ID> <全新外置目錄>` 準備三份已核實的遊戲檔案及額外網絡入口 `/latest/`。該頁面只可在公開雙站運作，核對即時及指定版清單、入口、worker 和 JS/CSS 回應，完成先轉去該版。失敗時提供可離線開啟嘅一般入口。保留 GTAMO-play 所有既有 `play/<build>/`。玩家加入主畫面請用固定 `/play/`，指定版書籤永遠保留該版。
 - 重現 `ENGINE=webkit node tools/hero/refresh-menu.mjs FIRST_DIST NEXT_DIST NEW_DIRECTORY`。WebKit、Chromium 均由 66f4f5ad683d137cb2d0 斷線後復線轉至 c8bfe337476dc262aed5，同網址各一次重載、零頁面錯誤並入街。Mac WebKit 另測原公開版到新選單，舊局持續、設定未丟、文化中心存檔及離線可用。未驗 iPhone 真機。
+
+### 2026-12-29　Safari 入到主選單先收藏
+
+- 公開編譯 195380fc21d2a962b4f4，更新時間為澳門 15:03。公開 main 8f066e282998515f6ae5e6790b66660ed94f06e4。保留全部 12 個舊版本，共 754 個歷史檔案。無把私人玩法候選混入公開樹。
+- 原本驗證後轉到指定版，收藏就會記住當日版本。現在只有驗證入口加上 #latest。進入遊戲時用指定版作 base，將地址列還原到 /latest/，唔會等離線安裝完成。裝置冇網絡時，遊戲內返回主選單重用已安裝內容。/latest/ 為連線核對入口，獨立開啟要上網。主畫面使用 /play/ 嘅 manifest 同現有離線更新機制。舊有指定版書籤需要換一次。
+- 測試用 node tools/hero/bookmark-menu.mjs webkit NEW_TREE NEW_OUTPUT PRIOR_TREE，再用 chromium 同另一個輸出目錄。Mac WebKit、Chromium 同一書籤由 33004c59d0875500e20c 轉到 195380fc21d2a962b4f4，離線返回、操作圖示及直接指定版本均正常。兩站正式連線 WebKit 各核實 63/63 個封裝資產，由主選單入羅馬街，無 HTTP 及頁面錯誤。證據在 output/gameplay-quality/release-195380fc。未驗 iPhone 真機。

@@ -199,12 +199,14 @@ function boutique(f:Face,start:number,end:number,kind:Use,k:number,landing:Landi
     blade(f,end-.205,d,p.zh[0],p.sign,p.ink)
   if(kind==='flowers'||kind==='studio'||kind==='counter'||kind==='broker'){
     const left=kind==='flowers'?.282:kind==='studio'||kind==='counter'?1.23:.226
-    plant(f,start+thick+.179,ground,.067,.816+sample(17*k)*.41,k)
+    const size=.816+sample(17*k)*.41
+    plant(f,start+thick+.179,ground,.067,size,k)
     plant(f,end-thick-left,ground,.145,.672,k+48)
     f.contact(start+thick-.224,start+thick+.585,ground+.009,-.123,.462,true)
     f.contact(end-thick-left-.354,end-thick-left+.354,ground+.009,-.054,.466,true)
-    f.obstacle(start+thick+.179,.045,.351,.33,.68,ground)
-    f.obstacle(end-thick-left,.122,.278,.278,.49,ground)
+    // The rim is solid but the leaves above it cannot support a landing.
+    f.obstacle(start+thick+.179,.045,.351,.33,.68,ground).frontHeight=size*.329
+    f.obstacle(end-thick-left,.122,.278,.278,.49,ground).frontHeight=.672*.329
   }
   if(kind==='studio'||kind==='counter'){
     const side=f.basis(end-.658,.214,-.197)

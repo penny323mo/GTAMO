@@ -4,8 +4,8 @@ import {impactBodies,separation} from './parking-impact.ts'
 
 export type Vec3={x:number;y:number;z:number}
 export type Strike={box:Obstacle;x:number;z:number;nx:number;nz:number;width:number}
-type Movement=Vec3 & {normalLoss:number;turnBlocked?:boolean;strike?:Strike}
-export type Obstacle={x:number;z:number;width:number;depth:number;height?:number;base?:number;yaw:number;vault?:boolean}
+type Movement=Vec3 & {normalLoss:number;sliding?:boolean;turnBlocked?:boolean;strike?:Strike}
+export type Obstacle={x:number;z:number;width:number;depth:number;height?:number;base?:number;yaw:number;vault?:boolean;frontHeight?:number}
 const rotation=(yaw:number)=>({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)})
 let ready:Promise<void>|undefined
 
@@ -42,8 +42,14 @@ export class Physics {
   private insert(box:Obstacle){
     const h=box.height??32
     if(h<=0||box.width<=0||box.depth<=0)return
-    const body=this.world.createCollider(R.ColliderDesc.cuboid(box.width/2,h/2,box.depth/2)
-      .setTranslation(box.x,(box.base??0)+h/2,box.z).setRotation(rotation(box.yaw)))
+    const w=box.width/2,d=box.depth/2,y=h/2
+    // A planter slopes towards the pavement in its own local +Z.
+    const slope=box.frontHeight===undefined?undefined:R.ColliderDesc.convexHull(new Float32Array([
+      -w,-y,-d,w,-y,-d,w,-y,d,-w,-y,d,
+      -w,y,-d,w,y,-d,w,box.frontHeight-y,d,-w,box.frontHeight-y,d
+    ]))
+    const body=this.world.createCollider((slope??R.ColliderDesc.cuboid(w,y,d))
+      .setTranslation(box.x,(box.base??0)+y,box.z).setRotation(rotation(box.yaw)))
     this.solids.set(body.handle,box)
     if(impactBodies.has(box))this.parkingBodies.set(box,body)
     return body
@@ -207,6 +213,25 @@ export class Physics {
     this.motor.computeColliderMovement(this.person,delta,undefined,undefined,filter)
     const v=this.motor.computedMovement()
     let normalLoss=0,strike:Strike|undefined
+    if(!vehicle&&delta.y<0&&v.y>delta.y+.001)for(let i=0;i<this.motor.numComputedCollisions();i++){
+      const hit=this.motor.computedCollision(i)
+      if(!hit?.collider||hit.normal1.y<=0||this.solids.get(hit.collider.handle)?.frontHeight===undefined)continue
+      // On the rounded lip Rapier can classify a steep planter as a
+      // walkable slope and cancel gravity. Retry the same sweep only
+      // when stalled. Both casts start at the same pose, never add them.
+      if(v.y>delta.y*.1){
+        const minSlide=this.motor.minSlopeSlideAngle()
+        try{
+          this.motor.setMinSlopeSlideAngle(0)
+          this.motor.computeColliderMovement(this.person,delta,undefined,undefined,filter)
+          const down=this.motor.computedMovement()
+          if(down.y<v.y)return {x:down.x,y:down.y,z:down.z,normalLoss,sliding:true}
+        }finally{
+          this.motor.setMinSlopeSlideAngle(minSlide)
+        }
+      }
+      return {x:v.x,y:v.y,z:v.z,normalLoss,sliding:true}
+    }
     if(vehicle)for(let i=0;i<this.motor.numComputedCollisions();i++){
       const hit=this.motor.computedCollision(i)
       if(!hit)continue

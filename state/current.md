@@ -1,6 +1,10 @@
 # GTAmo · 核心玩法修復進行中
 
-2026-12-29 06:07 UTC。**Owner 拒收，尚在重建**。外置獨立分支 fix/core-gameplay-recovery，私人 main ee6ca5340b6ccbeb2b9580a0dff22a414ced0141，公開 GTAMO-play 758b6e80a21fd6c9618afc223c8a5a9050b63721。上次核對兩公開站均為 146cbb27ed522846fb1e。本輪限獨立 Preview，勿覆蓋 production 或混合私人來源與公開編譯。原創角、存檔及澳門地圖保留。暫停擴區和選單微調。
+2026-12-29 07:10 UTC。**Owner 拒收，核心玩法仍在重建。** 私人 main 已合入 #14（d60c562）及 #15（f62c456）。公開 GTAMO-play main 8f066e2，GitHub Pages 及 Vercel 固定入口 /latest/ 已核實 195380fc21d2a962b4f4，澳門 15:03。公開版只更新選單、時間、開啟及離線邏輯，保留既有地圖、創角存檔及玩法。PWA /play/ 保留現有離線協議。玩法另作獨立驗收。
+
+- R14 同組 25.6 → 25.6，已驗 73 分。兩位盲審未見明顯差距，同時見到花店跳躍卡住。R15 同組 17.8 → 19.8，21/37，覆蓋 59 分。兩位均辨認 A08、D01、D03 改善，D05、E03 只一人升級，保留原分。控制情境不同，勿跨輪相減。衣物血跡變化未獲辨認，不擴大採用。
+- R15 羅馬街實際輸入由起跳至恢復走跑 231 → 53 ticks。中途版本 F738–743 避障失敗，令相機與物理都用斜面後 0/1880。見 [證據](../evidence/gameplay-quality/r15/street.json)。人物仍擦玻璃，動作輕、出拳觸感未達標，駕駛、iPhone 實機及能耗未由呢組重驗。下一步比較真人轉彎動捕同承重腳交接，優先消除膝部跳動。
+- 4 個並行名額含主代理。wallrepro29 重現碰撞，collisioncheck30 補放手重現，floristcam30 處理鏡頭，kind1531 及 rock1531 獨立盲審。cacheaudit31 及 bookcheck31 獨立檢查入口，kneeedge30、graphgate31、stance31 分別研究轉彎及重新落腳。
 
 - 品質與工程分開。R1 配對 20.0 → 20.8，兩邊均有證據項目 0 變化。R2 配對 21.6 → 26.0，按權重已觀察 68/100。各組來源、情境與覆蓋不同，不能相減。R3 27.6 → 27.0，R4 29.8 → 29.8（已觀察 69/100），碰撞僅增加形變和凹痕在盲審未有增加重量感。改用受限回彈及角動量。R5 配對 26.8 → 26.0，兩邊可比較項目無分差，已觀察 74/100。R6 ruby 交出樣本評級，opal 因無法連續目視全部保留。未驗 100/100，雙人可計 0 項，未能推斷分數升跌。歷輪評審採瀏覽器 1× 全段播放及關鍵畫面時間序列，不能視作親眼連續原速驗收。未驗證不加分。實體 iPhone 未驗，正式街景沿用 0/200，沒有按灰盒加分。尚無 6/6 個核心需求通過正式驗收。
 - 入口見 [單一 SDD](../CORE_GAMEPLAY_RECOVERY.md)、[影片觀察及排除項目](../docs/reference-gameplay-analysis.md)、[素材及使用證據](../evidence/gameplay-quality/assets.json)、[固定量表](../docs/gameplay-quality-standard.md) 和 [評分與缺口](gameplay-quality.json)。本機原片、輸入及失敗追蹤在外置驗證工作樹 afterlight/output/playwright/<代號>/，以全新目錄執行 afterlight/tools/hero/street-controls.mjs。stages/ 保存封裝，logs/ 保存逐次數據、審核及工具結果。嚴禁將原片、診斷或目錄副本發佈。
