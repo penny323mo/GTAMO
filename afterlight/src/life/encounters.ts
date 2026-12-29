@@ -67,7 +67,7 @@ class Encounters{
   // One edge, tied to the actual resident. A later recovery input
   // can supersede a tap made just as the fist landed.
   private buffered?:{key:number;who:Person;early:boolean;aim?:{yaw:number;target?:Person}}
-  private last?:{who:Person;left:number;chain:number;fists:number;offhand:boolean}
+  private last?:{who:Person;left:number;chain:number;fists:number;offhand:boolean;directed:boolean}
   private victim?:Person
   private focus?:Person
   private quiet=0
@@ -108,10 +108,11 @@ class Encounters{
   }
   npcPose(id:number){return this.poses.get(id)}
   get directedYaw(){return this.move?.directed?this.turns.hero:undefined}
-  // A follow-up may retain the bearing of the fist that actually landed.
+  // Retain landed punches and stick-directed kick combinations only.
   // Never carry a missed swing, a recycled street slot or an old hit marker.
   recoveryBearing(n:Person){
-    if(this.move?.name==='strike'&&this.move.landed&&this.focus===n&&this.last?.who===n&&
+    if((this.move?.name==='strike'||this.move?.name==='kick'&&this.last?.directed)&&
+       this.move.landed&&this.focus===n&&this.last?.who===n&&
        this.playerPose?.stage==='recovery')return this.move.contact?.yaw
   }
   holds(id:number){return this.poses.has(id)}
@@ -166,7 +167,11 @@ class Encounters{
     return best
   }
   approachYaw(p:Player,people:readonly Person[],yaw:number|undefined,kick:boolean){
-    if(yaw===undefined||!Number.isFinite(yaw)||this.busy||this.move)return
+    if(yaw===undefined||!Number.isFinite(yaw))return
+    // A release offers the same ray as a held stick. The command and
+    // contact checks still own the timing of any buffered follow-up.
+    const move=this.move
+    if(move?move.name!=='strike'&&move.name!=='kick':this.busy)return
     const n=this.select(p,people,kick?'kick':'strike',yaw,true)
     // Keep a tighter condition than the normal input cone for this brief
     // handoff. Neither a miss nor a blocked approach can steer the next move.
@@ -201,7 +206,8 @@ class Encounters{
     const chain=kind!=='throw'&&this.last?.who===n?this.last.chain+1:1
     const fists=kind==='strike'?(this.last?.who===n?this.last.fists+1:1):0
     if(kind==='throw'||hp===0)this.buffered=undefined
-    this.last=kind==='throw'||hp===0?undefined:{who:n,left:54,chain,fists,offhand:!!this.move?.offhand}
+    const directed=!!this.move?.directed||this.last?.who===n&&this.last.directed
+    this.last=kind==='throw'||hp===0?undefined:{who:n,left:54,chain,fists,offhand:!!this.move?.offhand,directed}
     this.victim=n
     this.hud.impact={id:n.id,kind,chain,damage:(old?.hp??health)-hp,down:hp===0,frames:hp===0?53:38}
     this.wound(p,n,this.hud.impact.damage,kind,!hp,point)
@@ -260,7 +266,10 @@ class Encounters{
     // Resolve the buffered action first. A kick, guard, dodge or counter
     // must always retain its own direction even on the exact expiry tick.
     const directed=queued?.aim?.yaw??attackYaw
-    const follow=name==='strike'&&directed===undefined?(queued?{who:queued.who,
+    // A queued neutral kick may continue a directed combination. Do not
+    // swivel a fresh kick or inherit a side target from neutral assistance.
+    const retain=name==='strike'||name==='kick'&&queued&&this.last?.directed
+    const follow=retain&&directed===undefined?(queued?{who:queued.who,
       yaw:input.follow?.who===queued.who?input.follow.yaw:yaw}:input.follow):undefined
     let heading=directed??yaw
     this.focus=undefined

@@ -17,3 +17,9 @@
 - 公開編譯 195380fc21d2a962b4f4，更新時間為澳門 15:03。公開 main 8f066e282998515f6ae5e6790b66660ed94f06e4。保留全部 12 個舊版本，共 754 個歷史檔案。無把私人玩法候選混入公開樹。
 - 原本驗證後轉到指定版，收藏就會記住當日版本。現在只有驗證入口加上 #latest。進入遊戲時用指定版作 base，將地址列還原到 /latest/，唔會等離線安裝完成。裝置冇網絡時，遊戲內返回主選單重用已安裝內容。/latest/ 為連線核對入口，獨立開啟要上網。主畫面使用 /play/ 嘅 manifest 同現有離線更新機制。舊有指定版書籤需要換一次。
 - 測試用 node tools/hero/bookmark-menu.mjs webkit NEW_TREE NEW_OUTPUT PRIOR_TREE，再用 chromium 同另一個輸出目錄。Mac WebKit、Chromium 同一書籤由 33004c59d0875500e20c 轉到 195380fc21d2a962b4f4，離線返回、操作圖示及直接指定版本均正常。兩站正式連線 WebKit 各核實 63/63 個封裝資產，由主選單入羅馬街，無 HTTP 及頁面錯誤。證據在 output/gameplay-quality/release-195380fc。未驗 iPhone 真機。
+
+### 2026-12-29　恢復主選單
+
+- 公開 main `63ad3d757141bc3837dfa4235cb6090db3cd6c89`，`v0.2.0 · b1cbca6f`，澳門 15:33，兩站匿名 Mac WebKit 各自核對 63 項之後入羅馬街。選單和入街記錄見 `output/gameplay-quality/release-b1cbca6f/{ghTab33,vcTab33}`。保留 819 個舊版本檔，公開套件只更新兩個 UI 模組，未包含私人玩法實驗。
+- `/latest/` 有固定資產根目錄。分頁恢復、重新連線或開住主選單時，查同站 `/play/version.json` 嘅新收據。版本不同就返入口由頭再核對，唔向固定版 worker 要下一版。中斷後防止循環，切出去再返回可重試。指定版、認證回調、區域選擇、設定、遊戲進行中及離線都唔自動跳走。
+- `node tools/hero/bookmark-menu.mjs webkit NEW_TREE NEW_OUTPUT PRIOR_TREE resume`，同樣用 chromium 試。原本斷網換版再上網 9.5 秒都無轉，改後原分頁由 30fa992f 進入 b1cbca6f。真機及真正 BFCache 生命週期未驗。部署前已開嘅分頁或指向舊版嘅安裝須重新由固定網址開啟。CDN 更新未到達、離線或伺服器驗證失敗時，無法保證取得最新內容。

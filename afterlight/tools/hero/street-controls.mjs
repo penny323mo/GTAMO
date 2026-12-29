@@ -1,4 +1,4 @@
-// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay
+// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay|rearcombo|jog
 // Public inputs and read-only diagnostics. Fresh profile, real clock, no player or NPC placement.
 import {chromium,webkit} from 'playwright'
 import {createHash} from 'node:crypto'
@@ -11,7 +11,7 @@ import {recording,closePage} from './street-video.mjs'
 import {enterGame} from './enter-game.mjs'
 
 const [dist,out,action]=process.argv.slice(2),engine=process.env.ENGINE??'chromium'
-assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay'].includes(action))
+assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay','rearcombo','jog'].includes(action))
 assert.ok(['chromium','webkit'].includes(engine))
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const raw=await readFile(join(dist,'version.json')),{build,game,files}=JSON.parse(raw)
@@ -154,6 +154,66 @@ async function rear(){
   assert.ok(strike.some(d=>d.gap!=null&&d.gap<(action==='kick'?.022:.06)),'no mesh contact')
   assert.ok(strike.every(d=>Math.abs(wrap(d.yaw-before.yaw))<1e-5))
   console.log('rear hit',report.behind,hit.frame,hit.targetHp,hit.gap)
+}
+async function rearCombo(){
+  assert.ok(cdp,'rearcombo requires Chromium touch')
+  // Block the first Roma walker's path until they pause to browse. Step
+  // away along the opposite ray, turning both the free view and the body.
+  const near=await walk(.057,-.37,({watch})=>{
+    const d=watch.frames.at(-1),n=d.other
+    return d.fight&&n?.visible&&n.x>d.x&&n.gap<1.12&&d
+  })
+  const stopped=await keep(1.62),n=stopped.other
+  assert.ok(n?.id===near.other.id&&n.gap<.81)
+  const toward=d=>Math.atan2(d.other.x-d.x,d.other.z-d.z)
+  report.orbit=await dragOrbit((wrap(toward(stopped)+Math.PI-stopped.bearing)+2*Math.PI)%(2*Math.PI)/.006,6)
+  await walk(0,-.115,({watch,arg})=>{
+    const d=watch.frames.at(-1)
+    return d.other?.id===arg&&d.other.gap>=1.04&&d
+  },n.id,1800)
+  const before=report.before=await keep(.23)
+  const rear=report.rearCombo={id:n.id,view:Math.abs(wrap(toward(before)-before.yaw))*degree,
+    body:Math.abs(wrap(toward(before)-before.heading))*degree,stopped:stopped.frame}
+  assert.ok(before.other.id===n.id&&before.other.gap<1.32&&rear.view>145&&rear.body>145)
+  const [stick,fist,kick]=await Promise.all([stickWorld(n.x-before.x,n.z-before.z,.22),
+    point('#touch .attack'),point('#touch .kick')])
+  const tap=async pt=>{await start(pt);await release()}
+  await tap(stick)
+  await tap(fist)
+  // Each neutral button is sent once in recovery, with no stick or look.
+  const recovery=kind=>wait(({watch,arg})=>{
+    const d=watch.frames.at(-1)
+    return d.pose===arg&&d.stage==='recovery'&&d
+  },kind,2200)
+  await recovery('strike')
+  await tap(kick)
+  await recovery('kick')
+  await tap(fist)
+  await keep(.88)
+  const {frames,inputs}=await readTrace()
+  const events=inputs.filter(e=>e.frame>=before.frame)
+  const edges=events.filter(e=>e.type==='pointerdown'||e.type==='pointerup')
+  rear.inputs=edges
+  assert.deepEqual(edges.map(e=>e.control+':'+e.type),['pad','KeyF','KeyG','KeyF'].flatMap(k=>[k+':pointerdown',k+':pointerup']))
+  assert.ok(events.every(e=>e.trusted&&e.pointer==='touch'&&e.type!=='pointercancel'))
+  rear.liftMs=edges[2].ms-edges[1].ms
+  assert.ok(rear.liftMs>=0&&rear.liftMs<=145&&edges[4].ms-edges[1].ms>145)
+  const samples=frames.filter(d=>d.frame>=before.frame)
+  const hits=rear.hits=[]
+  for(let i=1;i<samples.length;i++){
+    const d=samples[i],a=samples[i-1]
+    if(!(a.targetHp>d.targetHp))continue
+    hits.push({frame:d.frame,age:d.age,pose:d.pose,stage:d.stage,hp:[a.targetHp,d.targetHp],impact:d.impact,
+      range:d.other?.gap,gap:d.gap,hero:d.hero,yaw:d.yaw})
+    assert.ok(a.other?.id===n.id&&d.other?.id===n.id&&d.stage==='active'&&d.impact?.id===n.id)
+    assert.ok(d.impact.kind===d.pose&&d.impact.damage===a.targetHp-d.targetHp&&d.impact.chain===hits.length)
+    assert.ok(Math.abs(wrap(d.hero-toward(d)))<.17)
+  }
+  assert.deepEqual(hits.map(h=>[h.pose,...h.hp]),[['strike',60,46],['kick',46,24],['strike',24,10]])
+  assert.ok(samples.filter(d=>d.frame<=hits[2].frame).every(d=>Math.abs(wrap(d.yaw-before.yaw))<1e-5))
+  const parked=frames.filter(d=>d.frame>=stopped.frame&&d.frame<=hits[0].frame)
+  assert.ok(parked.every(d=>d.other?.id===n.id&&Math.hypot(d.other.x-n.x,d.other.z-n.z)<.005))
+  console.log('rear combo',JSON.stringify(rear))
 }
 async function driving(){
   const stopped=()=>wait(({watch})=>{const d=watch.frames.at(-1);return d.speed===0&&d})
@@ -1182,7 +1242,10 @@ async function continuity(){
       if(fast&&!cdp)await p.keyboard.up('Shift')
       active=fast=air=false
     }else{
-      const pt=await point('#pad',dx,dy)
+      // Repeat the same route at a partial thumb throw to exercise
+      // the actual jog band, without changing the player's speed.
+      const scale=action==='jog'&&r&&!j?.65:1
+      const pt=await point('#pad',dx*scale,dy*scale)
       if(!active)await start(pt)
       else if(!cdp)await p.mouse.move(pt.x,pt.y)
       else{
@@ -1254,11 +1317,12 @@ try{
   else if(action==='parklook')await parkingView()
   else if(action==='cast'||action==='bin'||action==='crate'||action==='median')await throwAtPasserby()
   else if(action==='road')await roadTest()
-  else if(action==='continuity'||action==='shuttle'||action==='brake'||action==='interrupt')await continuity()
+  else if(action==='continuity'||action==='shuttle'||action==='brake'||action==='interrupt'||action==='jog')await continuity()
   else if(action==='walk')await streetWalk()
   else if(action==='fight'||action==='grounding')await fight()
   else if(action==='replay')await replayBout()
   else if(action==='chain')await chain()
+  else if(action==='rearcombo')await rearCombo()
   else await rear()
   assert.deepEqual(errors,[])
   report.complete=true

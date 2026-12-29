@@ -1,0 +1,48 @@
+{
+  "clips": {
+    "turn": [
+      "briskL32/shuttle.mp4",
+      "moveTransfer33/shuttle.mp4"
+    ]
+  },
+  "recordings": {
+    "briskL32/shuttle.mp4": {
+      "build": "fe0c97f8f3f9cd7c2adb",
+      "sha256": "89605b83c9c3d72e5c0a7f0f2b73ec1ea632c9c3f428e946031c3cb44b73c699",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "natural",
+      "mode": "L"
+    },
+    "moveTransfer33/shuttle.mp4": {
+      "build": "ebdbd66130be4fdc5579",
+      "sha256": "1f472748781db4d049ed7380d1bed14e00936e114dfdca5f03332f0083710e54",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "natural",
+      "mode": "L"
+    }
+  },
+  "blindAssignments": {
+    "shade1733": {
+      "turn-H.mp4": [
+        "moveTransfer33/shuttle.mp4",
+        "1f472748781db4d049ed7380d1bed14e00936e114dfdca5f03332f0083710e54"
+      ],
+      "turn-U.mp4": [
+        "briskL32/shuttle.mp4",
+        "89605b83c9c3d72e5c0a7f0f2b73ec1ea632c9c3f428e946031c3cb44b73c699"
+      ]
+    },
+    "wind1733": {
+      "turn-N.mp4": [
+        "briskL32/shuttle.mp4",
+        "89605b83c9c3d72e5c0a7f0f2b73ec1ea632c9c3f428e946031c3cb44b73c699"
+      ],
+      "turn-P.mp4": [
+        "moveTransfer33/shuttle.mp4",
+        "1f472748781db4d049ed7380d1bed14e00936e114dfdca5f03332f0083710e54"
+      ]
+    }
+  }
+}

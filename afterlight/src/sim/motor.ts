@@ -5,11 +5,16 @@ import {clamp,type Position} from '../world/types.ts'
 import type {Physics} from './physics.ts'
 import {designs} from '../actors/chassis.ts'
 import {stickSteering} from './stick-steering.ts'
+import {reverseTurnBlocked} from './reverse-path.ts'
 import {surface} from '../world/street.ts'
 import type {View} from '../world/stream.ts'
 
 export type VehicleKind='car'|'bike'|'bus'
 export type DriverInput={forward?:number;right?:number;brake?:boolean;stick?:boolean;handbrake?:boolean}
+/** The swept and straight body centres after the same short reverse travel. */
+type ReverseSample={arc:Position & {yaw:number};straight:Position}
+export type ReversePath=ReverseSample & {near:ReverseSample;mid:ReverseSample}
+export type TurnCheck=(v:Motor,yaw:number,path?:ReversePath)=>boolean
 export type Bodywork={damage:number;impact:number;limping?:boolean}
 /** Static geometry and moving traffic share the same impact and recovery rules.
  * A real write-off lets the seated driver clear the carriageway at walking pace.
@@ -86,7 +91,7 @@ export class Motor {
     // Use the same chord to locate the hull as to tilt it.
     return {x:this.x,y:rear.y-grade*d.rear,z:this.z,grade}
   }
-  step(cmd:DriverInput,dt:number,view?:Pick<View,'district'|'altitude'>,clearTurn?:(v:Motor,yaw:number)=>boolean,driver?:StreetDrive){
+  step(cmd:DriverInput,dt:number,view?:Pick<View,'district'|'altitude'>,clearTurn?:TurnCheck,driver?:StreetDrive){
     this.door=approach(this.door,0,dt*2.6)
     this.impact=Math.max(0,this.impact-dt)
     if(this.seated&&driver&&view&&this.kind==='car'){
@@ -111,7 +116,11 @@ export class Motor {
     const step=this.speed*dt
     const guard=step<0||this.limping||this.impact>0
     let turn=step*Math.tan(this.steer)/wheelbase
-    if(turn&&guard&&clearTurn&&!clearTurn(this,this.yaw+turn))turn=0
+    if(turn&&guard&&clearTurn){
+      const lock=cmd.stick?stickSteering(this.kind,wheelbase,maxSteer,this.speed,0,right,.28):-right*maxSteer
+      if(step<0&&reverseTurnBlocked(this,clearTurn,this.steer,lock,wheelbase,0)||
+          !clearTurn(this,this.yaw+turn))turn=0
+    }
     const heading=this.yaw+turn*.5
     const support=this.kind==='bus'&&view&&step?this.support(view,heading):undefined
     const grade=support?.grade??0

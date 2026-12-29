@@ -1,19 +1,15 @@
 {
   "schema": 2,
   "baseline": {
-    "hand": "f3646c0f92a7d1342ae7",
-    "cast": "f3646c0f92a7d1342ae7",
-    "step": "ef5c44f6e0d7f4104736"
+    "turn": "fe0c97f8f3f9cd7c2adb"
   },
   "reviewed": {
-    "hand": "ef5c44f6e0d7f4104736",
-    "cast": "ef5c44f6e0d7f4104736",
-    "step": "aa1f202ff84ee533ab07"
+    "turn": "ebdbd66130be4fdc5579"
   },
-  "reviewId": "r15",
-  "source": "0a1340000c93f7c924804ac6340bc25da002de44",
+  "reviewId": "r17",
+  "source": "02dc03db86f7ddea9447e7c4dcaeda14a1a72b34",
   "status": "PARTIAL_NEEDS_FIX",
-  "evaluated": "2026-12-29T07:09:12.024Z",
+  "evaluated": "2026-12-29T07:42:06.287Z",
   "weight": 100,
   "physicalIPhone": "UNVERIFIED",
   "engineeringCompletion": null,
@@ -23,16 +19,16 @@
     "stage": "UNVERIFIED"
   },
   "baselineSummary": {
-    "score": 17.8,
-    "coverage": 59,
-    "count": 21,
+    "score": 12,
+    "coverage": 30,
+    "count": 11,
     "categories": [
       {
         "id": "A",
         "group": "人物移動及全身動作",
         "weight": 25,
-        "awarded": 8,
-        "unverifiedWeight": 0,
+        "awarded": 8.8,
+        "unverifiedWeight": 3,
         "verified": true
       },
       {
@@ -47,23 +43,23 @@
         "id": "C",
         "group": "戰鬥及受擊系統",
         "weight": 20,
-        "awarded": 7,
-        "unverifiedWeight": 0,
-        "verified": true
+        "awarded": 0,
+        "unverifiedWeight": 20,
+        "verified": false
       },
       {
         "id": "D",
         "group": "鏡頭及操作反應",
         "weight": 15,
         "awarded": 1.2,
-        "unverifiedWeight": 6,
+        "unverifiedWeight": 12,
         "verified": true
       },
       {
         "id": "E",
         "group": "人物造型及材質",
         "weight": 10,
-        "awarded": 1.6,
+        "awarded": 2,
         "unverifiedWeight": 5,
         "verified": true
       },
@@ -76,19 +72,19 @@
         "verified": false
       }
     ],
-    "unverifiedWeight": 41,
-    "upperBound": 58.8
+    "unverifiedWeight": 70,
+    "upperBound": 82
   },
-  "score": 19.8,
-  "coverage": 59,
-  "count": 21,
+  "score": 12,
+  "coverage": 30,
+  "count": 11,
   "categories": [
     {
       "id": "A",
       "group": "人物移動及全身動作",
       "weight": 25,
       "awarded": 8.8,
-      "unverifiedWeight": 0,
+      "unverifiedWeight": 3,
       "verified": true
     },
     {
@@ -103,23 +99,23 @@
       "id": "C",
       "group": "戰鬥及受擊系統",
       "weight": 20,
-      "awarded": 7,
-      "unverifiedWeight": 0,
-      "verified": true
+      "awarded": 0,
+      "unverifiedWeight": 20,
+      "verified": false
     },
     {
       "id": "D",
       "group": "鏡頭及操作反應",
       "weight": 15,
-      "awarded": 2.4,
-      "unverifiedWeight": 6,
+      "awarded": 1.2,
+      "unverifiedWeight": 12,
       "verified": true
     },
     {
       "id": "E",
       "group": "人物造型及材質",
       "weight": 10,
-      "awarded": 1.6,
+      "awarded": 2,
       "unverifiedWeight": 5,
       "verified": true
     },
@@ -132,12 +128,12 @@
       "verified": false
     }
   ],
-  "unverifiedWeight": 41,
-  "upperBound": 60.8,
-  "earned": 19.8,
-  "change": 2,
-  "commonWeight": 59,
-  "matchedChange": 2,
+  "unverifiedWeight": 70,
+  "upperBound": 82,
+  "earned": 12,
+  "change": 0,
+  "commonWeight": 30,
+  "matchedChange": 0,
   "items": [
     {
       "id": "A01",
@@ -152,24 +148,22 @@
       "reference": "docs/reference-gameplay-analysis.md#r01",
       "scenario": "步行",
       "evidence": [
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4",
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4"
+        "afterlight/output/playwright/briskL32/shuttle.mp4",
+        "afterlight/output/playwright/moveTransfer33/shuttle.mp4"
       ],
-      "remaining": "hand 00:08–00:13、step 00:09–00:12：步行可辨且可控，腿部循環偏硬；兩標籤觀感相若。 ／ hand 00:02-00:11；兩者行走可控，步幅與身體擺動偏僵。",
+      "remaining": "3.1–5.2、16.0–18.6 秒兩片都有連續步行，步幅及手臂擺動可辨；腳步循環仍略機械，未見一方穩定優勝。 ／ 07–13 秒沿行人路前進、18–24 秒再前進；兩段步頻及擺臂近似，未見可信優勢，腳步細節仍生硬。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": 3,
           "current": 3,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#A01"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#A01"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#A01"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#A01"
         }
       ],
       "environment": [
@@ -193,30 +187,28 @@
       "reference": "docs/reference-gameplay-analysis.md#r01",
       "scenario": "慢跑、奔跑及衝刺",
       "evidence": [
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4",
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4"
+        "afterlight/output/playwright/briskL32/shuttle.mp4",
+        "afterlight/output/playwright/moveTransfer33/shuttle.mp4"
       ],
-      "remaining": "hand 00:11–00:20、step K 00:18–00:30：奔跑能持續，軀幹和擺臂偏僵；Z 在 hand 可見同級奔跑，step 後段被卡點限制。 ／ hand 00:06-00:11、step 00:17-00:34；跑動可辨，但未見完整慢跑／衝刺速度層次。",
+      "remaining": "5.2–7.3、13.4–15.5、20.6–22.7 秒有較快跑動；慢跑、全速衝刺的清晰分級未在片中成立，跑姿略直及重複。 ／ 14–16、26–29 秒短跑可見；兩段都能提速，但片中未清楚分辨慢跑、奔跑、衝刺三檔，P 無可確認提升。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 3,
-          "current": 3,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#A02"
-        },
-        {
-          "id": "rock1531",
+          "id": "shade1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#A02"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#A02"
+        },
+        {
+          "id": "wind1733",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#A02"
         }
       ],
       "environment": [
         "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
       ],
-      "confidence": "LOW",
+      "confidence": "MEDIUM",
       "next": "核對手腳擺幅與循環步相",
       "previousRating": 2,
       "currentRating": 2
@@ -234,24 +226,22 @@
       "reference": "docs/reference-gameplay-analysis.md#r01",
       "scenario": "起步、急停及速度變化",
       "evidence": [
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4",
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4"
+        "afterlight/output/playwright/briskL32/shuttle.mp4",
+        "afterlight/output/playwright/moveTransfer33/shuttle.mp4"
       ],
-      "remaining": "hand 00:10–00:14、step 00:09–00:12：起停及快慢切換能發生，但姿態切換急、減速缺重量；Z 卡牆另計 A08。 ／ hand 00:05-00:07、step 00:15-00:17；起停與速度切換可用，過渡偏突兀。",
+      "remaining": "12.7–15.5、17.5–19.6、23.7–25.8 秒反覆起跑及停步，速度改變可操作，但幾格內切換姿態，減速及急停承重過渡偏短。 ／ 16–18 及 24–26 秒由移動轉停、再起步；兩段身體幾乎即時直立，減速重量感有限。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#A03"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#A03"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#A03"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#A03"
         }
       ],
       "environment": [
@@ -275,24 +265,22 @@
       "reference": "docs/reference-gameplay-analysis.md#r01",
       "scenario": "原地及移動轉向",
       "evidence": [
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4",
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4"
+        "afterlight/output/playwright/briskL32/shuttle.mp4",
+        "afterlight/output/playwright/moveTransfer33/shuttle.mp4"
       ],
-      "remaining": "hand 00:11–00:20、step 00:18–00:21：轉向能跟輸入，身軀與腳步旋轉較整體化，缺轉身重心。 ／ hand 00:14-00:19；轉向會跟輸入，軀幹與腳步旋轉偏硬。",
+      "remaining": "13.0–15.0 及 19.3–21.9 秒由背向到迎面回步，軀幹可隨方向轉，但方向切換快，缺少明顯支撐腳轉軸及重心預備；H/U 的半拍差不足以定優劣。 ／ 13–17、20–21、29–31 秒多次回頭及改向；角色能朝新方向行，但軀幹與骨盆近乎整體轉，N／P 差別只似動作相位。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#A04"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#A04"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#A04"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#A04"
         }
       ],
       "environment": [
@@ -310,39 +298,37 @@
       "weight": 3,
       "requirement": "R01",
       "status": "REVIEWED_SAMPLE",
-      "previous": 0.6,
-      "current": 0.6,
+      "previous": 1.2,
+      "current": 1.2,
       "delta": 0,
       "reference": "docs/reference-gameplay-analysis.md#r01",
       "scenario": "骨盆及重心",
       "evidence": [
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4",
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4"
+        "afterlight/output/playwright/briskL32/shuttle.mp4",
+        "afterlight/output/playwright/moveTransfer33/shuttle.mp4"
       ],
-      "remaining": "hand 00:22–00:25、step 00:15–00:20：攻擊及起跑時骨盆沉降和軀幹重量轉移不足。 ／ hand 00:06-00:11、step 00:24-00:26；跑跳時骨盆與重心轉移薄弱。",
+      "remaining": "13.4–15.0、19.6–22.0 秒急轉後骨盆高度及軀幹保持較直，落腳時重量轉移不夠明顯，兩片皆有偏輕感。 ／ 14–17、26–30 秒跑動與轉向時骨盆高度變化有限；未見清晰煞住慣性或側向重量轉移，兩段相若。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#A05"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#A05"
         },
         {
-          "id": "rock1531",
-          "previous": 1,
-          "current": 1,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#A05"
+          "id": "wind1733",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#A05"
         }
       ],
       "environment": [
         "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
       ],
-      "confidence": "LOW",
+      "confidence": "MEDIUM",
       "next": "驗證落地後承重維持時間",
-      "previousRating": 1,
-      "currentRating": 1
+      "previousRating": 2,
+      "currentRating": 2
     },
     {
       "id": "A06",
@@ -350,40 +336,33 @@
       "label": "雙腳接觸與滑步",
       "weight": 3,
       "requirement": "R01",
-      "status": "REVIEWED_SAMPLE",
-      "previous": 0.6,
-      "current": 0.6,
-      "delta": 0,
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
       "reference": "docs/reference-gameplay-analysis.md#r01",
       "scenario": "雙腳接觸與滑步",
-      "evidence": [
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4",
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4"
-      ],
-      "remaining": "hand 00:11–00:20、step K 00:18–00:30：雙腳交替可見，但腳掌著地感弱，跑步有滑移觀感。 ／ hand 00:06-00:11、step 00:24-00:26；腳掌接地及步幅與位移未完全貼合，兩者仍見滑步感。",
+      "evidence": [],
+      "remaining": "12.9–14.8、19.3–21.9 秒轉身連跑時鞋底貼地與身體橫移未完全對上，疑似短暫滑步；片中人物只約數十像素高，不能精確量度滑移量。 ／ 人物在 506px 半幅畫面，約每 0.25 秒截圖不足以可靠判定足底接觸、滑步距離；不以模糊觀察加分。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#A06"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#A06"
         },
         {
-          "id": "rock1531",
-          "previous": 1,
-          "current": 1,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#A06"
+          "id": "wind1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#A06"
         }
       ],
-      "environment": [
-        "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
-      ],
-      "confidence": "LOW",
+      "environment": [],
+      "confidence": "NONE",
       "next": "量腳底交界速度與支撐時間",
-      "previousRating": 1,
-      "currentRating": 1
+      "previousRating": null,
+      "currentRating": null
     },
     {
       "id": "A07",
@@ -398,24 +377,22 @@
       "reference": "docs/reference-gameplay-analysis.md#r01",
       "scenario": "上下身協調與混合",
       "evidence": [
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4",
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4"
+        "afterlight/output/playwright/briskL32/shuttle.mp4",
+        "afterlight/output/playwright/moveTransfer33/shuttle.mp4"
       ],
-      "remaining": "hand 00:21–00:25：步伐到拳腳、格擋嘅上下身銜接偏突兀；K/Z 幾乎相同。 ／ hand 00:20-00:25；移動接拳腳姿勢可讀，但上半身與下半身銜接硬。",
+      "remaining": "5.2–7.3 及 13.4–15.5 秒手臂與腿有同步擺動；回步轉體時上身過渡仍偏硬，欠缺可辨的預備和收勢。 ／ 14–16 及 26–29 秒手臂隨跑動擺動，但上身跟改向近乎一體；兩段未見穩定混合品質差異。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#A07"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#A07"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#A07"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#A07"
         }
       ],
       "environment": [
@@ -433,38 +410,36 @@
       "weight": 2,
       "requirement": "R01",
       "status": "REVIEWED_SAMPLE",
-      "previous": 0,
+      "previous": 0.8,
       "current": 0.8,
-      "delta": 0.8,
+      "delta": 0,
       "reference": "docs/reference-gameplay-analysis.md#r01",
       "scenario": "跳躍、落地及跨越",
       "evidence": [
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4",
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4"
+        "afterlight/output/playwright/briskL32/shuttle.mp4",
+        "afterlight/output/playwright/moveTransfer33/shuttle.mp4"
       ],
-      "remaining": "step 00:14–00:17：K 跳後約 00:15–00:16 落地並離開店面；Z 長時間保持懸空跳姿並卡住，CSV playTime 12–16 跳姿 K 29 幀、Z 205 幀。cast K/Z 亦重現卡點。 ／ step Q 00:14-00:16 人物貼玻璃長時間滯空；A 00:14-00:16 落地後可繼續跑，但仍擦碰店面。",
+      "remaining": "28.3–29.7 秒兩片各有一次跳起、落地；離地可辨，但落地後很快回到一般步態，緩衝及重量感較弱；無跨越障礙證據。 ／ 28.7–29.8 秒兩段同樣離地跳起再落下；姿勢可辨但騰空與落地吸震簡單，未見 P 較有重量。跨越未演示。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 0,
+          "id": "shade1733",
+          "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#A08"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#A08"
         },
         {
-          "id": "rock1531",
-          "previous": 0,
+          "id": "wind1733",
+          "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#A08"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#A08"
         }
       ],
       "environment": [
         "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
       ],
       "confidence": "MEDIUM",
-      "next": "Test the same contact after a partial release, a side approach and both other character rigs. Check shoulder and shoe penetration.",
-      "previousRating": 0,
+      "next": "紅車旁以實際小腿和鞋底網格量穿入",
+      "previousRating": 2,
       "currentRating": 2
     },
     {
@@ -480,30 +455,28 @@
       "reference": "docs/reference-gameplay-analysis.md#r01",
       "scenario": "待機及恢復",
       "evidence": [
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4",
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4"
+        "afterlight/output/playwright/briskL32/shuttle.mp4",
+        "afterlight/output/playwright/moveTransfer33/shuttle.mp4"
       ],
-      "remaining": "hand 00:22–00:26、step 00:09–00:12：待機可見，受擊及動作後回到中立姿態較突然。 ／ hand 00:12-00:14、step 00:22-00:24；站立與動作恢復存在，姿態過渡較機械。",
+      "remaining": "17.5–18.0、25.8–26.3、34.0–35.1 秒站定後姿勢穩定，沒有明顯抖動；待機細節及長時恢復未驗。 ／ 17–18、24–26、34–35 秒停步待機可見；兩段站姿相近，恢復轉換較直接。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#A09"
+          "id": "shade1733",
+          "previous": 3,
+          "current": 3,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#A09"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#A09"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#A09"
         }
       ],
       "environment": [
         "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
       ],
-      "confidence": "MEDIUM",
+      "confidence": "LOW",
       "next": "檢查停步後髖位、肩臂及呼吸",
       "previousRating": 2,
       "currentRating": 2
@@ -521,19 +494,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r02",
       "scenario": "起步、油門及加速",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：片段未有駕駛或上落車操作，無法驗證。 ／ 三組 00:00-00:39；沒有駕駛操作，無法驗證加速。",
+      "remaining": "兩段只見行人與停泊車，沒有駕車起步或油門。 ／ 全片未有駕車起步或油門操作。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#B01"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#B01"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#B01"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#B01"
         }
       ],
       "environment": [],
@@ -555,19 +528,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r02",
       "scenario": "煞車減速及停止",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：片段未有駕駛或上落車操作，無法驗證。 ／ 三組 00:00-00:39；沒有駕駛操作，無法驗證煞車。",
+      "remaining": "沒有駕車煞車或停車片段。 ／ 全片未有駕車煞車或停車。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#B02"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#B02"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#B02"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#B02"
         }
       ],
       "environment": [],
@@ -589,19 +562,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r02",
       "scenario": "高低速轉向",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：片段未有駕駛或上落車操作，無法驗證。 ／ 三組 00:00-00:39；沒有駕駛操作，無法驗證轉向。",
+      "remaining": "沒有駕車高低速轉向。 ／ 全片未有駕車轉向。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#B03"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#B03"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#B03"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#B03"
         }
       ],
       "environment": [],
@@ -623,19 +596,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r02",
       "scenario": "輪胎抓地與側滑",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：片段未有駕駛或上落車操作，無法驗證。 ／ 三組 00:00-00:39；沒有駕駛操作，無法驗證抓地／滑行。",
+      "remaining": "沒有駕車抓地或側滑。 ／ 全片未有可觀察輪胎抓地或側滑。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#B04"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#B04"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#B04"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#B04"
         }
       ],
       "environment": [],
@@ -657,19 +630,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r02",
       "scenario": "懸掛及重量轉移",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：片段未有駕駛或上落車操作，無法驗證。 ／ 三組 00:00-00:39；沒有駕駛操作，無法驗證懸掛與車身重量。",
+      "remaining": "車輛沒有可評的行駛、懸掛或重量轉移。 ／ 全片未有移動車輛可評估懸掛重量轉移。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#B05"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#B05"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#B05"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#B05"
         }
       ],
       "environment": [],
@@ -691,19 +664,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r02",
       "scenario": "撞擊及擦碰",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：片段未有駕駛或上落車操作，無法驗證。 ／ 三組 00:00-00:39；沒有車輛撞擦操作，無法驗證。",
+      "remaining": "沒有車輛撞擊或擦碰。 ／ 全片未有車輛撞擊或擦碰。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#B06"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#B06"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#B06"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#B06"
         }
       ],
       "environment": [],
@@ -725,19 +698,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r02",
       "scenario": "倒車、泊位及脫困",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：片段未有駕駛或上落車操作，無法驗證。 ／ 三組 00:00-00:39；沒有倒車或泊車操作，無法驗證。",
+      "remaining": "沒有倒車、泊位或脫困。 ／ 全片未有倒車、泊車或脫困。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#B07"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#B07"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#B07"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#B07"
         }
       ],
       "environment": [],
@@ -759,19 +732,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r02",
       "scenario": "車種差異",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：片段未有駕駛或上落車操作，無法驗證。 ／ 三組 00:00-00:39；沒有駕駛不同車種，無法驗證。",
+      "remaining": "沒有不同車種的可比駕駛片段。 ／ 只見靜止車輛，未演示車種操控差異。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#B08"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#B08"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#B08"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#B08"
         }
       ],
       "environment": [],
@@ -793,19 +766,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r02",
       "scenario": "上落車及駕駛姿態",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：片段未有駕駛或上落車操作，無法驗證。 ／ 三組 00:00-00:39；沒有上落車或駕駛姿態操作，無法驗證。",
+      "remaining": "沒有上落車或駕駛姿態。 ／ 全片未有上落車或駕駛姿態。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#B09"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#B09"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#B09"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#B09"
         }
       ],
       "environment": [],
@@ -820,40 +793,33 @@
       "label": "目標方向及轉體",
       "weight": 3,
       "requirement": "R03",
-      "status": "REVIEWED_SAMPLE",
-      "previous": 1.2,
-      "current": 1.2,
-      "delta": 0,
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
       "reference": "docs/reference-gameplay-analysis.md#r03",
       "scenario": "目標方向及轉體",
-      "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4"
-      ],
-      "remaining": "hand 00:21–00:25：主角大致朝向紫衣目標，但近身出拳與轉體對位未夠穩。 ／ hand 00:20-00:25、cast 00:07-00:09；人物大致朝向敵人，近距離對位仍粗。",
+      "evidence": [],
+      "remaining": "沒有戰鬥目標及攻擊轉體。 ／ 全片未進入戰鬥或目標鎖定。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#C01"
+          "id": "shade1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#C01"
         },
         {
-          "id": "rock1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#C01"
+          "id": "wind1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#C01"
         }
       ],
-      "environment": [
-        "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
-      ],
-      "confidence": "MEDIUM",
+      "environment": [],
+      "confidence": "NONE",
       "next": "錄製及覆核 目標方向及轉體",
-      "previousRating": 2,
-      "currentRating": 2
+      "previousRating": null,
+      "currentRating": null
     },
     {
       "id": "C02",
@@ -861,40 +827,33 @@
       "label": "拳腳發力、支撐及收招",
       "weight": 3,
       "requirement": "R03",
-      "status": "REVIEWED_SAMPLE",
-      "previous": 1.2,
-      "current": 1.2,
-      "delta": 0,
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
       "reference": "docs/reference-gameplay-analysis.md#r03",
       "scenario": "拳腳發力、支撐及收招",
-      "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4"
-      ],
-      "remaining": "hand 00:21–00:25：拳腳有清楚動作，支撐腳、軀幹帶動和收招重量偏輕。 ／ hand 00:20-00:25；拳腳與恢復有基本節奏，支撐腳及出力重量不足。",
+      "evidence": [],
+      "remaining": "沒有拳腳動作。 ／ 全片未有拳腳攻擊。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#C02"
+          "id": "shade1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#C02"
         },
         {
-          "id": "rock1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#C02"
+          "id": "wind1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#C02"
         }
       ],
-      "environment": [
-        "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
-      ],
-      "confidence": "MEDIUM",
+      "environment": [],
+      "confidence": "NONE",
       "next": "錄製及覆核 拳腳發力、支撐及收招",
-      "previousRating": 2,
-      "currentRating": 2
+      "previousRating": null,
+      "currentRating": null
     },
     {
       "id": "C03",
@@ -902,40 +861,33 @@
       "label": "接觸、落空及距離",
       "weight": 3,
       "requirement": "R03",
-      "status": "REVIEWED_SAMPLE",
-      "previous": 0.6,
-      "current": 0.6,
-      "delta": 0,
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
       "reference": "docs/reference-gameplay-analysis.md#r03",
       "scenario": "接觸、落空及距離",
-      "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4"
-      ],
-      "remaining": "hand 00:21–00:25：部分命中有數值和 NPC 反應，但肢體接觸距離與落空讀感不一致；兩標籤近似。 ／ hand 00:12、cast 00:07-00:09；空踢與垃圾桶隔在目標前時，命中距離／接觸讀感含糊。",
+      "evidence": [],
+      "remaining": "沒有攻擊接觸、落空或距離測試。 ／ 全片未有攻擊接觸或落空。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#C03"
+          "id": "shade1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#C03"
         },
         {
-          "id": "rock1531",
-          "previous": 1,
-          "current": 1,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#C03"
+          "id": "wind1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#C03"
         }
       ],
-      "environment": [
-        "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
-      ],
-      "confidence": "LOW",
+      "environment": [],
+      "confidence": "NONE",
       "next": "錄製及覆核 接觸、落空及距離",
-      "previousRating": 1,
-      "currentRating": 1
+      "previousRating": null,
+      "currentRating": null
     },
     {
       "id": "C04",
@@ -943,40 +895,33 @@
       "label": "格擋、閃避與反擊",
       "weight": 3,
       "requirement": "R03",
-      "status": "REVIEWED_SAMPLE",
-      "previous": 1.2,
-      "current": 1.2,
-      "delta": 0,
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
       "reference": "docs/reference-gameplay-analysis.md#r03",
       "scenario": "格擋、閃避與反擊",
-      "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4"
-      ],
-      "remaining": "hand 00:22–00:25：格擋和閃避姿態可辨，反擊節奏較機械；CSV 同時錄得 guard/dodge。 ／ hand 00:20-00:25；可見防守／閃避及受擊，反擊時機與連接未充分證實。",
+      "evidence": [],
+      "remaining": "沒有格擋、閃避或反擊。 ／ 全片未有格擋、閃避或反擊。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#C04"
+          "id": "shade1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#C04"
         },
         {
-          "id": "rock1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#C04"
+          "id": "wind1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#C04"
         }
       ],
-      "environment": [
-        "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
-      ],
-      "confidence": "MEDIUM",
+      "environment": [],
+      "confidence": "NONE",
       "next": "錄製及覆核 格擋、閃避與反擊",
-      "previousRating": 2,
-      "currentRating": 2
+      "previousRating": null,
+      "currentRating": null
     },
     {
       "id": "C05",
@@ -984,40 +929,33 @@
       "label": "受擊方向及力度",
       "weight": 3,
       "requirement": "R03",
-      "status": "REVIEWED_SAMPLE",
-      "previous": 1.2,
-      "current": 1.2,
-      "delta": 0,
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
       "reference": "docs/reference-gameplay-analysis.md#r03",
       "scenario": "受擊方向及力度",
-      "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4"
-      ],
-      "remaining": "hand 00:25–00:26：主角受擊時有反應且 HP 100→88，但受力方向及軀幹後移偏輕。 ／ hand 00:20-00:25；傷害浮字及受擊方向可辨，衝擊力度偏輕。",
+      "evidence": [],
+      "remaining": "沒有受擊。 ／ 全片未有受擊。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#C05"
+          "id": "shade1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#C05"
         },
         {
-          "id": "rock1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#C05"
+          "id": "wind1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#C05"
         }
       ],
-      "environment": [
-        "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
-      ],
-      "confidence": "MEDIUM",
+      "environment": [],
+      "confidence": "NONE",
       "next": "錄製及覆核 受擊方向及力度",
-      "previousRating": 2,
-      "currentRating": 2
+      "previousRating": null,
+      "currentRating": null
     },
     {
       "id": "C06",
@@ -1025,40 +963,33 @@
       "label": "失衡、倒地、起身",
       "weight": 2,
       "requirement": "R03",
-      "status": "REVIEWED_SAMPLE",
-      "previous": 0.4,
-      "current": 0.4,
-      "delta": 0,
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
       "reference": "docs/reference-gameplay-analysis.md#r03",
       "scenario": "失衡、倒地、起身",
-      "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4"
-      ],
-      "remaining": "cast 00:08–00:10、hand 00:24–00:26：NPC 會倒地，但失衡至落地較突兀；起身過程證據有限。 ／ cast 00:07-00:09、hand 00:24-00:25；對手倒下可見，但倒地穿插障礙及恢復質感粗。",
+      "evidence": [],
+      "remaining": "沒有受擊失衡、倒地或起身。 ／ 全片未有受擊失衡、倒地或起身。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#C06"
+          "id": "shade1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#C06"
         },
         {
-          "id": "rock1531",
-          "previous": 1,
-          "current": 1,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#C06"
+          "id": "wind1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#C06"
         }
       ],
-      "environment": [
-        "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
-      ],
-      "confidence": "LOW",
+      "environment": [],
+      "confidence": "NONE",
       "next": "錄製及覆核 失衡、倒地、起身",
-      "previousRating": 1,
-      "currentRating": 1
+      "previousRating": null,
+      "currentRating": null
     },
     {
       "id": "C07",
@@ -1066,40 +997,33 @@
       "label": "連擊、取消及 NPC 反應",
       "weight": 3,
       "requirement": "R03",
-      "status": "REVIEWED_SAMPLE",
-      "previous": 1.2,
-      "current": 1.2,
-      "delta": 0,
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
       "reference": "docs/reference-gameplay-analysis.md#r03",
       "scenario": "連擊、取消及 NPC 反應",
-      "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4"
-      ],
-      "remaining": "hand 00:21–00:25：連續拳腳與 NPC 中招可見，但多為相似節拍，取消和個別反應未見細緻差異。 ／ hand 00:20-00:25；連續攻擊及 NPC 反應存在，動作接續偏制式，取消窗口未證實。",
+      "evidence": [],
+      "remaining": "沒有連擊、取消或戰鬥 NPC 反應。 ／ 全片未有連擊或戰鬥 NPC 反應。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#C07"
+          "id": "shade1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#C07"
         },
         {
-          "id": "rock1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#C07"
+          "id": "wind1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#C07"
         }
       ],
-      "environment": [
-        "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
-      ],
-      "confidence": "MEDIUM",
+      "environment": [],
+      "confidence": "NONE",
       "next": "錄製及覆核 連擊、取消及 NPC 反應",
-      "previousRating": 2,
-      "currentRating": 2
+      "previousRating": null,
+      "currentRating": null
     },
     {
       "id": "D01",
@@ -1108,40 +1032,36 @@
       "weight": 3,
       "requirement": "R04",
       "status": "REVIEWED_SAMPLE",
-      "previous": 0.6,
+      "previous": 1.2,
       "current": 1.2,
-      "delta": 0.6,
+      "delta": 0,
       "reference": "docs/reference-gameplay-analysis.md#r04",
       "scenario": "行人跟隨與環視",
       "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4"
+        "afterlight/output/playwright/briskL32/shuttle.mp4",
+        "afterlight/output/playwright/moveTransfer33/shuttle.mp4"
       ],
-      "remaining": "hand 00:11–00:25 可跟隨；cast 00:18–00:26 兩者視角入店受阻；step K 00:18–00:30 重獲正常跟隨，Z 仍貼店面並偏俯視。 ／ step Q 00:16-00:27 鏡頭滯留店內並失去角色；A 00:16-00:26 基本跟住落地後角色，00:20 左右仍短暫俯視。",
+      "remaining": "3.1–34.0 秒第三身鏡頭持續跟隨，前行與回步時人物大致留在畫面中央；沒有獨立環視操作，故只評可見的跟隨。 ／ 07–35 秒鏡頭跟住行人，13–17、29–31 秒回頭時能重新取景；兩段近似，手動環視未可靠展示。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 1,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#D01"
+          "id": "shade1733",
+          "previous": 3,
+          "current": 3,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#D01"
         },
         {
-          "id": "rock1531",
-          "previous": 1,
+          "id": "wind1733",
+          "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#D01"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#D01"
         }
       ],
       "environment": [
         "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
       ],
-      "confidence": "MEDIUM",
+      "confidence": "LOW",
       "next": "控制前後按已畫出的方向比較",
-      "previousRating": 1,
+      "previousRating": 2,
       "currentRating": 2
     },
     {
@@ -1157,19 +1077,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r04",
       "scenario": "車頭跟隨、手動觀察及回正",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：未見駕駛鏡頭，無法驗證。 ／ 三組 00:00-00:39；沒有駕駛鏡頭，無法驗證。",
+      "remaining": "沒有駕車鏡頭及手動觀察、回正。 ／ 全片未駕車，不能評車頭跟隨與回正。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#D02"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#D02"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#D02"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#D02"
         }
       ],
       "environment": [],
@@ -1184,42 +1104,33 @@
       "label": "遮擋、倒車及交接",
       "weight": 3,
       "requirement": "R04",
-      "status": "REVIEWED_SAMPLE",
-      "previous": 0,
-      "current": 0.6,
-      "delta": 0.6,
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
       "reference": "docs/reference-gameplay-analysis.md#r04",
       "scenario": "遮擋、倒車及交接",
-      "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4"
-      ],
-      "remaining": "cast 00:18–00:26 K/Z 鏡頭均穿入店舖櫃台；step 00:20–00:30 K 可繼續街景，Z 持續受櫃台與俯視遮擋，關鍵畫面失效。倒車未測。 ／ step Q 00:17-00:27 鏡頭穿玻璃並被貨架遮擋多秒；A 同段保持街道可見，但貼牆時仍有短暫角度異常。",
+      "evidence": [],
+      "remaining": "雖有行人及樹木經過畫面，但未見可判斷的倒車鏡頭或鏡頭交接。 ／ 20–21、30–31 秒 NPC 掠過前景，但未演示遮擋處理、倒車鏡頭或車步交接全套。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 0,
-          "current": 1,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#D03"
+          "id": "shade1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#D03"
         },
         {
-          "id": "rock1531",
-          "previous": 0,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#D03"
+          "id": "wind1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#D03"
         }
       ],
-      "environment": [
-        "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
-      ],
-      "confidence": "LOW",
-      "next": "Track line of sight and shop clipping while landing and rotating alongside the sill.",
-      "previousRating": 0,
-      "currentRating": 1
+      "environment": [],
+      "confidence": "NONE",
+      "next": "核對路牌、樹冠及上下車遮擋",
+      "previousRating": null,
+      "currentRating": null
     },
     {
       "id": "D04",
@@ -1234,19 +1145,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r04",
       "scenario": "多點觸控、死區及方向",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：錄影及 CSV 無實體多點觸控、死區或方向實測，無法驗證。 ／ 三組為腳本觸控影片；未驗證真人多點觸控、死區及方向精度。",
+      "remaining": "畫面有虛擬搖桿，沒有觸點或多點觸控事件軌跡，無法測死區與方向映射。 ／ 影片見虛擬搖桿與按鈕，但無觸點／多點狀態或原始輸入記錄，不能驗死區與多點方向。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#D04"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#D04"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#D04"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#D04"
         }
       ],
       "environment": [],
@@ -1261,44 +1172,33 @@
       "label": "輸入至可見反應",
       "weight": 3,
       "requirement": "R04",
-      "status": "REVIEWED_SAMPLE",
-      "previous": 0.6,
-      "current": 0.6,
-      "delta": 0,
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
       "reference": "docs/reference-gameplay-analysis.md#r04",
       "scenario": "輸入至可見反應",
-      "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4"
-      ],
-      "remaining": "step 00:15–00:30：相同 pad/Shift/Space 事件數下 K 能沿街持續移動，Z 遊戲時間 16–27 秒 x 約 21 米附近徘徊，輸入未轉為預期移動。 ／ hand 00:20-00:25、step 00:14-00:16；CSV 動作與可見拳腳／跳躍相應，接觸後恢復仍粗。",
+      "evidence": [],
+      "remaining": "只有輸出影片，沒有同步輸入時間戳或可見觸點，無法量度輸入至可見反應。 ／ 影片無同步觸點時間戳，不能量度輸入至可見反應延遲；只有畫面開始移動的結果。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 1,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#D05"
+          "id": "shade1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#D05"
         },
         {
-          "id": "rock1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#D05"
+          "id": "wind1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#D05"
         }
       ],
-      "environment": [
-        "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
-      ],
-      "confidence": "LOW",
+      "environment": [],
+      "confidence": "NONE",
       "next": "錄製及覆核 輸入至可見反應",
-      "previousRating": 1,
-      "currentRating": 1,
-      "observedRating": 2,
-      "reason": "Single-reader increase only. No credit without an independently distinguishable improvement."
+      "previousRating": null,
+      "currentRating": null
     },
     {
       "id": "E01",
@@ -1313,32 +1213,28 @@
       "reference": "docs/reference-gameplay-analysis.md#r05",
       "scenario": "造型比例與關節",
       "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4"
+        "afterlight/output/playwright/briskL32/shuttle.mp4",
+        "afterlight/output/playwright/moveTransfer33/shuttle.mp4"
       ],
-      "remaining": "hand 00:21–00:25、step 00:14–00:17：人物輪廓及關節可辨，手腳姿態偏硬，跳姿膝踝形態機械。 ／ hand 00:02-00:11、cast 00:07-00:09；人物比例及關節大致可讀，姿態仍呈模型僵硬感。",
+      "remaining": "6.3、16.0、34.0 秒人物正背面及走動可見，身體比例及主要關節沒有顯著斷裂；轉身踝膝姿態仍略硬。 ／ 07–35 秒同一主角背面、側面、正面可見；比例可辨，但轉向與跑步關節表現仍顯僵硬，兩段基本一致。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#E01"
+          "id": "shade1733",
+          "previous": 3,
+          "current": 3,
+          "record": "evidence/gameplay-quality/r17/shade1733.json#E01"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#E01"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#E01"
         }
       ],
       "environment": [
         "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
       ],
-      "confidence": "MEDIUM",
+      "confidence": "LOW",
       "next": "同一街道以兩個授權人物做對照",
       "previousRating": 2,
       "currentRating": 2
@@ -1356,19 +1252,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r05",
       "scenario": "衣物、皮膚及眼髮受光",
       "evidence": [],
-      "remaining": "hand/cast/step 00:03–00:34：遠中景可見衣物與受光，但缺眼髮皮膚近景檢查，完整項目未驗證。 ／ 三組 00:03-00:34；街道日光與人物材質一致，近景店面及人物材質質感一般。",
+      "remaining": "合併畫面每邊約 506 像素，人物面部及衣料細節太小，眼髮、皮膚受光不能可靠分辨。 ／ 主角在半幅畫面偏小，皮膚、眼髮及衣料受光無足夠近鏡可判。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#E02"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#E02"
         },
         {
-          "id": "rock1531",
-          "previous": 2,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#E02"
+          "id": "wind1733",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#E02"
         }
       ],
       "environment": [],
@@ -1384,43 +1280,37 @@
       "weight": 2,
       "requirement": "R05",
       "status": "REVIEWED_SAMPLE",
-      "previous": 0.4,
-      "current": 0.4,
+      "previous": 0.8,
+      "current": 0.8,
       "delta": 0,
       "reference": "docs/reference-gameplay-analysis.md#r05",
       "scenario": "腳底陰影與場景融合",
       "evidence": [
-        "afterlight/output/playwright/handsBrace29/replay.mp4",
-        "afterlight/output/playwright/shirtHit30/replay.mp4",
-        "afterlight/output/playwright/braceBin29/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/shirtThrow30/bin.mp4",
-        "afterlight/output/playwright/flower31/bin.mp4"
+        "afterlight/output/playwright/briskL32/shuttle.mp4",
+        "afterlight/output/playwright/moveTransfer33/shuttle.mp4"
       ],
-      "remaining": "step 00:14–00:17：地面陰影可見，但 Z 懸空停留時腳與地面失去可信連結；K 落地後較穩。 ／ step 00:14-00:16、00:24-00:26；地面影子可見，Q 滯空及兩者腳掌接地削弱融合。",
+      "remaining": "16.0–17.5、34.0 秒人物腳底與地面基本相接，但陰影及鞋底接觸較弱；壓縮後無法細判陰影品質。 ／ 17–18、34–35 秒足下有暗部與地磚接合；陰影可見但不夠支持更高融合評級，兩段相若。",
       "reviewers": [
         {
-          "id": "kind1531",
-          "previous": 1,
-          "current": 2,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#E03"
-        },
-        {
-          "id": "rock1531",
+          "id": "shade1733",
           "previous": 2,
           "current": 2,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#E03"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#E03"
+        },
+        {
+          "id": "wind1733",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r17/wind1733.json#E03"
         }
       ],
       "environment": [
         "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
       ],
-      "confidence": "LOW",
+      "confidence": "MEDIUM",
       "next": "量鞋底與投影落點",
-      "previousRating": 1,
-      "currentRating": 1,
-      "observedRating": 2,
-      "reason": "Single-reader increase only. No credit without an independently distinguishable improvement."
+      "previousRating": 2,
+      "currentRating": 2
     },
     {
       "id": "E04",
@@ -1435,19 +1325,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r05",
       "scenario": "遠近景及創角一致性",
       "evidence": [],
-      "remaining": "hand/cast/step 00:03–00:34：有街景距離變化，沒有創角對照，完整項目未驗證。 ／ 三組 00:00-00:39；未包含角色建立及足夠近遠景一致性比較。",
+      "remaining": "沒有創角畫面及足夠近景、遠景對照。 ／ 只見同一街段及同一角色，無創角畫面或足夠遠近景對照。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#E04"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#E04"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#E04"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#E04"
         }
       ],
       "environment": [],
@@ -1469,19 +1359,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r06",
       "scenario": "載入、轉鏡、跨區幀時間",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:04：載入可見；未提供轉鏡及跨區逐幀時間量測，效能項目未驗證。 ／ 三組 00:00-00:39；影片可見載入與鏡頭變化，但沒有原始 frame-time 或跨區紀錄。",
+      "remaining": "0–3 秒見載入畫面，播放器零 dropped frames 只證明影片解碼；沒有遊戲 runtime 幀時間、跨區或轉鏡量測。 ／ 0–7 秒有載入畫面，瀏覽器播放器無 dropped frames；錄影不能證明遊戲實際跨區或轉鏡幀時間。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#F01"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#F01"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#F01"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#F01"
         }
       ],
       "environment": [],
@@ -1503,19 +1393,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r06",
       "scenario": "20 分鐘及恢復",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：單段不足 20 分鐘，亦無恢復流程。 ／ 三組各少於 40 秒；未驗證 20 分鐘遊玩與恢復。",
+      "remaining": "每段約 35 秒，沒有 20 分鐘運行或恢復。 ／ 每段約 35 秒，無 20 分鐘運行及恢復。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#F02"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#F02"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#F02"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#F02"
         }
       ],
       "environment": [],
@@ -1537,19 +1427,19 @@
       "reference": "docs/reference-gameplay-analysis.md#r06",
       "scenario": "實體 iPhone Safari",
       "evidence": [],
-      "remaining": "hand/cast/step 00:00–00:39：沒有實體 iPhone Safari 證據。 ／ 三組為瀏覽器擷取；沒有實機 iPhone Safari 驗證。",
+      "remaining": "所見是 Chromium 同步播放觸控模擬錄影，沒有實體 iPhone Safari 操作證據。 ／ 來源為瀏覽器觸控模擬錄影，無實體 iPhone Safari 證據。",
       "reviewers": [
         {
-          "id": "kind1531",
+          "id": "shade1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/kind1531.json#F03"
+          "record": "evidence/gameplay-quality/r17/shade1733.json#F03"
         },
         {
-          "id": "rock1531",
+          "id": "wind1733",
           "previous": null,
           "current": null,
-          "record": "evidence/gameplay-quality/r15/rock1531.json#F03"
+          "record": "evidence/gameplay-quality/r17/wind1733.json#F03"
         }
       ],
       "environment": [],
@@ -1559,18 +1449,8 @@
       "currentRating": null
     }
   ],
-  "rawLowerRatings": {
-    "before": 17.8,
-    "after": 20.8,
-    "delta": 3
-  },
-  "withheld": [
-    "D05",
-    "E03"
-  ],
-  "comparisonScope": "Matched hand, prop and jump recordings. Hand and cast compare the garment treatment only, step separately compares the sloped planter and matching camera volume. Credits apply only to step, with the same input order and <=2 simulation ticks of jump onset variation.",
-  "interpretation": "K/Z and A/Q both distinguished the shorter jump and recovered view at the flower shop. Raw paired lower ratings 17.8 → 20.8. Hold D05 and E03 at their baseline since one reader saw no score change. Award 19.8, delta +2.0 on the same recordings only. R14 included driving and a different evidence mix. The garment treatment was indistinguishable and is not promoted. No iPhone or full gameplay acceptance.",
+  "interpretation": "L 原型與下一步承重修正同路線盲審，取雙方較低評級。只含 30 分可評範圍。2 位均無法指出穩定可辨識嘅改善，不加分。影片以 Chromium 全長 1× 播放，審核者實際檢視連續時間樣本，未達真人操控或完整肉眼動態驗收。地面接觸 A06 未達雙人評級。未對其他場景或 iPhone 作推論。",
   "unpairedEvidence": [],
-  "controlledChange": 2,
-  "controlledWeight": 59
+  "controlledChange": 0,
+  "controlledWeight": 30
 }

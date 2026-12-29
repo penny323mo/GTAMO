@@ -3,7 +3,7 @@ import {ParkingImpact,skinOnly} from './parking-impact.ts'
 import {CompliantContact} from './compliant-contact.ts'
 import {SprungMass} from './sprung-mass.ts'
 import {AxleBody,saloon,shaft} from './axle-dynamics.ts'
-import {applyImpact,type DriverInput,type Motor} from './motor.ts'
+import {applyImpact,type DriverInput,type Motor,type TurnCheck} from './motor.ts'
 import type {VehicleSupport} from './vehicle-support.ts'
 import type {Physics} from './physics.ts'
 import type {View} from '../world/stream.ts'
@@ -91,8 +91,12 @@ export class StreetDrive {
   private readonly manifold:boolean
   private readonly cage:boolean
   private readonly rack:boolean
+  private readonly parkingAssist:boolean
   constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'|'exchange'|'manifold'|'cage'|'rack'){
     this.rack=mode==='rack'
+    // Keep the original force/contact comparison rigs independent of
+    // the production preview and assisted-rack parking controller.
+    this.parkingAssist=mode==='compliant'||this.rack
     this.cage=mode==='cage'||this.rack
     this.manifold=mode==='manifold'||this.cage
     if(mode==='exchange'||this.manifold)this.exchange=new ParkingImpact()
@@ -102,7 +106,7 @@ export class StreetDrive {
     this.sprung=mode==='sprung'||this.yielding
   }
   step(m:Motor,physics:Physics,cmd:DriverInput,dt:number,view:Pick<View,'district'|'altitude'>,
-      clearTurn?:(v:Motor,yaw:number)=>boolean){
+      clearTurn?:TurnCheck){
     if(Math.abs(dt-1/60)>1e-8)throw Error('車輛物理需要固定 60 Hz 步進')
     if(m.ride!==this.body||Math.abs(m.y-this.body.y)>.75||Math.hypot(m.x-this.lastX,m.z-this.lastZ)>2){
       this.constrained=false;this.exchange?.reset()
@@ -131,7 +135,10 @@ export class StreetDrive {
     if(b.cage?.loading){request.torque=0;request.braking=true}
     let steer=this.rack?rackSteering(b,max,cmd,dt,mu,request):
       stickSteering('car',b.base,max,b.u,b.steer,cmd.right??0,dt)
-    if(this.rack&&(b.u<0||b.u===0&&(cmd.forward??0)<0))steer=reverseClearance(m,b,physics,steer,dt)
+    if(this.parkingAssist&&steer&&(b.u<0||b.u===0&&(cmd.forward??0)<0)){
+      const lock=clearTurn?stickSteering('car',b.base,max,b.u,0,cmd.right??0,.28):steer
+      steer=reverseClearance(m,b,physics,steer,dt,clearTurn,lock)
+    }
     // Only after a genuine veto, check if the geometry still needs straight
     // wheels. Repeatedly generating and discarding cornering force would
     // consume all starting torque when reversing along a parallel vehicle.

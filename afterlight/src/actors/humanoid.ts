@@ -624,7 +624,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     }
     if(native&&!src.landing){
       const returning=src===source&&vault?.flying
-      authorClock(src.motion,returning?{...state,phase:0}:state,root,legRatio,player.measuredSteps,player.loadedSteps,player.racing)
+      authorClock(src.motion,returning?{...state,phase:0}:state,root,legRatio,player.measuredSteps,player.loadedSteps,player.racing,player.contactGraph)
       if(returning)direct!.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
     }
     else{
@@ -637,7 +637,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       if(player.mode==='D'&&state.action==='idle'&&state.ground&&src.motion.moving)gatherCapture(src.motion)
       src.pose(state)
       if(native&&!src.landing){
-        authorClock(src.motion,{...state,phase:0},root,legRatio,player.measuredSteps,player.loadedSteps,player.racing)
+        authorClock(src.motion,{...state,phase:0},root,legRatio,player.measuredSteps,player.loadedSteps,player.racing,player.contactGraph)
         direct??=new AuthorGround(root,legs)
         direct.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
       }
@@ -732,7 +732,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
   function setLocomotion(mode:LocomotionMode){
     if(!isLocomotionMode(mode))throw Error('Unknown locomotion mode')
     if(mode===capture.mode)return
-    if(capture.nativeGround||mode==='E'||mode==='F'||mode==='G'||mode==='H'||mode==='I'||mode==='J'||mode==='K'){direct?.reset();source.reset()}
+    if(capture.nativeGround||mode==='E'||mode==='F'||mode==='G'||mode==='H'||mode==='I'||mode==='J'||mode==='K'||mode==='L'){direct?.reset();source.reset()}
     vault=undefined
     capture.mode=mode
     capture.reset()

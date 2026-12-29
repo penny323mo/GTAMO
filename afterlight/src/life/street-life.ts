@@ -16,7 +16,7 @@ import {turnResident,holdResidentTurn,finishResidentTurn,faceResident} from '../
 import type {EncounterPose} from './encounters.ts'
 import { contacts,turnClips,type Walker,type Driver } from './contacts.ts'
 import { approaching,Hail } from './hail.ts'
-import { Motor } from '../sim/motor.ts'
+import { Motor,type TurnCheck } from '../sim/motor.ts'
 import type { Walker as Player } from '../sim/walk.ts'
 import type {VehicleSupport} from '../sim/vehicle-support.ts'
 import type { Physics,Obstacle } from '../sim/physics.ts'
@@ -149,14 +149,14 @@ export class StreetLife {
       (!this.traffic||this.traffic.cars.every(clear)&&this.traffic.people.every(person))
   }
   // The active traffic lists are already local to the loaded district.
-  readonly clearTurn=(v:Motor,yaw:number)=>{
-    for(const c of this.parked)if(c!==v&&!c.seated&&!this.shifted.has(c)&&turnClips(v,yaw,c))return false
+  readonly clearTurn:TurnCheck=(v,yaw,path)=>{
+    for(const c of this.parked)if(c!==v&&!c.seated&&!this.shifted.has(c)&&turnClips(v,yaw,c,path))return false
     const sim=this.traffic
     if(sim){
-      for(const c of sim.cars)if(turnClips(v,yaw,c))return false
-      for(const p of sim.people)if(turnClips(v,yaw,p))return false
+      for(const c of sim.cars)if(turnClips(v,yaw,c,path))return false
+      for(const p of sim.people)if(turnClips(v,yaw,p,path))return false
     }
-    for(const p of this.formerDrivers)if(turnClips(v,yaw,p))return false
+    for(const p of this.formerDrivers)if(turnClips(v,yaw,p,path))return false
     return true
   }
   doorFree(x:number,y:number,z:number,own?:Motor,sweep?:ExitSpace,reclaim?:number){

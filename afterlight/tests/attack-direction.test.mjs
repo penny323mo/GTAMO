@@ -387,3 +387,76 @@ test('an aligned attack preserves existing deceleration instead of locking both 
  step('KeyF')
  assert.ok(p.z-z>.013&&p.z-z<.016)
 })
+
+test('rear combo carries the same directed opponent through a neutral kick and punch',t=>{
+ const {keys,at,step,g}=street(t)
+ at(5,0,1.12);at(7,pi,1.17);step()
+ const hits=[]
+ for(let i=0;i<=83;i++){
+   keys.forward=i===0?-1:0
+   step(i===0||i===61?'KeyF':i===22?'KeyG':undefined)
+   if(g.impactFrame)hits.push([i,g.hud.impact?.id,g.hud.targetHp])
+ }
+ assert.deepEqual(hits,[[10,7,46],[47,7,24],[83,7,10]])
+})
+
+// A thumb can release just ahead of the other finger, including during
+// recovery. Track damage on its actual tick, not a lingering HUD marker.
+for(const first of [0,1])for(const next of [0,1]){
+ const delay=first?31:22,firstHit=first?17:10,nextHit=(first?43:30)+(next?17:10)
+ for(const gesture of ['same tick','released','neutral','expired','cancelled']){
+  test('rear combo '+(first?'kick':'punch')+' to '+(next?'kick':'punch')+' with '+gesture+' stick',t=>{
+   let stamp=300
+   t.mock.method(performance,'now',()=>stamp)
+   const input=touch(t),{at,step,g,pose}=street(t,0,input.keys)
+   const behind=gesture==='neutral'
+   at(5,0,1.12);at(7,pi,1.17);step()
+   const hits=[]
+   for(let i=0;i<=nextHit;i++){
+    stamp+=1000/60
+    if(!i){
+      if(behind)input.down()
+      input.tap(first)
+      if(behind)input.release()
+    }
+    if(i===delay-2&&gesture==='released'){input.down();input.release()}
+    if(i===delay){
+      if(!behind&&gesture!=='released'){
+        input.down()
+        if(gesture==='cancelled')window.dispatchEvent(Object.assign(new Event('pointercancel'),{pointerId:2}))
+        else input.release()
+        if(gesture==='expired')stamp+=160
+      }
+      input.tap(next)
+    }
+    step()
+    const hit=g.hud.impact
+    if(g.impactFrame&&hit?.frames===38)hits.push([i,hit.id,g.hud.targetHp,Math.round(Math.cos(pose()))])
+   }
+   const start=behind?7:5,end=behind||gesture==='released'||gesture==='same tick'?7:5
+   const hp=60-(first?22:14)
+   assert.deepEqual(hits,[[firstHit,start,hp,behind?-1:1],
+    [nextHit,end,(end===start?hp:60)-(next?22:14),end===7?-1:1]])
+  })
+ }
+}
+
+for(const invalid of ['replaced','wall','range','camera']){
+ test('rear combo cannot transfer a neutral kick after '+invalid,t=>{
+   const {keys,at,step,g,people,world}=street(t)
+   at(5,0,1.12);const n=at(7,pi,1.17);step()
+   const hits=[]
+   for(let i=0;i<=47;i++){
+     keys.forward=i===0?-1:0
+     if(i===25){
+       if(invalid==='replaced')people[1]={...n}
+       if(invalid==='wall')world.replace([{x:0,z:-.58,width:2,depth:.09,height:3,yaw:0}])
+       if(invalid==='range')n.z=-2.2
+       if(invalid==='camera')keys.yaw=.44
+     }
+     step(i===0?'KeyF':i===22?'KeyG':undefined)
+     if(g.impactFrame)hits.push([i,g.hud.impact?.id])
+   }
+   assert.deepEqual(hits,[[10,7]])
+ })
+}

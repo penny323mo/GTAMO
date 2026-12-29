@@ -1,0 +1,233 @@
+{
+  "device": "Mac, Chromium simulated touch for combat. Fixed 60 Hz Rapier street rig for vehicles. Physical phone unverified.",
+  "rearCombo": {
+    "rearOld32": {
+      "build": "fe0c97f8f3f9cd7c2adb",
+      "id": 1181122989,
+      "rearAngle": 179.9999982297551,
+      "range": 1.1181184160569888,
+      "edgeFrames": [
+        270,
+        272,
+        274,
+        276,
+        292,
+        294
+      ],
+      "liftMs": 33.6000000089407,
+      "hits": [
+        {
+          "frame": 285,
+          "hp": [
+            60,
+            46
+          ],
+          "pose": "strike",
+          "damage": 14,
+          "gap": 2.645670150368942e-05,
+          "range": 1.1140944264719708
+        }
+      ],
+      "interrupted": {
+        "frame": 324,
+        "heroHp": 88,
+        "thirdPunch": "unreached"
+      },
+      "trace": "a844c2e0693d482003f8478473b47b6524ddc53e47a5184282bee6239e451429",
+      "complete": false,
+      "video": {
+        "file": "rearcombo.mp4",
+        "sha256": "b2c8164f50822d0bc291dbb3b21e78daa70c2e9bd4c983b221c1d437a6718e5d",
+        "frames": 256,
+        "seconds": 10.24,
+        "codec": "h264"
+      }
+    },
+    "rearFix32": {
+      "build": "f8ee73d7a277f27cf59c",
+      "id": 1181122989,
+      "rearAngle": 179.9999982297551,
+      "range": 1.1181184160569888,
+      "edgeFrames": [
+        271,
+        273,
+        275,
+        277,
+        293,
+        295,
+        331,
+        333
+      ],
+      "liftMs": 32.6000000089407,
+      "hits": [
+        {
+          "frame": 286,
+          "hp": [
+            60,
+            46
+          ],
+          "pose": "strike",
+          "damage": 14,
+          "gap": 2.645670150368942e-05,
+          "range": 1.1140944264719708
+        },
+        {
+          "frame": 323,
+          "hp": [
+            46,
+            24
+          ],
+          "pose": "kick",
+          "damage": 22,
+          "gap": 6.047530428389826e-05,
+          "range": 1.1140944264719708
+        },
+        {
+          "frame": 359,
+          "hp": [
+            24,
+            10
+          ],
+          "pose": "strike",
+          "damage": 14,
+          "gap": 0.027656609421271558,
+          "range": 1.1140944264719708
+        }
+      ],
+      "interrupted": null,
+      "trace": "b8aa06a56335ea3bced5e3b7dc9915723dbafde6d5b325670a07246f4bdeda46",
+      "complete": true,
+      "video": {
+        "file": "rearcombo.mp4",
+        "sha256": "653e9ab65dbea461879d71dc7406ac32c59d29f703f14bd11c72f1f86b0852d4",
+        "frames": 239,
+        "seconds": 9.56,
+        "codec": "h264"
+      }
+    },
+    "alignment": {
+      "frameOffset": 1,
+      "sameTrustedGestureEdges": 6,
+      "samePositionsThrough": [
+        323,
+        324
+      ]
+    },
+    "observation": "The original kick reversed to face the camera and the hero was hit before the third input. Replacement retains the target through the directed handoff. Short reproduction only. Reviewer kicklook33, one resident, no crowd quality credit."
+  },
+  "reverse": {
+    "case": "50 km/h front wall. Bus to the right. BrakeReverse held with full turn for 2.25 s after first reverse tick. Position includes contact resolution.",
+    "columns": [
+      "mode",
+      "gapMetres",
+      "retreatBefore",
+      "retreatAfter",
+      "contactClampsBefore",
+      "contactClampsAfter"
+    ],
+    "values": [
+      [
+        "stock",
+        0.08,
+        0.21564,
+        6.57078,
+        108,
+        0
+      ],
+      [
+        "stock",
+        0.3,
+        0.40798,
+        6.49569,
+        103,
+        0
+      ],
+      [
+        "compliant",
+        0.08,
+        0.18283,
+        5.29705,
+        99,
+        0
+      ],
+      [
+        "compliant",
+        0.3,
+        0.83156,
+        5.24384,
+        74,
+        0
+      ],
+      [
+        "rack",
+        0.08,
+        0.11702,
+        5.1913,
+        100,
+        0
+      ],
+      [
+        "rack",
+        0.3,
+        0.81434,
+        5.14539,
+        74,
+        0
+      ]
+    ],
+    "sweep": "54 production callbacks on the right, 3 positions x 2 gaps x 3 stick settings x 3 controllers. All backed over 4 m with positive wall and bus gap. Extra callback-only and mirrored checks recorded separately.",
+    "counterexample": "A 30 cm sample missed the wider gap. Two probes coincided at high speed. Adding a middle sample still produced a single contact near a bus ahead of the rear swing. Extending the far probe through rack return resolved that case, 3.64671 to 5.34163 m.",
+    "reviewer": "reversecritic33",
+    "tests": "tests/reverse-traffic.test.mjs, tests/rack-control.test.mjs"
+  },
+  "controls": [
+    "rearOld32",
+    "rearFix32"
+  ],
+  "sealedPublicMenu": [
+    {
+      "build": "b1cbca6fbe3d6b9a8656",
+      "version": "0.2.0",
+      "root": "https://gtamo.vercel.app/",
+      "eng": "webkit",
+      "device": false,
+      "redirects": [
+        "/latest/",
+        "/play/b1cbca6fbe3d6b9a8656/",
+        "/latest/",
+        "/latest/"
+      ],
+      "errors": [],
+      "http": [],
+      "checked": 63,
+      "bookmark": "https://gtamo.vercel.app/latest/",
+      "resolvedBase": "https://gtamo.vercel.app/play/b1cbca6fbe3d6b9a8656/",
+      "release": "v0.2.0 · b1cbca6f",
+      "stamp": "更新 2026/12/29 15:33",
+      "street": "羅馬街Rua de Roma",
+      "passed": true
+    },
+    {
+      "build": "b1cbca6fbe3d6b9a8656",
+      "version": "0.2.0",
+      "root": "https://penny323mo.github.io/GTAMO-play/",
+      "eng": "webkit",
+      "device": false,
+      "redirects": [
+        "/GTAMO-play/latest/",
+        "/GTAMO-play/play/b1cbca6fbe3d6b9a8656/",
+        "/GTAMO-play/latest/",
+        "/GTAMO-play/latest/"
+      ],
+      "errors": [],
+      "http": [],
+      "checked": 63,
+      "bookmark": "https://penny323mo.github.io/GTAMO-play/latest/",
+      "resolvedBase": "https://penny323mo.github.io/GTAMO-play/play/b1cbca6fbe3d6b9a8656/",
+      "release": "v0.2.0 · b1cbca6f",
+      "stamp": "更新 2026/12/29 15:33",
+      "street": "羅馬街Rua de Roma",
+      "passed": true
+    }
+  ]
+}

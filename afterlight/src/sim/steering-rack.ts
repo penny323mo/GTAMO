@@ -1,7 +1,8 @@
 import {axleTyres,saloon,type AxleBody,type Shaft} from './axle-dynamics.ts'
-import type {DriverInput,Motor} from './motor.ts'
+import type {DriverInput,Motor,TurnCheck} from './motor.ts'
 import type {Physics} from './physics.ts'
 import {separation} from './parking-impact.ts'
+import {reverseArc,reverseTurnBlocked} from './reverse-path.ts'
 import {stickSteering} from './stick-steering.ts'
 import {approach} from './walk.ts'
 import {clamp} from '../world/types.ts'
@@ -12,15 +13,13 @@ const {mass,inertia}=saloon
  * arc with backing straight. A wall that vetoes the arc must not keep the
  * front tyres scrubbing away all the starting torque. Neither probe moves
  * a body. Rapier and traffic still have the final say on each actual step. */
-export function reverseClearance(m:Motor,b:AxleBody,world:Physics,angle:number,h:number){
+export function reverseClearance(m:Motor,b:AxleBody,world:Physics,angle:number,h:number,
+    clearTurn?:TurnCheck,lock=angle){
   if(!angle)return 0
+  if(clearTurn&&reverseTurnBlocked(m,clearTurn,angle,lock,b.base,b.rear))
+    return approach(b.steer,0,.59*h/.095)
   const reach=Math.hypot(m.width,m.length)/2+.9
-  const s=Math.sin(m.yaw),c=Math.cos(m.yaw)
-  const distance=-Math.max(.3,-b.u*.15),k=Math.tan(angle)/b.base
-  const yaw=distance*k,half=Math.sin(yaw/2)
-  const side=2*half*half/k-b.rear*Math.sin(yaw),along=Math.sin(yaw)/k+2*b.rear*half*half
-  const straight={x:m.x+s*distance,z:m.z+c*distance,width:m.width,depth:m.length,yaw:m.yaw}
-  const arc={x:m.x+s*along+c*side,z:m.z+c*along-s*side,width:m.width,depth:m.length,yaw:m.yaw+yaw}
+  const {arc,straight}=reverseArc(m,-Math.max(.3,-b.u*.15),Math.tan(angle)/b.base,b.rear)
   let fraction=1
   world.visitSolids({x:m.x,y:m.y+.77,z:m.z},{x:reach,y:.64,z:reach},box=>{
     const base=box.base??0
