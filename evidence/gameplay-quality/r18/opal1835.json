@@ -1,0 +1,196 @@
+{
+  "reviewer": "opal1835",
+  "labels": [
+    "J",
+    "T"
+  ],
+  "rows": {
+    "A01": [
+      3,
+      3,
+      "J 約7–11秒、T 約8–12秒沿行人路往返，步行可控而連貫；兩者步幅及上身擺動都偏重複、生硬，未見可信差別。"
+    ],
+    "A02": [
+      null,
+      null,
+      "J 約28.5–33秒、T 約29.8–34.3秒有短段跑動，未見足夠慢跑、奔跑、衝刺各檔轉換可評整項。"
+    ],
+    "A03": [
+      2,
+      2,
+      "J 約6.3–7、11.3–12、17–17.8、23.3–24秒，T 相應動作約遲1.2–1.5秒：停步後反向起步很快，但減速、承重、再加速的過渡偏突然；兩者相似。"
+    ],
+    "A04": [
+      2,
+      2,
+      "J 17.25–17.75秒與 T 18.5–19秒的原地近180度反向，方向容易控制，但軀幹和雙腳約半秒內一同翻向，缺少清楚的支撐腳轉體；23–25秒再見同類轉法。"
+    ],
+    "A05": [
+      2,
+      2,
+      "J 17.25–17.75秒及 T 18.5–19秒急轉時骨盆和軀幹仍近直立，重心先落到哪隻腳不清楚；兩者均似以角色中心帶動轉向。"
+    ],
+    "A06": [
+      2,
+      2,
+      "J 17.25–17.75秒及 T 18.5–19秒反向時腳距突然拉大或交叉，腳掌接地與重心轉換未顯得穩固；影像不足以量化滑移距離，兩者無可證實高下。"
+    ],
+    "A07": [
+      2,
+      2,
+      "J 約23.5–24秒及 T 約24.8–25.3秒轉身起步時，腿部已跨步但肩、手臂和上身反應較少，混合感偏硬；兩段同樣可見。"
+    ],
+    "A08": [
+      null,
+      null,
+      "J 約29.8–30.5秒、T 約31.2–32秒各有一跳，未見跨越情境；樹和鏡頭亦局部遮住落地細節，未能評整項。"
+    ],
+    "A09": [
+      3,
+      3,
+      "J 約23.25秒及 T 約24.75秒可見完整待機姿勢，停低後無明顯抖動或姿態爆跳；姿勢仍較靜態。"
+    ],
+    "D01": [
+      null,
+      null,
+      "前後移動時鏡頭有跟隨，但沒有足夠環視操作可評整項。"
+    ],
+    "D05": [
+      null,
+      null,
+      "影片無可靠輸入事件時間戳，不能用錄影絕對秒數量度輸入至反應。"
+    ],
+    "B01": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B02": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B03": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B04": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B05": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B06": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B07": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B08": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B09": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C01": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C02": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C03": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C04": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C05": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C06": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C07": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "D02": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "D03": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "D04": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "E01": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "E02": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "E03": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "E04": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "F01": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "F02": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "F03": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ]
+  },
+  "decision": "J 與 T 在自然度、控制感上無法可靠分辨，沒有可證實的單方改善或退步；兩者急反向及腳步承重仍偏生硬，不建議因本輪盲測加分。",
+  "note": "依指定工具以 Chromium 1× 連續播放兩段 25fps 錄影，核對約每0.25秒擷取的154組同步影格及關鍵時刻原片影格；這是錄影評審，錄製裝置未知，並非實體 iPhone 驗收。J 比 T 約早1.2–1.5秒進入可操作畫面，後段跑跳亦約早同樣幅度，故不可把絕對時間差當成反應優勢。可試一個小範圍替代方案：待機時大於120度反向先做短促承重轉身步，支撐腳固定至換腳，再於約0.2–0.3秒內漸進位移；以相同輸入及起始狀態重錄原速盲測。"
+}

@@ -1,0 +1,196 @@
+{
+  "reviewer": "blind1835",
+  "labels": [
+    "H",
+    "Z"
+  ],
+  "rows": {
+    "A01": [
+      3,
+      3,
+      "Chromium 1×；H/Z 04.07–05.81、06.61–07.60、11.97–12.24、17.47–18.20、23.94–24.21：行人路上短距離步行可讀、步幅連續；整體步態偏均速。兩片行向及 NPC 位置不同，不能以同秒位移判定誰較快。"
+    ],
+    "A02": [
+      null,
+      null,
+      "28.77–35.86 兩片均見較快跑步及折返，但樣本未清楚分辨慢跑、奔跑、衝刺三種速度與轉換；不對整項給分。"
+    ],
+    "A03": [
+      2,
+      2,
+      "06.07–07.11、11.00–12.24、16.97–18.20、23.47–24.21 反方向從待機起步及短暫中斷：兩片均能即時轉向再行走，但轉身、首步與回待機的銜接偏急，欠明顯預備及減速。32.07–33.57 折返亦見相近生硬感；未見穩定、可歸因於單一標籤的改善。"
+    ],
+    "A04": [
+      2,
+      2,
+      "06.34–07.11 H 由面鏡轉至背鏡，Z 朝面鏡起步；11.00–12.24、17.20–18.20、23.70–24.21 再見反向起步。角色可完成近 180 度轉體，但腳步調整、髖肩錯開及承重轉移不明顯，兩片觀感相近。"
+    ],
+    "A05": [
+      2,
+      2,
+      "06.34–07.11、17.20–18.20 的起步轉身及 32.07–33.57 的跑動折返，軀幹與骨盆多保持直立，未見清楚先移重心再踏步；兩片皆可操作但偏生硬。"
+    ],
+    "A06": [
+      null,
+      null,
+      "行走腳步可見，但每約 0.25 秒一張取樣及角色畫面大小不足以可靠判定支撐腳是否滑地；保留未知。"
+    ],
+    "A07": [
+      2,
+      2,
+      "28.77–35.86 跑動及折返可見手臂跟隨腿部擺動；06.34–07.11、17.20–18.20 急轉時上身與骨盆大致一同轉，混合過渡偏硬；未見一方有穩定優勢。"
+    ],
+    "A08": [
+      null,
+      null,
+      "H 30.03–30.80、Z 31.30–32.07 各見一次騰空及回地面；跨越障礙與落地細節不足，不能對跳躍、落地及跨越整項給分。"
+    ],
+    "A09": [
+      3,
+      3,
+      "06.07、11.49、16.97、23.47 均見角色在短程移動後回到站立待機；有明確停止姿勢，但回正銜接較急。"
+    ],
+    "D01": [
+      null,
+      null,
+      "06.07–24.21 前後步行及 28.77–35.86 跑動時鏡頭有跟隨並保持角色可見；環視操作未見，不能對「跟隨與環視」整項給分。"
+    ],
+    "D05": [
+      null,
+      null,
+      "畫面有虛擬搖桿位置變動與可見動作，但片中沒有可校準的觸碰時間戳；不能量測輸入至可見反應。"
+    ],
+    "B01": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B02": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B03": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B04": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B05": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B06": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B07": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B08": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "B09": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C01": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C02": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C03": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C04": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C05": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C06": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "C07": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "D02": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "D03": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "D04": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "E01": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "E02": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "E03": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "E04": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "F01": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "F02": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ],
+    "F03": [
+      null,
+      null,
+      "UNVERIFIED — no rating supplied"
+    ]
+  },
+  "decision": "UNVERIFIED：單一盲評者在已觀察的步行、反向起步、轉身、停步及跑動中，未辨出 H 或 Z 對玩家穩定可見的優勝；兩者共有起步/急停/轉身過渡生硬問題，不應因本次比較加分。",
+  "note": "兩段影片以 Chromium 1× 同步播放，播放器記錄 154 個約 0.25 秒間隔的配對畫面（../logs/blind1835/view/view.json）；評語基於實際時間樣本，並非宣稱人手逐幀觀看原影片或真機體感。首 0–4 秒載入完成時間有小差異，後續行向、NPC 及操作時序也不完全對等；沒有原始觸控軌跡、20 分鐘運行或實體 iPhone 證據。其他未在片中測到的 rubric 項目不列分。"
+}

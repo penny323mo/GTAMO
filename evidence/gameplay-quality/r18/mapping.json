@@ -1,0 +1,48 @@
+{
+  "clips": {
+    "turn": [
+      "pivotOld34/pivot.mp4",
+      "pivotNew35/pivot.mp4"
+    ]
+  },
+  "recordings": {
+    "pivotOld34/pivot.mp4": {
+      "build": "ebdbd66130be4fdc5579",
+      "sha256": "4a3bd8e8417f0a2b841c3cf25bbce4c3b71dd5cc4f3e23ac4ac087f5793a5653",
+      "engine": "chromium",
+      "trigger": "pivot",
+      "figure": "natural",
+      "mode": "L"
+    },
+    "pivotNew35/pivot.mp4": {
+      "build": "4322754c851b6684dd26",
+      "sha256": "286dcd8c24d2d90e5d5d463779cffda5d98044d35f6fc26303cb2a8e948137e9",
+      "engine": "chromium",
+      "trigger": "pivot",
+      "figure": "natural",
+      "mode": "M"
+    }
+  },
+  "blindAssignments": {
+    "blind1835": {
+      "turn-H.mp4": [
+        "pivotOld34/pivot.mp4",
+        "4a3bd8e8417f0a2b841c3cf25bbce4c3b71dd5cc4f3e23ac4ac087f5793a5653"
+      ],
+      "turn-Z.mp4": [
+        "pivotNew35/pivot.mp4",
+        "286dcd8c24d2d90e5d5d463779cffda5d98044d35f6fc26303cb2a8e948137e9"
+      ]
+    },
+    "opal1835": {
+      "turn-J.mp4": [
+        "pivotOld34/pivot.mp4",
+        "4a3bd8e8417f0a2b841c3cf25bbce4c3b71dd5cc4f3e23ac4ac087f5793a5653"
+      ],
+      "turn-T.mp4": [
+        "pivotNew35/pivot.mp4",
+        "286dcd8c24d2d90e5d5d463779cffda5d98044d35f6fc26303cb2a8e948137e9"
+      ]
+    }
+  }
+}

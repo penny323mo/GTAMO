@@ -73,3 +73,58 @@ test('the outer lamp remains visible past a saloon tucked diagonally behind',()=
   }
  }finally{model.dispose()}
 })
+
+test('a scooter rolling up behind the Roma crossing does not tip a steady forward view',async t=>{
+ const {createPerson}=await import('../src/actors/person.ts')
+ const bike=createVehicle('bike'),hull=[]
+ try{
+  // Keep the frontmost and highest skin/helmet vertices of every rider.
+  const points=[]
+  for(let variant=0;variant<8;variant++){
+   const rider=createPerson({variant,lod:'high'})
+   bike.seat.add(rider.root)
+   try{
+    for(const steer of [-.44,0,.44]){
+     bike.pose({distance:0,steer})
+     rider.pose({action:'drive',vehicle:'bike',steer,time:3,speed:2})
+     bike.root.updateMatrixWorld(true)
+     bike.root.traverse(part=>{
+      if(!part.isMesh||!part.visible)return
+      for(let i=0;i<part.geometry.attributes.position.count;i++){
+       const p=part.getVertexPosition(i,new Vector3()).applyMatrix4(part.matrixWorld)
+       if(p.y>.5)points.push(p)
+      }
+     })
+    }
+   }finally{rider.dispose()}
+  }
+  points.sort((a,b)=>b.z-a.z)
+  for(const p of points)if(!hull.length||p.y>hull.at(-1).y)hull.push(p)
+ }finally{bike.dispose()}
+ assert.ok(hull.some(p=>p.y>1.8)&&hull.some(p=>p.z>.7))
+ for(const hz of [30,60,120]){
+  const rig=new MotorCamera(),cam=new PerspectiveCamera(59,951/585,.055,6200),aim=new Vector3()
+  const car={x:0,y:0,z:0,yaw:0,speed:2.56,length:4.72,width:1.794,kind:'car'}
+  const other={kind:'bike',x:.25,y:0,z:-6.6,yaw:0,speed:3.24}
+  const empty=[],traffic=[other],ray=new Vector3()
+  let low=Infinity,high=-Infinity,clear=Infinity
+  for(let i=0;i<hz*5;i++){
+   const seconds=i/hz
+   other.speed=seconds<2?3.24:2.56
+   car.z+=car.speed/hz;other.z+=other.speed/hz
+   rig.follow(cam,aim,car,empty,empty,1/hz,traffic)
+   cam.getWorldDirection(ray)
+   assert.ok(rig.safe&&Math.abs(ray.x)<1e-6&&ray.z>0)
+   const angle=Math.asin(-ray.y)
+   high=Math.max(high,angle);low=Math.min(low,angle)
+   const tail=car.z-car.length/2
+   for(const p of hull){
+    const above=.5+(cam.position.y-.5)*(tail-other.z-p.z)/(tail-cam.position.z)
+    clear=Math.min(clear,above-p.y)
+   }
+  }
+  t.diagnostic(JSON.stringify({hz,rangeDegrees:(high-low)*180/Math.PI,clear}))
+  assert.ok(clear>.025)
+  assert.ok(high-low<.012,'tailing bike changed the horizon')
+ }
+})

@@ -1,5 +1,6 @@
 import type {PerspectiveCamera,Vector3} from 'three'
 import type {Obstacle,Vec3} from '../sim/physics.ts'
+import {contactFrontHeight} from '../sim/contact-profile.ts'
 import {clamp} from '../world/types.ts'
 import {cameraTrees} from './tree-lens.ts'
 import type {FramedLook} from './encounter-framing.ts'
@@ -48,9 +49,9 @@ export function indexSolids(items:readonly Obstacle[]){
   const boxes:Solid[]=[]
   for(const b of items){
     const w=b.width*.5,d=b.depth*.5,c=Math.cos(b.yaw),s=Math.sin(b.yaw)
-    const low=b.base??0,high=low+(b.height??32)
+    const low=b.base??0,high=low+(b.height??32),front=contactFrontHeight(b)
     if(w>0&&d>0&&high>low)boxes.push({x:b.x,z:b.z,w,d,c,s,low,high,
-      fall:b.frontHeight===undefined?0:(high-low-b.frontHeight)/b.depth,
+      fall:front===undefined?0:(high-low-front)/b.depth,
       reachX:Math.abs(c)*w+Math.abs(s)*d,reachZ:Math.abs(c)*d+Math.abs(s)*w})
   }
   return boxes

@@ -1,5 +1,11 @@
 # GTAmo · 核心玩法修復進行中
 
+2026-12-29 08:37 UTC。私人 main 基準 bb9f962。候選 9b2d4eda8364db23fc88，?motion=N&vehicle=rack&strike=cmu&response=brace&vault=step。兩個公開站保留原版。四個並行名額含主代理，stopcrit36、streetdriver36、ridercrit36、facade36 分批獨立查驗。
+
+- R04p 尾隨電單車，lineNew35 及 lineRider36 由羅馬街實際起步，同向重疊段 274 個取樣，舊鏡 14.20–16.31°，新鏡 13.35–13.52°。全程 381.44 m，退車 2.68 m，鏡頭報危險 0 次。外側近身電單車仍可能遮部分尾燈，未解決。原速錄影 afterlight/output/gameplay-quality/round-19/scooter.mp4。
+- R01p 保留 B2 收步時骨盆前移，0.35 秒打斷時單格回彈 34.4 → 6.3 mm。recoverPivot36 33.884 秒，38 次模擬觸控，提交 p95 17.2 ms。見 round-19/brake-recovery.mp4，非真機。R18 雙人評審無明顯提升，17 分權重有證據，7.8 → 7.8/100，其餘 83 分未驗證。R19 未完成雙人評分。
+- bb9f962 的 Vercel Preview 因 118 件碰撞物比對失敗而停止。將八個花盆斜面同建築外形分開，原有指紋不變。Node 24/26 比對 118 個 Rapier 碰撞體，39,988 bytes 完全一致。雲端須再驗。
+
 2026-12-29 08:15 UTC。私人 main 由 8cdfb0f 向前。封裝 34db28a3360424808d7a，65/65，候選用 ?motion=M&vehicle=rack&strike=cmu&response=brace&vault=step。未更換公開站。以後每批直接推私人 main 並讀回，獨立 Preview 跟公開成品分開。
 
 - R01n 靜止反向起步，先揀支撐側再帶動肩膊及髖部。羅馬街同一段輸入重播，三次最闊鞋底中心橫距 529/625/443 → 385/385/389 mm，髖部對準後承重鞋偏角 92/83/76 → 17/18/17°。B2 短放手再順向推，程式原型兩腳都冇鎖，右腳單格移 11.83 mm。沿用實際承重腳後，兩鞋近地材質點最大滑移低於 1 mm。唔計作動態評分。負方向起步前後步幅仍長。R01m 嘅整段 B15 及 C16 換片實驗未達門檻，未採用。

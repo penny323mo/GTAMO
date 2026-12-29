@@ -1,6 +1,7 @@
 import R from '@dimforge/rapier3d-compat'
 import {crossing,vaultAt,vaultPlan} from './vault-arc.ts'
 import {impactBodies,separation} from './parking-impact.ts'
+import {contactFrontHeight} from './contact-profile.ts'
 
 export type Vec3={x:number;y:number;z:number}
 export type Strike={box:Obstacle;x:number;z:number;nx:number;nz:number;width:number}
@@ -44,9 +45,10 @@ export class Physics {
     if(h<=0||box.width<=0||box.depth<=0)return
     const w=box.width/2,d=box.depth/2,y=h/2
     // A planter slopes towards the pavement in its own local +Z.
-    const slope=box.frontHeight===undefined?undefined:R.ColliderDesc.convexHull(new Float32Array([
+    const front=contactFrontHeight(box)
+    const slope=front===undefined?undefined:R.ColliderDesc.convexHull(new Float32Array([
       -w,-y,-d,w,-y,-d,w,-y,d,-w,-y,d,
-      -w,y,-d,w,y,-d,w,box.frontHeight-y,d,-w,box.frontHeight-y,d
+      -w,y,-d,w,y,-d,w,front-y,d,-w,front-y,d
     ]))
     const body=this.world.createCollider((slope??R.ColliderDesc.cuboid(w,y,d))
       .setTranslation(box.x,(box.base??0)+y,box.z).setRotation(rotation(box.yaw)))
@@ -215,7 +217,7 @@ export class Physics {
     let normalLoss=0,strike:Strike|undefined
     if(!vehicle&&delta.y<0&&v.y>delta.y+.001)for(let i=0;i<this.motor.numComputedCollisions();i++){
       const hit=this.motor.computedCollision(i)
-      if(!hit?.collider||hit.normal1.y<=0||this.solids.get(hit.collider.handle)?.frontHeight===undefined)continue
+      if(!hit?.collider||hit.normal1.y<=0||contactFrontHeight(this.solids.get(hit.collider.handle))===undefined)continue
       // On the rounded lip Rapier can classify a steep planter as a
       // walkable slope and cancel gravity. Retry the same sweep only
       // when stalled. Both casts start at the same pose, never add them.

@@ -58,8 +58,16 @@ function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:
       const alongView=dx*sx+dz*sz
       const closingView=c.speed*(s*sx+k*sz)-v.speed*Math.cos(yaw-v.yaw)
       const centre=alongView-clamp(.56*(closingView-.9),0,5.2)
-      clearRoof(Math.max(enter,centre-1.16),c.y-v.y+1.37)
-      clearRoof(Math.max(enter,centre-.44),c.y-v.y+1.96)
+      // An aligned scooter's front wheel, bar, rider and helmet reach
+      // different distances towards our tail. Keep the swept cross-traffic
+      // envelope as the angle grows, or if the two vehicles close fast.
+      const parallel=s*sx+k*sz,across=Math.abs(k*sx-s*sz)
+      const aligned=clamp((parallel-.88)/.10,0,1)*clamp((2.4-closingView)/1.5,0,1)
+      const top=c.y-v.y
+      clearRoof(Math.max(enter,centre-1.16),top+1.37-.26*aligned)
+      clearRoof(Math.max(enter,centre-.74-.37*across),top+1.37)
+      clearRoof(Math.max(enter,centre-.44-.23*across),top+1.65)
+      clearRoof(Math.max(enter,centre-.44+aligned*(.22-.15*across)),top+1.96-.08*aligned)
     }else if(c.kind==='car'&&s*sx+k*sz>.8){
       // The saloon's cabin ends behind the front wheels. A single
       // roof-height box above the bumper turns tiny changes in closing

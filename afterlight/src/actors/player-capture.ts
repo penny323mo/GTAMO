@@ -8,7 +8,7 @@ import {authorParents,authorTakes} from './author-takes.ts'
 import type {Motion} from './locomotion.ts'
 import type {PersonState} from './person.ts'
 
-const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L','M'] as const
+const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L','M','N'] as const
 export type LocomotionMode=typeof locomotionModes[number]
 export function isLocomotionMode(s:string|null):s is LocomotionMode{
  return locomotionModes.some(mode=>mode===s)
@@ -73,6 +73,12 @@ class Performance {
    if(relative&&parent>=0)q.premultiply(this.angles[captureJoints[parent]])
   }
  }
+ // Forward projection of both source leg segments, in leg lengths.
+ legDepth(side:'L'|'R'){
+  const thigh=this.angles[('thigh.'+side) as Key]
+  const shin=this.angles[('knee.'+side) as Key]
+  return -(thigh.y*thigh.z+thigh.x*thigh.w+shin.y*shin.z+shin.x*shin.w)
+ }
  copy(other:Performance){
   this.position.copy(other.position)
   for(const k of captureJoints)this.angles[k].copy(other.angles[k])
@@ -131,7 +137,8 @@ function isImpulse(k?:string):k is Impulse{
  * timeline. Only the immutable recording samples are shared. */
 export class PlayerCapture {
  mode:LocomotionMode='A'
- get pivotSteps(){return this.mode==='M'}
+ get weightedStops(){return this.mode==='N'}
+ get pivotSteps(){return this.mode==='M'||this.weightedStops}
  get startingPivot(){
   if(!this.pivotSteps||this.clip!=='CMUStartWalk')return false
   const {first,last}=transfers.B1
@@ -175,6 +182,8 @@ export class PlayerCapture {
   const at=Math.max(0,Math.min(stopToe.length-1,(frame-129)/5)),i=Math.min(stopToe.length-2,Math.floor(at))
   return (stopToe[i]+(stopToe[i+1]-stopToe[i])*(at-i))*.001
  }
+ private stopShift=0
+ private stopHeading=0
  private releaseAt=-Infinity
  get gatheringReversal(){return this.lastTime-this.releaseAt<reversalGather}
  get brakingReversal(){return this.lift?.afterPivot}
@@ -224,7 +233,7 @@ export class PlayerCapture {
   }
  }
  reset(){
-  this.lift=undefined;this.lastSpeed=0;this.releaseAt=-Infinity
+  this.lift=undefined;this.lastSpeed=0;this.releaseAt=-Infinity;this.stopShift=0
   this.turning=undefined;this.priorSpeed.setScalar(0)
   this.previous=undefined
   this.event=undefined
@@ -397,12 +406,7 @@ export class PlayerCapture {
   if(this.loadedSteps&&(id==='C2'||id==='B2')){
    // The supporting leg of the last stride has priority over a matching
    // arm swing. Compare the forward projection of both full leg chains.
-   const depth=(side:'L'|'R')=>{
-    const thigh=this.outgoing.angles[('thigh.'+side) as Key]
-    const shin=this.outgoing.angles[('knee.'+side) as Key]
-    return -(thigh.y*thigh.z+thigh.x*thigh.w+shin.y*shin.z+shin.x*shin.w)
-   }
-   mirror=(depth('R')>depth('L'))===(id==='C2')
+   mirror=(this.outgoing.legDepth('R')>this.outgoing.legDepth('L'))===(id==='C2')
    from=0
   }
   // A quick tap is a check-step, not a full sprint brake.
@@ -477,6 +481,27 @@ export class PlayerCapture {
   if(reversal)this.leadReversal(lift,age,free,smooth(age/enter),t)
   if(sprintCut)this.rideCut(lift,m,true)
  }
+ // B2 is in-place. At trailing toe-off (CMU 16_33 frame 167) the
+ // stance ankle is .123 leg lengths ahead. Follow a quarter of the
+ // remaining measured displacement, independently of the pose blend.
+ private settleBrake(m:Motion){
+  const lift=this.lift
+  if(!m.elapsed)this.stopShift=0
+  if(lift?.id==='B2'&&!lift.afterPivot&&this.clip==='CMUStopWalk'){
+   const passed=Math.max(0,.123-this.cue.legDepth(lift.mirror?'L':'R'))
+   this.stopShift=.818*.25*passed*smooth(passed/.04)*this.influence
+   this.stopHeading=m.yaw
+  }else{
+   // Combat and fresh movement own the pose immediately. Keep the
+   // outgoing displacement in world space as the body turns under it.
+   this.stopShift=Math.max(0,this.stopShift-.36*m.elapsed)
+  }
+  if(this.stopShift){
+   const angle=this.stopHeading-(m.yaw-m.yawOffset)
+   this.position.x+=Math.sin(angle)*this.stopShift
+   this.position.z+=Math.cos(angle)*this.stopShift
+  }
+ }
  private author(m:Motion,state:PersonState){
   // Align first support under the left shoe. Use the original sample
   // interval within a cycle. The controller determines travelled distance.
@@ -523,6 +548,7 @@ export class PlayerCapture {
   this.position.copy(this.cycle.position)
   if(this.nativeGround&&m.forward<1)this.position.z*=m.forward
   this.position.applyQuaternion(yaw)
+  if(this.weightedStops)this.settleBrake(m)
   for(const key of captureJoints)this.target[key].copy(this.cycle.angles[key]).multiply(this.basis[key]).premultiply(yaw)
  }
  read(m:Motion,state:PersonState){
