@@ -7407,16 +7407,18 @@
             "FILE_VALIDATED",
             "IMPORTED",
             "RETARGETED",
-            "RUNTIME_BOUND"
+            "RUNTIME_BOUND",
+            "GAMEPLAY_TRIGGERED"
           ],
           "decision": "PENDING",
-          "scope": "isolated cutGraph28 prototype only",
+          "scope": "Isolated motion=L on Rua de Roma. Not a public default.",
           "derivative": "src/actors/corner-takes.ts",
           "baker": "tools/hero/bake-corner-motion.mjs",
           "runtime": [
             "src/actors/player-capture.ts"
           ],
-          "observations": "Bench instrumentation only. Did not clear the first transition requirement. No claim of street use."
+          "observations": "CurveWalkL on briskL32 (max 0.159), runL32 (max 1), moveTransfer33 (max 0.159), jogTurn33 (max 1). Contact-constrained retarget. No visual gain credited.",
+          "derivativeSha256": "5222a8678ef0837652a131140838e780c5088e394ebfa5d756a55fd2e0a7c308"
         },
         {
           "bytes": 206488,
@@ -7455,16 +7457,18 @@
             "FILE_VALIDATED",
             "IMPORTED",
             "RETARGETED",
-            "RUNTIME_BOUND"
+            "RUNTIME_BOUND",
+            "GAMEPLAY_TRIGGERED"
           ],
           "decision": "PENDING",
-          "scope": "isolated cutGraph28 prototype only",
+          "scope": "Isolated motion=L on Rua de Roma. Not a public default.",
           "derivative": "src/actors/corner-takes.ts",
           "baker": "tools/hero/bake-corner-motion.mjs",
           "runtime": [
             "src/actors/player-capture.ts"
           ],
-          "observations": "Bench instrumentation only. Did not clear the first transition requirement. No claim of street use."
+          "observations": "CurveWalkR on briskL32 (max 1), moveTransfer33 (max 1). Contact-constrained retarget. No visual gain credited.",
+          "derivativeSha256": "5222a8678ef0837652a131140838e780c5088e394ebfa5d756a55fd2e0a7c308"
         },
         {
           "bytes": 203526,
@@ -7832,16 +7836,18 @@
             "FILE_VALIDATED",
             "IMPORTED",
             "RETARGETED",
-            "RUNTIME_BOUND"
+            "RUNTIME_BOUND",
+            "GAMEPLAY_TRIGGERED"
           ],
           "decision": "PENDING",
-          "scope": "isolated cutGraph28 prototype only",
+          "scope": "Isolated motion=L on Rua de Roma. Not a public default.",
           "derivative": "src/actors/corner-takes.ts",
           "baker": "tools/hero/bake-corner-motion.mjs",
           "runtime": [
             "src/actors/player-capture.ts"
           ],
-          "observations": "Bench instrumentation only. Did not clear the first transition requirement. No claim of street use."
+          "observations": "CurveJogL on jogTurn33 (max 1). Contact-constrained retarget. No visual gain credited.",
+          "derivativeSha256": "5222a8678ef0837652a131140838e780c5088e394ebfa5d756a55fd2e0a7c308"
         },
         {
           "bytes": 159804,
@@ -7899,16 +7905,18 @@
             "FILE_VALIDATED",
             "IMPORTED",
             "RETARGETED",
-            "RUNTIME_BOUND"
+            "RUNTIME_BOUND",
+            "GAMEPLAY_TRIGGERED"
           ],
           "decision": "PENDING",
-          "scope": "isolated cutGraph28 prototype only",
+          "scope": "Isolated motion=L on Rua de Roma. Not a public default.",
           "derivative": "src/actors/corner-takes.ts",
           "baker": "tools/hero/bake-corner-motion.mjs",
           "runtime": [
             "src/actors/player-capture.ts"
           ],
-          "observations": "Bench instrumentation only. Did not clear the first transition requirement. No claim of street use."
+          "observations": "CurveJogR on jogTurn33 (max 1). Contact-constrained retarget. No visual gain credited.",
+          "derivativeSha256": "5222a8678ef0837652a131140838e780c5088e394ebfa5d756a55fd2e0a7c308"
         },
         {
           "bytes": 105946,
@@ -8124,16 +8132,18 @@
             "FILE_VALIDATED",
             "IMPORTED",
             "RETARGETED",
-            "RUNTIME_BOUND"
+            "RUNTIME_BOUND",
+            "GAMEPLAY_TRIGGERED"
           ],
           "decision": "PENDING",
-          "scope": "isolated cutGraph28 prototype only",
+          "scope": "Isolated motion=L on Rua de Roma. Not a public default.",
           "derivative": "src/actors/corner-takes.ts",
           "baker": "tools/hero/bake-corner-motion.mjs",
           "runtime": [
             "src/actors/player-capture.ts"
           ],
-          "observations": "Bench instrumentation only. Did not clear the first transition requirement. No claim of street use."
+          "observations": "CurveRunL on runL32 (max 1). Spine, arms and shoulders only. ACCAD still drives legs.",
+          "derivativeSha256": "5222a8678ef0837652a131140838e780c5088e394ebfa5d756a55fd2e0a7c308"
         },
         {
           "bytes": 134941,
@@ -8172,16 +8182,18 @@
             "FILE_VALIDATED",
             "IMPORTED",
             "RETARGETED",
-            "RUNTIME_BOUND"
+            "RUNTIME_BOUND",
+            "GAMEPLAY_TRIGGERED"
           ],
           "decision": "PENDING",
-          "scope": "isolated cutGraph28 prototype only",
+          "scope": "Isolated motion=L on Rua de Roma. Not a public default.",
           "derivative": "src/actors/corner-takes.ts",
           "baker": "tools/hero/bake-corner-motion.mjs",
           "runtime": [
             "src/actors/player-capture.ts"
           ],
-          "observations": "Bench instrumentation only. Did not clear the first transition requirement. No claim of street use."
+          "observations": "CurveRunR on runL32 (max 1). Spine, arms and shoulders only. ACCAD still drives legs.",
+          "derivativeSha256": "5222a8678ef0837652a131140838e780c5088e394ebfa5d756a55fd2e0a7c308"
         },
         {
           "bytes": 109002,
@@ -13779,6 +13791,72 @@
       },
       "pace": "recorded",
       "floor": "enabled",
+      "completed": true
+    },
+    "briskL32": {
+      "manifest": "458c53964711e1f47b904678ae44aaccd7913ee50a54ab87f1c41e356a6e2d73",
+      "build": "fe0c97f8f3f9cd7c2adb",
+      "engine": "chromium",
+      "scenario": "shuttle",
+      "figure": "natural",
+      "mode": "L",
+      "path": "afterlight/output/playwright/briskL32",
+      "recordingSha256": "89605b83c9c3d72e5c0a7f0f2b73ec1ea632c9c3f428e946031c3cb44b73c699",
+      "observed": {
+        "CurveWalkL": 1,
+        "CurveWalkR": 46
+      },
+      "pace": "recorded",
+      "completed": true
+    },
+    "runL32": {
+      "manifest": "458c53964711e1f47b904678ae44aaccd7913ee50a54ab87f1c41e356a6e2d73",
+      "build": "fe0c97f8f3f9cd7c2adb",
+      "engine": "chromium",
+      "scenario": "continuity",
+      "figure": "natural",
+      "mode": "L",
+      "path": "afterlight/output/playwright/runL32",
+      "recordingSha256": "159abb43adc90359c913e6d250bb03bc59f12a79f43952cd556001d5f3af8c94",
+      "observed": {
+        "CurveWalkL": 46,
+        "CurveRunL": 38,
+        "CurveRunR": 20
+      },
+      "pace": "recorded",
+      "completed": true
+    },
+    "moveTransfer33": {
+      "manifest": "df5169eb9f11c335d576325ef689303026fb61de0f91c624e1fed069abe7730f",
+      "build": "ebdbd66130be4fdc5579",
+      "engine": "chromium",
+      "scenario": "shuttle",
+      "figure": "natural",
+      "mode": "L",
+      "path": "afterlight/output/playwright/moveTransfer33",
+      "recordingSha256": "1f472748781db4d049ed7380d1bed14e00936e114dfdca5f03332f0083710e54",
+      "observed": {
+        "CurveWalkL": 1,
+        "CurveWalkR": 46
+      },
+      "pace": "recorded",
+      "completed": true
+    },
+    "jogTurn33": {
+      "manifest": "df5169eb9f11c335d576325ef689303026fb61de0f91c624e1fed069abe7730f",
+      "build": "ebdbd66130be4fdc5579",
+      "engine": "chromium",
+      "scenario": "jog",
+      "figure": "natural",
+      "mode": "L",
+      "path": "afterlight/output/playwright/jogTurn33",
+      "recordingSha256": "8bf6a467b9ba60fd3bec92ba9fb8b3b32910a7c196e3c759188bc2799f2929e2",
+      "observed": {
+        "CurveWalkL": 56,
+        "CurveJogL": 23,
+        "CurveJogR": 69
+      },
+      "pace": "recorded",
       "completed": true
     }
   }

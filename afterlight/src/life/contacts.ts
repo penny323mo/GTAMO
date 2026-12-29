@@ -1,6 +1,6 @@
 import type { AxleBody } from '../sim/axle-dynamics.ts'
 import type { Position } from '../world/types.ts'
-import { applyImpact,type Bodywork } from '../sim/motor.ts'
+import { applyImpact,type Bodywork,type ReversePath } from '../sim/motor.ts'
 import type { VehicleKind } from '../actors/index.ts'
 import { vehicleFootprint,type ParkedVehicle,type Traffic,type TrafficCar,type VehicleFit } from './traffic.ts'
 
@@ -18,14 +18,12 @@ type Hit={t:number;nx:number;nz:number;body:Body;car?:TrafficCar}
 /** A translation sweep assumes a fixed heading. Check its initial angle
  * before reversing: a rotation into an adjacent body can otherwise be
  * mistaken for an overlap that the driver is already leaving. */
-export function turnClips(a:Driver,yaw:number,b:Body){
+export function turnClips(a:Driver,yaw:number,b:Body,path?:ReversePath){
   const first=size[a.kind],second=b.kind?size[b.kind]:person
   if(a.y>=b.y+second.height-.035||b.y>=a.y+first.height-.035)return false
-  const x=a.x-b.x,z=a.z-b.z
   const A=vehicleFootprint(a,first),B=b.kind?vehicleFootprint(b,second):person
   const reach=A.half+A.side+B.half+B.side+skin
-  if(Math.abs(x)>reach||Math.abs(z)>reach)return false
-  function overlap(angle:number){
+  function overlap(angle:number,x:number,z:number){
     const s=Math.sin(angle),c=Math.cos(angle)
     const side=Math.abs(x*c-z*s),along=Math.abs(x*s+z*c)
     if(!b.kind)return Math.min(A.side+B.side-side,A.half+B.side-along)
@@ -37,8 +35,15 @@ export function turnClips(a:Driver,yaw:number,b:Body){
       B.side+A.side*parallel+A.half*cross-Math.abs(x*v-z*u),
       B.half+A.half*parallel+A.side*cross-Math.abs(x*u+z*v))
   }
-  const after=overlap(yaw)
-  return after> -skin&&after>overlap(a.yaw)+1e-8
+  function clips(angle:number,arc:Position,straight:Position){
+    const x=arc.x-b.x,z=arc.z-b.z
+    if(Math.abs(x)>reach||Math.abs(z)>reach)return false
+    const after=overlap(angle,x,z)
+    return after> -skin&&after>overlap(a.yaw,straight.x-b.x,straight.z-b.z)+1e-8
+  }
+  if(!path)return clips(yaw,a,a)
+  return clips(path.near.arc.yaw,path.near.arc,path.near.straight)||
+    clips(path.mid.arc.yaw,path.mid.arc,path.mid.straight)||clips(yaw,path.arc,path.straight)
 }
 
 /** Sweep the mover's centre against the Minkowski sum of two oriented bodies.

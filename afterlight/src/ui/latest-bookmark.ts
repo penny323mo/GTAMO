@@ -1,8 +1,13 @@
+import {followRelease} from './offline-update.ts'
+import {probeLiveBuild} from './release-probe.ts'
+
 // Only a verified launch adds #latest. Named release pins, game
 // parameters, shared routes and sign-in callbacks retain their own URL.
 let installedEntry:string|undefined
 export function keepLatestAddress(){
-  if(location.hash!=='#latest'||location.search||!/^\/(?:GTAMO-play\/)?play\/[a-f0-9]{20}\/$/.test(location.pathname))return
+  if(location.hash!=='#latest'||location.search)return
+  const build=/^\/(?:GTAMO-play\/)?play\/([a-f0-9]{20})\/$/.exec(location.pathname)?.[1]
+  if(!build)return
   const entry=location.href,pin=new URL('./',entry)
   const manifest=document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
   if(manifest)manifest.href=new URL('../manifest.webmanifest',pin).href
@@ -15,7 +20,10 @@ export function keepLatestAddress(){
     installedEntry=entry
   }catch{
     base.remove()
+    return
   }
+  const notice=document.getElementById('upgrade')
+  if(notice)followRelease(undefined,new URL('../',pin),build,notice,probeLiveBuild)
 }
 
 export function titleAddress(){

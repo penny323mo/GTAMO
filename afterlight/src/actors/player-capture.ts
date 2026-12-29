@@ -1,18 +1,19 @@
 import {Quaternion,Vector3} from 'three'
 import {captureJoints,movementTakes} from './player-takes.ts'
 import {transferTakes} from './transfer-takes.ts'
+import {cornerTakes} from './corner-takes.ts'
 import {cmuTakes} from './cmu-takes.ts'
 import {steps} from './cmu-blend.ts'
 import {authorParents,authorTakes} from './author-takes.ts'
 import type {Motion} from './locomotion.ts'
 import type {PersonState} from './person.ts'
 
-const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K'] as const
+const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L'] as const
 export type LocomotionMode=typeof locomotionModes[number]
 export function isLocomotionMode(s:string|null):s is LocomotionMode{
  return locomotionModes.some(mode=>mode===s)
 }
-const takes={...movementTakes,...authorTakes,...cmuTakes,...transferTakes}
+const takes={...movementTakes,...authorTakes,...cmuTakes,...transferTakes,...cornerTakes}
 type Clip=keyof typeof takes
 type Key=typeof captureJoints[number]
 type Quats=Record<Key,Quaternion>
@@ -48,7 +49,7 @@ class Performance {
   this.position.set(source[a]+(source[b]-source[a])*f,source[a+1]+(source[b+1]-source[a+1])*f,
     source[a+2]+(source[b+2]-source[a+2])*f)
   if(mirror)this.position.x*=-1
-  const relative=key in authorTakes||key in cmuTakes||key in transferTakes
+  const relative=key in authorTakes||key in cmuTakes||key in transferTakes||key in cornerTakes
   // Neither native loop duplicates its first key. Distribute the remaining
   // offset equally over the adjacent two samples on each side of the seam.
   const seam=loop?.5*smooth(1-Math.min(frame,end-frame)/2):0
@@ -119,7 +120,8 @@ const transfers={
 const stopToe=[0,10,22,37,48,48,41,30,17,5,0]
 type Impulse=keyof typeof impulses
 const reversalGather=.12
-type Lift={id:Impulse;start:number;mirror:boolean;phase:number;weight:number;from:number;afterPivot?:boolean}
+type PathCut={key:keyof typeof cornerTakes;mirror:boolean;at:number;prior:number}
+type Lift={cut?:PathCut;id:Impulse;start:number;mirror:boolean;phase:number;weight:number;from:number;afterPivot?:boolean}
 const matchBones=['thigh.L','thigh.R','knee.L','knee.R','shoulder.L','shoulder.R','elbow.L','elbow.R'] as const
 function isImpulse(k?:string):k is Impulse{
  return !!k&&Object.hasOwn(impulses,k)
@@ -129,7 +131,8 @@ function isImpulse(k?:string):k is Impulse{
  * timeline. Only the immutable recording samples are shared. */
 export class PlayerCapture {
  mode:LocomotionMode='A'
- get racing(){return this.mode==='K'}
+ get contactGraph(){return this.mode==='L'}
+ get racing(){return this.mode==='K'||this.contactGraph}
  get loadedSteps(){return this.mode==='J'||this.racing}
  private get wholeSteps(){return this.mode==='I'||this.loadedSteps}
  get measuredSteps(){return this.mode==='G'||this.mode==='H'||this.wholeSteps}
@@ -149,6 +152,7 @@ export class PlayerCapture {
   const frame=first+(last-first)*this.progress
   const left=(side==='L')!==mirror
   if(id==='C1')return left?frame<116||frame>=145&&frame<180||frame>=234:frame<153||frame>=193&&frame<216
+  if(id==='B1'&&this.contactGraph)return left?frame>=204&&frame<279:frame<229||frame>=278
   if(id==='B1')return left?frame<166||frame>=204:frame<229||frame>=286
   if(id==='C2')return left?frame>=124:frame<133||frame>=174
   return left?frame<167||frame>=210:frame>=142
@@ -306,6 +310,55 @@ export class PlayerCapture {
  // A running stop can be initiated with either shoe in front. Choose the
  // entry and support once, using the pose that was actually sent to the rig.
  // Never mirror the same clip back and forth while the knees pass.
+ // Choose the outer or inner load before the change of heading. The
+ // recording on the opposite corner can be reflected about the sagittal
+ // plane. Reflections exchange the leading shoe and the direction together.
+ private pathCut(id:'B9'|'B12'|'C11'|'C14',m:Motion){
+  const speed=Math.max(this.lastSpeed,m.speed)
+  const pair=speed<=2.65?['CurveWalkL','CurveWalkR'] as const:speed<=3.81?
+   ['CurveJogL','CurveJogR'] as const:['CurveRunL','CurveRunR'] as const
+  const left=id==='B9'||id==='C11'
+  let best=Infinity,take:PathCut|undefined
+  for(let i=0;i<2;i++){
+   const mirror=(i===0)!==left,key=pair[i]
+   const first=(m.phase+(mirror?.5:0))%1
+   this.cue.sample(key,first/1.5,mirror)
+   let cost=.18*Math.abs(first-.41)
+   for(const k of matchBones){
+     const d=this.outgoing.angles[k].dot(this.cue.angles[k])
+     const limb=k.startsWith('knee')||k.startsWith('thigh')
+     cost+=(1-d*d)*(limb?1.65:.43)
+   }
+   if(cost<best){
+    best=cost
+    take={key,mirror,at:first,prior:m.phase}
+   }
+  }
+  return take
+ }
+ private rideCut(lift:Lift,m:Motion,upper=false){
+  const cut=lift.cut!
+  const age=m.time-lift.start
+  cut.at+=(m.phase-cut.prior+1)%1
+  cut.prior=m.phase
+  const enter=smooth(age/.132),fade=smooth((.425-age)/.15)*smooth((1.50-cut.at)/.24)
+  if(!fade||m.standing){
+   if(!upper)this.lift=undefined
+   return
+  }
+  const influence=enter*fade
+  this.clip=cut.key;this.progress=cut.at/1.5;this.influence=influence
+  this.cue.sample(cut.key,this.progress,cut.mirror)
+  if(!upper){this.cycle.mix(this.cue,influence);return}
+  // At sprint speed the short turn takes cannot cover the swept arc.
+  // Keep the loaded pelvis and legs of C11/C14. Transport the captured
+  // spine, shoulders and arms from the turn's pelvis to that stance.
+  const frame=temp.copy(this.cycle.angles.pelvis).multiply(right.copy(this.cue.angles.pelvis).invert())
+  for(const k of captureJoints){
+   if(k==='pelvis'||k.startsWith('thigh.')||k.startsWith('knee.')||k.startsWith('foot.')||k.startsWith('toes.'))continue
+   this.cycle.angles[k].slerp(this.cue.angles[k].premultiply(frame),influence)
+  }
+ }
  private startImpulse(id:Impulse,m:Motion,phase:number):Lift{
   this.entry.copy(this.outgoing)
   const target=this.wholeSteps&&(id==='C2'||id==='B2'||id==='C1'||id==='B1')?transfers[id]:undefined
@@ -342,7 +395,8 @@ export class PlayerCapture {
   const braking=id==='B2'||id==='C2'
   const weight=braking?Math.min(1,this.lastSpeed/(id==='C2'?3.7:1.35)):1
   const afterPivot=this.loadedSteps&&id==='B2'&&(this.lift?.id==='C16'||this.lift?.id==='B15')
-  return {id,phase,start:m.time-m.elapsed,from,mirror,weight,afterPivot}
+  const cut=this.contactGraph&&(id==='B9'||id==='B12'||id==='C11'||id==='C14')?this.pathCut(id,m):undefined
+  return {id,phase,start:m.time-m.elapsed,from,mirror,weight,afterPivot,cut}
  }
  // B15 and C16 retain the glance after the mean heading has been
  // removed. Let the spine follow it, then return the gaze to the route
@@ -389,6 +443,8 @@ export class PlayerCapture {
   }
   const lift=this.lift
   if(!lift)return
+  const sprintCut=lift.cut?.key.startsWith('CurveRun')
+  if(lift.cut&&!sprintCut)return this.rideCut(lift,m)
   const {id:key}=lift
   const target=this.wholeSteps&&(key==='C2'||key==='B2'||key==='C1'||key==='B1')?transfers[key]:undefined
   const take=target?.take??key
@@ -405,6 +461,7 @@ export class PlayerCapture {
   this.cycle.mix(this.cue,t)
   if(age<enter)this.cycle.mix(this.entry,1-smooth(age/enter))
   if(reversal)this.leadReversal(lift,age,free,smooth(age/enter),t)
+  if(sprintCut)this.rideCut(lift,m,true)
  }
  private author(m:Motion,state:PersonState){
   // Align first support under the left shoe. Use the original sample

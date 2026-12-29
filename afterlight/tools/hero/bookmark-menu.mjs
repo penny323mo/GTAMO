@@ -5,7 +5,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {webkit,chromium} from 'playwright'
 // Exercise two sealed static trees under their public paths. Only the
 // launcher's allowed origin is changed for this loopback-only server.
-const [name,tree,out,prior]=process.argv.slice(2)
+const [name,tree,out,prior,mode]=process.argv.slice(2)
 assert.ok((name==='webkit'||name==='chromium')&&tree&&out)
 let active=prior??tree
 const site=name==='webkit'?'/GTAMO-play/':'/'
@@ -28,6 +28,7 @@ const server=createServer(async(req,res)=>{
     let data=await readFile(join(active,f))
     if(f==='latest/index.html')data=Buffer.from(data.toString().replace(original,origin))
     if(f==='play/version.json'&&u.searchParams.has('check'))track.probe++
+    if(f==='play/version.json'&&u.searchParams.has('live'))track.live=(track.live??0)+1
     res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-store','Content-Length':data.length})
     res.end(data)
   }catch{res.writeHead(404);res.end()}
@@ -75,7 +76,24 @@ try{
   await page.waitForFunction(s=>document.body.dataset.offline==='ready'&&document.getElementById('titleVersion').textContent.endsWith(s),old.slice(0,8))
   saved=page.url()
   assert.equal(saved,entry)
-  active=tree
+  if(mode==='resume'){
+   // A restored tab has an immutable document base but displays /latest/.
+   // Change the published files while that same menu is offline. The
+   // code under test, not a page.goto, must start the new navigation.
+   await ctx.setOffline(true)
+   await page.waitForFunction(()=>!navigator.onLine)
+   active=tree
+   const count=track.probe
+   unlock()
+   await ctx.setOffline(false)
+   await page.waitForFunction(s=>document.body?.dataset.offline==='ready'&&
+    document.getElementById('titleVersion')?.textContent.endsWith(s),build.slice(0,8),{timeout:9500})
+   assert.equal(page.url(),entry)
+   assert.equal(await page.evaluate(()=>document.baseURI),pin)
+   assert.equal(track.probe,count+2)
+   assert.ok(track.live>0)
+   track.resumed=true
+  }else active=tree
   track.from=old
  }
  const bookmark=await go(saved,true)

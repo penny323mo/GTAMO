@@ -1,0 +1,513 @@
+{
+  "scope": "Offline GLB measurements, not device frame time. Direct 30 Hz solver trials are not the runtime schedule. The shipping loop retains 60 Hz pose steps.",
+  "source": "tests/turn-unload.test.mjs, tests/fixed-turn-rate.test.mjs, tests/contact-cut.test.mjs",
+  "summary": {
+    "simulatedBaselineLostSupportFrames": 7,
+    "revisedLostSupportFrames": 0,
+    "cases": 192,
+    "actualPresentStepsSeconds": 0.016666666666666666,
+    "tick62to64mm": 93.784,
+    "missingSubstepNegativeControlMm": 316.749,
+    "worstEvenFrameKneeMm": 236.344,
+    "worstOddFrameKneeMm": 246.72,
+    "visibleScoreIncrease": 0
+  },
+  "directSolveBench": {
+    "broad": {
+      "30": {
+        "rows": 48,
+        "jump": {
+          "beforeAfterMean": [
+            0.06,
+            0
+          ],
+          "worst": [
+            1,
+            0
+          ],
+          "down": 3,
+          "up": 0
+        },
+        "drift": {
+          "beforeAfterMean": [
+            0,
+            0
+          ],
+          "worst": [
+            0,
+            0
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "snap": {
+          "beforeAfterMean": [
+            1.05,
+            1.05
+          ],
+          "worst": [
+            17.56,
+            17.56
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "kmax": {
+          "beforeAfterMean": [
+            201.98,
+            180.41
+          ],
+          "worst": [
+            269.58,
+            269.58
+          ],
+          "down": 17,
+          "up": 0
+        },
+        "kneeWorld": {
+          "beforeAfterMean": [
+            243.3,
+            210.1
+          ],
+          "worst": [
+            296.87,
+            289.55
+          ],
+          "down": 21,
+          "up": 2
+        },
+        "hippeak": {
+          "beforeAfterMean": [
+            119.27,
+            119.25
+          ],
+          "worst": [
+            132.62,
+            132.62
+          ],
+          "down": 1,
+          "up": 0
+        },
+        "hipacc": {
+          "beforeAfterMean": [
+            83.42,
+            83.37
+          ],
+          "worst": [
+            138.86,
+            138.86
+          ],
+          "down": 2,
+          "up": 0
+        },
+        "weightChange": {
+          "beforeAfterMean": [
+            37.54,
+            34.44
+          ],
+          "worst": [
+            76.5,
+            76.5
+          ],
+          "down": 19,
+          "up": 0
+        },
+        "floor": {
+          "beforeAfterMean": [
+            -0.23,
+            -0.23
+          ],
+          "worst": [
+            -1.04,
+            -1.04
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "gap": {
+          "beforeAfterMean": [
+            0.95,
+            0
+          ],
+          "worst": [
+            15.28,
+            0
+          ],
+          "down": 3,
+          "up": 0
+        }
+      },
+      "60": {
+        "rows": 48,
+        "jump": {
+          "beforeAfterMean": [
+            0.04,
+            0
+          ],
+          "worst": [
+            1,
+            0
+          ],
+          "down": 2,
+          "up": 0
+        },
+        "drift": {
+          "beforeAfterMean": [
+            0,
+            0
+          ],
+          "worst": [
+            0,
+            0
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "snap": {
+          "beforeAfterMean": [
+            0.65,
+            0.65
+          ],
+          "worst": [
+            12.32,
+            12.32
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "kmax": {
+          "beforeAfterMean": [
+            135.78,
+            106.81
+          ],
+          "worst": [
+            209.72,
+            172.25
+          ],
+          "down": 24,
+          "up": 0
+        },
+        "kneeWorld": {
+          "beforeAfterMean": [
+            160.86,
+            127.29
+          ],
+          "worst": [
+            245.18,
+            207.01
+          ],
+          "down": 25,
+          "up": 0
+        },
+        "hippeak": {
+          "beforeAfterMean": [
+            65.59,
+            65.59
+          ],
+          "worst": [
+            86.61,
+            86.61
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "hipacc": {
+          "beforeAfterMean": [
+            51.21,
+            50.37
+          ],
+          "worst": [
+            88.41,
+            88.41
+          ],
+          "down": 8,
+          "up": 0
+        },
+        "weightChange": {
+          "beforeAfterMean": [
+            32.72,
+            31.05
+          ],
+          "worst": [
+            80.44,
+            80.44
+          ],
+          "down": 18,
+          "up": 0
+        },
+        "floor": {
+          "beforeAfterMean": [
+            -0.48,
+            -0.42
+          ],
+          "worst": [
+            -1.26,
+            -1.26
+          ],
+          "down": 0,
+          "up": 8
+        },
+        "gap": {
+          "beforeAfterMean": [
+            0.63,
+            0
+          ],
+          "worst": [
+            15.94,
+            0
+          ],
+          "down": 2,
+          "up": 0
+        }
+      }
+    },
+    "pivot": {
+      "30": {
+        "rows": 48,
+        "jump": {
+          "beforeAfterMean": [
+            0,
+            0
+          ],
+          "worst": [
+            0,
+            0
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "drift": {
+          "beforeAfterMean": [
+            0,
+            0
+          ],
+          "worst": [
+            0,
+            0
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "snap": {
+          "beforeAfterMean": [
+            0.25,
+            0.25
+          ],
+          "worst": [
+            7.85,
+            7.85
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "kmax": {
+          "beforeAfterMean": [
+            197.73,
+            184.59
+          ],
+          "worst": [
+            316.81,
+            295.47
+          ],
+          "down": 28,
+          "up": 1
+        },
+        "kneeWorld": {
+          "beforeAfterMean": [
+            233.39,
+            221.2
+          ],
+          "worst": [
+            316.74,
+            316.74
+          ],
+          "down": 22,
+          "up": 3
+        },
+        "hippeak": {
+          "beforeAfterMean": [
+            87.92,
+            87.97
+          ],
+          "worst": [
+            107.22,
+            107.22
+          ],
+          "down": 0,
+          "up": 6
+        },
+        "hipacc": {
+          "beforeAfterMean": [
+            58.46,
+            57.88
+          ],
+          "worst": [
+            145.23,
+            145.23
+          ],
+          "down": 20,
+          "up": 0
+        },
+        "weightChange": {
+          "beforeAfterMean": [
+            34.02,
+            33.57
+          ],
+          "worst": [
+            44.03,
+            44.03
+          ],
+          "down": 15,
+          "up": 3
+        },
+        "floor": {
+          "beforeAfterMean": [
+            -0.29,
+            -0.29
+          ],
+          "worst": [
+            -1.03,
+            -1.03
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "gap": {
+          "beforeAfterMean": [
+            0,
+            0
+          ],
+          "worst": [
+            0,
+            0
+          ],
+          "down": 0,
+          "up": 0
+        }
+      },
+      "60": {
+        "rows": 48,
+        "jump": {
+          "beforeAfterMean": [
+            0.04,
+            0
+          ],
+          "worst": [
+            1,
+            0
+          ],
+          "down": 2,
+          "up": 0
+        },
+        "drift": {
+          "beforeAfterMean": [
+            0,
+            0
+          ],
+          "worst": [
+            0,
+            0
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "snap": {
+          "beforeAfterMean": [
+            0.05,
+            0.05
+          ],
+          "worst": [
+            0.38,
+            0.38
+          ],
+          "down": 0,
+          "up": 0
+        },
+        "kmax": {
+          "beforeAfterMean": [
+            135.66,
+            126.62
+          ],
+          "worst": [
+            216.7,
+            186.27
+          ],
+          "down": 27,
+          "up": 5
+        },
+        "kneeWorld": {
+          "beforeAfterMean": [
+            142.9,
+            138.96
+          ],
+          "worst": [
+            220.1,
+            220.1
+          ],
+          "down": 14,
+          "up": 9
+        },
+        "hippeak": {
+          "beforeAfterMean": [
+            46.26,
+            45.97
+          ],
+          "worst": [
+            54.61,
+            54.61
+          ],
+          "down": 14,
+          "up": 2
+        },
+        "hipacc": {
+          "beforeAfterMean": [
+            29.17,
+            30.06
+          ],
+          "worst": [
+            64.14,
+            64.14
+          ],
+          "down": 13,
+          "up": 11
+        },
+        "weightChange": {
+          "beforeAfterMean": [
+            20.1,
+            20.18
+          ],
+          "worst": [
+            32.86,
+            32.86
+          ],
+          "down": 11,
+          "up": 4
+        },
+        "floor": {
+          "beforeAfterMean": [
+            -0.41,
+            -0.42
+          ],
+          "worst": [
+            -1.14,
+            -1.14
+          ],
+          "down": 1,
+          "up": 0
+        },
+        "gap": {
+          "beforeAfterMean": [
+            0.67,
+            0
+          ],
+          "worst": [
+            16,
+            0
+          ],
+          "down": 2,
+          "up": 0
+        }
+      }
+    }
+  }
+}

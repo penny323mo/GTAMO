@@ -1,21 +1,29 @@
 // Permanent entries may advance while older windows stay open. A pinned
 // release under a build ID remains on its original set of assets.
 // A running game, a picker, an open dialog and a hidden tab never reload.
-export function followRelease(registration:ServiceWorkerRegistration,root:URL,build:string,notice:HTMLElement,
+export function followRelease(registration:ServiceWorkerRegistration|undefined,root:URL,build:string,notice:HTMLElement,
   probe?:(root:URL)=>Promise<string>){
-  if(!(root.pathname==='/'||root.pathname==='/GTAMO-play/'||root.pathname.endsWith('/play/'))||
-    registration.scope!==root.href||
-    (location.href!==root.href&&location.href!==new URL('index.html',root).href))return
+  // A /latest/ tab uses the pinned worker for its assets, even after
+  // Safari restores the tab. Re-enter the verified launcher on change,
+  // never ask an immutable worker to replace itself.
+  const launcher=registration?undefined:new URL('../latest/',root).href
+  if(registration){
+    if(!(root.pathname==='/'||root.pathname==='/GTAMO-play/'||root.pathname.endsWith('/play/'))||
+      registration.scope!==root.href||
+      (location.href!==root.href&&location.href!==new URL('index.html',root).href))return
+  }else if(!probe||!['/play/','/GTAMO-play/play/'].includes(root.pathname)||location.href!==launcher)return
   const home=document.getElementById('loading'),menu=document.getElementById('titleMenu')
   if(!home||!menu)return
-  const key='gtamo.menu-update:'+root.pathname
+  const key=(launcher?'gtamo.latest-update:':'gtamo.menu-update:')+root.pathname
   try{if(sessionStorage.getItem(key)===build)sessionStorage.removeItem(key)}catch{}
-  const idle=()=>document.visibilityState==='visible'&&!home.hidden&&home.classList.contains('atTitle')&&
+  const idle=()=>(!launcher||location.href===launcher)&&document.visibilityState==='visible'&&!home.hidden&&home.classList.contains('atTitle')&&
     !menu.hidden&&menu.getAttribute('aria-busy')==='false'&&!document.body.dataset.ready&&
     !document.querySelector('dialog[open]')
   notice.textContent='新版本已準備好，返回主選單會自動更新。'
   let checking=false,reloading=false,timer=0,confirmed:ServiceWorker|undefined
+  let deferred:string|undefined
   async function check(){
+    if(!registration)return
     const waiting=registration.waiting,active=navigator.serviceWorker.controller
     if(probe&&(!live||live===build))return
     if(checking||reloading||!waiting||waiting===confirmed||waiting.state!=='installed'||!active||!idle())return
@@ -63,6 +71,13 @@ export function followRelease(registration:ServiceWorkerRegistration,root:URL,bu
         return
       }
       label('更新中')
+      if(!registration){
+        if(!launcher||sessionStorage.getItem(key)===target){deferred=target;label('待更新');return}
+        sessionStorage.setItem(key,target)
+        location.replace(launcher)
+        reloading=true
+        return
+      }
       await check()
       if(turn===generation&&idle()&&!reloading&&!registration.installing)await registration.update()
       if(turn===generation&&idle()&&!reloading)await check()
@@ -96,12 +111,12 @@ export function followRelease(registration:ServiceWorkerRegistration,root:URL,bu
     // Only an idle, visible title screen polls. Retry a partial rollout
     // sooner, without polling in a match, an editor or a background tab.
     timer=window.setTimeout(()=>{
-      if(!probe&&idle()&&navigator.onLine)void registration.update().catch(()=>{})
+      if(!probe&&idle()&&navigator.onLine)void registration?.update().catch(()=>{})
       watch(true)
     },live&&live!==build?15000:90000)
   }
   function installing(){
-    const worker=registration.installing
+    const worker=registration?.installing
     worker?.addEventListener('statechange',()=>{
       if(worker.state==='installed'){
         if(probing)void check()
@@ -111,15 +126,23 @@ export function followRelease(registration:ServiceWorkerRegistration,root:URL,bu
     })
   }
   installing()
-  registration.addEventListener('updatefound',installing)
+  registration?.addEventListener('updatefound',installing)
   const observer=new MutationObserver(()=>watch())
   observer.observe(menu,{attributes:true,attributeFilter:['hidden','aria-busy']})
   observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']})
-  document.addEventListener('visibilitychange',()=>watch(true))
+  document.addEventListener('visibilitychange',()=>{
+    // Never retry a failed navigation on a timer. A deliberate return
+    // to this tab can retry once, using a new live receipt.
+    if(deferred&&document.visibilityState==='hidden'){
+      try{if(sessionStorage.getItem(key)===deferred)sessionStorage.removeItem(key)}catch{}
+      deferred=undefined
+    }
+    watch(true)
+  })
   window.addEventListener('pageshow',event=>watch(event?.persisted))
   window.addEventListener('offline',()=>{suspend();label('離線')})
   window.addEventListener('online',()=>{
-    if(!probe&&idle())void registration.update().catch(()=>{})
+    if(!probe&&idle())void registration?.update().catch(()=>{})
     watch(true)
   })
   watch()
