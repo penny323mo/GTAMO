@@ -22,6 +22,7 @@ import {DoorExit} from './actors/door-exit.ts'
 import {DoorBoard,doorLook,doorFrame} from './actors/door-board.ts'
 import {StreetFleet} from './life/player-fleet.ts'
 import {proportions} from './actors/appearance.ts'
+import {isLocomotionMode} from './actors/player-capture.ts'
 import {gameplayProfile} from './gameplay-profile.ts'
 import {loadLead,type Lead} from './actors/lead.ts'
 import {portrait} from './render/portrait.ts'
@@ -46,6 +47,7 @@ import {VehicleSupport} from './sim/vehicle-support.ts'
 import {MotorCamera} from './render/motor-camera.ts'
 import {EncounterFraming} from './render/encounter-framing.ts'
 import {ChaseCamera} from './render/chase.ts'
+import {prepareTreeSight} from './render/tree-sight.ts'
 import {Physics,type Obstacle} from './sim/physics.ts'
 import {FootClearance} from './actors/foot-clearance.ts'
 import {Walker} from './sim/walk.ts'
@@ -62,6 +64,8 @@ import {type Point} from './world/types.ts'
 const params=new URLSearchParams(location.search)
 const profile=gameplayProfile(params,import.meta.env.GTAMO_RECOVERY===true)
 const capturedPace=profile.pace==='recorded'
+const vaultMode=params.get('vault')
+const vaultMotion=vaultMode==='step'||vaultMode==='leap'
 const lab=params.get('mode')==='lab'
 document.body.dataset.focus=lab?'lab':'street'
 const repairPoint:Point=[serviceBay.x,serviceBay.z]
@@ -129,8 +133,10 @@ class Game {
   drive?:Motor
   private boarding?:DoorBoard
   private exiting?:DoorExit
+  private readonly trees:Awaited<ReturnType<typeof prepareTreeSight>>
   life?:StreetLife
   play?:StreetPlay
+  private hudHands?:StreetPlay['handMode']
   lastPose=0
   sky:Sky
   stream:Stream
@@ -147,7 +153,8 @@ class Game {
   private fovLift=0
   support=new VehicleSupport()
   private dynamics=profile.vehicle
-  roadDriver=this.dynamics==='manifold'?new StreetDrive(this.support,'manifold'):
+  roadDriver=this.dynamics==='cage'?new StreetDrive(this.support,'cage'):
+    this.dynamics==='manifold'?new StreetDrive(this.support,'manifold'):
     this.dynamics==='exchange'?new StreetDrive(this.support,'exchange'):
     this.dynamics==='articulated'?new StreetDrive(this.support,'articulated'):
     this.dynamics==='compliant'?new StreetDrive(this.support,'compliant'):
@@ -174,11 +181,13 @@ class Game {
   private floorStatus='pending'
   private readonly samples:Record<string,{frame:number;count:number}>={}
   private readonly traceContact=this.debug&&new URLSearchParams(location.search).get('contacts')==='1'
-  constructor(view:Display,kernel:RoadKernel,stream:Stream,data:MapData,materials:Surfaces,hero:Lead,session?:StreetSession){
+  constructor(view:Display,kernel:RoadKernel,stream:Stream,data:MapData,materials:Surfaces,hero:Lead,
+      trees:Awaited<ReturnType<typeof prepareTreeSight>>,session?:StreetSession){
+    this.trees=trees
     this.session=session
     this.hero=hero
     const motion=profile.motion
-    if(motion==='A'||motion==='B'||motion==='C'||motion==='D'||motion==='E'||motion==='F'||motion==='G'||motion==='H')hero.setLocomotion(motion)
+    if(isLocomotionMode(motion))hero.setLocomotion(motion)
     this.fitPerson()
     this.pools=new ContactPools(view.scene)
     this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
@@ -216,10 +225,11 @@ class Game {
       this.play=new StreetPlay(this.physics,this.player,this.life,hero,view.scene,(x,z,y)=>{
         const v=this.zone?.data
         return !!v&&surface(v.district,v.altitude,x,z,y).kind==='sea'
-      },notice)
+      },notice,params.get('blood')!=='bone'&&params.get('blood')!=='off')
       this.play.blood.enabled=params.get('blood')!=='off'
       if(data.scenery){
         this.waterfront=new Waterfront(data.scenery,kernel,materials,new Set(this.play.props.items.map(p=>p.id)))
+        this.trees.attach(this.waterfront.roma.furnish)
         this.session?.restoreOwner(this.waterfront.roma.parked)
         this.parking=new Set([...this.waterfront.roma.parked.colliders,...this.waterfront.yards.buses.map(b=>b.solid)])
         if(this.roadDriver?.exchange){
@@ -432,6 +442,7 @@ class Game {
     this.paused=value
     this.view.resetTiming()
     this.pedals.reset()
+    if(!value&&this.zone&&this.play?.handMode!==this.hudHands)this.hud()
     el('pause').hidden=!value
     this.input.reset()
     this.last=performance.now();this.accumulator=0;this.lastInterval=0
@@ -582,6 +593,8 @@ class Game {
     const p=this.player,root=this.hero.root
     root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw
     this.hero.pose({time:this.age,speed:p.speed,action:p.action,groundTravel:p.travel,
+      vaultSeconds:vaultMotion?p.vaultLanding?.seconds:undefined,
+      vaultSupport:vaultMode==='step'?p.vaultSupport:undefined,
       reacting:this.play?.encounters.directedYaw!==undefined,ready:this.play?.combatFootwork,ground:lab?undefined:this.zone!.street.footGround,
       clearance:p.action==='walk'||p.action==='run'||p.action==='idle'||p.action==='jump'?
         this.footRoom.at(p,this.cars,this.life?.traffic?.cars,this.play?.fleet?.curb?.motor):undefined,
@@ -635,8 +648,9 @@ class Game {
     for(const c of this.cars)this.pools.atBody(c.motor,night>.32)
     if(curb)this.pools.atBody(curb.motor,night>.32)
     this.life?.draw(camera,this.age,night,this.pools)
-    this.play?.props.presentImpact()
-    this.play?.blood.draw(elapsed)
+    const projectile=this.play?.props.presentImpact()
+    this.trees.driving(!!driving||!!this.exiting,elapsed)
+    this.play?.blood.draw(elapsed,projectile)
     this.pools.street(this.zone!.street,this.zone!.block.shops,this.zone!.block.colliders,this.focus)
     this.pools.end()
     this.zone!.update(camera.position,night,this.wet)
@@ -670,7 +684,8 @@ class Game {
         driving?.kind==='car'&&this.session?repairPoint:undefined)
     }
     if(this.play)updateContact(this.play,camera)
-    if(this.frames%4===1)this.hud()
+    // Refresh the touch targets on the first frame of a handover.
+    if(this.frames%4===1||this.play?.handMode!==this.hudHands)this.hud()
     else if(driving&&this.play)driveReadout(driving.speed)
     const ndc=new Vector3(this.target[0],2.43,this.target[1]).project(camera)
     const mark=el('waypoint')
@@ -687,7 +702,7 @@ class Game {
       const resident=id===undefined?undefined:this.life?.residentModel(id)
       const contact=resident&&id!==undefined?strikeProbe(this.hero,resident,this.play?.encounters.playerPose,
         this.play?.encounters.npcPose(id)):undefined
-      output.textContent=JSON.stringify({mode:'street',contact,locomotion:{mode,clip,progress,influence,plant,pace:capturedPace?'recorded':'direct',rootTake:p.travel.clip,rootTime:p.travel.phase},blood:this.play?.blood.stats,exchange:{floor:this.floorStatus,response:this.life?.exchange?.response,status:this.play?.captures,sequence:this.play?.sequenceStatus,strike:this.play?.strikeStatus,samples:this.samples},figure:this.hero.finish,look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
+      output.textContent=JSON.stringify({mode:'street',contact,locomotion:{mode,clip,progress,influence,plant,vault:this.hero.vaultTake(),pace:capturedPace?'recorded':'direct',rootTake:p.travel.clip,rootTime:p.travel.phase},blood:{...this.play?.blood.stats,cloth:this.play?.blood.cloth?.stats},exchange:{floor:this.floorStatus,response:this.life?.exchange?.response,status:this.play?.captures,sequence:this.play?.sequenceStatus,strike:this.play?.strikeStatus,samples:this.samples},figure:this.hero.finish,look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
         speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,zoneId:this.zone!.data.id,retained:!!this.zone!.resident,roma:!!this.zone!.roma,ground:p.ground,
         boarding:driving?this.boarding?.progress:undefined,disembark:this.exiting?.progress,
         doorFrame:doorFrame(this.hero,this.life?.root,this.life?.pulling,this.exiting??this.boarding),
@@ -714,6 +729,7 @@ class Game {
     if(el('clock').textContent!==time)el('clock').textContent=time
     if(this.play){
       const state=this.play.state(this.drive,this.doorMotion)
+      this.hudHands=this.play.handMode
       streetHUD(state,this.drive);this.serviceHUD();return
     }
     const metres=Math.round(Math.hypot(this.target[0]-p.x,this.target[1]-p.z))
@@ -760,7 +776,7 @@ class Game {
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
     this.guide?.dispose();this.inspection?.();this.play?.dispose();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
     for(const c of this.cars)c.model.dispose()
-    this.zone?.dispose();this.waterfront?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
+    this.zone?.dispose();this.trees.dispose();this.waterfront?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
   }
 }
 
@@ -796,7 +812,7 @@ async function boot(){
     // The worker and WASM need neither the character nor the graphics device.
     // Only KTX2 format negotiation must wait for an initialized renderer.
     const rendering=portraitView?Promise.resolve(portraitView.view):loadView()
-    const [view,hero,data,kernel,materials,receipt]=await Promise.all([
+    const [view,hero,data,kernel,materials,receipt,trees]=await Promise.all([
       rendering,portraitView?.hero??loadModel(),
       opening.wait('city',stream.open()),
       opening.wait('roads',fetch('./ribbon.wasm',{signal:assets.signal}).then(r=>r.arrayBuffer()).then(makeKernel)),
@@ -805,12 +821,13 @@ async function boot(){
         return loadSurfaces(v,assets.signal)
       })).then(assets.keep),
       opening.wait('save',Promise.resolve(save?.load())),
+      rendering.then(v=>prepareTreeSight(v.renderer)),
       opening.wait('physics',Physics.init())
     ])
     assets.signal.throwIfAborted()
     const first=fresh&&start?freshProgress(start):undefined
     const session=save&&receipt?new StreetSession(save,first??receipt.progress):undefined
-    assets.transfer(new Game(view,kernel,stream,data,materials,hero,session))
+    assets.transfer(new Game(view,kernel,stream,data,materials,hero,trees,session))
     // A cancelled menu or a rejected model load must never replace the prior slot.
     if(save&&save.enabled&&first)afterRender=()=>{
       if(first.stop==='roma'&&save.status==='new')rememberRoma()

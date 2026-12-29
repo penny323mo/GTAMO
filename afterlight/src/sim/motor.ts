@@ -40,7 +40,13 @@ export class Motor {
   }
   get width(){return this.spec.width}
   get length(){return this.spec.length}
-  get stoppedForExit(){return this.seated&&Math.abs(this.speed)<=1}
+  get stoppedForExit(){
+    const b=this.ride
+    if(!this.seated||Math.abs(this.speed)>1)return false
+    // A sideways skid can pass through zero longitudinal speed. Check
+    // the speed of both sides of the cabin before releasing a door.
+    return !b?.cage||!b.cage.loading&&Math.hypot(Math.abs(this.speed)+Math.abs(b.r)*this.width/2,b.v)<=1
+  }
   get repairCost(){return this.damage>0?15+Math.ceil(this.damage*105):0}
   canEnter(person:Walker){
     const d=Math.hypot(person.x-this.x,person.z-this.z)

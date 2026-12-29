@@ -14,7 +14,7 @@ export class CompliantContact {
   private startX=0;private startZ=0
   readonly diagnostics={
     phase:'free',age:0,duration:0,originX:0,originZ:0,normalIn:0,tangentIn:0,tangentOut:0,normalX:0,normalZ:0,
-    impulse:0,absorbedJ:0,reserveJ:0,returnedJ:0,workJ:0,forceN:0,travel:0,turn:0
+    impulse:0,absorbedJ:0,reserveJ:0,returnedJ:0,cageJ:0,workJ:0,forceN:0,travel:0,turn:0
   }
   cancel(){
     const d=this.diagnostics
@@ -47,6 +47,8 @@ export class CompliantContact {
     this.yawKick=lever*effective*this.recoil/inertia
     const lost=Math.max(0,before-energy(b))
     const reserve=Math.min(.035*lost,.5*(mass*(this.recoil**2+tangent**2-free**2)+inertia*this.yawKick**2))
+    b.cage?.engage(into,along)
+    const cageJ=b.cage?.loading?b.cage.energy:0
     b.normalImpulse=impulse
     b.sprung!.accept(fraction)
     b.sprung!.strike(impulse,along,side,into)
@@ -56,11 +58,16 @@ export class CompliantContact {
     this.elapsed=0
     Object.assign(d,{phase:'loading',age:0,duration:clamp(Math.PI*Math.sqrt(effective/1600000),.065,.104),
       originX:x,originZ:z,normalIn:into,tangentIn:slip,tangentOut:tangent,normalX:this.nx,normalZ:this.nz,
-      impulse,absorbedJ:lost-reserve,reserveJ:reserve,returnedJ:0,workJ:lost,forceN:0,travel:0,turn:0})
+      impulse,absorbedJ:lost-reserve-cageJ,cageJ,reserveJ:reserve,returnedJ:0,workJ:lost,forceN:0,travel:0,turn:0})
     this.step(b,x,z,yaw,(1-fraction)*h)
   }
   step(b:AxleBody,x:number,z:number,yaw:number,h:number){
     const d=this.diagnostics
+    if(b.cage?.loading){
+      h=b.cage.advance(h,b)
+      const remaining=b.cage.energy-b.cage.work
+      d.absorbedJ+=d.cageJ-remaining;d.cageJ=remaining
+    }
     if(d.phase==='free'||h<=0)return
     d.travel=(x-this.startX)*this.nx+(z-this.startZ)*this.nz
     if(d.travel>.20||d.travel<-.04){this.cancel();return}

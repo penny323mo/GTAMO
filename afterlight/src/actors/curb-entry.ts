@@ -1,6 +1,6 @@
 import {Quaternion,Vector3} from 'three'
 import {Arm,Chain,clamp,smooth,type Body} from './encounter-pose-ik.ts'
-import {seatMotion} from './seat-motion.ts'
+import {seatMotion,curbWrist} from './seat-motion.ts'
 import {pullLocal} from './door-pull.ts'
 import {mounts} from './mounts.ts'
 
@@ -25,11 +25,15 @@ export function curbEntry(body:Body,from:Mark,motor:{steer?:number}){
   const runner=root.parent!.position.clone()
   const offset=runner.clone().sub(new Vector3(...seat))
   const capture=()=>Object.values(joints).map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()}))
-  const standing=capture()
-  let fitted:ReturnType<typeof capture>|undefined
+  const standing=capture(),fitted=capture()
+  let fittedAt=-1
   const home=handleSide(from),mirror=from.x>0?-1:1
   const sit=seatMotion(body,{...home,y:0,runnerY:runner.y},motor)
-  const hand=new Arm(body,frame,mirror===1?'R':'L')
+  const align=curbWrist(body,mirror===1)
+  const arms=[new Arm(body,frame,'L'),new Arm(body,frame,'R')]
+  const hand=arms[mirror===1?1:0],wheelAxis=new Vector3(0,0,1)
+  const column=root.parent!.parent?.getObjectByName('driver-control')
+  const centre=column?.position.clone().sub(runner).divideScalar(size)
   const legs=(['L','R'] as const).map(side=>{
     const leg=new Chain(frame,joints['thigh.'+side as 'thigh.L'|'thigh.R']!,
       joints['knee.'+side as 'knee.L'|'knee.R']!,joints['foot.'+side as 'foot.L'|'foot.R']!)
@@ -45,12 +49,20 @@ export function curbEntry(body:Body,from:Mark,motor:{steer?:number}){
   const hinge=new Vector3(-.863*mirror,.69,1.04)
   return (progress:number)=>{
     const elapsed=progress*duration,t=clamp(elapsed/approach),u=Math.max(0,(elapsed-approach-.33)/1.16)
-    // The regular drive pose has already fitted this driver's height to
-    // the seat runners. Carry that fit across the cushion and reach for the
-    // real steering wheel only after the hips arrive on the driver side.
-    if(mirror<0){
-      if(u>=1.52&&root.position.lengthSq()<1e-12)return
-      fitted??=capture()
+    // The road saloon and a kerb car have different seat runners and columns.
+    // Return both approaches to the live drive pose, including the articulated
+    // rim. A snapshot taken at the handle would freeze the passenger's hands.
+    const seated=mirror<0?smooth(1.18,1.52,u):smooth(.67,.98,u)
+    if(seated&&(seated===1||u!==fittedAt)){
+      yawQ.setFromAxisAngle(wheelAxis,mounts.car.ratio*clamp(motor.steer??0,-.67,.67))
+      if(centre)for(const arm of arms){
+        target.set(arm.s*.168/size,0,0).applyQuaternion(yawQ)
+        target.add(centre)
+        arm.reach(target,-.073,.86,.26,0,yawQ)
+      }
+      if(seated===1){root.position.set(0,0,0);root.rotation.set(0,0,0);return}
+      fittedAt=u
+      for(const {b,p,q} of fitted){p.copy(b.position);q.copy(b.quaternion)}
     }
     for(const {b,p,q} of standing){b.position.copy(p);b.quaternion.copy(q)}
     let yaw=from.yaw+spin*smooth(0,1,t)
@@ -59,9 +71,12 @@ export function curbEntry(body:Body,from:Mark,motor:{steer?:number}){
       root.position.addScaledVector(offset,smooth(.15,.75,u)-1)
       here.copy(root.position).add(runner)
       yaw=root.rotation.y
-      if(fitted)for(const {b,p,q} of fitted){
-        b.position.lerp(p,smooth(.55,.86,u))
-        b.quaternion.slerp(q,smooth(1.06,1.52,u))
+      align(smooth(.07,.25,u)*(1-smooth(.69,.88,u)))
+      if(seated){
+        root.position.multiplyScalar(1-seated)
+        for(const {b,p,q} of fitted){
+          b.position.lerp(p,seated);b.quaternion.slerp(q,seated)
+        }
       }
     }else{
       const phase=t*strides,shift=smooth(0,1,t)

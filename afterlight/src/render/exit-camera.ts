@@ -2,6 +2,7 @@ import {Vector3,type PerspectiveCamera} from 'three'
 import type {Obstacle} from '../sim/physics.ts'
 import {indexSolids,nearSolids,intersects,type Solid} from './chase.ts'
 import {cameraTrees} from './tree-lens.ts'
+import {travel} from '../actors/curb-view.ts'
 
 type Car=Readonly<{x:number;z:number;yaw:number}>
 const none:Obstacle[]=[]
@@ -33,21 +34,36 @@ export class ExitCamera{
   private readonly previous=new Vector3()
   private readonly arc=new Vector3()
   private inside=false
+  private readonly side?:Vector3
+  private readonly handle?:Vector3
+  private profile=false
+  private redirect=Infinity
   private items?:readonly Obstacle[]
   private extra?:readonly Obstacle[]
   private boxes:Solid[]=[]
   private trees:Solid[]=[]
   private progress=-1
   private radius=.13
-  constructor(camera:PerspectiveCamera,focus:Vector3,car:Car){
+  constructor(camera:PerspectiveCamera,focus:Vector3,car:Car&{y?:number},curb=false){
     this.car={x:car.x,z:car.z,yaw:car.yaw}
     const c=Math.cos(car.yaw),s=Math.sin(car.yaw)
     this.axes=[new Vector3(0,1,0),new Vector3(s,0,c),new Vector3(c,0,-s),
       new Vector3(-c,0,s),new Vector3(-s,0,-c),new Vector3(0,-1,0)]
     this.eye=camera.position.clone();this.aim=focus.clone()
+    if(curb&&Math.abs((focus.x-this.eye.x)*c-(focus.z-this.eye.z)*s)<.15&&
+       (focus.x-this.eye.x)*s+(focus.z-this.eye.z)*c>3){
+      const local=(x:number,y:number,z:number)=>new Vector3(car.x+c*x+s*z,(car.y??0)+y,car.z-s*x+c*z)
+      this.side=local(-3.21,1.56,-1.78);this.handle=local(-.93,1,.14)
+    }
     this.last=this.eye.clone();this.target=this.aim.clone()
   }
   private sample(t:number,to:Vector3,look:Vector3){
+    if(this.profile){
+      const a=travel(t/.44),b=Math.max(travel((t-.49)/.51),smooth((t-this.redirect)/.46))
+      this.point.lerpVectors(this.eye,this.side!,a).lerp(to,b)
+      this.watch.lerpVectors(this.aim,this.handle!,a).lerp(look,b)
+      return
+    }
     // Close in above the boot before crossing to the driver's side if
     // a tall post separates the two views and a shallow arc cannot pass.
     if(this.inside){
@@ -88,6 +104,10 @@ export class ExitCamera{
       }
       return true
     }
+    this.profile=!!this.side&&Math.abs((look.x-to.x)*c-(look.z-to.z)*s)<.15&&
+      (look.x-to.x)*s+(look.z-to.z)*c>1.9
+    if(this.profile&&tryBow(0,0,0))return
+    this.profile=false
     if(tryBow(0,0,0))return
     for(let rise=.25;rise<=2.5;rise+=.25)if(tryBow(0,rise,0))return
     // An outward detour wider than the seat-to-door distance can swing
@@ -129,6 +149,12 @@ export class ExitCamera{
         this.boxes=nearSolids(items,extra,m,14)
         this.trees=indexSolids(cameraTrees(items)).filter(close)
         this.plan(to,look)
+      }
+      // The walker keeps accepting a deliberate drag. Release the profile
+      // early, without snapping to a new bearing or losing the eye sweep.
+      if(this.profile&&this.redirect===Infinity){
+        const side=this.axes[2],tip=this.axes[1],dx=look.x-to.x,dz=look.z-to.z
+        if(Math.abs(dx*side.x+dz*side.z)>.34||dx*tip.x+dz*tip.z<0)this.redirect=progress
       }
       this.sample(progress,to,look)
       // DoorExit.progress is normalised over 1.56 s. Advance only once

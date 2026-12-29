@@ -39,7 +39,10 @@ export function driveModel(target:CurbTarget,f:Finishes,plate:BufferGeometry,pre
  // weights, lamp state, steering and registration stay on the new mesh.
  const owned=new Map<Shell,BufferGeometry>()
  const lamps=optics(f.trim,kind==='scooter')
- const materials={coat,trim:f.trim,glass:f.glass}
+ // The moving leaf and the window surround share one live tint. Keep the
+ // parked instances and the preloaded door on their own material lifetimes.
+ const glass=kind==='car'?f.glass.clone():f.glass
+ const materials={coat,trim:f.trim,glass}
  let panel:Mesh|undefined
  function fit(g:Panels,parent:Group){
    for(const key of sectors){
@@ -83,7 +86,8 @@ export function driveModel(target:CurbTarget,f:Finishes,plate:BufferGeometry,pre
  bars.forEach((m,i)=>ink.setMatrixAt(i,m))
  ink.computeBoundingSphere()
  root.add(ink)
- let closed=false
+ let closed=false,rail=0
+ const shifted=new Matrix4()
  function sync(p:CurbPose,braking=false){
    if(closed||!validPose(p))return
    root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw
@@ -98,7 +102,17 @@ export function driveModel(target:CurbTarget,f:Finishes,plate:BufferGeometry,pre
      }
      if(panel)panel.morphTargetInfluences![0]=impact?.prior??target.damage
    }
-   impact?.update()
+   const stroke=carBody&&target.damage?p.ride?.cage?.stroke??0:0
+   if(stroke!==rail){
+     rail=stroke
+     if(stroke)impact??=new ImpactPanels(bodyPanels,target.damage)
+     for(let i=0;i<bars.length;i++)if(bars[i].elements[14]>0){
+       shifted.copy(bars[i]);shifted.elements[14]-=stroke
+       ink.setMatrixAt(i,shifted)
+     }
+     ink.instanceMatrix.needsUpdate=true;ink.computeBoundingSphere()
+   }
+   impact?.update(stroke)
    // Keep the actor's true scale. Adjust the seat runners and telescopic column
    // to the driver's reach while leaving sufficient clearance under the liner.
    const scale=seat.children[0]?.scale.y??1
@@ -128,6 +142,10 @@ export function driveModel(target:CurbTarget,f:Finishes,plate:BufferGeometry,pre
    get buffers(){return hinge?.buffers},
    weather(night:number,wet:number){
      lamps.update(night)
+     if(glass!==f.glass){
+       glass.roughness=.097-.038*clamp(wet)
+       glass.opacity=.29+.062*clamp(night)
+     }
      coat.roughness=.304-.131*clamp(wet)
      coat.clearcoatRoughness=.116-.063*clamp(wet)
    },
@@ -142,6 +160,7 @@ export function driveModel(target:CurbTarget,f:Finishes,plate:BufferGeometry,pre
      for(const mesh of panels)mesh.dispose()
      for(const geometry of owned.values())geometry.dispose()
      owned.clear()
+     if(glass!==f.glass)glass.dispose()
      ink.dispose();coat.dispose();lamps.dispose();root.clear()
    },
  }

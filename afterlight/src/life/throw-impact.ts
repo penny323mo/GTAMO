@@ -6,6 +6,7 @@ import {markRebound,takeRebound} from '../actors/throw-response.ts'
 import {impactSurface} from './throw-contact-surface.ts'
 
 type Hit={item:StreetProp;target:ThrowTarget;age:number;dir:Vector3;speed:number;floor:number;body?:SkinnedMesh}
+export type ThrowSurface={id:number;item:string;body:SkinnedMesh;dir:Vector3;point:Vector3}
 type Rebound=Hit&{offset:number;turn:Quaternion;rolling:boolean}
 const identity=new Quaternion()
 const duration=8/60
@@ -75,7 +76,8 @@ export class ThrowImpact{
     const measure=impactSurface(item.mesh,skin,dir)
     if(!measure)return
     const q=item.mesh.quaternion,turn=new Quaternion()
-    let offset=measure(q)
+    const point=new Vector3(),sample=new Vector3()
+    let offset=measure(q,point)
     if(!Number.isFinite(offset))return
     // If the flat face would have to travel farther than a free-flight step
     // plus the rebound, favour a leading corner. A deep rim strike pitches
@@ -88,14 +90,14 @@ export class ThrowImpact{
       const crate=item.kind==='crate'
       const bend=Math.min(crate?Math.PI/8:Math.PI/12,(Math.abs(offset)-reach)*(crate?3.6:5))
       const trial=new Quaternion().setFromAxisAngle(axis,bend)
-      const gap=measure(this.pose.multiplyQuaternions(trial,q))
-      if(Math.abs(gap)<Math.abs(offset)){turn.copy(trial);offset=gap}
+      const gap=measure(this.pose.multiplyQuaternions(trial,q),sample)
+      if(Math.abs(gap)<Math.abs(offset)){point.copy(sample);turn.copy(trial);offset=gap}
       // At ground height either crate corner can reach a shin first.
       // Only rotate about world up so the tread height stays unchanged.
       if((item.kind==='bin'&&offset < -reach)||(item.state==='rolling'&&offset>reach)){
         trial.setFromAxisAngle(axis,-bend)
-        const forward=measure(this.pose.multiplyQuaternions(trial,q))
-        if(Math.abs(forward)<Math.abs(offset)){turn.copy(trial);offset=forward}
+        const forward=measure(this.pose.multiplyQuaternions(trial,q),sample)
+        if(Math.abs(forward)<Math.abs(offset)){point.copy(sample);turn.copy(trial);offset=forward}
       }
     }
     if(Math.abs(offset)>.395)return
@@ -103,6 +105,7 @@ export class ThrowImpact{
     const rebound={...hit,body:undefined,age:0,offset:offset-.001,turn,rolling:item.state==='rolling'}
     if(!this.clear(rebound,rebound.offset))return
     this.active=rebound
+    return {id:target.id,item:item.id,body:skin,dir,point}
   }
   private clear(hit:Rebound,delta:number){
     const {item,target,dir}=hit,r=item.half.length()
@@ -130,10 +133,11 @@ export class ThrowImpact{
     }
     return true
   }
-  present(){
+  present():ThrowSurface|undefined{
+    let contact:ThrowSurface|undefined
     if(this.pending?.body){
       const hit=this.pending;this.forget()
-      this.resolve(hit)
+      contact=this.resolve(hit)
     }
     if(!this.active)return
     const {age,dir,item,turn,offset,target,rolling}=this.active
@@ -151,5 +155,6 @@ export class ThrowImpact{
     mesh.matrixAutoUpdate=false
     mesh.matrix.compose(this.centre,this.pose,mesh.scale)
     mesh.matrixWorldNeedsUpdate=true
+    return contact
   }
 }

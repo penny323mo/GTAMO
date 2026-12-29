@@ -24,8 +24,7 @@ type Surface=ReturnType<typeof surface>
 // Interpolate the depth of each covering triangle at the other shape's
 // projected vertices. A negative separation means the solver let the angled
 // rim through the skin. Both sides matter for hollow or slotted objects.
-function separation(vertices:Surface,faces:Surface,sign:number){
-  let gap=Infinity
+function separation(vertices:Surface,faces:Surface,sign:number,gap:number,contact?:Vector3){
   const {xyz:p,heads,next}=vertices,{xyz:v,indices}=faces
   for(let i=0;i<indices.length;i+=3){
     const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3
@@ -41,7 +40,13 @@ function separation(vertices:Surface,faces:Surface,sign:number){
         const t=(w*bx-u*by)/den
         if(t<0||s+t>1)continue
         const z=v[a+2]*(1-s-t)+v[b+2]*s+v[c+2]*t
-        gap=Math.min(gap,sign*(z-p[k+2]))
+        const distance=sign*(z-p[k+2])
+        if(distance<gap){
+          gap=distance
+          // Keep the point on the resident, not the uncorrected prop.
+          // It can be either a projected vertex or an interior triangle point.
+          contact?.set(p[k],p[k+1],sign<0?p[k+2]:z)
+        }
       }
     }
   }
@@ -53,8 +58,14 @@ export function impactSurface(prop:Mesh,skin:SkinnedMesh,dir:Vector3){
   skin.parent?.updateWorldMatrix(true,false)
   skin.updateMatrixWorld(true)
   const person=surface(skin,prop.position,dir)
-  return (orientation:Quaternion)=>{
+  return (orientation:Quaternion,contact?:Vector3)=>{
     const object=surface(prop,prop.position,dir,orientation)
-    return Math.min(separation(person,object,-1),separation(object,person,1))
+    const first=separation(person,object,-1,Infinity,contact)
+    const gap=separation(object,person,1,first,contact)
+    if(contact&&Number.isFinite(gap)){
+      const {x,y,z}=contact
+      contact.set(x*dir.z+z*dir.x,y,z*dir.z-x*dir.x).add(prop.position)
+    }
+    return gap
   }
 }

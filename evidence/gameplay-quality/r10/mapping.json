@@ -1,0 +1,232 @@
+{
+  "clips": {
+    "shirt": [
+      "pointNo26/chain.mp4",
+      "pointChain26/chain.mp4"
+    ],
+    "wounds": [
+      "noFreezeGPU25/grounding.mp4",
+      "pointGPU26/grounding.mp4"
+    ],
+    "hit": [
+      "shell26/crash.mp4",
+      "cageHit26/crash.mp4"
+    ],
+    "tree": [
+      "shiftVan25/crash.mp4",
+      "afterTree26/crash.mp4"
+    ],
+    "step": [
+      "briskOld26/shuttle.mp4",
+      "briskReal26/shuttle.mp4"
+    ],
+    "stop": [
+      "gatherOld26/brake.mp4",
+      "gatherReal26/brake.mp4"
+    ]
+  },
+  "recordings": {
+    "pointNo26/chain.mp4": {
+      "build": "cdcf2b046cb99c7f3ecd",
+      "sha256": "af1347d79e819f1b57a004cb5162f250967fb866df63764b568bbe932c444574",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "pointChain26/chain.mp4": {
+      "build": "cdcf2b046cb99c7f3ecd",
+      "sha256": "6131bd11b3efca7c7314afae9d3e0cd8eca686d1903e8e760efcd4692f207cae",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "noFreezeGPU25/grounding.mp4": {
+      "build": "e792767bfdc578853075",
+      "sha256": "4b5e4f48b9a0b64a004f590bc1d17573356c263a376a3cde9320898464ce0a06",
+      "engine": "webkit",
+      "trigger": "grounding",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "pointGPU26/grounding.mp4": {
+      "build": "cdcf2b046cb99c7f3ecd",
+      "sha256": "edbf38f7c099780bd8553a630d05623a93108ceb1cbcf01e6f1895915ddf763c",
+      "engine": "webkit",
+      "trigger": "grounding",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "shell26/crash.mp4": {
+      "build": "a6cde2f56c82a430c05b",
+      "sha256": "f87ef45882563ee9fcfd9c3fe2cac7eb639e5ccfe69be65fd2993176d58651f1",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "natural",
+      "mode": "H",
+      "car": "manifold"
+    },
+    "cageHit26/crash.mp4": {
+      "build": "a6cde2f56c82a430c05b",
+      "sha256": "dcbc1d7476069cd6bcc9da99a8462f53739c57cf1f3e75206db7b3d5fa9a3860",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "natural",
+      "mode": "H",
+      "car": "cage"
+    },
+    "shiftVan25/crash.mp4": {
+      "build": "e6a68c16ff2f8a3d9254",
+      "sha256": "128bd4d03a9e1385a389625ee5832c19c9517a005cadfefec4395f3fe0729fd5",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "natural",
+      "mode": "H",
+      "car": "exchange"
+    },
+    "afterTree26/crash.mp4": {
+      "build": "a6cde2f56c82a430c05b",
+      "sha256": "b903b9c4d4eb77111c1c13122d33576ad5880e4763cf4fcfda60a08cb61abc63",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "natural",
+      "mode": "H",
+      "car": "exchange"
+    },
+    "briskOld26/shuttle.mp4": {
+      "build": "cdda3acaaba9a3b22809",
+      "sha256": "f0863ece138e6bbd24b08de5eea4ad17e8ca8e0befd52b369d4aac2e2a7f78fc",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "briskReal26/shuttle.mp4": {
+      "build": "cdda3acaaba9a3b22809",
+      "sha256": "2689c2d14a25d7ac7ed8cb2703a1403bb5a03f7911cb326c62d4120a0e698b78",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "natural",
+      "mode": "J"
+    },
+    "gatherOld26/brake.mp4": {
+      "build": "cdda3acaaba9a3b22809",
+      "sha256": "c24db934a38b6dfb4ae1062b70739117631f459cb9f67677d6d77cfc5f5e340d",
+      "engine": "chromium",
+      "trigger": "brake",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "gatherReal26/brake.mp4": {
+      "build": "cdda3acaaba9a3b22809",
+      "sha256": "1ea88f0864a3382afee9340344ea9c0cc7b94a606ac7ad3c35b381f6e9b4eeb7",
+      "engine": "chromium",
+      "trigger": "brake",
+      "figure": "natural",
+      "mode": "J"
+    }
+  },
+  "blindAssignments": {
+    "mango1026": {
+      "shirt-T.mp4": [
+        "pointNo26/chain.mp4",
+        "af1347d79e819f1b57a004cb5162f250967fb866df63764b568bbe932c444574"
+      ],
+      "shirt-E.mp4": [
+        "pointChain26/chain.mp4",
+        "6131bd11b3efca7c7314afae9d3e0cd8eca686d1903e8e760efcd4692f207cae"
+      ],
+      "wounds-T.mp4": [
+        "noFreezeGPU25/grounding.mp4",
+        "4b5e4f48b9a0b64a004f590bc1d17573356c263a376a3cde9320898464ce0a06"
+      ],
+      "wounds-E.mp4": [
+        "pointGPU26/grounding.mp4",
+        "edbf38f7c099780bd8553a630d05623a93108ceb1cbcf01e6f1895915ddf763c"
+      ],
+      "hit-T.mp4": [
+        "shell26/crash.mp4",
+        "f87ef45882563ee9fcfd9c3fe2cac7eb639e5ccfe69be65fd2993176d58651f1"
+      ],
+      "hit-E.mp4": [
+        "cageHit26/crash.mp4",
+        "dcbc1d7476069cd6bcc9da99a8462f53739c57cf1f3e75206db7b3d5fa9a3860"
+      ],
+      "tree-T.mp4": [
+        "shiftVan25/crash.mp4",
+        "128bd4d03a9e1385a389625ee5832c19c9517a005cadfefec4395f3fe0729fd5"
+      ],
+      "tree-E.mp4": [
+        "afterTree26/crash.mp4",
+        "b903b9c4d4eb77111c1c13122d33576ad5880e4763cf4fcfda60a08cb61abc63"
+      ],
+      "step-T.mp4": [
+        "briskOld26/shuttle.mp4",
+        "f0863ece138e6bbd24b08de5eea4ad17e8ca8e0befd52b369d4aac2e2a7f78fc"
+      ],
+      "step-E.mp4": [
+        "briskReal26/shuttle.mp4",
+        "2689c2d14a25d7ac7ed8cb2703a1403bb5a03f7911cb326c62d4120a0e698b78"
+      ],
+      "stop-T.mp4": [
+        "gatherOld26/brake.mp4",
+        "c24db934a38b6dfb4ae1062b70739117631f459cb9f67677d6d77cfc5f5e340d"
+      ],
+      "stop-E.mp4": [
+        "gatherReal26/brake.mp4",
+        "1ea88f0864a3382afee9340344ea9c0cc7b94a606ac7ad3c35b381f6e9b4eeb7"
+      ]
+    },
+    "indigo1026": {
+      "shirt-F.mp4": [
+        "pointNo26/chain.mp4",
+        "af1347d79e819f1b57a004cb5162f250967fb866df63764b568bbe932c444574"
+      ],
+      "shirt-N.mp4": [
+        "pointChain26/chain.mp4",
+        "6131bd11b3efca7c7314afae9d3e0cd8eca686d1903e8e760efcd4692f207cae"
+      ],
+      "wounds-F.mp4": [
+        "noFreezeGPU25/grounding.mp4",
+        "4b5e4f48b9a0b64a004f590bc1d17573356c263a376a3cde9320898464ce0a06"
+      ],
+      "wounds-N.mp4": [
+        "pointGPU26/grounding.mp4",
+        "edbf38f7c099780bd8553a630d05623a93108ceb1cbcf01e6f1895915ddf763c"
+      ],
+      "hit-F.mp4": [
+        "shell26/crash.mp4",
+        "f87ef45882563ee9fcfd9c3fe2cac7eb639e5ccfe69be65fd2993176d58651f1"
+      ],
+      "hit-N.mp4": [
+        "cageHit26/crash.mp4",
+        "dcbc1d7476069cd6bcc9da99a8462f53739c57cf1f3e75206db7b3d5fa9a3860"
+      ],
+      "tree-F.mp4": [
+        "shiftVan25/crash.mp4",
+        "128bd4d03a9e1385a389625ee5832c19c9517a005cadfefec4395f3fe0729fd5"
+      ],
+      "tree-N.mp4": [
+        "afterTree26/crash.mp4",
+        "b903b9c4d4eb77111c1c13122d33576ad5880e4763cf4fcfda60a08cb61abc63"
+      ],
+      "step-F.mp4": [
+        "briskOld26/shuttle.mp4",
+        "f0863ece138e6bbd24b08de5eea4ad17e8ca8e0befd52b369d4aac2e2a7f78fc"
+      ],
+      "step-N.mp4": [
+        "briskReal26/shuttle.mp4",
+        "2689c2d14a25d7ac7ed8cb2703a1403bb5a03f7911cb326c62d4120a0e698b78"
+      ],
+      "stop-F.mp4": [
+        "gatherOld26/brake.mp4",
+        "c24db934a38b6dfb4ae1062b70739117631f459cb9f67677d6d77cfc5f5e340d"
+      ],
+      "stop-N.mp4": [
+        "gatherReal26/brake.mp4",
+        "1ea88f0864a3382afee9340344ea9c0cc7b94a606ac7ad3c35b381f6e9b4eeb7"
+      ]
+    }
+  }
+}

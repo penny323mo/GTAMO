@@ -1,3 +1,4 @@
+import {vaultPlan,vaultAt} from './vault-arc.ts'
 import {GroundTravel} from './ground-travel.ts'
 import type {PersonAction} from '../actors/person.ts'
 import type {Physics} from './physics.ts'
@@ -22,7 +23,12 @@ export class Walker {
   private pushX=0;private pushZ=0
   private jumping=false
   private scene:Physics
-  private vault?:{handle:number;dist:number;age:number;angle:number}
+  private vault?:{handle:number;dist:number;age:number;angle:number;plan?:ReturnType<typeof vaultPlan>;landing?:{x:number;y:number;z:number;seconds:number}}
+  get vaultLanding(){return this.vault?.landing}
+  get vaultSupport(){
+    const v=this.vault,a=v?.plan
+    if(v&&a)return {top:this.ground+a.top,rise:a.rise,descend:a.descend,distance:vaultAt(a,v.age).distance}
+  }
   constructor(physics:Physics,x:number,z:number){this.scene=physics;this.x=x;this.z=z}
   place(x:number,z:number,y=0){
     this.travel.reset()
@@ -92,21 +98,41 @@ export class Walker {
     const heading=vx||vz?Math.atan2(vx,vz):this.yaw
     if(launch){
       this.travel.reset()
-      const rail=grounded&&this.scene.railAhead(this,heading)
-      if(rail)this.vault={...rail,age:0,angle:heading}
+      const rail=grounded&&this.scene.railAhead(this,heading,this.speed)
+      if(rail){
+        const plan=vaultPlan(rail,this.speed)
+        const landing=plan?{x:this.x+Math.sin(heading)*rail.dist,y:floor,z:this.z+Math.cos(heading)*rail.dist,seconds:plan.duration}:undefined
+        this.vault={...rail,age:0,angle:heading,plan,landing}
+      }
       else this.vy=5.7
       this.grace=this.buffered=0
     }
     if(this.vault){
       const v=this.vault
-      this.phase=Math.min(1,(v.age+=dt)/.64)
+      const plan=v.plan,duration=plan?.duration??.64
+      const slice=Math.min(dt,duration-v.age)
+      const prior=plan?vaultAt(plan,v.age).distance:v.dist*v.age/duration
+      this.phase=Math.min(1,(v.age+=dt)/duration)
+      if(v.landing)v.landing.seconds=duration-v.age
       this.yaw=v.angle
-      const d=Math.min(1,this.phase)-Math.max(0,(v.age-dt)/.64)
-      const move=this.scene.move(this,{x:Math.sin(v.angle)*v.dist*d,z:Math.cos(v.angle)*v.dist*d,
-        y:floor+Math.sin(Math.PI*this.phase)*1.17-this.y},v.handle)
+      const pose=plan?vaultAt(plan,v.age):undefined
+      const d=(pose?.distance??v.dist*this.phase)-prior
+      const move=this.scene.move(this,{x:Math.sin(v.angle)*d,z:Math.cos(v.angle)*d,
+        y:floor+(pose?.lift??Math.sin(Math.PI*this.phase)*1.17)-this.y},plan?undefined:v.handle)
       this.x+=move.x; this.z+=move.z; this.y+=move.y
-      this.action='vault';this.speed=v.dist/.64
-      if(this.phase>=1){this.vault=undefined;this.y=floor;this.vy=0}
+      this.action='vault';this.speed=plan?Math.hypot(move.x,move.z)/Math.max(slice,.00001):v.dist/.64
+      if(this.phase>=1){
+        this.vault=undefined;this.vy=0
+        // A moving obstruction can stop the sweep on top of a planter.
+        // Keep its resolved height and let the next step find the floor.
+        if(this.y<=floor+.002)this.y=floor
+        if(plan){
+          // Only a fraction of this simulation step belonged to the
+          // vault. Preserve the swept direction, not pre-jump velocity.
+          const inverse=1/Math.max(slice,.00001)
+          this.vx=move.x*inverse;this.vz=move.z*inverse
+        }
+      }
       return
     }
     if(direct){
@@ -144,7 +170,7 @@ export class Walker {
     const move=this.scene.move(this,{x:this.vx*dt,y:Math.max(floor-this.y,this.vy*dt),z:this.vz*dt})
     this.x+=move.x; this.z+=move.z; this.y+=move.y
     if(this.y<floor+.002 && this.vy<=0){this.y=floor;this.vy=0}
-    else if(this.vy>0 && move.y<this.vy*dt-.001)this.vy=0
+    else if(this.vy>0&&move.y<this.vy*dt-.001||this.vy<0&&move.y>this.vy*dt+.001)this.vy=0
     this.speed=Math.hypot(move.x,move.z)/dt
     if(capture&&grounded&&!launch&&this.speed+.01<Math.hypot(this.vx,this.vz)){
       // Collision consumes the blocked part of the request. Never store it

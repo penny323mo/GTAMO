@@ -1630,6 +1630,6 @@
     ],
     "evidence": "offlineWarm25-{chromium,webkit}/report.json"
   },
-  "independentReview": "PENDING",
+  "independentReview": "See r9/ocean926.json and r9/valley926.json with r9/mapping.json. No independent evidence of a higher quality grade.",
   "iphone": "UNVERIFIED"
 }

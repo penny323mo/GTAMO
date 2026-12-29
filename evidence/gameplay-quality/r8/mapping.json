@@ -1,0 +1,234 @@
+{
+  "clips": {
+    "stop": [
+      "priorStop25/brake.mp4",
+      "firstStop25/brake.mp4"
+    ],
+    "gait": [
+      "stableG24/shuttle.mp4",
+      "impulseWalk25/shuttle.mp4"
+    ],
+    "load": [
+      "boardingG24/transfer.mp4",
+      "closeEye25/transfer.mp4"
+    ],
+    "hit": [
+      "bodyStroke24/crash.mp4",
+      "shiftVan25/crash.mp4"
+    ],
+    "street": [
+      "trailMount24/road.mp4",
+      "roadHeld25/road.mp4"
+    ],
+    "punch": [
+      "priorPunch25/chain.mp4",
+      "testStrike25/chain.mp4"
+    ]
+  },
+  "recordings": {
+    "priorStop25/brake.mp4": {
+      "build": "c1a2d2a9c3a9530886d4",
+      "sha256": "868a4d734326bb8159c641c54fa5df05fdfbac17f1413cae6e734346df364903",
+      "engine": "chromium",
+      "trigger": "brake",
+      "figure": "natural",
+      "mode": "G"
+    },
+    "firstStop25/brake.mp4": {
+      "build": "c1a2d2a9c3a9530886d4",
+      "sha256": "103197e7f4502e55ca3421085a8a2753a7cf8beb104792a9b744c852b75a2a1e",
+      "engine": "chromium",
+      "trigger": "brake",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "stableG24/shuttle.mp4": {
+      "build": "fdcee648196cd3a38da2",
+      "sha256": "b4587b7b66800fa0ee50fbb393d1279b153df686443e1086c0e32ffa8871f29f",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "natural",
+      "mode": "G"
+    },
+    "impulseWalk25/shuttle.mp4": {
+      "build": "babe20b105e06fb5a37b",
+      "sha256": "681e1167b1980fcc01281b7e0f1c316ef182219ea9b05462b59b1066b68967f7",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "boardingG24/transfer.mp4": {
+      "build": "fdcee648196cd3a38da2",
+      "sha256": "3468a3ba7578ea3052973416f0a9f0ebc8591977a7f5d49fc48121bae04891df",
+      "engine": "chromium",
+      "trigger": "transfer",
+      "figure": "natural",
+      "mode": "G",
+      "car": "articulated"
+    },
+    "closeEye25/transfer.mp4": {
+      "build": "e6a68c16ff2f8a3d9254",
+      "sha256": "3df0053de75f7cf1e240aff645d0e0cd333af6a970a7623c46a9c9674813575b",
+      "engine": "chromium",
+      "trigger": "transfer",
+      "figure": "natural",
+      "mode": "H",
+      "car": "exchange"
+    },
+    "bodyStroke24/crash.mp4": {
+      "build": "8c72d7fdb64c94c19192",
+      "sha256": "661f20a5773d6ee0235694ffcd79698b5426670802b60f7742190c7ca59fbfcd",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "natural",
+      "mode": "F",
+      "car": "articulated"
+    },
+    "shiftVan25/crash.mp4": {
+      "build": "e6a68c16ff2f8a3d9254",
+      "sha256": "128bd4d03a9e1385a389625ee5832c19c9517a005cadfefec4395f3fe0729fd5",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "natural",
+      "mode": "H",
+      "car": "exchange"
+    },
+    "trailMount24/road.mp4": {
+      "build": "7a5bc2c891af0ac6ee4d",
+      "sha256": "0fd3fc82498d24443ce454cfcebca8e18db6c525f2e8e69f1e892504db7794ef",
+      "engine": "chromium",
+      "trigger": "road",
+      "figure": "natural",
+      "mode": "F",
+      "car": "articulated"
+    },
+    "roadHeld25/road.mp4": {
+      "build": "e6a68c16ff2f8a3d9254",
+      "sha256": "c5daf792dfa169506e302bd894e4e9858230cc0cd7b44463d5c8f931e09be5f2",
+      "engine": "chromium",
+      "trigger": "road",
+      "figure": "natural",
+      "mode": "H",
+      "car": "exchange"
+    },
+    "priorPunch25/chain.mp4": {
+      "build": "babe20b105e06fb5a37b",
+      "sha256": "67c7769d81a318cefe930f78f07ce03e50fb93c41290ce8334b3760de5ef9134",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "testStrike25/chain.mp4": {
+      "build": "c1a2d2a9c3a9530886d4",
+      "sha256": "1b9eac72a1b726cdb444bef47125737e48bad836bd234c92d8571e8840039a97",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "natural",
+      "mode": "H"
+    }
+  },
+  "blindAssignments": {
+    "river825": {
+      "stop-X.mp4": [
+        "priorStop25/brake.mp4",
+        "868a4d734326bb8159c641c54fa5df05fdfbac17f1413cae6e734346df364903"
+      ],
+      "stop-J.mp4": [
+        "firstStop25/brake.mp4",
+        "103197e7f4502e55ca3421085a8a2753a7cf8beb104792a9b744c852b75a2a1e"
+      ],
+      "gait-X.mp4": [
+        "stableG24/shuttle.mp4",
+        "b4587b7b66800fa0ee50fbb393d1279b153df686443e1086c0e32ffa8871f29f"
+      ],
+      "gait-J.mp4": [
+        "impulseWalk25/shuttle.mp4",
+        "681e1167b1980fcc01281b7e0f1c316ef182219ea9b05462b59b1066b68967f7"
+      ],
+      "load-X.mp4": [
+        "boardingG24/transfer.mp4",
+        "3468a3ba7578ea3052973416f0a9f0ebc8591977a7f5d49fc48121bae04891df"
+      ],
+      "load-J.mp4": [
+        "closeEye25/transfer.mp4",
+        "3df0053de75f7cf1e240aff645d0e0cd333af6a970a7623c46a9c9674813575b"
+      ],
+      "hit-X.mp4": [
+        "bodyStroke24/crash.mp4",
+        "661f20a5773d6ee0235694ffcd79698b5426670802b60f7742190c7ca59fbfcd"
+      ],
+      "hit-J.mp4": [
+        "shiftVan25/crash.mp4",
+        "128bd4d03a9e1385a389625ee5832c19c9517a005cadfefec4395f3fe0729fd5"
+      ],
+      "street-X.mp4": [
+        "trailMount24/road.mp4",
+        "0fd3fc82498d24443ce454cfcebca8e18db6c525f2e8e69f1e892504db7794ef"
+      ],
+      "street-J.mp4": [
+        "roadHeld25/road.mp4",
+        "c5daf792dfa169506e302bd894e4e9858230cc0cd7b44463d5c8f931e09be5f2"
+      ],
+      "punch-X.mp4": [
+        "priorPunch25/chain.mp4",
+        "67c7769d81a318cefe930f78f07ce03e50fb93c41290ce8334b3760de5ef9134"
+      ],
+      "punch-J.mp4": [
+        "testStrike25/chain.mp4",
+        "1b9eac72a1b726cdb444bef47125737e48bad836bd234c92d8571e8840039a97"
+      ]
+    },
+    "lagoon825": {
+      "stop-K.mp4": [
+        "priorStop25/brake.mp4",
+        "868a4d734326bb8159c641c54fa5df05fdfbac17f1413cae6e734346df364903"
+      ],
+      "stop-Z.mp4": [
+        "firstStop25/brake.mp4",
+        "103197e7f4502e55ca3421085a8a2753a7cf8beb104792a9b744c852b75a2a1e"
+      ],
+      "gait-K.mp4": [
+        "stableG24/shuttle.mp4",
+        "b4587b7b66800fa0ee50fbb393d1279b153df686443e1086c0e32ffa8871f29f"
+      ],
+      "gait-Z.mp4": [
+        "impulseWalk25/shuttle.mp4",
+        "681e1167b1980fcc01281b7e0f1c316ef182219ea9b05462b59b1066b68967f7"
+      ],
+      "load-K.mp4": [
+        "boardingG24/transfer.mp4",
+        "3468a3ba7578ea3052973416f0a9f0ebc8591977a7f5d49fc48121bae04891df"
+      ],
+      "load-Z.mp4": [
+        "closeEye25/transfer.mp4",
+        "3df0053de75f7cf1e240aff645d0e0cd333af6a970a7623c46a9c9674813575b"
+      ],
+      "hit-K.mp4": [
+        "bodyStroke24/crash.mp4",
+        "661f20a5773d6ee0235694ffcd79698b5426670802b60f7742190c7ca59fbfcd"
+      ],
+      "hit-Z.mp4": [
+        "shiftVan25/crash.mp4",
+        "128bd4d03a9e1385a389625ee5832c19c9517a005cadfefec4395f3fe0729fd5"
+      ],
+      "street-K.mp4": [
+        "trailMount24/road.mp4",
+        "0fd3fc82498d24443ce454cfcebca8e18db6c525f2e8e69f1e892504db7794ef"
+      ],
+      "street-Z.mp4": [
+        "roadHeld25/road.mp4",
+        "c5daf792dfa169506e302bd894e4e9858230cc0cd7b44463d5c8f931e09be5f2"
+      ],
+      "punch-K.mp4": [
+        "priorPunch25/chain.mp4",
+        "67c7769d81a318cefe930f78f07ce03e50fb93c41290ce8334b3760de5ef9134"
+      ],
+      "punch-Z.mp4": [
+        "testStrike25/chain.mp4",
+        "1b9eac72a1b726cdb444bef47125737e48bad836bd234c92d8571e8840039a97"
+      ]
+    }
+  }
+}

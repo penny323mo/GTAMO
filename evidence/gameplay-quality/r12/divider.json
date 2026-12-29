@@ -1,0 +1,618 @@
+{
+  "evidence": "Mac browser. Submission timing in ms, not scanout. Videos encoded 25 fps, real time. No iPhone, acceptance or score implied. Failed attempts retained.",
+  "comparison": "One route. Entry and return use opposite directions. Compare within each crossing, not wall clock over subsequent approaches. The solution removes unsafe views but both independent critics prefer the older timing. Rejected long arc.",
+  "clips": {
+    "oldSides28": {
+      "build": "ee3fbab89677ba061d29",
+      "manifest": "ae4fd7addebaefd16e1ee0c37cee1cb0c5e34b3fa17857e93ab25c7bfe318478",
+      "engine": "chromium",
+      "action": "median",
+      "evidenceSha": "1d6e30f4c7e4fb515629e37c2b4d4d59435d6692109df6dbe81c2bee581c78bc",
+      "scenarioPassed": true,
+      "duration": 31.769,
+      "count": 1908,
+      "submittedHz": 60.027,
+      "p50": 16.7,
+      "p95": 18.3,
+      "p99": 18.7,
+      "worst": 21.2,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 20,
+      "inputs": 91,
+      "untrusted": 0,
+      "sourceSha": "775ceb6d70393344562996847030876f18c1e718baec4bf287346e36643a2364",
+      "path": "afterlight/output/playwright/oldSides28/median.mp4",
+      "durationEncoded": 34.84,
+      "contact": {
+        "item": "N-can-24.48",
+        "target": 1181122989,
+        "held": 8,
+        "thrown": 90,
+        "hit": 104,
+        "first": 104,
+        "count": 1,
+        "measured": 1,
+        "cloth": 1,
+        "life": 52,
+        "receiver": 1181122989,
+        "trusted": true
+      },
+      "peakHits": 1,
+      "hit": {
+        "age": 1.6999999999999988,
+        "submissionMs": 21.2,
+        "after": 52,
+        "air": 6,
+        "kind": "throw",
+        "attachedTriangles": 12,
+        "skinCorrectionM": 2.7713114091498e-9,
+        "firstSeenOnImpact": true
+      },
+      "shots": [
+        {
+          "from": 615,
+          "first": 618,
+          "to": 657,
+          "x": -2.547988003003411,
+          "z": -10.559999138754051,
+          "startSpeed": 5.086954236030581,
+          "endX": -7.270389819401316,
+          "endZ": -10.559998985554127,
+          "sec": 0.7000000000000348,
+          "take": [],
+          "peakCameraStepM": 0.4217,
+          "atFrame": 649,
+          "invalidCamera": 2
+        },
+        {
+          "from": 812,
+          "first": 815,
+          "to": 854,
+          "x": -6.689372408887721,
+          "z": -10.55501853769232,
+          "startSpeed": 0.018230806940800676,
+          "endX": -2.9340174134413246,
+          "endZ": -10.554100209592377,
+          "sec": 0.7000000000000348,
+          "take": [],
+          "peakCameraStepM": 3.3404,
+          "atFrame": 845,
+          "invalidCamera": 6
+        },
+        {
+          "from": 1071,
+          "first": 1074,
+          "to": 1113,
+          "x": -2.5471634205023292,
+          "z": -10.551166742127249,
+          "startSpeed": 5.0869560241701315,
+          "endX": -7.270351820770884,
+          "endZ": -10.551168099318712,
+          "sec": 0.6999999999999602,
+          "take": [],
+          "peakCameraStepM": 0.3721,
+          "atFrame": 1105,
+          "invalidCamera": 2
+        },
+        {
+          "from": 1241,
+          "first": 1244,
+          "to": 1283,
+          "x": -7.531055650586495,
+          "z": -10.5511684749005,
+          "startSpeed": 5.086955130100361,
+          "endX": -2.8508109626418445,
+          "endZ": -10.551167497824762,
+          "sec": 0.6999999999999602,
+          "take": [],
+          "peakCameraStepM": 1.3478,
+          "atFrame": 1275,
+          "invalidCamera": 2
+        },
+        {
+          "from": 1517,
+          "first": 1520,
+          "to": 1559,
+          "x": -3.4318353643320734,
+          "z": -10.557579578220334,
+          "startSpeed": 0.02121724144081123,
+          "endX": -7.187191867371439,
+          "endZ": -10.558636395781305,
+          "sec": 0.6999999999999602,
+          "take": [],
+          "peakCameraStepM": 0.6222,
+          "atFrame": 1528,
+          "invalidCamera": 6
+        },
+        {
+          "from": 1699,
+          "first": 1702,
+          "to": 1741,
+          "x": -7.489275040556095,
+          "z": -10.562022523095438,
+          "startSpeed": 5.086957812309265,
+          "endX": -2.8508572303544497,
+          "endZ": -10.562022567245428,
+          "sec": 0.6999999999999602,
+          "take": [],
+          "peakCameraStepM": 4.049,
+          "atFrame": 1733,
+          "invalidCamera": 2
+        }
+      ],
+      "worstCameraM": 4.049
+    },
+    "bothSides28": {
+      "build": "ffac85cd1e2e7a625d6e",
+      "manifest": "9d6bade68e5e6679ca0aca2d31d037cb2f3de5eb222ec8b7f3f8e433781fb3bf",
+      "engine": "chromium",
+      "action": "median",
+      "evidenceSha": "76f40c7133dbeaef77d712209feda20e5485cef85d71ef47101e5e4929cb81e4",
+      "scenarioPassed": true,
+      "duration": 34.864,
+      "count": 2094,
+      "submittedHz": 60.033,
+      "p50": 16.7,
+      "p95": 17.2,
+      "p99": 17.8,
+      "worst": 21.1,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 89,
+      "untrusted": 0,
+      "sourceSha": "c33f140fed2f98479114123dac3b6e554144909a742fafb73abaf76c450ff019",
+      "path": "afterlight/output/playwright/bothSides28/median.mp4",
+      "durationEncoded": 37.92,
+      "contact": {
+        "item": "N-can-24.48",
+        "target": 1181122989,
+        "held": 9,
+        "thrown": 91,
+        "hit": 105,
+        "first": 105,
+        "count": 1,
+        "measured": 1,
+        "cloth": 1,
+        "life": 52,
+        "receiver": 1181122989,
+        "trusted": true
+      },
+      "peakHits": 1,
+      "hit": {
+        "age": 1.7166666666666655,
+        "submissionMs": 21.1,
+        "after": 52,
+        "air": 6,
+        "kind": "throw",
+        "attachedTriangles": 12,
+        "skinCorrectionM": 7.980395487123253e-9,
+        "firstSeenOnImpact": true
+      },
+      "shots": [
+        {
+          "from": 616,
+          "first": 619,
+          "to": 696,
+          "x": -2.547988003003411,
+          "z": -10.559999138754051,
+          "startSpeed": 5.086954236030581,
+          "endX": -7.196904455777258,
+          "endZ": -10.559998987938055,
+          "sec": 1.3333333333333997,
+          "take": [],
+          "peakCameraStepM": 0.2181,
+          "atFrame": 647,
+          "invalidCamera": 0
+        },
+        {
+          "from": 858,
+          "first": 861,
+          "to": 946,
+          "x": -6.689364679637947,
+          "z": -10.553243723508636,
+          "startSpeed": 0.022706260593289607,
+          "endX": -2.933873777818235,
+          "endZ": -10.552491012156041,
+          "sec": 1.4666666666667396,
+          "take": [],
+          "peakCameraStepM": 0.1742,
+          "atFrame": 924,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1163,
+          "first": 1166,
+          "to": 1243,
+          "x": -2.545945805106612,
+          "z": -10.552491447847064,
+          "startSpeed": 5.086956024170059,
+          "endX": -7.1942169038395605,
+          "endZ": -10.552492524359135,
+          "sec": 1.3333333333332575,
+          "take": [],
+          "peakCameraStepM": 0.1253,
+          "atFrame": 1176,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1382,
+          "first": 1385,
+          "to": 1464,
+          "x": -7.479632919030564,
+          "z": -10.552492897791476,
+          "startSpeed": 5.08695513010031,
+          "endX": -2.9330803608338556,
+          "endZ": -10.552492202107207,
+          "sec": 1.366666666666589,
+          "take": [],
+          "peakCameraStepM": 0.0939,
+          "atFrame": 1385,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1709,
+          "first": 1712,
+          "to": 1797,
+          "x": -3.4318391585641166,
+          "z": -10.558836717410781,
+          "startSpeed": 0.0218153370107371,
+          "endX": -7.18733180643153,
+          "endZ": -10.559565793476768,
+          "sec": 1.4666666666665833,
+          "take": [],
+          "peakCameraStepM": 0.1805,
+          "atFrame": 1739,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1937,
+          "first": 1940,
+          "to": 2018,
+          "x": -7.490487045171676,
+          "z": -10.559565202391859,
+          "startSpeed": 5.0869578123093,
+          "endX": -2.880638997914275,
+          "endZ": -10.559564666835628,
+          "sec": 1.3499999999999233,
+          "take": [],
+          "peakCameraStepM": 0.1693,
+          "atFrame": 1983,
+          "invalidCamera": 0
+        }
+      ],
+      "worstCameraM": 0.2181
+    },
+    "bothKit28": {
+      "build": "ffac85cd1e2e7a625d6e",
+      "manifest": "9d6bade68e5e6679ca0aca2d31d037cb2f3de5eb222ec8b7f3f8e433781fb3bf",
+      "engine": "webkit",
+      "action": "median",
+      "evidenceSha": "097660262351b97b61c7a1167fdb7d01b3475a7aaf7982085f5b30bec437b187",
+      "scenarioPassed": true,
+      "duration": 33.016,
+      "count": 1985,
+      "submittedHz": 60.092,
+      "p50": 17,
+      "p95": 23,
+      "p99": 26,
+      "worst": 35,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 98,
+      "untrusted": 0,
+      "sourceSha": "4d3d2f6882871d6de62d65065354324331fb2cabed46820ac3f9a792d2228cd5",
+      "path": "afterlight/output/playwright/bothKit28/median.mp4",
+      "durationEncoded": 36.64,
+      "contact": {
+        "item": "N-can-24.48",
+        "target": 1181122989,
+        "held": 35,
+        "thrown": 119,
+        "hit": 131,
+        "first": 131,
+        "count": 1,
+        "measured": 1,
+        "cloth": 1,
+        "life": 52,
+        "receiver": 1181122989,
+        "trusted": true
+      },
+      "peakHits": 1,
+      "hit": {
+        "age": 2.116666666666664,
+        "submissionMs": 18,
+        "after": 52,
+        "air": 6,
+        "kind": "throw",
+        "attachedTriangles": 18,
+        "skinCorrectionM": 8.160667410890907e-9,
+        "firstSeenOnImpact": true
+      },
+      "shots": [
+        {
+          "from": 648,
+          "first": 649,
+          "to": 723,
+          "x": -2.56197633582633,
+          "z": -10.735429524067113,
+          "startSpeed": 4.98817131894708,
+          "endX": -7.19613677135203,
+          "endZ": -10.766036004452472,
+          "sec": 1.2500000000000622,
+          "take": [],
+          "peakCameraStepM": 0.2244,
+          "atFrame": 676,
+          "invalidCamera": 0
+        },
+        {
+          "from": 883,
+          "first": 884,
+          "to": 969,
+          "x": -6.6906865042910795,
+          "z": -10.859147398112837,
+          "startSpeed": 0.039225132854956705,
+          "endX": -2.9354470769635554,
+          "endZ": -10.90453157199301,
+          "sec": 1.433333333333394,
+          "take": [],
+          "peakCameraStepM": 0.3207,
+          "atFrame": 935,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1139,
+          "first": 1140,
+          "to": 1213,
+          "x": -2.543168412218165,
+          "z": -11.044270577506557,
+          "startSpeed": 5.090541260921751,
+          "endX": -7.254726738016416,
+          "endZ": -11.14856842322917,
+          "sec": 1.2333333333332632,
+          "take": [],
+          "peakCameraStepM": 0.1326,
+          "atFrame": 1149,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1338,
+          "first": 1339,
+          "to": 1414,
+          "x": -7.5081254798446935,
+          "z": -11.274046848557935,
+          "startSpeed": 5.031450277114998,
+          "endX": -2.9267694349859994,
+          "endZ": -11.319780127866414,
+          "sec": 1.2666666666665947,
+          "take": [],
+          "peakCameraStepM": 0.095,
+          "atFrame": 1372,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1613,
+          "first": 1614,
+          "to": 1699,
+          "x": -3.435520439250922,
+          "z": -11.411869188148392,
+          "startSpeed": 0.05406477626196086,
+          "endX": -7.190945345977525,
+          "endZ": -11.436672027918949,
+          "sec": 1.4333333333332519,
+          "take": [],
+          "peakCameraStepM": 0.1694,
+          "atFrame": 1637,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1833,
+          "first": 1834,
+          "to": 1909,
+          "x": -7.517424069064873,
+          "z": -11.508386852546582,
+          "startSpeed": 5.1329574554547595,
+          "endX": -2.924496562754939,
+          "endZ": -11.563894956346676,
+          "sec": 1.2666666666665947,
+          "take": [],
+          "peakCameraStepM": 0.1707,
+          "atFrame": 1873,
+          "invalidCamera": 0
+        }
+      ],
+      "worstCameraM": 0.3207
+    }
+  },
+  "review": [
+    {
+      "binding": {
+        "leap-U.mp4": [
+          "oldSides28/median.mp4",
+          "1d6e30f4c7e4fb515629e37c2b4d4d59435d6692109df6dbe81c2bee581c78bc"
+        ],
+        "leap-K.mp4": [
+          "bothSides28/median.mp4",
+          "76f40c7133dbeaef77d712209feda20e5485cef85d71ef47101e5e4929cb81e4"
+        ]
+      },
+      "finding": {
+        "reviewer": "lotus1227",
+        "labels": [
+          "K",
+          "U"
+        ],
+        "scope": "獨立 leap-K／leap-U，兩片均以 1× 原速重播，4Hz 全段及重點 25fps 連續影格，核對各自 CSV。時間為影片時間；開頭約 2–3 秒載入，CSV playTime 自可玩狀態起算。",
+        "rating": {
+          "A08": [
+            2,
+            3
+          ]
+        },
+        "evidence": {
+          "crossing": "兩邊均六次成功往返中央綠化帶。CSV 六段 vault：K 每次 1.266–1.399 秒，U 每次 0.632–0.633 秒；K 最長速度約 5.64 m/s，U 約 6.98 m/s。影片 00:12–00:14 同次跨越，U 已下到路面接續跑，K 仍在綠化帶上維持屈膝姿勢；00:22–00:23 及 00:31–00:32 重現。K 影片約 37.9 秒，U 約 34.8 秒；不能把影片總長差全歸因於單一跨越。",
+          "camera": "00:16–00:19 及 00:25–00:28 兩邊均有玩家手動環視，CSV 兩次 cameraDeg 同樣約 78.31→154.63→78.31；不同影片時刻主要由跨越流程快慢造成。自動跟隨基本保持人入畫，但貼近綠化帶時較高視角會弱化腳與障礙距離；沒有證據指出其中一邊鏡頭實作較好。",
+          "landing_contact": "00:12–00:14：K 落在綠化帶上後有長停頓，膝蓋彎曲但手沒有明確承重，鞋底與綠化面接觸含糊。U 跨越及出障較乾脆，惟落到路面後缺可讀的屈膝吸震，腳影和鞋底偶有滑移；00:22–00:24 同樣可見。",
+          "control": "兩邊 Space 在 CSV 均觸發 vault；未見失敗按鍵。U 喺每次較短鎖定後更早回到跑動，對反覆跨越更易保持方向和節奏。K 的較長姿勢讓動作可讀，但 00:13、00:17、00:22、00:31 多次似在障礙上停住，輸入回復感較慢。此為動作佔用時間差，不能當作輸入延遲測量。",
+          "naturalness": "U 短快版本較接近連續街頭跑動，K 長慢版本有較清楚起勢與跨步輪廓，卻因停頓顯得失重；U 快速出障亦略有彈跳、欠落地重量。兩者均未到流暢可信。"
+        },
+        "decision": "此獨立跨越樣本選 U 作下一輪控制節奏基礎；A08 K=2、U=3。U 仍需修接地與障礙物接觸，不能以速度提升宣稱自然度或整體玩法達標。",
+        "priorities": [
+          "先保留 U 約 0.63 秒跨越的控制回復，再加明確踏地及短促屈膝吸震；避免 K 約 1.3 秒的懸停。",
+          "讓腳和綠化帶／欄邊有一致高度、支撐和離地時點，檢查 00:12–00:14、00:22–00:24、00:31–00:32 的連續影格。",
+          "近障礙與手動環視下保持角色、落點和障礙邊緣同時可見；同輸入、同路線再次錄原速配對片。"
+        ],
+        "limits": "只有預錄約 35–38 秒影片與 CSV；沒有實際玩家主觀操控、runtime frame-time、長時穩定性或實體 iPhone 證據。兩片動作快慢不同，按同影片時間並排時會落在不同階段，已按 CSV 事件和各自完整片段核對。"
+      }
+    },
+    {
+      "binding": {
+        "leap-G.mp4": [
+          "oldSides28/median.mp4",
+          "1d6e30f4c7e4fb515629e37c2b4d4d59435d6692109df6dbe81c2bee581c78bc"
+        ],
+        "leap-C.mp4": [
+          "bothSides28/median.mp4",
+          "76f40c7133dbeaef77d712209feda20e5485cef85d71ef47101e5e4929cb81e4"
+        ]
+      },
+      "finding": {
+        "reviewer": "topaz1227",
+        "labels": [
+          "C",
+          "G"
+        ],
+        "scene": "leap",
+        "rows": {
+          "A08": [
+            2,
+            3,
+            "leap sim10.27–11.57s 首次跨花槽；六次 C vault 均約1.28–1.42s，G 均0.65s。G 跨越更利落、能更快接跑，C 在空中及障礙上停留較久；兩版落地緩衝仍薄。"
+          ],
+          "A06": [
+            2,
+            2,
+            "leap sim10.27–11.57s、C sim14.32–15.73s／G sim13.55–14.20s：腳底與花槽頂、路面的接觸點欠明確，G 離地及落地更快但仍似滑過邊緣。"
+          ],
+          "A07": [
+            2,
+            3,
+            "leap C sim10.28–11.57s 後轉 walk；G sim10.27–10.92s 後直接 run，第三至第六次亦保持較順的跑跨跑連接。兩版上身擺動仍較單一。"
+          ],
+          "D01": [
+            2,
+            2,
+            "leap sim10–24s：轉向及跨越時鏡頭大致維持角色可見，轉 180 度時畫面跟隨稍遲，兩版無清楚優劣。"
+          ],
+          "D05": [
+            2,
+            3,
+            "leap 首次 Space 均在 sim10.27s 左右且動作即起；G vault 約0.65s 後恢復跑動，C 要約1.28s，較長強制動作降低控制連續性。未量測按鍵延遲。"
+          ],
+          "naturalness": [
+            2,
+            3,
+            "leap sim10–29s：G 六次跨越節奏較貼近短障礙，C 多次在花槽上方懸停；G 仍缺腳掌落點、膝髖吸震及軀幹重量，所以只屬可玩但生硬。"
+          ]
+        },
+        "measurements": {
+          "vault_count": [
+            6,
+            6
+          ],
+          "vault_duration_seconds_C": [
+            1.283,
+            1.417,
+            1.283,
+            1.317,
+            1.417,
+            1.3
+          ],
+          "vault_duration_seconds_G": [
+            0.65,
+            0.65,
+            0.65,
+            0.65,
+            0.65,
+            0.65
+          ],
+          "space_input_ids_both": [
+            7,
+            10,
+            14,
+            17,
+            21,
+            24
+          ],
+          "first_vault_sim_start_C": 10.283,
+          "first_vault_sim_start_G": 10.267
+        },
+        "decision": "G 在同類輸入及六次重複跨越下，比 C 更快恢復移動，跨越與操作連續性有可信改善；畫面仍未達流暢可信，落腳、吸震、骨盆重量及鏡頭轉向要再修。優先保留 G 的短跨越時長，補足明確踩踏／落地姿態；用固定視角及更多障礙高度重測，勿只再加快動作。",
+        "note": "leap C/G 先各以1×原速播放，逐片4Hz全段巡檢，並用原生25fps連續影格核對跨越；同時讀配對 CSV。時間均為 simTime，片頭有約2–3秒載入。C 錄屏約37.92s，G 約34.84s；相同六次跨越更快完成解釋大部分總長差異，不能當效能證據。鏡頭及地面接觸只按可見畫面評，無裝置身份或實體 iPhone 結論。"
+      }
+    }
+  ],
+  "journey": {
+    "journeyK28": {
+      "build": "ffac85cd1e2e7a625d6e",
+      "manifest": "9d6bade68e5e6679ca0aca2d31d037cb2f3de5eb222ec8b7f3f8e433781fb3bf",
+      "engine": "chromium",
+      "action": "circuit",
+      "evidenceSha": "a26246b0861f4c00e78d93651ade6bbfb0b802653ad0bb04ab0b5ff1c8828a8f",
+      "scenarioPassed": true,
+      "duration": 185.779,
+      "count": 11149,
+      "submittedHz": 60.007,
+      "p50": 16.7,
+      "p95": 17.9,
+      "p99": 18.7,
+      "worst": 32.6,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 1091,
+      "untrusted": 0,
+      "sourceSha": "baa8587aed916b89ac4facf64acfb9056794dc717ec22b3c3ff8fa6ec2198baf",
+      "path": "afterlight/output/playwright/journeyK28/circuit.mp4",
+      "durationEncoded": 189.6
+    }
+  },
+  "watched": [
+    {
+      "samples": 153,
+      "last": [
+        [
+          34.84,
+          1,
+          871,
+          1,
+          true,
+          38012.09999999404
+        ],
+        [
+          37.92,
+          1,
+          948,
+          1,
+          true,
+          38012.20000000298
+        ]
+      ]
+    },
+    {
+      "samples": 772,
+      "last": [
+        [
+          189.6,
+          1,
+          4740,
+          0,
+          true,
+          189697
+        ]
+      ]
+    }
+  ]
+}

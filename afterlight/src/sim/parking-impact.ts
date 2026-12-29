@@ -105,6 +105,7 @@ export class ParkingImpact {
     if(!car.speed&&car.stoppedFor&&approach< -2.3){
       const slip=along*b.v-side*b.u
       b.contact!.hit(b,yaw,along,side,0,-approach,slip,1,1/60,x,z)
+      if(b.cage?.loading)b.contact!.step(b,x,z,yaw,(1-t)/60)
     }else if(closing>0){
       const kg=car.kind==='bus'?11000:car.kind==='bike'?215:1350
       // A route car has only one permitted degree of freedom. Transfer the
@@ -123,8 +124,9 @@ export class ParkingImpact {
       b.contact!.cancel()
     }
     if(closing>2.3)this.recovering=true
-    this.trafficPose={x,z,speed:b.u,yaw}
-    return b.u
+    if(b.cage?.frameImpulse)b.normalImpulse=b.cage.frameImpulse
+    this.trafficPose={x,z,speed:b.driverSpeed,yaw}
+    return b.driverSpeed
   }
   advance(physics:Physics,m:Motor,h:number,wet:number){
     let changed=false
@@ -217,7 +219,7 @@ export class ParkingImpact {
     b.contact?.cancel()
     b.normalImpulse=jn
     b.sprung!.accept(fraction)
-    b.sprung!.strike(jn,along,side,closing)
+    b.sprung!.strike(jn,along,side,closing,absorbedJ)
     if(closing>2.3)this.recovering=true
     Object.assign(this.last,{seed:binding.seed,closing,normal:jn,friction:jt,lever:an,otherLever:bn,
       energyIn,energyOut,absorbedJ,otherSpeed:Math.hypot(s.vx,s.vz),otherSpin:s.spin,blocked:false})

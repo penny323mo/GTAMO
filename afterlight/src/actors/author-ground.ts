@@ -1,5 +1,5 @@
 import {Quaternion,Vector3,type Matrix4,type Object3D,type SkinnedMesh} from 'three'
-import {motionLevel,motionStride} from './cmu-blend.ts'
+import {briskWeight,motionLevel,motionStride,sprintSupport} from './cmu-blend.ts'
 import type {Motion} from './locomotion.ts'
 import {figureSurface} from './figure-adapter.ts'
 import type {PersonState} from './person.ts'
@@ -23,7 +23,7 @@ export function authorStride(run:number,ratio:number){
 }
 
 /** Time and actual displacement only. No procedural leg or travel layer. */
-export function authorClock(m:Motion,state:PersonState,root:Object3D,ratio:number,paired=false){
+export function authorClock(m:Motion,state:PersonState,root:Object3D,ratio:number,paired=false,walking=false,racing=false){
   root.updateWorldMatrix(true,false)
   const e=root.matrixWorld.elements,yaw=Math.atan2(e[8],e[10])
   const elapsed=state.time-m.time,seek=state.phase!==undefined&&!state.lockFeet
@@ -39,7 +39,14 @@ export function authorClock(m:Motion,state:PersonState,root:Object3D,ratio:numbe
   // physical stance through a standing pivot. Combat owns its own facing.
   const before=m.yaw,turn=wrap(yaw+m.slide-before)
   const limited=dt&&(moving||m.activity>0)&&!state.reacting&&!state.ready
-  const rotation=limited?clamp(turn,-10.2*dt,10.2*dt):turn
+  const clip=state.groundTravel?.clip
+  if(!dt||!moving||clip&&clip!=='B15'||state.ready||state.reacting)m.walkPivotUntil=-Infinity
+  // A new reversal can meet both soles on the ground. Give the trailing
+  // toe this first tick to peel off before crossing the centre line.
+  const about=walking&&limited&&clip==='B15'
+  const enter=about&&state.time>=m.walkPivotUntil
+  const angle=enter&&m.phase%.5<.025?Math.min(.078,10.2*dt):10.2*dt
+  const rotation=limited?clamp(turn,-angle,angle):turn
   m.turnRate=dt?rotation/dt:0
   m.yawOffset=wrap(m.slide+rotation-turn);m.yaw=yaw+m.yawOffset
   const projection=dx*Math.sin(yaw)+dz*Math.cos(yaw)
@@ -50,23 +57,29 @@ export function authorClock(m:Motion,state:PersonState,root:Object3D,ratio:numbe
   if(start||!dt)m.startTime=state.time
   if(stop||!dt)m.stopTime=state.time-(dt?0:1)
   const size=m.scale.z*ratio
-  const switchRun=moving?(paired?motionLevel(speed):smooth((speed-2.23)/2.74)):m.runMix
   // Shorten the visible step while the feet face across the actual
   // translation. Travel speed and root position still belong to Walker.
   if(dt&&Math.abs(m.turnRate)>3.5)m.pivotUntil=m.time+.33
   else if(!dt)m.pivotUntil=-Infinity
+  if(about)m.walkPivotUntil=m.time+.5
+  const straight=walking&&(m.time>=m.pivotUntil||m.time<m.walkPivotUntil)
+  const switchRun=moving?(paired?motionLevel(speed,straight):smooth((speed-2.23)/2.74)):m.runMix
   const parallel=dx*Math.sin(before+rotation)+dz*Math.cos(before+rotation)
   const lateral=previous>.00001&&m.time<m.pivotUntil?Math.min(clamp(parallel/previous,.43,1),1-.48*smooth(Math.abs(m.turnRate)/10.2)):1
   const amount=moving?clamp(speed/1.16,.32,1):0
   m.runMix=dt?step(m.runMix,switchRun,dt*6):switchRun
   m.activity=dt?step(m.activity,amount*lateral,dt*(moving?7.4:5.6)):amount
   if(paired&&(!dt||start))m.secondStep=false
-  const length=paired?motionStride(m.secondStep,m.runMix,size):authorStride(m.runMix,size)
+  const length=paired?motionStride(m.secondStep,m.runMix,size,straight?speed:undefined,racing):authorStride(m.runMix,size)
   const stride=length*Math.max(.41,amount)
   const distance=previous>.000001?previous:speed*dt
   const arc=dt&&limited?Math.abs(rotation)*blend(1/Math.PI,.10,m.runMix):0
   const advance=(moving?Math.hypot(distance/stride,arc):dt*.62*m.activity)*m.forward
-  const at=state.phase??(!dt?state.time*speed/stride:start?.255:m.phase+advance)
+  // Begin inside the loaded half of the stride, retaining its early
+  // or late support. The controller still owns all translation and yaw.
+  const half=m.L.planted!==m.R.planted?(m.L.planted?0:.5):m.phase>=.5?.5:0
+  const sync=enter?half+.095+.30*(m.phase%.5):m.phase
+  const at=state.phase??(!dt?state.time*speed/stride:start?.255:sync+advance)
   if(paired&&dt&&!start&&state.phase===undefined&&Math.abs(Math.floor(at))%2===1)m.secondStep=!m.secondStep
   m.phase=cycle(at)
   m.cadence=moving?speed/stride:0
@@ -140,6 +153,7 @@ class Contact {
   readonly toes=new Quaternion()
   readonly normal=new Vector3(0,1,0)
   readonly previous=new Vector3()
+  readonly launchOffset=new Vector3()
   readonly priorFoot=new Quaternion()
   readonly priorToe=new Quaternion()
   readonly residual=new Vector3()
@@ -229,7 +243,7 @@ class Contact {
   lastPatch?:Marker
   touch=0
   leave=0
-  plan(m:Motion,recorded:boolean){
+  plan(m:Motion,recorded:boolean,walking:boolean,racing:boolean){
     const a=this.leg,s=a.side,body=m.yaw
     this.transverse.set(a.s*Math.cos(m.yawOffset),0,-a.s*Math.sin(m.yawOffset))
     this.releasedAcross=false;this.settle=0
@@ -238,7 +252,10 @@ class Contact {
     const run=m.runMix,phase=cycle(m.phase+(s==='R'?.5:0))
     // CMU phase zero is the measured first low-speed contact. A second
     // delayed strike here would place the heel behind its support patch.
-    const touch=this.touch=recorded?0:blend(-.008,.026,run),leave=this.leave=blend(.512,.247,run)
+    // The brisk walk carries the trailing toe for two to three additional
+    // source samples after heel strike. Never extend the sprint stance.
+    const overlap=walking&&(m.time>=m.pivotUntil||m.time<m.walkPivotUntil)?.013*briskWeight(m.speed):0
+    const touch=this.touch=recorded?0:blend(-.008,.026,run),leave=this.leave=blend(.512+overlap,racing?sprintSupport(m.secondStep,s==='L',run):.247,run)
     const localPhase=cycle(phase-touch)+touch
     this.lastPhase=this.phase;this.phase=localPhase
     if(!m.elapsed||localPhase<this.lastPhase||localPhase>=leave||m.time>=m.pivotUntil||m.time-this.lastBreak>.042)this.blocked=false
@@ -267,8 +284,17 @@ class Contact {
       }
     }
   }
+  brakeLanding(m:Motion){
+    if(this.held&&this.wasLoaded)return
+    // The take travels farther than Walker after its front foot lands.
+    // Project the heel into the stopping frame before fixing it to the road.
+    const ahead=temp.set(Math.sin(m.yawOffset),0,Math.cos(m.yawOffset))
+    const offset=this.ankle.dot(ahead)-this.hip.dot(ahead)
+    const room=(.115+Math.min(.13,m.speed*m.speed/(2*30)))/m.scale.z
+    this.ankle.addScaledVector(ahead,clamp(offset,-room,room)-offset)
+  }
   private rocker=0
-  private stepReach(m:Motion,state:PersonState,patch:Marker){
+  private stepReach(m:Motion,state:PersonState,patch:Marker,startingTurn:boolean){
     const x=this.ankle.x-this.base.x,z=this.ankle.z-this.base.z
     const r=this.leg.thighLength+this.leg.shinLength-.00025
     const forward=x*Math.sin(m.yawOffset)+z*Math.cos(m.yawOffset)
@@ -304,8 +330,12 @@ class Contact {
     const pitch=clamp(prior+(deficit-.034)/.18,0,.90)
     this.rocker=Math.max(this.rocker,pitch)
     if(!this.rocker||prior>=this.rocker)return patch
-    this.foot.copy(this.flat).multiply(turn.setFromAxisAngle(acrossSole,this.rocker))
-    this.toes.copy(this.flat).multiply(turn.setFromAxisAngle(acrossSole,.45*this.rocker))
+    // A turning launch may have only partly reached its intended yaw.
+    // Continue the roll about its current shoe frame.
+    const angle=startingTurn?this.rocker-prior:this.rocker
+    if(!startingTurn){this.foot.copy(this.flat);this.toes.copy(this.flat)}
+    this.foot.multiply(turn.setFromAxisAngle(acrossSole,angle))
+    this.toes.multiply(turn.setFromAxisAngle(acrossSole,.45*angle))
     const toe=this.support(m,state)
     const old=this.offset(this.contactPoint,toe,this.priorFoot,this.priorToe)
     old.multiply(m.scale).add(this.previous)
@@ -337,7 +367,36 @@ class Contact {
     const forward=this.ankle.dot(ahead)-this.base.dot(ahead)
     if(forward<required)this.ankle.addScaledVector(ahead,w*Math.min(this.leg.height,required-forward))
   }
-  prepare(m:Motion,state:PersonState,adaptive:boolean){
+  private returning=false
+  private recoveryUntil=-Infinity
+  private footSpeed=0
+  private redirect(m:Motion,player:PlayerCapture){
+    // Each recording is authored in a different stride space. If its
+    // next swing or touch would skip a portion of the arc, transport that
+    // error across the remaining swing rather than snapping on one tick.
+    if(!m.elapsed||!player.loadedSteps){this.recoveryUntil=-Infinity;this.returning=false;return false}
+    const clip=player.clip
+    if(clip==='CMUStartRun'||clip==='CMUStopRun'||clip==='CMUStartWalk'||clip==='CMUStopWalk'){
+      this.recoveryUntil=m.time+.1
+      this.footSpeed=clip==='CMUStartRun'||clip==='CMUStopRun'?12:6.3
+    }
+    const reversal=player.reversal
+    if(this.held||!m.moving||m.time>=m.walkPivotUntil+.25||reversal==='C16')this.returning=false
+    const walking=m.time<m.walkPivotUntil||this.returning||player.gatheringReversal
+    if(this.held||!walking&&!reversal&&m.time>=this.recoveryUntil)return false
+    const from=local(this.projected,this.previous,m)
+    const dx=this.ankle.x-from.x,dz=this.ankle.z-from.z
+    const length=Math.hypot(dx*m.scale.x,dz*m.scale.z)
+    const reach=(reversal==='C16'?10.3:walking||reversal?6.4:this.footSpeed)*m.elapsed
+    this.returning=walking&&length>reach
+    if(length<=reach)return false
+    // Retire the correction by distance, not a fixed timeout. A shorter
+    // display interval can leave part of the same swing pending.
+    if(!walking&&!reversal)this.recoveryUntil=Math.max(this.recoveryUntil,m.time+Math.max(.04,m.elapsed*2))
+    this.ankle.x=from.x+dx*reach/length;this.ankle.z=from.z+dz*reach/length
+    return true
+  }
+  prepare(m:Motion,state:PersonState,adaptive:boolean,player:PlayerCapture){
     const a=this.leg,run=m.runMix,{touch,leave,phase:localPhase,wasLoaded}=this
     const rollingStop=m.standing&&m.activity>0&&wasLoaded&&this.load&&!this.catchStep
     if(this.load&&!wasLoaded){
@@ -400,6 +459,19 @@ class Contact {
         this.toes.copy(toe.rotateTowards(this.toes,max))
       }
     }
+    const sprintRelease=player.racing&&m.running&&run>.72&&!this.load&&m.time>=m.pivotUntil&&
+      (wasLoaded||m.time<this.released+this.duration)
+    if(player.loadedSteps&&m.elapsed&&(sprintRelease||player.clip.startsWith('CMUSt')||m.time<this.recoveryUntil)){
+      // Release the heel under the actual leg instead of changing sole
+      // angle by an entire key on the very first airborne sample.
+      const rate=(player.clip.endsWith('Run')||m.running?15:10)*m.elapsed
+      const heel=turn.setFromAxisAngle(up,-frameYaw(m)).multiply(this.priorFoot)
+      if(heel.angleTo(this.foot)>rate)this.locked=false
+      this.foot.copy(heel.rotateTowards(this.foot,rate))
+      const toe=turn.setFromAxisAngle(up,-frameYaw(m)).multiply(this.priorToe)
+      if(toe.angleTo(this.toes)>rate)this.locked=false
+      this.toes.copy(toe.rotateTowards(this.toes,rate))
+    }
     let patch=this.support(m,state)
     if(adaptive&&m.moving&&!this.load&&this.normal.y<.995&&this.gap<.025){
       // On an uphill swing a pitched toe meets the ground before the
@@ -423,10 +495,20 @@ class Contact {
       const target=local(this.projected,point,m).sub(current)
       this.ankle.x=target.x;this.ankle.z=target.z
     }
-    if(adaptive&&m.moving&&this.load)patch=this.stepReach(m,state,patch)
-    else this.rocker=0
+    if(adaptive&&m.moving&&this.load){
+      const launch=player.loadedSteps&&m.time<m.pivotUntil&&player.clip==='CMUStartWalk'
+      patch=this.stepReach(m,state,patch,launch)
+    }else this.rocker=0
     if(this.held)this.released=-Infinity
-    else if(wasLoaded){
+    else if(wasLoaded&&sprintRelease&&m.elapsed){
+      // The shoe and the recorded ankle rarely coincide on the final
+      // loaded frame. Transport that exact IK offset into the free leg.
+      // Comparing two positions from the same tick preserves the recorded
+      // launch velocity, independent of how many frames cross toe-off.
+      this.residual.copy(this.launchOffset).applyAxisAngle(up,-frameYaw(m))
+      this.released=m.time-m.elapsed
+      this.duration=Math.min(.097,.15/m.cadence)
+    }else if(wasLoaded){
       // A rapid turn can take the support out of reach before its normal
       // toe-off. Carry only the residual from that actual world contact.
       local(this.residual,this.previous,m).sub(this.raw)
@@ -456,6 +538,7 @@ class Contact {
       }
       if(!this.held)this.ankle.addScaledVector(this.transverse,clearance)
     }
+    const projected=this.redirect(m,player)
     if(state.clearance){
       const across=temp.set(1,0,0).applyQuaternion(this.foot)
       const trim=state.clearance.clip(this.ankle.x,this.ankle.z,a.s,Math.sin(frameYaw(m)),Math.cos(frameYaw(m)),
@@ -465,7 +548,7 @@ class Contact {
         this.reason='obstacle';this.locked=false
       }
     }
-    if(this.held||this.catchStep||clearance>0||state.clearance||release<1)patch=this.support(m,state)
+    if(projected||this.held||this.catchStep||clearance>0||state.clearance||release<1)patch=this.support(m,state)
     this.lastPatch=patch
     if(this.load)this.ankle.y=this.floor
     this.offset(this.contactPoint,patch,this.foot,this.toes)
@@ -487,10 +570,14 @@ class Contact {
     this.base.y+=drop;this.knee.y+=drop;this.raw.y+=drop
     if(!this.load){
       const f=(m.time-this.released)/this.duration
-      const lift=Math.max(.016,m.standing&&f<1?.034*Math.sin(Math.PI*f):0)
+      const lift=Math.max(.016,player.toeClearance(a.side),m.standing&&f<1?.034*Math.sin(Math.PI*f):0)
       const residual=f<1?this.residual.y*(1-smooth(f)):0
       const clear=this.floor+lift/m.scale.y
       this.ankle.y=blend(Math.max(this.raw.y+residual,clear),clear,this.settle)
+      if(m.elapsed&&m.time<this.recoveryUntil){
+        const prior=(this.previous.y-m.root.y)/m.scale.y,span=this.footSpeed*.6*m.elapsed/m.scale.y
+        this.ankle.y=Math.max(clear,clamp(this.ankle.y,prior-span,prior+span))
+      }
       if(this.ankle.y-this.raw.y>1e-6)this.reason='clearance'
     }
     // A free leg is copied literally. The support solve rotates the
@@ -551,6 +638,7 @@ class Contact {
     f.previousLift=Math.max(0,this.ankle.y-this.floor)
     f.onStep=false
     world(this.previous,this.ankle,m)
+    if(player.racing&&this.load)this.launchOffset.subVectors(this.ankle,this.raw).applyAxisAngle(up,frameYaw(m))
     this.priorFoot.copy(this.foot).premultiply(turn.setFromAxisAngle(up,frameYaw(m)))
     this.priorToe.copy(this.toes).premultiply(turn)
   }
@@ -611,6 +699,7 @@ export class AuthorGround {
     for(const f of this.feet){
       f.source(hip,links.pelvis.delta)
       f.previous.copy(f.ankle).applyMatrix4(worldBefore)
+      f.launchOffset.set(0,0,0)
       f.priorFoot.copy(f.foot).premultiply(turn.setFromAxisAngle(up,yaw))
       f.priorToe.copy(f.toes).premultiply(turn)
       const edge=temp.set(1,0,0).applyQuaternion(f.priorFoot)
@@ -661,9 +750,25 @@ export class AuthorGround {
     const adaptive=player.mode==='F'||player.measuredSteps
     for(const f of this.feet){
       f.source(hip,pelvis)
-      f.plan(m,player.measuredSteps)
+      f.plan(m,player.measuredSteps,player.loadedSteps,player.racing)
+      const contact=player.support(f.leg.side)
+      if(contact!==undefined&&!f.releasedAcross){
+        f.load=contact;f.catchStep=false;f.blocked=false
+        f.gatherError=0;f.gatherUntil=-Infinity
+      }
     }
     const [left,right]=this.feet
+    if(player.loadedSteps&&player.clip==='CMUStopRun'&&m.elapsed&&left.load!==right.load){
+      // A stop may arrive half a stride away from the recorded support.
+      // Keep the old patch for the descent of the new foot. Switching on
+      // the first blended key can plant a heel still high in the air.
+      const next=left.load?left:right,stance=left.load?right:left
+      if(!next.wasLoaded&&stance.wasLoaded&&!stance.releasedAcross&&
+        m[next.leg.side].previousLift*m.scale.y>7.2*m.elapsed){
+        next.load=false;next.settle=1
+        stance.load=true
+      }
+    }
     if(adaptive&&m.moving&&m.time<m.pivotUntil&&left.load&&right.load){
       // A pivot may return the swing shoe to the stance window just one
       // frame after it left the ground. If the other foot still carries
@@ -688,6 +793,43 @@ export class AuthorGround {
         trailing.gatherUntil=m.time+.107
       }
     }
+    // A normal sprint has flight, but C16 brakes through a planted
+    // reversal. Keep the supporting material point while it remains
+    // reachable. Otherwise land the nearer shoe with the smaller swing.
+    if(player.reversal==='C16'&&m.elapsed&&m.moving&&!left.load&&!right.load&&
+       player.reversalAge>=.055&&player.reversalAge<=.230){
+      let best=Infinity,take:Contact|undefined
+      for(const f of this.feet){
+        const p=local(f.projected,f.previous,m)
+        const lateral=temp.subVectors(p,f.hip).dot(f.transverse)
+        const gap=Math.hypot(p.x-f.base.x,p.z-f.base.z)
+        if(f.wasLoaded&&(lateral<=.028||gap>=.49||f.releasedAcross))continue
+        const cost=f.wasLoaded?-.22+Math.max(0,m.time-f.acquired-.1):
+          Math.max(0,f.raw.y-f.leg.height)+f.raw.distanceTo(p)*.42
+        if(cost<best){best=cost;take=f}
+      }
+      if(take){
+        take.load=take.catchStep=true;take.blocked=false
+        take.phase=take.leave*.5
+      }
+    }
+    // A turning restart can put the old foot behind both hip sockets.
+    // Release it during double support before it drags the pelvis down.
+    const start=player.loadedSteps&&player.clip==='CMUStartWalk'&&m.startTime<m.pivotUntil
+    if(start&&left.load&&right.load)for(const f of this.feet){
+      const p=local(f.projected,f.previous,m)
+      const span=Math.hypot(p.x-f.base.x,p.z-f.base.z)
+      if(span>.42){
+        f.releasedAcross=true;f.load=f.catchStep=false
+      }
+    }
+    // The authored walk brake can request a gather just as the new
+    // stance crosses the hip. Keep the reachable patch through handoff.
+    const check=m.standing&&player.brakingReversal||start
+    if(check&&!left.load&&!right.load){
+      const stance=left.wasLoaded&&!left.releasedAcross?left:right.wasLoaded&&!right.releasedAcross?right:undefined
+      if(stance){stance.load=true;stance.gatherUntil=-Infinity}
+    }
     if(!left.load&&!right.load&&m.elapsed){
       const brake=m.standing&&m.time-m.stopTime>=.049
       const turn=m.moving&&m.runMix<.05
@@ -709,15 +851,41 @@ export class AuthorGround {
     }
     if(player.mode==='F')this.followSupport(m,hip)
     for(const f of this.feet){
-      if(player.measuredSteps)f.fitLanding(m)
-      f.prepare(m,state,adaptive)
+      if(player.support(f.leg.side)!==undefined){
+        if(player.clip==='CMUStopRun'||player.clip==='CMUStopWalk')f.brakeLanding(m)
+      }else if(player.measuredSteps)f.fitLanding(m)
+      f.prepare(m,state,adaptive,player)
       if(f.load)this.lastSupport=m.time
       drop=Math.min(drop,f.attainable(m,adaptive))
+    }
+    // A double stance can lose both shoes in prepare when the leading
+    // ankle crosses the hip. Retry only the reachable outside contact.
+    if(start&&!left.load&&!right.load&&left.wasLoaded&&right.wasLoaded){
+      let prior:Contact|undefined,score=0
+      for(const f of this.feet){
+        const p=local(f.projected,f.previous,m)
+        const span=Math.hypot(p.x-f.base.x,p.z-f.base.z)
+        const outside=temp.subVectors(p,f.hip).dot(f.transverse)
+        if(span<.48&&outside>score){score=outside;prior=f}
+      }
+      if(prior){
+        const f=prior
+        f.load=f.held=true;f.locked=f.wasLocked;f.blocked=f.releasedAcross=false;f.released=-Infinity
+        f.reason=f.locked?'support':'roll'
+        f.ankle.copy(local(f.projected,f.previous,m))
+        f.foot.copy(f.priorFoot).premultiply(turn.setFromAxisAngle(up,-frameYaw(m)))
+        f.toes.copy(f.priorToe).premultiply(turn)
+        f.lastPatch=f.support(m,state)
+        f.ankle.y=f.floor
+        f.offset(f.contactPoint,f.lastPatch,f.foot,f.toes)
+        drop=Math.min(drop,f.attainable(m,adaptive))
+        this.lastSupport=m.time
+      }
     }
     // A toe roll can shift the centre over the midline after the
     // reach check. Transfer onto the other foot's measured contact
     // patch before lifting the old one. Keep its current authored pitch.
-    if(!left.load&&!right.load&&m.moving&&m.runMix<.05){
+    if(!left.load&&!right.load&&(m.moving&&m.runMix<.05||check||player.gatheringReversal)){
       const take=left.wasLoaded?right:right.wasLoaded?left:left.gap<right.gap?left:right
       if(!take.wasLoaded){
         take.acquired=m.time;take.startYaw=m.yaw

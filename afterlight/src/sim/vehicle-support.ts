@@ -157,7 +157,7 @@ export class VehicleSupport {
     const base=patch.level(v.x,v.z,v.y,undefined,false)??v.y,road=patch.road??patch.tangent(v)
     b.sampleCount=0
     for(let i=0;i<4;i++){
-      const x=i%2?b.halfTrack:-b.halfTrack,z=i<2?b.front:b.rear
+      const x=i%2?b.halfTrack:-b.halfTrack,z=(i<2?b.front:b.rear)+(b.cage?.offset??0)
       const dx=cs*x+sn*z,dz=cs*z-sn*x
       const expected=road?base+(road.dx*dx+road.dz*dz)*road.dy*road.inv:base
       const y=patch.level(v.x+dx,v.z+dz,expected,road,false)
@@ -201,9 +201,10 @@ export class VehicleSupport {
     const patch=this.nearby(v,view),pose=s.pose
     const base=patch.level(v.x,v.z,v.y)??v.y,road=patch.road??patch.tangent(v)
     let fore=0,aft=0,side=0,hits=0
+    const travel=v.seated?v.ride?.cage?.offset??0:0
     for(const w of wheels){
       const x=track||!w.front?w.x:Math.sin(angle)*(front-pivot)
-      const z=w.front?leading:rear
+      const z=(w.front?leading:rear)+travel
       const dx=cos*x+sin*z,dz=cos*z-sin*x
       const expected=road?base+(road.dx*dx+road.dz*dz)*road.dy*road.inv:base
       const height=patch.level(v.x+dx,v.z+dz,expected,road)
@@ -269,7 +270,7 @@ export class VehicleSupport {
   }
   apply(v:Vehicle,root:Object3D){
     const s=this.states.get(v)
-    const offset=s?.root===root&&v.seated?v.ride?.sprung?.suspension?.offset:undefined
+    const offset=s?.root===root&&v.seated?(v.ride?.sprung?.suspension?.offset??0)+(v.ride?.cage?.offset??0):undefined
     if(offset)root.position.set(v.x+offset*Math.sin(v.yaw),s?.pose.y??v.y,v.z+offset*Math.cos(v.yaw))
     else root.position.set(v.x,s?.pose.y??v.y,v.z)
     root.rotation.set(s?.pose.pitch??0,v.yaw,s?.pose.roll??0,'YXZ')

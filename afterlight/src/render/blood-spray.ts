@@ -1,5 +1,7 @@
 import {BufferAttribute,Color,DynamicDrawUsage,IcosahedronGeometry,InstancedMesh,Matrix4,MeshBasicMaterial,Quaternion,Vector3,type Bone,type Object3D} from 'three'
+import type {ClothContact} from './cloth-contact.ts'
 import type {Body} from '../actors/encounter-pose-ik.ts'
+import type {ThrowSurface} from '../life/throw-impact.ts'
 import type {DamageImpact} from '../life/encounters.ts'
 import type {Physics} from '../sim/physics.ts'
 
@@ -45,7 +47,7 @@ class Drop{
  * a burst. It is resolved after both skinned actors have posed for this draw. */
 export class BloodSpray{
  enabled=true
- readonly stats={hits:0,hero:0,npc:0,active:0,air:0,ground:0,attached:0,peak:0,kind:'',point:[0,0,0]}
+ readonly stats={hits:0,measuredThrows:0,hero:0,npc:0,active:0,air:0,ground:0,attached:0,peak:0,kind:'',point:[0,0,0]}
  private readonly mesh=new InstancedMesh(droplet(),new MeshBasicMaterial({vertexColors:true,toneMapped:false}),cap)
  private readonly drops=Array.from({length:cap},()=>new Drop())
  private readonly pending:DamageImpact[]=[]
@@ -60,12 +62,15 @@ export class BloodSpray{
  private readonly scale=new Vector3()
  private readonly matrix=new Matrix4()
  private readonly tint=new Color()
+ readonly cloth?:ClothContact
+ private readonly origin:'surface'|'bone'
  private readonly hero:Body
  private readonly resident:(id:number)=>Body|undefined
  private readonly scene:Pick<Physics,'sight'>
  private readonly ground:(x:number,z:number)=>number|undefined
  constructor(group:Object3D,hero:Body,resident:(id:number)=>Body|undefined,scene:Pick<Physics,'sight'>,
-   ground:(x:number,z:number)=>number|undefined){
+   ground:(x:number,z:number)=>number|undefined,cloth?:ClothContact,origin:'surface'|'bone'='bone'){
+  this.cloth=cloth;this.origin=origin
   this.hero=hero;this.resident=resident;this.scene=scene;this.ground=ground
   const mesh=this.mesh
   mesh.name='combat:blood'
@@ -80,8 +85,17 @@ export class BloodSpray{
     !Number.isFinite(hit.x+hit.y+hit.z+hit.amount+hit.dx+hit.dz))return
   this.pending.push(hit)
  }
- private burst(hit:DamageImpact){
+ private burst(hit:DamageImpact,projectile?:ThrowSurface){
   const npc=this.resident(hit.id)
+  const contact=projectile&&this.origin==='surface'&&hit.kind==='throw'&&!hit.toHero&&
+   hit.id===projectile.id&&hit.point?.item===projectile.item&&npc?.joints.pelvis?.parent===projectile.body&&
+   Number.isFinite(projectile.point.lengthSq()+projectile.dir.lengthSq())?projectile:undefined
+  if(contact){
+   // The throw travels on an arc. At the broad-phase contact the centre
+   // may already be off to one side, so use the actual incident direction.
+   hit={...hit,dx:contact.dir.x,dz:contact.dir.z}
+   this.stats.measuredThrows++
+  }
   const receiver=hit.toHero?this.hero:npc,source=hit.toHero?npc:this.hero
   const leg=hit.kind==='kick',throwing=hit.kind==='throw'
   const limb=source?.joints[leg?(hit.offhand?'foot.L':'foot.R'):(hit.offhand?'hand.L':'hand.R')]
@@ -106,6 +120,11 @@ export class BloodSpray{
    anchor.x+=side*hit.dz;anchor.z-=side*hit.dx
   }
   anchor.addScaledVector(normal,-radius)
+  if(contact)anchor.copy(contact.point)
+  const marked=bone&&receiver?.root.visible&&this.cloth?.place(hit,receiver,anchor,contact?.body)
+  // The strike can cross a raised arm before it reaches the chest. Launch
+  // from the actual first surface, including on a moving sleeve.
+  if(marked&&this.cloth&&this.origin==='surface')anchor.fromArray(this.cloth.stats.point)
   const stats=this.stats
   stats.hits++;stats.kind=hit.kind;anchor.toArray(stats.point)
   if(hit.toHero)stats.hero++;else stats.npc++
@@ -115,6 +134,9 @@ export class BloodSpray{
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   const side=(hit.offhand?-1:1)*(hit.toHero?-1:1)
   for(let j=0;j<count;j++){
+   // The surface print replaces the stuck drop. Keep the airborne plume
+   // deterministic, without evicting an unrelated drop from the ring.
+   if(j===0&&marked){rand();continue}
    const d=this.drops[this.cursor++%cap]
    d.age=0;d.landed=false;d.p.copy(anchor)
    d.tint=(j+this.serial)%colours.length
@@ -149,11 +171,11 @@ export class BloodSpray{
   mesh.setMatrixAt(0,this.matrix.makeScale(.001,.001,.001))
   mesh.instanceMatrix.needsUpdate=true
   mesh.visible=true;mesh.count=1
-  try{draw()}finally{mesh.visible=false;mesh.count=0}
+  try{if(this.cloth)this.cloth.prepare(draw);else draw()}finally{mesh.visible=false;mesh.count=0}
  }
- draw(seconds:number){
-  if(!this.enabled){if(this.mesh.visible||this.pending.length)this.reset();return}
-  if(!this.mesh.visible&&!this.pending.length)return
+ draw(seconds:number,projectile?:ThrowSurface){
+  if(!this.enabled){if(this.mesh.visible||this.pending.length||this.cloth?.stats.active)this.reset();return}
+  if(!this.mesh.visible&&!this.pending.length){this.cloth?.draw(seconds);return}
   const dt=Number.isFinite(seconds)?Math.max(0,seconds):0
   for(const d of this.drops){
    if(!d.life)continue
@@ -176,8 +198,9 @@ export class BloodSpray{
     }
    }
   }
-  for(const request of this.pending)this.burst(request)
+  for(const request of this.pending)this.burst(request,projectile)
   this.pending.length=0
+  this.cloth?.draw(dt)
   let n=0,air=0,ground=0,attached=0
   const {mesh,axis,scale}=this
   for(const d of this.drops){
@@ -204,13 +227,14 @@ export class BloodSpray{
   stats.air=air;stats.ground=ground;stats.attached=attached;stats.active=n;stats.peak=Math.max(stats.peak,n)
  }
  reset(){
+  this.cloth?.reset()
   this.pending.length=this.cursor=0
   for(const d of this.drops){d.life=0;d.bone=undefined}
   this.mesh.count=0;this.mesh.visible=false
   this.stats.air=this.stats.ground=this.stats.attached=this.stats.active=0
  }
  dispose(){
-  this.reset()
+  this.reset();this.cloth?.dispose()
   const mesh=this.mesh
   mesh.removeFromParent();mesh.material.dispose();mesh.geometry.dispose();mesh.dispose()
  }

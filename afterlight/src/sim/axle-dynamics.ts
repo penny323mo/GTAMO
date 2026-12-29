@@ -1,3 +1,4 @@
+import type {CageRails} from './cage-rails.ts'
 import type {ParkingImpact} from './parking-impact.ts'
 import type {CompliantContact} from './compliant-contact.ts'
 import type {SprungMass} from './sprung-mass.ts'
@@ -35,6 +36,10 @@ export class AxleBody {
   sprung?:SprungMass
   contact?:CompliantContact
   exchange?:ParkingImpact
+  cage?:CageRails
+  // The outer sweep remains anchored at the bumper during compression.
+  // Controls and the driver experience the velocity of the moving cabin.
+  get driverSpeed(){return this.u+(this.cage?.velocity??0)}
   u=0;v=0;r=0;steer=0;spin=0;throttle=0
   y=0;dy=0;roll=0;rollRate=0;pitch=0;pitchRate=0;ax=0;ay=0
   front:number=designs.car.front;rear:number=designs.car.rear

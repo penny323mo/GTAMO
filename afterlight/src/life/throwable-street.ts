@@ -136,7 +136,7 @@ class ThrowableStreet extends Group{
     if(this.motion.step(dt,people)&&this.focus)this.motion.focus(this.focus)
     this.shade.update()
   }
-  presentImpact(){this.impact?.present()}
+  presentImpact(){return this.impact?.present()}
   reset(){
     if(this.disposed)return
     this.impact?.reset();this.carried=undefined;this.motion.reset()

@@ -77,7 +77,7 @@ async function layouts(name){
    const items=await p.evaluate(({safe,name})=>{
      const d=JSON.parse(document.querySelector('#diagnostics').textContent)
      const invalid=[],boxes=[]
-     for(const el of document.querySelectorAll('#guidePin,#openCreator,#heroView,#menu,#pad,#touch button')){
+     for(const el of document.querySelectorAll('#guidePin,#openCreator,#heroView,#menu,#mapButton,#pad,#touch button')){
        const rect=el.getBoundingClientRect()
        if(!rect.width||getComputedStyle(el).visibility==='hidden')continue
        const {left,top,right,bottom,width,height}=rect,control=el.dataset.key??el.id
@@ -90,7 +90,7 @@ async function layouts(name){
        boxes.push({control,left,right,top,bottom})
      }
      const keys=boxes.map(b=>b.control)
-     for(const key of ['pad','KeyE','ShiftLeft',...(name==='carry'?['KeyH']:[name==='drive'?'BrakeReverse':'Space']),
+     for(const key of ['mapButton','pad','KeyE','ShiftLeft',...(name==='carry'?['KeyH']:[name==='drive'?'BrakeReverse':'Space']),
         ...(name==='talk'?['KeyF','KeyG','KeyQ','KeyC']:[])])if(!keys.includes(key))invalid.push('no '+key)
      if(name==='drive'&&(!d.drive||!d.safeCamera||document.querySelector('#driving').hidden))invalid.push('driver state')
      if(name==='drive'&&(document.querySelectorAll('#touch .jump[data-key="BrakeReverse"][aria-label="煞車"]').length!==1||
@@ -197,6 +197,77 @@ async function foldDrive(){
  await see('drive-folded')
 }
 const tap=s=>p.locator('#touch .'+s).tap({timeout:5500})
+// Check every submitted diagnostic frame. Waiting for a button to become
+// visible before tapping would mask a lost press during a handover.
+async function hands(){
+ const attack=await p.locator('#touch .attack').boundingBox()
+ assert.ok(attack&&attack.width>=44&&attack.height>=44)
+ const trace=await p.evaluateHandle(()=>{
+   const el=document.querySelector('#diagnostics'),play=document.querySelector('#play')
+   const buttons=[...document.querySelectorAll('#touch :is(.attack,.kick,.guard,.evade)')]
+   const frames=[],inputs=[]
+   document.addEventListener('pointerdown',e=>inputs.push({frame:+el.dataset.frame,
+     key:e.target.closest('button')?.dataset.key||e.target.closest('button')?.id||e.target.id,trusted:e.isTrusted}),
+     {capture:true,passive:true})
+   const sample=()=>{
+     const {frame,streetPlay:s}=JSON.parse(el.textContent)
+     const {held,pose,thrown}=s
+     const keys=buttons.filter(b=>!b.hidden).length
+     frames.push({frame,held,pose,thrown,keys,mode:play.dataset.controls,combat:play.dataset.combat})
+   }
+   new MutationObserver(sample).observe(el,{childList:true});sample()
+   return {frames,inputs}
+ })
+ const picked=async()=>{
+   await tap('use')
+   await wait(()=>!!JSON.parse(document.querySelector('#diagnostics').textContent).streetPlay.held)
+ }
+ const punch=async()=>{
+   await p.touchscreen.tap(attack.x+attack.width/2,attack.y+attack.height/2)
+   await wait(f=>{
+     const d=JSON.parse(document.querySelector('#diagnostics').textContent)
+     return d.frame>f+5&&!d.streetPlay.pose
+   },(await read()).frame)
+ }
+ const resume=async()=>{
+   await p.locator('#menu').tap()
+   await p.locator('#pause').waitFor({state:'visible'})
+   await p.locator('#resume').tap()
+   await p.locator('#pause').waitFor({state:'hidden'})
+   await wait(()=>!JSON.parse(document.querySelector('#diagnostics').textContent).streetPlay.held)
+ }
+ try{
+   await picked()
+   await tap('hail')
+   await wait(()=>!JSON.parse(document.querySelector('#diagnostics').textContent).streetPlay.held)
+   await punch()
+   await picked();await resume();await punch()
+   await picked();await tap('use')
+   await wait(()=>JSON.parse(document.querySelector('#diagnostics').textContent).streetPlay.pose==='throw')
+   await resume();await punch()
+   assert.equal((await read()).streetPlay.thrown,0)
+   await picked();await tap('use')
+   await wait(()=>{const s=JSON.parse(document.querySelector('#diagnostics').textContent).streetPlay
+     return s.thrown===1&&!s.pose})
+   await punch()
+ }finally{
+   report.hands=await trace.jsonValue()
+   await trace.dispose()
+ }
+ const {frames,inputs}=report.hands
+ assert.ok(inputs.every(e=>e.trusted))
+ assert.equal(inputs.filter(e=>e.key==='KeyF').length,4)
+ assert.equal(frames.filter((d,i)=>d.pose==='strike'&&frames[i-1]?.pose!=='strike').length,4)
+ assert.ok(frames.some(d=>d.held&&d.pose==='throw')&&frames.some(d=>!d.held&&d.pose==='throw'))
+ for(const d of frames){
+   const busy=!!d.held||d.pose==='throw'
+   assert.equal(d.keys,busy?0:4,'combat buttons at '+d.frame)
+   assert.equal(d.combat,busy?'off':'on','combat mode at '+d.frame)
+   assert.equal(d.mode==='carry',!!d.held,'carry mode at '+d.frame)
+ }
+ assert.equal(await p.locator('#touch .pressed').count(),0)
+ await see('hands-free')
+}
 async function prop(){
  await tap('use')
  await wait(()=>JSON.parse(document.querySelector('#diagnostics').textContent).streetPlay.held==='N-can-24.48')
@@ -457,7 +528,8 @@ async function driveParking(bike){
 }
 try{
  await ready()
- if(task==='prop')await prop()
+ if(task==='hands')await hands()
+ else if(task==='prop')await prop()
  else if(task==='guide')await guidePress()
  else if(task==='interrupt')await interrupt()
  else if(task==='resident')await resident()

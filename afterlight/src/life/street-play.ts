@@ -1,4 +1,5 @@
 import type {Object3D} from 'three'
+import {ClothContact} from '../render/cloth-contact.ts'
 import {BloodSpray} from '../render/blood-spray.ts'
 import {createDoorPull} from '../actors/door-pull.ts'
 import {createEncounterPose} from '../actors/encounter-pose.ts'
@@ -46,14 +47,15 @@ export class StreetPlay{
   private threat?:{who:Resident|DriverEscape;view:number}
   private view=0
   constructor(physics:Physics,player:Walker,life:StreetLife,hero:Actor,scene:Object3D,
-      isWater:ThrowOptions['isWater'],message:(text:string)=>void){
+      isWater:ThrowOptions['isWater'],message:(text:string)=>void,surfaceMarks=true){
     this.physics=physics;this.player=player;this.life=life;this.message=message
     // An occupied traffic car leaves Traffic as soon as its driver
     // surrenders it. Keep its live footprint until it leaves StreetFleet.
     // Leave door and boarding queries on the original Physics instance.
     const street=withTrafficSight(physics,()=>life.traffic?.cars)
     this.sight=withTrafficSight(street,()=>this.fleet?.roadVehicles)
-    this.blood=new BloodSpray(scene,hero,id=>life.residentModel(id),this.sight,walkFloor)
+    const actor=(id:number)=>life.residentModel(id)
+    this.blood=new BloodSpray(scene,hero,actor,this.sight,walkFloor,surfaceMarks?new ClothContact(scene,actor):undefined,'surface')
     this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:this.blood.emit})
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,
@@ -242,6 +244,12 @@ export class StreetPlay{
   get captures(){return this.overlay.takes}
   get strikeStatus(){return this.overlay.strikeStatus}
   get sequenceStatus(){return this.overlay.sequenceStatus}
+  // The prop leaves the hand before the throw animation frees the controls.
+  get handMode(){
+    if(this.action.throwing)return this.props.held?'throw':'recovery'
+    if(this.life.pulling)return 'pull'
+    return this.props.held?'carry':'free'
+  }
   get combatFootwork(){
     const {punch,kick,guard,dodge}=this.command
     return !!(punch||kick||guard||dodge||this.locked||this.props.held)

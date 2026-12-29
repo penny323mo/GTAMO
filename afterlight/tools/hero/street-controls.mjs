@@ -1,4 +1,4 @@
-// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit
+// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay
 // Public inputs and read-only diagnostics. Fresh profile, real clock, no player or NPC placement.
 import {chromium,webkit} from 'playwright'
 import {createHash} from 'node:crypto'
@@ -11,7 +11,7 @@ import {recording,closePage} from './street-video.mjs'
 import {enterGame} from './enter-game.mjs'
 
 const [dist,out,action]=process.argv.slice(2),engine=process.env.ENGINE??'chromium'
-assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit'].includes(action))
+assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay'].includes(action))
 assert.ok(['chromium','webkit'].includes(engine))
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const raw=await readFile(join(dist,'version.json')),{build,game,files}=JSON.parse(raw)
@@ -45,7 +45,8 @@ function observe(){
     const {doorFrame,blood,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,x,y,z,age,frame,speed,yaw,heading,camera,target,drive,backend,safeCamera,action,boarding,streetPlay:s,contact:c}=d
     const {other,impact,pose,stage,hp,targetHp,fight,near,curb,doorMotion}=s
     log.frames.push({doorFrame,blood,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,camera,target,zone:d.zoneId,retained:d.retained,disembark:d.disembark,frame,age,ms:performance.now(),x,y,z,speed,yaw,heading,drive,backend,safeCamera,action,boarding,
-      other,impact,pose,stage,hp,targetHp,fight,near,curb,doorMotion,canCounter:s.canCounter,hint:s.hint,hostiles:s.hostiles,hud:s.action,hero:c?.heroYaw,gap:(c?.kick??c?.surface)?.gap,
+      other,impact,pose,stage,hp,targetHp,fight,near,curb,doorMotion,canCounter:s.canCounter,
+      held:s.held,thrown:s.thrown,aiming:s.aiming,props:s.held||s.thrown?s.props:undefined,hint:s.hint,hostiles:s.hostiles,hud:s.action,hero:c?.heroYaw,gap:(c?.kick??c?.surface)?.gap,
       bearing:Math.atan2(target[0]-camera[0],target[2]-camera[2]),gear:document.querySelector('#gear')?.textContent,
       damage:d.service?.damage,impacts:d.life?.impacts,
       condition:document.querySelector('#bodywork')?.textContent,stick:document.querySelector('#stick').style.transform})
@@ -916,6 +917,205 @@ async function transfer(){
   assert.ok(report.transfers.verified&&events.length===5)
 }
 
+// Sweep across real parked geometry before and after using the same door.
+// Only read the optical axis of submitted frames, never infer it from yaw.
+async function parkingView(){
+ const t0=(await last()).age
+ const shots=report.parkingLook=[]
+ const pan=async(px,steps=28)=>{
+   const before=await last(),from={x:px>0?728:223,y:239}
+   assert.equal(await p.evaluate(v=>document.elementFromPoint(v.x,v.y)?.id,from),'world')
+   await start(from)
+   let finger
+   try{
+     for(let i=1;i<=steps;i++){
+       const pt={x:from.x-px*i/steps,y:from.y}
+       if(cdp)await touch('touchMove',pt)
+       else await p.mouse.move(pt.x,pt.y)
+       if(steps>4)await untilAge(before.age+1.86*i/steps)
+     }
+     finger=await last()
+   }finally{await release()}
+   const after=await keep(.75)
+   const target=before.bearing+px*.006
+   const error=f=>Math.abs(wrap(target-f.bearing))*degree
+   const item={from:before.frame,to:finger.frame,settled:after.frame,x:before.x,z:before.z,
+     pixels:px,steps,target:target*degree,input:finger.yaw*degree,start:before.bearing*degree,
+     shown:finger.bearing*degree,atRelease:error(finger),after:error(after)}
+   shots.push(item)
+   console.log('drag',steps,px,before.x,before.z,item.atRelease,item.after)
+ }
+ await walkToBay()
+ await keep(.5)
+ const foot=await stepOut()
+ assert.equal(foot.near,'bay-6601')
+ await keep(1.18)
+ for(const px of [460,-460,-460,460])await pan(px)
+ await stepWorld(-Math.sin(foot.heading),-Math.cos(foot.heading),.575)
+ await keep(.65)
+ for(const px of [460,-460,-460,460])await pan(px)
+ await pan(460,4);await pan(-460,1)
+ await keep(1.25)
+ const {frames,inputs}=await readTrace()
+ for(const s of shots){
+   const a=frames.filter(d=>d.frame>=s.from&&d.frame<=s.settled)
+   s.unsafe=a.filter(f=>!f.safeCamera).length
+   s.maxStep=Math.max(...a.slice(1).map((f,j)=>Math.hypot(...f.camera.map((q,i)=>q-a[j].camera[i]))))
+   s.maxTurn=Math.max(...a.slice(1).map((f,j)=>Math.abs(wrap(f.bearing-a[j].bearing))*degree))
+ }
+ assert.ok(inputs.length>100&&inputs.every(i=>i.trusted))
+ assert.ok(frames.at(-1).age>=t0+30)
+ assert.ok(shots.every(s=>!s.unsafe),'unsafe lens')
+ assert.ok(shots.filter(s=>s.steps===28).every(s=>s.atRelease<8),'lost sustained corner drag')
+}
+
+// Original touch sequence recorded at 951×585 during crossJab26. Each
+// tuple contains press/release ticks at 60 Hz and the pressed control.
+// Only the stick needs coordinates. No actor positions or state writes.
+const streetBout=[
+  [0,137,"pad",101.296,438.64],[139,143,"pad",94,533.36],[141,143,"KeyF"],[165,165,"KeyF"],
+  [195,195,"KeyF"],[238,268,"KeyQ"],[270,270,"KeyF"],[302,323,"pad",82.676,442.655],
+  [304,323,"ShiftLeft"],[325,346,"pad",87.961,441.609],[327,346,"ShiftLeft"],[348,369,"pad",96.758,441.285],
+  [350,369,"ShiftLeft"],[371,392,"pad",97.489,441.336],[373,392,"ShiftLeft"],[394,415,"pad",93.898,441.2],
+  [396,415,"ShiftLeft"],[417,438,"pad",92.377,441.229],[419,438,"ShiftLeft"],[440,461,"pad",93.492,441.203],
+  [442,461,"ShiftLeft"],[463,484,"pad",94.2,441.2],[465,484,"ShiftLeft"],[486,486,"KeyF"],
+  [524,550,"pad",65.836,520.84],[552,576,"pad",75.071,526.605],[578,578,"KeyG"],[628,647,"pad",108.039,443.457],
+  [649,668,"pad",108.039,443.457],[670,689,"pad",108.039,443.457],[691,710,"pad",102.746,442.062],[712,731,"pad",98.163,441.394],
+  [733,752,"pad",95.579,441.228],[754,773,"pad",94.452,441.202],[775,796,"pad",94.187,441.2],[777,796,"ShiftLeft"],
+  [798,819,"pad",94.187,441.2],[800,819,"ShiftLeft"],[821,842,"pad",94.187,441.2],[823,842,"ShiftLeft"],
+  [844,865,"pad",94.187,441.2],[846,865,"ShiftLeft"],[867,888,"pad",94.187,441.2],[869,888,"ShiftLeft"],
+  [890,911,"pad",94.187,530.8],[892,911,"ShiftLeft"],[913,934,"pad",94.187,530.8],[915,934,"ShiftLeft"],
+  [936,957,"pad",94.187,530.8],[938,957,"ShiftLeft"],[959,980,"pad",94.187,530.8],[961,980,"ShiftLeft"],
+  [982,1003,"pad",94.187,530.8],[984,1003,"ShiftLeft"],[1005,1026,"pad",94.187,530.8],[1007,1026,"ShiftLeft"],
+  [1028,1028,"KeyG"],[1079,1079,"KeyG"],[1130,1152,"pad",62.768,453.882],[1154,1154,"KeyC"],
+  [1193,1193,"KeyG"],[1244,1275,"KeyQ"],[1284,1284,"KeyF"],[1355,1355,"KeyF"],
+  [1388,1407,"pad",106.16,529.118],[1409,1428,"pad",103.135,529.859],[1430,1449,"pad",98.776,530.545],[1451,1470,"pad",95.969,530.757],
+  [1472,1491,"pad",94.633,530.796],[1493,1512,"pad",94.303,530.799],[1514,1533,"pad",94.303,530.799],[1535,1554,"pad",94.303,530.799],
+  [1556,1577,"pad",94.303,530.799],[1558,1577,"ShiftLeft"],[1579,1600,"pad",94.303,530.799],[1581,1600,"ShiftLeft"],
+  [1602,1623,"pad",94.303,530.799],[1604,1623,"ShiftLeft"],[1625,1646,"pad",94.303,530.799],[1627,1646,"ShiftLeft"],
+  [1648,1669,"pad",94.303,530.799],[1650,1669,"ShiftLeft"],[1671,1692,"pad",94.303,530.799],[1673,1692,"ShiftLeft"],
+  [1694,1715,"pad",94.303,530.799],[1696,1715,"ShiftLeft"],[1717,1717,"KeyG"],[1768,1768,"KeyF"],
+  [1839,1839,"KeyF"],[1910,1910,"KeyG"],[1995,1995,"KeyF"],[2028,2047,"pad",94.303,530.799]
+]
+async function replayBout(){
+ assert.ok(cdp&&viewport.width===951&&viewport.height===585)
+ const buttons={KeyF:{x:822,y:521},KeyQ:{x:56,y:388},KeyG:{x:826,y:401},KeyC:{x:111,y:388},ShiftLeft:{x:890,y:514}},active=[]
+ const startAt=4/60
+ const at=async n=>{
+  const t=startAt+n/60
+  if((await last()).age<t-1/60)await untilAge(t-1/60)
+ }
+ try{
+  for(let i=0;i<streetBout.length;i++){
+   const [down,up,k,x,y]=streetBout[i]
+   await at(down)
+   active.push(k==='pad'?{x,y}:buttons[k])
+   await touch('touchStart',...active)
+   if(streetBout[i+1]?.[0]<up){
+    assert.equal(streetBout[i+1][1],up)
+    continue
+   }
+   if(up>down)await at(up)
+   await release();active.length=0
+  }
+ }finally{if(active.length)await release()}
+ await keep(.92)
+ const trace=await readTrace(),press=trace.inputs.filter(e=>e.type==='pointerdown'&&e.frame)
+ const signature=streetBout.map(e=>e[2])
+ const errors=press.map((e,i)=>e.frame-press[0].frame-streetBout[i][0])
+ report.replay={sha:sha(JSON.stringify(streetBout)),startAt,presses:press.length,first:press[0].frame,driftTicks:errors,summary:summarizeFight(trace)}
+ console.log('replay',press.length,Math.min(...errors),Math.max(...errors),report.replay.summary.contacts.length)
+ assert.deepEqual(press.map(e=>e.control),signature)
+ assert.ok(report.replay.summary.contacts.length>=3,'no opening exchange')
+ assert.ok(press.every(e=>e.trusted)&&trace.frames.at(-1).age-startAt>34)
+}
+
+// Keep the same strip of the real divider under the actor. The general
+// roaming script can choose a bypass if a longer jump changes its stride.
+async function dividerCrossings(end){
+  const shots=report.crossings=[]
+  const run=await point('#touch .run'),jump=await point('#touch .jump')
+  for(let i=0;i<6;i++){
+    const west=i%2===0,sign=west?-1:1
+    const near=west?-2.53:-7.54,far=west?-10.82:1.03
+    const pt=await stickWorld(sign,0,.325)
+    const approach=async x=>wait(({watch,arg})=>{
+     const d=watch.frames.at(-1)
+     return (d.x-arg.x)*arg.sign>=0&&d
+    },{x,sign},9500)
+    if(!cdp)await p.keyboard.down('Shift')
+    try{
+      await start(pt)
+      if(cdp)await touch('touchStart',pt,run)
+      await approach(near)
+      if(i===1||i===4)await keep(.45)
+      const at=await last()
+      if(cdp)await touch('touchStart',pt,run,jump)
+      else await p.keyboard.press('Space')
+      const launch=await wait(({watch,arg})=>{
+        const d=watch.frames.at(-1);return d.frame>arg&&d.action==='vault'&&d
+      },at.frame,1200)
+      const landed=await wait(({watch,arg})=>{
+        const d=watch.frames.at(-1);return d.frame>arg&&d.action!=='vault'&&d
+      },launch.frame,2500)
+      const shot={from:at.frame,first:launch.frame,to:landed.frame,x:at.x,z:at.z,startSpeed:at.speed,endX:landed.x,endZ:landed.z,sec:landed.age-at.age}
+      shots.push(shot)
+      console.log('divider',JSON.stringify(shot))
+      assert.ok((landed.x-(west?-6.67:-3.41))*sign>0,'did not clear both faces')
+      await approach(far)
+    }finally{
+      await release()
+      if(!cdp)await p.keyboard.up('Shift')
+    }
+    await keep(.41)
+    if(i===1||i===3)await dragOrbit(i===1?222:-222,16)
+  }
+  if((await last()).age<end)await exploreUntil(end)
+}
+
+// Pick the loose can at spawn or walk to the bin or crate. No placement,
+// no forced damage and no look writes. A real drag selects the target.
+async function throwAtPasserby(){
+ const kind=action==='cast'||action==='median'?'can':action
+ const before=await last()
+ if(kind!=='can'){
+   await walk(.235,kind==='bin'?-.265:.21,({watch,arg})=>{
+    const f=watch.frames.at(-1)
+    return f.hud==='pick'&&f.near?.includes(arg)&&f
+   },kind)
+   await keep(.18)
+ }
+ const approach=await last(),item=approach.near
+ console.log('pick',item,approach.x,approach.z,approach.other?.gap,approach.yaw)
+ assert.ok(approach.hud==='pick'&&item?.includes(kind))
+ await p.locator('#touch .use').tap()
+ const held=await wait(({watch,arg})=>{const d=watch.frames.at(-1);return d.held===arg&&d},item)
+ if(kind!=='bin')await dragOrbit(kind==='crate'?-3:-34,5)
+ const selected=await wait(({watch})=>{const d=watch.frames.at(-1);return d.aiming&&d},null,2600)
+ await untilAge(held.age+(kind==='can'?.89:kind==='bin'?.13:1.04))
+ const aimed=await last()
+ console.log('aim',item,selected.aiming,aimed.aiming,aimed.other?.gap,aimed.yaw)
+ assert.equal(aimed.aiming,selected.aiming)
+ await p.locator('#touch .use').tap()
+ const release=await wait(({watch})=>{const d=watch.frames.at(-1);return d.thrown>=1&&d})
+ await keep(1.78)
+ const {frames,inputs}=await readTrace()
+ const hit=frames.find(d=>d.impact?.kind==='throw'&&d.impact.id===selected.aiming)
+ const marks=frames.filter((f,i)=>f.blood?.hits>(frames[i-1]?.blood?.hits??0)&&f.blood?.kind==='throw')
+ report.cast={item,target:selected.aiming,held:held.frame,thrown:release.frame,hit:hit?.frame,
+  first:marks[0]?.frame,count:marks.length,measured:marks[0]?.blood?.measuredThrows,cloth:marks[0]?.blood?.cloth?.hits,life:hit?.targetHp,receiver:hit?.impact?.id,trusted:inputs.every(e=>e.trusted)}
+ console.log('throw result',JSON.stringify(report.cast))
+ assert.ok(hit&&hit.targetHp<60&&report.cast.trusted,'no damage to selected NPC')
+ assert.equal(marks.length,process.env.BLOOD==='off'?0:1)
+ if(marks.length)assert.equal(marks[0].frame,hit.frame,'blood detached from damage tick')
+ await keep(1.5)
+ if((await last()).hostiles)await holdButton('guard',.92)
+ if(action==='median')await dividerCrossings(before.age+31.2)
+ else await exploreUntil(before.age+31.2)
+ const end=await last()
+ assert.ok(end.thrown===1&&!end.held&&end.age-before.age>=30)
+}
+
 /** Do not release the moving thumb to change direction. Changing the
  * held run finger is an independent event, including a real touchEnd. */
 async function continuity(){
@@ -927,7 +1127,17 @@ async function continuity(){
  // A short strip in front of the shops avoids the tree at x=39.2.
  // Mirror repeated reversals, and include short side steps in both
  // directions. Keep the collision-inclusive continuity route unchanged.
- const steps=action==='brake'?[
+ const steps=action==='interrupt'?[
+   ...[-1,1,-1,1].flatMap((d,i)=>[
+     ['run-in',1.32,0,d*.34,1],['countersteer',[.15,.1,.183,.117][i],0,-d*.34,1],['cut-release',1.15]
+   ]),
+   ...[-1,1,-1,1].flatMap((d,i)=>[
+     ['walk-in',1.88,0,d*.34],['half-turn',i<2?.075:.15,0,-d*.34],['release',.05],
+     ['walk-on',.88,0,-d*.34],['settle',.93]
+   ]),
+   ['walk',1.25,0,-.34],['sprint',1.27,0,-.34,1],['jump',.78,0,-.34,1,1],
+   ['land',.64,0,-.34,1],['halt',.9],['return',1.89,0,.34,1],['halt',1.24]
+ ]:action==='brake'?[
    ['walk',1.32,0,-.34],['jog',.86,0,-.34,1],['stop',1.25],
    ['sprint',1.28,0,.34,1],['stop',1.18],
    ['sprint',1.54,0,-.34,1],['stop',1.14],
@@ -1005,7 +1215,7 @@ async function continuity(){
    heldInputs:inputs.filter(e=>e.control==='pad'&&e.type==='pointerdown').length,
    trusted:inputs.every(e=>e.trusted),samples:frames.length}
  console.log(report.contactRun)
- assert.equal(report.contactRun.heldInputs,action==='brake'?11:4,'stick must stay down across all direction and run changes')
+ assert.equal(report.contactRun.heldInputs,action==='interrupt'?14:action==='brake'?11:4,'stick must stay down across all direction and run changes')
  assert.ok(report.contactRun.seconds>30&&report.contactRun.trusted)
  assert.ok(actions.jump&&actions.walk&&actions.run&&path.reduce((s,d)=>s+d.travel,0)>30)
 }
@@ -1019,6 +1229,7 @@ try{
   if(process.env.FIGURE)query.set('figure',process.env.FIGURE)
   if(process.env.COMBAT)query.set('combat',process.env.COMBAT)
   if(process.env.RESPONSE)query.set('response',process.env.RESPONSE)
+  if(process.env.VAULT)query.set('vault',process.env.VAULT)
   if(process.env.BLOOD)query.set('blood',process.env.BLOOD)
   if(process.env.STRIKE)query.set('strike',process.env.STRIKE)
   if(process.env.SEQUENCE)query.set('sequence',process.env.SEQUENCE)
@@ -1040,10 +1251,13 @@ try{
   else if(action==='circuit')await fullPlay(footCircuit())
   else if(action==='endurance')await endurance()
   else if(action==='transfer')await transfer()
+  else if(action==='parklook')await parkingView()
+  else if(action==='cast'||action==='bin'||action==='crate'||action==='median')await throwAtPasserby()
   else if(action==='road')await roadTest()
-  else if(action==='continuity'||action==='shuttle'||action==='brake')await continuity()
+  else if(action==='continuity'||action==='shuttle'||action==='brake'||action==='interrupt')await continuity()
   else if(action==='walk')await streetWalk()
   else if(action==='fight'||action==='grounding')await fight()
+  else if(action==='replay')await replayBout()
   else if(action==='chain')await chain()
   else await rear()
   assert.deepEqual(errors,[])

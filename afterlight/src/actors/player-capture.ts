@@ -1,13 +1,18 @@
 import {Quaternion,Vector3} from 'three'
 import {captureJoints,movementTakes} from './player-takes.ts'
+import {transferTakes} from './transfer-takes.ts'
 import {cmuTakes} from './cmu-takes.ts'
 import {steps} from './cmu-blend.ts'
 import {authorParents,authorTakes} from './author-takes.ts'
 import type {Motion} from './locomotion.ts'
 import type {PersonState} from './person.ts'
 
-export type LocomotionMode='A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'
-const takes={...movementTakes,...authorTakes,...cmuTakes}
+const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K'] as const
+export type LocomotionMode=typeof locomotionModes[number]
+export function isLocomotionMode(s:string|null):s is LocomotionMode{
+ return locomotionModes.some(mode=>mode===s)
+}
+const takes={...movementTakes,...authorTakes,...cmuTakes,...transferTakes}
 type Clip=keyof typeof takes
 type Key=typeof captureJoints[number]
 type Quats=Record<Key,Quaternion>
@@ -27,6 +32,7 @@ function dataFor(key:Clip){
  return cache[key]=out
 }
 const smooth=(n:number)=>{const t=Math.max(0,Math.min(1,n));return t*t*(3-2*t)}
+const facing=({x,y,z,w}:Quaternion)=>Math.atan2(2*(x*z+y*w),1-2*(x*x+y*y))
 const turn=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle))
 const other=captureJoints.map(k=>k.endsWith('.L')?captureJoints.indexOf((k.slice(0,-1)+'R')as Key):
  k.endsWith('.R')?captureJoints.indexOf((k.slice(0,-1)+'L')as Key):captureJoints.indexOf(k))
@@ -42,7 +48,7 @@ class Performance {
   this.position.set(source[a]+(source[b]-source[a])*f,source[a+1]+(source[b+1]-source[a+1])*f,
     source[a+2]+(source[b+2]-source[a+2])*f)
   if(mirror)this.position.x*=-1
-  const relative=key in authorTakes||key in cmuTakes
+  const relative=key in authorTakes||key in cmuTakes||key in transferTakes
   // Neither native loop duplicates its first key. Distribute the remaining
   // offset equally over the adjacent two samples on each side of the seam.
   const seam=loop?.5*smooth(1-Math.min(frame,end-frame)/2):0
@@ -101,8 +107,19 @@ const impulses={
  C11:[.366,.11,.90,.091,.135],C14:[.366,.11,.90,.091,.135],
  B15:[.408,.408,.997,.116,.163],C16:[.475,.07,.967,.105,.203]
 } as const
+// Measured single-stance windows of the continuous CMU recordings at
+// 120 Hz. The start and end frames are the bounds of the baked samples.
+// A stop continues to recover after player velocity has reached zero.
+const transfers={
+ B1:{take:'CMUStartWalk',first:144,last:300,seconds:.595,fade:.177},
+ C1:{take:'CMUStartRun',first:104,last:236,seconds:.554,fade:.171},
+ B2:{take:'CMUStopWalk',first:140,last:244,seconds:.535,fade:.167},
+ C2:{take:'CMUStopRun',first:102,last:214,seconds:.681,fade:.18}
+} as const
+const stopToe=[0,10,22,37,48,48,41,30,17,5,0]
 type Impulse=keyof typeof impulses
-type Lift={id:Impulse;start:number;mirror:boolean;phase:number;weight:number;from:number}
+const reversalGather=.12
+type Lift={id:Impulse;start:number;mirror:boolean;phase:number;weight:number;from:number;afterPivot?:boolean}
 const matchBones=['thigh.L','thigh.R','knee.L','knee.R','shoulder.L','shoulder.R','elbow.L','elbow.R'] as const
 function isImpulse(k?:string):k is Impulse{
  return !!k&&Object.hasOwn(impulses,k)
@@ -112,8 +129,45 @@ function isImpulse(k?:string):k is Impulse{
  * timeline. Only the immutable recording samples are shared. */
 export class PlayerCapture {
  mode:LocomotionMode='A'
- get measuredSteps(){return this.mode==='G'||this.mode==='H'}
+ get racing(){return this.mode==='K'}
+ get loadedSteps(){return this.mode==='J'||this.racing}
+ private get wholeSteps(){return this.mode==='I'||this.loadedSteps}
+ get measuredSteps(){return this.mode==='G'||this.mode==='H'||this.wholeSteps}
+ get reversal(){
+  const id=this.lift?.id
+  if(this.loadedSteps&&id===this.clip&&(id==='C16'||id==='B15'))return id
+ }
+ get reversalAge(){return this.lift?this.lastTime-this.lift.start:Infinity}
+ // An explicit window authorizes the ground solver to release a shoe
+ // even while input is zero. Outside the take, return control to stride.
+ support(side:'L'|'R'){
+  if(!this.loadedSteps||!this.lift||this.influence<.30)return
+  const {id,mirror}=this.lift
+  if(id!=='B2'&&id!=='C2'&&id!=='C1'&&id!=='B1')return
+  const {take,first,last}=transfers[id]
+  if(this.clip!==take)return
+  const frame=first+(last-first)*this.progress
+  const left=(side==='L')!==mirror
+  if(id==='C1')return left?frame<116||frame>=145&&frame<180||frame>=234:frame<153||frame>=193&&frame<216
+  if(id==='B1')return left?frame<166||frame>=204:frame<229||frame>=286
+  if(id==='C2')return left?frame>=124:frame<133||frame>=174
+  return left?frame<167||frame>=210:frame>=142
+ }
  get nativeGround(){return this.mode==='E'||this.mode==='F'||this.measuredSteps}
+ // Preserve the original toe clearance above the stance surface. A
+ // lower trouser rig and a longer shoe cannot use raw ankle Y as sole Y.
+ toeClearance(side:'L'|'R'){
+  const cue=this.lift
+  if(!this.loadedSteps||!cue||cue.id!=='C2'||this.clip!=='CMUStopRun'||
+      (side==='R')===cue.mirror)return 0
+  // 127_20, lower of toe and ankle elevations relative to stance, in mm.
+  const frame=102+this.progress*112
+  const at=Math.max(0,Math.min(stopToe.length-1,(frame-129)/5)),i=Math.min(stopToe.length-2,Math.floor(at))
+  return (stopToe[i]+(stopToe[i+1]-stopToe[i])*(at-i))*.001
+ }
+ private releaseAt=-Infinity
+ get gatheringReversal(){return this.lastTime-this.releaseAt<reversalGather}
+ get brakingReversal(){return this.lift?.afterPivot}
  private lift?:Lift
  private lastSpeed=0
  private turning?:{id:Clip;phase:number;time:number;mirror:boolean;rate:number;sign?:number}
@@ -160,7 +214,7 @@ export class PlayerCapture {
   }
  }
  reset(){
-  this.lift=undefined;this.lastSpeed=0
+  this.lift=undefined;this.lastSpeed=0;this.releaseAt=-Infinity
   this.turning=undefined;this.priorSpeed.setScalar(0)
   this.previous=undefined
   this.event=undefined
@@ -254,14 +308,15 @@ export class PlayerCapture {
  // Never mirror the same clip back and forth while the knees pass.
  private startImpulse(id:Impulse,m:Motion,phase:number):Lift{
   this.entry.copy(this.outgoing)
-  const [,,end]=impulses[id]
-  let from:number=impulses[id][1],mirror=id==='C16'?m.turnRate>0:id==='B15'&&m.turnRate<0
+  const target=this.wholeSteps&&(id==='C2'||id==='B2'||id==='C1'||id==='B1')?transfers[id]:undefined
+  const end=target?1:impulses[id][2]
+  let from:number=target?0:impulses[id][1],mirror=id==='C16'?m.turnRate>0:id==='B15'&&m.turnRate<0
   if(!corner(id)&&id!=='B1'&&id!=='C1'){
    let best=Infinity
    for(let side=0;side<2;side++){
     for(let sample=0;sample<=3;sample++){
-     const at=impulses[id][1]+sample/30
-     this.cue.sample(id,at,!!side)
+     const at=(target?0:impulses[id][1])+sample/30
+     this.cue.sample(target?.take??id,at,!!side)
      let cost=sample*.01
      for(const key of matchBones){
       const d=this.outgoing.angles[key].dot(this.cue.angles[key])
@@ -272,34 +327,84 @@ export class PlayerCapture {
     }
    }
   }
+  if(this.loadedSteps&&(id==='C2'||id==='B2')){
+   // The supporting leg of the last stride has priority over a matching
+   // arm swing. Compare the forward projection of both full leg chains.
+   const depth=(side:'L'|'R')=>{
+    const thigh=this.outgoing.angles[('thigh.'+side) as Key]
+    const shin=this.outgoing.angles[('knee.'+side) as Key]
+    return -(thigh.y*thigh.z+thigh.x*thigh.w+shin.y*shin.z+shin.x*shin.w)
+   }
+   mirror=(depth('R')>depth('L'))===(id==='C2')
+   from=0
+  }
   // A quick tap is a check-step, not a full sprint brake.
   const braking=id==='B2'||id==='C2'
   const weight=braking?Math.min(1,this.lastSpeed/(id==='C2'?3.7:1.35)):1
-  return {id,phase,start:m.time-m.elapsed,from,mirror,weight}
+  const afterPivot=this.loadedSteps&&id==='B2'&&(this.lift?.id==='C16'||this.lift?.id==='B15')
+  return {id,phase,start:m.time-m.elapsed,from,mirror,weight,afterPivot}
  }
- private transfer(m:Motion,state:PersonState){
+ // B15 and C16 retain the glance after the mean heading has been
+ // removed. Let the spine follow it, then return the gaze to the route
+ // before the exit blend. Keep the measured head pitch and roll.
+ private leadReversal(lift:Lift,age:number,free:number,entry:number,exit:number){
+  const direction=(lift.id==='B15')!==lift.mirror?1:-1
+  const cue=direction*smooth(age/.142)*smooth((.350-age)/.197)
+  const rotation=cue*(lift.id==='C16'?.370:.274)
+  const gaze=cue*.83+facing(this.entry.angles.head)*(1-entry)+free*(1-exit)
+  const head=turn(gaze-facing(this.cycle.angles.head))
+  for(const k of captureJoints){
+   if(k==='pelvis'||k.startsWith('thigh.')||k.startsWith('knee.')||k.startsWith('foot.')||k.startsWith('toes.'))continue
+   const shift=k==='head'?head:k==='neck'?rotation*.7+head*.3:
+    k==='spine'?rotation*.32:k==='ribs'?rotation*.68:rotation
+   this.cycle.angles[k].premultiply(temp.setFromAxisAngle(up,shift))
+  }
+ }
+ private transfer(m:Motion,state:PersonState,idle:number){
   const request=state.groundTravel,id=request?.clip
   const owned=!!m.elapsed&&m.time-this.lastTime<.22&&m.time>this.lastTime&&
     !state.ready&&!state.reacting&&state.phase===undefined&&!!request
   if(!owned)this.lift=undefined
+  if(!owned||m.moving||id)this.releaseAt=-Infinity
+  else if(this.loadedSteps&&(this.lift?.id==='C16'||this.lift?.id==='B15')){
+   // Below the travel dead zone a released reversal has no brake
+   // clip. Carry its last complete pose into idle, including the dip.
+   this.entry.copy(this.outgoing)
+   this.releaseAt=this.lastTime
+   this.lift=undefined
+  }
   if(owned&&isImpulse(id)){
    if(!this.lift||this.lift.id!==id||request.phase<this.lift.phase)
     this.lift=this.startImpulse(id,m,request.phase)
    this.lift.phase=request.phase
   }
   this.lastTime=m.time;this.lastSpeed=m.speed
+  if(this.gatheringReversal){
+   this.clip='TevyIdle';this.progress=idle
+   this.cycle.sample(this.clip,idle)
+   // Keep the visible turn rate bounded until the stance has settled.
+   m.activity=1-smooth((m.time-this.releaseAt)/reversalGather)
+   this.cycle.mix(this.entry,m.activity)
+   return
+  }
   const lift=this.lift
   if(!lift)return
-  const [duration,,end,enter,exit]=impulses[lift.id]
+  const {id:key}=lift
+  const target=this.wholeSteps&&(key==='C2'||key==='B2'||key==='C1'||key==='B1')?transfers[key]:undefined
+  const take=target?.take??key
+  const duration=target?.seconds??impulses[key][0]
+  const end=target?1:impulses[key][2],enter=impulses[key][3],exit=target?.fade??impulses[key][4]
   const age=m.time-lift.start
   const brake=lift.id==='B2'||lift.id==='C2'
   if(age>=duration||brake&&m.moving&&!id||!brake&&m.standing&&!id){this.lift=undefined;return}
   const phase=lift.from+(end-lift.from)*age/duration
   const t=lift.weight*smooth((duration-age)/exit)
-  this.cue.sample(lift.id,phase,lift.mirror)
-  this.clip=lift.id;this.progress=phase;this.influence=t*smooth(age/enter)
+  this.cue.sample(take,phase,lift.mirror)
+  this.clip=take;this.progress=phase;this.influence=t*smooth(age/enter)
+  const reversal=this.reversal,free=reversal?facing(this.cycle.angles.head):0
   this.cycle.mix(this.cue,t)
   if(age<enter)this.cycle.mix(this.entry,1-smooth(age/enter))
+  if(reversal)this.leadReversal(lift,age,free,smooth(age/enter),t)
  }
  private author(m:Motion,state:PersonState){
   // Align first support under the left shoe. Use the original sample
@@ -313,7 +418,8 @@ export class PlayerCapture {
   this.influence=1
   if(!m.activity)this.cycle.sample('TevyIdle',idle)
   else if(this.measuredSteps){
-   const {a,b,mix}=steps(m.secondStep,m.runMix)
+   const straight=this.loadedSteps&&(m.time>=m.pivotUntil||m.time<m.walkPivotUntil)
+   const {a,b,mix}=steps(m.secondStep,m.runMix,straight?m.speed:undefined,this.racing)
    this.clip=mix<.5?a:b;this.progress=m.phase
    this.cycle.sample(a,m.phase)
    if(mix>0){
@@ -338,8 +444,8 @@ export class PlayerCapture {
     this.cycle.mix(this.cue,1-m.activity)
    }
   }
-  if(this.mode==='H'){
-   this.transfer(m,state)
+  if(this.mode==='H'||this.wholeSteps){
+   this.transfer(m,state,idle)
    this.outgoing.copy(this.cycle)
   }else if(this.mode==='F'||this.mode==='G')this.cornerPose(m,state)
   const yaw=temp.setFromAxisAngle(up,m.yawOffset)

@@ -17,7 +17,7 @@ type HitKind='strike'|'kick'|'counter'|'throw'
 // impactFrame also includes successful blocks. Neither is a damage event.
 export type DamageImpact={
  id:number;kind:HitKind|'reply';amount:number;down:boolean;toHero:boolean;offhand:boolean;bodyHook:boolean
- x:number;y:number;z:number;dx:number;dz:number;point?:Vec3
+ x:number;y:number;z:number;dx:number;dz:number;point?:Vec3&{item?:string}
 }
 type Feedback={id:number;kind:HitKind;damage:number;down:boolean;chain:number;frames:number}
 export type EncounterHUD={

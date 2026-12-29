@@ -62,7 +62,7 @@ export function newMotion(){
     get rightSupportIn():number{
       return this.R.settleAt<=.1&&Number.isFinite(this.staggerAt)?this.staggerAt+lastGather/60-this.time:-Infinity
     },
-    pivotUntil:-Infinity,activity:0,runMix:0,yawOffset:0,stopTime:0,startTime:-Infinity,startTurn:false,elapsed:0,standing:false,pelvisHeight:.922
+    walkPivotUntil:-Infinity,pivotUntil:-Infinity,activity:0,runMix:0,yawOffset:0,stopTime:0,startTime:-Infinity,startTurn:false,elapsed:0,standing:false,pelvisHeight:.922
   }
 }
 export type Motion=ReturnType<typeof newMotion>
@@ -75,7 +75,7 @@ type MotionRig={
 }
 
 export function resetMotion(m:Motion){
-  m.staggerAt=m.pivotUntil=m.startTime=-Infinity;m.time=NaN;m.moving=m.running=m.standing=false;m.speed=m.turnRate=m.bank=0
+  m.staggerAt=m.walkPivotUntil=m.pivotUntil=m.startTime=-Infinity;m.time=NaN;m.moving=m.running=m.standing=false;m.speed=m.turnRate=m.bank=0
   m.activity=m.runMix=m.yawOffset=m.elapsed=0
   m.startTurn=false;m.stopTurn=0;m.releasedAt=-Infinity;m.forward=1
   for(const f of [m.L,m.R]){

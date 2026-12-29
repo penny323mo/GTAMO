@@ -13,7 +13,7 @@ const trafficMass={bus:11000,car:1350,bike:215}
 type Pose={pitch:number;roll:number;y:number}
 
 export type CrushPulse={along:number;side:number;work:number;duration:number;elapsed:number;progress:number;
-  pitch:number;roll:number}
+  pitch:number;roll:number;parkedWork?:number}
 
 type Mount={physics:Physics;m:Motor}
 
@@ -36,6 +36,8 @@ class CornerSuspension {
   }
 
   impulse(hit:CrushPulse,part:number){
+    const b=this.mount.m.ride
+    if(hit.parkedWork&&b?.cage&&hit.along<=-.93)b.cage.fold(b,hit.parkedWork*part)
     this.pitchRate+=part*hit.pitch
     this.rollRate+=part*hit.roll
     // The bushings share the 1.5% shell budget with the angular modes.
@@ -162,9 +164,11 @@ export class SprungMass {
   private lift=0;private liftRate=0
   pulse?:CrushPulse
   readonly suspension?:CornerSuspension
-  constructor(yielding=false,mount?:Mount){
+  private readonly pending?:CrushPulse[]
+  constructor(yielding=false,mount?:Mount,overlap=false){
     this.yielding=yielding
     if(mount)this.suspension=new CornerSuspension(mount)
+    if(mount&&overlap)this.pending=[]
   }
   private pitch=0;private roll=0
   private roadPitch=0;private roadRoll=0;private ready=false
@@ -199,7 +203,7 @@ export class SprungMass {
 
   /** Part of the collision couple reaches the springs as angular momentum.
    * The limits model bumper crush and the finite velocity of a bound strut. */
-  strike(impulse:number,along:number,side:number,closing=impulse/mass){
+  strike(impulse:number,along:number,side:number,closing=impulse/mass,parkedWork=0){
     if(impulse<900)return
     const moment=impulse*com
     if(this.yielding&&closing>2.3){
@@ -211,12 +215,18 @@ export class SprungMass {
       const pitch=clamp(-along*.28*moment/pitchInertia,-1.45,1.45)
       const roll=clamp(side*.135*moment/rollInertia,-1.85,1.85)
       const gain=Math.min(1,Math.sqrt((this.suspension?.024:.03)*work/(pitch*pitch*pitchInertia+roll*roll*rollInertia)))
-      const duration=clamp(Math.PI*Math.sqrt(impulse/(closing*1600000)),.065,.104)
-      // A second obstacle can intercept the car during the first stroke.
-      // Retire the old fold at its plastic limit before replacing its clock.
-      if(this.pulse){this.pulse.elapsed=this.pulse.duration;this.pulse.progress=1}
+      // Both rails load the full shell even when the obstacle can slide.
+      const supported=this.pending?mass:impulse/closing
+      const duration=clamp(Math.PI*Math.sqrt(supported/1600000),.065,.104)
+      // A recontact must not finish the old panel fold or discard the
+      // angular impulse still travelling through the front rails.
+      if(this.pulse&&this.pulse.progress<1){
+        if(this.pending)this.pending.push(this.pulse)
+        else{this.pulse.elapsed=this.pulse.duration;this.pulse.progress=1}
+      }
       this.settling=.60
       this.pulse={along,side,work,duration,elapsed:0,progress:0,pitch:pitch*gain,roll:roll*gain}
+      if(this.pending&&parkedWork>0)this.pulse.parkedWork=parkedWork
       this.transmit((1-this.accepted)/60)
       return
     }
@@ -226,8 +236,7 @@ export class SprungMass {
 
   // Smooth half-sine contact force integrated in the fixed clock. A draw
   // may be skipped or repeated without advancing the shell or suspension.
-  private transmit(h:number){
-    const hit=this.pulse
+  private transmit(h:number,hit=this.pulse){
     if(!hit||hit.progress===1)return
     hit.elapsed=Math.min(hit.duration,hit.elapsed+h)
     const next=.5-.5*Math.cos(Math.PI*hit.elapsed/hit.duration),part=next-hit.progress
@@ -243,6 +252,11 @@ export class SprungMass {
 
   advance(b:AxleBody,h:number){
     if(this.suspension){
+      if(this.pending)for(let i=this.pending.length-1;i>=0;i--){
+        const old=this.pending[i]
+        this.transmit(h,old)
+        if(old.progress===1)this.pending.splice(i,1)
+      }
       this.transmit(h)
       this.suspension.advance(b,h,this.accepted)
       this.accepted=1

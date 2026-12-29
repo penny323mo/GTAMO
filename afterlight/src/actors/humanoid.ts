@@ -3,11 +3,12 @@ import {
   type KeyframeTrack, type Mesh, type Object3D
 } from 'three'
 import { createMotionRig,type PersonState } from './person.ts'
+import {VaultTake} from './vault-take.ts'
 import {travelPlayer} from './travel.ts'
 import {driverFit} from './seat-motion.ts'
 import {bindTreads} from './tread-contact.ts'
 import { gaitCadence,kneePole } from './locomotion.ts'
-import {PlayerCapture,type LocomotionMode} from './player-capture.ts'
+import {PlayerCapture,isLocomotionMode,type LocomotionMode} from './player-capture.ts'
 import {motionLevel,motionStride} from './cmu-blend.ts'
 import {authorSockets} from './author-takes.ts'
 import {shoePatch} from './figure-shoes.ts'
@@ -235,6 +236,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
   const reach={origin:pelvis.origin,L:geometry(legs[0]),R:geometry(legs[1])}
   const capture=new PlayerCapture(links)
   let direct:AuthorGround|undefined
+  let vault:VaultTake|undefined
   const sockets=legs.map((leg,i)=>{
     const shift=new Vector3().fromArray(authorSockets[i]).multiplyScalar(legRatio)
     const local=shift.clone().applyQuaternion(leg.thigh.inverseParent).divide(leg.thigh.parentScale)
@@ -482,15 +484,21 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
   let disposed=false
   const driveCar=driverFit({root,joints})
   function applyCapture(player:PlayerCapture,src:Source,state:PersonState,idle:boolean){
-    player.read(src.motion,state)
     const m=src.motion
+    const airborne=src===source&&state.action==='vault'?vault:undefined
+    if(airborne)airborne.air(m,state,root,player)
+    else{
+      player.read(m,src===source&&vault?vault.groundInput(state,m):state)
+      if(src===source&&vault&&!vault.recover(state,player,last.time))vault=undefined
+    }
     setSockets(player.mode==='D'||player.nativeGround&&!player.measuredSteps?m.activity:0)
     hip.copy(player.position).multiplyScalar(legRatio).add(pelvis.origin)
-    const pose=player.nativeGround&&src===source&&direct?direct.display(m,hip,player.target):player.target
+    const pose=player.nativeGround&&src===source&&direct&&!vault?direct.display(m,hip,player.target):player.target
     put(pelvis,pose.pelvis)
     if(player.nativeGround||player.mode==='B'||player.mode==='D'&&!state.ground&&!state.clearance){
       for(const leg of legs)recordedLeg(leg,pose)
-      if(player.nativeGround&&(state.ground||state.clearance)){
+      if(airborne)airborne.fit(direct!,hip,pelvis,m,put,player)
+      else if(player.nativeGround&&(state.ground||state.clearance)){
         direct??=new AuthorGround(root,legs)
         direct.apply(m,state,hip,pelvis.delta,put,player)
       }
@@ -597,8 +605,28 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(state.clearance&&state.speed===0&&state.phase===undefined&&(state.action==='run'||state.action==='walk'))
       state={...state,action:'idle'}
     if(src===source)followPanel(src,state)
+    const blinkValue=blink(state.time)
+    for(const m of morphs)m.weights[m.index]=blinkValue
     const native=player.nativeGround&&(!state.action||state.action==='walk'||state.action==='run'||state.action==='idle')
-    if(native&&!src.landing)authorClock(src.motion,state,root,legRatio,player.measuredSteps)
+    if(src===source){
+      const t=state.phase
+      if(player.nativeGround&&state.action==='vault'&&t!==undefined&&t>=0&&t<=1&&
+         (t<1&&Number.isFinite(state.vaultSeconds)&&state.vaultSeconds!>0||t===1&&vault?.flying)){
+        if(!vault||!vault.flying||t<vault.phase){
+          vault=new VaultTake(links,hip,legRatio,src.motion,state,root)
+          src.reset();player.reset()
+          direct??=new AuthorGround(root,legs)
+          direct.reset()
+        }
+        return applyCapture(player,src,state,false)
+      }
+      if(!native||state.phase!==undefined)vault=undefined
+    }
+    if(native&&!src.landing){
+      const returning=src===source&&vault?.flying
+      authorClock(src.motion,returning?{...state,phase:0}:state,root,legRatio,player.measuredSteps,player.loadedSteps,player.racing)
+      if(returning)direct!.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
+    }
     else{
       if(player.nativeGround){
         if(state.action==='jump'&&!src.landing&&Number.isFinite(src.motion.time))launchFromCapture(src)
@@ -609,7 +637,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       if(player.mode==='D'&&state.action==='idle'&&state.ground&&src.motion.moving)gatherCapture(src.motion)
       src.pose(state)
       if(native&&!src.landing){
-        authorClock(src.motion,{...state,phase:0},root,legRatio,player.measuredSteps)
+        authorClock(src.motion,{...state,phase:0},root,legRatio,player.measuredSteps,player.loadedSteps,player.racing)
         direct??=new AuthorGround(root,legs)
         direct.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
       }
@@ -619,8 +647,6 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     const idle=action==='idle'
     const breath=idle?Math.sin(state.time*1.67)*(1-src.motion.activity):0
     const swing=moving?Math.cos(src.motion.phase*Math.PI*2)*src.motion.activity:0
-    const blinkValue=blink(state.time)
-    for(const m of morphs)m.weights[m.index]=blinkValue
     if(player.mode!=='A'){
       if((moving||idle)&&!src.landing)return applyCapture(player,src,state,idle)
       player.reset()
@@ -704,9 +730,10 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(action==='drive'&&state.vehicle==='car'&&root.parent?.userData.hingedSaloon)driveCar(state.steer??0)
   }
   function setLocomotion(mode:LocomotionMode){
-    if(mode!=='A'&&mode!=='B'&&mode!=='C'&&mode!=='D'&&mode!=='E'&&mode!=='F'&&mode!=='G'&&mode!=='H')throw Error('Unknown locomotion mode')
+    if(!isLocomotionMode(mode))throw Error('Unknown locomotion mode')
     if(mode===capture.mode)return
-    if(capture.nativeGround||mode==='E'||mode==='F'||mode==='G'||mode==='H'){direct?.reset();source.reset()}
+    if(capture.nativeGround||mode==='E'||mode==='F'||mode==='G'||mode==='H'||mode==='I'||mode==='J'||mode==='K'){direct?.reset();source.reset()}
+    vault=undefined
     capture.mode=mode
     capture.reset()
     last.time=NaN
@@ -720,6 +747,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       const guest=figureGuest(root)
       for(const leg of legs)leg.patch=shoePatch(guest,leg.side,leg.foot.origin)
     }
+    vault=undefined
     capture.reset();direct?.reset()
     source.reset()
     slideTime=NaN;motion.slide=0;setSockets(0)
@@ -737,7 +765,8 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       throw Error('Invalid gait sampling speed or rate')
     const size=root.getWorldScale(tmp).z
     if(!Number.isFinite(size) || size<=0)throw Error('Invalid clip scale')
-    const duration=capture.measuredSteps?motionStride(false,motionLevel(speed),size*legRatio)/speed:
+    const brisk=capture.loadedSteps
+    const duration=capture.measuredSteps?motionStride(false,motionLevel(speed,brisk),size*legRatio,brisk?speed:undefined,capture.racing)/speed:
       capture.nativeGround?authorStride(action==='run'?1:0,size*legRatio)/speed:size/gaitCadence(action,speed)
     const frames=Math.ceil(duration*hz)
     const src=createMotionRig(root)
@@ -807,7 +836,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     }
   }
   return {
-    root,joints,motion,clip,reset,pose,capture,setLocomotion,
+    root,joints,motion,clip,reset,pose,capture,setLocomotion,vaultTake:()=>vault?.clip.id,
     dispose(){if(!disposed){reset();motion.travel?.dispose()}disposed=true}
   }
 }

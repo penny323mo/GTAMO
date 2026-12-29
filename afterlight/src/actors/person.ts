@@ -8,7 +8,10 @@ import { nearResident } from './npc-near.ts'
 import { Surface, type Point } from './mesh.ts'
 
 export type PersonAction = 'idle' | 'walk' | 'run' | 'jump' | 'vault' | 'drive' | 'guard' | 'strike' | 'dodge' | 'counter'
-export type PersonState = MotionInput & { action?: PersonAction, vehicle?: VehicleKind, steer?: number, ready?: boolean }
+export type PersonState = MotionInput & {
+  vaultSeconds?:number
+  vaultSupport?:Readonly<{top:number;rise:number;descend:number;distance:number}>
+  action?: PersonAction, vehicle?: VehicleKind, steer?: number, ready?: boolean }
 export type PersonOptions = { hero?: boolean, variant?: number, lod?: 'high' | 'low' }
 
 const sides = [-1, 1] as const

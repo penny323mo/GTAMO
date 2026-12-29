@@ -1,3 +1,4 @@
+import {CageRails} from './cage-rails.ts'
 import {ParkingImpact,skinOnly} from './parking-impact.ts'
 import {CompliantContact} from './compliant-contact.ts'
 import {SprungMass} from './sprung-mass.ts'
@@ -87,8 +88,10 @@ export class StreetDrive {
   private readonly articulated:boolean
   readonly exchange?:ParkingImpact
   private readonly manifold:boolean
-  constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'|'exchange'|'manifold'){
-    this.manifold=mode==='manifold'
+  private readonly cage:boolean
+  constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'|'exchange'|'manifold'|'cage'){
+    this.cage=mode==='cage'
+    this.manifold=mode==='manifold'||this.cage
     if(mode==='exchange'||this.manifold)this.exchange=new ParkingImpact()
     this.articulated=mode==='articulated'||!!this.exchange
     this.support=support;this.compliant=mode==='compliant'||this.articulated
@@ -101,11 +104,13 @@ export class StreetDrive {
     if(m.ride!==this.body||Math.abs(m.y-this.body.y)>.75||Math.hypot(m.x-this.lastX,m.z-this.lastZ)>2){
       this.constrained=false;this.exchange?.reset()
       const b=this.body=m.ride=new AxleBody()
-      if(this.sprung)b.sprung=new SprungMass(this.yielding,this.articulated?{physics,m}:undefined)
       if(this.compliant)b.contact=new CompliantContact()
       if(this.exchange)b.exchange=this.exchange
+      // Only the 4.72 m curb saloon has matching compressible geometry.
+      if(this.cage&&m.length===4.72&&m.width===1.794)b.cage=new CageRails()
+      if(this.sprung)b.sprung=new SprungMass(this.yielding,this.articulated?{physics,m}:undefined,!!b.cage)
       b.y=m.y;b.u=m.speed;b.steer=m.steer;b.spin=m.distance/b.radius;b.travel.fill(m.distance)
-    }else if(!this.exchange?.accepted(m)&&(Math.abs(m.speed-this.body.u)>.001||Math.abs(m.yaw-this.lastYaw)>.001||
+    }else if(!this.exchange?.accepted(m)&&(Math.abs(m.speed-this.body.driverSpeed)>.001||Math.abs(m.yaw-this.lastYaw)>.001||
         Math.hypot(m.x-this.lastX,m.z-this.lastZ)>.001)){
       // Traffic and MarineMotion may reject or shorten the previous move.
       // Never restore rejected velocity or a stale yaw on the next tick.
@@ -113,6 +118,8 @@ export class StreetDrive {
       this.body.contact?.cancel()
     }
     const b=this.body
+    if(b.cage&&(b.cage.incoming||b.cage.stroke)&&!m.damage)b.cage=new CageRails()
+    b.cage?.beginStep()
     this.exchange?.advance(physics,m,dt,clamp(this.wet,0,1))
     this.support.tyreHeights(m,view,b)
     const max=.59/(1+.071*Math.abs(b.u))
@@ -125,6 +132,7 @@ export class StreetDrive {
     m.steer=b.steer=this.constrained?0:steer
     const request=shaft(b,cmd,dt,m.damage,m.limping)
     if((m.limping&&m.impact>0||this.exchange?.recovering)&&!cmd.forward)request.braking=true
+    if(b.cage?.loading){request.torque=0;request.braking=true}
     const grade=b.advance(request,1.04-.49*clamp(this.wet,0,1),dt)
     b.contact?.step(b,m.x,m.z,m.yaw,dt)
     // A damaged powertrain limits engine torque, never the momentum
@@ -153,12 +161,14 @@ export class StreetDrive {
     }
     const lost=transfer??resolveSweep(b,mid,m.width,m.length,dx,dz,actual,dt,m.x,m.z)
     if(lost>0)applyImpact(m,lost)
-    m.x+=actual.x;m.z+=actual.z
+    const along=actual.x*sn+actual.z*cs,side=actual.x*cs-actual.z*sn
+    const ratio=b.cage?.withdraw(along,side,turn)??1
+    m.x+=actual.x*ratio;m.z+=actual.z*ratio
     if(!actual.turnBlocked)m.yaw=wrap(m.yaw+turn)
-    const along=actual.x*sn+actual.z*cs
-    b.rollWheels(along,actual.x*cs-actual.z*sn,actual.turnBlocked?0:turn,!!cmd.handbrake)
+    b.rollWheels(along,side,actual.turnBlocked?0:turn,!!cmd.handbrake)
     m.distance+=along
-    m.speed=b.u
+    if(b.cage?.frameImpulse)b.normalImpulse=b.cage.frameImpulse
+    m.speed=b.driverSpeed
     this.lastX=m.x;this.lastZ=m.z;this.lastYaw=m.yaw
   }
 }

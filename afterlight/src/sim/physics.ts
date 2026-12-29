@@ -1,4 +1,5 @@
 import R from '@dimforge/rapier3d-compat'
+import {crossing,vaultAt,vaultPlan} from './vault-arc.ts'
 import {impactBodies,separation} from './parking-impact.ts'
 
 export type Vec3={x:number;y:number;z:number}
@@ -143,15 +144,31 @@ export class Physics {
       return true
     })
   }
-  railAhead(from:Vec3,yaw:number){
+  railAhead(from:Vec3,yaw:number,speed=0){
     const ray=new R.Ray({x:from.x,y:from.y+.46,z:from.z},{x:Math.sin(yaw),y:0,z:Math.cos(yaw)})
     const hit=this.world.castRay(ray,1.35,true,undefined,undefined,this.person)
     if(!hit)return
     const b=this.solids.get(hit.collider.handle)
     if(!b?.vault || (b.height??999)>1.1)return
-    const dist=hit.timeOfImpact+Math.min(b.depth,b.width)+.82
+    const path=crossing(from,yaw,b,hit.timeOfImpact,this.radius)
+    if(!path)return
+    const {dist}=path
     if(!this.isClear(from.x+ray.dir.x*dist,from.y,from.z+ray.dir.z*dist))return
-    return {handle:hit.collider.handle,dist}
+    // Only probe on jump intent. A ground ray misses a beam or an
+    // overhanging side wall even when the far landing is unobstructed.
+    const plan=vaultPlan(path,speed),shape=this.body(),q=rotation(0)
+    const filter=(body:R.Collider)=>body.handle!==hit.collider.handle
+    const duration=plan?.duration??.64,count=Math.ceil(duration/.04)
+    const origin={x:from.x,y:from.y+this.standing,z:from.z}
+    for(let i=1;i<=count;i++){
+      const t=i/count,pose=plan?vaultAt(plan,duration*t):undefined
+      const d=pose?.distance??dist*t
+      const x=from.x+ray.dir.x*d,y=from.y+this.standing+(pose?.lift??1.17*Math.sin(Math.PI*t)),z=from.z+ray.dir.z*d
+      const delta={x:x-origin.x,y:y-origin.y,z:z-origin.z}
+      if(this.world.castShape(origin,q,delta,shape,.006,1,true,undefined,undefined,this.person,undefined,filter))return
+      origin.x=x;origin.y=y;origin.z=z
+    }
+    return {handle:hit.collider.handle,...path}
   }
   move(p:Vec3,delta:Vec3,ignore?:number,vehicle?:{width:number;length:number;yaw:number;roof?:number;grade?:number;fromYaw?:number;witness?:boolean}):Movement{
     // Roof is measured from the road, not from the underside of the chassis.

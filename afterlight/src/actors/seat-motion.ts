@@ -5,6 +5,21 @@ import {mounts,steerControl} from './mounts.ts'
 
 const up=new Vector3(0,1,0),seat=mounts.car.seat
 
+// Keep the open hand in line with the forearm between the latch and rim.
+// Both directions are measured in the elbow's frame, after the arm IK.
+export function curbWrist(actor:Body,right:boolean){
+  const hand=actor.joints[right?'hand.R':'hand.L']!
+  const knuckle=hand.getObjectByName((right?'Right':'Left')+'HandMiddle1')
+  const arm=hand.position.clone().normalize(),finger=knuckle?.position.clone().normalize()
+  const along=new Vector3(),turn=new Quaternion(),rest=new Quaternion()
+  return (weight:number)=>{
+    if(!weight||!finger)return
+    along.copy(finger).applyQuaternion(hand.quaternion)
+    const bend=along.angleTo(arm)
+    if(bend>.49)hand.quaternion.premultiply(turn.setFromUnitVectors(along,arm).slerp(rest,1-weight*(1-.49/bend)))
+  }
+}
+
 // Capture before the controller resets the outgoing pose. The authoritative
 // root is already in the real seat. Only its local visual offset is animated.
 export function seatMotion(actor:Body,from:{x:number;y:number;z:number;yaw:number;runnerY?:number},motor:{steer?:number},leaving=false){
@@ -73,7 +88,9 @@ export function seatMotion(actor:Body,from:{x:number;y:number;z:number;yaw:numbe
     const duck=smooth(.27,.498,u)*(1-smooth(.638,.758,u))*(.256+.744*high)
     j.spine!.rotation.set(lean,0,.36*duck*mirror)
     j.chest!.rotation.set(curve,0,0)
-    j.head!.rotation.set(-.56*lean-(.44*lean+curve-.044)*sit,0,-.152*duck*mirror)
+    const glance=bay?smooth(.06,.28,u)*(1-smooth(.60,.90,u)):0
+    j.head!.rotation.set(-.56*lean-(.44*lean+curve-.044)*sit+.10*glance,
+      (leaving?-1.05:-.51)*glance*mirror,-.152*duck*mirror)
     const point=(track:number[][],across=shift)=>{
       target.set(sample(track,u,1)+across-x,sample(track,u,3),sample(track,u,2)-z)
       return target.applyAxisAngle(up,-yaw).divideScalar(size)
@@ -88,7 +105,9 @@ export function seatMotion(actor:Body,from:{x:number;y:number;z:number;yaw:numbe
       leg.solve(target,q,pole.set(.091*s,.86*smooth(.185,.41,u),1))
       arm.capture()
       base.copy(arm.rotation)
-      const hold=mirror<0?smooth(1.13,1.52,u):smooth(.63,.87,u)
+      // The opening hand has already left the rim. Reacquiring it during
+      // the release would twist the elbow toward a parked steering lock.
+      const hold=bay&&leaving&&s<0?0:mirror<0?smooth(1.13,1.52,u):smooth(.63,.87,u)
       if(hold){
         wheel.set(s*m.reach[0],0,0).applyQuaternion(steering)
         wheel.x+=m.pivot[0]-x;wheel.y+=m.pivot[1];wheel.z+=m.pivot[2]-z
