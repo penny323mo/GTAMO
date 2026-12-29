@@ -7,10 +7,11 @@
     "node": ">=24.0.0"
   },
   "scripts": {
+    "mark-release": "node tools/mark-release.mjs",
     "dev": "vite --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
-    "build": "npm run typecheck && vite build && node tools/seal.mjs",
+    "build": "npm run typecheck && node tools/mark-release.mjs && vite build && node tools/seal.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "verify": "npm run ci && node tools/smoke.mjs",
     "ci": "npm test && npm run build && node tools/check-release.mjs"

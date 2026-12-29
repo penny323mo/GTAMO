@@ -5,6 +5,14 @@
 #loading.atTitle footer{grid-row:5}
 #loading footer{width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 #loading footer span{min-width:0;line-height:1.32}
+.menuRelease{
+  flex:none;text-align:right;white-space:nowrap;pointer-events:none;
+  font:550 clamp(11px,.96vw,13px)/1.3 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em;text-shadow:0 1px 4px #060716,0 0 10px #060716
+}
+#titleUpdated{display:block;color:#f1e3dd;margin-bottom:2px}
+#titleFresh:not(:empty){color:#ffd79f;margin-right:8px;font-size:11px}
+@media(max-width:370px){#loading footer span{overflow-wrap:anywhere}}
 .menuVersion{
   flex:none;pointer-events:none;white-space:nowrap;color:#ffe2b7;
   font:650 clamp(11px,1.05vw,14px)/1.3 ui-monospace,"SFMono-Regular",Menlo,monospace;

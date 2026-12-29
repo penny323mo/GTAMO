@@ -207,7 +207,10 @@
       </div>
       <footer>
         <span>地圖資料 © OpenStreetMap contributors · ODbL 1.0</span>
-        <small class="menuVersion" id="titleVersion">v%VITE_GAME_VERSION%</small>
+        <div class="menuRelease">
+          <time id="titleUpdated" datetime="%VITE_UPDATE_ISO%" title="更新時間（澳門）">更新 %VITE_UPDATE_MACAO%</time>
+          <div><small id="titleFresh" role="status"></small><small class="menuVersion" id="titleVersion">v%VITE_GAME_VERSION%</small></div>
+        </div>
       </footer>
     </div>
     <section id="journeySelect" aria-label="選擇起始區" hidden>

@@ -1,4 +1,5 @@
 import {followRelease} from './offline-update.ts'
+import {probeLiveBuild} from './release-probe.ts'
 import {el} from './input.ts'
 
 const stamp=document.querySelector<HTMLMetaElement>('meta[name="afterlight-release"]')?.content
@@ -114,6 +115,6 @@ export async function enableOffline(){
     if(registration.waiting)el('upgrade').hidden=false
     await attachControl(registration,root)
     const build=await sync()
-    if(build)followRelease(registration,root,build,el('upgrade'))
+    if(build)followRelease(registration,root,build,el('upgrade'),probeLiveBuild)
   }catch{show('incomplete','離線檔案未齊，請保持連線')}
 }
