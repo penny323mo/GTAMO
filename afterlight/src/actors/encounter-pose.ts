@@ -1,6 +1,6 @@
 import {Quaternion,Vector3,type Bone} from 'three'
-import type {EncounterPose} from '../life/encounters-pose.ts'
-import {Arm,Chain,clamp,mix,rotate,smooth,type Body,type Side} from './encounter-pose-ik.ts'
+import {moves,type EncounterPose} from '../life/encounters-pose.ts'
+import {Arm,Chain,chainPose,clamp,mix,rotate,smooth,type Body,type Side} from './encounter-pose-ik.ts'
 
 import {exchange,type ExchangeOptions} from './exchange.ts'
 import {createImpactBrace} from './impact-brace.ts'
@@ -37,6 +37,9 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions&Response
   const kick=new Vector3(),priorKick=new Vector3(),fromKick=new Vector3()
   const plant=new Vector3(),priorPlant=new Vector3(),fromPlant=new Vector3()
   let pitch=0,priorPitch=0,fromPitch=0,previous='',elapsed=0,lastPhase=0,wrote=false
+  const gloves=limbs.map(({arm,s})=>({chain:arm.chain,s,from:chainPose(),to:chainPose()}))
+  function takeArms(){for(const g of gloves)g.chain.capture(g.to)}
+  let moving=false,gather=false
   function restore(){
     if(!wrote)return
     if(pelvis.position.equals(last))pelvis.position.copy(base)
@@ -44,6 +47,7 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions&Response
   }
   function reset(){
     restore()
+    moving=gather=false
     front=Infinity;aimedMove=false;wrote=false;previous='';elapsed=lastPhase=priorPitch=0;priorKick.set(0,0,0);priorPlant.set(0,0,0)
   }
   const captures=exchange(options)
@@ -237,7 +241,13 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions&Response
   const watch={action:'watch' as const,elapsed:0}
   function apply(dt:number,p?:EncounterPose,carry?:EncounterCarry,alert=false):Vector3|undefined{
     const name=carry?.kind??p?.action??(alert&&defence?'watch':'')
-    if(!name&&!wrote)return
+    if(!name&&!wrote){
+      // Remember the arms as drawn, including the landing fold. A 30 Hz
+      // presentation can skip the first grounded tick after the jump.
+      moving=transfer.status==='cmu'&&((actor.motion?.speed??0)>1||actor.capture?.clip==='B18')
+      if(moving)for(const g of gloves)g.chain.capture(g.from)
+      return
+    }
     restore()
     // Two taps can produce consecutive moves of the same type with no
     // intervening idle tick. Only talk and a held guard are cyclic.
@@ -251,6 +261,8 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions&Response
     lastPhase=phase
     const delta=Number.isFinite(dt)?clamp(dt,0,.25):0
     if(changed){
+      gather=moving&&name==='strike'&&!p?.offhand&&!p?.bodyHook&&!!p?.contact&&!('reply' in p.contact)
+      moving=false
       elapsed=0;from.copy(wrote?last:pelvis.position)
       fromKick.copy(priorKick);fromPitch=priorPitch;fromPlant.copy(priorPlant)
     }
@@ -275,7 +287,7 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions&Response
     if(carry)weight=lift(carry)
     else if(p){
       if(name==='strike'||name==='kick'||name==='counter'){
-        const response=reply(p),motion=response??strike(p)
+        const response=reply(p),motion=response??strike(p,gather&&p.stage==='windup'?takeArms:undefined)
         pitch=motion.pitch
         // The lead step uses the same recovery as a raised shoe. Preserve
         // its last world offset when the attack is interrupted.
@@ -304,6 +316,12 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions&Response
       const influence=assist<1&&freeArm.has(b.bone)?weight*assist:weight
       if(influence<1)b.bone.quaternion.slerp(b.base,1-influence)
       if(alpha<1)b.bone.quaternion.slerp(b.from,1-alpha)
+    }
+    if(gather&&p?.stage==='windup'){
+      // The lead hand rejoins the recorded drive before extension. Let
+      // the cover rise throughout the wind-up. Contact itself is untouched.
+      const phase=p.stagePhase+1/moves.strike[0]
+      for(const g of gloves)g.chain.blendPose(g.from,g.to,smooth(0,g.s>0?1:.60,phase))
     }
     // Preserve clearance through the last arc back to idle, too.
     if(name&&name!=='watch')front=p?.obstacle===undefined?Infinity:

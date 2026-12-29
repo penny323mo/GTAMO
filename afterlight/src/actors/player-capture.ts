@@ -5,17 +5,18 @@ import {PivotMotion} from './pivot-motion.ts'
 import {pivotTakes} from './pivot-takes.ts'
 import {cornerTakes} from './corner-takes.ts'
 import {cmuTakes} from './cmu-takes.ts'
-import {steps} from './cmu-blend.ts'
+import {gait,steps} from './cmu-blend.ts'
+import {strideTakes} from './stride-takes.ts'
 import {authorParents,authorTakes} from './author-takes.ts'
 import type {Motion} from './locomotion.ts'
 import type {PersonState} from './person.ts'
 
-const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L','M','N','P'] as const
+const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L','M','N','P','Q','R','S'] as const
 export type LocomotionMode=typeof locomotionModes[number]
 export function isLocomotionMode(s:string|null):s is LocomotionMode{
  return locomotionModes.some(mode=>mode===s)
 }
-const takes={...movementTakes,...authorTakes,...cmuTakes,...transferTakes,...cornerTakes,...pivotTakes}
+const takes={...movementTakes,...authorTakes,...cmuTakes,...strideTakes,...transferTakes,...cornerTakes,...pivotTakes}
 type Clip=keyof typeof takes
 type Key=typeof captureJoints[number]
 type Quats=Record<Key,Quaternion>
@@ -51,7 +52,7 @@ class Performance {
   this.position.set(source[a]+(source[b]-source[a])*f,source[a+1]+(source[b+1]-source[a+1])*f,
     source[a+2]+(source[b+2]-source[a+2])*f)
   if(mirror)this.position.x*=-1
-  const relative=key in authorTakes||key in cmuTakes||key in transferTakes||key in cornerTakes||key in pivotTakes
+  const relative=key in authorTakes||key in cmuTakes||key in strideTakes||key in transferTakes||key in cornerTakes||key in pivotTakes
   // Neither native loop duplicates its first key. Distribute the remaining
   // offset equally over the adjacent two samples on each side of the seam.
   const seam=loop?.5*smooth(1-Math.min(frame,end-frame)/2):0
@@ -141,7 +142,8 @@ export class PlayerCapture {
  mode:LocomotionMode='A'
  private readonly pivotTake=new PivotMotion()
  get pivot(){return this.mode==='P'?this.pivotTake:undefined}
- get weightedStops(){return this.mode==='N'||this.mode==='P'}
+ get rolledSteps(){return this.mode==='Q'||this.mode==='S'}
+ get weightedStops(){return this.mode==='N'||this.mode==='P'||this.mode==='R'||this.rolledSteps}
  get pivotSteps(){return this.mode==='M'||this.weightedStops}
  get startingPivot(){
   if(!this.pivotSteps||this.clip!=='CMUStartWalk')return false
@@ -150,6 +152,7 @@ export class PlayerCapture {
  }
  get contactGraph(){return this.mode==='L'||this.pivotSteps}
  get racing(){return this.mode==='K'||this.contactGraph}
+ get gait(){return gait(this.racing,this.mode==='R'||this.mode==='S')}
  get loadedSteps(){return this.mode==='J'||this.racing}
  private get wholeSteps(){return this.mode==='I'||this.loadedSteps}
  get measuredSteps(){return this.mode==='G'||this.mode==='H'||this.wholeSteps}
@@ -585,7 +588,7 @@ export class PlayerCapture {
   if(!m.activity)this.cycle.sample('TevyIdle',idle)
   else if(this.measuredSteps){
    const straight=this.loadedSteps&&(m.time>=m.pivotUntil||m.time<m.walkPivotUntil)
-   const {a,b,mix}=steps(m.secondStep,m.runMix,straight?m.speed:undefined,this.racing)
+   const {a,b,mix}=steps(m.secondStep,m.runMix,straight?m.speed:undefined,this.gait)
    this.clip=mix<.5?a:b;this.progress=m.phase
    this.cycle.sample(a,m.phase)
    if(mix>0){

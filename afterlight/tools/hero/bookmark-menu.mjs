@@ -8,7 +8,8 @@ import {webkit,chromium} from 'playwright'
 const [name,tree,out,prior,mode]=process.argv.slice(2)
 assert.ok((name==='webkit'||name==='chromium')&&tree&&out)
 let active=prior??tree
-const site=name==='webkit'?'/GTAMO-play/':'/'
+const game=process.env.PAGES_GAME==='1'
+const site=game?'/GTAMO-play/game/':name==='webkit'?'/GTAMO-play/':'/'
 const original=site==='/'?'https://gtamo.vercel.app':'https://penny323mo.github.io'
 const types={'.webmanifest':'application/manifest+json','.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.glb':'model/gltf-binary','.wasm':'application/wasm','.png':'image/png','.ktx2':'image/ktx2','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp'}
 const readBuild=async path=>JSON.parse(await readFile(join(path,'play/version.json'))).build
@@ -26,7 +27,7 @@ const server=createServer(async(req,res)=>{
     assert.ok(!f.split('/').some(v=>v.startsWith('.')))
     if(f==='play/'+build+'/sw.js'&&++workerFetches===2)await firstInstall
     let data=await readFile(join(active,f))
-    if(f==='latest/index.html')data=Buffer.from(data.toString().replace(original,origin))
+    if(f===(game?'index.html':'latest/index.html'))data=Buffer.from(data.toString().replaceAll(original,origin))
     if(f==='play/version.json'&&u.searchParams.has('check'))track.probe++
     if(f==='play/version.json'&&u.searchParams.has('live'))track.live=(track.live??0)+1
     res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-store','Content-Length':data.length})
@@ -36,7 +37,7 @@ const server=createServer(async(req,res)=>{
 await mkdir(out)
 await new Promise(r=>server.listen(0,'127.0.0.1',r))
 origin='http://127.0.0.1:'+server.address().port
-const root=origin+site,entry=root+'latest/',pin=root+'play/'+build+'/'
+const root=origin+site,entry=game?root:root+'latest/',pin=root+'play/'+build+'/'
 const browser=await (name==='webkit'?webkit.launch():chromium.launch({channel:'chromium'}))
 try{
  const ctx=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:714,height:382}})

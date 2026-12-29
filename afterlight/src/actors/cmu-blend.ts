@@ -1,4 +1,20 @@
 import {cmuTakes} from './cmu-takes.ts'
+import {strideTakes} from './stride-takes.ts'
+
+// Preserve forward travel per authored cycle at the same stick deflection.
+// 09_07/09 use the established jog clock. Sprint distances are baked
+// from the recorded 78_12/06 lower body, just like the reference mode.
+const clock={
+ ...cmuTakes,...strideTakes,
+ CMUJogR1:cmuTakes.CMUJog1,CMUJogR2:cmuTakes.CMUJog2
+}
+const alternate={
+ brisk:['CMUBriskR1','CMUBriskR2'],
+ jog:['CMUJogR1','CMUJogR2'],
+ sprint:['CMUSprintR1','CMUSprintR2'],
+} as const
+export type Gait=boolean|typeof alternate
+export function gait(racing:boolean,variant:boolean):Gait{return variant?alternate:racing}
 
 // These are contact-space coordinates. Match a real walking step before
 // mixing it with the loaded foot of the jog and then the faster run.
@@ -16,12 +32,13 @@ export function motionLevel(speed:number,walking=false){
 export function briskWeight(speed:number){
  return ease((speed-1.49)/.54)
 }
-export function steps(second:boolean,level:number,walkSpeed?:number,racing=false){
+export function steps(second:boolean,level:number,walkSpeed?:number,racing:Gait=false){
  const index=second?1:0
- const [walk,move,run]=tracks[index]
- const sprint=racing?fastRun[index]:run
+ const [walk,baseJog,run]=tracks[index]
+ const move=racing===alternate?alternate.jog[index]:baseJog
+ const sprint=racing===alternate?alternate.sprint[index]:racing?fastRun[index]:run
  if(walkSpeed!==undefined&&level<=jog){
-  const fast=brisk[second?1:0]
+  const fast=(racing===alternate?alternate.brisk:brisk)[index]
   return level>0?{a:fast,b:move,mix:level/jog}:{a:walk,b:fast,mix:briskWeight(walkSpeed)}
  }
  return level<=jog?{a:walk,b:move,mix:level/jog}:{a:move,b:sprint,mix:(level-jog)/(1-jog)}
@@ -34,7 +51,7 @@ export function sprintSupport(second:boolean,left:boolean,level:number){
  const weight=Math.max(0,(level-jog)/(1-jog))
  return .247+(.5*measured-.247)*weight
 }
-export function motionStride(second:boolean,level:number,scale:number,walkSpeed?:number,racing=false){
+export function motionStride(second:boolean,level:number,scale:number,walkSpeed?:number,racing:Gait=false){
  const {a,b,mix}=steps(second,level,walkSpeed,racing)
- return (cmuTakes[a].metres*(1-mix)+cmuTakes[b].metres*mix)*scale
+ return (clock[a].metres*(1-mix)+clock[b].metres*mix)*scale
 }

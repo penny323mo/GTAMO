@@ -430,8 +430,8 @@ async function holdButton(name,s){
   await start(pt)
   try{return await keep(s)}finally{await release()}
 }
-async function stickWorld(dx,dz,scale=.35){
-  const {yaw:a}=await last()
+async function stickWorld(dx,dz,scale=.35,view){
+  const a=view??(await last()).yaw
   const n=Math.max(1e-5,Math.hypot(dx,dz))
   const f=(dx*Math.sin(a)+dz*Math.cos(a))/n,r=(dz*Math.sin(a)-dx*Math.cos(a))/n
   return point('#pad',r*scale,-f*scale)
@@ -470,7 +470,29 @@ const summarizeFight=({frames,inputs})=>{
 }
 async function bout(length,reverse=false){
  const initial=await last(),t0=initial.age
- if(!reverse)await walk(0,-.35,({watch})=>{
+ if(!reverse&&process.env.LANDING_JAB==='1'){
+   assert.ok(cdp&&action==='fight','landing jab needs a touch bout')
+   // Jump down the pavement towards the first crossing pedestrian.
+   // The strike is a real press after the character lands, while the
+   // covering arm is still leaving the landing pose.
+   const [pad,jump]=await Promise.all([point('#pad',.023,-.35),point('#touch .jump')])
+   await start(pad)
+   try{
+     await untilAge(t0+.79)
+     await touch('touchStart',pad,jump)
+     await wait(({watch})=>watch.frames.at(-1).action==='jump')
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{...jump,id:2}]})
+     const foot=await wait(({watch})=>{
+       const d=watch.frames.at(-1)
+       return d.action!=='jump'&&d
+     })
+     const press=await untilAge(foot.age+.033)
+     report.landingJab={landed:foot.frame,at:press.frame,pose:press.locomotion.clip,
+       gap:press.other?.gap,speed:press.speed,visible:press.other?.visible}
+     console.log('landing',report.landingJab)
+     assert.ok(press.other?.visible&&press.fight&&press.speed>1&&press.frame-foot.frame<=5)
+   }finally{await release()}
+ }else if(!reverse)await walk(0,-.35,({watch})=>{
    const d=watch.frames.at(-1)
    return d.fight&&d.other?.visible&&d.other.gap<1.16&&d.other.x>d.x&&d
  })
@@ -502,7 +524,18 @@ async function bout(length,reverse=false){
    report.chain={...summarizeFight(data),origin:n.id,view:near.yaw,heading:yaw,first:strike.frame,
      exchange:data.frames.at(-1).exchange}
    console.log('chain',JSON.stringify(report.chain))
- }else await tap('attack')
+ }else{
+   await tap('attack')
+   if(report.landingJab){
+     const impact=await wait(({watch})=>{
+       const d=watch.frames.at(-1)
+       return d.impact?.kind==='strike'&&d
+     },null,1100)
+     Object.assign(report.landingJab,{hit:impact.frame,damage:impact.impact.damage,health:impact.targetHp})
+     console.log('landing hit',report.landingJab)
+     assert.ok(impact.impact.damage>0)
+   }
+ }
  let plan=0,direction=1,lastHit=t0,turns=0,distanceToLast=0
  let prev=await last()
  while((await last()).age<t0+length){
@@ -550,7 +583,18 @@ async function bout(length,reverse=false){
      continue
    }else{
      const kind=n.gap>1.35||turns%3===1?'kick':'attack'
-     await tap(kind)
+     // The neutral route deliberately allows misses behind the camera.
+     // Run a separate two-finger pass at the same encounter: point the
+     // stick towards that person and strike without moving the camera.
+     const yaw=Math.atan2(n.x-d.x,n.z-d.z)
+     const screen=process.env.AIM_SCREEN==='1'
+     if((screen||process.env.AIM_REAR==='1')&&Math.abs(wrap(yaw-d.yaw))>Math.PI/2){
+       assert.ok(cdp)
+       const [stick,button]=await Promise.all([stickWorld(n.x-d.x,n.z-d.z,.30,screen?d.bearing:d.yaw),point('#touch .'+kind)])
+       await start(stick)
+       try{await touch('touchStart',stick,button)}finally{await release()}
+       ;(report.aimRear??=[]).push({frame:d.frame,id:n.id,kind,yaw,camera:d.bearing,controlYaw:d.yaw,screen,gap:n.gap})
+     }else await tap(kind)
      lastHit=d.age
      turns++
    }
@@ -569,6 +613,27 @@ async function fight(){
      assert.equal((span.samples[take]?.count??0)>0,process.env.FALL==='enabled'||process.env.FALL==='unconstrained',take)
  }
  const {poses,replies,contacts,trusted,elapsed}=report.combat
+ if(process.env.AIM_REAR==='1'||process.env.AIM_SCREEN==='1'){
+   const {frames}=await readTrace()
+   const hits=[]
+   for(const cmd of report.aimRear??[]){
+     const impact=frames.find(f=>f.frame>cmd.frame&&f.frame<cmd.frame+32&&f.impact?.id===cmd.id&&
+       f.impact.kind===(cmd.kind==='kick'?'kick':'strike'))
+     if(!impact)continue
+     hits.push({id:cmd.id,button:cmd.kind,frame:impact.frame,hp:impact.targetHp,damage:impact.impact.damage,
+       inputDegrees:Math.abs(wrap(cmd.yaw-(cmd.screen?cmd.camera:cmd.controlYaw)))*degree,
+       viewDegrees:Math.abs(wrap(cmd.yaw-cmd.camera))*degree,
+       assistDegrees:Math.abs(wrap(cmd.controlYaw-cmd.camera))*degree,
+       modelDegrees:Math.abs(wrap(impact.modelYaw-cmd.camera))*degree})
+   }
+   report.rearHits=hits
+   console.log('directed contact',JSON.stringify(hits))
+   assert.ok(hits.some(h=>h.inputDegrees>90&&h.viewDegrees>90&&h.modelDegrees>90&&h.damage>0),'no steered contact behind the camera')
+   if(process.env.AIM_SCREEN==='1'){
+     assert.ok(report.aimRear.some(c=>Math.abs(wrap(c.camera-c.controlYaw))>Math.PI/2),'no assisted view')
+     assert.ok(hits.some(h=>h.assistDegrees>90&&h.damage>0),'no screen-relative contact after an assisted camera swing')
+   }
+ }
  assert.ok(elapsed>=30&&trusted&&poses.guard&&poses.strike&&poses.kick&&poses.dodge&&poses.counter)
  assert.ok(contacts.length>=4&&replies.down&&replies.hit&&replies.strike)
 }
@@ -1091,35 +1156,79 @@ const streetBout=[
   [1694,1715,"pad",94.303,530.799],[1696,1715,"ShiftLeft"],[1717,1717,"KeyG"],[1768,1768,"KeyF"],
   [1839,1839,"KeyF"],[1910,1910,"KeyG"],[1995,1995,"KeyF"],[2028,2047,"pad",94.303,530.799]
 ]
+// 60 Hz touch edges from the actual screen-relative fight. Include the
+// jump release under the first held thumb. No lookup of moving targets
+// and no changes to character, clock, animation or camera state.
+const screenBout=[
+  [0,95,"pad",96.944,441.2],[48,51,"Space",825.5,459.5],[97,97,"KeyF",821.5,520.5],[134,164,"KeyQ",56,388],
+  [166,166,"KeyF",821.5,520.5],[207,207,"KeyC",111,388],[246,246,"KeyF",821.5,520.5],[284,315,"KeyQ",56,388],
+  [323,323,"KeyG",826,401],[374,393,"pad",96.5,441.27],[395,414,"pad",100.064,441.612],[416,435,"pad",101.849,441.893],
+  [437,456,"pad",99.624,441.554],[458,477,"pad",96.861,441.291],[479,498,"pad",95.146,441.215],[500,519,"pad",94.354,441.201],
+  [521,542,"pad",94.162,441.2],[523,542,"ShiftLeft",890,514],[544,565,"pad",94.162,441.2],[546,565,"ShiftLeft",890,514],
+  [567,588,"pad",94.162,441.2],[569,588,"ShiftLeft",890,514],[590,611,"pad",94.162,441.2],[592,611,"ShiftLeft",890,514],
+  [613,613,"KeyF",821.5,520.5],[651,655,"pad",61.128,505.849],[653,655,"KeyG",826,401],[737,741,"pad",130.844,475.181],
+  [739,741,"KeyG",826,401],[823,827,"pad",130.878,475.296],[825,827,"KeyG",826,401],[871,890,"pad",94.529,441.203],
+  [892,911,"pad",90.77,441.317],[913,932,"pad",82.838,442.613],[934,953,"pad",79.961,443.457],[955,974,"pad",79.961,443.457],
+  [976,995,"pad",79.961,443.457],[997,1016,"pad",79.961,443.457],[1018,1039,"pad",79.961,443.457],[1020,1039,"ShiftLeft",890,514],
+  [1041,1062,"pad",79.961,443.457],[1043,1062,"ShiftLeft",890,514],[1064,1085,"pad",79.961,443.457],[1066,1085,"ShiftLeft",890,514],
+  [1087,1108,"pad",79.961,443.457],[1089,1108,"ShiftLeft",890,514],[1110,1131,"pad",79.961,443.457],[1112,1131,"ShiftLeft",890,514],
+  [1133,1154,"pad",79.961,443.457],[1135,1154,"ShiftLeft",890,514],[1156,1177,"pad",79.961,443.457],[1158,1177,"ShiftLeft",890,514],
+  [1179,1200,"pad",79.961,443.457],[1181,1200,"ShiftLeft",890,514],[1202,1223,"pad",92.644,441.221],[1204,1223,"ShiftLeft",890,514],
+  [1225,1246,"pad",108.039,443.457],[1227,1246,"ShiftLeft",890,514],[1248,1269,"pad",103.889,442.305],[1250,1269,"ShiftLeft",890,514],
+  [1271,1292,"pad",91.238,441.285],[1273,1292,"ShiftLeft",890,514],[1294,1315,"pad",88.854,441.497],[1296,1315,"ShiftLeft",890,514],
+  [1317,1338,"pad",93.563,441.202],[1319,1338,"ShiftLeft",890,514],[1340,1361,"pad",97.363,530.674],[1342,1361,"ShiftLeft",890,514],
+  [1363,1384,"pad",96.071,530.752],[1365,1384,"ShiftLeft",890,514],[1386,1407,"pad",93.182,530.793],[1388,1407,"ShiftLeft",890,514],
+  [1409,1430,"pad",90.723,530.68],[1411,1430,"ShiftLeft",890,514],[1432,1453,"pad",91.977,530.754],[1434,1453,"ShiftLeft",890,514],
+  [1455,1455,"KeyF",821.5,520.5],[1488,1515,"pad",68.411,449.227],[1517,1544,"pad",76.702,444.674],[1546,1567,"pad",85.296,442.054],
+  [1569,1569,"KeyG",826,401],[1620,1639,"pad",108.039,528.543],[1641,1660,"pad",108.039,528.543],[1662,1681,"pad",104.499,529.552],
+  [1683,1702,"pad",99.031,530.517],[1704,1723,"pad",95.907,530.759],[1725,1744,"pad",94.544,530.797],[1746,1765,"pad",94.224,530.799],
+  [1767,1788,"pad",94.224,530.799],[1769,1788,"ShiftLeft",890,514],[1790,1811,"pad",94.224,530.799],[1792,1811,"ShiftLeft",890,514],
+  [1813,1834,"pad",94.224,530.799],[1815,1834,"ShiftLeft",890,514],[1836,1857,"pad",92.671,530.78],[1838,1857,"ShiftLeft",890,514],
+  [1859,1880,"pad",92.6,530.778],[1861,1880,"ShiftLeft",890,514],[1882,1903,"pad",94.141,530.8],[1884,1903,"ShiftLeft",890,514],
+  [1905,1926,"pad",94.752,530.794],[1907,1926,"ShiftLeft",890,514],[1928,1932,"pad",127.667,504.469],[1930,1932,"KeyF",821.5,520.5],
+  [2003,2003,"KeyF",821.5,520.5]
+]
 async function replayBout(){
  assert.ok(cdp&&viewport.width===951&&viewport.height===585)
  const buttons={KeyF:{x:822,y:521},KeyQ:{x:56,y:388},KeyG:{x:826,y:401},KeyC:{x:111,y:388},ShiftLeft:{x:890,y:514}},active=[]
- const startAt=4/60
+ const screen=process.env.REPLAY_SCREEN==='1'
+ const sequence=screen?screenBout:streetBout
+ const startAt=(screen?5:4)/60
  const at=async n=>{
   const t=startAt+n/60
   if((await last()).age<t-1/60)await untilAge(t-1/60)
  }
  try{
-  for(let i=0;i<streetBout.length;i++){
-   const [down,up,k,x,y]=streetBout[i]
+  for(let i=0;i<sequence.length;i++){
+   const [down,up,k,x,y]=sequence[i]
    await at(down)
-   active.push(k==='pad'?{x,y}:buttons[k])
+   active.push(screen||k==='pad'?{x,y}:buttons[k])
    await touch('touchStart',...active)
-   if(streetBout[i+1]?.[0]<up){
-    assert.equal(streetBout[i+1][1],up)
+   if(sequence[i+1]?.[0]<up){
+    if(screen&&sequence[i+1][1]<up){
+     const [press,lift,button,x2,y2]=sequence[++i]
+     assert.equal(button,'Space')
+     await at(press);await touch('touchStart',...active,{x:x2,y:y2})
+     await at(lift)
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{x:x2,y:y2,id:2}]})
+     await at(up);await release();active.length=0
+     continue
+    }
+    assert.equal(sequence[i+1][1],up)
     continue
    }
    if(up>down)await at(up)
    await release();active.length=0
   }
  }finally{if(active.length)await release()}
- await keep(.92)
+ await keep(screen?1.45:.92)
  const trace=await readTrace(),press=trace.inputs.filter(e=>e.type==='pointerdown'&&e.frame)
- const signature=streetBout.map(e=>e[2])
- const errors=press.map((e,i)=>e.frame-press[0].frame-streetBout[i][0])
- report.replay={sha:sha(JSON.stringify(streetBout)),startAt,presses:press.length,first:press[0].frame,driftTicks:errors,summary:summarizeFight(trace)}
+ const signature=sequence.map(e=>e[2])
+ const errors=press.map((e,i)=>e.frame-press[0].frame-sequence[i][0])
+ report.replay={sha:sha(JSON.stringify(sequence)),startAt,presses:press.length,first:press[0].frame,driftTicks:errors,summary:summarizeFight(trace)}
  console.log('replay',press.length,Math.min(...errors),Math.max(...errors),report.replay.summary.contacts.length)
  assert.deepEqual(press.map(e=>e.control),signature)
+ if(screen)assert.ok(press.every(({x,y},i)=>Math.hypot(x-sequence[i][3],y-sequence[i][4])<.01))
  assert.ok(report.replay.summary.contacts.length>=3,'no opening exchange')
  assert.ok(press.every(e=>e.trusted)&&trace.frames.at(-1).age-startAt>34)
 }

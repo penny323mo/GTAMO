@@ -1,0 +1,43 @@
+{
+  "script": "tools/hero/street-controls.mjs REPLAY_SCREEN=1 replay",
+  "pair": {
+    "video": "afterlight/output/gameplay-quality/round-30/same-input.mp4",
+    "sha256": "34581b462cc9a62cbac39874c42ca5ccdcea4823aba2efcfe672aaf6e545a384",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 7
+    },
+    "windowOffsets": [
+      6,
+      6,
+      7,
+      7,
+      7
+    ]
+  },
+  "lead": [
+    {
+      "file": "screenTapeN49/replay.mp4",
+      "seconds": 38.48,
+      "rate": 1,
+      "total": 962,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "screenTapeB49/replay.mp4",
+      "seconds": 38.72,
+      "rate": 1,
+      "total": 968,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "presses": 105,
+  "delta": [
+    1,
+    1
+  ],
+  "orientation": "left pre right post; initial menu frames trimmed only. No speed change or frame interpolation. At ~15 to 17 seconds in the video the left rig points away and the right rig connects.",
+  "source": "direction.json#replays"
+}

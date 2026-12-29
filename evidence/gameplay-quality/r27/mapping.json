@@ -1,0 +1,518 @@
+{
+  "requirement": "CONTACT-27 land into a moving punch without a discontinuity",
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "before": {
+    "trial": "glovePre46",
+    "build": "e3e98e32b44464f9f9ec",
+    "started": "2026-12-29T10:48:30.632Z",
+    "script": "1bc6f54ed9f54022a5a967965483d4ac110effe289a8a3bed7998904c3147902",
+    "video": "afterlight/output/gameplay-quality/round-27/before.mp4",
+    "sha256": "17867d3c7d7e4805c51d65aa467a3646bed159ac74a52b008a6e415f38f4fa18",
+    "seconds": 37.32,
+    "inputs": 184,
+    "backend": [
+      "WebGL2"
+    ],
+    "frameSamples": 2048,
+    "observedFps": 60.02,
+    "ms": {
+      "median": 16.7,
+      "p95": 17.5,
+      "p99": 18.5,
+      "max": 25.3
+    },
+    "action": "fight",
+    "opening": {
+      "landed": 94,
+      "at": 96,
+      "pose": "B18",
+      "gap": 1.1867137981824327,
+      "speed": 2.200000022076045,
+      "visible": true,
+      "hit": 111,
+      "damage": 14,
+      "health": 46
+    },
+    "damage": 24,
+    "contacts": 8
+  },
+  "after": {
+    "trial": "gloveElbow46",
+    "build": "562b4c8b5b6ea21034f8",
+    "started": "2026-12-29T10:50:02.060Z",
+    "script": "1bc6f54ed9f54022a5a967965483d4ac110effe289a8a3bed7998904c3147902",
+    "video": "afterlight/output/gameplay-quality/round-27/after.mp4",
+    "sha256": "f6f99e45c712bcf2ce3f21b800ba3eb12778bd5c0e4a5310754e91019566ae8b",
+    "seconds": 37.4,
+    "inputs": 182,
+    "backend": [
+      "WebGL2"
+    ],
+    "frameSamples": 2054,
+    "observedFps": 60.03,
+    "ms": {
+      "median": 16.7,
+      "p95": 17.5,
+      "p99": 18.4,
+      "max": 26.6
+    },
+    "action": "fight",
+    "opening": {
+      "landed": 97,
+      "at": 99,
+      "pose": "B18",
+      "gap": 1.0825302923392202,
+      "speed": 2.200000022076045,
+      "visible": true,
+      "hit": 114,
+      "damage": 14,
+      "health": 46
+    },
+    "damage": 36,
+    "contacts": 8
+  },
+  "pair": {
+    "video": "afterlight/output/gameplay-quality/round-27/landing-jab.mp4",
+    "sha256": "626aa5ec6169bd4031d8378ebae61373219b2939dedef59a09073984f5a16db5",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 2
+    },
+    "windowOffsets": [
+      2,
+      13,
+      2,
+      2,
+      2
+    ]
+  },
+  "lead": [
+    {
+      "file": "glovePre46/fight.mp4",
+      "seconds": 37.32,
+      "rate": 1,
+      "total": 933,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "gloveElbow46/fight.mp4",
+      "seconds": 37.4,
+      "rate": 1,
+      "total": 935,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "regime": "Same entrance and touch policy, variable simulation schedule. Intro alignment only. Both landing-to-contact intervals 17 recorded draws; HP 60 to 46. The following exchanges are not frame-locked.",
+  "controlled": {
+    "fixture": "tests/moving-jab.test.mjs",
+    "cases": 48,
+    "maxContactChange": 0,
+    "maxFootChange": 0,
+    "maxYawChange": 0,
+    "maxRepeatChange": 0,
+    "ticks": [
+      10,
+      null
+    ],
+    "leftHandGuardStepCmAt60Hz": {
+      "forward": [
+        34.71,
+        7.51
+      ],
+      "rear": [
+        97.53,
+        21.68
+      ]
+    }
+  },
+  "reviewers": {
+    "coral46": {
+      "labels": {
+        "J": {
+          "trial": "gloveElbow46",
+          "sha": "f6f99e45c712bcf2ce3f21b800ba3eb12778bd5c0e4a5310754e91019566ae8b",
+          "build": "562b4c8b5b6ea21034f8"
+        },
+        "B": {
+          "trial": "glovePre46",
+          "sha": "17867d3c7d7e4805c51d65aa467a3646bed159ac74a52b008a6e415f38f4fa18",
+          "build": "e3e98e32b44464f9f9ec"
+        }
+      },
+      "playback": [
+        {
+          "seconds": 37.4,
+          "rate": 1,
+          "total": 935,
+          "dropped": 0,
+          "ended": true
+        },
+        {
+          "seconds": 37.32,
+          "rate": 1,
+          "total": 933,
+          "dropped": 0,
+          "ended": true
+        }
+      ],
+      "review": {
+        "reviewer": "coral46",
+        "labels": [
+          "J",
+          "B"
+        ],
+        "scale": "0 無法使用；1 原型；2 粗糙；3 可玩但僵硬；4 可信；5 優秀",
+        "evidence": {
+          "J": {
+            "durationSeconds": 37.4,
+            "sha256": "f6f99e45c712bcf2ce3f21b800ba3eb12778bd5c0e4a5310754e91019566ae8b"
+          },
+          "B": {
+            "durationSeconds": 37.32,
+            "sha256": "17867d3c7d7e4805c51d65aa467a3646bed159ac74a52b008a6e415f38f4fa18"
+          }
+        },
+        "verdict": "Needs fix",
+        "comparison": "J、B 未見足以可靠分出優劣的整體改善；若干受擊幅度和動作起始相差約一兩格，不能當作穩定優勢。兩片同分。",
+        "rows": {
+          "C01": [
+            2,
+            2,
+            "3.7–4.3 秒貼近首名 NPC 後會面向對手；13.2–16.0 秒 NPC 在左邊、角色卻連續朝前方樹旁抬腿，26.5–27.0 秒奔跑轉向兼抬腿呈現急停急轉，目標方向和轉體欠自然。"
+          ],
+          "C02": [
+            2,
+            2,
+            "4.0–5.3 秒短拳／疑似肘擊主要靠手臂與深蹲姿勢，髖肩和支撐腳傳力不清；7.8–8.2 秒、16.6–16.9 秒踢擊後收腿及回站很快，欠重量與緩衝。近身肘擊在畫面中無法與短拳清楚區分。"
+          ],
+          "C03": [
+            3,
+            3,
+            "4.0、5.2 秒拳擊，7.8–8.2 秒及 16.6–16.9 秒踢擊，命中時手腳與 NPC 大致在接觸距離；13.2–16.0 秒向空處抬腿未見傷害，落空判定方向基本可讀。但鏡頭沒有系統測試臨界距離。"
+          ],
+          "C04": [
+            2,
+            2,
+            "4.5–6.1 秒雙方舉手掩護及反擊提示可見，5.2 秒有隨後命中；17.5–18.9 秒 NPC 出拳、角色後仰再回架。格擋與受擊的肢體區別不夠清楚，沒有可靠鏡頭證明一次完整有效閃避。"
+          ],
+          "C05": [
+            2,
+            2,
+            "5.2 秒 NPC 後仰後約 5.5 秒迅速回架；17.5–17.7 秒角色被打後向樹旁側傾，18.4 秒 NPC 再受擊僅短暫縮身。方向大致讀得到，但受擊力度與持續時間偏輕，反應容易像瞬間切換。"
+          ],
+          "C06": [
+            2,
+            2,
+            "首名 NPC 8.0–8.6 秒、第二名 19.6–20.0 秒由踢擊後失衡倒地，姿勢和方向可辨；倒地過程很快，由坐跌到平躺像切段。兩次角色隨即走開，片中都未完整拍到起身，所以分數只評倒地半項。"
+          ],
+          "C07": [
+            2,
+            2,
+            "4.0、5.2、7.8 秒連續攻擊首名 NPC，對方有舉手、後仰及倒地；16.8–20.0 秒第二名 NPC 會反擊及再被踢倒。NPC 反應可見但較重複；沒有輸入或明確動畫中斷鏡頭可判定連擊取消是否生效，分數只評可見連擊節奏與 NPC 反應。"
+          ]
+        },
+        "coverage": {
+          "C01": "可觀察移動轉向及近身面向；無操作輸入，無法判斷原意是否鎖定目標。",
+          "C02": "可觀察拳、近身短打及腳踢；肘擊輪廓不清，部分覆蓋。",
+          "C03": "可觀察命中及明顯空踢；臨界距離和碰撞邊界未測，部分覆蓋。",
+          "C04": "掩護和反擊可見；有效閃避未能確證，部分覆蓋。",
+          "C05": "雙方受擊可見；鏡頭角度只容許粗略判斷力向。",
+          "C06": "兩次倒地可見；起身缺席，部分覆蓋。",
+          "C07": "連續出招及 NPC 反應可見；取消窗口缺席，部分覆蓋。"
+        },
+        "naturalness": "兩片均可讀到打鬥意圖，但多次快速由走／跳接入格鬥架勢、貼身姿勢重複，約 13–16 秒及 26.5–27 秒抬腿像原地循環，整體仍屬粗糙。",
+        "weight": "拳擊缺肩髖與腳步推力，踢擊倒地回饋有清楚方向但缺過渡與落地緩衝；B 在約 5.2 秒後仰稍大，片段差異不足以加分。",
+        "visibilityLimitations": [
+          "影片各約 37 秒，開首約 0–2 秒載入畫面，實際操作鏡頭較短。",
+          "第三場在 34–37 秒開始但片尾截斷；只能觀察首輪接近和短暫交手。",
+          "樹幹、電柱、UI 及第三人稱鏡頭偶爾遮住接觸點；沒有輸入記錄，無法驗證取消、鎖定或格擋成功條件。"
+        ],
+        "regressions": "未見可確證的 J 或 B 特有回退；早段約 0.1–0.3 秒節奏差與後段路徑／鏡頭差異，不足以視作同條件回退。",
+        "biggestFault": "目標在旁邊時角色仍朝前方空處重複抬腿（13.2–16.0 秒），並且首段短拳、掩護、受擊之間主要靠姿勢切換，打擊欠腳步和身體重量。",
+        "alternative": "近身出招前先以一小步和髖肩轉體對準目標；保留支撐腳，讓命中幀、受擊位移、收招及倒地過渡連續。空擊則完整做出收腿回架，避免原地抬腿循環。"
+      }
+    },
+    "dune46": {
+      "labels": {
+        "H": {
+          "trial": "glovePre46",
+          "sha": "17867d3c7d7e4805c51d65aa467a3646bed159ac74a52b008a6e415f38f4fa18",
+          "build": "e3e98e32b44464f9f9ec"
+        },
+        "W": {
+          "trial": "gloveElbow46",
+          "sha": "f6f99e45c712bcf2ce3f21b800ba3eb12778bd5c0e4a5310754e91019566ae8b",
+          "build": "562b4c8b5b6ea21034f8"
+        }
+      },
+      "playback": [
+        {
+          "seconds": 37.32,
+          "rate": 1,
+          "total": 933,
+          "dropped": 0,
+          "ended": true
+        },
+        {
+          "seconds": 37.4,
+          "rate": 1,
+          "total": 935,
+          "dropped": 0,
+          "ended": true
+        }
+      ],
+      "review": {
+        "reviewer": "dune46",
+        "labels": [
+          "H",
+          "W"
+        ],
+        "scale": "0 unusable; 1 prototype; 2 rough; 3 playable stiff; 4 convincing; 5 excellent",
+        "rows": {
+          "C01": [
+            3,
+            3,
+            "24.0–34.0 秒折返、轉體、重新接近 NPC 均可辨；急轉時軀幹與腳步配合偏硬。尾段兩邊鏡頭路線不同，不據此判優劣。"
+          ],
+          "C02": [
+            2,
+            2,
+            "3.6–5.2 秒 H 屈膝落地後出拳，W 較直身；兩邊拳後回架快，髖肩帶動和支撐腳力度不足。肘擊輪廓未能清楚分辨；35.6 秒腳部動作只屬局部可見。"
+          ],
+          "C03": [
+            2,
+            2,
+            "4.3 秒 −14、5.1 秒 −30、16.5–18 秒 −22 均有近距離 NPC 後仰；12.3–15.2 秒向樹邊空揮未顯示命中。部分接觸點受角度影響，拳腳與身體距離仍不夠清楚。"
+          ],
+          "C04": [
+            2,
+            2,
+            "4.6–6.2 秒抬臂掩護和反擊提示可見，17.6–18.6 秒 NPC 出手時主角後仰；成功閃避及獨立反擊動作未能明確確認，分數只涵蓋可見守勢。"
+          ],
+          "C05": [
+            2,
+            2,
+            "17.6–18.6 秒主角受左側 NPC 攻擊後向樹邊後仰；W 在約 36 秒亦見向後反應。方向大致合理，但腳掌近乎釘住，身體反應偏輕。"
+          ],
+          "C06": [
+            2,
+            2,
+            "7.7–8.7 秒白衣 NPC、19.5–20.5 秒紫衣 NPC 由後仰到倒地；落地姿勢突變，少了撐地和緩衝。兩者都未見起身，分數只涵蓋失衡及倒地。"
+          ],
+          "C07": [
+            null,
+            null,
+            "4–8 秒及 16–20 秒有連續打擊、傷害數值和 NPC 反應，但影片沒有輸入事件或可辨的取消窗口；連擊取消不能確認，因此不評分。"
+          ]
+        },
+        "coverage": {
+          "C01": "可見；後段 H/W 路線及鏡頭角度不同。",
+          "C02": "部分；拳、落地及局部腳部可見，肘擊不能確證。",
+          "C03": "部分；HUD 數值與姿態可見，精確碰撞點受鏡頭限制。",
+          "C04": "部分；守勢可見，閃避成功與反擊連接未確證。",
+          "C05": "部分；第二場兩邊受擊可見，尾段 W 額外反應但路線不同。",
+          "C06": "部分；失衡和倒地可見，起身缺席。",
+          "C07": "未能評分；NPC 反應可見，取消機制無可驗證輸入證據。"
+        },
+        "timecodes": [
+          "0.0–2.8 秒：標題及載入，無戰鬥可評。",
+          "3.0–8.8 秒：跳躍落地、第一輪拳與掩護、白衣 NPC 受擊倒地。",
+          "9.0–15.5 秒：前進及樹旁空揮。",
+          "16.0–20.5 秒：紫衣 NPC 交手、主角受擊及 NPC 倒地。",
+          "20.5–34.2 秒：全路段步行、折返、轉體。",
+          "34.3–37.4 秒：第三名 NPC 接觸；片尾截斷後續。"
+        ],
+        "naturalness": "H、W 均屬可操作但動作偏硬。H 約 3.8 秒屈膝落地較易讀，W 同時段較直身；不足以支持整體優劣分數差。",
+        "weight": "拳肘準備和收招過快，受擊者倒地缺少連續重心轉移；可見傷害，但打擊重量仍弱。",
+        "visibility_limitations": "只評 37.3/37.4 秒錄影片段。HUD、樹幹、車輛及鏡頭角度會遮擋接觸點；沒有按鍵時間線；第三場於片尾截斷，沒有起身動作可觀察。不能推論實機操控手感。",
+        "regressions": "未能確認 H/W 有整體改善或退步。H 3.8 秒屈膝落地與 W 較直身是局部可見差異；34–37 秒攝影機及行走路線已分岔，不作直接退步判定。",
+        "biggest_fault": "攻擊、接觸與受擊後重心過渡未連成可信動作；19.5–20.5 秒紫衣 NPC 後仰後迅速平躺最明顯。",
+        "alternative": "先把落腳支撐、髖肩轉動、拳肘觸點、短暫停頓、沿受力方向踉蹌及撐地倒地串成連續動作，再用同一路線與鏡頭核對接觸距離。",
+        "verdict": "Needs fix：可玩但打擊與受擊仍屬 rough；C07 無法評分，起身未覆蓋。"
+      }
+    }
+  },
+  "decision": "Preserve continuity correction. Neither reviewer consistently preferred the transition at gameplay speed. No score credit. Obvious later misses led to the screen-relative experiment.",
+  "directed": {
+    "record": {
+      "trial": "steer48",
+      "build": "b5992c9a9a9bc2f4454c",
+      "started": "2026-12-29T10:59:43.805Z",
+      "script": "f2cc7ff202631c6a530eccb05dd8c5b80abac9c2236b71049084613de5cc4a76",
+      "video": "afterlight/output/gameplay-quality/round-27/directed.mp4",
+      "sha256": "59730b04cc651a05e16cd523556da4cfd9b14beaad49f4eee123023821dea0ef",
+      "seconds": 37.68,
+      "inputs": 188,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2057,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.5,
+        "p99": 18.8,
+        "max": 36
+      },
+      "action": "fight",
+      "opening": {
+        "landed": 96,
+        "at": 98,
+        "pose": "B18",
+        "gap": 1.1340889421548876,
+        "speed": 2.200000022076045,
+        "visible": true,
+        "hit": 113,
+        "damage": 14,
+        "health": 46
+      },
+      "damage": 84,
+      "contacts": 14
+    },
+    "lead": [
+      {
+        "file": "steer48/fight.mp4",
+        "seconds": 37.68,
+        "rate": 1,
+        "total": 942,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "basis": "Commands computed from stored look. Distinct from player-facing angle; only some targets were actually behind the displayed view.",
+    "aim": 7,
+    "contacts": 7,
+    "beyond90": 4,
+    "beyond90Contacts": 4,
+    "matches": [
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 656,
+        "press": 658,
+        "stick": [
+          62.476,
+          507.927
+        ],
+        "gap": 1.495,
+        "assist": 2.91,
+        "targetFromDisplay": 121.91,
+        "targetFromStoredView": 124.82,
+        "presentedTurn": 121.91,
+        "contact": 676,
+        "health": 38,
+        "damage": 22
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 743,
+        "press": 745,
+        "stick": [
+          62.476,
+          507.927
+        ],
+        "gap": 1.489,
+        "assist": 161.33,
+        "targetFromDisplay": 73.85,
+        "targetFromStoredView": 124.82,
+        "presentedTurn": 73.85,
+        "contact": 763,
+        "health": 16,
+        "damage": 22
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 829,
+        "press": 831,
+        "stick": [
+          62.476,
+          507.927
+        ],
+        "gap": 1.484,
+        "assist": 161.15,
+        "targetFromDisplay": 74.03,
+        "targetFromStoredView": 124.82,
+        "presentedTurn": 74.03,
+        "contact": 849,
+        "health": 0,
+        "damage": 16
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1323,
+        "press": 1325,
+        "stick": [
+          59.591,
+          503.047
+        ],
+        "gap": 1.354,
+        "assist": 0,
+        "targetFromDisplay": 116.35,
+        "targetFromStoredView": 116.35,
+        "presentedTurn": 67.81,
+        "contact": 1343,
+        "health": 38,
+        "damage": 22
+      },
+      {
+        "id": 1181122989,
+        "kind": "kick",
+        "point": 1862,
+        "press": 1864,
+        "stick": [
+          107.674,
+          521.883
+        ],
+        "gap": 1.633,
+        "assist": 0,
+        "targetFromDisplay": 159.14,
+        "targetFromStoredView": 159.14,
+        "presentedTurn": 131.57,
+        "contact": 1882,
+        "health": 38,
+        "damage": 22
+      },
+      {
+        "id": 1181122989,
+        "kind": "attack",
+        "point": 1949,
+        "press": 1951,
+        "stick": [
+          122.73,
+          511.478
+        ],
+        "gap": 0.775,
+        "assist": 160.11,
+        "targetFromDisplay": 68.33,
+        "targetFromStoredView": 131.57,
+        "presentedTurn": 68.33,
+        "contact": 1962,
+        "health": 24,
+        "damage": 14
+      },
+      {
+        "id": 1181122989,
+        "kind": "attack",
+        "point": 2024,
+        "press": 2026,
+        "stick": [
+          122.73,
+          511.478
+        ],
+        "gap": 0.77,
+        "assist": 160.18,
+        "targetFromDisplay": 68.25,
+        "targetFromStoredView": 131.57,
+        "presentedTurn": 68.25,
+        "contact": 2037,
+        "health": 10,
+        "damage": 14
+      }
+    ]
+  }
+}

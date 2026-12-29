@@ -1,3 +1,5 @@
+import {rearScreen,type RearScreen} from '../render/rear-screen.ts'
+import type {Display} from '../render/engine.ts'
 import type {NpcImpactOptions} from '../actors/npc-impact.ts'
 import type {ExitSpace} from './exit-space.ts'
 import type {DuelTurns} from './duel-turns.ts'
@@ -22,7 +24,7 @@ import type {VehicleSupport} from '../sim/vehicle-support.ts'
 import type { Physics,Obstacle } from '../sim/physics.ts'
 import {separation} from '../sim/parking-impact.ts'
 import { Wayfinding } from './wayfinding.ts'
-import { Frustum, Group, Matrix4, Sphere, type Camera, type Object3D } from 'three'
+import { Frustum, Group, Matrix4, Sphere, type Camera, type Material, type Object3D } from 'three'
 import { createPerson,createVehicle } from '../actors/index.ts'
 import type { District,Edge,Position } from '../world/types.ts'
 import type { Elevations } from '../world/street.ts'
@@ -37,7 +39,7 @@ type WalkerModel={
   stumble?:number;facing?:number;speed?:number;crossing?:boolean;held?:boolean
   response?:EncounterPose;overlay?:ReturnType<typeof createEncounterPose>
 }
-type CarModel={model:Vehicle;person:Person;near:boolean;last:number;steer:number}
+type CarModel={model:Vehicle;person:Person;near:boolean;last:number;steer:number;sight?:ReturnType<RearScreen['attach']>}
 const paint={
   car:[0x304b69,0xc0c8c4,0x973e31,0x255957,0xe4b352],
   bike:[0xf3ca72,0x245c7f,0xbe493b,0x95b3a4],
@@ -73,6 +75,7 @@ export class StreetLife {
   private driving=false
   private readonly walkers=new Map<number,WalkerModel>()
   private readonly cars=new Map<number,CarModel>()
+  private rearPrograms?:Set<Material>
   private readonly frustum=new Frustum()
   private readonly clip=new Matrix4()
   private readonly sphere=new Sphere()
@@ -318,6 +321,7 @@ export class StreetLife {
   }
   private claim(c:TrafficCar,model:Vehicle,physics:Physics,motor=this.motor(c,physics)){
     this.cancelHail()
+    this.cars.get(c.id)?.sight?.release()
     this.cars.delete(c.id);this.bodyDamage.delete(c.id)
     this.parked.push(motor)
     this.driving=motor.seated
@@ -410,10 +414,26 @@ export class StreetLife {
     }
     for(const [id,entry] of this.cars) {
       if(sim.cars.some(c=>c.id===id))continue
+      entry.sight?.release()
       entry.person.dispose()
       entry.model.dispose()
       this.cars.delete(id)
     }
+  }
+  // Queue all four rear-screen programs against the actual street lights.
+  // Keep just the materials alive across riders. No sample enters the scene.
+  prepareRear({renderer,camera,scene}:Pick<Display,'renderer'|'camera'|'scene'>){
+    if(this.disposed||this.rearPrograms||'isWebGPURenderer' in renderer)return
+    const bike=createVehicle('bike'),rider=createPerson({lod:'low'})
+    try{
+      bike.seat.add(rider.root)
+      rider.pose({time:0,speed:0,action:'drive',vehicle:'bike'})
+      const sight=rearScreen(camera).attach(bike.root)
+      try{
+        this.rearPrograms=renderer.compile(bike.root,camera,scene)
+        sight.setFade(0)
+      }catch(error){sight.release();throw error}
+    }finally{rider.dispose();bike.dispose()}
   }
   private driverModel(c:TrafficCar,near:boolean){
     let entry=this.cars.get(c.id)
@@ -491,7 +511,7 @@ export class StreetLife {
     this.stats.people++
     if(high)this.stats.nearPeople++
   }
-  private vehicle(c:TrafficCar,d2:number,time:number,night:number,pools?:ContactPools) {
+  private vehicle(c:TrafficCar,d2:number,time:number,night:number,camera:Camera,pools?:ContactPools) {
     let entry=this.cars.get(c.id)
     const bus=c.kind==='bus',bike=c.kind==='bike'
     const range=bus?142:bike?82:110
@@ -502,6 +522,8 @@ export class StreetLife {
     const near=d2<(entry?.near?24*24:19*19)
     entry=this.driverModel(c,near)
     const {model,person}=entry
+    const lens=bike&&near?rearScreen(camera):undefined
+    if(entry.sight&&entry.sight.screen!==lens){entry.sight.release();entry.sight=undefined}
     if(entry.near!==near){
       person.setLod(near?'high':'low')
       entry.near=near
@@ -521,6 +543,11 @@ export class StreetLife {
       shadows(person,near)
       entry.last=time
       entry.steer=c.steer
+    }
+    if(lens){
+      const fade=lens.coverage(c)
+      if(fade&&!entry.sight)entry.sight=lens.attach(model.root)
+      entry.sight?.setFade(fade)
     }
     // Only the flat street is a valid receiver for horizontal tyre marks.
     const body=model.root
@@ -542,7 +569,7 @@ export class StreetLife {
     const range=(p:Walker)=>(p.x-m[12])**2+(p.y-m[13])**2+(p.z-m[14])**2
     this.furniture.draw(this.frustum,m,night,stats)
     for(const p of sim.people)this.person(p,range(p),time,pools)
-    for(const c of sim.cars)this.vehicle(c,range(c),time,night,pools)
+    for(const c of sim.cars)this.vehicle(c,range(c),time,night,camera,pools)
     for(const e of this.formerDrivers){
       const response=this.heldBy?.npcPose?.(e.id),d2=range(e)
       const lod=this.displaced.draw(e,this.inView(e,.83,1.92),d2,time,response)
@@ -561,9 +588,11 @@ export class StreetLife {
     this.root.removeFromParent()
     this.furniture.dispose()
     this.displaced.dispose()
+    this.rearPrograms?.forEach(m=>m.dispose())
+    this.rearPrograms=undefined
     this.aimedAt=undefined
     for(const e of this.walkers.values())e.person.dispose()
-    for(const e of this.cars.values()){e.person.dispose();e.model.dispose()}
+    for(const e of this.cars.values()){e.sight?.release();e.person.dispose();e.model.dispose()}
     this.walkers.clear();this.cars.clear();this.bodyDamage.clear();this.relocated.clear();this.shifted.clear();this.parked.length=0
     this.root.clear()
     this.encounters=undefined

@@ -1,3 +1,4 @@
+import {rearScreen} from './rear-screen.ts'
 import {PCFShadowMap, SRGBColorSpace, WebGLRenderer, PerspectiveCamera, Scene, ACESFilmicToneMapping} from 'three'
 import type {WebGPURenderer} from 'three/webgpu'
 import {viewBatches} from './view-batches.ts'
@@ -26,9 +27,11 @@ export function pausedFrame(){
 export async function display(canvas:HTMLCanvasElement){
   const request=new URLSearchParams(location.search).get('renderer')
   let renderer:WebGLRenderer|WebGPURenderer
+  const camera=new PerspectiveCamera(60,1,.055,6200)
   let backend='WebGL2'
   if(request!=='webgl' && 'gpu' in navigator){
-    const {WebGPURenderer}=await import('three/webgpu')
+    const {WebGPURenderer,TSL}=await import('three/webgpu')
+    rearScreen(camera,TSL)
     const gpu=new WebGPURenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
     await gpu.init()
     renderer=gpu
@@ -40,7 +43,6 @@ export async function display(canvas:HTMLCanvasElement){
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=PCFShadowMap
   const scene=new Scene()
-  const camera=new PerspectiveCamera(60,1,.055,6200)
   const submit=viewBatches(scene,camera)
   scene.onBeforeRender=(_renderer,_scene,eye)=>{if(eye===camera)submit()}
   const backdrop=pausedFrame()

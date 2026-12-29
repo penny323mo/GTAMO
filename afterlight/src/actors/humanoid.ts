@@ -637,7 +637,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     }
     if(native&&!src.landing){
       const returning=src===source&&vault?.flying
-      authorClock(src.motion,returning?{...state,phase:0}:state,root,legRatio,player.measuredSteps,player.loadedSteps,player.racing,player.contactGraph,player.pivotSteps,player.pivot)
+      authorClock(src.motion,returning?{...state,phase:0}:state,root,legRatio,player.measuredSteps,player.loadedSteps,player.gait,player.contactGraph,player.pivotSteps,player.pivot)
       if(returning)direct!.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
     }
     else{
@@ -652,7 +652,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       if(player.mode==='D'&&state.action==='idle'&&state.ground&&src.motion.moving)gatherCapture(src.motion)
       src.pose(state)
       if(native&&!src.landing){
-        authorClock(src.motion,{...state,phase:0},root,legRatio,player.measuredSteps,player.loadedSteps,player.racing,player.contactGraph,player.pivotSteps,player.pivot)
+        authorClock(src.motion,{...state,phase:0},root,legRatio,player.measuredSteps,player.loadedSteps,player.gait,player.contactGraph,player.pivotSteps,player.pivot)
         direct??=new AuthorGround(root,legs)
         direct.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
       }
@@ -791,7 +791,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     const size=root.getWorldScale(tmp).z
     if(!Number.isFinite(size) || size<=0)throw Error('Invalid clip scale')
     const brisk=capture.loadedSteps
-    const duration=capture.measuredSteps?motionStride(false,motionLevel(speed,brisk),size*legRatio,brisk?speed:undefined,capture.racing)/speed:
+    const duration=capture.measuredSteps?motionStride(false,motionLevel(speed,brisk),size*legRatio,brisk?speed:undefined,capture.gait)/speed:
       capture.nativeGround?authorStride(action==='run'?1:0,size*legRatio)/speed:size/gaitCadence(action,speed)
     const frames=Math.ceil(duration*hz)
     const src=createMotionRig(root)

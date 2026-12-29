@@ -1,0 +1,334 @@
+{
+  "requirement": "DRIVE-28 preserve heading and rider visibility",
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "originalPrototype": {
+    "info": {
+      "trial": "road47a",
+      "build": "f5b1fb3e219154590bad",
+      "started": "2026-12-29T10:54:37.175Z",
+      "script": "1bc6f54ed9f54022a5a967965483d4ac110effe289a8a3bed7998904c3147902",
+      "video": "afterlight/output/gameplay-quality/round-28/road.mp4",
+      "sha256": "9dea7f04e0ebe8b0de243abbbc1eb759cea514d35ab282c972ceb3191fe4be59",
+      "seconds": 135.32,
+      "inputs": 886,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 7858,
+      "observedFps": 59.79,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.8,
+        "p99": 18.6,
+        "max": 498.8
+      },
+      "action": "road"
+    },
+    "elapsed": 97.94999999999445,
+    "maxError": 2.045822857368598,
+    "zones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "pointers": {
+      "pressed": 236,
+      "released": 236,
+      "turns": 394,
+      "simultaneous": 420,
+      "controller": "two-finger"
+    },
+    "driveSamples": 7412,
+    "unsafe": 0,
+    "forwardSamples": 5954,
+    "headingErrorDeg": 0,
+    "forwardKmh": 42.77,
+    "reverseKmh": 15.15
+  },
+  "scoped": {
+    "info": {
+      "trial": "roadTail49",
+      "build": "05ff7c311fb777e66aed",
+      "started": "2026-12-29T11:11:14.698Z",
+      "script": "10bfb0039e09bcc084640a07150828d2c1db5dadb1b2e62520402c3bbe85f554",
+      "video": "afterlight/output/gameplay-quality/round-28/recheck.mp4",
+      "sha256": "ab33121db6747e75da0c17ea0b724bb090b4f16fd8c6e272e6df6f7620c970a9",
+      "seconds": 134.88,
+      "inputs": 891,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 7853,
+      "observedFps": 59.78,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.7,
+        "p99": 18.6,
+        "max": 508.2
+      },
+      "action": "road"
+    },
+    "elapsed": 97.94999999999445,
+    "maxError": 2.045822857368598,
+    "zones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "pointers": {
+      "pressed": 236,
+      "released": 236,
+      "turns": 399,
+      "simultaneous": 411,
+      "controller": "two-finger"
+    },
+    "driveSamples": 7411,
+    "unsafe": 0,
+    "forwardSamples": 5953,
+    "headingErrorDeg": 0,
+    "forwardKmh": 42.55,
+    "reverseKmh": 15.15
+  },
+  "lead": {
+    "first": [
+      {
+        "file": "road47a/road.mp4",
+        "seconds": 135.32,
+        "rate": 1,
+        "total": 3383,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "second": [
+      {
+        "file": "roadTail49/road.mp4",
+        "seconds": 134.88,
+        "rate": 1,
+        "total": 3372,
+        "dropped": 0,
+        "ended": true
+      }
+    ]
+  },
+  "sweep": {
+    "test": "afterlight/tests/rear-bike.test.mjs",
+    "carYaw": 0,
+    "scooter": {
+      "x": 0.5,
+      "z": -4,
+      "speed": 8.9,
+      "yaw": [
+        0.49,
+        0.5
+      ]
+    },
+    "priorPitch": [
+      0.233,
+      0.671
+    ],
+    "scopedPitch": [
+      0.675,
+      0.671
+    ],
+    "unit": "rad",
+    "renderFixtures": {
+      "webgl": {
+        "renderers": [
+          "WebGL2"
+        ],
+        "compared": {
+          "center": {
+            "bikeVisible": 11565,
+            "overCar": 2929,
+            "lampBlocked": 93,
+            "lampUncovered": 85,
+            "overCarUncovered": 2231,
+            "touchedOutside": 1,
+            "modified": 2232,
+            "original": "e10c8b866ccf636efd246834537e3f12d5694ae5db9f557c41ecad09f12cd219",
+            "processed": "1be0a38b9448323217daf32f238a5f9ece63a4f2c155aadbd2e39ebf7ac9c93f"
+          },
+          "near": {
+            "bikeVisible": 11691,
+            "overCar": 2262,
+            "lampBlocked": 127,
+            "lampUncovered": 103,
+            "overCarUncovered": 1768,
+            "touchedOutside": 39,
+            "modified": 1807,
+            "original": "8c1af6a93abb7fab5aa31f9e3fdf9469d789a2b08cac0200287e5a2839117764",
+            "processed": "ff6f29eff422fdc9d7edb61837b36d22cf98d19b2f83f0ec24a611a66924d73c"
+          },
+          "cross": {
+            "bikeVisible": 8245,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "442d1c3e4084308e53a8945f9ee11a08c69bed8d8e894e4e7ac2d99c4c5c9d80",
+            "processed": "442d1c3e4084308e53a8945f9ee11a08c69bed8d8e894e4e7ac2d99c4c5c9d80"
+          },
+          "cross49": {
+            "bikeVisible": 4462,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "8b234d19d0648a19a4de3c22cf6ec7fc8e4498446d095c6426950974561e4331",
+            "processed": "8b234d19d0648a19a4de3c22cf6ec7fc8e4498446d095c6426950974561e4331"
+          },
+          "cross50": {
+            "bikeVisible": 4513,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "848e605cafa0891a977b0f3d1c22a4ce6534a1df3210a2375cbf35dd87ec04d1",
+            "processed": "848e605cafa0891a977b0f3d1c22a4ce6534a1df3210a2375cbf35dd87ec04d1"
+          },
+          "cross60": {
+            "bikeVisible": 4918,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "c4ea9ae9cd757bb4d0d39c434a33aa268aa07c273fd73f63836232fcbc41868d",
+            "processed": "c4ea9ae9cd757bb4d0d39c434a33aa268aa07c273fd73f63836232fcbc41868d"
+          },
+          "diagonal": {
+            "bikeVisible": 3860,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "d5374430256c60c3f1d18be0ecf8352eea297f09ffbb3e337c3a36181536036d",
+            "processed": "d5374430256c60c3f1d18be0ecf8352eea297f09ffbb3e337c3a36181536036d"
+          },
+          "oncoming": {
+            "bikeVisible": 3258,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "2d720cdc173c20f892d28334016786b6a9b0ef7887024fae48043262ef22f748",
+            "processed": "2d720cdc173c20f892d28334016786b6a9b0ef7887024fae48043262ef22f748"
+          }
+        }
+      },
+      "webgpu": {
+        "renderers": [
+          "WebGPU"
+        ],
+        "compared": {
+          "center": {
+            "bikeVisible": 11564,
+            "overCar": 2920,
+            "lampBlocked": 109,
+            "lampUncovered": 99,
+            "overCarUncovered": 2229,
+            "touchedOutside": 10,
+            "modified": 2239,
+            "original": "d7461af72f0d789d80f2b0ea02a94c1ba32772de69789fa75cc7a2a7abf4fffb",
+            "processed": "70a0955667003ca32f453a69ecde04117bcfead7d2b57e3792df4b1027ba6531"
+          },
+          "near": {
+            "bikeVisible": 11696,
+            "overCar": 2271,
+            "lampBlocked": 147,
+            "lampUncovered": 124,
+            "overCarUncovered": 1773,
+            "touchedOutside": 39,
+            "modified": 1816,
+            "original": "aff3a135c9e2c5ac51dbf6f9784c6f524771a8c53630be903050ac97d9389ce2",
+            "processed": "e0b5124f9afcec2be14001d60b95e0b1ddb1a9e9b1f2da13464511390723b470"
+          },
+          "cross": {
+            "bikeVisible": 8243,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "ae282acc61e41ca9b0a65d9c214a97b9a2f443607a317a19ac8e174b0d688f8f",
+            "processed": "ae282acc61e41ca9b0a65d9c214a97b9a2f443607a317a19ac8e174b0d688f8f"
+          },
+          "cross49": {
+            "bikeVisible": 4465,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "319a9690c456fd6910d78791c134288a979f11f102b35e8670ef4556a5ed701c",
+            "processed": "319a9690c456fd6910d78791c134288a979f11f102b35e8670ef4556a5ed701c"
+          },
+          "cross50": {
+            "bikeVisible": 4513,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "46f88e69cc6dc1d9690398bea51781b67a57e6c54937945071e75999e14aa26b",
+            "processed": "46f88e69cc6dc1d9690398bea51781b67a57e6c54937945071e75999e14aa26b"
+          },
+          "cross60": {
+            "bikeVisible": 4919,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "10353a3ca2afefcc7cc7d77d9055837c05a548e6943cbc04d3b0be9cd1bbb7ce",
+            "processed": "10353a3ca2afefcc7cc7d77d9055837c05a548e6943cbc04d3b0be9cd1bbb7ce"
+          },
+          "diagonal": {
+            "bikeVisible": 3859,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "66f5134983cfd473c233966a29f038c36448f9cf1e3a2471e30fd7018983a4ee",
+            "processed": "66f5134983cfd473c233966a29f038c36448f9cf1e3a2471e30fd7018983a4ee"
+          },
+          "oncoming": {
+            "bikeVisible": 3248,
+            "overCar": 0,
+            "lampBlocked": 0,
+            "lampUncovered": 0,
+            "overCarUncovered": 0,
+            "touchedOutside": 0,
+            "modified": 0,
+            "original": "b9c8ccc629bfc557b3b45822b0ec5c8872ae8ce20222426466a9ff0b6ab03dfe",
+            "processed": "b9c8ccc629bfc557b3b45822b0ec5c8872ae8ce20222426466a9ff0b6ab03dfe"
+          }
+        }
+      }
+    }
+  },
+  "finding": "Preserve aligned follow; oncoming, crossing, diagonal and departure restore rider and normal camera. In a controlled fixture tiny yaw changes no longer yield a 25-degree settled pitch discontinuity. Real street routes have independent scheduling and do not certify this exact crossing. Below-frame crops remain possible. No visual score.",
+  "blockers": "Both road recordings have a wall-time interval of approximately 500ms between frames 1940 and 1941. Verify rendering costs without the recorder. No claim of iPhone performance."
+}

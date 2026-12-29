@@ -29364,6 +29364,267 @@
       "confidence": "LIMITED",
       "fullRating": "UNVERIFIED",
       "reason": "No visible win. Keep first-support correction only. Investigate rapid re-jump and replace stiff upper-body route. Reviewers inspected timed frame samples during or after 1× playback."
+    },
+    {
+      "reviewId": "r25",
+      "evaluated": "2026-12-29T10:56:26.605Z",
+      "previous": 3.2,
+      "current": 3.2,
+      "delta": 0,
+      "weight": 8,
+      "items": [
+        {
+          "id": "A05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A07",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A08",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r25/review.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Relaunch continuity fix. Both blind reviews tied A05, A07, A08. Narrower hand travel is insufficient evidence of overall naturalness."
+    },
+    {
+      "reviewId": "r26",
+      "evaluated": "2026-12-29T10:56:26.605Z",
+      "previous": 10.6,
+      "current": 10.6,
+      "delta": 0,
+      "weight": 25,
+      "items": [
+        {
+          "id": "A01",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "A02",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A03",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A04",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A06",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A07",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A08",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        },
+        {
+          "id": "A09",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r26/mapping.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Shuttle R4. Both reviewers found no major change. One scored running higher and the other lower. Retain the disagreement and compare a new full-body pairing. No default switch."
+    },
+    {
+      "reviewId": "r27",
+      "evaluated": "2026-12-29T11:18:26.575Z",
+      "previous": 4.8,
+      "current": 4.8,
+      "delta": 0,
+      "weight": 12,
+      "items": [
+        {
+          "id": "C01",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "C02",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "C03",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "C05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r27/mapping.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Landing jab on Rua de Roma. Identical lower grades on the four visible paired items. No credit for improved guard-step geometry alone."
+    },
+    {
+      "reviewId": "r29",
+      "evaluated": "2026-12-29T11:18:26.578Z",
+      "previous": 10.6,
+      "current": 10.6,
+      "delta": 0,
+      "weight": 25,
+      "items": [
+        {
+          "id": "A01",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "A02",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "withheld": true
+        },
+        {
+          "id": "A03",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A04",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A06",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A07",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A08",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        },
+        {
+          "id": "A09",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r29/mapping.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "N and S on identical shuttle scenario. The two reviewers disagree on whether running looks better. No grade increase retained. No switch from N."
+    },
+    {
+      "reviewId": "r30",
+      "evaluated": "2026-12-29T11:18:26.579Z",
+      "previous": 2.4,
+      "current": 3,
+      "delta": 0.6,
+      "weight": 6,
+      "items": [
+        {
+          "id": "C01",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "withheld": true
+        },
+        {
+          "id": "C03",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.8,
+          "delta": 0.6
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r30/direction.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Two independent reviews on the live encounter. Restrict to direction and visible contact. Keep C01 flat because one reviewer saw no difference. C03 improves for this encounter. Separate 105-press matched trace validates contact. Other responses differ after that hit. Do not add this narrow probe to a different movement baseline."
     }
   ]
 }

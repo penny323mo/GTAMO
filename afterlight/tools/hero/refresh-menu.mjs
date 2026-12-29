@@ -4,7 +4,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {join} from 'node:path'
 const [oldRoot,newRoot,out]=process.argv.slice(2)
-const name=process.env.ENGINE??'webkit',scope=name==='webkit'?'/GTAMO-play/play/':'/play/'
+const name=process.env.ENGINE??'webkit',scope=process.env.PAGES_GAME==='1'?'/GTAMO-play/game/play/':name==='webkit'?'/GTAMO-play/play/':'/play/'
 const [a,b]=await Promise.all([oldRoot,newRoot].map(async f=>JSON.parse(await readFile(join(f,'version.json')))))
 assert.notEqual(a.build,b.build)
 await mkdir(out)

@@ -28,7 +28,7 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:E
   const series=boxing&&captures?.sequence?combination(actor,captures.sequence):undefined
   const rear=arms.find(a=>a.s<0)!.leg
   const scale=new Vector3(),result={side:-1,pitch:0,advance:0,lift:0,plant:0,raise:0}
-  return function strike(p:Attack){
+  return function strike(p:Attack,takeArms?:()=>void){
     const t=p.stagePhase,loading=p.stage==='windup',contact=p.stage==='active'
     const foot=p.action==='kick',counter=p.action==='counter',heavy=counter||!!p.offhand
     const side=heavy?1:-1,dir=-side
@@ -157,6 +157,8 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:E
         arm.reach(point,1.21,.98,take?.98:.408,-s*.18,undefined,plane)
       }
     }
+    // Save the solved cover before the standing boxer FK is layered on it.
+    takeArms?.()
     boxing?.resolve(p,!!transfer)
     return result
   }

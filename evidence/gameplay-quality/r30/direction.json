@@ -1,0 +1,800 @@
+{
+  "requirement": "AIM-30 screen-relative two-finger strikes after an assisted camera turn",
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "before": {
+    "video": "afterlight/output/gameplay-quality/round-30/before.mp4",
+    "trial": "screenPre49",
+    "build": "b5992c9a9a9bc2f4454c",
+    "sha256": "34961f3b23f6211fc16794dcf5c90730fddfd19aa8d26ca10393dcf3e3bf427f",
+    "script": "10bfb0039e09bcc084640a07150828d2c1db5dadb1b2e62520402c3bbe85f554",
+    "seconds": 37.68,
+    "complete": false,
+    "expectedFailure": "no screen-relative contact after an assisted camera swing",
+    "aim": 19,
+    "contacts": 2,
+    "beyond90": 17,
+    "beyond90Contacts": 0,
+    "matches": [
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 653,
+        "press": 655,
+        "stick": [
+          60.999,
+          505.633
+        ],
+        "gap": 1.473,
+        "assist": 2.91,
+        "targetFromDisplay": 120.75,
+        "targetFromStoredView": 123.66,
+        "presentedTurn": 120.76,
+        "contact": 673,
+        "health": 38,
+        "damage": 22
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 739,
+        "press": 741,
+        "stick": [
+          131.011,
+          475.765
+        ],
+        "gap": 1.468,
+        "assist": 161.79,
+        "targetFromDisplay": 74.54,
+        "targetFromStoredView": 123.67,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 808,
+        "press": 810,
+        "stick": [
+          130.98,
+          475.654
+        ],
+        "gap": 1.473,
+        "assist": 162.02,
+        "targetFromDisplay": 74.37,
+        "targetFromStoredView": 123.61,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 876,
+        "press": 878,
+        "stick": [
+          130.972,
+          475.627
+        ],
+        "gap": 1.475,
+        "assist": 162.08,
+        "targetFromDisplay": 74.33,
+        "targetFromStoredView": 123.59,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 942,
+        "press": 944,
+        "stick": [
+          130.941,
+          475.517
+        ],
+        "gap": 1.48,
+        "assist": 162.32,
+        "targetFromDisplay": 74.16,
+        "targetFromStoredView": 123.52,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1012,
+        "press": 1014,
+        "stick": [
+          130.91,
+          475.407
+        ],
+        "gap": 1.485,
+        "assist": 162.55,
+        "targetFromDisplay": 73.99,
+        "targetFromStoredView": 123.46,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1099,
+        "press": 1101,
+        "stick": [
+          130.878,
+          475.297
+        ],
+        "gap": 1.49,
+        "assist": 162.79,
+        "targetFromDisplay": 73.82,
+        "targetFromStoredView": 123.4,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1168,
+        "press": 1170,
+        "stick": [
+          130.846,
+          475.187
+        ],
+        "gap": 1.495,
+        "assist": 163.02,
+        "targetFromDisplay": 73.64,
+        "targetFromStoredView": 123.33,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1237,
+        "press": 1239,
+        "stick": [
+          130.838,
+          475.159
+        ],
+        "gap": 1.497,
+        "assist": 163.08,
+        "targetFromDisplay": 73.6,
+        "targetFromStoredView": 123.32,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1304,
+        "press": 1306,
+        "stick": [
+          130.806,
+          475.05
+        ],
+        "gap": 1.502,
+        "assist": 163.31,
+        "targetFromDisplay": 73.43,
+        "targetFromStoredView": 123.26,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1371,
+        "press": 1373,
+        "stick": [
+          130.773,
+          474.94
+        ],
+        "gap": 1.507,
+        "assist": 163.54,
+        "targetFromDisplay": 73.26,
+        "targetFromStoredView": 123.2,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1440,
+        "press": 1442,
+        "stick": [
+          130.74,
+          474.831
+        ],
+        "gap": 1.513,
+        "assist": 163.77,
+        "targetFromDisplay": 73.09,
+        "targetFromStoredView": 123.14,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1555,
+        "press": 1557,
+        "stick": [
+          60.821,
+          505.332
+        ],
+        "gap": 1.513,
+        "assist": 2.91,
+        "targetFromDisplay": 120.23,
+        "targetFromStoredView": 123.14,
+        "presentedTurn": 120.24,
+        "contact": 1575,
+        "health": 16,
+        "damage": 22
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1624,
+        "press": 1626,
+        "stick": [
+          130.774,
+          474.945
+        ],
+        "gap": 1.507,
+        "assist": 163.58,
+        "targetFromDisplay": 73.27,
+        "targetFromStoredView": 123.15,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1693,
+        "press": 1695,
+        "stick": [
+          130.741,
+          474.835
+        ],
+        "gap": 1.512,
+        "assist": 163.81,
+        "targetFromDisplay": 73.1,
+        "targetFromStoredView": 123.09,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1762,
+        "press": 1764,
+        "stick": [
+          130.708,
+          474.726
+        ],
+        "gap": 1.518,
+        "assist": 164.04,
+        "targetFromDisplay": 72.93,
+        "targetFromStoredView": 123.03,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1831,
+        "press": 1833,
+        "stick": [
+          130.674,
+          474.617
+        ],
+        "gap": 1.523,
+        "assist": 164.27,
+        "targetFromDisplay": 72.76,
+        "targetFromStoredView": 122.98,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1914,
+        "press": 1916,
+        "stick": [
+          130.64,
+          474.508
+        ],
+        "gap": 1.528,
+        "assist": 164.49,
+        "targetFromDisplay": 72.59,
+        "targetFromStoredView": 122.92,
+        "contact": null
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 1982,
+        "press": 1984,
+        "stick": [
+          130.606,
+          474.399
+        ],
+        "gap": 1.533,
+        "assist": 164.72,
+        "targetFromDisplay": 72.42,
+        "targetFromStoredView": 122.87,
+        "contact": null
+      }
+    ]
+  },
+  "after": {
+    "trial": "screenPost49",
+    "build": "7a25cf32a87cd9908e18",
+    "started": "2026-12-29T11:08:30.876Z",
+    "script": "10bfb0039e09bcc084640a07150828d2c1db5dadb1b2e62520402c3bbe85f554",
+    "video": "afterlight/output/gameplay-quality/round-30/after.mp4",
+    "sha256": "d642cee8147f09af105306a071193154f3d63bc430b502a67f127a203b6dea49",
+    "seconds": 37.72,
+    "inputs": 216,
+    "backend": [
+      "WebGL2"
+    ],
+    "frameSamples": 2061,
+    "observedFps": 60.01,
+    "ms": {
+      "median": 16.7,
+      "p95": 17.4,
+      "p99": 18.2,
+      "max": 25.2
+    },
+    "action": "fight",
+    "opening": {
+      "landed": 97,
+      "at": 99,
+      "pose": "B18",
+      "gap": 1.0620849480727388,
+      "speed": 2.200000022076045,
+      "visible": true,
+      "hit": 114,
+      "damage": 14,
+      "health": 46
+    },
+    "damage": 36,
+    "contacts": 4,
+    "aim": 4,
+    "beyond90": 2,
+    "beyond90Contacts": 2,
+    "matches": [
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 657,
+        "press": 659,
+        "stick": [
+          61.128,
+          505.849
+        ],
+        "gap": 1.501,
+        "assist": 2.91,
+        "targetFromDisplay": 121.13,
+        "targetFromStoredView": 124.04,
+        "presentedTurn": 121.13,
+        "contact": 677,
+        "health": 38,
+        "damage": 22
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 743,
+        "press": 745,
+        "stick": [
+          130.844,
+          475.181
+        ],
+        "gap": 1.496,
+        "assist": 162.33,
+        "targetFromDisplay": 73.64,
+        "targetFromStoredView": 124.04,
+        "presentedTurn": 73.64,
+        "contact": 763,
+        "health": 16,
+        "damage": 22
+      },
+      {
+        "id": 1414925908,
+        "kind": "kick",
+        "point": 829,
+        "press": 831,
+        "stick": [
+          130.878,
+          475.296
+        ],
+        "gap": 1.49,
+        "assist": 162.15,
+        "targetFromDisplay": 73.82,
+        "targetFromStoredView": 124.04,
+        "presentedTurn": 73.82,
+        "contact": 849,
+        "health": 0,
+        "damage": 16
+      },
+      {
+        "id": 1181122989,
+        "kind": "attack",
+        "point": 1934,
+        "press": 1936,
+        "stick": [
+          127.667,
+          504.469
+        ],
+        "gap": 0.671,
+        "assist": 0,
+        "targetFromDisplay": 118.75,
+        "targetFromStoredView": 118.75,
+        "presentedTurn": 64.06,
+        "contact": 1947,
+        "health": 46,
+        "damage": 14
+      }
+    ]
+  },
+  "pair": {
+    "video": "afterlight/output/gameplay-quality/round-30/direction.mp4",
+    "sha256": "62b443c1b90911d3b66ff62bff16969f1c8ea7d26e06d1a74234263c9ee36bdb",
+    "trimIntroFrames": {
+      "left": 2,
+      "right": 0
+    },
+    "windowOffsets": [
+      -2,
+      -2,
+      -1,
+      -2,
+      -2
+    ]
+  },
+  "lead": [
+    {
+      "file": "screenPre49/fight.mp4",
+      "seconds": 37.68,
+      "rate": 1,
+      "total": 942,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "screenPost49/fight.mp4",
+      "seconds": 37.72,
+      "rate": 1,
+      "total": 943,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "reviewers": {
+    "stone49": {
+      "labels": {
+        "H": {
+          "trial": "screenPre49",
+          "sha": "34961f3b23f6211fc16794dcf5c90730fddfd19aa8d26ca10393dcf3e3bf427f",
+          "build": "b5992c9a9a9bc2f4454c"
+        },
+        "V": {
+          "trial": "screenPost49",
+          "sha": "d642cee8147f09af105306a071193154f3d63bc430b502a67f127a203b6dea49",
+          "build": "7a25cf32a87cd9908e18"
+        }
+      },
+      "playback": [
+        {
+          "seconds": 37.68,
+          "rate": 1,
+          "total": 942,
+          "dropped": 0,
+          "ended": true
+        },
+        {
+          "seconds": 37.72,
+          "rate": 1,
+          "total": 943,
+          "dropped": 0,
+          "ended": true
+        }
+      ],
+      "review": {
+        "reviewer": "stone49-fresh-blind",
+        "labels": [
+          "H",
+          "V"
+        ],
+        "scale": "0壞掉，1雛形，2粗糙，3可玩但生硬，4可信，5優秀",
+        "rows": {
+          "C01": [
+            3,
+            3,
+            "12.2–13.7秒兩者都能沿路接近並轉身面向紫衣NPC；H約25.5秒及V約18–21秒亦能離開及繞樹，但轉向與腳步仍生硬。"
+          ],
+          "C02": [
+            2,
+            3,
+            "約4.3–8.4秒兩者有近身拳擊及踢倒白衣NPC；約13.7–17秒V連續出腳、收腳並踢倒紫衣NPC，H則只見一次近距離踢腳後長時間守勢。"
+          ],
+          "C03": [
+            2,
+            3,
+            "約5.3及8.2秒兩者對白衣NPC有扣血與倒地；約13.7秒相似出腳，V在14.0秒顯示-22，H未見傷害或紫衣NPC受擊；V約15.0及16.9秒再有命中回饋。"
+          ],
+          "C04": [
+            2,
+            2,
+            "約4.5–8及14–17秒可見抬手防守及攻防轉換；未見足以分辨側閃、成功格擋後即時反擊的連續證據，H約14.5–25秒尤顯被動。"
+          ],
+          "C05": [
+            2,
+            3,
+            "白衣NPC約5.3秒後仰、8.5秒倒地；V紫衣NPC約15秒受踢後仰、16.9–17.7秒向後倒地，方向可讀但滑移與倒地幅度偏誇張；H同段接觸回饋弱。"
+          ],
+          "C06": [
+            null,
+            null,
+            "白衣NPC約8.5秒倒地後主角離開；V紫衣NPC約17秒倒地後迅速出鏡，均看不到完整起身過程。"
+          ],
+          "C07": [
+            null,
+            null,
+            "能看見NPC重複出拳及主角攻擊，但影片沒有輸入紀錄，亦無清楚可判定的連招取消時點。"
+          ]
+        },
+        "timecodes": [
+          "4.3–8.5秒：共同首戰",
+          "12.2–17.7秒：第二名NPC及主要差異",
+          "17.7–25.5秒：H原地攻防、V離開繞樹",
+          "26–37秒：兩者分歧後的移動與NPC互動"
+        ],
+        "regression": "畫面相對差異：H約13.7秒相似出腳後未見V在14秒的-22與後續擊倒，並於約14.5–25秒維持被動近身攻防。沒有相同輸入紀錄，不能斷言程式回歸或命中判定根因。",
+        "moreNatural": "V：第二名NPC的命中、後仰、倒地及主角離開較有完整因果，但倒地位移偏大。",
+        "moreControllable": "V：畫面上能完成攻擊、脫離及轉向；這只屬錄像觀感，不能證實實際操控延遲或按鍵反應。",
+        "caveats": "只比較兩段錄像的可見動作；沒有輸入、碰撞、傷害或動畫狀態記錄。無法確認兩段是否同操作，也無法評定真正的取消窗口與倒地恢復。",
+        "nextAlternative": "以V的可見命中節奏作下一個比較版本，縮短紫衣NPC倒地滑移並補清楚起身；用同一輸入及起始距離重錄13–21秒，再核對H近距離踢腳為何沒有可見命中。"
+      }
+    },
+    "willow49": {
+      "labels": {
+        "M": {
+          "trial": "screenPost49",
+          "sha": "d642cee8147f09af105306a071193154f3d63bc430b502a67f127a203b6dea49",
+          "build": "7a25cf32a87cd9908e18"
+        },
+        "D": {
+          "trial": "screenPre49",
+          "sha": "34961f3b23f6211fc16794dcf5c90730fddfd19aa8d26ca10393dcf3e3bf427f",
+          "build": "b5992c9a9a9bc2f4454c"
+        }
+      },
+      "playback": [
+        {
+          "seconds": 37.72,
+          "rate": 1,
+          "total": 943,
+          "dropped": 1,
+          "ended": true
+        },
+        {
+          "seconds": 37.68,
+          "rate": 1,
+          "total": 942,
+          "dropped": 0,
+          "ended": true
+        }
+      ],
+      "review": {
+        "reviewer": "willow49",
+        "labels": [
+          "M",
+          "D"
+        ],
+        "scale": "0 broken; 1 prototype; 2 rough; 3 playable stiff; 4 credible; 5 excellent",
+        "rows": {
+          "C01": [
+            3,
+            2,
+            "目標方向及轉向：M 12.8–13.6秒轉向紫衣對手，16.8–22.1秒可見轉身離開；D 13秒亦轉向，但16.1–25.9秒維持同一對峙方位，轉向節奏較僵。"
+          ],
+          "C02": [
+            3,
+            2,
+            "拳腳力度、支撐及收勢：兩者4.1–8.6秒拳擊可令白衣對手後仰倒地；M 14.6–16.4秒起腳、擊退及收腿可辨但腳步偏硬；D 約28.1秒踢後姿勢切換急。"
+          ],
+          "C03": [
+            3,
+            2,
+            "可見接觸或揮空：兩者4.1–5.5秒近身拳擊伴隨傷害數字；M 14.8–16.3秒腳與紫衣對手方向及倒退大致相符；D 約28.1秒接觸位置被畫面下緣遮住，傷害數字不能單獨證明肢體接觸。"
+          ],
+          "C04": [
+            2,
+            2,
+            "格擋、閃避、反擊：兩者約7.3–8.1秒有反擊提示及防守姿態，約13.6–16.1秒亦有防守對峙；未見清楚連續閃避到反擊動作，M、D均屬粗糙。"
+          ],
+          "C05": [
+            3,
+            2,
+            "受擊及反應方向：兩者8.3–9.0秒白衣對手向後倒；M 16.1–16.6秒紫衣對手向受踢方向後退倒地；D 約28.1–28.9秒倒地與重站銜接突兀。"
+          ],
+          "C06": [
+            null,
+            1,
+            "倒地復起：M 8.4–9.3秒及16.1–16.8秒見倒地，但復起過程離開鏡頭，無法評分；D 約28.1秒紫衣對手倒在畫面下緣，約28.6–28.9秒已重返站姿，過渡不連貫。"
+          ],
+          "C07": [
+            2,
+            1,
+            "連招取消及NPC：M 26.9–29.2秒紫衣NPC可見行走、受追近後改變方向；D 16.1–25.9秒雙方長時間重複對峙姿態。影片不能確認任何連招取消時機，分數只反映可見NPC互動。"
+          ]
+        },
+        "regressions": [
+          "兩片無先後版本資料；以下只係相對差異。D 16.1–25.9秒重複對峙，M同期已完成踢倒並離開。",
+          "D 約28.1–28.9秒倒地至站起過渡急；M倒地復起離鏡，無法直接比較。"
+        ],
+        "moreNatural": "M；踢擊後對手後退倒地及角色離場較連貫，但動作仍偏硬。",
+        "moreControllable": "M；畫面可見轉向、接近及離開場景路徑較完整；未有輸入記錄，不能驗證實際操作回應。",
+        "caveats": [
+          "只憑M、D各約37.7秒並排影片及約0.25秒影格取樣；無輸入、碰撞、動畫狀態或版本先後資料。",
+          "M倒地復起、兩片連招取消及真正揮空判定未能完整觀察；傷害數字不等同肢體接觸證明。"
+        ],
+        "next": "拍攝附輸入時間線嘅同場景拳、踢、格擋、閃避、連招取消及倒地復起；先修D約28秒復起過渡及長時間對峙，再對齊接觸影格與受擊方向。"
+      }
+    }
+  },
+  "replays": {
+    "screenTapeN49": {
+      "trial": "screenTapeN49",
+      "build": "b5992c9a9a9bc2f4454c",
+      "started": "2026-12-29T11:15:22.176Z",
+      "script": "7e7ad1aa0daf4f15f84648a43bfe5c792ab408571267c3d52881fa9960cc94a1",
+      "video": "afterlight/output/gameplay-quality/round-30/same-before.mp4",
+      "sha256": "fb12c13b9c88e57c2f91856459ca368386e3b794759a81cd9edf12a5a28360bb",
+      "seconds": 38.48,
+      "inputs": 216,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2107,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.6,
+        "p99": 18.8,
+        "max": 34
+      },
+      "action": "replay",
+      "tapeSha": "772e375a68c27d6b19c84cf00f40b22c9725f446465da880afd6e0d73cb14542",
+      "presses": 105,
+      "acceptedFirst": 8,
+      "minDriftTicks": 0,
+      "maxDriftTicks": 1,
+      "hits": [
+        [
+          1.917,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14,
+          0.000026547889187560007
+        ],
+        [
+          3,
+          "counter",
+          1,
+          1181122989,
+          16,
+          30,
+          0.000046138981086320024
+        ],
+        [
+          4.4,
+          "strike",
+          1,
+          1181122989,
+          2,
+          14,
+          0.000003152981632202154
+        ],
+        [
+          5.8,
+          "kick",
+          1,
+          1181122989,
+          0,
+          2,
+          0.000333769897051395
+        ],
+        [
+          11.283,
+          "kick",
+          1,
+          1414925908,
+          38,
+          22,
+          0.0001200495677707812
+        ]
+      ]
+    },
+    "screenTapeB49": {
+      "trial": "screenTapeB49",
+      "build": "05ff7c311fb777e66aed",
+      "started": "2026-12-29T11:16:14.136Z",
+      "script": "7e7ad1aa0daf4f15f84648a43bfe5c792ab408571267c3d52881fa9960cc94a1",
+      "video": "afterlight/output/gameplay-quality/round-30/same-after.mp4",
+      "sha256": "4931c7212161701fb1a4c9bb4ae621305192cbc9f88f470e007f868a5f686732",
+      "seconds": 38.72,
+      "inputs": 216,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2105,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.1,
+        "p99": 18.8,
+        "max": 25.9
+      },
+      "action": "replay",
+      "tapeSha": "772e375a68c27d6b19c84cf00f40b22c9725f446465da880afd6e0d73cb14542",
+      "presses": 105,
+      "acceptedFirst": 7,
+      "minDriftTicks": 0,
+      "maxDriftTicks": 1,
+      "hits": [
+        [
+          1.917,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14,
+          0.000010612980640471364
+        ],
+        [
+          3,
+          "counter",
+          1,
+          1181122989,
+          16,
+          30,
+          0.000046138981086320024
+        ],
+        [
+          4.4,
+          "strike",
+          1,
+          1181122989,
+          2,
+          14,
+          0.000003152981632202154
+        ],
+        [
+          5.8,
+          "kick",
+          1,
+          1181122989,
+          0,
+          2,
+          0.000333769897051395
+        ],
+        [
+          11.283,
+          "kick",
+          1,
+          1414925908,
+          38,
+          22,
+          0.00011977286066395238
+        ],
+        [
+          12.717,
+          "kick",
+          1,
+          1414925908,
+          16,
+          22,
+          0.00041327335592566446
+        ],
+        [
+          14.15,
+          "kick",
+          1,
+          1414925908,
+          0,
+          16,
+          0.00022761864296125215
+        ]
+      ]
+    }
+  },
+  "method": "First comparison uses the same live decision policy on the same street. Commands follow observed target bearing. Visually similar through the first rear hit only. Source retains the old failed assertion and uncut recording. A separate replay plays the same 105 absolute screen presses on both builds. The physical player is never positioned or driven by telemetry writes.",
+  "outcome": "The first contact after the camera swing differs under the same command. Later choices and totals on the feedback route cannot be treated as matched trials. No score for animation force, dodge success, cancellation or recovery from these unequal exposures. No phone verification."
+}

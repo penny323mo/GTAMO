@@ -2,7 +2,7 @@ import {Euler, Matrix4, Quaternion, Vector3, type Bone, type Object3D} from 'thr
 import type {JointName} from './humanoid.ts'
 
 export type Body={root:Object3D;joints:Partial<Record<JointName,Bone>>;motion?:{speed:number;rightSupportIn?:number}
-  capture?:{readonly finishingBrake:boolean}}
+  capture?:{readonly finishingBrake:boolean;readonly clip?:string}}
 export type Side='L'|'R'
 export const clamp=(n:number,a=0,b=1)=>Math.min(b,Math.max(a,n))
 export function smooth(a:number,b:number,v:number){
@@ -27,6 +27,8 @@ function pathTo(frame:Object3D,tip:Object3D){
   return path
 }
 const part=v(),joint=v(),bone=v(),axis=v(),bend=v(),inverse=q(),orientation=q()
+type ChainPose=[Quaternion,Quaternion,Quaternion]
+export const chainPose=():ChainPose=>[q(),q(),q()]
 export class Chain{
   private readonly path:Object3D[]
   private readonly a:Bone
@@ -49,13 +51,28 @@ export class Chain{
     }
     this.start.add(part.copy(this.a.position).applyQuaternion(orientation))
   }
-  capture(){
+  capture(pose?:ChainPose){
     this.origin()
     this.rotation.copy(orientation).multiply(this.a.quaternion)
     this.point.copy(this.start).add(part.copy(this.b.position).applyQuaternion(this.rotation))
+    pose?.[0].copy(this.rotation)
     this.rotation.multiply(this.b.quaternion)
+    pose?.[1].copy(this.rotation)
     this.point.add(part.copy(this.end.position).applyQuaternion(this.rotation))
     this.rotation.multiply(this.end.quaternion)
+    pose?.[2].copy(this.rotation)
+  }
+  // Blend in rig space, then localise from the wrist back up. Blending
+  // the three local rotations separately compounds the bend of the
+  // moving chest and can swing the covering fist below the waist.
+  blendPose(from:ChainPose,to:ChainPose,t:number){
+    this.origin()
+    this.a.quaternion.copy(from[0]).slerp(to[0],t)
+    this.b.quaternion.copy(from[1]).slerp(to[1],t)
+    this.end.quaternion.copy(from[2]).slerp(to[2],t)
+    this.end.quaternion.premultiply(inverse.copy(this.b.quaternion).invert())
+    this.b.quaternion.premultiply(inverse.copy(this.a.quaternion).invert())
+    this.a.quaternion.premultiply(orientation.invert())
   }
   solve(target:Vector3,rotation:Quaternion,pole:Vector3){
     this.origin()

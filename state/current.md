@@ -1,5 +1,11 @@
 # GTAmo · 核心玩法修復進行中
 
+2026-12-29 11:28 UTC。以私人 main 0da824a 為基準，R01w、R02w、R03w、R06w 已整合。GitHub Pages 封裝 08f87b2c2a2746d88dde，主畫面澳門 19:26，固定入口 https://penny323mo.github.io/GTAMO-play/game/ 。只發布已編譯的 game/，保留舊版封裝及其他入口，不部署 Vercel。Mac WebKit 實測 d8854f5a 舊書籤、離線及重新連線更新。最終線上狀態須另讀回。
+
+R30 相同 105 次輸入，第二名對手由只中首腳變為 11.283、12.717、14.150 秒命中，HP 38、16、0。stone49 和 willow49 盲評 C01、C03 小樣本 2.4 → 3.0／6。R31 WebGL2 同一位置 350 draws、2,296,110 三角、184 貼圖，預熱後 528 → 19.4 ms，無錄影 367.1 → 20.2 ms。快速反推修正前的 7680a91d，134 秒街道 7,837 個樣本最長 25.9 ms，238 次觸控按下與鬆開相符。最後再修正近中心直角與銳角掃桿，149 項相關驗證通過。release50 獨立覆核已解除阻塞。08f87b2c 再播 105 次觸控仍見同三次命中。見 evidence/gameplay-quality/r27 至 r31，原速影片留在外置 SSD 的 afterlight/output/gameplay-quality。
+
+高峰 4 個實際並行名額含主代理。sight48 處理前方目標，shade47 找出橫過的騎士消失，follow49 修正，hold49 獨立覆核。stall50 定位冷編譯。R29 跑步 lake48、sage48 有分歧，保留 N。systems49 架構覆核後以獨立 T 實驗驗證支撐與位移，尚未啟用。整體沿用上次正式樣本 10.6／100、已覆核權重 25%，iPhone 未驗，街景 0／200。
+
 2026-12-29 10:34 UTC。私人 main 189c729 上整合 R01v 連跳及 R02v 斜撞倒車。獨立 rigcheck43 重現左手單拍 .438 → .021 m，roadcritic44 揾到巴士消失但鄰車阻擋仍殘留 90 拍，已加對照修正。95 項針對性檢查，Pages 封裝 d8854f5abd6fd94bf84f，無參數對照主角 N、recorded、rack、CMU、brace，街道倒車 3.490 米再起步。見 evidence/gameplay-quality/r25/street.json。4 個並行名額含主代理，drive44 交車輛修正，roadfinal44 獨立驗證，willow43 盲審，stride45 跟進全身步態替代。未驗收真機，未提高分數。按 Owner 最新指示只部署 Pages，固定 https://penny323mo.github.io/GTAMO-play/game/ 屬獨立目錄，原有站點保留。
 
 2026-12-29 10:22 UTC。私人 main 4362b45。R01u 同一路線各 10 次跑跳，角色落地時以首隻承重腳吸震，60 Hz 最低點 .200 → .117 秒。測試先 9 項失敗再通過，連相關回歸 76/76。pearl42b、sail42b 兩位獨立評審分別在兩組盲片判定持平，A05/07/08 樣本 3.2 → 3.2/8，不加分。見 evidence/gameplay-quality/r24/mapping.json。並行峰值 4（含主代理），另由 rejump43 重現下一次起跳雙手跳位，rigcheck43 獨立覆核。sole43 量度前腳掌滾動，stride45 查不同全身動捕，drive44 查偏角碰撞恢復。未驗收真機。Vercel 限額中，公開庫未更新。

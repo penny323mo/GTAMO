@@ -156,10 +156,10 @@ function touch(t){
  bind('window',w);bind('document',d);bind('innerWidth',594);bind('innerHeight',368)
  const keys=new Controls()
  t.after(()=>{keys.dispose();for(const [k,v] of prior)if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k]})
- function fire(node,kind,pointerId,clientY){
-   node.dispatchEvent(Object.assign(new Event('pointer'+kind),{pointerId,clientX:50,clientY}))
+ function fire(node,kind,pointerId,clientY,clientX=50){
+   node.dispatchEvent(Object.assign(new Event('pointer'+kind),{pointerId,clientX,clientY}))
  }
- return {keys,down:()=>fire(els.pad,'down',2,91),tap:i=>{fire(buttons[i],'down',5,0);fire(w,'up',5)},
+ return {keys,pad:(kind,x,y)=>fire(els.pad,kind,2,y,x),down:()=>fire(els.pad,'down',2,91),tap:i=>{fire(buttons[i],'down',5,0);fire(w,'up',5)},
    release:()=>fire(w,'up',2),turn:()=>fire(els.pad,'move',2,9)}
 }
 for(const action of [0,1])for(const gesture of ['lift','reverse','reset']){
@@ -460,3 +460,65 @@ for(const invalid of ['replaced','wall','range','camera']){
    assert.deepEqual(hits,[[10,7]])
  })
 }
+
+// After the first hit the shoulder camera can orbit past the player's
+// original aim. The next deliberate thumb press starts on that screen.
+for(const action of [0,1])for(const turn of [2.81,-2.81]){
+ test('screen-relative '+(action?'kick':'punch')+' after camera assist '+turn,t=>{
+   const input=touch(t),{keys,at,step,g,pose}=street(t,2.9,input.keys)
+   at(1,pi,.88);at(2,pi+turn,action?1.43:1.1);step();pose()
+   keys.visibleYaw=wrap(keys.yaw+turn)
+   input.down();input.tap(action);input.release()
+   keys.visibleYaw=keys.yaw
+   for(let i=0;i<20;i++){step();pose()}
+   assert.equal(g.hud.impact?.id,2)
+   assert.equal(g.hud.impact?.damage,action?22:14)
+   assert.equal(keys.yaw,2.9)
+ })
+}
+test('a held stick keeps its world direction as the assist swings; an intentional re-grip uses the rendered view',t=>{
+ const input=touch(t),{keys}=input
+ keys.yaw=.3;keys.visibleYaw=.3
+ input.down()
+ keys.visibleYaw=-2.5
+ input.tap(0)
+ assert.ok(Math.abs(wrap(keys.attackYaw-.3-pi))<1e-6)
+ assert.equal(keys.take('KeyF'),true)
+ input.release();input.down();input.tap(1)
+ assert.ok(Math.abs(wrap(keys.attackYaw+2.5-pi))<1e-6)
+ keys.reset()
+ assert.equal(keys.attackYaw,undefined)
+ assert.equal(keys.visibleYaw,undefined)
+})
+
+for(const action of [0,1])test('fast reversal across a missing centre sample uses the new visible bearing '+action,t=>{
+ const input=touch(t),{keys,at,step,g}=street(t,0,input.keys)
+ const turn=2.8
+ at(1,0,.92);at(2,turn,action?1.42:1.1);step()
+ keys.visibleYaw=0
+ input.down()
+ keys.visibleYaw=turn
+ // One pointermove from full back to full forward. No lift or neutral event.
+ input.turn();input.tap(action)
+ assert.ok(Math.abs(wrap(keys.attackYaw-turn))<1e-5)
+ input.release()
+ for(let tick=0;tick<20;tick++)step()
+ assert.equal(g.hud.impact?.id,2)
+})
+
+for(const [label,from,to,rebase] of [
+ ['right-angle through centre',[54,50],[50,46],true],
+ ['acute chord through centre',[53.2,50],[50.6,46.8],true],
+ ['right-angle outside centre',[56,50],[50,44],false],
+ ['nearby movement on the same ray',[54,50],[55,50],false],
+ ['stationary thumb',[54,50],[54,50],false]
+])test('coalesced swipe '+label,t=>{
+ const {keys,pad,tap}=touch(t)
+ keys.visibleYaw=keys.yaw=.5
+ pad('down',...from)
+ keys.visibleYaw=2.95
+ pad('move',...to)
+ tap(0)
+ const aim=(rebase?2.95:.5)+Math.atan2(-keys.right,keys.forward)
+ assert.ok(Math.abs(wrap(keys.attackYaw-aim))<1e-6)
+})

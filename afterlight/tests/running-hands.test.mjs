@@ -69,3 +69,21 @@ for(const speed of [1.4,2.2,3.25,4.2,4.8,5,5.4])test('skinned fingers clear cour
  t.diagnostic(JSON.stringify({speed,crossings}))
  assert.deepEqual(crossings,{})
 })
+
+// Keep the original explicit-phase checks. The distance-driven path also
+// needs real elapsed time to alternate the two takes at each speed.
+for(const speed of [2.2,2.7,3.25,3.6,5.4])test('R clears shirt, trousers and bag across two full strides at '+speed,t=>{
+ const {root,rig}=actor(baseHeight),check=clashes(root)
+ t.after(()=>rig.dispose())
+ rig.setLocomotion('R')
+ const clips=new Set(),crossings=[],ground=()=>0
+ for(let i=0;i<60+(speed===2.2?106:speed<4?108:72);i++){
+  root.position.z=speed*i/60
+  rig.pose({time:i/60,speed,action:speed>2.2?'run':'walk',ground})
+  if(i<60)continue
+  clips.add(rig.capture.clip)
+  for(const garment of check())crossings.push([i,rig.capture.clip,garment])
+ }
+ assert.equal(clips.size,2)
+ assert.deepEqual(crossings,[])
+})

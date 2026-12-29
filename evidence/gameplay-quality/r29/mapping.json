@@ -1,0 +1,445 @@
+{
+  "requirement": "GAIT-29 compare phase-aligned sprint and heel roll with N",
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "before": {
+    "trial": "pair48N",
+    "build": "b5992c9a9a9bc2f4454c",
+    "started": "2026-12-29T10:57:01.828Z",
+    "script": "1bc6f54ed9f54022a5a967965483d4ac110effe289a8a3bed7998904c3147902",
+    "video": "afterlight/output/gameplay-quality/round-29/before.mp4",
+    "sha256": "67527979a803fe317d8db69e5fa25c90387f48077ef0c430e937f6ca4854d02d",
+    "seconds": 35.44,
+    "inputs": 39,
+    "backend": [
+      "WebGL2"
+    ],
+    "frameSamples": 1903,
+    "observedFps": 59.17,
+    "ms": {
+      "median": 16.7,
+      "p95": 17.3,
+      "p99": 18,
+      "max": 493
+    },
+    "action": "shuttle",
+    "held": 4,
+    "clips": {
+      "TevyIdle": 133,
+      "CMUStartWalk": 104,
+      "CMUBrisk1": 308,
+      "CMUBrisk2": 308,
+      "C5": 60,
+      "CMUSprint1": 239,
+      "CMUSprint2": 152,
+      "C16": 104,
+      "C4": 57,
+      "B15": 92,
+      "CMUStopWalk": 113,
+      "CurveWalkR": 46,
+      "CurveWalkL": 1,
+      "CMUWalk2": 30,
+      "CMUJog2": 2,
+      "CMUJog1": 18,
+      "CMUStartRun": 31,
+      "B18": 55
+    }
+  },
+  "after": {
+    "trial": "pair48S",
+    "build": "b5992c9a9a9bc2f4454c",
+    "started": "2026-12-29T10:57:40.742Z",
+    "script": "1bc6f54ed9f54022a5a967965483d4ac110effe289a8a3bed7998904c3147902",
+    "video": "afterlight/output/gameplay-quality/round-29/after.mp4",
+    "sha256": "930ae7ac5ef4eb6f6094259560331dd9af0bba8338528e9968976fa05c6f1d3a",
+    "seconds": 35.2,
+    "inputs": 39,
+    "backend": [
+      "WebGL2"
+    ],
+    "frameSamples": 1912,
+    "observedFps": 60.03,
+    "ms": {
+      "median": 16.7,
+      "p95": 18.3,
+      "p99": 19.1,
+      "max": 32.5
+    },
+    "action": "shuttle",
+    "held": 4,
+    "clips": {
+      "TevyIdle": 133,
+      "CMUStartWalk": 104,
+      "CMUBriskR1": 278,
+      "CMUBriskR2": 339,
+      "C5": 60,
+      "CMUSprintR2": 157,
+      "CMUSprintR1": 234,
+      "C16": 104,
+      "C4": 57,
+      "B15": 92,
+      "CMUStopWalk": 120,
+      "CurveWalkR": 47,
+      "CMUWalk2": 30,
+      "CMUJogR2": 2,
+      "CMUJogR1": 18,
+      "CMUStartRun": 31,
+      "B18": 55
+    }
+  },
+  "lead": [
+    {
+      "file": "pair48N/shuttle.mp4",
+      "seconds": 35.44,
+      "rate": 1,
+      "total": 886,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "pair48S/shuttle.mp4",
+      "seconds": 35.2,
+      "rate": 1,
+      "total": 880,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "pair": {
+    "video": "afterlight/output/gameplay-quality/round-29/running.mp4",
+    "sha256": "6dc9e360a869ad0b24ecad36ca74ad577c571fda324b08e6435258c2eb9dc46d",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 2
+    },
+    "windowOffsets": [
+      2,
+      2,
+      2,
+      2,
+      3,
+      2,
+      2,
+      3,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "reviewers": {
+    "lake48": {
+      "labels": {
+        "P": {
+          "trial": "pair48N",
+          "sha": "67527979a803fe317d8db69e5fa25c90387f48077ef0c430e937f6ca4854d02d",
+          "build": "b5992c9a9a9bc2f4454c"
+        },
+        "A": {
+          "trial": "pair48S",
+          "sha": "930ae7ac5ef4eb6f6094259560331dd9af0bba8338528e9968976fa05c6f1d3a",
+          "build": "b5992c9a9a9bc2f4454c"
+        }
+      },
+      "playback": [
+        {
+          "seconds": 35.44,
+          "rate": 1,
+          "total": 886,
+          "dropped": 0,
+          "ended": true
+        },
+        {
+          "seconds": 35.2,
+          "rate": 1,
+          "total": 880,
+          "dropped": 0,
+          "ended": true
+        }
+      ],
+      "review": {
+        "reviewer": "lake48",
+        "reviewedAtUtc": "2026-12-29T11:04:58+00:00",
+        "labels": [
+          "P",
+          "A"
+        ],
+        "scale": "0 不可用；1 原型；2 粗糙；3 可玩但生硬；4 流暢可信；5 優秀",
+        "rows": {
+          "A01": [
+            3,
+            3,
+            "2.8–4.0s、11.0–12.2s：兩者步行節奏清楚，左右腳交替；軀幹直、擺臂細，對齊路段後未見有意義差異。"
+          ],
+          "A02": [
+            3,
+            3,
+            "5.7–6.9s、14.9–15.7s、20.6–21.3s：兩者跑姿可辨，抬膝和擺臂連續；上身偏僵、循環感強，未見邊條更自然。"
+          ],
+          "A03": [
+            2,
+            2,
+            "14.9–16.1s 跑轉步行、31.0–32.2s 步行轉停：兩者變速和收姿較突然，缺少清楚減速承重或恢復步。"
+          ],
+          "A04": [
+            2,
+            2,
+            "5.7–6.1s、20.6–21.8s：兩者急轉時身體快速整體旋向，鞋底有原地挪動感，預備轉重心不足；微小時間錯位不算改善。"
+          ],
+          "A05": [
+            2,
+            2,
+            "5.7–6.9s、20.6–21.3s：兩者跑動時骨盆近乎固定在軀幹下，側向移重及上下承重起伏偏弱。"
+          ],
+          "A06": [
+            2,
+            2,
+            "20.6–21.8s 後視跑轉、28.5–29.1s 落地：兩者鞋底接地停留不清楚，轉向有輕微滑移感，落地未見明顯屈膝承重。"
+          ],
+          "A07": [
+            3,
+            3,
+            "5.7–6.9s、14.9–15.7s：兩者手腳大致反向協調，但擺臂重複且偶爾外張，上身與骨盆連動仍生硬。"
+          ],
+          "A08": [
+            2,
+            2,
+            "28.5–29.1s：兩者有可見騰空和地上影子，手臂外展、腳下垂，落地後很快接回跑步而欠緩衝；未見 vault。"
+          ],
+          "A09": [
+            2,
+            2,
+            "17.0–17.7s、32–35s：兩者停下後姿勢近乎靜止，呼吸／餘勢／重心調整都少，恢復動作偏硬。"
+          ]
+        },
+        "naturalness": "兩者動作可讀而偏生硬；同一路段姿勢極相近，A 未顯示可確認的自然度提升。",
+        "weight": "兩者起停、急轉和落地缺少明確重心與屈膝承重，腳底接觸感偏弱。",
+        "control": "只評影片可見動作轉接；未有輸入軌跡，不能據畫面推斷操控手感、指令或延遲。",
+        "reference": "僅以提供的 P／A 同路線錄像互相比較；未提供真人動作或其他外部 reference。",
+        "regressions": "未見可確證的單邊回退；P／A 的同類動作有輕微錄製節拍錯位，不能當作質素差。",
+        "bestAlternative": {
+          "label": "tie",
+          "reason": "九項同分；未見任何一方有足以升一級的可重複視覺改善。"
+        },
+        "playbackLimitations": "按指定 node 播放器以 1× 讀取兩片（P 35.44s／886 幀；A 35.20s／880 幀），再檢查本地 ffmpeg 時序影格，重點片段以 10 fps、跳躍以 25 fps 抽格。影片為 952×586、25 fps；兩片節拍略錯開，壓縮與鏡頭距離限制微細腳底判斷；vault 未入鏡。",
+        "videoSha256": {
+          "P": "67527979a803fe317d8db69e5fa25c90387f48077ef0c430e937f6ca4854d02d",
+          "A": "930ae7ac5ef4eb6f6094259560331dd9af0bba8338528e9968976fa05c6f1d3a"
+        }
+      }
+    },
+    "sage48": {
+      "labels": {
+        "G": {
+          "trial": "pair48S",
+          "sha": "930ae7ac5ef4eb6f6094259560331dd9af0bba8338528e9968976fa05c6f1d3a",
+          "build": "b5992c9a9a9bc2f4454c"
+        },
+        "R": {
+          "trial": "pair48N",
+          "sha": "67527979a803fe317d8db69e5fa25c90387f48077ef0c430e937f6ca4854d02d",
+          "build": "b5992c9a9a9bc2f4454c"
+        }
+      },
+      "playback": [
+        {
+          "seconds": 35.2,
+          "rate": 1,
+          "total": 880,
+          "dropped": 0,
+          "ended": true
+        },
+        {
+          "seconds": 35.44,
+          "rate": 1,
+          "total": 886,
+          "dropped": 0,
+          "ended": true
+        }
+      ],
+      "review": {
+        "reviewer": "sage48",
+        "labels": [
+          "G",
+          "R"
+        ],
+        "scale": "0 unusable; 1 prototype; 2 rough; 3 playable stiff; 4 convincing; 5 excellent",
+        "rows": {
+          "A01": [
+            3,
+            3,
+            "步行 03.20–04.24、11.14–12.47：兩者都能連續交替踏步；G 步幅稍大，R 較收斂，但軀幹與骨盆仍硬，未見有意義優勝。"
+          ],
+          "A02": [
+            3,
+            2,
+            "背向 05.00–05.76、20.32–21.60 及正面 06.00–07.02、21.86–22.67：G 抬膝和反向擺臂較清楚，跑感較強；R 上身更直、手腳擺幅較窄，似急步行。G 仍有跳彈感。"
+          ],
+          "A03": [
+            2,
+            2,
+            "07.02–08.33、22.67–23.20 由跑轉慢／停，33.01–33.54 由步行轉站定：兩者均近乎直接換姿勢，缺少清楚制動、重心回收和落定餘勢；畫面不足以比較輸入延遲。"
+          ],
+          "A04": [
+            2,
+            2,
+            "05.76–06.00、21.60–21.86 急速反向；12.73–13.45 側向轉身：兩者腳、骨盆、胸口幾乎同時改向，支撐腳 pivot 不清晰，G 有較大橫跨步但未見更自然。"
+          ],
+          "A05": [
+            2,
+            2,
+            "05.00–07.02、20.32–22.67：兩者跑時骨盆承重轉移和軀幹前傾不足；G 抬膝較活，但身體中心仍似保持固定高度。"
+          ],
+          "A06": [
+            2,
+            2,
+            "05.26–06.79 跑步、12.73–13.45 轉身：兩者腳掌落地／推離節奏難以讀清，轉身時足部似隨身體橫移，未見穩定腳掌滾動。"
+          ],
+          "A07": [
+            2,
+            2,
+            "06.00–06.79、21.86–22.67 正面跑：兩者手臂與腳交替大致可辨，但肩、腰、骨盆連動薄弱；G 擺幅大一些，未足以證明整體協調更好。"
+          ],
+          "A08": [
+            2,
+            2,
+            "28.47–29.00：兩者都有可見離地、空中姿勢和落地，無 vault；起跳預備及落地緩衝很短，R 高度略大但自然度沒有明顯提升。"
+          ],
+          "A09": [
+            2,
+            2,
+            "17.19–17.67、33.54–35.20：站姿穩定，但跑／步行後回復近乎即時，久站姿勢接近靜止，未見明顯呼吸、重心微調或恢復動作。"
+          ]
+        },
+        "timecodes": {
+          "walk": [
+            "03.20–04.24",
+            "11.14–12.47",
+            "16.67–17.19",
+            "32.74–33.54"
+          ],
+          "rear_sprint": [
+            "05.00–05.76",
+            "20.32–21.60"
+          ],
+          "facing_sprint": [
+            "06.00–07.02",
+            "21.86–22.67"
+          ],
+          "turns": [
+            "05.76–06.00",
+            "12.73–13.45",
+            "21.60–21.86"
+          ],
+          "jump": [
+            "28.47–29.00"
+          ],
+          "idle": [
+            "17.19–17.67",
+            "33.54–35.20"
+          ]
+        },
+        "naturalness": "G 跑步比 R 較有速度感；其餘多數同級。兩者共同問題是軀幹偏硬、腳部支撐感弱、急轉和停步欠重心過渡，未達 convincing。",
+        "control": "畫面顯示角色可前後移動、跑、轉向及跳；未有輸入記錄，不能推斷按鍵、延遲、速度匹配或操控手感。",
+        "reference": "只用 G、R 兩段指定畫面作盲測；未有外部真人或目標動作參照，評分是畫面自然度觀察。",
+        "regressions": [
+          "不知道 G、R 哪段屬於新版本，不能判定版本回歸。",
+          "相對 G，R 的正面和背向跑步擺幅較小；相對 R，G 在 12.73–13.45 的轉向有較突兀的大跨步。"
+        ],
+        "next_alternative": "可保留 G 較清楚的跑步手腳節奏作候選，再做腳掌鎖地、骨盆承重、轉身支撐步、減速與跳落地緩衝；用相同視角和速度的 1× 新畫面再盲評，不把單純擺幅增大當作改善。",
+        "limitations": [
+          "35 秒左右的兩段第三人稱遊戲錄影；角色在畫面中較小，HUD 有遮擋。",
+          "只觀察到一次短跳，沒有 vault 或不同障礙／地形測試。",
+          "無輸入 trace、動作參考影片或真人操控資料；腳滑與接觸判斷屬視覺估計。"
+        ],
+        "verdict": "G 僅 A02 跑步有可見優勢；其他八項未證實有意義改善，兩者整體仍屬 rough 至 playable stiff。"
+      }
+    }
+  },
+  "source": {
+    "clips": [
+      {
+        "id": "104_37",
+        "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/09a07f54f3bbb58797325f009282d0b2048a2871/data/104/104_37.bvh",
+        "bytes": 118532,
+        "sha256": "552327f321c2219e904f587e1babc9769846323fdeaced259e14cd3dd3c68bbc"
+      },
+      {
+        "id": "104_48",
+        "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/09a07f54f3bbb58797325f009282d0b2048a2871/data/104/104_48.bvh",
+        "bytes": 96018,
+        "sha256": "d8afb66f1b6c8b606a0bf196f76856b11aa0b5c8305a2328f177b9f39dac412a"
+      },
+      {
+        "id": "78_12",
+        "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/09a07f54f3bbb58797325f009282d0b2048a2871/data/078/78_12.bvh",
+        "bytes": 78639,
+        "sha256": "61575e8de393d7d6fa6a1df9af6eff0c34ca57fbbd89b0ea6728a3acad0d315d"
+      },
+      {
+        "id": "78_06",
+        "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/09a07f54f3bbb58797325f009282d0b2048a2871/data/078/78_06.bvh",
+        "bytes": 87489,
+        "sha256": "597c92ff5fd606a3ae8cdef15f4074e17eafb322d172fbe563e884c483e55e38"
+      }
+    ],
+    "measurement": [
+      {
+        "mode": "R",
+        "speed": 5.4,
+        "hz": 60,
+        "height": 1.78567,
+        "frames": 210,
+        "minY": -0.00072,
+        "gap": 0,
+        "slip": 0.00164,
+        "verts": 86,
+        "jump": 5.77425,
+        "jumpFeet": 6.04824,
+        "hipStep": 1.63077,
+        "handsSpeed": 5.81903,
+        "footSpeed": 6.81128,
+        "footRotation": 18,
+        "sameSide": 0,
+        "armWidth": 0.11357,
+        "minKnee": 0.16413,
+        "minFoot": 0.05543,
+        "handLeg": 0.19481,
+        "clips": [
+          "CMUSprintR1",
+          "CMUSprintR2"
+        ],
+        "shoulderYaw": 32.10642,
+        "hipYaw": 21.44071,
+        "twist": 49.89184,
+        "opp": -0.82283,
+        "armLeg": -0.86549,
+        "arm": 0.59875,
+        "armX": 0.2619,
+        "roll": 0.07699,
+        "knee": 128.39221,
+        "elbow": 82.79626,
+        "pelvisY": 0.10888,
+        "pelvisX": 0.03548,
+        "pelvisZ": 0.05618,
+        "lean": 3.94448,
+        "airborne": 0.53333,
+        "double": 0,
+        "spm": 202.10565,
+        "thigh": 51.74211,
+        "asymmetry": 5.5364,
+        "handFar": 0.32337,
+        "outside": 0.18109,
+        "handZ": 0.62332,
+        "handY": 0.2402,
+        "chest": 16.29624,
+        "bodySway": 22.15453,
+        "heel": 0.65672,
+        "rise": 0.13914,
+        "footOverKnee": 0.17064
+      }
+    ],
+    "method": "Preserve 78_12 and mirrored 78_06 leg world rotations and hip displacement. Transfer 104_37 and 104_48 pelvis orientation, trunk, head and arms matched to footfalls and toe-offs. Raw foot-to-toe direction spikes exceed 200 rad/s on both 104 clips, hence rejecting their foot tracks. 104_48 starts in stance.",
+    "origin": "CMU via same pinned revision as R26; do not count reused takes as new downloads. See tools/hero/bake-stride-takes.mjs and design/hero/motion-credits.txt."
+  },
+  "decision": "N stays selected. One reviewer preferred S only for running. The other rated every row equal. No promotion or score credit. Change movement authority, then retest starts and stops."
+}

@@ -1,0 +1,616 @@
+{
+  "requirement": "R06w prepare WebGL rear rider programs before controls become active. Preserve traffic geometry and eye direction.",
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "recordedCold": {
+    "trial": "warmC50",
+    "build": "05ff7c311fb777e66aed",
+    "started": "2026-12-29T11:16:13.502Z",
+    "script": "2474a4e62e2cdea2b9af355b2ac9bd64a624b432925b15fdacd277df84d25974",
+    "video": "afterlight/output/gameplay-quality/round-31/before.mp4",
+    "sha256": "9d7eed5b2eb3ab28b6157c756f15a7f3cf783296edff3971996eedeb627dbb9e",
+    "seconds": 39.76,
+    "inputs": 106,
+    "backend": [
+      "WebGL2"
+    ],
+    "frameSamples": 2136,
+    "observedFps": 59.22,
+    "ms": {
+      "median": 16.7,
+      "p95": 18.2,
+      "p99": 18.7,
+      "max": 528
+    },
+    "action": "road"
+  },
+  "recordedPrelinked": {
+    "trial": "warmF50",
+    "build": "2ee0b693452b679de824",
+    "started": "2026-12-29T11:20:06.592Z",
+    "script": "338b4a00892e7522b7e1d46733e0a6aae85d10da4d192de205a8339db8e80654",
+    "video": "afterlight/output/gameplay-quality/round-31/after.mp4",
+    "sha256": "e1fcaf731a361dc08aae9cfdd9976add19df3bdc2804dfbe4d64ecae469e50ce",
+    "seconds": 38.96,
+    "inputs": 108,
+    "backend": [
+      "WebGL2"
+    ],
+    "frameSamples": 2147,
+    "observedFps": 60.03,
+    "ms": {
+      "median": 16.7,
+      "p95": 17.6,
+      "p99": 18.5,
+      "max": 27
+    },
+    "action": "road"
+  },
+  "pair": {
+    "video": "afterlight/output/gameplay-quality/round-31/compile.mp4",
+    "sha256": "72537c9d4284219f0ea7ef54d1f2a08b1383fe4b252f981820e0b55b7a65ae43",
+    "trimIntroFrames": {
+      "left": 12,
+      "right": 0
+    },
+    "windowOffsets": [
+      -12,
+      -12,
+      -12,
+      -11,
+      -11,
+      -11,
+      -11,
+      -11,
+      -11,
+      -11,
+      -11,
+      -19
+    ]
+  },
+  "lead": [
+    {
+      "file": "warmC50/road.mp4",
+      "seconds": 39.76,
+      "rate": 1,
+      "total": 994,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "warmF50/road.mp4",
+      "seconds": 38.96,
+      "rate": 1,
+      "total": 974,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "diagnosis": {
+    "deltaSha256": "484d6b7154abea35ee7cffbe6533311194337b8208cccc142e8869f58590449c",
+    "runs": [
+      {
+        "name": "probeC",
+        "build": "05ff7c311fb777e66aed",
+        "engine": "chromium",
+        "mobileEmulation": true,
+        "physicalDevice": false,
+        "recording": true,
+        "scope": "public B1 two-finger road prefix",
+        "throughAge": 35.69999999999926,
+        "frames": 2136,
+        "readyMs": 2670.5,
+        "maxMs": 528,
+        "p99Ms": 18.7,
+        "over50ms": 1,
+        "age": 32.316666666666116,
+        "frame": 1940,
+        "gapMs": 528,
+        "scene": {
+          "x": 48.67696695036387,
+          "y": 0,
+          "z": -1.8028652937016423,
+          "draws": 350,
+          "triangles": 2296110,
+          "geo": 439,
+          "textures": 184
+        },
+        "programs": null,
+        "preReady": null,
+        "afterReady": null,
+        "firstUses": null,
+        "targetGetProgramInfoLogMs": null,
+        "errors": [],
+        "instrumentation": "WebGL timing only, no shader source classification"
+      },
+      {
+        "name": "probeD",
+        "build": "05ff7c311fb777e66aed",
+        "engine": "chromium",
+        "mobileEmulation": true,
+        "physicalDevice": false,
+        "recording": false,
+        "scope": "public B1 two-finger road prefix",
+        "throughAge": 35.76666666666592,
+        "frames": 2140,
+        "readyMs": 2904.7,
+        "maxMs": 367.1,
+        "p99Ms": 19.7,
+        "over50ms": 1,
+        "age": 32.316666666666116,
+        "frame": 1940,
+        "gapMs": 367.1,
+        "scene": {
+          "x": 48.67696695036387,
+          "y": 0,
+          "z": -1.8028652937016423,
+          "draws": 350,
+          "triangles": 2296110,
+          "geo": 439,
+          "textures": 184
+        },
+        "programs": [
+          391,
+          394,
+          397,
+          400
+        ],
+        "preReady": 0,
+        "afterReady": 4,
+        "firstUses": [
+          [
+            391,
+            35367.9
+          ],
+          [
+            394,
+            35430
+          ],
+          [
+            397,
+            35565.8
+          ],
+          [
+            400,
+            37042.2
+          ]
+        ],
+        "targetGetProgramInfoLogMs": [
+          151.5,
+          61.7,
+          134.7
+        ],
+        "errors": [],
+        "instrumentation": "WebGL timing and shader source classification"
+      },
+      {
+        "name": "probeE",
+        "build": "c12fb8b6508c7bea9421",
+        "engine": "chromium",
+        "mobileEmulation": true,
+        "physicalDevice": false,
+        "recording": false,
+        "scope": "public B1 two-finger road prefix",
+        "throughAge": 35.73333333333259,
+        "frames": 2145,
+        "readyMs": 2346,
+        "maxMs": 29.7,
+        "p99Ms": 19.5,
+        "over50ms": 0,
+        "age": 32.316666666666116,
+        "frame": 1940,
+        "gapMs": 20.2,
+        "scene": {
+          "x": 48.67696695036387,
+          "y": 0,
+          "z": -1.8028652937016423,
+          "draws": 350,
+          "triangles": 2296110,
+          "geo": 439,
+          "textures": 184
+        },
+        "programs": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "preReady": 4,
+        "afterReady": 0,
+        "firstUses": [
+          [
+            10,
+            34656.6
+          ],
+          [
+            12,
+            34657.5
+          ],
+          [
+            11,
+            34658.1
+          ],
+          [
+            13,
+            36472.7
+          ]
+        ],
+        "targetGetProgramInfoLogMs": [],
+        "errors": [],
+        "instrumentation": "WebGL timing and shader source classification"
+      },
+      {
+        "name": "probeF",
+        "build": "2ee0b693452b679de824",
+        "engine": "chromium",
+        "mobileEmulation": true,
+        "physicalDevice": false,
+        "recording": true,
+        "scope": "public B1 two-finger road prefix",
+        "throughAge": 35.749999999999254,
+        "frames": 2147,
+        "readyMs": 2211.4,
+        "maxMs": 27,
+        "p99Ms": 18.5,
+        "over50ms": 0,
+        "age": 32.316666666666116,
+        "frame": 1941,
+        "gapMs": 19.4,
+        "scene": {
+          "x": 48.67696695036387,
+          "y": 0,
+          "z": -1.8028652937016423,
+          "draws": 350,
+          "triangles": 2296110,
+          "geo": 439,
+          "textures": 184
+        },
+        "programs": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "preReady": 4,
+        "afterReady": 0,
+        "firstUses": [
+          [
+            10,
+            34526.3
+          ],
+          [
+            12,
+            34527.1
+          ],
+          [
+            11,
+            34527.8
+          ],
+          [
+            13,
+            36343
+          ]
+        ],
+        "targetGetProgramInfoLogMs": [],
+        "errors": [],
+        "instrumentation": "WebGL timing and shader source classification"
+      }
+    ]
+  },
+  "walking": {
+    "evidenceBoundary": "Original pair48N recorded a 493 ms interval. Its matching build replay linked three rear-scooter-1 programs on the same frame. The original recording has no GL call trace, and the full 493 ms did not recur. page49b already gates rear materials on coverage when walking. The separate warm-up delta addresses the measured driving hitch.",
+    "scope": "Chromium WebGL2 951x585 mobile emulation, public shuttle route, recorded, no clock or scene injection",
+    "complete": true,
+    "results": [
+      {
+        "name": "pair48N",
+        "build": "b5992c9a9a9bc2f4454c",
+        "manifest": "9fc2ac3ed6cc532f2bf814109a1f610a2a2393db54068d88f3d851cdc1e6b522",
+        "scriptHash": "1bc6f54ed9f54022a5a967965483d4ac110effe289a8a3bed7998904c3147902",
+        "traceHash": "0ceabfabc32264beeff581cc3978a3d46ce3e527955d06e0327ec47bffabf3af",
+        "mode": "N",
+        "engine": "chromium",
+        "physicalDevice": false,
+        "recorded": true,
+        "throughAge": 31.82,
+        "frames": 1903,
+        "frame": 1849,
+        "age": 30.783333333332866,
+        "action": "idle",
+        "x": 31.868464276252794,
+        "z": -10.768588468755414,
+        "deltaDraws": 3,
+        "deltaGeo": 2,
+        "deltaTextures": 0,
+        "deltaTriangles": 6014,
+        "gapMs": 493,
+        "maxMs": 493,
+        "p99Ms": 18,
+        "over50ms": 2,
+        "errors": []
+      },
+      {
+        "name": "pair48S",
+        "build": "b5992c9a9a9bc2f4454c",
+        "manifest": "9fc2ac3ed6cc532f2bf814109a1f610a2a2393db54068d88f3d851cdc1e6b522",
+        "scriptHash": "1bc6f54ed9f54022a5a967965483d4ac110effe289a8a3bed7998904c3147902",
+        "traceHash": "fa93a8ec28d6b91c500ef024b56c7c1034ac62bb70f91ea07a7f089b4b31bdfd",
+        "mode": "S",
+        "engine": "chromium",
+        "physicalDevice": false,
+        "recorded": true,
+        "throughAge": 31.83,
+        "frames": 1912,
+        "frame": 1849,
+        "age": 30.783333333332866,
+        "action": "idle",
+        "x": 31.90459953254323,
+        "z": -10.768588468755418,
+        "deltaDraws": 3,
+        "deltaGeo": 2,
+        "deltaTextures": 0,
+        "deltaTriangles": 6014,
+        "gapMs": 32.5,
+        "maxMs": 32.5,
+        "p99Ms": 19.1,
+        "over50ms": 0,
+        "errors": []
+      },
+      {
+        "name": "probeG",
+        "build": "b5992c9a9a9bc2f4454c",
+        "manifest": "9fc2ac3ed6cc532f2bf814109a1f610a2a2393db54068d88f3d851cdc1e6b522",
+        "scriptHash": "338b4a00892e7522b7e1d46733e0a6aae85d10da4d192de205a8339db8e80654",
+        "traceHash": "892ac6ae86a58d21279dda059e12d9e3449a3b2ddb8dcb3a9f2c11108494ac47",
+        "mode": "N",
+        "engine": "chromium",
+        "physicalDevice": false,
+        "recorded": true,
+        "throughAge": 31.83,
+        "frames": 1912,
+        "frame": 1849,
+        "age": 30.783333333332866,
+        "action": "idle",
+        "x": 31.90459953254323,
+        "z": -10.768588468755418,
+        "deltaDraws": 3,
+        "deltaGeo": 2,
+        "deltaTextures": 0,
+        "deltaTriangles": 6014,
+        "gapMs": 38.3,
+        "maxMs": 38.3,
+        "p99Ms": 18.3,
+        "over50ms": 0,
+        "errors": [],
+        "newLinksAtEvent": 3,
+        "rafMs": [
+          26.8
+        ],
+        "rearPreReady": 0,
+        "rearAfterReady": 4,
+        "rearAtEvent": 3,
+        "rearFirstUses": [
+          [
+            382,
+            33191.4
+          ],
+          [
+            385,
+            33194.7
+          ],
+          [
+            388,
+            33202.2
+          ],
+          [
+            391,
+            33435.4
+          ]
+        ],
+        "targetGetProgramInfoLogMs": [
+          12,
+          2.9,
+          6.6
+        ]
+      },
+      {
+        "name": "probeB",
+        "build": "05ff7c311fb777e66aed",
+        "manifest": "42f9e04ddc122fbecb8296ad522a82aef634b4a4856daecd686549d0225dd8ca",
+        "scriptHash": "dc94e6c4c74b2025b0e273f15ecc5b290252ede533b67a4e06ba2bf53428324b",
+        "traceHash": "799ce91a215dd086748cf132f0fa578f1e191f478ee799bde12450dfd0aa673f",
+        "mode": "N",
+        "engine": "chromium",
+        "physicalDevice": false,
+        "recorded": true,
+        "throughAge": 31.83,
+        "frames": 1912,
+        "frame": 1849,
+        "age": 30.783333333332866,
+        "action": "idle",
+        "x": 31.90459953254323,
+        "z": -10.768588468755418,
+        "deltaDraws": 3,
+        "deltaGeo": 2,
+        "deltaTextures": 0,
+        "deltaTriangles": 6014,
+        "gapMs": 14.5,
+        "maxMs": 21.4,
+        "p99Ms": 17.9,
+        "over50ms": 0,
+        "errors": [],
+        "newLinksAtEvent": 0,
+        "rafMs": [
+          2.4
+        ]
+      },
+      {
+        "name": "probeH",
+        "build": "2ee0b693452b679de824",
+        "manifest": "cf84fa7b2f718058df071a541676ffecce693f5f96c9f71588350d8bf686609f",
+        "scriptHash": "338b4a00892e7522b7e1d46733e0a6aae85d10da4d192de205a8339db8e80654",
+        "traceHash": "9046158e605f0840b9184723bde8a0df67869df3bed9bea251b20251da6d18da",
+        "mode": "N",
+        "engine": "chromium",
+        "physicalDevice": false,
+        "recorded": true,
+        "throughAge": 31.82,
+        "frames": 1910,
+        "frame": 1848,
+        "age": 30.783333333332866,
+        "action": "idle",
+        "x": 31.868464276252794,
+        "z": -10.768588468755414,
+        "deltaDraws": 3,
+        "deltaGeo": 2,
+        "deltaTextures": 0,
+        "deltaTriangles": 6014,
+        "gapMs": 14.6,
+        "maxMs": 20.1,
+        "p99Ms": 18.8,
+        "over50ms": 0,
+        "errors": [],
+        "newLinksAtEvent": 0,
+        "rafMs": [
+          2.7
+        ],
+        "rearPreReady": 4,
+        "rearAfterReady": 0,
+        "rearAtEvent": 0,
+        "rearFirstUses": [],
+        "targetGetProgramInfoLogMs": []
+      }
+    ]
+  },
+  "limits": "Measured on Mac Chromium. Cold/queued probes use same feedback controller and identical draw counts at the rider. Touch counts need not match across the rest of the runs. No iPhone frame budget or WebGPU compilation proof. No increase to formal rating.",
+  "release": {
+    "road": {
+      "trial": "roadWarm50",
+      "build": "7680a91d25431e1fc642",
+      "started": "2026-12-29T11:20:48.419Z",
+      "script": "7e7ad1aa0daf4f15f84648a43bfe5c792ab408571267c3d52881fa9960cc94a1",
+      "video": "afterlight/output/gameplay-quality/round-31/street.mp4",
+      "sha256": "be64902b7f241bd4d5f64126d3c582a19028b02008a4e5922057427fa0b67f63",
+      "seconds": 134.08,
+      "inputs": 905,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 7837,
+      "observedFps": 60.01,
+      "ms": {
+        "median": 16.7,
+        "p95": 18,
+        "p99": 18.6,
+        "max": 25.9
+      },
+      "action": "road",
+      "touch": {
+        "pressed": 238,
+        "released": 238,
+        "turns": 409,
+        "simultaneous": 410,
+        "controller": "two-finger"
+      },
+      "zones": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "gearD": 5936,
+      "driveSamples": 7395,
+      "forwardKmh": 42.48,
+      "reverseKmh": 15.15,
+      "atRider": {
+        "frame": 1940,
+        "time": 32.316666666666116,
+        "gap": 20.2
+      },
+      "over50ms": 0
+    },
+    "tape": {
+      "trial": "finalTape50",
+      "build": "7680a91d25431e1fc642",
+      "started": "2026-12-29T11:23:23.900Z",
+      "script": "7e7ad1aa0daf4f15f84648a43bfe5c792ab408571267c3d52881fa9960cc94a1",
+      "video": "afterlight/output/gameplay-quality/round-31/combat.mp4",
+      "sha256": "e0f5cbc13fe5de79ac428a8eefd8a316b4e8954d82ef670e481855b4c51d2f7e",
+      "seconds": 38.52,
+      "inputs": 216,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2106,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.3,
+        "p99": 18.9,
+        "max": 23.9
+      },
+      "action": "replay",
+      "input": "772e375a68c27d6b19c84cf00f40b22c9725f446465da880afd6e0d73cb14542",
+      "presses": 105,
+      "contactHp": [
+        [
+          11.283,
+          1414925908,
+          38
+        ],
+        [
+          12.717,
+          1414925908,
+          16
+        ],
+        [
+          14.15,
+          1414925908,
+          0
+        ]
+      ]
+    },
+    "menu": {
+      "browser": "webkit",
+      "from": "d8854f5abd6fd94bf84f",
+      "resumed": true,
+      "versions": [
+        [
+          "before",
+          "v0.2.0 · d8854f5a",
+          "更新 2026/12/29 18:31",
+          ""
+        ],
+        [
+          "offline",
+          "v0.2.0 · d8854f5a",
+          "更新 2026/12/29 18:31",
+          "離線"
+        ],
+        [
+          "updated",
+          "v0.2.0 · 7680a91d",
+          "更新 2026/12/29 19:20",
+          ""
+        ]
+      ]
+    },
+    "targetedTests": 144,
+    "independent": {
+      "verdict": "Needs fix",
+      "scope": "release50 WebGL rear prewarm and fast swipe deadzone only",
+      "blockers": [
+        {
+          "file": "src/ui/input.ts:150",
+          "finding": "Fast swipe can cross the neutral disc without rebasing stickView.",
+          "evidence": "With the test pad width 100px, radius is 34.5px. A move from 4px right to 4px up has endpoint length 0.116 (>0.09), but its straight segment passes at 0.082 (<0.09). The code requires a dot product <0; this segment has dot product 0, so stickView retains the pre-assist bearing although visibleYaw changed. motionYaw and stickHeading then use the stale view. The two new reversal tests cover only opposite endpoints."
+        }
+      ],
+      "nonBlocking": [
+        "WebGL prewarm: no concrete blocker found. Three.js compile returns the five sample materials; the success path keeps them until StreetLife.dispose, and the failure path releases them. Probe D to F changed the matched gap from 367.1ms to 19.4ms, with four programs ready before first use and no errors. Evidence is Chromium mobile emulation, not a physical device.",
+        "Paired warmC50 and warmF50 road.mp4 played side by side at 1x (39.76s and 38.96s); 34-37s had continuous street imagery without black frames. Recording playback alone cannot prove runtime frame pacing."
+      ],
+      "verification": "Focused tests 114/114 passed; tsc --noEmit passed."
+    }
+  }
+}

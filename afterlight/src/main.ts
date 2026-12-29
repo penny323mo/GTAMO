@@ -536,7 +536,7 @@ class Game {
     const x=a.x,z=a.z
     if(!this.drive){
       const jump=ctrl.take('Space'),locked=this.play?.locked||!!this.exiting
-      this.player.step({yaw:ctrl.yaw,forward:locked?0:ctrl.forward,right:locked?0:ctrl.right,
+      this.player.step({yaw:ctrl.motionYaw,forward:locked?0:ctrl.forward,right:locked?0:ctrl.right,
         run:ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
         pivot:profile.motion==='P',
         groundResponse:locked||this.play?.combatFootwork?'combat':capturedPace?'capture':'direct'},dt)
@@ -661,6 +661,7 @@ class Game {
     this.zone!.update(camera.position,night,this.wet)
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
     if(!this.prepared&&!lab){
+      this.life?.prepareRear(this.view)
       const prepare=()=>prepareArrivalView(this.view,this.focus,nearCars=>{
         this.life?.draw(camera,this.age,night)
         this.zone?.roma?.parked.update(camera.position,night,this.wet,nearCars)

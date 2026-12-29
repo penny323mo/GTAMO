@@ -147,13 +147,23 @@ export class StreetPlay{
     // A guard on a quiet pavement belongs to the walker. Re-evaluating
     // it against the free view would turn around twice on press/release.
     if(command.guard&&!command.punch&&!command.kick&&!command.dodge&&!hud.hostiles)return this.player.yaw
+    // The nearest conversation partner may be behind us. A fresh neutral
+    // attack prefers a reachable person inside the existing front arc.
+    const opening=!playerPose&&!hud.hostiles&&!command.dodge&&(command.punch||command.kick)
+    if(opening){
+      const n=this.encounters.nearest(this.player,this.people,{yaw,kick:!!command.kick})
+      if(n){
+        command.opening={who:n,yaw:Math.atan2(n.x-this.player.x,n.z-this.player.z)}
+        return command.opening.yaw
+      }
+    }
     // A conversation can end with the other person making one last step.
     // Keep guarding that visible opponent without rotating the free camera.
     const n=hud.hostiles?this.people.find(o=>o.id===hud.targetId):this.encounters.nearest(this.player,this.people)
     if(!n){
       // Keep neutral swings in the direction of travel only on an empty
       // line. Never promote an expired stick aim to a new target.
-      if(!playerPose&&!hud.hostiles&&!command.dodge&&(command.punch||command.kick))return this.player.yaw
+      if(opening)return this.player.yaw
       return yaw
     }
     const p=this.player,dx=n.x-p.x,dz=n.z-p.z,d=Math.hypot(dx,dz)

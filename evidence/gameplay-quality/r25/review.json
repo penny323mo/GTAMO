@@ -1,0 +1,134 @@
+{
+  "source": "0da824aa060d4cb3d4c8f7b8639dcf40806afc39",
+  "environment": "Mac Chromium WebGL2, virtual touch at 951 × 585. MP4 25 fps, 1× playback with timed frame review. Browser draw timestamps, not scanout. No physical iPhone.",
+  "publication": {
+    "source": "0da824aa060d4cb3d4c8f7b8639dcf40806afc39",
+    "publicMain": "24d3efe83cd9373b84630470e0ed0268613d7e8a",
+    "build": "d8854f5abd6fd94bf84f",
+    "version": "0.2.0",
+    "root": "https://penny323mo.github.io/GTAMO-play/game/",
+    "eng": "webkit",
+    "device": false,
+    "redirects": [
+      "/GTAMO-play/game/",
+      "/GTAMO-play/game/play/d8854f5abd6fd94bf84f/",
+      "/GTAMO-play/game/",
+      "/GTAMO-play/game/"
+    ],
+    "errors": [],
+    "http": [],
+    "checked": 65,
+    "bookmark": "https://penny323mo.github.io/GTAMO-play/game/",
+    "resolvedBase": "https://penny323mo.github.io/GTAMO-play/game/play/d8854f5abd6fd94bf84f/",
+    "release": "v0.2.0 · d8854f5a",
+    "stamp": "更新 2026/12/29 18:31",
+    "street": "羅馬街Rua de Roma",
+    "passed": true
+  },
+  "trials": {
+    "willow43": {
+      "labels": {
+        "L": {
+          "trial": "relaunchBefore43",
+          "sha": "a5820fc57cc5f02c977058dec40eeee9588c5f11e80cb69aac466df283306993",
+          "build": "e517f92def06716ef23f"
+        },
+        "D": {
+          "trial": "relaunchAfter43",
+          "sha": "ebd6336fff0f2ed74082f96fec787bf1968a471c3c9fd2b606e05ec09f34d7c8",
+          "build": "bdb63768917c5558ae37"
+        }
+      },
+      "playback": [
+        {
+          "seconds": 40.88,
+          "rate": 1,
+          "total": 1022,
+          "dropped": 0,
+          "ended": true
+        },
+        {
+          "seconds": 40.72,
+          "rate": 1,
+          "total": 1018,
+          "dropped": 0,
+          "ended": true
+        }
+      ],
+      "review": {
+        "labels": [
+          "L",
+          "D"
+        ],
+        "rows": {
+          "A05": [
+            2,
+            2
+          ],
+          "A07": [
+            2,
+            2
+          ],
+          "A08": [
+            2,
+            2
+          ]
+        },
+        "summary": "連跳短支撐、手臂打開、屈膝後回彈太快。7.72–8.20、15.15–15.79、23–23.64 秒。"
+      }
+    },
+    "sand43": {
+      "labels": {
+        "U": {
+          "trial": "relaunchAfter43",
+          "sha": "ebd6336fff0f2ed74082f96fec787bf1968a471c3c9fd2b606e05ec09f34d7c8",
+          "build": "bdb63768917c5558ae37"
+        },
+        "K": {
+          "trial": "relaunchBefore43",
+          "sha": "a5820fc57cc5f02c977058dec40eeee9588c5f11e80cb69aac466df283306993",
+          "build": "e517f92def06716ef23f"
+        }
+      },
+      "playback": [
+        {
+          "seconds": 40.72,
+          "rate": 1,
+          "total": 1018,
+          "dropped": 0,
+          "ended": true
+        },
+        {
+          "seconds": 40.88,
+          "rate": 1,
+          "total": 1022,
+          "dropped": 0,
+          "ended": true
+        }
+      ],
+      "review": {
+        "labels": [
+          "U",
+          "K"
+        ],
+        "rows": {
+          "A05": [
+            2,
+            2
+          ],
+          "A07": [
+            2,
+            2
+          ],
+          "A08": [
+            2,
+            2
+          ]
+        },
+        "summary": "U 15.18 秒著地較連貫，K 15.43 秒短暫蹲得太低。18.73–19.22 秒兩版雙手橫伸、身軀太直，未形成可信重量。"
+      }
+    }
+  },
+  "clips": "street.json",
+  "decision": "Both reviewers tied the three observations at 2. No rise in score. Guard B18 carry-over at the interrupted take-off only. Treat the remaining stiff airborne pose separately."
+}

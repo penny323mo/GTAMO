@@ -1,0 +1,444 @@
+{
+  "source": "0da824aa060d4cb3d4c8f7b8639dcf40806afc39",
+  "environment": "Mac Chromium WebGL2, virtual touch at 951 × 585. MP4 25 fps, 1× playback with timed frame review. Browser draw timestamps, not scanout. No physical iPhone.",
+  "description": "Shuttle N and R4, active R4 CMU 132_18 and 143_01. Then three runs with a partial thumb deflection using N, R5 including 09_07/09_09 and S with rolling soles. Only the first pair received independent votes. The later revised support envelope is measured separately.",
+  "recordings": [
+    {
+      "trial": "actualN45",
+      "build": "7a3aff3a477a8c1c8cf5",
+      "started": "2026-12-29T10:36:43.423Z",
+      "script": "b9f33216b216157f193806af37fbf9b3cd1bfd582b1d06a61c00fed2eafbe7c3",
+      "video": "afterlight/output/gameplay-quality/round-26/before.mp4",
+      "sha256": "aa64c4a5f14ad263ec77c07b9f7e3df476d5df9037fc670a3d1746cbc14a568a",
+      "seconds": 35.12,
+      "inputs": 39,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1910,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.8,
+        "p99": 18.5,
+        "max": 20.1
+      },
+      "action": "shuttle",
+      "held": 4,
+      "clips": {
+        "TevyIdle": 132,
+        "CMUStartWalk": 104,
+        "CMUBrisk1": 309,
+        "CMUBrisk2": 308,
+        "C5": 60,
+        "CMUSprint2": 153,
+        "CMUSprint1": 238,
+        "C16": 104,
+        "C4": 57,
+        "B15": 92,
+        "CMUStopWalk": 120,
+        "CurveWalkR": 46,
+        "CurveWalkL": 1,
+        "CMUWalk2": 30,
+        "CMUJog2": 2,
+        "CMUJog1": 18,
+        "CMUStartRun": 31,
+        "B18": 55
+      }
+    },
+    {
+      "trial": "actualR45",
+      "build": "7a3aff3a477a8c1c8cf5",
+      "started": "2026-12-29T10:37:23.276Z",
+      "script": "b9f33216b216157f193806af37fbf9b3cd1bfd582b1d06a61c00fed2eafbe7c3",
+      "video": "afterlight/output/gameplay-quality/round-26/after.mp4",
+      "sha256": "45526ade2b52564e3fcf92ae3c0739ede3617c02c4c071887d3a0a00b001d3f8",
+      "seconds": 35,
+      "inputs": 39,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1910,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.9,
+        "p99": 18.6,
+        "max": 19.9
+      },
+      "action": "shuttle",
+      "held": 4,
+      "clips": {
+        "TevyIdle": 132,
+        "CMUStartWalk": 104,
+        "CMUBriskR1": 278,
+        "CMUBriskR2": 339,
+        "C5": 60,
+        "CMUSprintR2": 157,
+        "CMUSprintR1": 234,
+        "C16": 104,
+        "C4": 57,
+        "B15": 92,
+        "CMUStopWalk": 120,
+        "CurveWalkR": 47,
+        "CMUWalk2": 30,
+        "CMUJog2": 2,
+        "CMUJog1": 18,
+        "CMUStartRun": 31,
+        "B18": 55
+      }
+    },
+    {
+      "trial": "gait45N",
+      "build": "e3e98e32b44464f9f9ec",
+      "started": "2026-12-29T10:45:13.979Z",
+      "script": "b9f33216b216157f193806af37fbf9b3cd1bfd582b1d06a61c00fed2eafbe7c3",
+      "video": "afterlight/output/gameplay-quality/round-26/jog-before.mp4",
+      "sha256": "1d00ea5a2b1482ae519ed02304eeab8a1d70dbee55720580d3f6d6d8a28ce93e",
+      "seconds": 35.28,
+      "inputs": 48,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1918,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.1,
+        "p99": 18.7,
+        "max": 20.8
+      },
+      "action": "jog",
+      "held": 4,
+      "clips": {
+        "TevyIdle": 56,
+        "CMUStartWalk": 104,
+        "CMUBrisk1": 275,
+        "CMUBrisk2": 167,
+        "CMUWalk2": 56,
+        "C5": 100,
+        "CMUSprint1": 276,
+        "CMUSprint2": 247,
+        "CurveJogR": 69,
+        "CMUJog1": 6,
+        "C16": 78,
+        "CurveJogL": 23,
+        "C4": 57,
+        "CMUWalk1": 4,
+        "CMUJog2": 23,
+        "CMUStopRun": 39,
+        "CMUStartRun": 31,
+        "B15": 46,
+        "CMUStopWalk": 90,
+        "CurveWalkL": 46,
+        "B18": 68
+      }
+    },
+    {
+      "trial": "gait45R",
+      "build": "e3e98e32b44464f9f9ec",
+      "started": "2026-12-29T10:45:52.742Z",
+      "script": "b9f33216b216157f193806af37fbf9b3cd1bfd582b1d06a61c00fed2eafbe7c3",
+      "video": "afterlight/output/gameplay-quality/round-26/jog-source.mp4",
+      "sha256": "4ddc7cbdaaf2d385744d1cfc0ebbce0998a6aaf053b2f89b451d176aab859f2b",
+      "seconds": 35.04,
+      "inputs": 48,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1918,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.2,
+        "p99": 17.7,
+        "max": 21.1
+      },
+      "action": "jog",
+      "held": 4,
+      "clips": {
+        "TevyIdle": 57,
+        "CMUStartWalk": 104,
+        "CMUBriskR1": 283,
+        "CMUBriskR2": 158,
+        "CMUWalk2": 59,
+        "C5": 102,
+        "CMUSprintR1": 275,
+        "CMUSprintR2": 252,
+        "CurveJogR": 46,
+        "CMUJogR1": 5,
+        "C16": 78,
+        "CurveJogL": 46,
+        "C4": 57,
+        "CMUJogR2": 22,
+        "CurveWalkL": 55,
+        "CMUStopRun": 39,
+        "CMUStartRun": 31,
+        "B15": 46,
+        "CMUStopWalk": 90,
+        "CMUWalk1": 1,
+        "B18": 58
+      }
+    },
+    {
+      "trial": "gait45S",
+      "build": "e3e98e32b44464f9f9ec",
+      "started": "2026-12-29T10:46:30.062Z",
+      "script": "b9f33216b216157f193806af37fbf9b3cd1bfd582b1d06a61c00fed2eafbe7c3",
+      "video": "afterlight/output/gameplay-quality/round-26/jog-rolled.mp4",
+      "sha256": "a7e293577052c15a884ebd2ec079ed57adc598278f7f751c623a05ae148888ca",
+      "seconds": 35.04,
+      "inputs": 48,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1919,
+      "observedFps": 60.04,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.3,
+        "p99": 18.8,
+        "max": 21.2
+      },
+      "action": "jog",
+      "held": 4,
+      "clips": {
+        "TevyIdle": 57,
+        "CMUStartWalk": 104,
+        "CMUBriskR1": 277,
+        "CMUBriskR2": 165,
+        "CMUWalk2": 59,
+        "C5": 100,
+        "CMUSprintR1": 281,
+        "CMUSprintR2": 242,
+        "CurveJogR": 69,
+        "CMUJogR1": 6,
+        "C16": 78,
+        "C4": 57,
+        "CMUJogR2": 23,
+        "CMUStopRun": 39,
+        "CMUStartRun": 31,
+        "B15": 46,
+        "CMUStopWalk": 90,
+        "CurveWalkL": 46,
+        "CMUWalk1": 1,
+        "CurveJogL": 23,
+        "B18": 68
+      }
+    }
+  ],
+  "paired": {
+    "shuttle": {
+      "video": "afterlight/output/gameplay-quality/round-26/shuttle.mp4",
+      "sha256": "da6a9462b82d576cb58ab1ec49c883c0054ee47f0e64cdbaf081ca0a543ba233",
+      "menuFramesTrimmedFromLeft": 4,
+      "windows": 12
+    },
+    "jog": {
+      "video": "afterlight/output/gameplay-quality/round-26/jog.mp4",
+      "sha256": "84c73d12798e5c3babdd12278782f210e7fbab09c89794dfdac2b7558b663df7",
+      "menuFramesTrimmedFromLeft": 5,
+      "windows": 12
+    }
+  },
+  "reviewers": {
+    "comet45": {
+      "labels": {
+        "X": {
+          "trial": "actualN45",
+          "sha": "aa64c4a5f14ad263ec77c07b9f7e3df476d5df9037fc670a3d1746cbc14a568a",
+          "build": "7a3aff3a477a8c1c8cf5"
+        },
+        "Y": {
+          "trial": "actualR45",
+          "sha": "45526ade2b52564e3fcf92ae3c0739ede3617c02c4c071887d3a0a00b001d3f8",
+          "build": "7a3aff3a477a8c1c8cf5"
+        }
+      },
+      "playback": [
+        {
+          "seconds": 35.12,
+          "rate": 1,
+          "total": 878,
+          "dropped": 0,
+          "ended": true
+        },
+        {
+          "seconds": 35,
+          "rate": 1,
+          "total": 875,
+          "dropped": 0,
+          "ended": true
+        }
+      ],
+      "review": {
+        "reviewer": "comet45",
+        "labels": [
+          "X",
+          "Y"
+        ],
+        "scale": "0 不可用；1 原型；2 粗糙；3 可玩但生硬；4 流暢可信；5 優秀",
+        "rows": {
+          "A01": [
+            3,
+            3,
+            "30.5–32.0 秒正面步行：兩版有可辨左右交替及前進，肩臂擺幅細，步幅與重心轉移仍偏機械。"
+          ],
+          "A02": [
+            2,
+            3,
+            "6.0–7.0 秒跑向鏡頭：X 側向伸腿及外拋手臂較誇張，頭身有突兀晃動；Y 步頻、擺臂較收斂連貫，但仍生硬。"
+          ],
+          "A03": [
+            2,
+            2,
+            "22.0–23.5 秒跑轉步行、30.5–32.0 秒步停再起：兩版速度與姿態切換快，煞停欠逐步卸力；Y 無清楚改善。"
+          ],
+          "A04": [
+            2,
+            2,
+            "5.6–6.2、13.4–14.2 秒轉身：方向可跟到，但身軀轉得快，支撐腳與髖部帶動不足；兩版近似。"
+          ],
+          "A05": [
+            2,
+            2,
+            "6.0–7.0 秒跑及 27.8–28.6 秒跳：兩版軀幹起伏與髖部承重偏薄，落地無明顯下沉，未到可信重量感。"
+          ],
+          "A06": [
+            2,
+            2,
+            "8.4–10.4、22.8–24.2 秒步停：鞋底大致對到路面，但收腳與定步太齊，踏地壓身弱；移動鏡頭下未能可靠量化腳滑。"
+          ],
+          "A07": [
+            2,
+            3,
+            "6.0–7.0 秒跑及 13.8–15.0 秒轉跑：X 手腿偶有大幅外張、頭身不同步；Y 四肢節奏較一致，仍缺自然上身反旋。"
+          ],
+          "A08": [
+            2,
+            2,
+            "27.8–28.8 秒見一次原地／前進跳：兩版能起跳、滯空、落地，但起跳與落地承重較弱；片中未見 vault。"
+          ],
+          "A09": [
+            2,
+            2,
+            "9.6–10.4、16.8–17.6 及 33–34 秒停站：兩版可回 idle，雙腳收成近乎平行，恢復姿態較突然、呼吸／微動不足。"
+          ]
+        },
+        "naturalness": "Y 跑步及四肢協調稍自然；行走、停步、跳躍大致同級，兩版都未達流暢可信。",
+        "weight": "兩版髖部與軀幹承重、落地壓縮不足，角色看似輕。",
+        "control": "畫面中路徑與轉向可辨，但只看錄影，無法評定輸入延遲、按鍵對應或實際操控手感。",
+        "reference": "只以 X/Y 兩段同場景約 35 秒錄影互相比較；主要參照路面標記、井蓋、黃色柱及 NPC 判讀位移。無外部動作參照或實機操作。",
+        "regressions": "Y 未見清楚整體倒退；其跑姿較收斂，也稍欠 X 的速度感。未能由不同步的錄影斷言位移速度差。",
+        "bestAlternative": "Y（跑步與協調微勝；整體未見有意義提升）",
+        "playbackLimitations": "指定 node 播放一次，輸出顯示兩段完成；ffprobe 為 25 fps、X 35.12 秒、Y 35.00 秒。另以 ffmpeg 1/5/10 fps 抽畫格細看。X/Y 路徑及動作時點不完全對齊；鏡頭移動限制腳滑判斷，未見 vault，亦未實際操作。"
+      }
+    },
+    "alder45": {
+      "labels": {
+        "V": {
+          "trial": "actualR45",
+          "sha": "45526ade2b52564e3fcf92ae3c0739ede3617c02c4c071887d3a0a00b001d3f8",
+          "build": "7a3aff3a477a8c1c8cf5"
+        },
+        "G": {
+          "trial": "actualN45",
+          "sha": "aa64c4a5f14ad263ec77c07b9f7e3df476d5df9037fc670a3d1746cbc14a568a",
+          "build": "7a3aff3a477a8c1c8cf5"
+        }
+      },
+      "playback": [
+        {
+          "seconds": 35,
+          "rate": 1,
+          "total": 875,
+          "dropped": 0,
+          "ended": true
+        },
+        {
+          "seconds": 35.12,
+          "rate": 1,
+          "total": 878,
+          "dropped": 0,
+          "ended": true
+        }
+      ],
+      "review": {
+        "reviewer": "alder45",
+        "reviewed_at_utc": "2026-12-29T10:45:28.779Z",
+        "labels": [
+          "V",
+          "G"
+        ],
+        "scale": "0 無法使用；1 原型；2 粗糙；3 可玩但生硬；4 流暢可信；5 優秀",
+        "rows": {
+          "A01": [
+            3,
+            3,
+            "8.0–9.5 秒、30.0–32.8 秒：兩版步行都有交替跨步及輕微手臂擺動，能讀成行路；軀幹偏直、步幅節奏略規則，G 未見明確優勢。"
+          ],
+          "A02": [
+            2,
+            3,
+            "5.2–7.4 秒、20.0–22.4 秒：G 跑姿抬膝及相反手臂擺動較清楚，V 較似加快步行；G 仍有重複而略誇張的擺臂。"
+          ],
+          "A03": [
+            2,
+            2,
+            "7.8–9.2 秒、23.0–25.5 秒：兩版跑轉慢步及停步都快，末步承重緩衝不足；片中 G 有時較早定格，但單靠影片不能判斷輸入反應。"
+          ],
+          "A04": [
+            2,
+            2,
+            "6.4–7.1 秒、12.6–13.4 秒、21.0–22.0 秒：方向可改變，但身體轉向較快，支撐腳與髖部缺少清晰的預備及跟轉，兩版同樣有樞軸感。"
+          ],
+          "A05": [
+            2,
+            2,
+            "5.2–7.4 秒跑步、28.2–29.1 秒跳落地：兩版上身大致直立，髖部側移及落地屈膝承重都偏少，重量感有限。"
+          ],
+          "A06": [
+            2,
+            2,
+            "8.0–9.2 秒步行及 12.8–13.4 秒轉身：大部分鞋底位置接近地面，惟轉身時支撐腳有橫移感；G 較大跑步抬腿未帶來可證實的腳掌鎖地改善。"
+          ],
+          "A07": [
+            2,
+            2,
+            "5.2–7.4 秒：雙臂與雙腿大致相反擺動，G 跑步姿態較易讀，但肩、腰與步幅之間仍機械而缺少自然錯拍；整體協調度近似。"
+          ],
+          "A08": [
+            2,
+            2,
+            "28.1–29.3 秒：兩版均見完整起跳、騰空、落地；滯空姿勢較僵，落地幾乎直接接續移動，緩衝不明顯。片段未展示 vault。"
+          ],
+          "A09": [
+            2,
+            2,
+            "17.0–18.2 秒及 33.0–35.0 秒：兩版都能穩定站定，惟閒置姿態近乎靜止；跑跳後回正較快，沒有明顯重心回收動作。"
+          ]
+        },
+        "naturalness": "G 跑姿稍較鮮明；兩版的轉向、腳步承重及跳落地仍粗糙，整體自然度未見有意義提升。",
+        "weight": "兩版約 2/5；跑步髖部及落地緩衝不足，移動感偏輕。",
+        "control": "畫面見到往返、轉身及起跳均可完成；沒有輸入事件或手掣記錄，不能判定操作延遲、操控手感或指令映射。",
+        "reference": "只以同場景 V／G 影片及可見地面接觸作比較；沒有實拍人體動作參考或外部動作規格。",
+        "regressions": "未見可確定的重大退步。G 在 5.2–7.4 秒的較大抬膝和擺臂使跑姿更清楚，同時略顯誇張；停步與轉向沒有可確認改善。",
+        "best_alternative": "G 僅跑姿略勝；整體評分 V=19/45、G=20/45，差距不足以視作有意義的整體提升。",
+        "playback_limitations": "兩片分別 35.00／35.12 秒、952×586、25 fps；以同步無聲 Chromium 播放一次，137 個時間記錄、兩片各 0 dropped frames。開首約 4 秒為載入畫面。另用本機 ffmpeg 抽 5 fps 動作格及 10 fps 跳躍格；單一第三身視角及跟鏡限制腳掌接觸判讀，未見 vault，無實際操控測試。",
+        "evidence": [
+          "view.json",
+          "detail-5.jpg",
+          "detail-8.jpg",
+          "detail-12.jpg",
+          "detail-17.jpg",
+          "detail-20.jpg",
+          "detail-23.jpg",
+          "detail-27.jpg",
+          "detail-30.jpg",
+          "jump-28.jpg"
+        ]
+      }
+    }
+  },
+  "choice": "No default change or quality improvement. One favoured the new restrained upper body. Another found the run looked more like walking. Test matched running legs and a different upper-body capture next."
+}

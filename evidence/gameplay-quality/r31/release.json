@@ -1,0 +1,205 @@
+{
+  "build": "08f87b2c2a2746d88dde",
+  "prerelease": "7680a91d25431e1fc642",
+  "scope": "Correction after compile.json. Rebase on true neutral-zone crossings by testing closest point of the segment. Includes shallow and right-angle flicks. No change to driving or renderer between these builds.",
+  "review": {
+    "verdict": "Approved",
+    "releaseBlockerOpen": false,
+    "reviewed": [
+      "src/ui/input.ts",
+      "tests/attack-direction.test.mjs"
+    ],
+    "resolvedFinding": "The prior review.json deadzone miss is closed. dot < min(|a|^2, |b|^2) places the perpendicular inside the sampled segment, and |cross| < 0.09 * |b-a| checks whether that segment enters the neutral disc. The earlier 4px-right to 4px-up case now rebases stickView.",
+    "evidence": "Five new tests cover right-angle and acute crossing, right-angle outside the disc, same-ray movement, and stationary input. All five passed. The focused suite passed 119/119, and tsc --noEmit passed.",
+    "nonBlockingAdvisory": "The prior Chromium mobile-emulation and paired 1x footage evidence remains the visual/runtime boundary; no new footage run was requested."
+  },
+  "tests": 149,
+  "menu": {
+    "engine": "webkit",
+    "from": "d8854f5abd6fd94bf84f",
+    "versions": [
+      [
+        "before",
+        "v0.2.0 · d8854f5a",
+        "更新 2026/12/29 18:31",
+        ""
+      ],
+      [
+        "offline",
+        "v0.2.0 · d8854f5a",
+        "更新 2026/12/29 18:31",
+        "離線"
+      ],
+      [
+        "updated",
+        "v0.2.0 · 08f87b2c",
+        "更新 2026/12/29 19:26",
+        ""
+      ]
+    ],
+    "resumed": true,
+    "physicalIPhone": false
+  },
+  "combat": {
+    "trial": "lastTape50",
+    "build": "08f87b2c2a2746d88dde",
+    "started": "2026-12-29T11:27:00.423Z",
+    "script": "7e7ad1aa0daf4f15f84648a43bfe5c792ab408571267c3d52881fa9960cc94a1",
+    "video": "afterlight/output/gameplay-quality/round-31/release-combat.mp4",
+    "sha256": "c85482c391dfa1d60acf7e3dfcb1916257dfe6b1cd150c5fea7736cc9866322b",
+    "seconds": 38.72,
+    "inputs": 216,
+    "backend": [
+      "WebGL2"
+    ],
+    "frameSamples": 2106,
+    "observedFps": 60.03,
+    "ms": {
+      "median": 16.6,
+      "p95": 17.4,
+      "p99": 18.6,
+      "max": 25.2
+    },
+    "action": "replay"
+  },
+  "input": "772e375a68c27d6b19c84cf00f40b22c9725f446465da880afd6e0d73cb14542",
+  "presses": 105,
+  "drift": [
+    -1,
+    0
+  ],
+  "hp": [
+    38,
+    16,
+    0
+  ],
+  "lead": {
+    "release": [
+      {
+        "file": "lastTape50/replay.mp4",
+        "seconds": 38.72,
+        "rate": 1,
+        "total": 968,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "previousRoad": [
+      {
+        "file": "roadWarm50/road.mp4",
+        "seconds": 134.08,
+        "rate": 1,
+        "total": 3352,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "previousFight": [
+      {
+        "file": "finalTape50/replay.mp4",
+        "seconds": 38.52,
+        "rate": 1,
+        "total": 963,
+        "dropped": 0,
+        "ended": true
+      }
+    ]
+  },
+  "drivingCritique": {
+    "labels": [
+      "A",
+      "B"
+    ],
+    "reviewer": "Codex independent blind gameplay reviewer",
+    "scope": "A=roadTail49 left, B=road47a right; two continuous films played together at 1x, approximately 0-135 seconds. Scores reflect visible video only; touch inputs are not visible and this is not physical-device testing.",
+    "scale": "null=insufficient; 0=broken; 1=prototype; 2=rough; 3=playable stiff; 4=credible; 5=excellent",
+    "rows": {
+      "B01": [
+        3,
+        2,
+        "Takeoff: 29-32s A speed display rises 0, 4, 9, 12 km/h; 30-32s B goes 0, 15, 12. A looks more progressive; B has a conspicuous launch peak. The films do not expose throttle input."
+      ],
+      "B02": [
+        2,
+        2,
+        "45-47s A drops about 25 to 9 to 8 km/h, B about 28 to 10 to 8; the first second of braking looks abrupt and both continue creeping over the marked STOP area at 49-52s. At 90-92s A reads 33, 11, 15, while B reads 31, 15, 15; A has a visible rebound. Both reach 0 at 129s. Inputs are unseen."
+      ],
+      "B03": [
+        null,
+        null,
+        "A low-speed turn is visible at 53-56s around 7-10 km/h, but the 77-90s run around 25-41 km/h is essentially straight. No clear higher-speed steering comparison, so the combined criterion cannot be scored."
+      ],
+      "B04": [
+        2,
+        2,
+        "At 53-56s both sedans complete the low-speed left turn while the body seems to rotate tightly with little visible lateral lag or grip build-up; at 86-89s both hold a roughly straight lane line. No deliberate limit-of-grip maneuver is visible."
+      ],
+      "B05": [
+        2,
+        2,
+        "During the 45-46s deceleration, 53-56s turn, and 90-91s deceleration, the car silhouette remains nearly level; pitch and roll are hard to feel at this view scale. This is a visual weight-transfer judgment, not a measured suspension result."
+      ],
+      "B06": [
+        null,
+        null,
+        "Traffic passes near the player car at 31-35s, 48-52s and 85-88s, but there is no clearly visible contact or collision response in either film."
+      ],
+      "B07": [
+        null,
+        null,
+        "129-132s shows a brief reverse and return to drive in both films: A reaches about R 9 km/h, B about R 6 then 4 km/h. No confined parking space, rear obstacle, or actual escape maneuver is shown, so reverse parking escape is unproven."
+      ],
+      "B08": [
+        null,
+        null,
+        "Both films use the same red sedan from entry around 10-12s through the end; another drivable car is not demonstrated."
+      ],
+      "B09": [
+        null,
+        null,
+        "At about 10-12s each avatar opens the driver door, disappears into the seat, and the chase view takes over; the transition is visibly terse. Driver exit is never shown, so the combined entry/exit criterion remains unscored."
+      ],
+      "D02": [
+        null,
+        null,
+        "The chase camera follows the 53-57s turn and recenters behind the car, but the films do not clearly demonstrate a manual view sweep followed by release and heading return."
+      ],
+      "D03": [
+        2,
+        2,
+        "At 30-33s the adjacent white SUV masks part of the parking exit, and canopy/roadside objects crowd the approach at 40-45s. At 129-131s engaging R abruptly pulls the camera far back, making the sedan small while the space behind it remains off-screen; the view snaps back when D resumes around 131-132s. Both versions share this visibility and transition issue."
+      ]
+    },
+    "remainingP0": [
+      {
+        "id": "P0-1",
+        "issue": "Longitudinal response has visible speed steps and a rebound during braking.",
+        "evidence": "A/B 45-47s about 25/28 to 9/10 km/h in one second, then 8; A 90-92s 33 to 11 to 15. The STOP approach at 49-52s stays around 7-11 km/h. This describes the displayed motion, not unseen input intent.",
+        "action": "Tune acceleration, engine drag, and brake deceleration as continuous curves with a bounded change in acceleration; replay the same captured input and compare frame-by-frame speed and stopping distance.",
+        "alternative": "For an arcade model, use a speed target with separate throttle and brake ramps plus a jerk limit; for a vehicle model, tune torque, brake force and tire traction before adding camera smoothing."
+      },
+      {
+        "id": "P0-2",
+        "issue": "The turn and body response lack a convincing sense of mass.",
+        "evidence": "Both cars swing through the 53-56s low-speed corner at 7-10 km/h with little apparent lateral settling, and stay almost level through the 45-46s and 90-91s strong decelerations.",
+        "action": "Limit yaw-rate build-up at low speed, preserve a small visible tire-angle and body-roll/pitch response, and check that the rear follows a plausible wider path through the same corner.",
+        "alternative": "If an arcade feel is intended, keep the short turn radius but add modest steering/yaw easing and visual suspension movement, then review a matched repeat at both low and higher speed."
+      },
+      {
+        "id": "P0-3",
+        "issue": "Chase-camera framing loses near-field awareness at the parking exit and in reverse.",
+        "evidence": "The neighboring SUV occupies much of the near-left exit view at 30-33s. The R switch around 129-131s zooms out abruptly but still looks forward, so the actual rear travel area is not shown; return to D snaps the framing back.",
+        "action": "Blend camera distance and heading across D/R, keep the car large enough for precise control, and give a rear-facing view or inset during reverse; fade or offset close occluders during parking exits.",
+        "alternative": "A fixed closer chase camera with an optional rear-look button and near-obstacle cue is a simpler fallback if automatic camera collision/occlusion handling is too costly."
+      }
+    ],
+    "better": "A, narrowly, as a visual preference only",
+    "why": "A has the more progressive visible launch at 29-32s; B jumps to 15 km/h and falls to 12. B looks somewhat steadier in the 90-92s braking sequence and less stalled on parts of the later slow crawl. The routes are similar but the touch inputs are not visible or proven matched, so this is not a causal tuning verdict.",
+    "advisories": [
+      "Recheck the terse 10-12s driver-entry animation with a close camera; no exit sequence is in these films.",
+      "Record explicit high-speed turns, one safe contact, a second vehicle, a constrained reverse-park escape, and a manual camera look/return before scoring the null rows.",
+      "No claims about physical touch hardware, unseen control presses, collision physics, or real-device performance follow from these films."
+    ]
+  },
+  "risk": "Two additional hits after the subject recovered at ~24s on this run. Identical early contact results only, interactions later in real-time play diverge. Inspect recovery independently."
+}

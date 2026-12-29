@@ -8,8 +8,8 @@ export function el<T extends HTMLElement=HTMLElement>(id:string){
 }
 // Match Walker's screen axes and radial start threshold. A backward pull
 // is a half-turn, including when the free view straddles the ±π seam.
-export function stickHeading({yaw,forward,right}:Pick<Controls,'yaw'|'forward'|'right'>){
-  if(Math.hypot(forward,right)>=.09)return yaw+Math.atan2(-right,forward)
+export function stickHeading({yaw,motionYaw,forward,right}:Pick<Controls,'yaw'|'forward'|'right'>&{motionYaw?:number}){
+  if(Math.hypot(forward,right)>=.09)return (motionYaw??yaw)+Math.atan2(-right,forward)
 }
 export class Controls {
   active=true
@@ -17,13 +17,22 @@ export class Controls {
   private inCar=false
   private firstDrag=false
   visibleYaw?:number
+  // A new gesture is relative to the last presented street frame, not
+  // the orbit before combat assistance. Don't rotate a held direction
+  // with the automatic camera. A deliberate look takes over immediately.
+  private stickView?:number
+  get motionYaw(){return this.stickView??this.yaw}
+  private direction(){
+    if(this.driving||Math.hypot(this.forward,this.right)<.09)this.stickView=undefined
+    else this.stickView??=this.lookId===-1||this.firstDrag?(this.visibleYaw??this.yaw):this.yaw
+  }
   get driving(){return this.inCar}
   set driving(next:boolean){
     if(next===this.inCar)return
     this.inCar=next
     this.clearApproach()
     this.lookId=-1
-    this.visibleYaw=undefined
+    this.stickView=this.visibleYaw=undefined
     this.orbit.reset()
   }
   lookSpeed=1
@@ -58,6 +67,7 @@ export class Controls {
   }
   private press(code:string){
     this.held.add(code);this.pressed.add(code)
+    if(/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(code))this.direction()
     const prior=this.approach
     this.approach=undefined
     if(code!=='KeyF'&&code!=='KeyG')return
@@ -83,7 +93,7 @@ export class Controls {
     },{signal})
     window.addEventListener('keyup',e=>{
       if(this.held.has(e.code)&&/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(e.code))this.rememberApproach()
-      this.held.delete(e.code)
+      if(this.held.delete(e.code))this.direction()
     },{signal})
     window.addEventListener('blur',()=>this.reset(),{signal})
     watchSurface(()=>{
@@ -106,6 +116,7 @@ export class Controls {
         // The unassisted yaw can be on the far side of the camera after
         // passing a wall. Start at the last rendered sightline instead.
         if(this.firstDrag&&this.visibleYaw!==undefined)this.yaw=this.visibleYaw
+        this.stickView=undefined
         this.yaw-=dx*.006*this.lookSpeed
         this.pitch=clamp(this.pitch+dy*.004*this.lookSpeed,-.25,.88)
       }
@@ -132,7 +143,16 @@ export class Controls {
       if(Number.isInteger(e.clientY)&&Math.abs(e.clientY-centreY)<1)integralY??=e.clientY
       const dx=centred(e.clientX,centreX,integralX),dy=centred(e.clientY,centreY,integralY)
       const len=Math.max(radius,Math.hypot(dx,dy))
-      this.axis.x=dx/len;this.axis.y=-dy/len
+      const x=dx/len,y=-dy/len
+      // Safari may coalesce a fast flick across the centre. Only rebase
+      // if the straight segment actually crossed the neutral disc.
+      const a=this.axis,dot=a.x*x+a.y*y
+      // The perpendicular from the origin must land inside the segment.
+      // Even an acute change can cross the disc near the edge of the pad.
+      if(dot<Math.min(a.x*a.x+a.y*a.y,x*x+y*y)&&
+         Math.abs(a.x*y-a.y*x)<.09*Math.hypot(x-a.x,y-a.y))this.stickView=undefined
+      a.x=x;a.y=y
+      this.direction()
       el('stick').style.transform='translate('+this.axis.x*radius+'px,'+(-this.axis.y*radius)+'px)'
     }
     pad.addEventListener('pointerdown',e=>{
@@ -178,13 +198,14 @@ export class Controls {
   get right(){return clamp(this.axis.x+Number(this.down('KeyD','ArrowRight'))-Number(this.down('KeyA','ArrowLeft')),-1,1)}
   down(...codes:string[]){return codes.some(c=>this.held.has(c))}
   take(key:string){return this.pressed.delete(key)}
-  resetStick(){this.stickId=-1;this.axis.x=this.axis.y=0;el('stick').style.transform=''}
+  resetStick(){this.stickId=-1;this.axis.x=this.axis.y=0;this.direction();el('stick').style.transform=''}
   reset(){
     // IDs from the old screen must not drive a new gesture after unfolding.
     const ids=[this.stickId,this.lookId,...this.pointerKeys.keys()]
     this.orbit.reset()
     this.clearApproach()
     this.punchYaw=this.kickYaw=undefined
+    this.stickView=this.visibleYaw=undefined
     this.held.clear();this.pressed.clear();this.pointerKeys.clear();this.lookId=-1;this.resetStick()
     for(const node of document.querySelectorAll('#pad,#world,[data-key].pressed')){
       for(const id of ids)if(id!==-1&&node.hasPointerCapture(id))node.releasePointerCapture(id)

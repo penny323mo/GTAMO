@@ -1,0 +1,124 @@
+{
+  "reviewer": "systems49 independent architecture review",
+  "reviewedAtUTC": "2026-12-29T11:10:54.060216+00:00",
+  "scope": "Current uncommitted locomotion modes Q/R/S and their contracts; prior retained r26 evidence; actual 1x N/S shuttle pair. Read-only source review. No default change or publishing authorized.",
+  "verdict": "Needs fix for a claim of player-visible locomotion improvement. Technical continuity tests pass; meaningful improvement in momentum, weight, pivots, and foot motion is unproven.",
+  "dominantObstacle": {
+    "finding": "Movement authority and visible body response meet too late. Walker/GroundTravel choose swept XZ velocity and facing from input, while authorClock derives cyclic phase from completed displacement and PlayerCapture chooses/blends poses; AuthorGround fixes shoe contact afterward. There is an event envelope shared between GroundTravel and capture, but neither stance loading nor body mass transfer can set or negotiate the root trajectory. Q/R/S mainly alter steady captured cycles and foot roll; start, stop, and cut events remain largely common.",
+    "source": [
+      "src/sim/walk.ts:100-110,168-221",
+      "src/sim/ground-travel.ts:24-26,59-144",
+      "src/actors/author-ground.ts:29-35,77-107,1001-1007,1123-1132,1191-1195",
+      "src/actors/player-capture.ts:141-155,578-630",
+      "src/actors/humanoid.ts:487-507"
+    ],
+    "observableConsequence": "A stronger shoe roll or different arm take can pass skeleton and contact metrics yet leave the silhouette, acceleration, braking, turn preparation, and landing load much the same at the actual third-person game scale."
+  },
+  "blockers": [
+    {
+      "id": "B1",
+      "finding": "No co-owned support/trajectory contract for starts, stops and reversals. Existing GroundTravel envelopes modulate root speed, but are keyed to input/velocity thresholds and finite clip phase; final shoe support and pelvis correction do not feed the movement plan. This bounds visible momentum/weight improvement from post-hoc pose work.",
+      "evidence": [
+        "src/sim/ground-travel.ts:59-109,119-144",
+        "src/sim/walk.ts:175-177,189-221",
+        "src/actors/author-ground.ts:1191-1195",
+        "N/S trace matched by age: 1902 samples; yaw delta median/p95/max 0 degrees, path delta median 0.0526 m and p95 0.1248 m while 1068 clip labels differ."
+      ],
+      "remedy": "Prototype one contact-aware event that shares resolved travel, stance foot, planted world point, COM/pelvis trajectory and interrupt rules between Walker/GroundTravel and PlayerCapture/AuthorGround."
+    },
+    {
+      "id": "B2",
+      "finding": "Q/R/S do not materially replace the transition or pivot vocabulary. R swaps brisk/jog/sprint takes; Q/S roll is enabled only on moving straight CMU cycles outside pivotUntil. S still uses the common B15/C16, B/C stop/corner windows, and dedicated PivotMotion is exposed only for mode P.",
+      "evidence": [
+        "src/actors/cmu-blend.ts:11-17,35-56",
+        "src/actors/sole-roll.ts:12-15",
+        "src/actors/player-capture.ts:141-155,589-630",
+        "N and S pair reports both show B15 92 frames, C16 104, C4 57, C5 60; straight brisk/sprint clip names change."
+      ],
+      "remedy": "Make a vertical slice with a new support-timed stop and 180-degree cut, including anticipatory load, planted-foot rotation/step, recovery, and interruptible input."
+    },
+    {
+      "id": "B3",
+      "finding": "Current green checks measure geometric correctness, not the requested game-visible outcome. stride-takes tests manually translate the root in straight lines; sole-roll steady samples do the same, and its Walker transition loop has zero yaw. They cannot establish better start/stop weight or pivots. Prior r26 independent reviewers disagreed about run preference and both rated stops/turns/weight about 2/5.",
+      "evidence": [
+        "tests/stride-takes.test.mjs:17-76,80-120",
+        "tests/sole-roll.test.mjs:14-30,110-155",
+        "../evidence/gameplay-quality/r26/mapping.json:280-443",
+        "../evidence/gameplay-quality/r26/mapping.json choice: no default change or quality improvement."
+      ],
+      "remedy": "Add resolved-input gameplay cases for release at sprint, walk-to-sprint, sharp cut, standing 180 turn, collision-interrupted stop and landing, then 1x matched phone-scale blind viewing with event-aligned timestamps."
+    }
+  ],
+  "nonBlockingAdvisories": [
+    "The sampled 952x586 rear-view character and shoes occupy a small part of the screen; heel/toe geometry may be technically improved yet barely readable. Use a side close-up as a diagnostic, but judge acceptance in normal camera framing.",
+    "The N/S recordings are separate simulated-touch Chromium captures and durations differ by 0.24 s. Event-aligned trace comparisons are stronger than claiming pixel-perfect simultaneous frames. No physical iPhone or live control feel was assessed.",
+    "Q/R/S remain selectable diagnostic modes; the review does not establish a reason to switch the game default."
+  ],
+  "architectures": [
+    {
+      "name": "A. Contact-aware event/root-motion controller (recommended first)",
+      "principle": "Treat launch, stop, cut and pivot as interruptible locomotion events with a common clock. Use measured root displacement and foot strikes to request each sweep; collision resolution remains authoritative and returns achieved velocity to the pose/contact solver.",
+      "gameplayBenefit": "Readable anticipation, braking distance, push-off and pivot support while preserving steering and collision response. Directly targets momentum and foot-driven turns.",
+      "performance": "Likely modest runtime cost: event state, one active take and current IK. Measure on the target mobile renderer; authored event data adds asset bytes.",
+      "feasibility": "Medium: GroundTravel already has event IDs/phase and PlayerCapture has transfer takes, so the boundary can be trialled without replacing the whole actor stack.",
+      "risks": "Root motion can make controls feel delayed, collide with walls, or force foot slide when the sweep is shortened. Explicit cancellation and achieved-vs-requested travel are necessary.",
+      "firstConcreteChange": "Define a shared LocomotionEvent with desired/achieved displacement, support side and world contact, clip phase, cancel reason. Implement only sprint-release-to-stop and standing 180 cut; bind take onset to support exchange and return swept travel to AuthorGround.",
+      "test": "At 30/60/120 Hz replay input release, reversal and wall interruption; check input latency against N, no penetration, planted-foot drift and finite pelvis acceleration. Then blind 1x pair: A03/A04/A05/A06 must visibly improve without a worse control path."
+    },
+    {
+      "name": "B. Resolved-acceleration COM and support dynamics",
+      "principle": "Keep Walker translation authority. Feed achieved velocity, acceleration and ground impact into a damped COM/pelvis and counter-rotation model, with predictive swing-foot placement and stance-foot constraints.",
+      "gameplayBenefit": "Broader body lean, lateral weight transfer, knee compression and landing recovery across all clips, including reactive corners and jumps; little new capture data.",
+      "performance": "Small fixed per-frame state plus current IK; low memory. Benchmark solver time and allocations at 30/60/120 Hz on mobile.",
+      "feasibility": "Medium: usable as a bounded overlay to AuthorGround but needs one consistent state across idle, locomotion, combat and vault handoffs.",
+      "risks": "An untuned spring can look rubbery or hide authored motion; bad support timing can cause clipping/foot skate. It cannot alone fix overly prompt physical braking.",
+      "firstConcreteChange": "Expose resolved horizontal acceleration and vertical landing impulse from Walker. Add one stance-conditioned COM trajectory and chest lag state, beginning with sprint release and 90-degree cut; apply pelvis/upper-body response before leg IK.",
+      "test": "Replay identical root paths and prove pose-only COM lag/load/pelvis compression while sole anchors stay fixed; compare normal-scale 1x footage and check recovery after interrupted input."
+    },
+    {
+      "name": "C. Trajectory/contact motion matching",
+      "principle": "Index short authored windows by future desired trajectory, current velocity/facing, support foot and pose. Search for a compatible start, stop, cut or stride; inertialize only the transition while preserving collision-resolved travel.",
+      "gameplayBenefit": "Natural whole-body transitions, varying foot plants and turn preparation that cyclic speed blends cannot show. Can cover diagonals and reversals if source data includes them.",
+      "performance": "Highest data and search cost of the three. Restrict to the hero, precompute a compact index and measure query time, memory and decode cost on device.",
+      "feasibility": "Medium-low until enough suitable, cleared clips cover the target moves; existing BVH bake pipeline and capture joints provide a starting point.",
+      "risks": "Sparse captures create wrong-foot selections, oscillation and discontinuities; licensing/retarget and foot-contact annotation need audit. Search cannot compensate for missing gestures.",
+      "firstConcreteChange": "Offline index existing start/stop/corner windows and a few new 90/180-degree takes with contact tags; run a bounded hero-only experiment on a five-action input script before expanding the library.",
+      "test": "Check selection stability, contact continuity, root collision correction and per-frame cost; require matched 1x blind preference for pivots and braking before replacing the current graph."
+    }
+  ],
+  "recommendedDecision": "Try architecture A as a bounded vertical slice; keep B as a complementary weight layer if the coupled controller still reads light. Require visual acceptance before a mode/default change. Stop spending rounds on small cycle, pitch and support constants alone.",
+  "verification": {
+    "typecheck": "npm run typecheck exited 0.",
+    "tests": "node --test tests/stride-takes.test.mjs tests/sole-roll.test.mjs exited 0: 26 pass, 0 fail. These are geometric and limited straight/transition checks, not acceptance.",
+    "playback": "node ../logs/view-dynamic.cjs played actual pair48N/shuttle.mp4 and pair48S/shuttle.mp4 together at 1x: 145 samples; N 35.44 s / 886 decoded frames / 0 dropped, S 35.20 s / 880 decoded frames / 0 dropped; both ended. Visual samples reviewed around 5.06, 9.08, 10.96, 12.90, 21.04, 25.02, 29.06 and 32.93 s. Both retain similar quick settle and upright mass through the key transitions; small cyclic limb differences are visible.",
+    "pairIdentity": {
+      "N": "67527979a803fe317d8db69e5fa25c90387f48077ef0c430e937f6ca4854d02d",
+      "S": "930ae7ac5ef4eb6f6094259560331dd9af0bba8338528e9968976fa05c6f1d3a",
+      "build": "b5992c9a9a9bc2f4454c",
+      "manifest": "9fc2ac3ed6cc532f2bf814109a1f610a2a2393db54068d88f3d851cdc1e6b522"
+    },
+    "boundaries": "No physical-device test, hands-on controller test, independent current S perceptual vote, or production/default acceptance.",
+    "pairedSprint": {
+      "path": "afterlight/output/playwright/pairs/sprint48.mp4",
+      "sha256": "6dc9e360a869ad0b24ecad36ca74ad577c571fda324b08e6435258c2eb9dc46d",
+      "dimensions": "1904x586",
+      "durationSeconds": 35.12,
+      "rate": 1,
+      "decodedFrames": 878,
+      "droppedFrames": 0,
+      "ended": true,
+      "sampling": "140 timed samples via ../logs/view-dynamic.cjs; full-resolution frames inspected at 6, 13, 22 and 29 s. The paired view shows limb-pose differences, while load/brake/pivot silhouettes remain similar. It is a visual diagnosis, not a blinded quality vote."
+    }
+  },
+  "sourceSha256": {
+    "src/sim/walk.ts": "a9f87fd24770ef1efbc17cf05142bd26836288c15790e8267a3c1fa22aa9b5bb",
+    "src/sim/ground-travel.ts": "ad8e319affda35d3abb05294cbcd6716ed0df65749aed06092c899be7818a47d",
+    "src/actors/author-ground.ts": "83869859b7d0844455229d578ffcd802ce8818c7ecf7375ad4c8e9f588a94c42",
+    "src/actors/player-capture.ts": "afff0b5735b631303d5ad671163ab7a42510df6726dc88da5e68343c6517a13c",
+    "src/actors/cmu-blend.ts": "f03d157a877bb4e968fa2a10b9fb8f0960d1d09dcd35ed328cce5ab9a28866ac",
+    "src/actors/sole-roll.ts": "b96784371692a376b81983a2d8c770e813ac4f1dd3a00f97fcf370949da953e9",
+    "src/actors/stride-takes.ts": "3448379037cbfa1de2a62ce82c534bed2c88c274170a0d6a60162cf86d594923",
+    "tests/stride-takes.test.mjs": "a00cb38ff1310d71077a552926362070d868fe4b78b936af3e023d159f88746d",
+    "tests/sole-roll.test.mjs": "27911222204683f777a3dac88b933f2507882b8e2677eca6360c2def6c86436f"
+  }
+}

@@ -9,7 +9,7 @@ export type {EncounterPose,EncounterAction,EncounterStage} from './encounters-po
 
 type Player=Vec3&{yaw:number;speed?:number}
 type Person=Pick<Resident,'id'|'x'|'y'|'z'|'yaw'|'variant'|'visible'|'activity'>
-export type EncounterInput={talk?:boolean;punch?:boolean;kick?:boolean;dodge?:boolean;counter?:boolean;guard?:boolean;yaw?:number;attackYaw?:number;stance?:Person;follow?:{who:Person;yaw:number}}
+export type EncounterInput={talk?:boolean;punch?:boolean;kick?:boolean;dodge?:boolean;counter?:boolean;guard?:boolean;yaw?:number;attackYaw?:number;opening?:{who:Person;yaw:number};stance?:Person;follow?:{who:Person;yaw:number}}
 export type EncounterImpact=Vec3&{id:number;item:string;kind:'bin'|'crate'|'can';speed:number;impulse:number}
 export type EncounterOptions={physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
@@ -76,7 +76,7 @@ class Encounters{
   private time=0
   private pressed=0
   private pending=0
-  private pendingYaw?:number
+  private pendingAim?:Pick<EncounterInput,'attackYaw'|'opening'>
   private guardLatch=false
   private message=''
   private messageTicks=0
@@ -95,13 +95,17 @@ class Encounters{
     for(const q of this.others.values())if(q.hostile||q.hurt<q.stun)return true
     return false
   }
-  nearest(player:Player,people:readonly Person[]){
+  nearest(player:Player,people:readonly Person[],opening?:{yaw:number;kick:boolean}){
     if(this.busy||this.move)return
     let best:Person|undefined,d=2.22
     for(const p of people){
       if(!available(p)||this.others.get(p.id)?.hp===0)continue
       const r=distance(p,player)
       if(r>d||r===d&&best&&p.id>best.id||!this.clear(player,p))continue
+      if(opening){
+        const front=(p.x-player.x)*Math.sin(opening.yaw)+(p.z-player.z)*Math.cos(opening.yaw)
+        if(r<.08||front<=.12*r||!this.validTarget(player,p,opening.kick?'kick':'strike',bearing(player,p)))continue
+      }
       best=p;d=r
     }
     return best
@@ -271,11 +275,14 @@ class Encounters{
     const retain=name==='strike'||name==='kick'&&queued&&this.last?.directed
     const follow=retain&&directed===undefined?(queued?{who:queued.who,
       yaw:input.follow?.who===queued.who?input.follow.yaw:yaw}:input.follow):undefined
-    let heading=directed??yaw
+    const opening=!queued&&directed===undefined&&!follow?input.opening:undefined
+    let heading=directed??opening?.yaw??yaw
     this.focus=undefined
     if(name==='kick'||name==='strike'){
-      if(queued?.aim){
-        const n=queued.aim.target
+      // Do not reselect across the shoulder once the neutral opening has
+      // changed the heading. A vanished resident leaves an empty swing.
+      if(queued?.aim||opening){
+        const n=queued?.aim?.target??opening?.who
         if(n&&people.includes(n)&&this.validTarget(p,n,name,heading))this.focus=n
       }else if(!follow)this.focus=this.select(p,people,name,heading,directed!==undefined)
       else if(this.last?.who===follow.who&&people.includes(follow.who)&&this.validTarget(p,follow.who,name,follow.yaw)){
@@ -541,7 +548,7 @@ class Encounters{
     this.chat=undefined;this.counter=undefined;this.message=''
     // Keep held edges latched until release, including a press between two ticks.
     this.guardLatch=!!(this.pressed&button.guard)
-    this.pendingYaw=undefined
+    this.pendingAim=undefined
     this.grace=this.quiet=this.messageTicks=this.time=this.pending=0
     Object.assign(this.hud,{hint:'',dialogue:'',targetId:undefined,targetHp:undefined,
       hostiles:0,canCounter:false,locked:false})
@@ -553,17 +560,18 @@ class Encounters{
     const current=(input.guard?button.guard:0)|(input.talk?button.talk:0)|(input.punch?button.punch:0)|(input.kick?button.kick:0)|
       (input.dodge?button.dodge:0)|(input.counter?button.counter:0)
     const fresh=current&~this.pressed
-    // Multiple input samples can feed a single 60 Hz tick. Keep the yaw
+    // Multiple input samples can feed a single 60 Hz tick. Keep the aim
     // belonging to the winning edge (kick has priority over punch).
-    if(fresh&button.kick||fresh&button.punch&&!(this.pending&button.kick))this.pendingYaw=input.attackYaw
+    if(fresh&button.kick||fresh&button.punch&&!(this.pending&button.kick))
+      this.pendingAim={attackYaw:input.attackYaw,opening:input.opening}
     this.pending|=fresh;this.pressed=current
     const previous=this.playerPose
     this.time+=Math.min(.25,dt)*60
     while(this.time>=1-1e-8){
       this.time-=1
       const edge=this.pending;this.pending=0
-      this.frame(p,people,edge&(button.punch|button.kick)?{...input,attackYaw:this.pendingYaw}:input,edge)
-      this.pendingYaw=undefined
+      this.frame(p,people,this.pendingAim?{...input,...this.pendingAim}:input,edge)
+      this.pendingAim=undefined
     }
     // Defensive hands use the rendered facing, after DuelTurns and hit
     // interruption. Sweep only a fresh final pose, even after catch-up.

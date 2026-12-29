@@ -1,3 +1,4 @@
+import {rearScreen,followingWeight,type RearScreen} from './rear-screen.ts'
 import {cameraDeck,shelter} from './camera-deck.ts'
 import {vehicleFootprint} from '../life/traffic.ts'
 import {Vector3,type PerspectiveCamera} from 'three'
@@ -18,17 +19,17 @@ type Passing=Pick<Car,'x'|'y'|'z'|'kind'|'yaw'|'speed'>
 // Trace the horizontal boom through each nearby traffic footprint. Extend
 // only the leading edge, so the lift starts before the vehicle reaches us
 // and can relax as soon as its rear clears. No meshes or per-frame index.
-function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:number,tilt:number){
-  const sx=Math.sin(yaw),sz=Math.cos(yaw),limit=(reach+11)**2,endStop=reach*Math.cos(tilt)
+function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:number,tilt:number,screen:boolean){
+  const nominal=tilt,sx=Math.sin(yaw),sz=Math.cos(yaw),limit=(reach+11)**2,endStop=reach*Math.cos(tilt)
   const tail=(Math.abs(Math.cos(yaw-v.yaw))*v.length+Math.abs(Math.sin(yaw-v.yaw))*v.width)/2
   // The camera moves on an arc of fixed radius. Extend the ray from
   // the near bumper (.5 m above the road) over the roof to that arc.
-  function clearRoof(enter:number,top:number){
+  function clearRoof(enter:number,top:number,weight=1){
     const rise=top-.5
     if(rise<=0)return
     const span=Math.max(.01,enter-tail)
     const angle=Math.atan2(rise,span)-Math.asin(clamp((tail*rise+(aim-.5)*span)/(reach*Math.hypot(span,rise)),0,1))
-    tilt=Math.max(tilt,Math.min(.89,angle))
+    tilt=Math.max(tilt,nominal+weight*(Math.min(.89,angle)-nominal))
   }
   for(const c of cars){
     const dx=v.x-c.x,dz=v.z-c.z
@@ -55,6 +56,10 @@ function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:
     // Keep the swept footprint for cross traffic. Only project the two
     // heights ahead when the gap along the boom is actually closing.
     if(c.kind==='bike'){
+      // Scale only this rider's contribution. A nearby bus or second
+      // scooter still needs its own full unobstructed sightline.
+      const sweep=screen?1-followingWeight(v,c):1
+      if(!sweep)continue
       const alongView=dx*sx+dz*sz
       const closingView=c.speed*(s*sx+k*sz)-v.speed*Math.cos(yaw-v.yaw)
       const centre=alongView-clamp(.56*(closingView-.9),0,5.2)
@@ -64,10 +69,10 @@ function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:
       const parallel=s*sx+k*sz,across=Math.abs(k*sx-s*sz)
       const aligned=clamp((parallel-.88)/.10,0,1)*clamp((2.4-closingView)/1.5,0,1)
       const top=c.y-v.y
-      clearRoof(Math.max(enter,centre-1.16),top+1.37-.26*aligned)
-      clearRoof(Math.max(enter,centre-.74-.37*across),top+1.37)
-      clearRoof(Math.max(enter,centre-.44-.23*across),top+1.65)
-      clearRoof(Math.max(enter,centre-.44+aligned*(.22-.15*across)),top+1.96-.08*aligned)
+      clearRoof(Math.max(enter,centre-1.16),top+1.37-.26*aligned,sweep)
+      clearRoof(Math.max(enter,centre-.74-.37*across),top+1.37,sweep)
+      clearRoof(Math.max(enter,centre-.44-.23*across),top+1.65,sweep)
+      clearRoof(Math.max(enter,centre-.44+aligned*(.22-.15*across)),top+1.96-.08*aligned,sweep)
     }else if(c.kind==='car'&&s*sx+k*sz>.8){
       // The saloon's cabin ends behind the front wheels. A single
       // roof-height box above the bumper turns tiny changes in closing
@@ -171,8 +176,9 @@ export class MotorCamera{
     this.adjusted.updateProjectionMatrix()
     this.adjusted=undefined
   }
+  private rear?:RearScreen
   safe=false
-  reset(){this.restoreZoom();this.reversePitch=0;this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
+  reset(){this.rear?.clear();this.rear=undefined;this.restoreZoom();this.reversePitch=0;this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
   private select(items:readonly Obstacle[],extra:readonly Obstacle[],v:Car){
     if(this.items!==items||this.extra!==extra){
       if(this.items!==items)this.crowns=indexSolids(leafBounds(items))
@@ -190,11 +196,16 @@ export class MotorCamera{
     this.update(camera,focus,v,{yaw:v.yaw+(offset?.yaw??0),pitch:(v.kind==='bus'?.105:.078)+(offset?.pitch??0),chassis:true},items,extra,elapsed,traffic)
   }
   update(camera:PerspectiveCamera,focus:Vector3,v:Car,look:Look,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0,traffic?:readonly Passing[]){
+    this.rear?.clear()
     this.select(items,extra,v)
     const bike=v.kind==='bike',bus=v.kind==='bus',dt=clamp(elapsed,0,.15)
     const height=bus?3.36:bike?1.92:v.length>=4.8?1.96:1.57
     // Ignore the brief rollback of a chassis settling after contact.
     const saloon=look.chassis&&!bus&&!bike
+    // A scooter squeezing in from behind can reach the bumper before
+    // a swept lift has time to settle. Keep the normal chassis view and
+    // clear the tail locally. Reverse and side views need the full hazard.
+    const screen=!!saloon&&v.speed>=-.2&&Math.cos(look.yaw-v.yaw)>.98
     const deadband=saloon?.2:0,reverse=Math.max(0,-v.speed-deadband)
     const speed=clamp(Math.max(v.speed,reverse)/26,0,1),backing=clamp(reverse/(2.1-deadband),0,1)
     if(this.adjusted&&this.adjusted!==camera)this.restoreZoom()
@@ -311,13 +322,17 @@ export class MotorCamera{
       this.arm=arm;this.yaw=a;this.pitch=elevation
       focus.set(v.x,v.y+aim,v.z);old.copy(eye)
       camera.lookAt(focus);camera.updateMatrixWorld()
+      if(screen&&Math.cos(a-v.yaw)>.98){
+        this.rear=rearScreen(camera)
+        this.rear.show(camera,v)
+      }
       return true
     }
     // The traffic assist may only raise a full-length boom. Keep both
     // steering and the original static-solid camera authoritative. If a
     // canopy caps the arc, hold the last clear angle instead of snapping.
     if(traffic?.length||this.lift){
-      const target=Math.max(0,Math.min(cap,trafficPitch(traffic??[],v,yaw,reach,aim,tilt))-tilt)*(1-covered)
+      const target=Math.max(0,Math.min(cap,trafficPitch(traffic??[],v,yaw,reach,aim,tilt,screen))-tilt)*(1-covered)
       const smooth=(target-this.lift)*(1-Math.exp(-dt*11))
       const lift=warm?Math.min((1-covered)*(1.035-tilt),this.lift+clamp(smooth,-.74*dt,1.27*dt)):target
       if(lift>.0001&&attempt(yaw,tilt+lift,reach,warm,true)){

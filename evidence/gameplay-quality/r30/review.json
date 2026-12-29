@@ -1,0 +1,35 @@
+{
+  "review": "hold49 independent gameplay pre-release review",
+  "cutoffUtc": "2026-12-29T11:17:30Z",
+  "head": "0da824aa060d4cb3d4c8f7b8639dcf40806afc39",
+  "scope": [
+    "src/ui/input.ts",
+    "src/main.ts",
+    "src/life/street-play.ts",
+    "src/life/encounters.ts",
+    "src/render/rear-screen.ts",
+    "src/render/motor-camera.ts",
+    "src/life/street-life.ts",
+    "src/render/engine.ts"
+  ],
+  "bytes": {
+    "trackedScopeDiffSha256": "2c8865554bd24a31a9c00158d6d27686db43959a15865ccd44a2c288f8380f58",
+    "rearScreenSha256": "95ecb8b7a004f62f59a00c0d1f5395a73f1b9e5828d50522a01b2275d3c1e451",
+    "engineSha256": "5e71f4b7ef9ea8b8ba062735dd7a3c8ddfa76f93b7d86aeaa13634f3db682c41"
+  },
+  "verdict": "APPROVED_SCOPED",
+  "blockers": [],
+  "advisories": [
+    "Browser bench screenshots and node tests establish this scoped result; physical-device gameplay acceptance was not performed."
+  ],
+  "evidence": {
+    "attack": "Controls captures stickView on gesture start, freezes held heading through assist, re-grips from visibleYaw; StreetPlay chooses a reachable frontal neutral opening, and Encounters retains its object identity and aim across sub-tick input.",
+    "camera": "followingWeight drives both rider fade and bike trafficPitch contribution; 0.49 and 0.50 rad crossing examples retain full rider with no mask, while centered and near-following examples cut only rider fragments over the saloon tail.",
+    "materials": "StreetLife releases the isolated rider material before near/far LOD changes, transfer, pruning, and dispose; MotorCamera clears the camera-scoped projection on reset and each update.",
+    "tests": "node --test tests/attack-direction.test.mjs tests/rear-bike.test.mjs tests/side-opponent.test.mjs: 121 pass, 0 fail; npm run typecheck: pass.",
+    "pixels": "Inspected actual WebGL2 and WebGPU center, near, cross49, cross50 PNGs. In each backend center/near mask bytes differ from full; cross49/cross50 mask bytes equal full. Both render.json files report zero errors.",
+    "extraProbe": "A bounded axis-aligned wall sweep excluding car-body overlap found no low-pitch side fallback with the following bike; see fallback-probe.json. This is a probe, not general proof."
+  },
+  "logs": ["targeted-tests.log", "typecheck.log", "fallback-probe.json"],
+  "boundary": "No repository edits, commit, push, production runtime, or physical-device test."
+}
