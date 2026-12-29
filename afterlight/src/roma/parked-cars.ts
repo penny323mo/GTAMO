@@ -169,19 +169,21 @@ export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
  if(g.fine){
    // The cabin is hollow. Seats, headrests, dashboard, rear shelf and steering wheel
    // remain visible through the individual, lightly tinted glass panels.
-   // The parked cabin uses a dark occluder. Leave a clear driver's footwell
-   // and continue the rear shelf, passenger side and front seat when occupied.
+   // Keep the parked occluder out of both front footwells in the active
+   // saloon. A continuous cushion supports the transfer between front seats.
    if(rig){
      g.pad(0x121b21,[0,.875,(rearBase+.053)*.5],[1.64,.123,.053-rearBase],.08)
-     g.pad(0x121b21,[.421,.875,(frontBase+.045)*.5],[.803,.123,frontBase-.046],.08)
-     g.pad(0x22272d,[-.394,van?.505:.377,van?.707:.563],[.465,.105,.485],.29)
+     if(van){
+       g.pad(0x121b21,[.421,.875,(frontBase+.045)*.5],[.803,.123,frontBase-.046],.08)
+       g.pad(0x22272d,[-.394,.505,.707],[.465,.105,.485],.29)
+     }else g.pad(0x22272d,[0,.377,.563],[1.253,.105,.485],.29)
    }else g.pad(0x121b21,[0,.875,(rearBase+frontBase)*.5],[1.64,.123,frontBase-rearBase+.035],.08)
    g.pad(0x28323b,[0,.962,frontBase-.154],[1.54,.087,.3],.29)
    for(const s of [-1,1]){
      for(const z of van?[.387,-.53,-1.51]:[.247,-.737]){
        const x=s*.393,y=van?1.278:1.103
        const hide=variant?0x56473a:0x1c222a
-       g.shell(rubber(hide),'y',[[rig&&s<0&&z>0?(van?.48:.379):.865,.216,.101,x,z],[y-.036,.209,.09,x,z-.058],[y,.173,.069,x,z-.065]],12,.45)
+       g.shell(rubber(hide),'y',[[rig&&(!van||s<0)&&z>0?(van?.48:.379):.865,.216,.101,x,z],[y-.036,.209,.09,x,z-.058],[y,.173,.069,x,z-.065]],12,.45)
        for(const a of [-1,1])g.rod(alloy,[x+a*.063,y-.023,z-.063],[x+a*.063,y+.077,z-.074],.009)
        g.oval(rubber(hide),[x,y+.097,z-.066],[.132,.085,.072],11,.56)
        g.path(0x72706e,[[x-.139,y-.012,z+.008],[x+.139,y-.012,z+.008]],.004,4)

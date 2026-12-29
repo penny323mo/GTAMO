@@ -6,6 +6,7 @@ import './ui/service.css'
 import './ui/opening.css'
 import './ui/journey.css'
 import {presentSteps} from './sim/presentation.ts'
+import type {NpcImpactOptions} from './actors/npc-impact.ts'
 import {strikeProbe} from './actors/strike-probe.ts'
 import {chooseJourney,freshProgress,optionsDialog,readOptions,rememberRoma,settingsMessage,storeOptions,type Options} from './ui/journey.ts'
 import {trackOpening,retryAfterInstall} from './ui/opening.ts'
@@ -21,6 +22,7 @@ import {DoorExit} from './actors/door-exit.ts'
 import {DoorBoard,doorLook,doorFrame} from './actors/door-board.ts'
 import {StreetFleet} from './life/player-fleet.ts'
 import {proportions} from './actors/appearance.ts'
+import {gameplayProfile} from './gameplay-profile.ts'
 import {loadLead,type Lead} from './actors/lead.ts'
 import {portrait} from './render/portrait.ts'
 import {ContactPools} from './render/ground-light.ts'
@@ -37,7 +39,9 @@ import {Sky,nightFactor} from './render/sky.ts'
 import {makeGuide} from './ui/guide.ts'
 import {placeAt} from './roma/south-layout.ts'
 import {entryPoint,findWalk,walkAt,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
-import {Waterfront,Zone} from './render/zone.ts'
+import {Waterfront,Zone,stageOutside} from './render/zone.ts'
+import {coversView} from './world/district.ts'
+import {StreetDrive,driveFloor} from './sim/street-drive.ts'
 import {VehicleSupport} from './sim/vehicle-support.ts'
 import {MotorCamera} from './render/motor-camera.ts'
 import {EncounterFraming} from './render/encounter-framing.ts'
@@ -56,6 +60,8 @@ import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
 import {type Point} from './world/types.ts'
 
 const params=new URLSearchParams(location.search)
+const profile=gameplayProfile(params,import.meta.env.GTAMO_RECOVERY===true)
+const capturedPace=profile.pace==='recorded'
 const lab=params.get('mode')==='lab'
 document.body.dataset.focus=lab?'lab':'street'
 const repairPoint:Point=[serviceBay.x,serviceBay.z]
@@ -138,7 +144,15 @@ class Game {
   chase=new ChaseCamera()
   framing=new EncounterFraming()
   carCamera=new MotorCamera()
+  private fovLift=0
   support=new VehicleSupport()
+  private dynamics=profile.vehicle
+  roadDriver=this.dynamics==='articulated'?new StreetDrive(this.support,'articulated'):
+    this.dynamics==='compliant'?new StreetDrive(this.support,'compliant'):
+    this.dynamics==='crush'?new StreetDrive(this.support,'crush'):
+    this.dynamics==='sprung'?new StreetDrive(this.support,'sprung'):
+    this.dynamics==='hybrid'?new StreetDrive(this.support):undefined
+  private bodyTilt?:{pitch:number;roll:number;y:number}
   target:Point=[52,-7.35]
   route:Point[]=[]
   hour=lab?19.2:15.9
@@ -155,15 +169,41 @@ class Game {
   accumulator=0
   request=0
   debug=new URLSearchParams(location.search).get('diagnostics')==='1'
+  private floorStatus='pending'
+  private readonly samples:Record<string,{frame:number;count:number}>={}
   private readonly traceContact=this.debug&&new URLSearchParams(location.search).get('contacts')==='1'
   constructor(view:Display,kernel:RoadKernel,stream:Stream,data:MapData,materials:Surfaces,hero:Lead,session?:StreetSession){
     this.session=session
     this.hero=hero
+    const motion=profile.motion
+    if(motion==='A'||motion==='B'||motion==='C'||motion==='D'||motion==='E'||motion==='F'||motion==='G')hero.setLocomotion(motion)
     this.fitPerson()
     this.pools=new ContactPools(view.scene)
     this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
     this.sky=new Sky(view.scene)
-    this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor))
+    // Compare the same street and skeleton using an explicit source. Fault
+    // injection is restricted to a diagnostic session and reports invalid.
+    let exchange:NpcImpactOptions={floorTake:true}
+    if(this.debug){
+      const mode=params.get('combat')
+      const floor=params.get('fall')??mode
+      const sample=(name:string,frame:number)=>{
+        const s=this.samples[name]??={frame,count:0}
+        s.frame=frame;s.count++
+      }
+      exchange={
+        floorTake:floor==='legacy'||floor==='disabled'?floor:true,
+        floorData:floor==='invalid'?null:undefined,
+        floorSupport:floor!=='unconstrained',
+        onFloorStatus:status=>{if(this.floorStatus!=='invalid')this.floorStatus=status},
+        mode:mode==='legacy'||mode==='disabled'?mode:'enabled',
+        sequence:params.get('sequence')==='prior'?'prior':'recorded',
+        sequenceData:params.get('sequence')==='invalid'?{}:undefined,
+        data:mode==='invalid'?{jab:new Int16Array(),knockback:new Int16Array()}:undefined,
+        onSample:sample,onSequenceSample:sample}
+    }
+    exchange.floorObstacles=()=>this.zone?.obstacles??[]
+    this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor),exchange)
     if(!lab){
       this.life.support=this.support
       this.play=new StreetPlay(this.physics,this.player,this.life,hero,view.scene,(x,z,y)=>{
@@ -181,11 +221,12 @@ class Game {
           this.physics.refreshParking()
         }
         this.play.fleet=new StreetFleet(this.physics,this.player,hero.root,view.scene,this.cars,this.waterfront.roma.parked,refresh)
+        this.play.fleet.animateBays=true
         this.play.fleet.depot=new DepotFleet(this.waterfront.yards.buses,this.physics,refresh,this.support)
         this.play.fleet.onParking=(seed,motor)=>this.life!.parkCurb(seed,motor)
-        this.play.fleet.exitFloor=(motor,point,sweep)=>{
+        this.play.fleet.exitFloor=(motor,point,sweep,reclaim)=>{
           const y=this.support.exitHeight(motor,this.zone!.data,point)
-          if(y!==undefined&&this.life!.doorFree(point.x,y,point.z,motor,sweep))return y
+          if(y!==undefined&&this.life!.doorFree(point.x,y,point.z,motor,sweep,reclaim))return y
         }
         this.play.fleet.beforePark=(motor,model)=>{
           model.sync(motor)
@@ -225,7 +266,9 @@ class Game {
     for(const car of this.cars)view.scene.add(car.model.root)
     this.stream.onError=fail
     this.stream.onView=v=>{
-      try{this.enterDistrict(v)}catch(e){fail(e)}
+      if(this.zone&&!this.pendingWalk&&this.waterfront&&this.data.resident&&!coversView(this.data.resident,v)){
+        this.stream.stage(stageOutside(v,this.kernel,this.materials,this.waterfront,next=>this.enterDistrict(v,next)))
+      }else try{this.enterDistrict(v)}catch(e){fail(e)}
     }
     this.stream.onPath=p=>{this.route=p??[]}
     el('engine').textContent=view.backend
@@ -305,6 +348,7 @@ class Game {
   }
   travel(stop:Walk){
     if(this.pendingWalk)return
+    this.play?.fleet?.finishBayExit()
     this.boarding=undefined;this.exiting=undefined
     this.play?.leave(this.drive);this.drive=undefined;this.input.driving=false;this.session?.cancel()
     this.input.reset();this.input.active=false
@@ -312,9 +356,9 @@ class Game {
     this.paused=true
     this.stream.focus(...stop.point,true)
   }
-  enterDistrict(v:View){
+  enterDistrict(v:View,prepared?:Zone){
     if(!this.zone?.retain(v)){
-      const next=new Zone(v,this.kernel,this.materials,!lab,this.data.resident,this.waterfront)
+      const next=prepared??new Zone(v,this.kernel,this.materials,!lab,this.data.resident,this.waterfront)
       this.physics.replace(next.obstacles,this.parking)
       this.zone?.dispose()
       this.zone=next;this.view.scene.add(next);this.sky.use(next.street)
@@ -432,13 +476,22 @@ class Game {
     if(this.play){
       const prior=this.drive,service=ctrl.take('KeyR')
       if(this.boarding?.locked)ctrl.take('KeyE')
-      const seat=this.hero.root.parent,door=seat?.userData.hingedSaloon&&seat.parent
+      const swipe=!prior&&ctrl.pressed.has('KeyE')&&performance.now()-ctrl.lastLook<550?
+        {yaw:ctrl.yaw,pitch:ctrl.pitch,items:this.zone!.obstacles}:undefined
+      const fleet=this.play.fleet,seat=this.hero.root.parent
+      const door=seat?.userData.hingedSaloon&&seat.parent
       this.drive=this.play.input(ctrl,prior,!!this.exiting)
       if(service&&prior&&prior===this.drive&&!this.boarding?.locked)this.requestService(prior)
       if(prior!==this.drive){
-        if(prior&&door&&!this.drive)
-          this.exiting=DoorExit.begin(prior,this.player,this.hero,this.view.camera,this.focus,door)
+        if(prior&&!this.drive){
+          const bay=fleet?.exitArea&&fleet.curb?.motor===prior?fleet.curb.model.root:undefined
+          if(door||bay)this.exiting=DoorExit.begin(prior,this.player,this.hero,this.view.camera,this.focus,door||bay)
+          if(!this.exiting)fleet?.finishBayExit()
+        }
+        if(this.drive&&fleet?.entryArea&&fleet.curb?.motor===this.drive)this.boarding=new DoorBoard(this.drive,true)
         if(!this.drive||!this.boarding?.begin(this.drive,this.hero,this.player,this.view.camera,this.focus))this.boarding=undefined
+        if(this.boarding&&swipe&&this.boarding.continueSwipe(this.chase,this.view.camera,this.focus,this.player,
+          swipe,this.hero.root.scale.y,swipe.items))this.chase=new ChaseCamera()
         if(this.boarding){clearTimeout(noticeTimer);el('toast').hidden=true}
         if(this.drive)this.session?.board(this.drive,this.curbSeed)
         else this.session?.cancel()
@@ -454,21 +507,29 @@ class Game {
     if(!this.drive){
       const jump=ctrl.take('Space'),locked=this.play?.locked||!!this.exiting
       this.player.step({yaw:ctrl.yaw,forward:locked?0:ctrl.forward,right:locked?0:ctrl.right,
-        run:ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held},dt)
+        run:ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
+        groundResponse:locked||this.play?.combatFootwork?'combat':capturedPace?'capture':'direct'},dt)
     }
     const cmd=this.boarding?.locked?{brake:true}:this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt):
       {forward:ctrl.forward,right:ctrl.right,brake:ctrl.down('Space')}
     this.braking=!!cmd.brake
-    for(const {motor} of this.cars)motor.step(cmd,dt,scene)
-    this.play?.fleet?.curb?.motor.step(cmd,dt,scene)
+    if(this.roadDriver)this.roadDriver.wet=this.wet
+    for(const {motor} of this.cars)motor.step(cmd,dt,scene,this.life?.clearTurn,this.roadDriver)
+    this.play?.fleet?.curb?.motor.step(cmd,dt,scene,this.life?.clearTurn,this.roadDriver)
     if(this.boarding&&!this.boarding.tick(dt,this.player))this.boarding=undefined
-    if(this.exiting&&!this.exiting.tick(dt)){this.exiting=undefined;this.hud()}
+    const fleet=this.play?.fleet
+    if(fleet?.entryArea&&!this.boarding?.locked)fleet.entryArea=undefined
+    if(this.exiting&&!this.exiting.tick(dt)){
+      this.exiting=undefined;fleet?.finishBayExit();this.hud()
+    }
     const ground=surface(scene.district,scene.altitude,a.x,a.z,this.drive?a.y:this.player.ground)
     const h=this.waterfront?.motion.settle(a,x,z,ground)??ground
     if(h.kind==='sea'){
       a.x=x;a.z=z
       if(this.drive)this.drive.speed=0
-    }else if(this.drive)this.drive.y=lab?h.y:streetGround(a.x,a.z)??h.y
+    }else if(this.drive){
+      this.drive.y=lab?h.y:this.roadDriver&&this.drive.kind==='car'?driveFloor(a.x,a.z,h.y):streetGround(a.x,a.z)??h.y
+    }
     else if(!lab)this.player.followGround(streetGround(a.x,a.z)??h.y)
     else this.player.ground=h.y
     if(!this.drive){
@@ -479,12 +540,12 @@ class Game {
       const look=assisted&&g?doorLook(this.player,g.car,g.phase==='pull'?g.progress:-1,g.elapsed,ctrl):
         assisted&&this.boarding?this.boarding.look:
         this.framing.update(dt,this.player,ctrl,this.play?.cameraOpponent,this.view.camera.aspect)
-      this.chase.update(this.view.camera,this.focus,this.player,look,this.hero.root.scale.y,this.zone!.obstacles,dt)
+      this.chase.update(this.view.camera,this.focus,this.player,look,this.hero.root.scale.y,this.zone!.obstacles,dt,performance.now()-ctrl.lastLook<550)
     }
-    this.life?.step(dt,this.player,this.drive,{x,z},this.exiting&&this.play?.fleet?.exitArea)
+    this.life?.step(dt,this.player,this.drive,{x,z},this.exiting?fleet?.exitArea:fleet?.entryArea)
     if(this.play&&this.drive){
       const model=this.play.fleet?.curb?.model??this.cars.find(c=>c.motor===this.drive)?.model
-      this.support.update(this.drive,scene,dt,model?.root)
+      this.bodyTilt=this.support.update(this.drive,scene,dt,model?.root)
     }
     this.play?.advance(dt,this.drive)
     if(grab?.progress===1){
@@ -493,7 +554,11 @@ class Game {
         this.boarding=new DoorBoard(ride.motor)
     }
     this.session?.tick(dt,this.drive,this.curbSeed)
-    if(this.drive)ctrl.yaw=this.drive.yaw
+    if(this.drive){
+      ctrl.yaw=this.drive.yaw
+      if(this.boarding?.locked)ctrl.orbit.reset()
+      else ctrl.orbit.step(this.drive.yaw,dt)
+    }
     this.stream.focus(a.x,a.z)
     this.age+=dt;this.hour=(this.hour+dt/110)%24
   }
@@ -501,8 +566,9 @@ class Game {
     if(this.drive)return
     const p=this.player,root=this.hero.root
     root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw
-    this.hero.pose({time:this.age,speed:p.speed,action:p.action,ground:lab?undefined:this.zone!.street.footGround,
-      clearance:p.action==='walk'||p.action==='run'||p.action==='idle'?
+    this.hero.pose({time:this.age,speed:p.speed,action:p.action,groundTravel:p.travel,
+      reacting:this.play?.encounters.directedYaw!==undefined,ready:this.play?.combatFootwork,ground:lab?undefined:this.zone!.street.footGround,
+      clearance:p.action==='walk'||p.action==='run'||p.action==='idle'||p.action==='jump'?
         this.footRoom.at(p,this.cars,this.life?.traffic?.cars,this.play?.fleet?.curb?.motor):undefined,
       phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})
   }
@@ -524,18 +590,26 @@ class Game {
     const curb=this.play?.fleet?.curb
     if(curb){
       curb.model.sync(curb.motor,this.braking)
+      curb.model.doorAngle?.(this.exiting?.door??this.boarding?.door??0)
       this.support.apply(curb.motor,curb.model.root)
     }
     this.friend?.pose({time:this.age+.7,speed:0,action:'idle'})
     for(const {motor:v,model:m} of this.cars){
       m.root.position.set(v.x,v.y,v.z);m.root.rotation.y=v.yaw
-      m.pose({distance:v.distance,steer:v.steer,door:v.door,damage:v.damage,lights:night>.32})
+      m.pose({ride:v.ride,distance:v.distance,steer:v.steer,door:v.door,damage:v.damage,lights:night>.32})
       if(this.play)this.support.apply(v,m.root)
     }
     const yaw=ctrl.yaw
+    // The resize path owns the base lens. Do not accumulate additions or
+    // change the angle on a parking manoeuvre or in reverse.
+    const extra=driving?Math.max(0,Math.min(4.5,(driving.speed-6)*.29)):0
+    const lens=extra+(this.fovLift-extra)*Math.exp(-Math.min(.1,elapsed)*4)
+    this.fovLift=lens<.002?0:lens
+    const fov=(camera.aspect<.78?69:camera.aspect>1.85?56:59)+this.fovLift
+    if(Math.abs(camera.fov-fov)>.0001){camera.fov=fov;camera.updateProjectionMatrix()}
     if(driving){
       this.chase.reset();this.framing.reset()
-      this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed,this.life?.traffic?.cars)
+      this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed,this.life?.traffic?.cars,ctrl.orbit)
       if(this.carCamera.safe)this.boarding?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
     }else if(!this.chase.safe){
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
@@ -552,10 +626,10 @@ class Game {
     this.zone!.update(camera.position,night,this.wet)
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
     if(!this.prepared&&!lab){
-      prepareArrivalView(this.view,this.focus,()=>{
+      this.pools.prepareDusk(()=>prepareArrivalView(this.view,this.focus,()=>{
         this.life?.draw(camera,this.age,night)
         this.zone?.roma?.parked.update(camera.position,night,this.wet)
-      },this.waterfront?.roma.parked.driveSample())
+      },this.waterfront?.roma.parked.driveSample(true)))
       this.prepared=true
       // Shadow maps and render statistics are scoped to a display frame.
       // Only a second, full draw may release the loading overlay.
@@ -563,6 +637,7 @@ class Game {
       return
     }
     renderer.render(scene,camera)
+    if(!driving)ctrl.visibleYaw=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
     this.frames++
     if(this.frames===1){
       // Initial graphics compilation is not game time.
@@ -587,6 +662,7 @@ class Game {
     if(this.debug){
       const stat=renderer.info.render
       const output=el('diagnostics')
+      const {mode,clip,progress,influence,contact:plant}=this.hero.capture
       output.dataset.frame=String(this.frames)
       let people=0
       scene.traverseVisible(o=>{if(o.userData.person)people++})
@@ -594,12 +670,15 @@ class Game {
       const resident=id===undefined?undefined:this.life?.residentModel(id)
       const contact=resident&&id!==undefined?strikeProbe(this.hero,resident,this.play?.encounters.playerPose,
         this.play?.encounters.npcPose(id)):undefined
-      output.textContent=JSON.stringify({mode:'street',contact,look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
+      output.textContent=JSON.stringify({mode:'street',contact,locomotion:{mode,clip,progress,influence,plant,pace:capturedPace?'recorded':'direct',rootTake:p.travel.clip,rootTime:p.travel.phase},exchange:{floor:this.floorStatus,status:this.play?.captures,sequence:this.play?.sequenceStatus,samples:this.samples},figure:this.hero.finish,look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
         speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,zoneId:this.zone!.data.id,retained:!!this.zone!.resident,roma:!!this.zone!.roma,ground:p.ground,
         boarding:driving?this.boarding?.progress:undefined,disembark:this.exiting?.progress,
         doorFrame:doorFrame(this.hero,this.life?.root,this.life?.pulling,this.exiting??this.boarding),
+        fieldOfView:camera.fov,orbit:driving?{yaw:ctrl.orbit.yaw,pitch:ctrl.orbit.pitch,active:ctrl.orbit.active}:undefined,
         camera:camera.position.toArray(),safeCamera:driving?this.carCamera.safe:this.chase.safe,target:this.focus.toArray(),backend:this.view.backend,
-        service:this.session?.state(driving,this.curbSeed),life:this.life?.stats??null,streetPlay:this.play?.diagnostics(driving,this.doorMotion)??null,age:this.age,drive:driving?.kind??null,draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
+        service:this.session?.state(driving,this.curbSeed),life:this.life?.stats??null,streetPlay:this.play?.diagnostics(driving,this.doorMotion)??null,age:this.age,drive:driving?.kind??null,
+        dynamics:driving?.ride?{model:this.dynamics,body:this.bodyTilt,contact:driving.ride.contact?{...driving.ride.contact.diagnostics}:undefined,u:driving.ride.u,v:driving.ride.v,yawRate:driving.ride.r,steer:driving.ride.steer,heights:[...driving.ride.heights]}:undefined,
+        draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
         geo:renderer.info.memory.geometries,textures:renderer.info.memory.textures,clock:this.hour,wet:this.wet})
     }
   }
@@ -655,6 +734,7 @@ class Game {
       if(!this.frames)this.draw()
       else this.view.renderer.render(this.view.scene,this.view.camera)
     }
+    try{this.stream.advance()}catch(e){fail(e);return}
     this.request=requestAnimationFrame(this.loop)
   }
   dispose(){
@@ -688,7 +768,7 @@ async function boot(){
     return opening.wait('renderer',display(el<HTMLCanvasElement>('world'))).then(assets.keep)
   }
   function loadModel(){
-    return opening.wait('model',loadLead()).then(assets.keep)
+    return opening.wait('model',loadLead(undefined,profile.figure)).then(assets.keep)
   }
   async function street(portraitView?:{view:Display;hero:Lead}){
     delete document.body.dataset.ready

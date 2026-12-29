@@ -1,0 +1,1408 @@
+{
+  "schema": 2,
+  "baseline": {
+    "motion": "c2c7c40ec980fb2c8960",
+    "lens": "b68f5865680503d8dbd7",
+    "floor": "315e2de784a56fd66576"
+  },
+  "reviewed": {
+    "motion": "c2c7c40ec980fb2c8960",
+    "lens": "c2c7c40ec980fb2c8960",
+    "floor": "315e2de784a56fd66576"
+  },
+  "reviewId": "r6",
+  "source": "ee6ca5340b6ccbeb2b9580a0dff22a414ced0141",
+  "status": "PARTIAL_NEEDS_FIX",
+  "evaluated": "2026-12-29T03:05:51.562Z",
+  "weight": 100,
+  "physicalIPhone": "UNVERIFIED",
+  "engineeringCompletion": null,
+  "formalStreetCoverage": {
+    "accepted": 0,
+    "required": 200,
+    "status": "NOT_REASSESSED"
+  },
+  "baselineSummary": {
+    "score": 0,
+    "coverage": 0,
+    "count": 0,
+    "categories": [
+      {
+        "id": "A",
+        "group": "人物移動及全身動作",
+        "weight": 25,
+        "awarded": 0,
+        "unverifiedWeight": 25,
+        "verified": false
+      },
+      {
+        "id": "B",
+        "group": "車輛及駕駛體驗",
+        "weight": 25,
+        "awarded": 0,
+        "unverifiedWeight": 25,
+        "verified": false
+      },
+      {
+        "id": "C",
+        "group": "戰鬥及受擊系統",
+        "weight": 20,
+        "awarded": 0,
+        "unverifiedWeight": 20,
+        "verified": false
+      },
+      {
+        "id": "D",
+        "group": "鏡頭及操作反應",
+        "weight": 15,
+        "awarded": 0,
+        "unverifiedWeight": 15,
+        "verified": false
+      },
+      {
+        "id": "E",
+        "group": "人物造型及材質",
+        "weight": 10,
+        "awarded": 0,
+        "unverifiedWeight": 10,
+        "verified": false
+      },
+      {
+        "id": "F",
+        "group": "核心穩定性及效能",
+        "weight": 5,
+        "awarded": 0,
+        "unverifiedWeight": 5,
+        "verified": false
+      }
+    ],
+    "unverifiedWeight": 100,
+    "upperBound": 100
+  },
+  "score": 0,
+  "coverage": 0,
+  "count": 0,
+  "categories": [
+    {
+      "id": "A",
+      "group": "人物移動及全身動作",
+      "weight": 25,
+      "awarded": 0,
+      "unverifiedWeight": 25,
+      "verified": false
+    },
+    {
+      "id": "B",
+      "group": "車輛及駕駛體驗",
+      "weight": 25,
+      "awarded": 0,
+      "unverifiedWeight": 25,
+      "verified": false
+    },
+    {
+      "id": "C",
+      "group": "戰鬥及受擊系統",
+      "weight": 20,
+      "awarded": 0,
+      "unverifiedWeight": 20,
+      "verified": false
+    },
+    {
+      "id": "D",
+      "group": "鏡頭及操作反應",
+      "weight": 15,
+      "awarded": 0,
+      "unverifiedWeight": 15,
+      "verified": false
+    },
+    {
+      "id": "E",
+      "group": "人物造型及材質",
+      "weight": 10,
+      "awarded": 0,
+      "unverifiedWeight": 10,
+      "verified": false
+    },
+    {
+      "id": "F",
+      "group": "核心穩定性及效能",
+      "weight": 5,
+      "awarded": 0,
+      "unverifiedWeight": 5,
+      "verified": false
+    }
+  ],
+  "unverifiedWeight": 100,
+  "upperBound": 100,
+  "earned": 0,
+  "change": null,
+  "commonWeight": 0,
+  "matchedChange": null,
+  "items": [
+    {
+      "id": "A01",
+      "group": "人物移動及全身動作",
+      "label": "步行",
+      "weight": 3,
+      "requirement": "R01",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r01",
+      "scenario": "步行",
+      "evidence": [],
+      "remaining": "motion 03–06 直身 ／ motion 04–08 步態近似",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 3,
+          "current": 3,
+          "record": "evidence/gameplay-quality/r6/ruby.json#A01"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#A01"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "同一路線比原裝骨架、全身動捕及足底約束",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "A02",
+      "group": "人物移動及全身動作",
+      "label": "慢跑、奔跑及衝刺",
+      "weight": 3,
+      "requirement": "R01",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r01",
+      "scenario": "慢跑、奔跑及衝刺",
+      "evidence": [],
+      "remaining": "motion 05–08 步幅重心偏輕 ／ motion 06–31 跑無穩健差異",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#A02"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#A02"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "核對手腳擺幅與循環步相",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "A03",
+      "group": "人物移動及全身動作",
+      "label": "起步、急停及速度變化",
+      "weight": 3,
+      "requirement": "R01",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r01",
+      "scenario": "起步、急停及速度變化",
+      "evidence": [],
+      "remaining": "motion 05–07 CSV2.05/2.17 pose切換硬 ／ motion 10–16 起停需連續目視",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#A03"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#A03"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "量度多段換姿時手腕及頭部的速度斷層",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "A04",
+      "group": "人物移動及全身動作",
+      "label": "原地及移動轉向",
+      "weight": 3,
+      "requirement": "R01",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r01",
+      "scenario": "原地及移動轉向",
+      "evidence": [],
+      "remaining": "motion 13–17 原地扭身少支撐 ／ motion 13–16 上半身僵",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#A04"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#A04"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "比對髖膝落點、支撐腳及急轉",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "A05",
+      "group": "人物移動及全身動作",
+      "label": "骨盆及重心",
+      "weight": 3,
+      "requirement": "R01",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r01",
+      "scenario": "骨盆及重心",
+      "evidence": [],
+      "remaining": "motion 04–07 骨盆起伏少 ／ motion 04–07 重心未證",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#A05"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#A05"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "驗證落地後承重維持時間",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "A06",
+      "group": "人物移動及全身動作",
+      "label": "雙腳接觸與滑步",
+      "weight": 3,
+      "requirement": "R01",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r01",
+      "scenario": "雙腳接觸與滑步",
+      "evidence": [],
+      "remaining": "motion 13–17 腳底滑 ／ motion 13–16 腳底滑未證",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#A06"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#A06"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "量腳底交界速度與支撐時間",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "A07",
+      "group": "人物移動及全身動作",
+      "label": "上下身協調與混合",
+      "weight": 3,
+      "requirement": "R01",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r01",
+      "scenario": "上下身協調與混合",
+      "evidence": [],
+      "remaining": "motion 05–07 肩胯弱 ／ motion 04–07 上下身不明",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#A07"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#A07"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "追蹤換段時手腕、肩及頭部",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "A08",
+      "group": "人物移動及全身動作",
+      "label": "跳躍、落地及跨越",
+      "weight": 2,
+      "requirement": "R01",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r01",
+      "scenario": "跳躍、落地及跨越",
+      "evidence": [],
+      "remaining": "motion 28–30 落地緩衝弱未跨越 ／ motion 29–31 跳躍近似未跨越",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#A08"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#A08"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "紅車旁以實際小腿和鞋底網格量穿入",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "A09",
+      "group": "人物移動及全身動作",
+      "label": "待機及恢復",
+      "weight": 2,
+      "requirement": "R01",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r01",
+      "scenario": "待機及恢復",
+      "evidence": [],
+      "remaining": "motion 16–17及33–35 待機突然 ／ motion 10及35 待機未驗",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#A09"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#A09"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "檢查停步後髖位、肩臂及呼吸",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "B01",
+      "group": "車輛及駕駛體驗",
+      "label": "起步、油門及加速",
+      "weight": 3,
+      "requirement": "R02",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r02",
+      "scenario": "起步、油門及加速",
+      "evidence": [],
+      "remaining": "lens 23–25 加速可直行 ／ lens 20–25 加速需目視",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 3,
+          "current": 3,
+          "record": "evidence/gameplay-quality/r6/ruby.json#B01"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#B01"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "同一路口 0–50 轉向及離開車位",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "B02",
+      "group": "車輛及駕駛體驗",
+      "label": "煞車減速及停止",
+      "weight": 3,
+      "requirement": "R02",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r02",
+      "scenario": "煞車減速及停止",
+      "evidence": [],
+      "remaining": "lens 25–26 停及切倒檔，整合備註為撞停，缺主動煞停對照 ／ lens 24–27 停車需目視",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 3,
+          "current": 3,
+          "record": "evidence/gameplay-quality/r6/ruby.json#B02"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#B02"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 煞車減速及停止",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "B03",
+      "group": "車輛及駕駛體驗",
+      "label": "高低速轉向",
+      "weight": 3,
+      "requirement": "R02",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r02",
+      "scenario": "高低速轉向",
+      "evidence": [],
+      "remaining": "lens 16–23 轉向偏硬 ／ lens 16–23 低速轉向，高速未測",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#B03"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#B03"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 高低速轉向",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "B04",
+      "group": "車輛及駕駛體驗",
+      "label": "輪胎抓地與側滑",
+      "weight": 3,
+      "requirement": "R02",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r02",
+      "scenario": "輪胎抓地與側滑",
+      "evidence": [],
+      "remaining": "lens 抓地側滑未足 ／ lens 20–27 側滑無證",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/ruby.json#B04"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#B04"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 輪胎抓地與側滑",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "B05",
+      "group": "車輛及駕駛體驗",
+      "label": "懸掛及重量轉移",
+      "weight": 3,
+      "requirement": "R02",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r02",
+      "scenario": "懸掛及重量轉移",
+      "evidence": [],
+      "remaining": "lens 懸掛不清 ／ lens 20–30 懸掛重心未證",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/ruby.json#B05"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#B05"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "加實際俯仰、懸掛及阻尼對照",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "B06",
+      "group": "車輛及駕駛體驗",
+      "label": "撞擊及擦碰",
+      "weight": 3,
+      "requirement": "R02",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r02",
+      "scenario": "撞擊及擦碰",
+      "evidence": [],
+      "remaining": "lens 25–26 damage1 急停回饋弱 ／ lens 00–30 撞擊未能判",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#B06"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#B06"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "同車位斜撞貨車角和正撞後反彈，保留車流",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "B07",
+      "group": "車輛及駕駛體驗",
+      "label": "倒車、泊位及脫困",
+      "weight": 2,
+      "requirement": "R02",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r02",
+      "scenario": "倒車、泊位及脫困",
+      "evidence": [],
+      "remaining": "lens 26–29 H 盲區 Z 遮擋 ／ lens 26–30 倒車未完整泊位",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#B07"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#B07"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "長按煞車、確認退路和再起步",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "B08",
+      "group": "車輛及駕駛體驗",
+      "label": "車種差異",
+      "weight": 2,
+      "requirement": "R02",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r02",
+      "scenario": "車種差異",
+      "evidence": [],
+      "remaining": "lens 只一款車 ／ lens 00–30 只一款車",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/ruby.json#B08"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#B08"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 車種差異",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "B09",
+      "group": "車輛及駕駛體驗",
+      "label": "上落車及駕駛姿態",
+      "weight": 3,
+      "requirement": "R02",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r02",
+      "scenario": "上落車及駕駛姿態",
+      "evidence": [],
+      "remaining": "lens 09–11 入車似跳切，未見門坐姿 ／ lens 10–13 上車需連續目視",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 1,
+          "current": 1,
+          "record": "evidence/gameplay-quality/r6/ruby.json#B09"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#B09"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "檢查泊車位開門、骨骼就座與鏡頭交接",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "C01",
+      "group": "戰鬥及受擊系統",
+      "label": "目標方向及轉體",
+      "weight": 3,
+      "requirement": "R03",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r03",
+      "scenario": "目標方向及轉體",
+      "evidence": [],
+      "remaining": "floor 04–06 轉體小 ／ floor 04–17 轉體需目視",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#C01"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#C01"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 目標方向及轉體",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "C02",
+      "group": "戰鬥及受擊系統",
+      "label": "拳腳發力、支撐及收招",
+      "weight": 3,
+      "requirement": "R03",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r03",
+      "scenario": "拳腳發力、支撐及收招",
+      "evidence": [],
+      "remaining": "floor 05–07 支撐弱收招偏硬 ／ floor 04–17 支撐需目視",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#C02"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#C02"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 拳腳發力、支撐及收招",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "C03",
+      "group": "戰鬥及受擊系統",
+      "label": "接觸、落空及距離",
+      "weight": 3,
+      "requirement": "R03",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r03",
+      "scenario": "接觸、落空及距離",
+      "evidence": [],
+      "remaining": "floor 04–07 距離偏寬 ／ floor 04–17 落空需目視",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#C03"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#C03"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 接觸、落空及距離",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "C04",
+      "group": "戰鬥及受擊系統",
+      "label": "格擋、閃避與反擊",
+      "weight": 3,
+      "requirement": "R03",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r03",
+      "scenario": "格擋、閃避與反擊",
+      "evidence": [],
+      "remaining": "floor 04–07 切換制式 ／ floor 05–07 及 15–16 格擋閃避有錄到",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#C04"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#C04"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 格擋、閃避與反擊",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "C05",
+      "group": "戰鬥及受擊系統",
+      "label": "受擊方向及力度",
+      "weight": 3,
+      "requirement": "R03",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r03",
+      "scenario": "受擊方向及力度",
+      "evidence": [],
+      "remaining": "floor 16–18 受擊方向力度少 ／ floor 16–17 受擊方向未證",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#C05"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#C05"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 受擊方向及力度",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "C06",
+      "group": "戰鬥及受擊系統",
+      "label": "失衡、倒地、起身",
+      "weight": 2,
+      "requirement": "R03",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r03",
+      "scenario": "失衡、倒地、起身",
+      "evidence": [],
+      "remaining": "floor 06–10 後坐仰倒蹲起太快 ／ floor 06.2–09.2 V 倒地伸展手撐較 L 清但向樹滑",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#C06"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#C06"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 失衡、倒地、起身",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "C07",
+      "group": "戰鬥及受擊系統",
+      "label": "連擊、取消及 NPC 反應",
+      "weight": 3,
+      "requirement": "R03",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r03",
+      "scenario": "連擊、取消及 NPC 反應",
+      "evidence": [],
+      "remaining": "floor 11–17 節奏重複 ／ floor 10–17 連擊未完整",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#C07"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#C07"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 連擊、取消及 NPC 反應",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "D01",
+      "group": "鏡頭及操作反應",
+      "label": "行人跟隨與環視",
+      "weight": 3,
+      "requirement": "R04",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r04",
+      "scenario": "行人跟隨與環視",
+      "evidence": [],
+      "remaining": "motion 03–35 跟隨穩定未手動環視 ／ motion 04–35 跟隨未環視",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#D01"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#D01"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "控制前後按已畫出的方向比較",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "D02",
+      "group": "鏡頭及操作反應",
+      "label": "車頭跟隨、手動觀察及回正",
+      "weight": 3,
+      "requirement": "R04",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r04",
+      "scenario": "車頭跟隨、手動觀察及回正",
+      "evidence": [],
+      "remaining": "lens 25–30 H 保持追車，Z 急升頂視前進未回正 ／ lens 13–30 手動未覆蓋",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 3,
+          "record": "evidence/gameplay-quality/r6/ruby.json#D02"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#D02"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "固定跟車頭、手動拖動及延時回正",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "D03",
+      "group": "鏡頭及操作反應",
+      "label": "遮擋、倒車及交接",
+      "weight": 3,
+      "requirement": "R04",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r04",
+      "scenario": "遮擋、倒車及交接",
+      "evidence": [],
+      "remaining": "lens 26–28 H 車後盲區，Z 穿過樹冠 ／ lens 26–30 V 清晰 L 樹冠遮擋，V 仍後方盲區",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#D03"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#D03"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "核對路牌、樹冠及上下車遮擋",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "D04",
+      "group": "鏡頭及操作反應",
+      "label": "多點觸控、死區及方向",
+      "weight": 3,
+      "requirement": "R04",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r04",
+      "scenario": "多點觸控、死區及方向",
+      "evidence": [],
+      "remaining": "motion 05–07 28–30 加速跳躍可同時，死區未測 ／ motion 06–31 模擬觸控死區未測",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#D04"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#D04"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 多點觸控、死區及方向",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "D05",
+      "group": "鏡頭及操作反應",
+      "label": "輸入至可見反應",
+      "weight": 3,
+      "requirement": "R04",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r04",
+      "scenario": "輸入至可見反應",
+      "evidence": [],
+      "remaining": "motion CSV 步行輸入與姿態同幀，跑步約 0.08 ／ CSV 全段原速未能目視",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 3,
+          "current": 3,
+          "record": "evidence/gameplay-quality/r6/ruby.json#D05"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#D05"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 輸入至可見反應",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "E01",
+      "group": "人物造型及材質",
+      "label": "造型比例與關節",
+      "weight": 3,
+      "requirement": "R05",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r05",
+      "scenario": "造型比例與關節",
+      "evidence": [],
+      "remaining": "motion 05–17 比例可讀轉向硬 ／ motion 04–35 比例關節未完整目視",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 3,
+          "current": 3,
+          "record": "evidence/gameplay-quality/r6/ruby.json#E01"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#E01"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "同一街道以兩個授權人物做對照",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "E02",
+      "group": "人物造型及材質",
+      "label": "衣物、皮膚及眼髮受光",
+      "weight": 3,
+      "requirement": "R05",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r05",
+      "scenario": "衣物、皮膚及眼髮受光",
+      "evidence": [],
+      "remaining": "motion 04–07 衣褶受光偏平 ／ motion 無眼髮近景",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#E02"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#E02"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "對照描邊、自然材質與下載角色",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "E03",
+      "group": "人物造型及材質",
+      "label": "腳底陰影與場景融合",
+      "weight": 2,
+      "requirement": "R05",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r05",
+      "scenario": "腳底陰影與場景融合",
+      "evidence": [],
+      "remaining": "motion 05–07 陰影仍似浮滑 ／ motion 13–16 腳影浮動未證",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": 2,
+          "current": 2,
+          "record": "evidence/gameplay-quality/r6/ruby.json#E03"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#E03"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "量鞋底與投影落點",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "E04",
+      "group": "人物造型及材質",
+      "label": "遠近景及創角一致性",
+      "weight": 2,
+      "requirement": "R05",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r05",
+      "scenario": "遠近景及創角一致性",
+      "evidence": [],
+      "remaining": "motion 無創角對比 ／ motion 創角未涵蓋",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/ruby.json#E04"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#E04"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 遠近景及創角一致性",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "F01",
+      "group": "核心穩定性及效能",
+      "label": "載入、轉鏡、跨區幀時間",
+      "weight": 2,
+      "requirement": "R06",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r06",
+      "scenario": "載入、轉鏡、跨區幀時間",
+      "evidence": [],
+      "remaining": "短片非幀時量測 ／ 短片非幀時量測",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/ruby.json#F01"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#F01"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 載入、轉鏡、跨區幀時間",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "F02",
+      "group": "核心穩定性及效能",
+      "label": "20 分鐘及恢復",
+      "weight": 1,
+      "requirement": "R06",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r06",
+      "scenario": "20 分鐘及恢復",
+      "evidence": [],
+      "remaining": "20 分鐘未驗 ／ 20 分鐘未驗",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/ruby.json#F02"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#F02"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 20 分鐘及恢復",
+      "previousRating": null,
+      "currentRating": null
+    },
+    {
+      "id": "F03",
+      "group": "核心穩定性及效能",
+      "label": "實體 iPhone Safari",
+      "weight": 2,
+      "requirement": "R06",
+      "status": "UNVERIFIED",
+      "previous": null,
+      "current": null,
+      "delta": null,
+      "reference": "docs/reference-gameplay-analysis.md#r06",
+      "scenario": "實體 iPhone Safari",
+      "evidence": [],
+      "remaining": "真機未驗 ／ 真機未驗",
+      "reviewers": [
+        {
+          "id": "ruby",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/ruby.json#F03"
+        },
+        {
+          "id": "opal",
+          "previous": null,
+          "current": null,
+          "record": "evidence/gameplay-quality/r6/opal.json#F03"
+        }
+      ],
+      "environment": [],
+      "confidence": "NONE",
+      "next": "錄製及覆核 實體 iPhone Safari",
+      "previousRating": null,
+      "currentRating": null
+    }
+  ],
+  "scope": "R6 盲審以瀏覽器 1× 連續播放、時間樣本及輸入追蹤進行。opal 未能連續目視而全數保留。0 指有兩票支持的已計分下限，不能解讀為實測品質。R5 最新有兩票的樣本 26.0/100、覆蓋 74/100。",
+  "verifiedEffects": [
+    "倒車樹冠遮擋實測 13 幀 → 0 幀，兩人仍見車後盲區。",
+    "E→F 直行及奔跑皆無清晰優勢，轉用另一來源全身動捕。",
+    "NPC 倒地手撐有分歧，向樹滑動待修正。"
+  ],
+  "formalAcceptance": "UNVERIFIED, no formal 2-vote score. Not comparable to R5."
+}

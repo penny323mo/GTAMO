@@ -22,7 +22,7 @@ export type Parked=Group & {
  colliders:Obstacle[]
  nearest(person:Vec3,scene:Pick<Physics,'sight'>):CurbTarget|undefined
  restoreDamage(seed:number,damage:number):boolean
- driveSample():Group|undefined
+ driveSample(door?:boolean):Group|undefined
  take(seed:number):CurbDrive|undefined
  park(pose:CurbPose,support?:ParkSupport):boolean
  readonly active?:CurbDrive
@@ -167,12 +167,13 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  // Keep one material set alive: disposing the last WebGPU pipeline user
  // after parking evicts the programs that the next ride will need again.
  let sample:ReturnType<typeof driveModel>|undefined
- root.driveSample=()=>{
+ root.driveSample=door=>{
    if(disposed)return
    if(!sample){
      const car=rides.find(r=>r.vehicle.kind==='car')
      if(car)sample=driveModel(curbTarget(car),f,marks.geometry)
    }
+   if(door)sample?.primeDoor()
    return sample?.root
  }
  root.nearest=(person,scene)=>last=disposed||active?undefined:accessible(rides,person,scene)
@@ -191,7 +192,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    const r=rides.find(item=>item.vehicle.seed===seed)
    if(!r)return
    const target=curbTarget(r,last?.seed===seed?last.distance:0,last?.seed===seed?last.door:undefined)
-   active=driveModel(target,f,marks.geometry,sample?.geometryOf)
+   active=driveModel(target,f,marks.geometry,sample?.geometryOf,sample?.buffers)
    if(r.support)resume(active,r.support)
    selected=r;last=undefined
    r.tier=-1;r.ink=0

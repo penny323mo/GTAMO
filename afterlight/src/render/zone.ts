@@ -250,6 +250,48 @@ export class Waterfront extends Group{
     this.removeFromParent();this.clear()
   }
 }
+function makeStreet(source:View,kernel:RoadKernel,materials:Surfaces,roma:Zone['roma'],resident:boolean,waterfront?:Waterfront){
+  const street=new Avenue(source,kernel,materials,roma?romaWay:undefined,resident,waterfront?.islets,!!roma?.west)
+  if(waterfront)for(const lamp of waterfront.straits.lamps){
+    if(Math.abs(lamp.x-source.x)<226&&Math.abs(lamp.z-source.z)<226)street.lamps.push(lamp)
+  }
+  if(waterfront)for(const lamp of waterfront.yards.lamps){
+    if(Math.abs(lamp.x-source.x)<226&&Math.abs(lamp.z-source.z)<226)street.lamps.push(lamp)
+  }
+  if(roma)street.lamps.push(...roma.furnish.lamps)
+  return street
+}
+function makeBlock(source:View,view:View,roma:Zone['roma'],waterfront?:Waterfront){
+  const {buildings,roads}=source.district
+  const ordinary=waterfront?buildings.filter(b=>!waterfront.claimed.has(b.id)):roma?.ordinary??buildings
+  const block=createFootprintBlock(ordinary,roads,{x:view.x,z:view.z},waterfront?.customFronts)
+  // Keep the three tower parcels with their always-mounted facades.
+  // The detailed block already supplies its own walls while in range.
+  for(const {solid,walls} of waterfront?.homeWalls??[]){
+    if(block.solids.some(b=>b.id===solid.id))continue
+    block.solids.push(solid)
+    block.colliders.push(...walls)
+  }
+  return block
+}
+
+// Outside the permanent district the old batch still covers the player.
+// Build off-scene, then switch the horizon, geometry and physics together.
+export function* stageOutside(view:View,kernel:RoadKernel,materials:Surfaces,waterfront:Waterfront,commit:(next:Zone)=>void){
+  const roma=view.district.roads.some(r=>r.id===romaWay)?waterfront.roma:undefined
+  const street=makeStreet(view,kernel,materials,roma,false,waterfront)
+  let block:RenderBatch['block']|undefined,attached=false
+  try{
+    yield
+    block=makeBlock(view,view,roma,waterfront)
+    yield
+    const next=new Zone(view,kernel,materials,true,undefined,waterfront,{street,block})
+    attached=true
+    commit(next)
+  }finally{
+    if(!attached){street.dispose();block?.dispose()}
+  }
+}
 export class Zone extends Group {
   street:Avenue
   block:ReturnType<typeof createFootprintBlock>
@@ -259,7 +301,7 @@ export class Zone extends Group {
   readonly waterfront?:Waterfront
   private readonly cached:boolean
   data:View
-  constructor(view:View,kernel:RoadKernel,materials:Surfaces,street=true,resident?:View,waterfront?:Waterfront){
+  constructor(view:View,kernel:RoadKernel,materials:Surfaces,street=true,resident?:View,waterfront?:Waterfront,prepared?:RenderBatch){
     super()
     this.data=view
     if(street&&resident&&coversView(resident,view))this.resident=resident
@@ -269,25 +311,9 @@ export class Zone extends Group {
       this.waterfront=waterfront
       if(roads.some(r=>r.id===romaWay))this.roma=waterfront.roma
     }else if(street&&roads.some(r=>r.id===romaWay))this.roma=createRomaSection(buildings,materials)
-    const build=():RenderBatch=>{
-      const street=new Avenue(source,kernel,materials,this.roma?romaWay:undefined,!!this.resident,this.waterfront?.islets,!!this.roma?.west)
-      if(this.waterfront)for(const lamp of this.waterfront.straits.lamps){
-        if(Math.abs(lamp.x-source.x)<226&&Math.abs(lamp.z-source.z)<226)street.lamps.push(lamp)
-      }
-      if(this.waterfront)for(const lamp of this.waterfront.yards.lamps){
-        if(Math.abs(lamp.x-source.x)<226&&Math.abs(lamp.z-source.z)<226)street.lamps.push(lamp)
-      }
-      if(this.roma)street.lamps.push(...this.roma.furnish.lamps)
-      const ordinary=this.waterfront?buildings.filter(b=>!this.waterfront!.claimed.has(b.id)):this.roma?.ordinary??buildings
-      const block=createFootprintBlock(ordinary,roads,{x:view.x,z:view.z},this.waterfront?.customFronts)
-      // Keep the three tower parcels with their always-mounted facades.
-      // The detailed block already supplies its own walls while in range.
-      for(const {solid,walls} of this.waterfront?.homeWalls??[]){
-        if(block.solids.some(b=>b.id===solid.id))continue
-        block.solids.push(solid)
-        block.colliders.push(...walls)
-      }
-      return {street,block}
+    const build=():RenderBatch=>prepared??{
+      street:makeStreet(source,kernel,materials,this.roma,!!this.resident,this.waterfront),
+      block:makeBlock(source,view,this.roma,this.waterfront)
     }
     const batch=this.waterfront&&this.resident?this.waterfront.residentBatch(source,build):build()
     this.street=batch.street;this.block=batch.block

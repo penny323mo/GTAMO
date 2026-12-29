@@ -1,0 +1,160 @@
+{
+  "clips": {
+    "stride": [
+      "authorC1/walk.mp4",
+      "authorD1/walk.mp4"
+    ],
+    "punch": [
+      "chainA1/chain.mp4",
+      "chainB1/chain.mp4"
+    ],
+    "doors": [
+      "transferA1/transfer.mp4",
+      "transferB2/transfer.mp4"
+    ],
+    "drive": [
+      "hybridRide2/drive.mp4",
+      "massCorner21/drive.mp4"
+    ]
+  },
+  "recordings": {
+    "authorC1/walk.mp4": {
+      "build": "3fd6bb8a4d7a55c208b6",
+      "sha256": "c1bd6e3250049c968ef714480b4d3dc31a88c28d444db93b7a7ca5993ce8d5ad",
+      "engine": "chromium",
+      "trigger": "walk",
+      "figure": "casual",
+      "mode": "C"
+    },
+    "authorD1/walk.mp4": {
+      "build": "3fd6bb8a4d7a55c208b6",
+      "sha256": "084ddec9a2cf879651310d00ccce0651b114b76501e78008a86afdf77946037a",
+      "engine": "chromium",
+      "trigger": "walk",
+      "figure": "casual",
+      "mode": "D"
+    },
+    "chainA1/chain.mp4": {
+      "build": "d4660a88070087980d5d",
+      "sha256": "8b7981449355f19db92a7de3c91ca760263b2f70a5522491d6a620cc7335582a",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "casual",
+      "mode": "C"
+    },
+    "chainB1/chain.mp4": {
+      "build": "3fd6bb8a4d7a55c208b6",
+      "sha256": "170ae6164157cb10e979cf109e89c7d91f8805dade1f6f758fa54b8c78f4f1d4",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "casual",
+      "mode": "C"
+    },
+    "transferA1/transfer.mp4": {
+      "build": "adb83acc922a1f4a75fe",
+      "sha256": "3b274fa10ca4a02f68645edb1ef175580d0264e9238ed38a3e8b81ff764f6b0b",
+      "engine": "chromium",
+      "trigger": "transfer",
+      "figure": "casual",
+      "mode": "C",
+      "car": "sprung"
+    },
+    "transferB2/transfer.mp4": {
+      "build": "d4660a88070087980d5d",
+      "sha256": "180b0823fb806227e2d4e9b52d0c7e6c1c27290258d7ddb2f1f6fa7b939c8d0d",
+      "engine": "chromium",
+      "trigger": "transfer",
+      "figure": "casual",
+      "mode": "C",
+      "car": "sprung"
+    },
+    "hybridRide2/drive.mp4": {
+      "build": "6920c2184a29b95e5a8d",
+      "sha256": "49e84bb029582d26b64b79be57904c76393b1aea41401ddf93871dad9c4af94d",
+      "engine": "chromium",
+      "trigger": "drive",
+      "figure": "casual",
+      "mode": "C",
+      "car": "hybrid"
+    },
+    "massCorner21/drive.mp4": {
+      "build": "3a80060f425477f49bea",
+      "sha256": "220ec56960b6e6b1e8145ab84e6a8149a33549b75c86a05918f68057ad678fc1",
+      "engine": "chromium",
+      "trigger": "drive",
+      "figure": "casual",
+      "mode": "C",
+      "car": "sprung"
+    }
+  },
+  "blindAssignments": {
+    "basil": {
+      "stride-T.mp4": [
+        "authorC1/walk.mp4",
+        "c1bd6e3250049c968ef714480b4d3dc31a88c28d444db93b7a7ca5993ce8d5ad"
+      ],
+      "stride-V.mp4": [
+        "authorD1/walk.mp4",
+        "084ddec9a2cf879651310d00ccce0651b114b76501e78008a86afdf77946037a"
+      ],
+      "punch-T.mp4": [
+        "chainA1/chain.mp4",
+        "8b7981449355f19db92a7de3c91ca760263b2f70a5522491d6a620cc7335582a"
+      ],
+      "punch-V.mp4": [
+        "chainB1/chain.mp4",
+        "170ae6164157cb10e979cf109e89c7d91f8805dade1f6f758fa54b8c78f4f1d4"
+      ],
+      "doors-T.mp4": [
+        "transferA1/transfer.mp4",
+        "3b274fa10ca4a02f68645edb1ef175580d0264e9238ed38a3e8b81ff764f6b0b"
+      ],
+      "doors-V.mp4": [
+        "transferB2/transfer.mp4",
+        "180b0823fb806227e2d4e9b52d0c7e6c1c27290258d7ddb2f1f6fa7b939c8d0d"
+      ],
+      "drive-T.mp4": [
+        "hybridRide2/drive.mp4",
+        "49e84bb029582d26b64b79be57904c76393b1aea41401ddf93871dad9c4af94d"
+      ],
+      "drive-V.mp4": [
+        "massCorner21/drive.mp4",
+        "220ec56960b6e6b1e8145ab84e6a8149a33549b75c86a05918f68057ad678fc1"
+      ]
+    },
+    "cedar": {
+      "stride-L.mp4": [
+        "authorC1/walk.mp4",
+        "c1bd6e3250049c968ef714480b4d3dc31a88c28d444db93b7a7ca5993ce8d5ad"
+      ],
+      "stride-R.mp4": [
+        "authorD1/walk.mp4",
+        "084ddec9a2cf879651310d00ccce0651b114b76501e78008a86afdf77946037a"
+      ],
+      "punch-L.mp4": [
+        "chainA1/chain.mp4",
+        "8b7981449355f19db92a7de3c91ca760263b2f70a5522491d6a620cc7335582a"
+      ],
+      "punch-R.mp4": [
+        "chainB1/chain.mp4",
+        "170ae6164157cb10e979cf109e89c7d91f8805dade1f6f758fa54b8c78f4f1d4"
+      ],
+      "doors-L.mp4": [
+        "transferA1/transfer.mp4",
+        "3b274fa10ca4a02f68645edb1ef175580d0264e9238ed38a3e8b81ff764f6b0b"
+      ],
+      "doors-R.mp4": [
+        "transferB2/transfer.mp4",
+        "180b0823fb806227e2d4e9b52d0c7e6c1c27290258d7ddb2f1f6fa7b939c8d0d"
+      ],
+      "drive-L.mp4": [
+        "hybridRide2/drive.mp4",
+        "49e84bb029582d26b64b79be57904c76393b1aea41401ddf93871dad9c4af94d"
+      ],
+      "drive-R.mp4": [
+        "massCorner21/drive.mp4",
+        "220ec56960b6e6b1e8145ab84e6a8149a33549b75c86a05918f68057ad678fc1"
+      ]
+    }
+  }
+}

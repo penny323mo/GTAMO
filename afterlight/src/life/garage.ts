@@ -99,7 +99,7 @@ export class Garage{
     this.towing=true
     try{
       if(!available||!clear(v,available))return {...refused,blocked:true}
-      const pose={...serviceBay,speed:0,steer:0,impact:0}
+      const pose={...serviceBay,speed:0,steer:0,impact:0,limping:false}
       if(Object.keys(pose).some(k=>!Object.getOwnPropertyDescriptor(v,k)?.writable))return refused
       Object.assign(v,pose)
       this.wallet.cash-=before.towFee

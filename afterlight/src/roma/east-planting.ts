@@ -1,3 +1,4 @@
+import {warmOnArrival} from '../render/arrival-view.ts'
 import {Color,DoubleSide,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Sphere,Vector3} from 'three'
 import type {Obstacle} from '../sim/physics.ts'
 import {treeModel,sprayTexture} from './furnish-trees.ts'
@@ -14,6 +15,7 @@ export function planting(root:Group,colliders:Obstacle[]){
   const leaf=new InstancedMesh(inner,new MeshStandardMaterial({vertexColors:true,side:DoubleSide,
     roughness:.94,envMapIntensity:.22,alphaMap:leafMask,alphaTest:.35}),row.length)
   wood.name='east:gallery-trunk';leaf.name='east:gallery-leaf'
+  warmOnArrival(wood,leaf)
   const mat=new Matrix4(),scale=new Vector3(),shade=new Color()
   row.forEach(([x,z,size],i)=>{
     mat.makeRotationY(-1.5+Math.cos(i*1.69)*.38)

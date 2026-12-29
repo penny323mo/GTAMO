@@ -1,0 +1,196 @@
+{
+  "reviewer": "opal",
+  "labels": [
+    "L",
+    "V"
+  ],
+  "note": "Lead transcription from reviewer messages. Notes condensed. Original scale and abstentions preserved. Browser playback with timeline samples only.",
+  "rows": {
+    "A01": [
+      null,
+      null,
+      "motion 04–08 步態近似"
+    ],
+    "A02": [
+      null,
+      null,
+      "motion 06–31 跑無穩健差異"
+    ],
+    "A03": [
+      null,
+      null,
+      "motion 10–16 起停需連續目視"
+    ],
+    "A04": [
+      null,
+      null,
+      "motion 13–16 上半身僵"
+    ],
+    "A05": [
+      null,
+      null,
+      "motion 04–07 重心未證"
+    ],
+    "A06": [
+      null,
+      null,
+      "motion 13–16 腳底滑未證"
+    ],
+    "A07": [
+      null,
+      null,
+      "motion 04–07 上下身不明"
+    ],
+    "A08": [
+      null,
+      null,
+      "motion 29–31 跳躍近似未跨越"
+    ],
+    "A09": [
+      null,
+      null,
+      "motion 10及35 待機未驗"
+    ],
+    "B01": [
+      null,
+      null,
+      "lens 20–25 加速需目視"
+    ],
+    "B02": [
+      null,
+      null,
+      "lens 24–27 停車需目視"
+    ],
+    "B03": [
+      null,
+      null,
+      "lens 16–23 低速轉向，高速未測"
+    ],
+    "B04": [
+      null,
+      null,
+      "lens 20–27 側滑無證"
+    ],
+    "B05": [
+      null,
+      null,
+      "lens 20–30 懸掛重心未證"
+    ],
+    "B06": [
+      null,
+      null,
+      "lens 00–30 撞擊未能判"
+    ],
+    "B07": [
+      null,
+      null,
+      "lens 26–30 倒車未完整泊位"
+    ],
+    "B08": [
+      null,
+      null,
+      "lens 00–30 只一款車"
+    ],
+    "B09": [
+      null,
+      null,
+      "lens 10–13 上車需連續目視"
+    ],
+    "C01": [
+      null,
+      null,
+      "floor 04–17 轉體需目視"
+    ],
+    "C02": [
+      null,
+      null,
+      "floor 04–17 支撐需目視"
+    ],
+    "C03": [
+      null,
+      null,
+      "floor 04–17 落空需目視"
+    ],
+    "C04": [
+      null,
+      null,
+      "floor 05–07 及 15–16 格擋閃避有錄到"
+    ],
+    "C05": [
+      null,
+      null,
+      "floor 16–17 受擊方向未證"
+    ],
+    "C06": [
+      null,
+      null,
+      "floor 06.2–09.2 V 倒地伸展手撐較 L 清但向樹滑"
+    ],
+    "C07": [
+      null,
+      null,
+      "floor 10–17 連擊未完整"
+    ],
+    "D01": [
+      null,
+      null,
+      "motion 04–35 跟隨未環視"
+    ],
+    "D02": [
+      null,
+      null,
+      "lens 13–30 手動未覆蓋"
+    ],
+    "D03": [
+      null,
+      null,
+      "lens 26–30 V 清晰 L 樹冠遮擋，V 仍後方盲區"
+    ],
+    "D04": [
+      null,
+      null,
+      "motion 06–31 模擬觸控死區未測"
+    ],
+    "D05": [
+      null,
+      null,
+      "CSV 全段原速未能目視"
+    ],
+    "E01": [
+      null,
+      null,
+      "motion 04–35 比例關節未完整目視"
+    ],
+    "E02": [
+      null,
+      null,
+      "motion 無眼髮近景"
+    ],
+    "E03": [
+      null,
+      null,
+      "motion 13–16 腳影浮動未證"
+    ],
+    "E04": [
+      null,
+      null,
+      "motion 創角未涵蓋"
+    ],
+    "F01": [
+      null,
+      null,
+      "短片非幀時量測"
+    ],
+    "F02": [
+      null,
+      null,
+      "20 分鐘未驗"
+    ],
+    "F03": [
+      null,
+      null,
+      "真機未驗"
+    ]
+  },
+  "decision": "播放器已 1× 播完，Mac 鎖屏無法持續目視。人物沒有可辨優勢，V 倒車較清晰，倒地伸展較明顯，未足以評級。"
+}

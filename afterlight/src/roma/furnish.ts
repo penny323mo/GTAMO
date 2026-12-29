@@ -8,7 +8,7 @@ import type {Obstacle} from '../sim/physics.ts'
 import {furnishingPlan} from './furnish-layout.ts'
 import type {FurnishingKind,FurnishingOptions,Location} from './furnish-layout.ts'
 import {Form} from './furnish-form.ts'
-import {trunkProfile} from '../render/tree-lens.ts'
+import {crownProfile,trunkProfile} from '../render/tree-lens.ts'
 import {hardware,enamelTexture,enamelUV} from './furnish-hardware.ts'
 import {treeModel,sprayMaps,barkRelief} from './furnish-trees.ts'
 
@@ -156,7 +156,11 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
   for(const [variant,poses] of trees){
     const tree=treeModel(variant,variant===3)
     const addLens=trunkProfile(tree.trunk)
-    for(const pose of poses)addLens(pose.collider,pose.transform)
+    const addCrown=crownProfile([tree.inner,tree.sprays,tree.outer])
+    for(const pose of poses){
+      addLens(pose.collider,pose.transform)
+      addCrown(pose.collider,pose.transform)
+    }
     const suffix=':'+variant
     register('bark'+suffix,tree.trunk,timber,poses,182,true)
     register('shoots'+suffix,tree.twigs,timber,poses,15,false)

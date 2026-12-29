@@ -43,7 +43,7 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
   }
   if(drive){
     driveReadout(drive.speed)
-    el('bodywork').textContent='車況 '+Math.round(100*(1-drive.damage))+'%'
+    el('bodywork').textContent='車況 '+Math.round(100*(1-drive.damage))+'%'+(drive.limping?' · 慢駛':'')
   }
   const hp=el('condition')
   hp.hidden=!!drive||(!s.hostiles&&s.hp>=s.maxHp)

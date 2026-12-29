@@ -1,6 +1,6 @@
 import {Vector3,type PerspectiveCamera} from 'three'
 import type {Obstacle} from '../sim/physics.ts'
-import {indexSolids,intersects,type Solid} from './chase.ts'
+import {indexSolids,nearSolids,intersects,type Solid} from './chase.ts'
 import {cameraTrees} from './tree-lens.ts'
 
 type Car=Readonly<{x:number;z:number;yaw:number}>
@@ -126,7 +126,7 @@ export class ExitCamera{
         this.items=items;this.extra=extra
         const m=this.car
         const close=(b:Solid)=>Math.abs(b.x-m.x)<b.reachX+14&&Math.abs(b.z-m.z)<b.reachZ+14
-        this.boxes=indexSolids(items).concat(indexSolids(extra)).filter(close)
+        this.boxes=nearSolids(items,extra,m,14)
         this.trees=indexSolids(cameraTrees(items)).filter(close)
         this.plan(to,look)
       }

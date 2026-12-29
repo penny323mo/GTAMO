@@ -2,6 +2,7 @@ import {
  AnimationClip,AnimationMixer,Group,LoopOnce,Object3D,Quaternion,Vector3,QuaternionKeyframeTrack,VectorKeyframeTrack
 } from 'three'
 import {ringBones,ringKeys} from './boxing-keys.ts'
+import {combatRig} from './combat-rig.ts'
 import {hookMeta,hookKeys} from './bodyhook-keys.ts'
 import {PunchTake} from './punch-take.ts'
 import {punchClips,punchKeys} from './punch-keys.ts'
@@ -69,10 +70,12 @@ export function boxingPlayer(){
  * The reach solver gets final say on the knuckles, cover hand and toes at
  * impact. Neck and head are not part of those kinematic chains. */
 export function boxingLayer(actor:Body){
+ const binding=combatRig(actor)
+ if(!binding)return
+ const joints=binding
  const player=boxingPlayer(),take=new PunchTake(player.landmarks)
  const trunk=new Quaternion(),source=new Quaternion(),target=new Quaternion(),local=new Quaternion()
  const a=new Quaternion(),b=new Quaternion(),axis=new Vector3(1,0,0)
- const joints=ringBones.map(name=>actor.root.getObjectByName(name)!)
  const elbow=new Vector3(),wrist=new Vector3(),shaft=new Vector3()
  const armFrame=new Quaternion(),forward=new Vector3(0,0,1)
  // Transport the recorded elbow plane to the reach solver's arm axis.

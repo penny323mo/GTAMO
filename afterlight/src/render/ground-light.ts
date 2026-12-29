@@ -87,6 +87,22 @@ class Contour {
       if(j>1){idx[this.indices++]=first;idx[this.indices++]=first+j-1;idx[this.indices++]=first+j}
     }
   }
+  // Compile the tint/UV projection variant in the same one-pixel passes as
+  // the real scene. A zero-area first triangle is enough to bind the buffers.
+  prepare(draw:()=>void){
+    const m=this.mesh
+    if(!this.data){
+      this.grow(3)
+      m.geometry.setDrawRange(0,3)
+    }
+    const owner=m.parent,visible=m.visible
+    if(!owner)this.source.parent?.add(m)
+    m.visible=true
+    try{draw()}finally{
+      m.visible=visible
+      if(!owner)m.removeFromParent()
+    }
+  }
   update(){
     const source=this.source
     this.mesh.visible=false
@@ -126,6 +142,26 @@ export class ContactPools {
   private dark=0
   private wet=0
   constructor(scene:Object3D){scene.add(this.contact,this.spill)}
+  // Daylight skips the tinted lamp draws. Leaving the kerb also switches
+  // shadows from clipped ground to an instanced plane. Use the existing
+  // scissored arrival passes for the actual materials, maps and shader flags.
+  prepareDusk(draw:()=>void){
+    const {contact,spill}=this
+    const count=contact.count,active=contact.visible,visible=spill.visible
+    try{
+      if(!active&&count){
+        contact.visible=true;contact.count=1
+      }
+      if(spill.count)return draw()
+      if(!spill.instanceColor)spill.setColorAt(0,new Color())
+      spill.count=1;spill.visible=true
+      try{this.contours[1].prepare(draw)}finally{
+        spill.count=0;spill.visible=visible
+      }
+    }finally{
+      contact.count=count;contact.visible=active
+    }
+  }
   begin(night:number,wet:number){
     this.dark=night;this.wet=wet
     this.parked.length=this.lit.length=0

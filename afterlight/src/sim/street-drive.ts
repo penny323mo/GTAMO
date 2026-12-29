@@ -1,0 +1,147 @@
+import {CompliantContact} from './compliant-contact.ts'
+import {SprungMass} from './sprung-mass.ts'
+import {AxleBody,saloon,shaft} from './axle-dynamics.ts'
+import {applyImpact,type DriverInput,type Motor} from './motor.ts'
+import type {VehicleSupport} from './vehicle-support.ts'
+import type {Physics} from './physics.ts'
+import type {View} from '../world/stream.ts'
+import {clamp} from '../world/types.ts'
+import {walkFloor} from '../world/walks.ts'
+import {stickSteering} from './stick-steering.ts'
+import {wrap} from './walk.ts'
+
+export function driveFloor(x:number,z:number,deck:number){
+  const local=walkFloor(x,z)
+  return local!==undefined&&Math.abs(local-deck)<.36?local:deck
+}
+
+// The existing sweep resolves translation. Remove velocity into the actual
+// blocked direction while retaining tangential motion and a damped yaw impulse.
+export function resolveSweep(s:AxleBody,yaw:number,width:number,length:number,
+    dx:number,dz:number,actual:{x:number;z:number;normalLoss:number;turnBlocked?:boolean},dt:number,x=0,z=0){
+  const clipped=Math.max(0,Math.hypot(dx,dz)-Math.hypot(actual.x,actual.z))
+  const lost=Math.max(actual.normalLoss,clipped)/dt
+  s.normalImpulse=0
+  if(actual.turnBlocked)s.r=0
+  if(lost<.005)return 0
+  const ox=actual.x-dx,oz=actual.z-dz,len=Math.hypot(ox,oz)
+  if(len<1e-8)return 0
+  const nX=ox/len,nZ=oz/len,sn=Math.sin(yaw),cs=Math.cos(yaw)
+  const along=nX*sn+nZ*cs,side=nX*cs-nZ*sn
+  const into=Math.max(0,-s.u*along-s.v*side)
+  if(!into)return 0
+  const lever=.5*(width*clamp(side*4,-1,1)*along-length*clamp(along*4,-1,1)*side)
+  // Crushing the front absorbs rebound. A plastic contact also spends a
+  // finite friction impulse on tangential slip, without killing a glancing
+  // slide along a wall. Gear selection belongs to the pedals, not rebound.
+  const crush=clamp((into-3)/15,0,1)
+  const rebound=into>3?into*.04*(1-crush):0
+  const impulse=(into+rebound)/(1/saloon.mass+lever*lever/saloon.inertia)
+  const slip=along*s.v-side*s.u
+  if(s.contact&&into>2.3){
+    const fraction=clamp(Math.hypot(actual.x,actual.z)/Math.hypot(dx,dz),0,1)
+    s.contact.hit(s,yaw,along,side,lever,into,slip,fraction,dt,x+actual.x,z+actual.z)
+    return lost
+  }
+  const friction=.4*crush*impulse/saloon.mass
+  const tangent=slip-clamp(slip,-friction,friction)
+  s.normalImpulse=impulse
+  if(s.sprung){
+    // Sub-millimetre solver skin corrections at a blocked stop transmit
+    // no wheel torque to the body. Preserve a genuine lateral scrape.
+    const moved=Math.hypot(actual.x,actual.z)
+    const atRest=s.contact&&moved<.001&&into<.20&&Math.abs(slip)<.025
+    s.sprung.accept(atRest?0:moved/Math.hypot(dx,dz))
+    s.sprung.strike(impulse,along,side,into)
+  }
+  // Preserve rolling/parking contact at low load, where imposing static
+  // friction would consume drive while pulling away from an adjacent car.
+  s.u+=along*(into+rebound)+side*(slip-tangent)
+  s.v+=side*(into+rebound)-along*(slip-tangent)
+  // Distribute a corner hit through the deformable bumper. Some angular
+  // impulse remains visible as yaw, brake dive and suspension roll.
+  const yawKick=lever*impulse/saloon.inertia
+  s.r=s.r*(1-.65*crush)+yawKick*(1-crush)+.47*crush*Math.tanh(yawKick)
+  const pulse=.056*crush*saloon.com*impulse
+  s.pitchRate-=along*pulse/saloon.pitchInertia
+  s.rollRate+=side*pulse/saloon.rollInertia
+  if(Math.abs(s.u)<.025)s.u=0
+  if(Math.abs(s.v)<.025)s.v=0
+  return lost
+}
+
+/** Optional occupied-car solver. Motor owns the clock and damage. The same
+ * Physics instance performs static sweeps. No additional world.step here. */
+export class StreetDrive {
+  private support:VehicleSupport
+  body=new AxleBody()
+  wet=0
+  private lastX=0
+  private lastZ=0
+  private lastYaw=0
+  private constrained=false
+  private readonly sprung:boolean
+  private readonly yielding:boolean
+  private readonly compliant:boolean
+  private readonly articulated:boolean
+  constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'){
+    this.articulated=mode==='articulated'
+    this.support=support;this.compliant=mode==='compliant'||this.articulated
+    this.yielding=mode==='crush'||this.compliant
+    this.sprung=mode==='sprung'||this.yielding
+  }
+  step(m:Motor,physics:Physics,cmd:DriverInput,dt:number,view:Pick<View,'district'|'altitude'>,
+      clearTurn?:(v:Motor,yaw:number)=>boolean){
+    if(Math.abs(dt-1/60)>1e-8)throw Error('車輛物理需要固定 60 Hz 步進')
+    if(m.ride!==this.body||Math.abs(m.y-this.body.y)>.75||Math.hypot(m.x-this.lastX,m.z-this.lastZ)>2){
+      this.constrained=false
+      const b=this.body=m.ride=new AxleBody()
+      if(this.sprung)b.sprung=new SprungMass(this.yielding,this.articulated?{physics,m}:undefined)
+      if(this.compliant)b.contact=new CompliantContact()
+      b.y=m.y;b.u=m.speed;b.steer=m.steer;b.spin=m.distance/b.radius;b.travel.fill(m.distance)
+    }else if(Math.abs(m.speed-this.body.u)>.001||Math.abs(m.yaw-this.lastYaw)>.001||
+        Math.hypot(m.x-this.lastX,m.z-this.lastZ)>.001){
+      // Traffic and MarineMotion may reject or shorten the previous move.
+      // Never restore rejected velocity or a stale yaw on the next tick.
+      this.body.u=m.speed;this.body.v=this.body.r=this.body.throttle=0
+      this.body.contact?.cancel()
+    }
+    const b=this.body
+    this.support.tyreHeights(m,view,b)
+    const max=.59/(1+.071*Math.abs(b.u))
+    const steer=stickSteering('car',b.base,max,b.u,b.steer,cmd.right??0,dt)
+    // Only after a genuine veto, check if the geometry still needs straight
+    // wheels. Repeatedly generating and discarding cornering force would
+    // consume all starting torque when reversing along a parallel vehicle.
+    const predicted=(b.u||cmd.forward||0)*Math.tan(steer)*dt/b.base
+    this.constrained=!!(this.constrained&&predicted&&clearTurn&&!clearTurn(m,m.yaw+predicted))
+    m.steer=b.steer=this.constrained?0:steer
+    const request=shaft(b,cmd,dt,m.damage,m.limping)
+    if(m.limping&&m.impact>0&&!cmd.forward)request.braking=true
+    const grade=b.advance(request,1.04-.49*clamp(this.wet,0,1),dt)
+    b.contact?.step(b,m.x,m.z,m.yaw,dt)
+    if(m.limping)b.u=clamp(b.u,-2.5,4)
+    let turn=b.r*dt
+    if(turn&&clearTurn&&!clearTurn(m,m.yaw+turn)){
+      // A blocked parking turn must not accumulate the sideways velocity
+      // of a yaw that never took place. Let the driver back out straight.
+      turn=0;b.r=0
+      if(b.u<2.6&&Math.abs(b.v)<1.5){b.v=0;this.constrained=true}
+    }
+    const mid=m.yaw+turn*.5,sn=Math.sin(mid),cs=Math.cos(mid)
+    const dx=(b.u*sn+b.v*cs)*dt,dz=(b.u*cs-b.v*sn)*dt
+    const step=b.u*dt
+    const delta={x:dx,y:step*grade,z:dz}
+    const actual=physics.move(m,delta,undefined,{width:m.width,length:m.length,
+      yaw:m.yaw+turn,fromYaw:m.yaw,grade})
+    const lost=resolveSweep(b,mid,m.width,m.length,dx,dz,actual,dt,m.x,m.z)
+    if(lost>0)applyImpact(m,lost)
+    m.x+=actual.x;m.z+=actual.z
+    if(!actual.turnBlocked)m.yaw=wrap(m.yaw+turn)
+    const along=actual.x*sn+actual.z*cs
+    b.rollWheels(along,actual.x*cs-actual.z*sn,actual.turnBlocked?0:turn,!!cmd.handbrake)
+    m.distance+=along
+    m.speed=b.u
+    this.lastX=m.x;this.lastZ=m.z;this.lastYaw=m.yaw
+  }
+}

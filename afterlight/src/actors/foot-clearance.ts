@@ -56,6 +56,51 @@ export class FootClearance{
     }
   }
 
+  /** A glancing impact has two headings. The controller still aims at the
+   * door, but the hips and feet follow the measured slide along the panel.
+   * Do not infer a turn from a head-on stop or a distant obstacle. */
+  tangent(yaw:number,dx:number,dz:number,prior:number){
+    const u=Math.sin(yaw),v=Math.cos(yaw),d=Math.hypot(dx,dz)
+    for(let i=0;i<this.count;i++){
+      const {nx,nz,gap}=this.planes[i]
+      if(gap>.47||nx*u+nz*v<.28)continue
+      if(d<.0006)return prior
+      if(Math.abs(nx*dx+nz*dz)>.24*d||dx*u+dz*v<.06*d)continue
+      const sign=nx*dz-nz*dx>0?1:-1
+      const x=-sign*nz,z=sign*nx
+      return Math.atan2(x*v-z*u,x*u+z*v)
+    }
+    return 0
+  }
+
+  /** Constrain a freely rotating link on its real sphere. The endpoint
+   * may include the shoe tip offset. Keep the link length and its tangent
+   * direction even when a door spans the entire leap. Model-space metres. */
+  arc(axis:{x:number;y:number;z:number},x:number,z:number,radius:number,margin:number,u:number,v:number,sx:number,sz:number){
+    let changed=false
+    for(let i=0;i<this.count;i++){
+      const {nx,nz,gap}=this.planes[i]
+      const a=(nx*v-nz*u)*sx,b=(nx*u+nz*v)*sz
+      const d=Math.hypot(a,b),limit=(gap-margin*d-a*x-b*z)/(d*radius)
+      if(limit>=1)continue
+      const dx=a/d,dz=b/d,dot=dx*axis.x+dz*axis.z
+      if(dot<=limit)continue
+      const cap=Math.max(-.999,limit),tangent=1-dot*dot
+      if(tangent<1e-9){
+        // A perfectly horizontal link can point straight into the side.
+        // Its projected tangent vanishes, so fold it towards the ground.
+        axis.x=dx*cap;axis.z=dz*cap;axis.y=-Math.sqrt(1-cap*cap)
+      }else{
+        const k=Math.sqrt((1-cap*cap)/tangent)
+        axis.x=dx*cap+(axis.x-dx*dot)*k
+        axis.y*=k
+        axis.z=dz*cap+(axis.z-dz*dot)*k
+      }
+      changed=true
+    }
+    return changed
+  }
+
   /** The GLB sole ranges from -62 to +197 mm, up to 58 mm either
    * side of the ankle. Include room for toe roll and the heel counter.
    * Prefer a shorter stride over pushing a knee through its partner. */

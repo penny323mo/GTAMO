@@ -1,4 +1,6 @@
 import {Vector3} from 'three'
+import {openingJab,type Exchange} from './exchange.ts'
+import {combination} from './exchange-sequence.ts'
 import {boxingLayer} from './boxing-player.ts'
 import {createKickMotion} from './kick-contact.ts'
 import type {EncounterPose} from '../life/encounters-pose.ts'
@@ -14,11 +16,13 @@ type Arms=readonly {arm:Arm,leg:Chain,s:number}[]
 /** The simulation owns the striking side and the hit window. All movement is
  * sampled from that same timeline, including replays and skipped draw ticks.
  * Coordinates are in the rig frame (+Z forward, -X on the right). */
-export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3){
+export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:Exchange){
   const j=actor.joints,hips=j.pelvis!,spine=j.spine!,chest=j.chest!,head=j.head!
   const point=new Vector3()
   const targeted=createKickMotion(actor,arms,kick)
-  const boxing=j['hand.R']?.name==='RightHand'?boxingLayer(actor):undefined
+  const boxing=boxingLayer(actor)
+  const jab=boxing&&captures?openingJab(actor,captures):undefined
+  const series=boxing&&captures?.sequence?combination(actor,captures.sequence):undefined
   const rear=arms.find(a=>a.s<0)!.leg
   const scale=new Vector3(),result={side:-1,pitch:0,advance:0,lift:0,plant:0,raise:0}
   return function strike(p:Attack){
@@ -56,15 +60,16 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3){
     const cue=p.contact,standard=heavy?1.008:.955
     // A passerby's shoulders swing away during the first turn. Aim the
     // opening straight at the sternum without extending forward reach.
+    const intercept=counter?cue?.counterAim:undefined
     const opening=cue&&!cue.engaged&&!heavy&&!body
     let reach=standard,level=body?1.086:heavy?1.424:1.37,step=0,progress=0,close=0
     if(cue){
-      const depth=body?(waist[cue.variant??-1]??.2):cue.engaged?.221:.124
+      const depth=intercept?.depth??(body?(waist[cue.variant??-1]??.2):cue.engaged?.221:.124)
       const gap=(cue.gap-depth)/scale.z
       reach=Math.min(boundary,clamp(gap,.422,1.48))
-      const chestHeight=cue.engaged?1.342:opening?1.235:1.326
+      const chestHeight=intercept?.level??(cue.engaged?1.342:opening?1.235:1.326)
       level=body?clamp((1.086+cue.rise)/scale.y,.924,1.32):
-        clamp((chestHeight+cue.rise)/scale.y,1.094,opening?1.4:1.454)
+        clamp((chestHeight+cue.rise)/scale.y,1.094,intercept?1.546:opening?1.4:1.454)
       // At close quarters the shoulder must stop short of its own wrist.
       close=1-smooth(.43,.78,reach)
       const extension=reach-standard
@@ -97,17 +102,23 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3){
     }
     if(cue)take?.support(rear,actor.motion?.speed??0,result.lift)
     take?.torso(actor,anchor)
+    const recorded=series?.start(p,anchor,rear,result.lift)?series:undefined
+    const openingTake=!body&&!heavy&&jab?.start(p,anchor)?jab:undefined
     const collar=side<0?j['clavicle.R']:j['clavicle.L']
     if(collar)rotate(collar,0,dir*(.285*extend-.073*coil),dir*-.086*extend)
     for(const {s,arm} of arms){
       const lead=(s<0?.071:-.012)*ready
       if(s===side){
-        const stroke=take?.extension(extend)??extend
+        const normal=take?.extension(extend)??extend
+        const stroke=openingTake?.reach(normal)??normal
         // A direct opening jab, then a longer cross on the other side.
         const arc=body?.137*cut:heavy?.046*Math.sin(Math.PI*extend):0
         point.set(s*(mix(.172+.051*coil,opening?.03:.051,stroke)+arc),
           mix(1.418-.049*coil-.124*cut,level,stroke),mix(.259-.056*coil,reach,stroke)+lead)
         const flare=take?.fist(point)??0
+        const plane=boxing?.elbowPlane(s)
+        if(plane){openingTake?.arm(point,plane,true);recorded?.hand(point,plane,true)}
+        if(intercept)point.x=mix(point.x,intercept.x/scale.x,extend)
         const pitch=mix(1.14,body?-.098:.07,stroke)
         if(cue){
           // Carry the glove with the step, then extend from that guard.
@@ -119,16 +130,18 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3){
           point.y=Math.min(point.y,arm.chain.start.y+.082+.36*stroke**3+.09*(take?.ready??0))
         }
         point.z=Math.min(point.z,boundary)
-        arm.reach(point,pitch,.99,.406+(aimed?.2*anchor:.2)*coil+arc*5+.33*dip+flare,-s*(.16+.37*stroke+.47*dip),undefined,boxing?.elbowPlane(s))
+        arm.reach(point,pitch,.99,.406+(aimed?.2*anchor:.2)*coil+arc*5+.33*dip+flare,-s*(.16+.37*stroke+.47*dip),undefined,plane)
       }else{
         point.set(s*(.174+.037*drive),1.443-.036*drive,.262+(travel+.036)*drive+step*progress+.029*coil+lead)
         take?.guard(point)
+        const plane=boxing?.elbowPlane(s)
+        if(plane){openingTake?.arm(point,plane,false);recorded?.hand(point,plane,false)}
         if(cue){
           arm.chain.capture()
           point.z=Math.max(point.z,arm.chain.start.z+.216)
         }
         point.z=Math.min(point.z,boundary)
-        arm.reach(point,1.21,.98,take?.98:.408,-s*.18,undefined,boxing?.elbowPlane(s))
+        arm.reach(point,1.21,.98,take?.98:.408,-s*.18,undefined,plane)
       }
     }
     boxing?.resolve(p)

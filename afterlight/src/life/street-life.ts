@@ -1,3 +1,4 @@
+import type {ExchangeOptions} from '../actors/exchange.ts'
 import type {ExitSpace} from './exit-space.ts'
 import type {DuelTurns} from './duel-turns.ts'
 import {surface} from '../world/street.ts'
@@ -13,7 +14,7 @@ import type {ContactPools} from '../render/ground-light.ts'
 import {createNpcEncounterPose as createEncounterPose} from '../actors/npc-impact.ts'
 import {turnResident,holdResidentTurn,finishResidentTurn,faceResident} from '../actors/npc-pivot.ts'
 import type {EncounterPose} from './encounters.ts'
-import { contacts,type Walker,type Driver } from './contacts.ts'
+import { contacts,turnClips,type Walker,type Driver } from './contacts.ts'
 import { approaching,Hail } from './hail.ts'
 import { Motor } from '../sim/motor.ts'
 import type { Walker as Player } from '../sim/walk.ts'
@@ -77,7 +78,9 @@ export class StreetLife {
   private readonly furniture:Wayfinding
   private disposed=false
 
-  constructor(scene:Object3D,circuit:Edge[],parked:readonly ParkedVehicle[]=[]) {
+  readonly exchange?:ExchangeOptions
+  constructor(scene:Object3D,circuit:Edge[],parked:readonly ParkedVehicle[]=[],exchange?:ExchangeOptions) {
+    this.exchange=exchange
     this.circuit=circuit
     this.parked=parked.slice()
     this.scene=scene
@@ -106,9 +109,23 @@ export class StreetLife {
       this.parked.push(pose)
     }
   }
-  doorFree(x:number,y:number,z:number,own?:Motor,sweep?:ExitSpace){
+  // The active traffic lists are already local to the loaded district.
+  readonly clearTurn=(v:Motor,yaw:number)=>{
+    for(const c of this.parked)if(c!==v&&!c.seated&&turnClips(v,yaw,c))return false
+    const sim=this.traffic
+    if(sim){
+      for(const c of sim.cars)if(turnClips(v,yaw,c))return false
+      for(const p of sim.people)if(turnClips(v,yaw,p))return false
+    }
+    for(const p of this.formerDrivers)if(turnClips(v,yaw,p))return false
+    return true
+  }
+  doorFree(x:number,y:number,z:number,own?:Motor,sweep?:ExitSpace,reclaim?:number){
+    // The newly built Motor is a different object from the stored traffic proxy.
+    // Ignore precisely the car being picked up, not other overlapping proxies.
+    const returning=reclaim===undefined?undefined:this.relocated.get(reclaim)
     const clear=(car:ParkedVehicle)=>{
-      if(car===own)return true
+      if(car===own||car===returning)return true
       if(sweep?.vehicle(car))return false
       if(Math.abs(car.y-y)>1.6)return true
       const dx=x-car.x,dz=z-car.z,s=Math.sin(car.yaw),c=Math.cos(car.yaw)
@@ -241,7 +258,7 @@ export class StreetLife {
     const motor=this.claim(c,e.model,physics)
     motor.door=1
     e.model.root.userData.unoccupied=true
-    this.displaced.add(new DriverEscape(motor,e.person,physics,this.driverFloor))
+    this.displaced.add(new DriverEscape(motor,e.person,physics,this.driverFloor,this.exchange))
     return {motor,model:e.model}
   }
   cancelHail(){
@@ -417,7 +434,7 @@ export class StreetLife {
       person.pose({time:poseTime,speed:p.speed,action:hit&&p.action==='walk'?'idle':p.action,ground,
         crossing,reacting:!!response,impact:hit})
       turnResident(person,browsing,ground)
-      if(response&&!entry.overlay)entry.overlay=createEncounterPose(person)
+      if(response&&!entry.overlay)entry.overlay=createEncounterPose(person,this.exchange)
       entry.overlay?.apply(Math.min(.15,Math.max(0,time-entry.last)),response,undefined,ground)
       if(response)finishResidentTurn(person)
       entry.last=time

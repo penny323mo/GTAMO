@@ -1,0 +1,122 @@
+{
+  "clips": {
+    "motion": [
+      "stripE24/shuttle.mp4",
+      "stripF24/shuttle.mp4"
+    ],
+    "lens": [
+      "squareCompliant23/crash.mp4",
+      "fixedRear24/crash.mp4"
+    ],
+    "floor": [
+      "guardFloor24/grounding.mp4",
+      "guardRise24/grounding.mp4"
+    ]
+  },
+  "recordings": {
+    "stripE24/shuttle.mp4": {
+      "build": "c2c7c40ec980fb2c8960",
+      "sha256": "b584d38d1e24ba2e86e11652eef04af315c8d59ef146197e4e589d97809922e2",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "casual",
+      "mode": "E"
+    },
+    "stripF24/shuttle.mp4": {
+      "build": "c2c7c40ec980fb2c8960",
+      "sha256": "7a87121f53ad0218822caacf85c929f8edaf5f8ed3c2853e5febd4adf016318f",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "casual",
+      "mode": "F"
+    },
+    "squareCompliant23/crash.mp4": {
+      "build": "b68f5865680503d8dbd7",
+      "sha256": "67b8f9a906c255cc9c78e2493df50a7b1951d3fd577806db28a1b3d71a83262d",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "casual",
+      "mode": "E",
+      "car": "compliant"
+    },
+    "fixedRear24/crash.mp4": {
+      "build": "c2c7c40ec980fb2c8960",
+      "sha256": "52bf8613c18d546f4fce00f014b2599a4a613cefa2893455865146b09c691121",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "casual",
+      "mode": "F",
+      "car": "compliant"
+    },
+    "guardFloor24/grounding.mp4": {
+      "build": "315e2de784a56fd66576",
+      "sha256": "c98295cb17d6dd921eeda75c4998699244e92cfaa1329f60709bf3d3d0ef6415",
+      "engine": "chromium",
+      "trigger": "grounding",
+      "figure": "casual",
+      "mode": "F"
+    },
+    "guardRise24/grounding.mp4": {
+      "build": "315e2de784a56fd66576",
+      "sha256": "2cf6f01bdea4d8b269a6a522f537fd9e1b94fdd2e71822a01f6959c9925cec4a",
+      "engine": "chromium",
+      "trigger": "grounding",
+      "figure": "casual",
+      "mode": "F"
+    }
+  },
+  "blindAssignments": {
+    "ruby": {
+      "motion-Z.mp4": [
+        "stripE24/shuttle.mp4",
+        "b584d38d1e24ba2e86e11652eef04af315c8d59ef146197e4e589d97809922e2"
+      ],
+      "motion-H.mp4": [
+        "stripF24/shuttle.mp4",
+        "7a87121f53ad0218822caacf85c929f8edaf5f8ed3c2853e5febd4adf016318f"
+      ],
+      "lens-Z.mp4": [
+        "squareCompliant23/crash.mp4",
+        "67b8f9a906c255cc9c78e2493df50a7b1951d3fd577806db28a1b3d71a83262d"
+      ],
+      "lens-H.mp4": [
+        "fixedRear24/crash.mp4",
+        "52bf8613c18d546f4fce00f014b2599a4a613cefa2893455865146b09c691121"
+      ],
+      "floor-Z.mp4": [
+        "guardFloor24/grounding.mp4",
+        "c98295cb17d6dd921eeda75c4998699244e92cfaa1329f60709bf3d3d0ef6415"
+      ],
+      "floor-H.mp4": [
+        "guardRise24/grounding.mp4",
+        "2cf6f01bdea4d8b269a6a522f537fd9e1b94fdd2e71822a01f6959c9925cec4a"
+      ]
+    },
+    "opal": {
+      "motion-L.mp4": [
+        "stripE24/shuttle.mp4",
+        "b584d38d1e24ba2e86e11652eef04af315c8d59ef146197e4e589d97809922e2"
+      ],
+      "motion-V.mp4": [
+        "stripF24/shuttle.mp4",
+        "7a87121f53ad0218822caacf85c929f8edaf5f8ed3c2853e5febd4adf016318f"
+      ],
+      "lens-L.mp4": [
+        "squareCompliant23/crash.mp4",
+        "67b8f9a906c255cc9c78e2493df50a7b1951d3fd577806db28a1b3d71a83262d"
+      ],
+      "lens-V.mp4": [
+        "fixedRear24/crash.mp4",
+        "52bf8613c18d546f4fce00f014b2599a4a613cefa2893455865146b09c691121"
+      ],
+      "floor-L.mp4": [
+        "guardFloor24/grounding.mp4",
+        "c98295cb17d6dd921eeda75c4998699244e92cfaa1329f60709bf3d3d0ef6415"
+      ],
+      "floor-V.mp4": [
+        "guardRise24/grounding.mp4",
+        "2cf6f01bdea4d8b269a6a522f537fd9e1b94fdd2e71822a01f6959c9925cec4a"
+      ]
+    }
+  }
+}

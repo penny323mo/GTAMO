@@ -1,18 +1,25 @@
 import {Matrix4,Quaternion,Sphere,Vector3,type Bone,type SkinnedMesh} from 'three'
 import {absorbHit,reactHand,reactionTake,rollBody} from './reaction-take.ts'
+import {fistReaction} from './exchange-sequence.ts'
+import {receiveBlow} from './exchange.ts'
+import {npcFloorTake,type NpcImpactOptions} from './npc-floor-take.ts'
 import {takeRebound} from './throw-response.ts'
 import {createEncounterPose,type EncounterCarry} from './encounter-pose.ts'
 import {Chain,clamp,mix,rotate,smooth,type Body} from './encounter-pose-ik.ts'
 import type {GroundSample} from './locomotion.ts'
 import {moves,pose,type EncounterPose} from '../life/encounters-pose.ts'
+export type {NpcImpactOptions} from './npc-floor-take.ts'
 
 /** A resident is held at the point of contact by Traffic. Move the articulated
  * body around its feet, never the route, collision origin or mesh scale. */
-export function createNpcEncounterPose(actor:Body){
-  const normal=createEncounterPose(actor),bones=actor.joints
+export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
+  const floorTake=npcFloorTake(actor,options)
+  const normal=createEncounterPose(actor,options),bones=actor.joints
+  const fists=normal.sequence?fistReaction(actor,normal.sequence):undefined
+  const knockback=receiveBlow(actor,normal.sampleTake)
   const hip=bones.pelvis!,spine=bones.spine!,chest=bones.chest!,head=bones.head!
   const frame=hip.parent! as SkinnedMesh
-  const standing=frame.boundingSphere,fallen=new Sphere(new Vector3(0,.79,-.36),1.53)
+  const standing=frame.boundingSphere,fallen=new Sphere(new Vector3(0,.79,-.36),floorTake.sample?1.59:1.53)
   const limbs=(['L','R'] as const).map(side=>{
     const s=side==='L'?1:-1
     const arm=new Chain(frame,bones[`shoulder.${side}`]!,bones[`elbow.${side}`]!,bones[`hand.${side}`]!)
@@ -73,7 +80,7 @@ export function createNpcEncounterPose(actor:Body){
     applied=false
   }
   function reset(){
-    restore();normal.reset();entering=false;recoilTime=-1;previous=undefined
+    restore();floorTake.reset?.();normal.reset();entering=false;recoilTime=-1;previous=undefined
     takeRebound(frame);prop=undefined;lastHit=-1
   }
 
@@ -93,7 +100,7 @@ export function createNpcEncounterPose(actor:Body){
     lastHit=p?.action==='hit'?p.phase:-1
     const prior=previous
     previous=carry?undefined:p
-    if(previous?.action!=='down')entering=false
+    if(previous?.action!=='down'){entering=false;floorTake.reset?.()}
     if(carry||!p||p.action!=='hit'&&p.action!=='down'){
       recoilTime=-1
       return normal.apply(dt,p,carry)
@@ -106,10 +113,14 @@ export function createNpcEncounterPose(actor:Body){
     // belongs to the new reaction. Never advance into an unseen attack.
     const tick=1/60
     let reaction=dt
-    if(prior?.action==='strike'&&prior.stage==='windup'&&p.phase===0&&dt>=2*tick-1e-7){
+    if(prior?.action==='strike'&&p.phase===0&&dt>=2*tick-1e-7){
       const [lead,active,out]=moves.reply
-      const age=prior.stagePhase*lead+Math.round(dt/tick)-1
-      if(age<lead){
+      const age=prior.phase*(lead+active+out)+Math.round(dt/tick)-1
+      // The returning resident can be caught during the recovery step.
+      // On a slow display account for the last unshown step before the
+      // guard captures its incoming pose, exactly as on a 60 Hz display.
+      const returning=p.blow&&prior.contact&&'reply' in prior.contact&&age<lead+active+out
+      if(age<lead||returning){
         normal.apply(dt-tick,{...prior,...pose('strike',prior.yaw,age,lead,active,out)})
         reaction=tick
       }
@@ -132,6 +143,18 @@ export function createNpcEncounterPose(actor:Body){
     const t=prop?.kind==='bin'?.265+.735*phase:phase
     const u=cover?clamp((recoilTime-contactTicks)/(contactTicks/p.activeEnd-contactTicks)):
       p.stage==='recovery'?clamp(p.stagePhase):0
+    if(down&&floorTake.sample){
+      for(const item of saved)item.base.copy(item.bone.quaternion)
+      start.copy(hip.position)
+      if(!floorTake.sample(t,u,floor,ground))return
+      const angle=floorTake.angle(t,u)
+      fallen.center.set(-.36*Math.sin(angle),.79,-.36*Math.cos(angle)).add(floorTake.offset)
+      frame.boundingSphere=fallen
+      last.copy(hip.position)
+      for(const item of saved)item.written.copy(item.bone.quaternion)
+      applied=true
+      return
+    }
     // Keep the actual contact pose while the normal layer releases its
     // guard. Blending toward its moving arms here drops both wrists to
     // the waist only to lift them back to the chest as the fall takes over.
@@ -193,6 +216,8 @@ export function createNpcEncounterPose(actor:Body){
     // Absorb the impulse at the hips before returning to the guard. The
     // high hand stays at the temple while the near arm covers the flank.
     if(cover)hip.position.z-=.149*shock+.042*fold
+    const punch=cover&&!p.blow&&fists?.begin(side,!!p.bodyHook,t,u)
+    const strong=cover&&p.blow&&knockback.yieldBody(p.blow,t,u,side)
     if(drop)hip.position.y=mix(hip.position.y,supportHeight()+floorY,drop)
     const reach=down?smooth(.039,.20,t)*(1-smooth(.553,.977,u)):0
     for(const {s,leg,arm,palm,grip} of limbs){
@@ -214,6 +239,8 @@ export function createNpcEncounterPose(actor:Body){
         target.z+=.156*fold
       }
       if(take)reactHand(take,target,s,side,t,u,down)
+      if(punch)fists!.hand(target,s)
+      if(strong)knockback.hands(target,s,side)
       if(brace)target.lerp(pole.set(x,.038+floor(ground,x,z),z),brace)
       q.copy(arm.rotation).slerp(palm,brace)
       // Ease into extension so the elbow doesn't snap straight near the
@@ -232,5 +259,5 @@ export function createNpcEncounterPose(actor:Body){
     for(const item of saved)item.written.copy(item.bone.quaternion)
     applied=true
   }
-  return {apply,measure:normal.measure,reset,dispose:reset}
+  return {apply,measure:normal.measure,takes:normal.takes,floorStatus:floorTake.status,reset,dispose:reset}
 }

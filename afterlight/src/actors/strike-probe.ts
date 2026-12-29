@@ -1,3 +1,4 @@
+import {figureSurface} from './figure-adapter.ts'
 // Optional diagnostics for captured QA runs. Never drives hit registration.
 // Compare the actual skinned fist, in metres, to the actual resident triangles.
 import {Box3,Triangle,Vector3,type SkinnedMesh} from 'three'
@@ -53,17 +54,17 @@ export function strikeProbe(actor:Body,npc:Body,p?:EncounterPose,other?:Encounte
     j[k]!.getWorldPosition(new Vector3()).toArray()
   const hand=(p?.offhand||p?.action==='counter'?'Left':'Right')+'Hand'
   const knuckle=actor.root.getObjectByName(hand+'Middle1')?.getWorldPosition(new Vector3())
-  const skin=actor.root.getObjectByName('BodySkin') as SkinnedMesh|undefined
+  const skin=figureSurface(actor.root,'BodySkin')
   const target=j.pelvis?.parent as SkinnedMesh|undefined
   const live=(p?.action==='strike'||p?.action==='counter')&&p.stage==='active'
   const surface=live&&knuckle&&skin?.isSkinnedMesh&&target?.isSkinnedMesh?
     measure(skin,target,hand,knuckle):undefined
-  const shoe=actor.root.getObjectByName('Trainers') as SkinnedMesh|undefined
+  const shoe=figureSurface(actor.root,'Trainers')
   const foot=actor.joints[p?.offhand?'foot.L':'foot.R']
   const kick=p?.action==='kick'&&p.stage==='active'&&shoe?.isSkinnedMesh&&foot&&target?.isSkinnedMesh?
     measure(shoe,target,hand,foot.getWorldPosition(new Vector3()),'torso'):undefined
   const guarded=p?.action==='guard'&&p.stage==='active'
-  const receiver=guarded?skin:actor.root.getObjectByName('Polo') as SkinnedMesh|undefined
+  const receiver=guarded?skin:figureSurface(actor.root,'Polo')
   const shell=other?.action==='strike'&&other.stage==='active'&&receiver?.isSkinnedMesh&&target?.isSkinnedMesh?
     measure(target,receiver,'RightHand',j['hand.R']!.getWorldPosition(new Vector3()),guarded?'arms':'shirt'):undefined
   // Keep both layers in replySurface when the contact recorder serialises the probe.

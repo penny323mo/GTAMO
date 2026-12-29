@@ -1,3 +1,4 @@
+import type {AxleBody} from './axle-dynamics.ts'
 import type {Object3D} from 'three'
 import {designs,type VehicleKind} from '../actors/chassis.ts'
 import {mounts} from '../actors/mounts.ts'
@@ -7,11 +8,11 @@ import {surface} from '../world/street.ts'
 import {clamp} from '../world/types.ts'
 import {walkFloor} from '../world/walks.ts'
 
-type Vehicle={x:number;y:number;z:number;yaw:number;kind:VehicleKind;steer?:number}
+type Vehicle={x:number;y:number;z:number;yaw:number;kind:VehicleKind;steer?:number;ride?:AxleBody;seated?:boolean}
 type Scene=Pick<View,'district'|'altitude'>
 type Section={x:number;z:number;y:number;dx:number;dz:number;dy:number;
   inv:number;half:number;gov:boolean;marine:boolean;road:number;paving:number}
-type Wheel={x:number;z:number;front:boolean;hub?:Object3D;rest:number;height:number;travel:number}
+type Wheel={x:number;z:number;front:boolean;hub?:Object3D;spin?:Object3D;rest:number;height:number;travel:number}
 type Rig={wheels:Wheel[];front:number;rear:number;track:number;pivot:number}
 
 /** The pose is separate from the world-space collision body. Y is the
@@ -28,7 +29,7 @@ function fit(kind:VehicleKind,root?:Object3D):Rig {
     const {x,y,z}=hub.position
     if(kind==='bike'&&front&&curb)pivot=hub.parent!.position.z
     wheels.push({x:kind==='bike'?0:x,z:kind==='bike'&&front?(curb?z+pivot:d.front):z,
-      front,hub,rest:y,height:0,travel:0})
+      front,hub,spin:hub.children.find(c=>c.name==='wheel-roll'||c.name.startsWith('wheel.')),rest:y,height:0,travel:0})
   })
   if(wheels.length!==(kind==='bike'?2:4)){
     wheels.length=0
@@ -116,9 +117,15 @@ class Contact {
   rig?:Rig
   pose={pitch:0,roll:0,y:0,grounded:false}
   x=0;z=0;level=0;ready=false
-  gx=0;gz=0
+  gx=0;gz=0;articulated=false
   restore(){
-    if(this.rig)for(const w of this.rig.wheels)if(w.hub)w.hub.position.y=w.rest
+    if(this.rig)for(const w of this.rig.wheels)if(w.hub){
+      if(this.articulated){
+        w.hub.position.set(w.x,w.rest,w.z)
+        w.hub.rotation.set(0,0,0)
+      }else w.hub.position.y=w.rest
+    }
+    this.articulated=false
   }
 }
 
@@ -136,6 +143,27 @@ export class VehicleSupport {
     if(!patch){patch=new Patch();vehicles.set(v,patch)}
     patch.near(v,view)
     return patch
+  }
+  /** Four physical wheel samples using the same cached road patch as the rig.
+   * Missing samples retain the local tangent, with measured coverage separate.
+   * Only the existing marine and street guards may approve a position. */
+  tyreHeights(v:Vehicle,view:Scene,b:AxleBody){
+    const rig=this.states.get(v)?.rig
+    if(rig?.track){
+      b.halfTrack=rig.track/2;b.front=rig.front;b.rear=rig.rear
+      b.radius=rig.wheels[0].rest
+    }
+    const patch=this.nearby(v,view),sn=Math.sin(v.yaw),cs=Math.cos(v.yaw)
+    const base=patch.level(v.x,v.z,v.y,undefined,false)??v.y,road=patch.road??patch.tangent(v)
+    b.sampleCount=0
+    for(let i=0;i<4;i++){
+      const x=i%2?b.halfTrack:-b.halfTrack,z=i<2?b.front:b.rear
+      const dx=cs*x+sn*z,dz=cs*z-sn*x
+      const expected=road?base+(road.dx*dx+road.dz*dz)*road.dy*road.inv:base
+      const y=patch.level(v.x+dx,v.z+dz,expected,road,false)
+      if(y!==undefined)b.sampleCount++
+      b.heights[i]=y??expected
+    }
   }
   /** Optional preflight for Motor.exit candidate points. Never substitute
    * the other deck, an elevated projection over open water or a sea point. */
@@ -192,7 +220,9 @@ export class VehicleSupport {
     pose.grounded=!!hits
     // If MarineMotion rejected an off-deck move, the same contact stays put
     // even when the new view has not supplied its road strips yet.
-    if(!road&&!hits&&follow&&dx*dx+dz*dz<1e-8&&Math.abs(v.y-s.level)<.002)return pose
+    const ride=v.seated?v.ride:undefined
+    if(!ride?.sprung&&s.articulated)s.restore()
+    if(!ride?.sprung&&!road&&!hits&&follow&&dx*dx+dz*dz<1e-8&&Math.abs(v.y-s.level)<.002)return pose
     const forward=clamp((fore-aft)/(leading-rear),-.22,.22)
     const across=track?clamp(side/(2*track),-.19,.19):0
     const pitch=-Math.atan(forward)
@@ -208,6 +238,15 @@ export class VehicleSupport {
     }else{
       pose.pitch=pitch;pose.roll=roll;pose.y=origin
     }
+    // An active dynamic car brings its own spring-supported pose. Keep
+    // the displayed hubs on the sampled surface as the sprung mass tilts.
+    if(ride?.sprung){
+      ride.sprung.pose(ride,pose,origin,pitch,roll,dt,wheels)
+    }else if(ride){
+      pose.pitch=pitch+clamp(ride.pitch-pitch,-.055,.055)
+      pose.roll=roll+clamp(ride.roll-roll,-.105,.105)
+      pose.y=origin+clamp(ride.y-origin,-.055,.055)
+    }
     // Rigid chassis over a non-planar kerb. The strut may travel up to
     // 45 mm without changing the wheel spin, steering or shared geometry.
     const cp=Math.cos(pose.pitch),up=cp*Math.cos(pose.roll)
@@ -215,6 +254,11 @@ export class VehicleSupport {
     const dxTilt=Math.sin(roll)*Math.cos(pitch)-Math.sin(pose.roll)*cp
     for(const w of wheels){
       const z=w.front?leading:rear
+      if(ride?.sprung){w.travel=0;continue}
+      if(ride){
+        w.travel=clamp((w.height-pose.y-Math.sin(pose.roll)*cp*w.x+Math.sin(pose.pitch)*w.z)/up,-.119,.119)
+        continue
+      }
       const residual=w.height-(origin+forward*z+across*w.x)
       const target=clamp((residual+origin-pose.y+dzTilt*z+dxTilt*w.x)/up,-.045,.045)
       w.travel=follow?w.travel+clamp(target-w.travel,-1.8*dt,1.8*dt):target
@@ -225,9 +269,21 @@ export class VehicleSupport {
   }
   apply(v:Vehicle,root:Object3D){
     const s=this.states.get(v)
-    root.position.set(v.x,s?.pose.y??v.y,v.z)
+    const offset=s?.root===root&&v.seated?v.ride?.sprung?.suspension?.offset:undefined
+    if(offset)root.position.set(v.x+offset*Math.sin(v.yaw),s?.pose.y??v.y,v.z+offset*Math.cos(v.yaw))
+    else root.position.set(v.x,s?.pose.y??v.y,v.z)
     root.rotation.set(s?.pose.pitch??0,v.yaw,s?.pose.roll??0,'YXZ')
-    if(s?.root===root&&s.rig)for(const w of s.rig.wheels)if(w.hub)w.hub.position.y=w.rest+w.travel
+    if(s?.root===root&&s.rig)for(const w of s.rig.wheels)if(w.hub){
+      w.hub.position.y=w.rest+w.travel
+      if(v.seated&&v.ride){
+        const i=(w.front?0:2)+(w.x>0?1:0)
+        if(v.ride.sprung){
+          s.articulated=true
+          v.ride.sprung.hub(w.hub,w.x,w.z,w.rest,w.height-s.pose.y,v.ride.angles[i])
+        }else w.hub.rotation.y=v.ride.angles[i]
+        if(w.spin)w.spin.rotation.x=(v.ride.travel[i]/w.rest)%(Math.PI*2)
+      }
+    }
   }
   reset(v:Vehicle){
     const s=this.states.get(v)

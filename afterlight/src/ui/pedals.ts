@@ -7,16 +7,21 @@ const reverseHold=.26
 /** The stick can drive on its own. While a pedal is held, the left thumb
  * steers independently. Do not inherit a vertical offset on pedal release. */
 export class Pedals{
+  private stick=false
   private steeringOnly=false
   private stopOnRelease=false
   private stoppedTime=0
   private wait=0
-  reset(){this.steeringOnly=this.stopOnRelease=false;this.wait=this.stoppedTime=0}
+  reset(){this.stick=this.steeringOnly=this.stopOnRelease=false;this.wait=this.stoppedTime=0}
   command(pad:Pad,speed:number,dt:number):DriverInput{
     const right=pad.right,brake=pad.down('Space'),reverse=pad.down('Reverse')
     const up=pad.down('KeyW','ArrowUp','ShiftLeft','ShiftRight'),down=pad.down('KeyS','ArrowDown')
     const forward=reverse||down?-1:up?1:0
-    const stop={right,forward:0,brake:true}
+    // A release uses the same centring rate as the turn that preceded it.
+    const keys=pad.down('KeyA','ArrowLeft','KeyD','ArrowRight')
+    if(keys||right)this.stick=!keys
+    const stick=this.stick
+    const stop={right,stick,forward:0,brake:true}
     if(pad.down('BrakeReverse')){
       this.steeringOnly=this.stopOnRelease=true
       this.wait=0
@@ -30,7 +35,7 @@ export class Pedals{
         this.stoppedTime=speed===0?this.stoppedTime+dt:0
         return stop
       }
-      return {right,forward:-1,brake:false}
+      return {right,stick,forward:-1,brake:false}
     }
     this.stoppedTime=0
     if(reverse||up||down||brake)this.steeringOnly=true
@@ -50,6 +55,6 @@ export class Pedals{
       this.wait=Math.max(0,this.wait-dt)
       return stop
     }
-    return {right,forward:axis,brake:false}
+    return {right,stick,forward:axis,brake:false}
   }
 }

@@ -5,7 +5,8 @@ import type {Motor} from '../sim/motor.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import {clamp} from '../world/types.ts'
 import {wrap} from '../sim/walk.ts'
-import {indexSolids,intersects,type Solid} from './chase.ts'
+import {leafBounds} from './tree-lens.ts'
+import {nearSolids,indexSolids,intersects,type Solid} from './chase.ts'
 
 type Car=Pick<Motor,'x'|'y'|'z'|'yaw'|'speed'|'kind'|'length'|'width'>
 type Look={yaw:number;pitch:number;chassis?:boolean}
@@ -51,14 +52,46 @@ function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:
   return tilt
 }
 
+// The tree collider is at the trunk. The canopy can project several
+// metres across the lane. Find the last point under each oriented crown
+// on the horizontal boom and keep the sightline below its lowest leaves.
+// Start before reversing lengthens the arm. No additional physics shapes.
+function canopyPitch(boxes:readonly Solid[],v:Car,yaw:number,reach:number,aim:number){
+  const dx=-Math.sin(yaw),dz=-Math.cos(yaw)
+  let pitch=1.035
+  for(const b of boxes){
+    const below=b.low-v.y-aim
+    if(below<.43||below>reach+.65)continue
+    const x=v.x-b.x,z=v.z-b.z
+    let start=0,end=reach+.65
+    const u=x*b.c-z*b.s,w=z*b.c+x*b.s
+    const du=dx*b.c-dz*b.s,dw=dz*b.c+dx*b.s
+    const side=b.w+.55,depth=b.d+.55
+    if(Math.abs(du)<1e-6){if(Math.abs(u)>side)continue}
+    else{
+      const a=(-side-u)/du,c=(side-u)/du
+      start=Math.max(start,Math.min(a,c));end=Math.min(end,Math.max(a,c))
+    }
+    if(Math.abs(dw)<1e-6){if(Math.abs(w)>depth)continue}
+    else{
+      const a=(-depth-w)/dw,c=(depth-w)/dw
+      start=Math.max(start,Math.min(a,c));end=Math.min(end,Math.max(a,c))
+    }
+    if(start>=end)continue
+    pitch=Math.min(pitch,Math.atan2(below-.32,end))
+  }
+  return Math.max(.105,pitch)
+}
+
 /** Keep the player vehicle in frame. Frame the chassis first, then select
  * a clear boom length. The manual orbit remains independent from steering. */
 export class MotorCamera{
   private items?:readonly Obstacle[]
   private extra?:readonly Obstacle[]
   private deck?:ReturnType<typeof cameraDeck>
-  private all:Solid[]=[]
   private near:Solid[]=[]
+  private crowns:Solid[]=[]
+  private leaves:Solid[]=[]
   private x=Infinity
   private z=Infinity
   private eye=new Vector3()
@@ -66,21 +99,24 @@ export class MotorCamera{
   private pitch=0
   private arm=0
   private lift=0
+  private reversePitch=0
   safe=false
-  reset(){this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
+  reset(){this.reversePitch=0;this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
   private select(items:readonly Obstacle[],extra:readonly Obstacle[],v:Car){
     if(this.items!==items||this.extra!==extra){
+      if(this.items!==items)this.crowns=indexSolids(leafBounds(items))
       this.deck=cameraDeck(items)
-      this.all=indexSolids(items).concat(indexSolids(extra))
       this.items=items;this.extra=extra;this.x=Infinity
     }
     if(Math.abs(this.x-v.x)<2&&Math.abs(this.z-v.z)<2)return
     this.x=v.x;this.z=v.z
-    this.near=this.all.filter(b=>Math.abs(b.x-v.x)<b.reachX+19&&Math.abs(b.z-v.z)<b.reachZ+19)
+    this.near=nearSolids(items,extra,v,19)
+    this.leaves=this.crowns.filter(b=>Math.abs(v.x-b.x)<b.reachX+22&&Math.abs(v.z-b.z)<b.reachZ+22)
   }
-  // Road mode has no orbit input. Only body heading and clearance can turn the boom.
-  follow(camera:PerspectiveCamera,focus:Vector3,v:Car,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0,traffic?:readonly Passing[]){
-    this.update(camera,focus,v,{yaw:v.yaw,pitch:v.kind==='bus'?.105:.078,chassis:true},items,extra,elapsed,traffic)
+  // The neutral pose is rigidly aligned with the chassis. Manual offsets
+  // are computed independently from the driver's steering and pedals.
+  follow(camera:PerspectiveCamera,focus:Vector3,v:Car,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0,traffic?:readonly Passing[],offset?:{yaw:number;pitch:number}){
+    this.update(camera,focus,v,{yaw:v.yaw+(offset?.yaw??0),pitch:(v.kind==='bus'?.105:.078)+(offset?.pitch??0),chassis:true},items,extra,elapsed,traffic)
   }
   update(camera:PerspectiveCamera,focus:Vector3,v:Car,look:Look,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0,traffic?:readonly Passing[]){
     this.select(items,extra,v)
@@ -99,7 +135,11 @@ export class MotorCamera{
     const eye=this.eye,old=camera.position
     const warm=this.arm>0&&Math.hypot(old.x-v.x,old.z-v.z)<far+4
     const yaw=warm&&!look.chassis?this.yaw+clamp(wrap(look.yaw-this.yaw),-5.6*dt,5.6*dt):look.yaw
-    const wantTilt=clamp(look.pitch+.155+.235*backing,.105,1.035)
+    // Rear visibility and passing traffic are independent controls.
+    // Smooth only the automatic parking offset, never a deliberate drag.
+    const rear=.235*backing
+    this.reversePitch=warm?this.reversePitch+clamp(rear-this.reversePitch,-.68*dt,.68*dt):rear
+    const wantTilt=clamp(look.pitch+.155+this.reversePitch,.105,1.035)
     const nominal=this.pitch-this.lift
     const requested=warm?nominal+clamp(wantTilt-nominal,-2.35*dt,2.35*dt):wantTilt
     const covered=look.chassis?shelter(this.deck,v,yaw,far):0
@@ -112,7 +152,14 @@ export class MotorCamera{
     const normalAim=height*(bike?.644:.77)+(look.chassis?(bus?.24:.32):0)
     const aim=normalAim+(height*.54-normalAim)*covered
     const low=Math.asin(clamp((2.46-height*.54)/reach,0,1))
-    const tilt=covered?Math.min(requested,wantTilt+(Math.min(wantTilt,low)-wantTilt)*covered):requested
+    // Crown boxes extend beyond their lowest clusters. They are a
+    // ceiling for *extra* elevation (parking, passing or orbit), not a
+    // reason to push the neutral road view down at each roadside tree.
+    // The original solid sweep is still mandatory at every pitch.
+    const neutral=(bus?.105:.078)+.155
+    const cap=look.chassis?Math.max(neutral,canopyPitch(this.leaves,v,yaw,reach,aim)):1.035
+    const roadTilt=covered?Math.min(requested,wantTilt+(Math.min(wantTilt,low)-wantTilt)*covered):requested
+    const tilt=cap<roadTilt&&warm?Math.max(nominal-1.05*dt,cap):Math.min(roadTilt,cap)
     const attempt=(a:number,elevation:number,max:number,soft=false,full=false)=>{
       const sn=Math.sin(a),cs=Math.cos(a),rise=Math.sin(elevation),range=Math.cos(elevation)
       const relative=a-v.yaw
@@ -159,7 +206,7 @@ export class MotorCamera{
     // steering and the original static-solid camera authoritative. If a
     // canopy caps the arc, hold the last clear angle instead of snapping.
     if(traffic?.length||this.lift){
-      const target=(trafficPitch(traffic??[],v,yaw,reach,aim,tilt)-tilt)*(1-covered)
+      const target=Math.max(0,Math.min(cap,trafficPitch(traffic??[],v,yaw,reach,aim,tilt))-tilt)*(1-covered)
       const smooth=(target-this.lift)*(1-Math.exp(-dt*11))
       const lift=warm?Math.min((1-covered)*(1.035-tilt),this.lift+clamp(smooth,-.74*dt,1.27*dt)):target
       if(lift>.0001&&attempt(yaw,tilt+lift,reach,warm,true)){

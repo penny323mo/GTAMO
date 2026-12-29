@@ -50,3 +50,28 @@ export function trunkProfile(mesh:BufferGeometry){
     })))
   }
 }
+
+// The arbor mesh leans over the road, often well outside its trunk-centred
+// canopy proxy. Reuse its instancing transform, without adding physics walls.
+const crowns=new WeakMap<Obstacle,Obstacle>()
+export function leafBounds(items:readonly Obstacle[]){
+ const result:Obstacle[]=[]
+ for(const item of items){
+  const box=crowns.get(item)
+  if(box)result.push(box)
+ }
+ return result
+}
+export function crownProfile(parts:BufferGeometry[]){
+ const box=parts.map(g=>{
+  if(!g.boundingBox)g.computeBoundingBox()
+  return g.boundingBox!
+ }).reduce((a,b)=>a.union(b),parts[0].boundingBox!.clone())
+ const mid=box.min.clone().lerp(box.max,.5),size=box.max.clone().sub(box.min)
+ return (item:Obstacle,matrix:Matrix4)=>{
+  const e=matrix.elements
+  const centre=mid.clone().applyMatrix4(matrix)
+  crowns.set(item,{x:centre.x,z:centre.z,base:e[13]+box.min.y*e[5],height:size.y*e[5],
+    width:size.x*Math.hypot(e[0],e[2]),depth:size.z*Math.hypot(e[8],e[10]),yaw:Math.atan2(-e[2],e[0])})
+ }
+}

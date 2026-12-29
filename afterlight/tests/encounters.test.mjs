@@ -308,3 +308,17 @@ test('walking out of retaliation range releases the route even before the immedi
  step([n]);assert.equal(game.hud.hostiles,0)
  assert.equal(game.holds(n.id),false);assert.equal(game.hud.hp,100)
 })
+
+for(const edge of ['punch','counter'])for(const delay of [20,21]){
+ test('the last visible counter beat accepts '+edge+' and expires on the next tick: '+delay,t=>{
+   const {game,step}=setup(t),n=person(25,1.05)
+   provoke(step,[n]);awaitReply(game,step,n)
+   step([n],{guard:true},22)
+   assert.equal(game.hud.canCounter,true)
+   step([n],{},delay)
+   assert.equal(game.hud.canCounter,delay===20)
+   step([n],{[edge]:true})
+   assert.equal(game.playerPose?.action==='counter',delay===20)
+   assert.equal(game.hud.canCounter,false)
+ })
+}

@@ -75,6 +75,7 @@ export class DoorExit{
   private readonly level=new Quaternion()
   private readonly centre=new Vector3()
   private readonly support=new Vector3()
+  private readonly runner=new Vector3()
   private readonly motor:Car
   private readonly actor:Body
   private readonly plant
@@ -90,6 +91,8 @@ export class DoorExit{
     if(vehicle){
       vehicle.getWorldQuaternion(this.frame)
       vehicle.getWorldPosition(this.centre)
+      const mount=vehicle.getObjectByName('driver-seat')
+      if(mount?.parent===vehicle)this.runner.copy(mount.position).sub(new Vector3(...seat))
     }
     this.view=new ExitCamera(camera,focus,car)
     const ground=new Vector3(landing.x,landing.y,landing.z).applyQuaternion(this.level)
@@ -131,15 +134,16 @@ export class DoorExit{
     const u=clamp((.812-t)/.746)
     const turn=smooth(.84,.999,t)
     this.motion(u)
-    const x=root.position.x+seat[0]+(p.x-home.x)*turn-.082*smooth(.71,.835,t)*(1-smooth(.86,.98,t))
-    const z=root.position.z+seat[2]+(p.z-home.z)*turn
+    const fitted=1-smooth(.21,.69,t)
+    const x=root.position.x+seat[0]+this.runner.x*fitted+(p.x-home.x)*turn-.082*smooth(.71,.835,t)*(1-smooth(.86,.98,t))
+    const z=root.position.z+seat[2]+this.runner.z*fitted+(p.z-home.z)*turn
     const yaw=root.rotation.y+(p.yaw-home.yaw)*turn
     // The real seat can bank on a sloping road. Keep the supported car
     // transform until the heels clear the threshold, then stand upright.
     const settle=smooth(.784,1,t)
     this.support.set(x,p.y,z).applyQuaternion(this.level)
     this.support.x+=m.x;this.support.y+=m.y;this.support.z+=m.z
-    root.position.set(x,0,z).applyQuaternion(this.frame).add(this.centre).lerp(this.support,settle)
+    root.position.set(x,this.runner.y*fitted,z).applyQuaternion(this.frame).add(this.centre).lerp(this.support,settle)
     root.quaternion.setFromAxisAngle(up,yaw).premultiply(this.rootTurn.copy(this.frame).slerp(this.level,settle))
     const w=1-smooth(.038,.18,t)
     if(w)for(const {b,q,p} of this.inside){

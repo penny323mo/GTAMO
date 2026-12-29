@@ -1,0 +1,1 @@
+[唯一有效規格位於專案根目錄 CORE_GAMEPLAY_RECOVERY.md](../CORE_GAMEPLAY_RECOVERY.md)。

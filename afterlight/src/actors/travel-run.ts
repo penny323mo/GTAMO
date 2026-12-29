@@ -25,16 +25,24 @@ export function runningHips(landmarks:number[],drive:number,clearance=1){
  const low=mix(jog.hips.low,sprint.hips.low,drive)
  const range=mix(jog.hips.range,sprint.hips.range,drive)
  const load=Math.min(1,Math.max(0,clearance/mix(.115,.18,drive)))
- return .837+(.012+.061*load*mix(load*(3-2*load),2-load,drive))*(landmarks[2]-low)/range
+ return .835+(.023+.052*load*load*(3-2*load))*(landmarks[2]-low)/range
 }
 
 export function runTarget(){return {lift:0,z:0,pitch:0}}
-export function runningShoe(out:ReturnType<typeof runTarget>,pose:number[],j:number,drive:number,half:number){
+export function runningShoe(out:ReturnType<typeof runTarget>,pose:number[],j:number,drive:number,half:number,swing:number){
  const a=j===9?jog.left:jog.right,b=j===9?sprint.left:sprint.right
  const ankle=pose[j+7]-mix(a.ankle,b.ankle,drive)+.092
  const thigh=pose[j+9],knee=pose[j+10]
  const shin=thigh+knee
- const folded=thigh+knee*mix(2.18,2.38,drive)/mix(a.flex,b.flex,drive)
+ // Heel recovery ends as the knee swings past the support leg. Amplifying
+ // the recorded flexion through the entire swing used to bring the heel
+ // up to the seat a second time and turn forward travel into high knees.
+ const release=Math.min(1,Math.max(0,(swing-.28)/.25))
+ const recovery=1-release*release*(3-2*release)
+ // Use one sprint gain across the paired take. The later right knee peak
+ // occurs on the forward pass and must not suppress its earlier heel lift.
+ const flex=mix(a.flex,Math.min(sprint.left.flex,sprint.right.flex),drive)
+ const folded=shin+knee*(mix(2.18,2.38,drive)/flex-1)*recovery
  const leg=.409
  // Retarget the captured ankle and the two-link leg independently. The
  // latter supplies additional heel recovery on our shorter shin. Reconcile

@@ -1,4 +1,5 @@
 import {AnimationClip,AnimationMixer,Object3D,Quaternion,QuaternionKeyframeTrack,Vector3,VectorKeyframeTrack} from 'three'
+import {combatRig} from './combat-rig.ts'
 import {defenceClips,defenceKeys} from './defence-keys.ts'
 import {clamp,mix,rotate,smooth,type Arm,type Body} from './encounter-pose-ik.ts'
 import {moves,type EncounterPose} from '../life/encounters-pose.ts'
@@ -31,7 +32,7 @@ type Arms=readonly {arm:Arm;s:number}[]
 /** Only the lead has this bind pose. The mixer owns its private markers;
  * the encounter overlay writes the real skeleton once, before contact IK. */
 export function createDefence(actor:Body,arms:Arms){
- if(actor.joints['hand.R']?.name!=='RightHand')return
+ if(!combatRig(actor))return
  const j=actor.joints,pelvis=j.pelvis!,spine=j.spine!,chest=j.chest!,head=j.head!
  const markers=new Object3D()
  markers.name='ACCAD'

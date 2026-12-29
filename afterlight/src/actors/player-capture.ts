@@ -1,0 +1,327 @@
+import {Quaternion,Vector3} from 'three'
+import {captureJoints,movementTakes} from './player-takes.ts'
+import {cmuTakes} from './cmu-takes.ts'
+import {steps} from './cmu-blend.ts'
+import {authorParents,authorTakes} from './author-takes.ts'
+import type {Motion} from './locomotion.ts'
+import type {PersonState} from './person.ts'
+
+export type LocomotionMode='A'|'B'|'C'|'D'|'E'|'F'|'G'
+const takes={...movementTakes,...authorTakes,...cmuTakes}
+type Clip=keyof typeof takes
+type Key=typeof captureJoints[number]
+type Quats=Record<Key,Quaternion>
+type Links=Record<string,{origin:Vector3}>
+const quats=()=>Object.fromEntries(captureJoints.map(k=>[k,new Quaternion()])) as Quats
+const unit=new Vector3(0,-1,0),up=new Vector3(0,1,0)
+const channels=3+4*captureJoints.length
+const cache:Partial<Record<Clip,Float32Array>>={}
+function dataFor(key:Clip){
+ const decoded=cache[key]
+ if(decoded)return decoded
+ const raw=atob(takes[key].data),out=new Float32Array(raw.length/2)
+ for(let i=0;i<out.length;i++){
+  const word=raw.charCodeAt(2*i)|(raw.charCodeAt(2*i+1)<<8)
+  out[i]=((word<<16)>>16)/32767
+ }
+ return cache[key]=out
+}
+const smooth=(n:number)=>{const t=Math.max(0,Math.min(1,n));return t*t*(3-2*t)}
+const turn=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle))
+const other=captureJoints.map(k=>k.endsWith('.L')?captureJoints.indexOf((k.slice(0,-1)+'R')as Key):
+ k.endsWith('.R')?captureJoints.indexOf((k.slice(0,-1)+'L')as Key):captureJoints.indexOf(k))
+const temp=new Quaternion(),right=new Quaternion(),join=new Quaternion(),identity=new Quaternion()
+class Performance {
+ readonly position=new Vector3()
+ readonly angles=quats()
+ sample(key:Clip,fraction:number,mirror=false,loop=false){
+  const source=dataFor(key),end=source.length/channels-1,half=takes[key].split
+  const t=Math.min(1,Math.max(0,fraction))
+  const frame=half?(t<.5?half*2*t:half+(end-half)*(2*t-1)):end*t
+  const i=Math.min(end-1,Math.floor(frame)),a=i*channels,b=a+channels,f=frame-i
+  this.position.set(source[a]+(source[b]-source[a])*f,source[a+1]+(source[b+1]-source[a+1])*f,
+    source[a+2]+(source[b+2]-source[a+2])*f)
+  if(mirror)this.position.x*=-1
+  const relative=key in authorTakes||key in cmuTakes
+  // Neither native loop duplicates its first key. Distribute the remaining
+  // offset equally over the adjacent two samples on each side of the seam.
+  const seam=loop?.5*smooth(1-Math.min(frame,end-frame)/2):0
+  const tail=end*channels,sign=t<.5?1:-1
+  if(seam){
+   this.position.x+=seam*sign*(source[tail]-source[0])
+   this.position.y+=seam*sign*(source[tail+1]-source[1])
+   this.position.z+=seam*sign*(source[tail+2]-source[2])
+  }
+  for(let j=0;j<captureJoints.length;j++){
+   const k=3+4*(mirror?other[j]:j)
+   const q=this.angles[captureJoints[j]]
+   q.fromArray(source,a+k).normalize().slerp(right.fromArray(source,b+k).normalize(),f)
+   if(mirror){q.y*=-1;q.z*=-1}
+   if(seam){
+    join.fromArray(source,tail+k).normalize().multiply(right.fromArray(source,k).normalize().invert())
+    if(sign<0)join.invert()
+    q.premultiply(right.slerpQuaternions(identity,join,seam))
+   }
+   const parent:number=authorParents[j]
+   if(relative&&parent>=0)q.premultiply(this.angles[captureJoints[parent]])
+  }
+ }
+ copy(other:Performance){
+  this.position.copy(other.position)
+  for(const k of captureJoints)this.angles[k].copy(other.angles[k])
+ }
+ mix(other:Performance,t:number){
+  this.position.lerp(other.position,t)
+  for(const k of captureJoints)this.angles[k].slerp(other.angles[k],t)
+ }
+}
+// [fraction of the shortest arc into the measured take, fraction of gaze
+// lead]. Neighbouring anatomical segments share the same moving frame.
+const turnWeights=Object.fromEntries(captureJoints.map(k=>{
+ const chain=k.split('.')[0]
+ const pair=chain==='head'?[.71,0]:chain==='neck'?[.70,.21]:
+  chain==='pelvis'?[.53,.115]:chain==='spine'?[.57,.17]:chain==='ribs'?[.62,.23]:
+  chain==='thigh'||chain==='knee'?[.11,.065]:chain==='foot'||chain==='toes'?[.08,.045]:
+  chain==='chest'||chain==='clavicle'?[.68,.28]:[.54,.28]
+ return [k,pair]
+})) as Record<Key,number[]>
+
+type Event={clip:Clip;start:number;duration:number;mirror:boolean;entered:number}
+const corner=(key?:string):key is 'B9'|'B12'|'B15'|'C11'|'C14'|'C16'=>key==='B9'||key==='B12'||key==='B15'||key==='C11'||key==='C14'||key==='C16'
+
+/** Measured FK expressed in root-space bind deltas. Each actor owns its
+ * timeline. Only the immutable recording samples are shared. */
+export class PlayerCapture {
+ mode:LocomotionMode='A'
+ get nativeGround(){return this.mode==='E'||this.mode==='F'||this.mode==='G'}
+ private turning?:{id:Clip;phase:number;time:number;mirror:boolean;rate:number;sign?:number}
+ private readonly priorRoot=new Vector3()
+ private readonly priorSpeed=new Vector3()
+ private readonly travelDelta=new Vector3()
+
+ clip:Clip='B3'
+ progress=0
+ pelvisY=NaN
+ influence=0
+ readonly target=quats()
+ readonly position=new Vector3()
+ readonly contact={L:0,R:0}
+ private readonly basis=quats()
+ private readonly cycle=new Performance()
+ private readonly outgoing=new Performance()
+ private turnRun=false
+ private readonly cue=new Performance()
+ private event?:Event
+ private previous:'idle'|'walk'|'run'|undefined
+ private yaw=0
+ private rotation=0
+ private turnTime=-Infinity
+ private lastTime=NaN
+ private launchTime=-Infinity
+ constructor(links:Links){
+  // Upper and lower segments share no arbitrary rest roll. Align each
+  // bind direction with the source's canonical downward segment.
+  const direction=new Vector3()
+  const align=(key:Key,start:string,end:string)=>{
+   const a=links[start],b=links[end]
+   if(a&&b)this.basis[key].setFromUnitVectors(direction.subVectors(b.origin,a.origin).normalize(),unit)
+  }
+  for(const s of ['L','R'] as const){
+   align('thigh.'+s as Key,'thigh.'+s,'knee.'+s)
+   align('knee.'+s as Key,'knee.'+s,'foot.'+s)
+   align('shoulder.'+s as Key,'shoulder.'+s,'elbow.'+s)
+   align('elbow.'+s as Key,'elbow.'+s,'hand.'+s)
+   const middle='finger.'+s+'.Middle1'
+   if(links[middle])align('hand.'+s as Key,'hand.'+s,middle)
+   else align('hand.'+s as Key,'elbow.'+s,'hand.'+s)
+  }
+ }
+ reset(){
+  this.turning=undefined;this.priorSpeed.setScalar(0)
+  this.previous=undefined
+  this.event=undefined
+  this.launchTime=this.turnTime=-Infinity
+  this.lastTime=this.pelvisY=NaN
+  this.rotation=this.influence=this.progress=this.contact.L=this.contact.R=0
+ }
+ private trigger(clip:Clip,start:number,duration:number,mirror=false,entered=start){
+  this.outgoing.copy(this.cycle)
+  this.event={clip,start,duration,mirror,entered}
+ }
+ // The recorded B18 leap leads with the right foot. The street push-off
+ // leads left, so mirror positions and rotations together. Frame 90 is the
+ // descending contact reference. Physics supplies the world-space arc.
+ readLeap(frame:number,weight:number,heading:number){
+  this.clip='B18';this.progress=(frame-71)/38;this.influence=weight
+  this.cue.sample('B18',this.progress,true)
+  const yaw=temp.setFromAxisAngle(up,heading)
+  this.position.copy(this.cue.position).applyQuaternion(yaw)
+  this.position.y-=dataFor('B18')[(90-71)*channels+1]
+  for(const key of captureJoints)this.target[key].copy(this.cue.angles[key]).multiply(this.basis[key]).premultiply(yaw)
+ }
+ // The baked turn clips are in the moving body frame. Replaying their
+ // world heading would apply the controller's turn twice. Keep the native
+ // stride phase and transport the measured turn toward the direction of gaze.
+ private cornerPose(m:Motion,state:PersonState){
+  const travel=state.groundTravel,id=travel?.clip
+  // A direct replay has no travel clock. For equal-speed steering the
+  // acceleration lies along a chord of the velocity circle. Its projection
+  // on the arrival vector distinguishes a cut from a reversal immediately,
+  // before the visible torso has passed through the first quarter turn.
+  const velocity=this.travelDelta.subVectors(m.root,this.priorRoot)
+  velocity.y=0
+  velocity.multiplyScalar(m.elapsed?1/m.elapsed:0)
+  this.priorRoot.copy(m.root)
+  const speed=this.priorSpeed.length()
+  const dx=velocity.x-this.priorSpeed.x,dz=velocity.z-this.priorSpeed.z
+  const opposition=-(dx*this.priorSpeed.x+dz*this.priorSpeed.z)
+  this.priorSpeed.copy(velocity)
+  if(!m.elapsed||state.ready||state.reacting||state.phase!==undefined){
+   this.turning=undefined
+   return
+  }
+  let cue=this.turning
+  if(travel&&corner(id)){
+   const phase=travel.phase
+   if(!cue||cue.id!==id||phase<cue.phase||m.time-cue.time>.12){
+    // B15 turns toward +X, C16 toward -X. The direction at entry
+    // disambiguates the 180 degree wrap, even at the zero-speed crossing.
+    const mirror=id==='C16'?m.turnRate>0:id==='B15'&&m.turnRate<0
+    cue=this.turning={id,phase,time:m.time,mirror,rate:phase/m.elapsed}
+   }else{
+    if(m.time>cue.time&&phase>cue.phase)cue.rate=(phase-cue.phase)/(m.time-cue.time)
+    cue.phase=phase;cue.time=m.time
+   }
+  }else if(!travel?.phase&&m.moving&&Math.abs(m.turnRate)>2.5&&speed>.3){
+   const sign=Math.sign(m.turnRate)
+   if(!cue||cue.sign!==sign){
+    const reverse=opposition>.91*speed*Math.hypot(dx,dz)
+    const run=speed>2.85
+    const id=reverse?(run?'C16':'B15'):run?(sign>0?'C11':'C14'):(sign>0?'B9':'B12')
+    const mirror=reverse&&(run?sign>0:sign<0)
+    const rate=1/Math.max(.24,reverse?Math.PI/10.2:Math.PI/20.4)
+    cue=this.turning={id,time:m.time,phase:m.elapsed*rate,rate,mirror,sign}
+   }
+  }
+  if(!cue)return
+  const t=cue.phase+(m.time-cue.time)*cue.rate
+  if(t>=1.32){this.turning=undefined;return}
+  const weight=smooth(t/.36)*smooth((1.32-t)/.58)
+  // The B15 actor checks over the other shoulder before committing.
+  // Start at the weight change, so the look leads the requested direction.
+  const at=cue.id==='B15'?.43+.57*Math.min(t,1):Math.min(t,1)
+  this.cue.sample(cue.id,at,cue.mirror)
+  this.clip=cue.id;this.progress=at;this.influence=weight
+  const {x,y,z,w}=this.cue.angles.head
+  const look=Math.atan2(2*(x*z+y*w),1-2*(x*x+y*y))
+  const lead=Math.min(1.15,Math.max(-1.15,look))*weight
+  // Bake and runtime both use root-space bind deltas. Arms follow the
+  // clavicles' pre-turn. The lower chain keeps its own support timing.
+  for(const k of captureJoints){
+   const [amount,advance]=turnWeights[k]
+   this.cycle.angles[k].slerp(this.cue.angles[k],weight*amount)
+    .premultiply(temp.setFromAxisAngle(up,lead*advance))
+  }
+  this.cycle.position.x+=weight*.36*this.cue.position.x
+  this.cycle.position.y+=weight*.22*(this.cue.position.y-this.cycle.position.y)
+ }
+ private author(m:Motion,state:PersonState){
+  // Align first support under the left shoe. Use the original sample
+  // interval within a cycle. The controller determines travelled distance.
+  const idle=state.time*30/151-Math.floor(state.time*30/151)
+  const loop=!!state.ground||!!state.clearance
+  const walk=m.phase+7/24,run=m.phase+4/15
+  const w=walk-Math.floor(walk),r=run-Math.floor(run)
+  this.clip=m.standing?'TevyIdle':m.running?'GrabRun':'GrabWalk'
+  this.progress=m.standing?idle:m.running?r:w
+  this.influence=1
+  if(!m.activity)this.cycle.sample('TevyIdle',idle)
+  else if(this.mode==='G'){
+   const {a,b,mix}=steps(m.secondStep,m.runMix)
+   this.clip=mix<.5?a:b;this.progress=m.phase
+   this.cycle.sample(a,m.phase)
+   if(mix>0){
+    this.cue.sample(b,m.phase)
+    this.cycle.mix(this.cue,mix)
+   }
+   if(m.activity<1){
+    this.cue.sample('TevyIdle',idle)
+    this.cycle.mix(this.cue,1-m.activity)
+   }
+  }else{
+   if(m.runMix===1)this.cycle.sample('GrabRun',r,false,loop)
+   else{
+    this.cycle.sample('GrabWalk',w,false,loop)
+    if(m.runMix){
+     this.cue.sample('GrabRun',r,false,loop)
+     this.cycle.mix(this.cue,m.runMix)
+    }
+   }
+   if(m.activity<1){
+    this.cue.sample('TevyIdle',idle)
+    this.cycle.mix(this.cue,1-m.activity)
+   }
+  }
+  if(this.mode==='F'||this.mode==='G')this.cornerPose(m,state)
+  const yaw=temp.setFromAxisAngle(up,m.yawOffset)
+  this.position.copy(this.cycle.position)
+  if(this.nativeGround&&m.forward<1)this.position.z*=m.forward
+  this.position.applyQuaternion(yaw)
+  for(const key of captureJoints)this.target[key].copy(this.cycle.angles[key]).multiply(this.basis[key]).premultiply(yaw)
+ }
+ read(m:Motion,state:PersonState){
+  if(this.mode==='D'||this.nativeGround)return this.author(m,state)
+  const {time}=state,action=m.standing?'idle':m.running?'run':'walk'
+  const dt=time-this.lastTime
+  const fixed=state.phase!==undefined&&!state.lockFeet
+  if(fixed||!(dt>=0&&dt<.3))this.reset()
+  if(this.previous){
+   const prior=this.previous
+   if(prior!==action&&(!this.event||!corner(this.event.clip)||!m.moving)){
+    if(action==='idle')this.trigger(state.ready?'D3':prior==='run'?'C2':'B2',time,.34)
+    else if(prior==='idle'){
+     this.launchTime=time
+     this.trigger(m.running?'C1':'B1',time,m.running?.455:.44)
+    }else if(m.running&&time-this.launchTime<.18)this.trigger('C1',this.launchTime,.455,false,time)
+    else this.trigger(m.running?'C5':'C4',time,.425)
+   }
+   const delta=turn(m.yaw-this.yaw)
+   if(m.moving&&Math.abs(delta)>dt*1.5){
+    if(time-this.turnTime>.09||delta*this.rotation<0){
+     this.rotation=0
+     this.turnRun=prior==='run'||m.running
+    }
+    this.turnTime=time;this.rotation+=delta
+    const turnSize=Math.abs(this.rotation)
+    if(turnSize>.32){
+     const about=turnSize>Math.PI*.72,positive=this.rotation>0
+     const clip=about?(this.turnRun?'C16':'B15'):this.turnRun?(positive?'C11':'C14'):(positive?'B9':'B12')
+     if(!this.event||!corner(this.event.clip))this.trigger(clip,time,.39)
+     if(about&&this.event&&this.event.clip!==clip)this.trigger(clip,time-.1,.49,positive===this.turnRun,time)
+    }
+   }
+  }
+  this.previous=action;this.yaw=m.yaw;this.lastTime=time
+  const event=this.event
+  const base=m.standing?'B1':m.running?'C3':'B3'
+  this.clip=base;this.influence=0
+  this.progress=m.standing?0:m.phase
+  this.cycle.sample(base,this.progress)
+  if(event){
+   const t=(time-event.start)/event.duration
+   if(t>=1)this.event=undefined
+   else{
+    this.clip=event.clip
+    this.progress=t
+    const entry=smooth((time-event.entered)/.168),exit=smooth((1-t)/.46)
+    this.influence=entry*exit
+    this.cue.sample(event.clip,t,event.mirror)
+    this.cycle.mix(this.cue,exit)
+    if(entry<1)this.cycle.mix(this.outgoing,1-entry)
+   }
+  }
+  const yaw=temp.setFromAxisAngle(up,m.yawOffset)
+  this.position.copy(this.cycle.position).applyQuaternion(yaw)
+  for(const key of captureJoints)this.target[key].copy(this.cycle.angles[key]).multiply(this.basis[key]).premultiply(yaw)
+ }
+}

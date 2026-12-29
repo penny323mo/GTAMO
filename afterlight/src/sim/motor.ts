@@ -1,12 +1,27 @@
+import type {StreetDrive} from './street-drive.ts'
+import type {AxleBody} from './axle-dynamics.ts'
 import {approach,wrap,type Walker} from './walk.ts'
 import {clamp,type Position} from '../world/types.ts'
 import type {Physics} from './physics.ts'
 import {designs} from '../actors/chassis.ts'
+import {stickSteering} from './stick-steering.ts'
 import {surface} from '../world/street.ts'
 import type {View} from '../world/stream.ts'
 
 export type VehicleKind='car'|'bike'|'bus'
-export type DriverInput={forward?:number;right?:number;brake?:boolean}
+export type DriverInput={forward?:number;right?:number;brake?:boolean;stick?:boolean;handbrake?:boolean}
+export type Bodywork={damage:number;impact:number;limping?:boolean}
+/** Static geometry and moving traffic share the same impact and recovery rules.
+ * A real write-off lets the seated driver clear the carriageway at walking pace.
+ * Loading a wreck or receiving a tow does not restart its engine. */
+export function applyImpact(body:Bodywork,lost:number){
+  if(!(lost>2.3&&body.impact<=0))return 0
+  const damage=clamp((lost-2.3)**2*.004,0,1)
+  if(body.damage<1&&body.damage+damage>=1)body.limping=true
+  body.damage=clamp(body.damage+damage,0,1)
+  body.impact=.44
+  return damage
+}
 interface Chassis {width:number;length:number;roof?:number;wheelbase:number;power:number;vmax:number;steer:number}
 const chassis:Record<VehicleKind,Chassis>={
   car:{width:1.82,length:4.48,wheelbase:2.654,power:6.2,vmax:26,steer:.59},
@@ -15,7 +30,8 @@ const chassis:Record<VehicleKind,Chassis>={
 }
 export class Motor {
   x:number;y=0;z:number;yaw:number;kind:VehicleKind
-  speed=0;steer=0;distance=0;damage=0;seated=false;door=0;impact=0
+  speed=0;steer=0;distance=0;damage=0;seated=false;door=0;impact=0;limping=false
+  ride?:AxleBody
   private scene:Physics
   private spec:Chassis
   constructor(world:Physics,kind:VehicleKind,x:number,z:number,yaw:number,fit?:Pick<Chassis,'width'|'length'|'wheelbase'>){
@@ -64,40 +80,46 @@ export class Motor {
     // Use the same chord to locate the hull as to tilt it.
     return {x:this.x,y:rear.y-grade*d.rear,z:this.z,grade}
   }
-  step(cmd:DriverInput,dt:number,view?:Pick<View,'district'|'altitude'>){
+  step(cmd:DriverInput,dt:number,view?:Pick<View,'district'|'altitude'>,clearTurn?:(v:Motor,yaw:number)=>boolean,driver?:StreetDrive){
     this.door=approach(this.door,0,dt*2.6)
     this.impact=Math.max(0,this.impact-dt)
+    if(this.seated&&driver&&view&&this.kind==='car'){
+      driver.step(this,this.scene,cmd,dt,view,clearTurn)
+      return
+    }
+    this.ride=undefined
     if(!this.seated)return
     const {wheelbase,power,vmax,steer}=this.spec
     const throttle=clamp(cmd.forward??0,-1,1)
     const maxSteer=steer/(1+Math.abs(this.speed)*.071)
-    this.steer=approach(this.steer,-clamp(cmd.right??0,-1,1)*maxSteer,dt*2.3)
-    const braking=cmd.brake || this.damage>=1 || (throttle*this.speed<-.25)
+    const right=clamp(cmd.right??0,-1,1)
+    this.steer=cmd.stick?stickSteering(this.kind,wheelbase,maxSteer,this.speed,this.steer,right,dt):
+      approach(this.steer,-right*maxSteer,dt*2.3)
+    const braking=cmd.brake || (this.damage>=1&&!this.limping) || (throttle*this.speed<-.25)
     if(braking)this.speed=approach(this.speed,0,dt*12)
     else if(!throttle)this.speed=approach(this.speed,0,dt*(1.65+.007*this.speed**2))
     else {
       this.speed+=power*throttle*dt*(1-.6*this.damage)*(this.speed<0?.62:1)
-      this.speed=clamp(this.speed,-5.4,vmax*(1-.72*this.damage))
+      this.speed=this.limping?clamp(this.speed,-2.5,4):clamp(this.speed,-5.4,vmax*(1-.72*this.damage))
     }
     const step=this.speed*dt
-    const turn=step*Math.tan(this.steer)/wheelbase
+    const guard=step<0||this.limping||this.impact>0
+    let turn=step*Math.tan(this.steer)/wheelbase
+    if(turn&&guard&&clearTurn&&!clearTurn(this,this.yaw+turn))turn=0
     const heading=this.yaw+turn*.5
     const support=this.kind==='bus'&&view&&step?this.support(view,heading):undefined
     const grade=support?.grade??0
     const delta={x:step*Math.sin(heading),z:step*Math.cos(heading),y:step*grade}
     const actual=this.scene.move(support??this,delta,undefined,
-      {width:this.width,length:this.length,roof:this.spec.roof,yaw:this.yaw+turn,grade})
+      {width:this.width,length:this.length,roof:this.spec.roof,yaw:this.yaw+turn,fromYaw:guard?this.yaw:undefined,grade})
     const moved=Math.hypot(actual.x,actual.z)
     // Contact speed uses the incoming normal velocity, independent of the time of impact within this tick.
     const lost=Math.max(actual.normalLoss,Math.abs(step)-moved)/dt
     this.x+=actual.x;this.z+=actual.z
-    this.yaw=wrap(this.yaw+turn*Math.min(1,moved/(Math.abs(step)||1)))
+    if(!actual.turnBlocked)this.yaw=wrap(this.yaw+turn*Math.min(1,moved/(Math.abs(step)||1)))
     this.distance+=moved*Math.sign(step)
     if(lost>.05){
-      if(lost>2.3 && this.impact===0){
-        this.damage=clamp(this.damage+(lost-2.3)**2*.004,0,1)
-        this.impact=.44
-      }
+      applyImpact(this,lost)
       this.speed=approach(this.speed,0,lost)
     }
   }
@@ -106,6 +128,6 @@ export function garage(v:Motor,money:{cash:number},bay:Position){
   const price=v.repairCost
   if(!price || price>money.cash || Math.abs(v.speed)>.35 || Math.hypot(v.x-bay.x,v.z-bay.z)>5.5)return false
   money.cash-=price
-  v.damage=0
+  v.damage=0;v.limping=false
   return true
 }

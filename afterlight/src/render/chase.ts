@@ -46,6 +46,19 @@ export function indexSolids(items:readonly Obstacle[]){
   return boxes
 }
 
+// A parking operation changes only a few boxes but replaces the array.
+// Reject distant shapes before taking trigonometric functions or allocating
+// the oriented index. Half the sum is an upper bound for either axis of
+// the rotated rectangle, including long diagonal walls.
+export function nearSolids(items:readonly Obstacle[],extra:readonly Obstacle[],p:Pick<Vec3,'x'|'z'>,reach:number){
+  const candidates:Obstacle[]=[]
+  for(const list of [items,extra])for(const b of list){
+    const broad=reach+.5*(b.width+b.depth)
+    if(Math.abs(b.x-p.x)<=broad&&Math.abs(b.z-p.z)<=broad)candidates.push(b)
+  }
+  return indexSolids(candidates).filter(b=>Math.abs(b.x-p.x)<b.reachX+reach&&Math.abs(b.z-p.z)<b.reachZ+reach)
+}
+
 /** Camera state is independent of the heading used by the walker and input.
  * Supply the same immutable obstacle array as Physics.replace on each load. */
 export class ChaseCamera {
@@ -147,7 +160,7 @@ export class ChaseCamera {
     return this.yaw
   }
 
-  update(camera:PerspectiveCamera,focus:Vector3,p:Target,look:FramedLook,scale:number,items:readonly Obstacle[],elapsed:number){
+  update(camera:PerspectiveCamera,focus:Vector3,p:Target,look:FramedLook,scale:number,items:readonly Obstacle[],elapsed:number,manual=false){
     const changed=items!==this.source
     this.select(items,p)
     const dt=clamp(elapsed,0,.1)
@@ -167,7 +180,7 @@ export class ChaseCamera {
     const warm=this.arm>0
     const normal=p.ground+1.26*scale+(p.y-p.ground)*.42
     const movement=Math.hypot(p.x-this.lastX,p.z-this.lastZ)
-    // Manual orbit and encounter framing retain their original turn rate.
+    // Only an active, explicitly controlled drag gets the quicker orbit.
     // Hold the selected side when the character stops against a bumper.
     const drag=look.yaw!==this.lastYaw||look.pitch!==this.lastPitch
     if(look.returnTo)this.drag=0
@@ -186,7 +199,7 @@ export class ChaseCamera {
       this.guide(p,look.yaw,dt,far,near,normal,elevation,low,high,radius):look.yaw
     const input=look.returnTo??look
     this.lastX=p.x;this.lastZ=p.z;this.lastYaw=input.yaw;this.lastPitch=input.pitch
-    const turn=turnRate*dt
+    const turn=(manual&&!look.returnTo?9.2:turnRate)*dt
     const offset=angle(requested-this.yaw)
     // Velocity and acceleration limits are in radians per second and per
     // second squared. The tested sweep below still has the final say.

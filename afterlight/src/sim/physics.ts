@@ -1,6 +1,7 @@
 import R from '@dimforge/rapier3d-compat'
 
 export type Vec3={x:number;y:number;z:number}
+type Movement=Vec3 & {normalLoss:number;turnBlocked?:boolean}
 export type Obstacle={x:number;z:number;width:number;depth:number;height?:number;base?:number;yaw:number;vault?:boolean}
 const rotation=(yaw:number)=>({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)})
 let ready:Promise<void>|undefined
@@ -105,7 +106,7 @@ export class Physics {
     if(!this.isClear(from.x+ray.dir.x*dist,from.y,from.z+ray.dir.z*dist))return
     return {handle:hit.collider.handle,dist}
   }
-  move(p:Vec3,delta:Vec3,ignore?:number,vehicle?:{width:number;length:number;yaw:number;roof?:number;grade?:number}){
+  move(p:Vec3,delta:Vec3,ignore?:number,vehicle?:{width:number;length:number;yaw:number;roof?:number;grade?:number;fromYaw?:number}):Movement{
     // Roof is measured from the road, not from the underside of the chassis.
     // Preserve the original 13 cm clearance and short-vehicle sweep by default.
     const roof=vehicle?.roof??1.41,clearance=.13
@@ -127,8 +128,8 @@ export class Physics {
       this.person.setRotation(q)
       this.person.setTranslation({x:p.x,y:p.y+this.center,z:p.z})
     }
-    this.motor.computeColliderMovement(this.person,delta,undefined,undefined,
-      ignore===undefined?undefined:b=>b.handle!==ignore)
+    const filter=ignore===undefined?undefined:(b:R.Collider)=>b.handle!==ignore
+    this.motor.computeColliderMovement(this.person,delta,undefined,undefined,filter)
     const v=this.motor.computedMovement()
     let normalLoss=0
     if(vehicle)for(let i=0;i<this.motor.numComputedCollisions();i++){
@@ -142,6 +143,21 @@ export class Physics {
         return {x:t.x,y:t.y,z:t.z,normalLoss:Math.hypot(delta.x,delta.z)}
       }
       normalLoss=Math.max(normalLoss,-(delta.x*n.x+delta.z*n.z))
+    }
+    // Rapier sweeps translation only. Check the final pose so a
+    // rotation cannot swing a bumper through a wall. In that case
+    // take the straight step at the old angle, still subject to the full cast.
+    if(vehicle?.fromYaw!==undefined&&vehicle.fromYaw!==yaw){
+      const next=this.person.translation()
+      next.x+=v.x;next.y+=v.y;next.z+=v.z
+      if(this.world.intersectionWithShape(next,this.person.rotation(),this.person.shape,
+        undefined,undefined,this.person,undefined,filter)){
+        const from=vehicle.fromYaw,mid=(from+yaw)/2
+        const step=delta.x*Math.sin(mid)+delta.z*Math.cos(mid)
+        const straight={x:step*Math.sin(from),y:delta.y,z:step*Math.cos(from)}
+        const move=this.move(p,straight,ignore,{...vehicle,yaw:from,fromYaw:undefined})
+        return {...move,turnBlocked:true}
+      }
     }
     return {x:v.x,y:v.y,z:v.z,normalLoss}
   }

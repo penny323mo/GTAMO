@@ -476,9 +476,11 @@ Walk_forwards, Run_jog_forwards, Run_sprint, Jump_take_off, Jump_in_the_air,
 Jump_landing, Punch_jab_left_2, Punch_cross_right_2, Punch_hook_right_2,
 Hit_to_the_head, Hit_to_the_chest, Death_fall_backwards and Move_get_up_from_the_ground.
 Retargeted, resampled and blended. The player's straight punches were mirrored.
+Residents use full-body retargets of the backward fall and get-up, trimmed, joined and fitted to pavement contacts.
 Residents use the right cross in its original direction for the return strike.
 https://quaternius.com/packs/universalanimationlibrary.html
 https://github.com/Kinemiq/free-game-animations/releases/tag/v1.0
+Hit_knockback, Hit_to_the_head and Hit_to_the_chest, root-relative excerpts blended with body contact.
 https://creativecommons.org/publicdomain/zero/1.0/
 
 The 100STYLE Dataset - Ian Mason, Sebastian Starke and Taku Komura (2022), CC BY 4.0.
@@ -493,9 +495,36 @@ The Ohio State University. Male 2 BVH motion capture (CC BY 3.0 Unported).
 Male2_E10_BodyHookRight, Male2_G2_FrontKick, Male2_E17_BlockMiddleHigh and
 Male2_E19_DodgeLeft. Excerpted, aligned, time-mapped and retargeted for GTAmo.
 The hook combines with a CC0 clip. Kicks include a mirrored variation.
+Male2_B1_StandToWalk, B2_WalkToStand, B3_Walk, B9_WalkTurnLeft90,
+B12_WalkTurnRight90, B15_WalkTurnAround, C1_StandToRun, C2_RunToStand,
+C3_Run, C4_RunToWalk, C5_WalkToRun, C11_RunTurnLeft90, C14_RunTurnRight90,
+C16_RunTurnAround, D3_RunToReady and B18_WalkToLeapToWalk. Motion excerpts cropped, resampled,
+aligned to the controller, converted to root-space joint rotations, quantised,
+retargeted and blended for GTAmo. About-faces and leap recoveries include mirrored takes.
+Horizontal root speeds derived from the Male2 B1/B2/B9/B12/B15 and C1/C2/C4/C5/C11/C14/C16 takes, filtered and time-warped for analogue input.
+Male2_E1_JabLeft, frames 26–55 (zero-based), mirrored, time-mapped,
+retargeted and blended with the contacted strike for GTAmo.
+Male2_E4_CrossRight (8–44) and Male2_E5_HookLeft (16–53) mirrored,
+Male2_E7_UppercutLeft (15–48) in its original direction. Zero-based
+ACCAD excerpts, phase aligned, retargeted and blended with existing clips.
 https://accad.osu.edu/research/motion-lab/mocap-system-and-data
 https://accad.osu.edu/sites/accad.osu.edu/files/Male2_bvh.zip
 https://creativecommons.org/licenses/by/3.0/
+
+Additional street appearance studies, CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Man in T-Shirt and Jeans, Grab3D
+https://grab3d.com/models/characters/man-in-t-shirt/
+Casual Walker v1, tevy
+https://tevy.dev/models/casual-walker
+The bodies and Grab3D Walk / Run and tevy idle clips were adapted to the game's skeleton. The tee study has no independent finger weights.
+
+Carnegie Mellon Graphics Lab Motion Capture Database · subjects 07 and 16
+https://mocap.cs.cmu.edu/
+Funded by NSF grant EIA-0196217. BVH conversion by Bruce Hahne.
+Walk, jog and run from 07_09, 16_35, 16_36, 16_45 and 16_46.
+Selections retargeted, phase aligned, resampled and adapted for GTAmo.
+Use in research and commercial projects allowed. No separate resale of the motion data.
 
 --- Basis Universal transcoder, Binomial LLC ---
 https://github.com/BinomialLLC/basis_universal

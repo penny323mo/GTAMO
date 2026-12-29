@@ -1,9 +1,10 @@
 import { Bone, Group } from 'three'
+import type { AxleBody } from '../sim/axle-dynamics.ts'
 import { mounts } from './mounts.ts'
 import { Surface, type Point } from './mesh.ts'
 
 export type VehicleKind = 'car' | 'bike' | 'bus'
-export type VehicleState = { distance: number, steer: number, damage?: number, lights?: boolean, door?: number }
+export type VehicleState = { ride?: AxleBody, distance: number, steer: number, damage?: number, lights?: boolean, door?: number }
 
 export const rubber = 0x181d25, trim = 0x29313d, chrome = 0xabbec6, alloy = 0x697d8b
 export const lens = 0xd0ecfe, stop = 0xfc3f24, amber = 0xff9825, glass = 0x54819a

@@ -1,5 +1,6 @@
 /** Avenida da Amizade. Survey references and limits in design/roma/orient-walk.md.
  * Projected street lines © OpenStreetMap contributors, ODbL 1.0. */
+import {warmOnArrival} from '../render/arrival-view.ts'
 import {DoubleSide,Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,type Texture,Vector3} from 'three'
 import {freeGroup} from '../render/geometry.ts'
 import type {Obstacle} from '../sim/physics.ts'
@@ -172,6 +173,7 @@ export function createOrientWalk(data:Scenery,claimed:ReadonlySet<number>,tile?:
  }
  if(tile)borrowed=new MeshStandardMaterial({vertexColors:true,map:tile,bumpMap:tile,bumpScale:.012,roughness:.894,side:DoubleSide})
  const stone=batch(tiles,'calçada',borrowed??calcada(),false),curb=batch(kerb,'coping'),crown=batch(leaves,'hedges')
+ warmOnArrival(curb,crown)
  coatGarden(crown.geometry,crown.material)
  const shoots=batch(tips,'leaf tips',material(),false)
  const palms=new InstancedMesh(palm(),material(),trees.length)
