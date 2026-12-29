@@ -1,0 +1,112 @@
+{
+  "clips": {
+    "hand": [
+      "handsBrace29/replay.mp4",
+      "shirtHit30/replay.mp4"
+    ],
+    "cast": [
+      "braceBin29/bin.mp4",
+      "shirtThrow30/bin.mp4"
+    ],
+    "step": [
+      "shirtThrow30/bin.mp4",
+      "flower31/bin.mp4"
+    ]
+  },
+  "recordings": {
+    "handsBrace29/replay.mp4": {
+      "build": "f3646c0f92a7d1342ae7",
+      "sha256": "54d76523295a82b6f9f54305718a9e42f7655c6b7a41b32bfe7a8685f84c4eff",
+      "engine": "chromium",
+      "trigger": "replay",
+      "figure": "natural",
+      "mode": "K"
+    },
+    "shirtHit30/replay.mp4": {
+      "build": "ef5c44f6e0d7f4104736",
+      "sha256": "78b86cafea05eae4ddd6b56ccf3823576e84a19a533a1bcdfea7ea3117db0343",
+      "engine": "chromium",
+      "trigger": "replay",
+      "figure": "natural",
+      "mode": "K"
+    },
+    "braceBin29/bin.mp4": {
+      "build": "f3646c0f92a7d1342ae7",
+      "sha256": "43fa1443dff5e24b115879a42803a58c195418a40a8137560862f3a891bfe115",
+      "engine": "chromium",
+      "trigger": "bin",
+      "figure": "natural",
+      "mode": "K"
+    },
+    "shirtThrow30/bin.mp4": {
+      "build": "ef5c44f6e0d7f4104736",
+      "sha256": "703afb1a2174feb356761f476c9c06b20938e41f3ec0cfde2995ff891d4f1140",
+      "engine": "chromium",
+      "trigger": "bin",
+      "figure": "natural",
+      "mode": "K"
+    },
+    "flower31/bin.mp4": {
+      "build": "aa1f202ff84ee533ab07",
+      "sha256": "aac49c4ff0a03b5e43d45bdbeb6add0ae0b402b7f2399b32c62d348488ba7510",
+      "engine": "chromium",
+      "trigger": "bin",
+      "figure": "natural",
+      "mode": "K"
+    }
+  },
+  "blindAssignments": {
+    "kind1531": {
+      "hand-Z.mp4": [
+        "handsBrace29/replay.mp4",
+        "54d76523295a82b6f9f54305718a9e42f7655c6b7a41b32bfe7a8685f84c4eff"
+      ],
+      "hand-K.mp4": [
+        "shirtHit30/replay.mp4",
+        "78b86cafea05eae4ddd6b56ccf3823576e84a19a533a1bcdfea7ea3117db0343"
+      ],
+      "cast-Z.mp4": [
+        "braceBin29/bin.mp4",
+        "43fa1443dff5e24b115879a42803a58c195418a40a8137560862f3a891bfe115"
+      ],
+      "cast-K.mp4": [
+        "shirtThrow30/bin.mp4",
+        "703afb1a2174feb356761f476c9c06b20938e41f3ec0cfde2995ff891d4f1140"
+      ],
+      "step-Z.mp4": [
+        "shirtThrow30/bin.mp4",
+        "703afb1a2174feb356761f476c9c06b20938e41f3ec0cfde2995ff891d4f1140"
+      ],
+      "step-K.mp4": [
+        "flower31/bin.mp4",
+        "aac49c4ff0a03b5e43d45bdbeb6add0ae0b402b7f2399b32c62d348488ba7510"
+      ]
+    },
+    "rock1531": {
+      "hand-Q.mp4": [
+        "handsBrace29/replay.mp4",
+        "54d76523295a82b6f9f54305718a9e42f7655c6b7a41b32bfe7a8685f84c4eff"
+      ],
+      "hand-A.mp4": [
+        "shirtHit30/replay.mp4",
+        "78b86cafea05eae4ddd6b56ccf3823576e84a19a533a1bcdfea7ea3117db0343"
+      ],
+      "cast-Q.mp4": [
+        "braceBin29/bin.mp4",
+        "43fa1443dff5e24b115879a42803a58c195418a40a8137560862f3a891bfe115"
+      ],
+      "cast-A.mp4": [
+        "shirtThrow30/bin.mp4",
+        "703afb1a2174feb356761f476c9c06b20938e41f3ec0cfde2995ff891d4f1140"
+      ],
+      "step-Q.mp4": [
+        "shirtThrow30/bin.mp4",
+        "703afb1a2174feb356761f476c9c06b20938e41f3ec0cfde2995ff891d4f1140"
+      ],
+      "step-A.mp4": [
+        "flower31/bin.mp4",
+        "aac49c4ff0a03b5e43d45bdbeb6add0ae0b402b7f2399b32c62d348488ba7510"
+      ]
+    }
+  }
+}

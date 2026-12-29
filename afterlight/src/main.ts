@@ -28,6 +28,7 @@ import {loadLead,type Lead} from './actors/lead.ts'
 import {portrait} from './render/portrait.ts'
 import {ContactPools} from './render/ground-light.ts'
 import {enableOffline} from './ui/offline.ts'
+import {keepLatestAddress,titleAddress} from './ui/latest-bookmark.ts'
 import {launchAssets,watchStartup} from './ui/startup.ts'
 import {DepotFleet} from './life/depot-fleet.ts'
 import {Vector3} from 'three'
@@ -319,7 +320,7 @@ class Game {
     el('returnTitle').onclick=async()=>{
       this.input.active=false
       await save?.flush()
-      const url=new URL(location.href)
+      const url=titleAddress()
       for(const key of ['start','mode','view'])url.searchParams.delete(key)
       location.replace(url)
     }
@@ -849,3 +850,4 @@ async function boot(){
 }
 watchStartup(boot(),fail)
 const offline=enableOffline()
+keepLatestAddress()
