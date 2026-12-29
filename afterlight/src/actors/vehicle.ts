@@ -1,5 +1,6 @@
 import { DoubleSide, Group, MeshBasicMaterial, MeshStandardMaterial, Skeleton, SkinnedMesh, Sphere, Vector3 } from 'three'
 import { chassis, designs, wheelGeometry, type Assembly, type Chassis, type VehicleKind, type VehicleState } from './chassis.ts'
+import type { CrushPulse } from '../sim/sprung-mass.ts'
 import { steerControl } from './mounts.ts'
 import { Surface } from './mesh.ts'
 import { motorcycle } from './motorcycle.ts'
@@ -50,6 +51,8 @@ export function createVehicle(kind: VehicleKind, color?: number) {
   const clip = new Sphere(new Vector3(0, rig.d.radius * 2, 0), kind === 'bus' ? 5.95 : kind === 'bike' ? 1.57 : 2.95)
   for (const skin of [body, glazing, lamps]) skin.boundingSphere = clip.clone()
   let disposed = false
+  let previous = 0, depth = 0, twist = 0
+  let strike: { pulse: CrushPulse, from: number, turn: number, end: number, bias: number } | undefined
   return {
     root,
     seat: rig.seat,
@@ -74,9 +77,21 @@ export function createVehicle(kind: VehicleKind, color?: number) {
         rig.door.position.x = rig.d.hinge[0] + .105 * Math.min(1, open * 4)
         rig.door.position.z = rig.d.hinge[2] - 1.034 * Math.max(0, (open-.25)/.75)
       }
-      rig.nose.rotation.set(.131 * damage, .069 * damage, -.055 * damage)
-      rig.nose.position.z = rig.d.nose - .16 * damage
-      rig.nose.scale.z = 1 - .22 * damage
+      // Only the stock saloon has a deformable nose. The hinged door,
+      // glass and lights retain their existing skin bindings.
+      const pulse = kind === 'car' ? state.ride?.sprung?.pulse : undefined
+      if (!damage || damage < previous) strike = undefined
+      if (pulse && damage > previous && pulse !== strike?.pulse) {
+        const amount = (damage - previous) * Math.max(0, -pulse.along)
+        strike = { pulse, from: depth, turn: twist, end: depth + amount,
+          bias: twist + amount * Math.max(-1, Math.min(1, -3.4 * pulse.side)) }
+      }
+      previous = damage
+      depth = strike ? strike.from + (strike.end - strike.from) * strike.pulse.progress : damage
+      twist = strike ? strike.turn + (strike.bias - strike.turn) * strike.pulse.progress : damage
+      rig.nose.rotation.set(.131 * depth, .069 * twist, -.055 * twist)
+      rig.nose.position.z = rig.d.nose - .16 * depth
+      rig.nose.scale.z = 1 - .22 * depth
       lamps.material.color.setScalar(state.lights ? 1.66 : .3)
     },
     dispose() {

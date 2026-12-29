@@ -1,0 +1,272 @@
+{
+  "clips": {
+    "step": [
+      "briskReal26/shuttle.mp4",
+      "crossReal26/shuttle.mp4"
+    ],
+    "stop": [
+      "gatherReal26/brake.mp4",
+      "crossFast26/brake.mp4"
+    ],
+    "exits": [
+      "exitOld26/transfer.mp4",
+      "doorReal26/transfer.mp4"
+    ],
+    "drag": [
+      "cornerOld26/parklook.mp4",
+      "cornerSill26/parklook.mp4"
+    ],
+    "hands": [
+      "pointChain26/chain.mp4",
+      "crossJab26/chain.mp4"
+    ],
+    "drive": [
+      "roadHeld25/road.mp4",
+      "orbitSafe26/road.mp4"
+    ],
+    "recovery": [
+      "interruptOld27/interrupt.mp4",
+      "interruptJ27/interrupt.mp4"
+    ]
+  },
+  "recordings": {
+    "briskReal26/shuttle.mp4": {
+      "build": "cdda3acaaba9a3b22809",
+      "sha256": "2689c2d14a25d7ac7ed8cb2703a1403bb5a03f7911cb326c62d4120a0e698b78",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "natural",
+      "mode": "J"
+    },
+    "crossReal26/shuttle.mp4": {
+      "build": "b3ea31e573af0d2f8ed7",
+      "sha256": "db4b4d144859855304639ef1dfc3bb09cd01a15cc5e694e714439382e8d5a120",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "natural",
+      "mode": "J"
+    },
+    "gatherReal26/brake.mp4": {
+      "build": "cdda3acaaba9a3b22809",
+      "sha256": "1ea88f0864a3382afee9340344ea9c0cc7b94a606ac7ad3c35b381f6e9b4eeb7",
+      "engine": "chromium",
+      "trigger": "brake",
+      "figure": "natural",
+      "mode": "J"
+    },
+    "crossFast26/brake.mp4": {
+      "build": "b3ea31e573af0d2f8ed7",
+      "sha256": "64ebfc58c3e31c4f82ce444028a90a7d909fdd44f795570d8126c163f4a0567e",
+      "engine": "chromium",
+      "trigger": "brake",
+      "figure": "natural",
+      "mode": "J"
+    },
+    "exitOld26/transfer.mp4": {
+      "build": "cdda3acaaba9a3b22809",
+      "sha256": "a2100641f6eff670884188c41eee187a6c539c5a6378fbd20ecd2734d4fecef9",
+      "engine": "chromium",
+      "trigger": "transfer",
+      "figure": "natural",
+      "mode": "J",
+      "car": "cage"
+    },
+    "doorReal26/transfer.mp4": {
+      "build": "b3ea31e573af0d2f8ed7",
+      "sha256": "e1822cccb40d75b58a2e0390ecf1e08eef75d2d9e8538a2c7042cd0b0681e8eb",
+      "engine": "chromium",
+      "trigger": "transfer",
+      "figure": "natural",
+      "mode": "J",
+      "car": "cage"
+    },
+    "cornerOld26/parklook.mp4": {
+      "build": "cdda3acaaba9a3b22809",
+      "sha256": "0cac8d06b3a93bbf30c8caefafe8a1af188f6a6ba5a1fde170e445fef0914e0e",
+      "engine": "chromium",
+      "trigger": "parklook",
+      "figure": "natural",
+      "mode": "J",
+      "car": "cage",
+      "scenarioPassed": false,
+      "reason": "Sustained camera sweep missed its target. Complete footage retained and scored."
+    },
+    "cornerSill26/parklook.mp4": {
+      "build": "bb85ccd940a3fe226a8a",
+      "sha256": "827e33fe56c7bf042558e78b3087a536054f60dabf5b01d7a7336e122b44ceef",
+      "engine": "chromium",
+      "trigger": "parklook",
+      "figure": "natural",
+      "mode": "J",
+      "car": "cage"
+    },
+    "pointChain26/chain.mp4": {
+      "build": "cdcf2b046cb99c7f3ecd",
+      "sha256": "6131bd11b3efca7c7314afae9d3e0cd8eca686d1903e8e760efcd4692f207cae",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "crossJab26/chain.mp4": {
+      "build": "b3ea31e573af0d2f8ed7",
+      "sha256": "c8c21a14186f6af51da690cf4dc222ebc1407e87fabd34037e43c59a43432c73",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "natural",
+      "mode": "J"
+    },
+    "roadHeld25/road.mp4": {
+      "build": "e6a68c16ff2f8a3d9254",
+      "sha256": "c5daf792dfa169506e302bd894e4e9858230cc0cd7b44463d5c8f931e09be5f2",
+      "engine": "chromium",
+      "trigger": "road",
+      "figure": "natural",
+      "mode": "H",
+      "car": "exchange"
+    },
+    "orbitSafe26/road.mp4": {
+      "build": "bb85ccd940a3fe226a8a",
+      "sha256": "2dd87958dbea6bcf80a5e28edea61b10afa9040a6c4a271be1cf9904bbb73aeb",
+      "engine": "chromium",
+      "trigger": "road",
+      "figure": "natural",
+      "mode": "J",
+      "car": "cage"
+    },
+    "interruptOld27/interrupt.mp4": {
+      "build": "b3ea31e573af0d2f8ed7",
+      "sha256": "41a22fc6125486e984e9a3d43077b561cf0c9e59b9ec5b82389393e2e2afe839",
+      "engine": "chromium",
+      "trigger": "interrupt",
+      "figure": "natural",
+      "mode": "J"
+    },
+    "interruptJ27/interrupt.mp4": {
+      "build": "d27d66bf2706827818ac",
+      "sha256": "2aafa6437104c89ccb08d4d4fff755349898d89b1e9080c18fb652d63ca3c70c",
+      "engine": "chromium",
+      "trigger": "interrupt",
+      "figure": "natural",
+      "mode": "J"
+    }
+  },
+  "blindAssignments": {
+    "pearl1126": {
+      "step-L.mp4": [
+        "briskReal26/shuttle.mp4",
+        "2689c2d14a25d7ac7ed8cb2703a1403bb5a03f7911cb326c62d4120a0e698b78"
+      ],
+      "step-A.mp4": [
+        "crossReal26/shuttle.mp4",
+        "db4b4d144859855304639ef1dfc3bb09cd01a15cc5e694e714439382e8d5a120"
+      ],
+      "stop-L.mp4": [
+        "gatherReal26/brake.mp4",
+        "1ea88f0864a3382afee9340344ea9c0cc7b94a606ac7ad3c35b381f6e9b4eeb7"
+      ],
+      "stop-A.mp4": [
+        "crossFast26/brake.mp4",
+        "64ebfc58c3e31c4f82ce444028a90a7d909fdd44f795570d8126c163f4a0567e"
+      ],
+      "exits-L.mp4": [
+        "exitOld26/transfer.mp4",
+        "a2100641f6eff670884188c41eee187a6c539c5a6378fbd20ecd2734d4fecef9"
+      ],
+      "exits-A.mp4": [
+        "doorReal26/transfer.mp4",
+        "e1822cccb40d75b58a2e0390ecf1e08eef75d2d9e8538a2c7042cd0b0681e8eb"
+      ],
+      "drag-L.mp4": [
+        "cornerOld26/parklook.mp4",
+        "0cac8d06b3a93bbf30c8caefafe8a1af188f6a6ba5a1fde170e445fef0914e0e"
+      ],
+      "drag-A.mp4": [
+        "cornerSill26/parklook.mp4",
+        "827e33fe56c7bf042558e78b3087a536054f60dabf5b01d7a7336e122b44ceef"
+      ],
+      "hands-L.mp4": [
+        "pointChain26/chain.mp4",
+        "6131bd11b3efca7c7314afae9d3e0cd8eca686d1903e8e760efcd4692f207cae"
+      ],
+      "hands-A.mp4": [
+        "crossJab26/chain.mp4",
+        "c8c21a14186f6af51da690cf4dc222ebc1407e87fabd34037e43c59a43432c73"
+      ],
+      "drive-L.mp4": [
+        "roadHeld25/road.mp4",
+        "c5daf792dfa169506e302bd894e4e9858230cc0cd7b44463d5c8f931e09be5f2"
+      ],
+      "drive-A.mp4": [
+        "orbitSafe26/road.mp4",
+        "2dd87958dbea6bcf80a5e28edea61b10afa9040a6c4a271be1cf9904bbb73aeb"
+      ],
+      "recovery-L.mp4": [
+        "interruptOld27/interrupt.mp4",
+        "41a22fc6125486e984e9a3d43077b561cf0c9e59b9ec5b82389393e2e2afe839"
+      ],
+      "recovery-A.mp4": [
+        "interruptJ27/interrupt.mp4",
+        "2aafa6437104c89ccb08d4d4fff755349898d89b1e9080c18fb652d63ca3c70c"
+      ]
+    },
+    "elm1126": {
+      "step-M.mp4": [
+        "briskReal26/shuttle.mp4",
+        "2689c2d14a25d7ac7ed8cb2703a1403bb5a03f7911cb326c62d4120a0e698b78"
+      ],
+      "step-S.mp4": [
+        "crossReal26/shuttle.mp4",
+        "db4b4d144859855304639ef1dfc3bb09cd01a15cc5e694e714439382e8d5a120"
+      ],
+      "stop-M.mp4": [
+        "gatherReal26/brake.mp4",
+        "1ea88f0864a3382afee9340344ea9c0cc7b94a606ac7ad3c35b381f6e9b4eeb7"
+      ],
+      "stop-S.mp4": [
+        "crossFast26/brake.mp4",
+        "64ebfc58c3e31c4f82ce444028a90a7d909fdd44f795570d8126c163f4a0567e"
+      ],
+      "exits-M.mp4": [
+        "exitOld26/transfer.mp4",
+        "a2100641f6eff670884188c41eee187a6c539c5a6378fbd20ecd2734d4fecef9"
+      ],
+      "exits-S.mp4": [
+        "doorReal26/transfer.mp4",
+        "e1822cccb40d75b58a2e0390ecf1e08eef75d2d9e8538a2c7042cd0b0681e8eb"
+      ],
+      "drag-M.mp4": [
+        "cornerOld26/parklook.mp4",
+        "0cac8d06b3a93bbf30c8caefafe8a1af188f6a6ba5a1fde170e445fef0914e0e"
+      ],
+      "drag-S.mp4": [
+        "cornerSill26/parklook.mp4",
+        "827e33fe56c7bf042558e78b3087a536054f60dabf5b01d7a7336e122b44ceef"
+      ],
+      "hands-M.mp4": [
+        "pointChain26/chain.mp4",
+        "6131bd11b3efca7c7314afae9d3e0cd8eca686d1903e8e760efcd4692f207cae"
+      ],
+      "hands-S.mp4": [
+        "crossJab26/chain.mp4",
+        "c8c21a14186f6af51da690cf4dc222ebc1407e87fabd34037e43c59a43432c73"
+      ],
+      "drive-M.mp4": [
+        "roadHeld25/road.mp4",
+        "c5daf792dfa169506e302bd894e4e9858230cc0cd7b44463d5c8f931e09be5f2"
+      ],
+      "drive-S.mp4": [
+        "orbitSafe26/road.mp4",
+        "2dd87958dbea6bcf80a5e28edea61b10afa9040a6c4a271be1cf9904bbb73aeb"
+      ],
+      "recovery-M.mp4": [
+        "interruptOld27/interrupt.mp4",
+        "41a22fc6125486e984e9a3d43077b561cf0c9e59b9ec5b82389393e2e2afe839"
+      ],
+      "recovery-S.mp4": [
+        "interruptJ27/interrupt.mp4",
+        "2aafa6437104c89ccb08d4d4fff755349898d89b1e9080c18fb652d63ca3c70c"
+      ]
+    }
+  }
+}

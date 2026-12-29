@@ -37,6 +37,7 @@ export function updateService(s:Status,v:Motor|undefined,yaw:number,local:boolea
   if(s.status==='unsupported')tip=(v.kind==='bus'?'巴士':'車輛')+' · '+(v.stoppedForExit?'可落車':'停定先落車')
   else if(s.inBay)tip=s.status==='moving'?'停定先檢查':s.status==='clean'?'車況良好':
     s.status==='funds'?'維修費不足':'維修 · MOP '+charge
+  else if(v.limping&&!(s.canTow&&local))tip='維修 · '+direction
   else if(v.damage>=1)tip=s.canTow&&local?(s.towFee?'拖車 '+s.towFee:'拖車已付')+' · 維修 '+s.price:
     (local&&s.cash<s.price+s.towFee?'拖車費不足':'拖車範圍以外')
   else if(metres<4)tip='對正斜口停車'

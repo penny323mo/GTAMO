@@ -52,7 +52,7 @@ function faces(root:Group){
   }
 }
 
-function cloth(root:Group){
+function cloth(root:Group,natural:boolean){
   const part=(name:string)=>root.getObjectByName(name) as Part
   const satchel=part('CourierCanvas').geometry.attributes.color
   const bag=satchel.array.slice()
@@ -72,8 +72,12 @@ function cloth(root:Group){
     for(const k of ['BodySkin','Nape','Skin','Ears']){
       const mat=part(k).material
       const face=k==='Skin'||k==='Ears'
-      mat.emissive.copy(mat.color).multiplyScalar(face?.53:.32)
-      mat.color.multiplyScalar(face?.42:.61)
+      if(natural){
+        mat.emissive.set(0)
+      }else{
+        mat.emissive.copy(mat.color).multiplyScalar(face?.53:.32)
+        mat.color.multiplyScalar(face?.42:.61)
+      }
     }
     const tint=v.set(palette.hair[hairColor][1]).multiply(new Color(97,173,121))
     part('Hair').material.color.copy(tint)
@@ -92,10 +96,10 @@ function cloth(root:Group){
   }
 }
 
-export function sculpt(root:Group,cuts:Group[]){
+export function sculpt(root:Group,cuts:Group[],natural=false){
   const body=tailor(root)
   const modify=faces(root)
-  const recolour=cloth(root)
+  const recolour=cloth(root,natural)
   const scalp=root.getObjectByName('Hair')!
   const head=root.getObjectByName('Head')!
   const styles:Group[]=[]
@@ -114,7 +118,7 @@ export function sculpt(root:Group,cuts:Group[]){
       node.castShadow=node.receiveShadow=true
     })
   }
-  const contours=outlineFigure(root,cuts)
+  const contours=natural?undefined:outlineFigure(root,cuts)
   let current:Look={...originalLook}
   let applied=false
   function apply(value:Look){
@@ -122,7 +126,7 @@ export function sculpt(root:Group,cuts:Group[]){
     const shapeChanged=!applied||facial.some(k=>look[k]!==current[k])
     const bodyChanged=!applied||shapeChanged||look.build!==current.build||look.shoulders!==current.shoulders||look.muscle!==current.muscle
     if(shapeChanged)modify(look)
-    if(bodyChanged){body.fit(look);contours()}
+    if(bodyChanged){body.fit(look);contours?.()}
     if(!applied||look.height!==current.height)root.scale.setScalar(proportions(look).scale)
     const chosen=styles[look.hair]
     for(const cut of cuts)cut.visible=cut===chosen

@@ -2,7 +2,12 @@ import type {Vec3} from '../sim/physics.ts'
 import {clamp} from '../world/types.ts'
 
 type Look=Readonly<{yaw:number;pitch:number}>
-export type FramedLook=Look&{readonly returnTo?:Look}
+export type FramedLook=Look&{
+  readonly returnTo?:Look
+  readonly opponent?:Readonly<Vec3>
+  readonly profile?:number
+  readonly resolved?:(bearing:number)=>void
+}
 const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
 
 // A short orbit has a soft landing. Longer ones never outrun the real
@@ -37,9 +42,17 @@ export class EncounterFraming{
   private manual=0
   private grace=0
   private side=0
+  private profile=0
+  private opponent?:Readonly<Vec3>
+  // A drag starts at the visible bearing, even if the original orbit
+  // would have put a column between the camera and the other fighter.
+  private readonly resolved=(bearing:number)=>{
+    if(this.priorYaw!==undefined)this.yaw+=wrap(bearing-this.priorYaw-this.yaw)
+  }
 
   reset(){
     this.priorYaw=undefined
+    this.opponent=undefined
     this.yaw=this.pitch=this.manual=this.grace=this.side=0
   }
   update(dt:number,player:Readonly<Vec3>,look:Look,other:Readonly<Vec3>|undefined,aspect:number):FramedLook{
@@ -73,6 +86,7 @@ export class EncounterFraming{
           this.side=current<-.24&&clear?-1:1
         }
         const wanted=bearing+this.side*viewAngle(distance,aspect,this.side)
+        this.profile=wanted
         const tilt=.117+clamp((player.y-other.y)*.17,-.054,.084)
         this.yaw+=step(wrap(wanted-look.yaw-this.yaw),5.48,12,dt)
         this.pitch+=step(tilt-look.pitch-this.pitch,2.66,11,dt)
@@ -83,8 +97,13 @@ export class EncounterFraming{
         this.pitch+=step(-this.pitch,2.32,8.5,dt)
       }
     }
-    if(!this.yaw&&!this.pitch)return look
+    // Pass the secondary sightline only while assistance owns the view.
+    // Retain it across the same short target dropout as the current orbit.
+    if(this.manual||!this.grace)this.opponent=undefined
+    else if(active)this.opponent=other
     const yaw=look.yaw+this.yaw,pitch=look.pitch+this.pitch
+    if(this.opponent)return {yaw,pitch,opponent:this.opponent,profile:this.profile,resolved:this.resolved}
+    if(!this.yaw&&!this.pitch)return look
     // Ease back to the free view without continually restarting the manual
     // orbit delay. A new player drag still cancels camera assistance at once.
     return !this.manual&&!this.grace&&!active?{yaw,pitch,returnTo:look}:{yaw,pitch}

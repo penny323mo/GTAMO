@@ -1,0 +1,295 @@
+{
+  "archiveTree": "57e7f5c68b276d79c7419bf2ee3369b98061a848",
+  "original": "c0beed4318b400ba33c9",
+  "css": "d9d187e71098e1d00a69",
+  "final": "020be7cd31beb01ecdb1",
+  "site": "loopback",
+  "physicalDevice": false,
+  "scripts": {
+    "hud28.patch": "008c3a07ba02f3bf3f24b599e7bf6e5c4179140c456c2fda883253d5877e90dd",
+    "hands28.patch": "6cbd103b323127c484f534ac1d5a7da3d2b35e25f679d6afd8a7f8836725a201",
+    "hud28-all.patch": "dcdbb090a06c894a47c5714b7fc823ed74504bdfeeac19eb1c7d0ff77653150a",
+    "tools/hero/street-play.mjs": "d620c40e658502358d0204612d78779449298cfcb34f564a9fb9ef07af2e5ff3",
+    "hud.mjs": "cd6b8b784cc7d962183d6b3b3ad79131ed7e40545a2af4a71ed73403db9e28a9",
+    "layout.mjs": "8fb74090685f17f264ace5515382ccc75b0215bee40e6f3e405eea4440db2690",
+    "boundary.mjs": "14034c1b488dc983b3e1cd3a117b4f564a9eb36c08107f2665fdc747ecbc6790",
+    "probe.mjs": "cb1ea106bee4ad3ac8ce3ce7b913d91ce2c29e25a37ca3a9d972b9fd233cbd71",
+    "tools/hero/street-controls.mjs": "5aa6545c36ef74eb50bb15c458e18f97d2e210e436a4943cb7b8b6e7de46b5f2",
+    "verify-report.mjs": "86c181a6fdd47cce16f6043aa1426368bcfd17d4bd3abca94c9f0c49132eca59"
+  },
+  "engines": {
+    "chromium": {
+      "original": {
+        "layoutCount": 30,
+        "failures": [
+          "free outer-wide KeyQ overlaps mapButton",
+          "free outer-wide KeyC overlaps mapButton"
+        ],
+        "minTarget": 44,
+        "dropToPunch": [
+          {
+            "type": "pointerdown",
+            "at": 2667.5999999940395,
+            "frame": 22,
+            "control": "KeyH",
+            "trusted": true,
+            "id": 3,
+            "pointer": "touch",
+            "x": 309,
+            "y": 374
+          },
+          {
+            "type": "pointerdown",
+            "at": 2702.3999999910593,
+            "frame": 24,
+            "control": "world",
+            "trusted": true,
+            "id": 4,
+            "pointer": "touch",
+            "x": 238.5,
+            "y": 513.5
+          }
+        ],
+        "rear": {
+          "behind": 170.134567755381,
+          "active": "active",
+          "targetHp": 46,
+          "gap": 0.00013445476366041894,
+          "controls": "simulated multitouch"
+        }
+      },
+      "css": {
+        "layoutCount": 30,
+        "staleFrames": 5
+      },
+      "final": {
+        "input": "CDP trusted multi-touch plus Playwright touch taps",
+        "safe": "CDP CSS safe-area override",
+        "engineVersion": "161.0.8219.4",
+        "staticLayouts": 30,
+        "gestureLayouts": 3,
+        "actions": [
+          {
+            "session": "input-outer-upright",
+            "actions": [
+              "strike",
+              "kick",
+              "guard",
+              "dodge"
+            ],
+            "running": 4.264491498470306,
+            "runAttack": "strike",
+            "foldRelease": true,
+            "lookRadians": 0.3840000000000001
+          },
+          {
+            "session": "input-outer-wide",
+            "actions": [
+              "strike",
+              "kick",
+              "guard",
+              "dodge"
+            ],
+            "running": 4.264491498470306,
+            "runAttack": "strike",
+            "foldRelease": true,
+            "lookRadians": 0.38400000000000034
+          },
+          {
+            "session": "input-split",
+            "actions": [
+              "strike",
+              "kick",
+              "guard",
+              "dodge"
+            ],
+            "running": 4.264491498470306,
+            "runAttack": "strike",
+            "foldRelease": true,
+            "lookRadians": 0.3840000000000001
+          }
+        ],
+        "frames": 1906,
+        "trustedInputEvents": 175,
+        "minTarget": 44,
+        "mismatch": 0,
+        "failures": [],
+        "shortLandscape": {
+          "mapToGuard": 8.046875,
+          "guardToPad": 15,
+          "border": {
+            "pt": {
+              "x": 78,
+              "y": 146
+            },
+            "owner": "mapButton",
+            "opened": true
+          }
+        },
+        "residentLayouts": 10
+      },
+      "edge-red": {
+        "frames": 169,
+        "stale": 15,
+        "punches": 2,
+        "world": 2
+      },
+      "edge-green": {
+        "frames": 218,
+        "stale": 0,
+        "punches": 4,
+        "world": 0
+      }
+    },
+    "webkit": {
+      "original": {
+        "layoutCount": 30,
+        "failures": [],
+        "minTarget": 44,
+        "dropToPunch": [
+          {
+            "type": "pointerdown",
+            "at": 3106,
+            "frame": 53,
+            "control": "KeyH",
+            "trusted": true,
+            "id": 0,
+            "pointer": "touch",
+            "x": 334,
+            "y": 385
+          },
+          {
+            "type": "pointerdown",
+            "at": 3136,
+            "frame": 55,
+            "control": "world",
+            "trusted": true,
+            "id": 1,
+            "pointer": "mouse",
+            "x": 263,
+            "y": 524
+          }
+        ],
+        "rear": {
+          "behind": 160.027818042664,
+          "active": "active",
+          "targetHp": 46,
+          "gap": 0.0043746830056860895,
+          "controls": "mouse hold plus keyboard"
+        }
+      },
+      "css": {
+        "layoutCount": 30,
+        "staleFrames": 1
+      },
+      "final": {
+        "input": "Playwright touch taps plus mouse holds, keyboard modifier for concurrent running",
+        "safe": "default, zero insets",
+        "engineVersion": "27.2",
+        "staticLayouts": 30,
+        "gestureLayouts": 3,
+        "actions": [
+          {
+            "session": "input-outer-upright",
+            "actions": [
+              "strike",
+              "kick",
+              "guard",
+              "dodge"
+            ],
+            "running": 4.264491498470306,
+            "runAttack": "strike",
+            "foldRelease": true,
+            "lookRadians": 0.3840000000000001
+          },
+          {
+            "session": "input-outer-wide",
+            "actions": [
+              "strike",
+              "kick",
+              "guard",
+              "dodge"
+            ],
+            "running": 4.244433045387268,
+            "runAttack": "strike",
+            "foldRelease": true,
+            "lookRadians": 0.38400000000000034
+          },
+          {
+            "session": "input-split",
+            "actions": [
+              "strike",
+              "kick",
+              "guard",
+              "dodge"
+            ],
+            "running": 4.244433045387268,
+            "runAttack": "strike",
+            "foldRelease": true,
+            "lookRadians": 0.3840000000000001
+          }
+        ],
+        "frames": 1966,
+        "trustedInputEvents": 186,
+        "minTarget": 44,
+        "mismatch": 0,
+        "failures": [],
+        "shortLandscape": {
+          "mapToGuard": 27.046875,
+          "guardToPad": 15
+        },
+        "residentLayouts": 10
+      },
+      "edge-red": {
+        "frames": 156,
+        "stale": 13,
+        "punches": 1,
+        "world": 3
+      },
+      "edge-green": {
+        "frames": 232,
+        "stale": 0,
+        "punches": 4,
+        "world": 0
+      }
+    }
+  },
+  "reports": {
+    "output/playwright/sealed-chromium/report.json": "979d97a5b84540081107f011fbf9660966ef360103203951eed0a42620be6c35",
+    "output/playwright/sealed-chromium/hands-trace.json": "a1ca8ed36f71407324c0f8959a8eb5d1598cbfccb8bac3ec53cdbdde90b30e69",
+    "output/playwright/sealed-chromium/car-trace.json": "9762e1fc04b394fcb8c3564bc91a0d7a5018d1e8a3124e2b2d7d4e3d418c82eb",
+    "output/playwright/boundary-chromium/report.json": "495e8baa69908f11abf5155e77772dd04c1a077a24c600f068aa8c1e80f78d5a",
+    "output/playwright/boundary-chromium/boundary-trace.json": "a36d76c39b9a7943fe34cc9d4ace2e54a503ddcf5991cab9807988a8a6cf6954",
+    "output/playwright/sealed-rear-chromium/report.json": "22f2afcf39532877c0618a19aa6a7cd3cbf1d01f0f70abba7d6be32073b754e7",
+    "output/playwright/fixed-chromium/report.json": "e50ea1a36b7a57b118814f7de33435ca2e7246b3cf1e5adadb97db4b43b5bf10",
+    "output/playwright/fixed-chromium/hands-trace.json": "1a341de571906d39312a88316092730b5bb5a8bfb0ef4890d78d0c5f36a8368e",
+    "output/playwright/fixed-chromium/car-trace.json": "be3a6b47b785714abbf2543f269a9c9783a7447f279033110812d3820f70a37b",
+    "output/playwright/final-chromium/report.json": "cce7cc19f4618f3e701985f89e4fa3792fee15fb69618db6ed119729708ba4bc",
+    "output/playwright/final-chromium/hands-trace.json": "b923ba7cd59564e953a16e765e3a6da6cde56d4f4c8908b47ba23bf152bd0832",
+    "output/playwright/final-chromium/car-trace.json": "bcdf93a114d2fa10f350589dfa2f6867cdd5e5647be282c4e476e5b451e80730",
+    "output/playwright/final-chromium/input-outer-upright-trace.json": "830f0ca4a08df4d87d49a000cf61aef558dc6eaa041bb026734905a43f9421d2",
+    "output/playwright/final-chromium/input-outer-wide-trace.json": "513ddaf965cf09b6d9f2a5acc893e5ef18e76819839b6ac392255166e9e82018",
+    "output/playwright/final-chromium/input-split-trace.json": "6a41c2cca3d32975001a1504bf46a1b8cd440bc7d7dc271a56b74ad3b749f4ac",
+    "evidence/roma/edge-red/chromium-play-webgl/report.json": "406832a7057f8b3ae905078a875a20cc666ec6c162e14278bd4a47a046814ed3",
+    "evidence/roma/edge-green/chromium-play-webgl/report.json": "285d94b586218eaff008c86eae2cb0aecb316c3ac46a457053e33117972fdb6d",
+    "evidence/roma/final-resident/chromium-play-webgl/report.json": "8c4a734a3245f82f4fd4923dd0e31de4fb4109eb00936553c674ff14cd939324",
+    "output/playwright/sealed-webkit/report.json": "b2da7be2d7185f9895d1bb1f6cbd217c73dc85eb3c86b9ebf5ccffdc6001bc00",
+    "output/playwright/sealed-webkit/hands-trace.json": "9f1075d49f56af582bec358896a1760113117d460ba0325bd67799b651e90107",
+    "output/playwright/sealed-webkit/car-trace.json": "b864b3813c2e369efc3a55e8b468f225b563d975babb30e51fb7e2c2793fa781",
+    "output/playwright/boundary-webkit/report.json": "fdceb83f0818161fbb0be5a93e6437245d727e059363dbd0585dd62683efc8a8",
+    "output/playwright/boundary-webkit/boundary-trace.json": "1fe4137358c684a7bd963db61f029c37de1a8d7923c0262abef122f7198e52d8",
+    "output/playwright/sealed-rear-webkit/report.json": "ffcc2b91384cf0462c2f12c4bcb7dfb211396fbfb1dbc97d092b89df77e05a83",
+    "output/playwright/fixed-webkit/report.json": "05516fe96c569e04f32cbf1ed0f0f777c9b489ec5b16d0a1a43d1d6d53a08a2c",
+    "output/playwright/fixed-webkit/hands-trace.json": "d4a6866dcff67f65bf5d9209fcb97a710b0eea6807d1d8ec5cf3832cd6cbb0f0",
+    "output/playwright/fixed-webkit/car-trace.json": "43a3ee6ae7a1297f73239fed0cc3ca7d340fa425495603dc6bb62f205a5ad990",
+    "output/playwright/final-webkit/report.json": "40172154e1945407e1448e08d24f6e7393becb342298bf9acc76502655c7a100",
+    "output/playwright/final-webkit/hands-trace.json": "5922e1a015fc99fd7f37ce3b7cfb2ef1933d85d39f2d56c0db3714ee21e25053",
+    "output/playwright/final-webkit/car-trace.json": "ab08492e2ac2f892b5c50358b13ec64c3c8804c341b58bb4353ba74e9e98d81e",
+    "output/playwright/final-webkit/input-outer-upright-trace.json": "d0a52e2041cbd150ba767d4ca01d05187cb95d8eac83ae0a9655623d9e790ac2",
+    "output/playwright/final-webkit/input-outer-wide-trace.json": "77ec39103299b3048a6087fac551722156ee30f6f2ae25814a56a541ae0e2691",
+    "output/playwright/final-webkit/input-split-trace.json": "8091eb408c8ea4e918a7e1faec7aed6cacac86875658d839f720fff30e68c05e",
+    "evidence/roma/edge-red/webkit-play-webgl/report.json": "f822151c6b51c11a9178fac3a23dd48448d1fc95822e400d69f2c9fdfc773294",
+    "evidence/roma/edge-green/webkit-play-webgl/report.json": "6718afa8cb3f701ba5989eb152377fe95e860c26f628e6564e0b72ba9c3da513",
+    "evidence/roma/final-resident/webkit-play-webgl/report.json": "3e7b712b6926da56e3f47282871f6b73f6e51541d4ce196c6d2561be32eb480f"
+  }
+}

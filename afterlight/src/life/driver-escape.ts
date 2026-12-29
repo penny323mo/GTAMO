@@ -1,3 +1,4 @@
+import type {ExchangeOptions} from '../actors/exchange.ts'
 import {createNpcEncounterPose} from '../actors/npc-impact.ts'
 import type {EncounterPose} from './encounters.ts'
 import {driverLocal} from '../actors/driver-exit.ts'
@@ -45,7 +46,9 @@ export class DriverEscape{
   private readonly car:ParkedVehicle
   private readonly world:Pick<Physics,'isClear'>
   private readonly floor:Ground
-  constructor(car:ParkedVehicle,person:Person,world:Pick<Physics,'isClear'>,floor?:Ground){
+  private readonly exchange?:ExchangeOptions
+  constructor(car:ParkedVehicle,person:Person,world:Pick<Physics,'isClear'>,floor?:Ground,exchange?:ExchangeOptions){
+    this.exchange=exchange
     const p=driverExitPoint(car)
     const source=person.root.userData.id??person.root.id
     // Ordinary walk-plan IDs are 32-bit hashes. Keep the traffic slot on
@@ -100,7 +103,7 @@ export class DriverEscape{
     this.follow()
     if(pose)this.person.root.rotation.y=pose.yaw
     this.person.pose({action:pose?'idle':this.action,speed:pose?0:this.speed,time,ground:this.ground})
-    if(pose&&!this.overlay)this.overlay=createNpcEncounterPose(this.person)
+    if(pose&&!this.overlay)this.overlay=createNpcEncounterPose(this.person,this.exchange)
     this.overlay?.apply(Math.min(.15,Math.max(0,time-this.lastPose)),pose,undefined,this.ground)
     this.lastPose=time
   }

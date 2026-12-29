@@ -1,3 +1,4 @@
+import {DriverLook} from './driver-look.ts'
 import {watchSurface} from './surface.ts'
 import {clamp} from '../world/types.ts'
 export function el<T extends HTMLElement=HTMLElement>(id:string){
@@ -5,9 +6,26 @@ export function el<T extends HTMLElement=HTMLElement>(id:string){
   if(!item)throw Error('Missing '+id)
   return item as T
 }
+// Match Walker's screen axes and radial start threshold. A backward pull
+// is a half-turn, including when the free view straddles the ±π seam.
+export function stickHeading({yaw,forward,right}:Pick<Controls,'yaw'|'forward'|'right'>){
+  if(Math.hypot(forward,right)>=.09)return yaw+Math.atan2(-right,forward)
+}
 export class Controls {
   active=true
-  driving=false
+  readonly orbit=new DriverLook()
+  private inCar=false
+  private firstDrag=false
+  visibleYaw?:number
+  get driving(){return this.inCar}
+  set driving(next:boolean){
+    if(next===this.inCar)return
+    this.inCar=next
+    this.clearApproach()
+    this.lookId=-1
+    this.visibleYaw=undefined
+    this.orbit.reset()
+  }
   lookSpeed=1
   held=new Set<string>()
   pressed=new Set<string>()
@@ -17,6 +35,42 @@ export class Controls {
   private stickId=-1
   private lookId=-1
   private pointerKeys=new Map<number,string>()
+  // A second finger can lift the stick before the next fixed step.
+  // Capture its direction on button-down, before pointerup resets the pad.
+  private punchYaw?:number
+  private kickYaw?:number
+  private approach?:{view:number;heading:number;time:number}
+  private releasedPunch?:number
+  private releasedKick?:number
+  private clearApproach(){
+    this.approach=undefined
+    this.releasedPunch=this.releasedKick=undefined
+  }
+  private rememberApproach(){
+    const heading=stickHeading(this)
+    this.approach=!this.driving&&heading!==undefined?{view:this.yaw,heading,time:performance.now()}:undefined
+  }
+  // The moving thumb can lift just before the other one taps. Only offer
+  // the bearing. StreetPlay must still find a reachable body on that ray.
+  get releasedAttackYaw(){
+    if(this.pressed.has('KeyG'))return this.releasedKick
+    if(this.pressed.has('KeyF'))return this.releasedPunch
+  }
+  private press(code:string){
+    this.held.add(code);this.pressed.add(code)
+    const prior=this.approach
+    this.approach=undefined
+    if(code!=='KeyF'&&code!=='KeyG')return
+    const heading=stickHeading(this)
+    const candidate=heading===undefined&&prior&&performance.now()-prior.time<=145&&
+      Math.abs(Math.sin((this.yaw-prior.view)/2))<.06?prior.heading:undefined
+    if(code==='KeyF'){this.punchYaw=heading;this.releasedPunch=candidate}
+    else{this.kickYaw=heading;this.releasedKick=candidate}
+  }
+  get attackYaw(){
+    if(this.pressed.has('KeyG'))return this.kickYaw
+    if(this.pressed.has('KeyF'))return this.punchYaw
+  }
   private lastX=0;private lastY=0
   lastLook=-Infinity
   private abort=new AbortController()
@@ -25,9 +79,12 @@ export class Controls {
     window.addEventListener('keydown',e=>{
       if(!this.active||e.altKey||e.ctrlKey||e.metaKey || e.target instanceof HTMLInputElement)return
       if(['Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()
-      if(!e.repeat){this.held.add(e.code);this.pressed.add(e.code)}
+      if(!e.repeat)this.press(e.code)
     },{signal})
-    window.addEventListener('keyup',e=>this.held.delete(e.code),{signal})
+    window.addEventListener('keyup',e=>{
+      if(this.held.has(e.code)&&/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(e.code))this.rememberApproach()
+      this.held.delete(e.code)
+    },{signal})
     window.addEventListener('blur',()=>this.reset(),{signal})
     watchSurface(()=>{
       this.reset()
@@ -35,13 +92,24 @@ export class Controls {
     },signal)
     canvas.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
     canvas.addEventListener('pointerdown',e=>{
-      if(!this.active||this.driving||this.lookId!==-1)return
+      if(!this.active||this.lookId!==-1)return
+      if(this.driving)this.orbit.press()
+      this.firstDrag=true
       this.lookId=e.pointerId;this.lastX=e.clientX;this.lastY=e.clientY;canvas.setPointerCapture(e.pointerId)
     },{signal})
     canvas.addEventListener('pointermove',e=>{
-      if(this.driving||e.pointerId!==this.lookId)return
-      this.yaw-=(e.clientX-this.lastX)*.006*this.lookSpeed
-      this.pitch=clamp(this.pitch+(e.clientY-this.lastY)*.004*this.lookSpeed,-.25,.88)
+      if(e.pointerId!==this.lookId)return
+      const dx=e.clientX-this.lastX,dy=e.clientY-this.lastY
+      if(!dx&&!dy)return
+      if(this.driving)this.orbit.drag(dx,dy,this.lookSpeed)
+      else{
+        // The unassisted yaw can be on the far side of the camera after
+        // passing a wall. Start at the last rendered sightline instead.
+        if(this.firstDrag&&this.visibleYaw!==undefined)this.yaw=this.visibleYaw
+        this.yaw-=dx*.006*this.lookSpeed
+        this.pitch=clamp(this.pitch+dy*.004*this.lookSpeed,-.25,.88)
+      }
+      this.firstDrag=false
       this.lastX=e.clientX;this.lastY=e.clientY;this.lastLook=performance.now()
     },{signal})
     // A Safari toolbar can move the pad by almost its entire throw under a
@@ -69,6 +137,7 @@ export class Controls {
     }
     pad.addEventListener('pointerdown',e=>{
       if(!this.active||this.stickId!==-1)return
+      this.approach=undefined
       const b=pad.getBoundingClientRect()
       centreX=b.left+b.width/2;centreY=b.top+b.height/2;radius=Math.max(1,b.width*.345)
       integralX=integralY=undefined
@@ -80,12 +149,20 @@ export class Controls {
         if(!this.active||button.disabled)return
         const key=button.dataset.key!
         e.preventDefault();button.setPointerCapture(e.pointerId);this.pointerKeys.set(e.pointerId,key)
-        this.held.add(key);this.pressed.add(key);button.classList.add('pressed')
+        this.press(key);button.classList.add('pressed')
       },{signal})
     }
     const release=(e:PointerEvent)=>{
-      if(e.pointerId===this.lookId)this.lookId=-1
-      if(e.pointerId===this.stickId)this.resetStick()
+      if(e.pointerId===this.lookId){
+        this.lookId=-1
+        if(e.type==='pointercancel')this.orbit.reset()
+        else this.orbit.release()
+      }
+      if(e.pointerId===this.stickId){
+        if(e.type==='pointerup')this.rememberApproach()
+        else this.approach=undefined
+        this.resetStick()
+      }
       const key=this.pointerKeys.get(e.pointerId)
       if(key){
         this.pointerKeys.delete(e.pointerId)
@@ -105,6 +182,9 @@ export class Controls {
   reset(){
     // IDs from the old screen must not drive a new gesture after unfolding.
     const ids=[this.stickId,this.lookId,...this.pointerKeys.keys()]
+    this.orbit.reset()
+    this.clearApproach()
+    this.punchYaw=this.kickYaw=undefined
     this.held.clear();this.pressed.clear();this.pointerKeys.clear();this.lookId=-1;this.resetStick()
     for(const node of document.querySelectorAll('#pad,#world,[data-key].pressed')){
       for(const id of ids)if(id!==-1&&node.hasPointerCapture(id))node.releasePointerCapture(id)

@@ -4,10 +4,10 @@ import {clamp} from '../world/types.ts'
 import {cameraTrees} from './tree-lens.ts'
 import type {FramedLook} from './encounter-framing.ts'
 
-type Target=Readonly<Vec3 & {ground:number;yaw?:number;speed?:number}>
+type Target=Readonly<Vec3 & {ground:number;yaw?:number;speed?:number;vaultLanding?:Vec3&{seconds:number}}>
 export type Solid={x:number;z:number;w:number;d:number;c:number;s:number;low:number;high:number;reachX:number;reachZ:number}
 const angle=(n:number)=>Math.atan2(Math.sin(n),Math.cos(n))
-const turnRate=Math.PI*1.85
+const turnRate=Math.PI*1.85,manualRate=9.2
 
 // Transform the segment into each box's horizontal frame. The end may be
 // a vertical interval, so the same slab test covers the entire body axis.
@@ -46,6 +46,19 @@ export function indexSolids(items:readonly Obstacle[]){
   return boxes
 }
 
+// A parking operation changes only a few boxes but replaces the array.
+// Reject distant shapes before taking trigonometric functions or allocating
+// the oriented index. Half the sum is an upper bound for either axis of
+// the rotated rectangle, including long diagonal walls.
+export function nearSolids(items:readonly Obstacle[],extra:readonly Obstacle[],p:Pick<Vec3,'x'|'z'>,reach:number){
+  const candidates:Obstacle[]=[]
+  for(const list of [items,extra])for(const b of list){
+    const broad=reach+.5*(b.width+b.depth)
+    if(Math.abs(b.x-p.x)<=broad&&Math.abs(b.z-p.z)<=broad)candidates.push(b)
+  }
+  return indexSolids(candidates).filter(b=>Math.abs(b.x-p.x)<b.reachX+reach&&Math.abs(b.z-p.z)<b.reachZ+reach)
+}
+
 /** Camera state is independent of the heading used by the walker and input.
  * Supply the same immutable obstacle array as Physics.replace on each load. */
 export class ChaseCamera {
@@ -73,12 +86,16 @@ export class ChaseCamera {
   private clearTime=0
   private drag=0
   private guided=false
+  private closeOrbit=false
+  private duelSide=0
+  private landingLift=false
   private readonly guideEye={x:0,y:0,z:0}
   private readonly ahead={x:0,y:0,z:0}
 
   reset(){
     this.arm=this.drag=this.clearTime=this.angularSpeed=0
-    this.guided=this.safe=false
+    this.guided=this.closeOrbit=this.safe=this.landingLift=false
+    this.duelSide=0
   }
 
   private select(items:readonly Obstacle[],p:Target){
@@ -147,7 +164,118 @@ export class ChaseCamera {
     return this.yaw
   }
 
-  update(camera:PerspectiveCamera,focus:Vector3,p:Target,look:FramedLook,scale:number,items:readonly Obstacle[],elapsed:number){
+  // A safe player silhouette can still leave the other fighter hidden
+  // behind a shop column. Prefer a nearby bearing on the same shoulder
+  // with both sightlines clear. This is only an orbit request; the regular
+  // swept lens, near plane and player framing checks still own the result.
+  private duel(p:Target,other:Readonly<Vec3>,yaw:number,elevation:number,arm:number,
+    normal:number,low:number,high:number,radius:number,profile:number,horizontal:number){
+    if(!this.nearby.length)return yaw
+    const dx=other.x-p.x,dz=other.z-p.z
+    const bearing=Math.atan2(dx,dz),delta=angle(profile-bearing)
+    const sign=delta<0?-1:1
+    const range=arm*Math.cos(elevation),y=normal+arm*Math.sin(elevation)
+    const eye=this.guideEye
+    const clear=(a:number)=>{
+      const s=Math.sin(a),c=Math.cos(a)
+      const depth=arm+Math.cos(elevation)*(dx*s+dz*c)-(other.y+1.86-normal)*Math.sin(elevation)
+      if(Math.abs(dx*c-dz*s+.39)+.24>horizontal*.94*depth)return false
+      eye.x=p.x-.39*c-range*s;eye.y=y;eye.z=p.z+.39*s-range*c
+      for(const box of this.nearby){
+        if(intersects(box,eye,p,low,high,.15)||
+          intersects(box,eye,other,other.y+.04,other.y+1.83,.18)||
+          intersects(box,eye,eye,y,y,Math.max(radius,.18)))return false
+      }
+      for(const box of this.branches)if(intersects(box,eye,eye,y,y,radius))return false
+      return true
+    }
+    if(!this.duelSide&&clear(profile))return yaw
+    for(const side of this.duelSide?[this.duelSide]:[sign,-sign]){
+      for(let d=Math.abs(delta);d>.46;d-=.04){
+        const a=bearing+side*d
+        if(clear(a)){
+          if(side!==sign)this.duelSide=side
+          // Refine the first opening so that a slow step along a column
+          // doesn't make the camera turn in discrete angular steps.
+          if(d===Math.abs(delta))return a
+          let lo=d,hi=Math.min(Math.abs(delta),d+.04)
+          for(let i=0;i<5;i++){
+            const mid=(lo+hi)*.5
+            if(clear(bearing+side*mid))lo=mid
+            else hi=mid
+          }
+          return bearing+side*lo
+        }
+      }
+    }
+    return yaw
+  }
+
+  // The boom may need to pass above a roof. The optical axis can still
+  // point ahead. Keep the walker's feet in shot, and prevent recentering
+  // the shoulder from adding a second turn against a manual drag.
+  private compose(focus:Vector3,p:Target,prior:number|undefined,requested:number,dt:number,
+    low:number,high:number,arm:number,elevation:number,tangent:number,camera:PerspectiveCamera,radius:number){
+    const eye=this.eye,goal=this.shoulder,dx=focus.x-eye.x,dz=focus.z-eye.z
+    const bearing=Math.atan2(dx,dz),depth=Math.hypot(dx,dz)
+    let yaw=bearing
+    if(prior!==undefined){
+      const step=angle(bearing-prior),delta=angle(requested-prior)
+      const advance=this.closeOrbit?clamp(step,Math.min(0,delta),Math.max(0,delta)):step
+      const correction=clamp(advance,-manualRate*dt,manualRate*dt)
+      if(Math.abs(step-correction)>.00001&&Math.abs(step-correction)<.15)yaw=prior+correction
+    }
+    const over=this.closeOrbit&&elevation>.72
+    if(!over&&yaw===bearing)return
+    const u=Math.sin(yaw),v=Math.cos(yaw)
+    const axis=(p.x-eye.x)*u+(p.z-eye.z)*v,side=Math.abs((p.x-eye.x)*v-(p.z-eye.z)*u)
+    const tilt=over?Math.max(Math.atan2(eye.y-low,axis)-Math.atan(.8*tangent),.72+(elevation-.72)*.46):
+      Math.atan2(eye.y-focus.y,depth)
+    const co=Math.cos(tilt),si=Math.sin(tilt)
+    const fits=(h:number)=>{
+      const along=axis*co+(eye.y-h)*si
+      return along>camera.near&&side<.92*tangent*camera.aspect*along&&
+        Math.abs(axis*si+(h-eye.y)*co)<.92*tangent*along
+    }
+    if(!fits(low)||!fits(high))return
+    // Only shorten the aim ray. The physical eye and its near plane have
+    // already passed the same swept tests as any other camera placement.
+    for(let i=0;i<4;i++){
+      const length=arm*(1-i*.08)
+      if(length<1.61)break
+      goal.x=eye.x+u*co*length;goal.y=eye.y-si*length;goal.z=eye.z+v*co*length
+      if(!this.nearby.some(b=>intersects(b,eye,goal,goal.y-.1,goal.y+.1,radius))){
+        focus.set(goal.x,goal.y,goal.z)
+        return
+      }
+    }
+  }
+
+  // During a wide vault the next elevated root is a poor predictor of
+  // the landing line. Test the *far* foot and head before the hedge blocks
+  // the shot. Pitch toward a clear sightline without changing input yaw.
+  private landingPitch(p:Target,yaw:number,pitch:number,far:number,height:number,manual:boolean){
+    if(manual)this.landingLift=false
+    const landing=p.vaultLanding
+    if(manual||!landing&&!this.landingLift||landing&&landing.seconds>.66)return pitch
+    const foot=landing??p,eye=this.guideEye,s=Math.sin(yaw),c=Math.cos(yaw)
+    const bottom=foot.y+.01*height,top=foot.y+1.03*height
+    for(let i=0;i<=19;i++){
+      const tilt=pitch+.05*i,angle=Math.atan2(Math.sin(tilt)+.08,Math.cos(tilt))
+      if(tilt>1.08)break
+      eye.x=foot.x-.39*c-s*far*Math.cos(angle)
+      eye.y=foot.y+height*(1.26/1.785669)+far*Math.sin(angle)
+      eye.z=foot.z+.39*s-c*far*Math.cos(angle)
+      if(!this.nearby.some(b=>intersects(b,eye,foot,bottom,top,.16))){
+        this.landingLift=i>0
+        return tilt
+      }
+    }
+    this.landingLift=false
+    return pitch
+  }
+
+  update(camera:PerspectiveCamera,focus:Vector3,p:Target,look:FramedLook,scale:number,items:readonly Obstacle[],elapsed:number,manual=false){
     const changed=items!==this.source
     this.select(items,p)
     const dt=clamp(elapsed,0,.1)
@@ -167,7 +295,7 @@ export class ChaseCamera {
     const warm=this.arm>0
     const normal=p.ground+1.26*scale+(p.y-p.ground)*.42
     const movement=Math.hypot(p.x-this.lastX,p.z-this.lastZ)
-    // Manual orbit and encounter framing retain their original turn rate.
+    // Only an active, explicitly controlled drag gets the quicker orbit.
     // Hold the selected side when the character stops against a bumper.
     const drag=look.yaw!==this.lastYaw||look.pitch!==this.lastPitch
     if(look.returnTo)this.drag=0
@@ -178,25 +306,37 @@ export class ChaseCamera {
     const resting=warm&&!changed&&!drag&&movement<.0001&&far===this.lastReach
     this.lastReach=far
     this.still=resting?this.still+dt:0
-    const automatic=this.guided&&dt>0
+    const opponent=manual?undefined:look.opponent
+    if(!opponent)this.duelSide=0
+    const automatic=this.guided&&dt>0&&!opponent
     const settled=automatic&&this.still>.5&&Math.abs(this.arm-this.guideArm)<.001&&
       Math.abs(this.angularSpeed)<.02&&this.arm<=far+.001&&this.arm>=near
-    const elevation=Math.atan2(Math.sin(look.pitch)+.08,Math.cos(look.pitch))
-    const requested=settled?this.yaw:automatic?
+    const orbitPitch=this.landingPitch(p,look.yaw,look.pitch,far,height,manual||!!opponent)
+    const elevation=Math.atan2(Math.sin(orbitPitch)+.08,Math.cos(orbitPitch))
+    const requested=opponent?this.duel(p,opponent,look.yaw,elevation,far,normal,low,high,radius,look.profile??look.yaw,tangent*camera.aspect):
+      settled?this.yaw:automatic?
       this.guide(p,look.yaw,dt,far,near,normal,elevation,low,high,radius):look.yaw
     const input=look.returnTo??look
     this.lastX=p.x;this.lastZ=p.z;this.lastYaw=input.yaw;this.lastPitch=input.pitch
-    const turn=turnRate*dt
+    if((!manual||this.arm>=far-.001)&&this.pitch<=look.pitch+.005)this.closeOrbit=false
+    // Limit the arc speed at the current horizontal radius. A short boom
+    // can catch up with the finger without whipping a long boom sideways.
+    const sweep=this.closeOrbit?Math.min(5.6,8.5/(this.arm*Math.cos(this.pitch)+.05)):0
+    const turn=(this.closeOrbit?sweep:manual&&!look.returnTo?manualRate:opponent&&requested!==look.yaw?3.7:turnRate)*dt
     const offset=angle(requested-this.yaw)
     // Velocity and acceleration limits are in radians per second and per
     // second squared. The tested sweep below still has the final say.
     const limit=Math.min(2.42,1.13+2.9*Math.abs(angle(this.yaw-look.yaw)))
     const demand=clamp(offset*14,-limit,limit)
     const velocity=automatic&&!settled?this.angularSpeed+clamp(demand-this.angularSpeed,-dt*22,dt*22):0
-    const wanted=warm?this.yaw+(automatic?velocity*dt:clamp(offset,-turn,turn)):look.yaw
-    const tilt=warm?this.pitch+clamp(look.pitch-this.pitch,-3*dt,3*dt):look.pitch
-    const start=automatic?this.arm+clamp(this.guideArm-this.arm,-1.8*dt,1.8*dt):warm?Math.min(this.arm+dt*3.2,far):far
+    const wanted=warm?this.yaw+(automatic?velocity*dt:clamp(offset,-turn,turn)):requested
+    const climb=this.landingLift?1.9:3
+    const tilt=warm?this.pitch+clamp(orbitPitch-this.pitch,-climb*dt,climb*dt):orbitPitch
+    // Keep the boom pulled in until it clears the roof. Extending it
+    // while tilted creates a crane shot and a second drop on the far side.
     const end=warm?Math.max(this.arm-dt*7,near):near
+    const start=this.closeOrbit&&this.pitch>look.pitch+.005?end:
+      automatic?this.arm+clamp(this.guideArm-this.arm,-1.8*dt,1.8*dt):warm?Math.min(this.arm+dt*3.2,far):far
     // Prefer the open side of a post on the first moving frame. This is
     // only a tie-breaker. An obstructed prediction cannot veto a real pose.
     const advance=p.yaw??look.yaw
@@ -252,9 +392,14 @@ export class ChaseCamera {
         const bias=n===5?0:.5**(n+1)
         goal.x=p.x-shoulder*cos*bias;goal.z=p.z+shoulder*sin*bias
       }
+      const controlled=warm&&manual&&!look.returnTo
+      const prior=controlled?Math.atan2(focus.x-last.x,focus.z-last.z):0
       last.set(eye.x,eye.y,eye.z)
       focus.set(goal.x,y,goal.z)
       if(goal.x!==x||goal.z!==z)focus.sub(last).setLength(arm).add(last)
+      if(controlled||this.closeOrbit)this.compose(focus,p,controlled?prior:undefined,requested,dt,
+        low,high,arm,elevation,tangent,camera,radius)
+      if(opponent&&requested!==look.yaw)look.resolved?.(Math.atan2(focus.x-last.x,focus.z-last.z))
       camera.lookAt(focus);camera.updateMatrixWorld()
       return true
     }
@@ -285,6 +430,11 @@ export class ChaseCamera {
       }
     }
     if(tryArc(wanted,tilt,start,end))return
+    // A drag continually resets the idle timer. When the player is close
+    // to a low solid, solve its upper arc during the gesture, never after
+    // a waiting period. A tall facade must not trigger a climb.
+    if(warm&&manual&&!look.returnTo&&!this.closeOrbit&&
+       this.nearby.some(b=>b.high<=p.y+height*1.3&&intersects(b,eye,p,low,high,.135)))this.closeOrbit=true
     // Keep the larger sight corridor where possible. In a narrow space,
     // retain a positive clearance around the body line and the full camera
     // sphere on both passes. Never relax the framing or near-plane checks.
@@ -294,10 +444,19 @@ export class ChaseCamera {
       // shoulder. Prefer a partial turn to steering the opposite way.
       // Avoid lifting into the trees while moving. After both input and
       // actor stop, permit a steeper recovery around a blocked corner.
-      const lift=Math.max(tilt,Math.min(this.still>.28?1.26:.66,this.pitch+dt*3.5))
+      const lift=Math.max(tilt,Math.min(this.closeOrbit?1.4:this.still>.28?1.26:.66,this.pitch+dt*3.5))
       if(clearance<.135&&tryArc(wanted,tilt,start,end))return
       if(tilt!==this.pitch&&tryArc(wanted,this.pitch,start,end))return
-      if(tryArc(wanted,lift,start,end))return
+      if(tryArc(wanted,lift,this.closeOrbit?end:start,end))return
+      // Don't lower the eye between neighbouring samples of a held swipe.
+      // Try safe partial turns at the rising pitch before the default arc.
+      if(this.closeOrbit&&manual&&Math.abs(offset)>.05){
+        for(let i=5;i>=0;i--){
+          const yaw=this.yaw+(wanted-this.yaw)*i/6
+          if(attempt(yaw,lift,end))return
+        }
+        if(this.arm!==end&&attempt(this.yaw,lift,this.arm))return
+      }
       for(let i=5;i>=0;i--){
         const yaw=this.yaw+(wanted-this.yaw)*i/6
         if(attempt(yaw,lift,end)||attempt(yaw,this.pitch,end)||attempt(yaw,tilt,end))return

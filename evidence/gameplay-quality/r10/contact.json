@@ -1,0 +1,1589 @@
+{
+  "sourceTree": "06f79a0fe6890fe374e0472a7dccf10c35ad2589",
+  "requirements": [
+    "R03b",
+    "R03c",
+    "R06"
+  ],
+  "root": "afterlight/output/playwright/{name}/{action}.mp4",
+  "route": "羅馬街",
+  "results": [
+    {
+      "name": "pointNo26",
+      "build": "cdcf2b046cb99c7f3ecd",
+      "action": "chain",
+      "backend": "WebGL2",
+      "enabled": false,
+      "engine": "chromium",
+      "phone": false,
+      "recording": "af1347d79e819f1b57a004cb5162f250967fb866df63764b568bbe932c444574",
+      "frames": 2054,
+      "ms": {
+        "first": null,
+        "p95": 17.5,
+        "worst": 22,
+        "over100": 0
+      },
+      "controls": 196,
+      "healthChanges": 1,
+      "contacts": 8,
+      "hits": 0,
+      "peak": 0,
+      "opening": [
+        [
+          2.6,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14
+        ],
+        [
+          3.1,
+          "strike",
+          2,
+          1181122989,
+          32,
+          14
+        ],
+        [
+          3.6,
+          "strike",
+          3,
+          1181122989,
+          18,
+          14
+        ]
+      ],
+      "wounds": [],
+      "cloth": {
+        "count": 0,
+        "originToSkinMetres": null,
+        "trianglesMax": 0,
+        "hero": 0,
+        "npc": 0,
+        "traceSha": "d0f7a8a148d8f173f7193b88054e833fff65766f89bd236df64808ba735b6c37"
+      }
+    },
+    {
+      "name": "pointChain26",
+      "build": "cdcf2b046cb99c7f3ecd",
+      "action": "chain",
+      "backend": "WebGL2",
+      "enabled": true,
+      "engine": "chromium",
+      "phone": false,
+      "recording": "6131bd11b3efca7c7314afae9d3e0cd8eca686d1903e8e760efcd4692f207cae",
+      "frames": 2056,
+      "ms": {
+        "first": 23,
+        "p95": 17.5,
+        "worst": 25,
+        "over100": 0
+      },
+      "controls": 190,
+      "healthChanges": 4,
+      "contacts": 12,
+      "hits": 16,
+      "peak": 35,
+      "opening": [
+        [
+          2.6,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14
+        ],
+        [
+          3.1,
+          "strike",
+          2,
+          1181122989,
+          32,
+          14
+        ],
+        [
+          3.6,
+          "strike",
+          3,
+          1181122989,
+          18,
+          14
+        ]
+      ],
+      "wounds": [
+        {
+          "frame": 157,
+          "t": 2.6,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 23,
+          "active": 8,
+          "point": [
+            27.7599,
+            1.3472,
+            -9.7468
+          ]
+        },
+        {
+          "frame": 187,
+          "t": 3.1,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 20,
+          "active": 13,
+          "point": [
+            27.5885,
+            1.439,
+            -9.6497
+          ]
+        },
+        {
+          "frame": 217,
+          "t": 3.6,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 19,
+          "active": 18,
+          "point": [
+            27.6519,
+            1.2017,
+            -9.7579
+          ]
+        },
+        {
+          "frame": 282,
+          "t": 4.6833,
+          "kind": "counter",
+          "receiver": "npc",
+          "ms": 20.3,
+          "active": 26,
+          "point": [
+            27.6433,
+            1.5334,
+            -9.6748
+          ]
+        },
+        {
+          "frame": 1102,
+          "t": 18.35,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 18,
+          "active": 11,
+          "point": [
+            46.2782,
+            1.1034,
+            -11.4218
+          ]
+        },
+        {
+          "frame": 1216,
+          "t": 20.25,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 17.6,
+          "active": 18,
+          "point": [
+            46.2636,
+            1.1034,
+            -11.4074
+          ]
+        },
+        {
+          "frame": 1300,
+          "t": 21.65,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 19.1,
+          "active": 18,
+          "point": [
+            46.2433,
+            1.4559,
+            -11.3202
+          ]
+        },
+        {
+          "frame": 1339,
+          "t": 22.3,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 25,
+          "active": 23,
+          "point": [
+            45.5969,
+            1.5196,
+            -10.8225
+          ]
+        },
+        {
+          "frame": 1371,
+          "t": 22.8333,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 23.9,
+          "active": 24,
+          "point": [
+            46.2452,
+            1.461,
+            -11.3292
+          ]
+        },
+        {
+          "frame": 1784,
+          "t": 29.7167,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 18.3,
+          "active": 8,
+          "point": [
+            27.1111,
+            1.4069,
+            -9.7976
+          ]
+        },
+        {
+          "frame": 1823,
+          "t": 30.3667,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 20.5,
+          "active": 13,
+          "point": [
+            26.9539,
+            1.5201,
+            -10.2142
+          ]
+        },
+        {
+          "frame": 1855,
+          "t": 30.9,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 20.1,
+          "active": 18,
+          "point": [
+            27.0817,
+            1.4394,
+            -9.8044
+          ]
+        },
+        {
+          "frame": 1894,
+          "t": 31.55,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 20.4,
+          "active": 23,
+          "point": [
+            26.9525,
+            1.5184,
+            -10.2164
+          ]
+        },
+        {
+          "frame": 1933,
+          "t": 32.2,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 17.3,
+          "active": 30,
+          "point": [
+            27.1542,
+            1.1034,
+            -9.8162
+          ]
+        },
+        {
+          "frame": 1979,
+          "t": 32.9667,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 20.2,
+          "active": 32,
+          "point": [
+            26.9559,
+            1.5192,
+            -10.2111
+          ]
+        },
+        {
+          "frame": 2011,
+          "t": 33.5,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 18.8,
+          "active": 35,
+          "point": [
+            27.0877,
+            1.4394,
+            -9.795
+          ]
+        }
+      ],
+      "cloth": {
+        "count": 16,
+        "originToSkinMetres": 0,
+        "trianglesMax": 352,
+        "hero": 4,
+        "npc": 12,
+        "traceSha": "36c949f3d682107ad673ac1345e802a42ba5933e45444fd00300f86a023bbf25"
+      }
+    },
+    {
+      "name": "olderBone26",
+      "build": "f7220f84040849a5afb0",
+      "action": "chain",
+      "backend": "WebGL2",
+      "enabled": true,
+      "engine": "chromium",
+      "phone": false,
+      "recording": "56d20a01b55394558fe8542c2e2013d039e514a246ea9112a0fa8d66d297d51d",
+      "frames": 2053,
+      "ms": {
+        "first": 23.4,
+        "p95": 17.8,
+        "worst": 23.4,
+        "over100": 0
+      },
+      "controls": 196,
+      "healthChanges": 1,
+      "contacts": 8,
+      "hits": 9,
+      "peak": 28,
+      "opening": [
+        [
+          2.6,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14
+        ],
+        [
+          3.1,
+          "strike",
+          2,
+          1181122989,
+          32,
+          14
+        ],
+        [
+          3.6,
+          "strike",
+          3,
+          1181122989,
+          18,
+          14
+        ]
+      ],
+      "wounds": [
+        {
+          "frame": 158,
+          "t": 2.6,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 23.4,
+          "active": 9,
+          "point": [
+            27.6804,
+            1.3472,
+            -9.7396
+          ]
+        },
+        {
+          "frame": 188,
+          "t": 3.1,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 18.1,
+          "active": 15,
+          "point": [
+            27.7079,
+            1.439,
+            -9.6606
+          ]
+        },
+        {
+          "frame": 218,
+          "t": 3.6,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 16.4,
+          "active": 20,
+          "point": [
+            27.6821,
+            1.2017,
+            -9.7607
+          ]
+        },
+        {
+          "frame": 284,
+          "t": 4.7,
+          "kind": "counter",
+          "receiver": "npc",
+          "ms": 19.8,
+          "active": 27,
+          "point": [
+            27.642,
+            1.5346,
+            -9.6837
+          ]
+        },
+        {
+          "frame": 1599,
+          "t": 26.6167,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 19,
+          "active": 9,
+          "point": [
+            26.6286,
+            1.3937,
+            -9.7601
+          ]
+        },
+        {
+          "frame": 1699,
+          "t": 28.2833,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 19,
+          "active": 14,
+          "point": [
+            26.7842,
+            1.4394,
+            -9.8484
+          ]
+        },
+        {
+          "frame": 1783,
+          "t": 29.6833,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 17.3,
+          "active": 21,
+          "point": [
+            26.7572,
+            1.1034,
+            -9.7639
+          ]
+        },
+        {
+          "frame": 1829,
+          "t": 30.45,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 20.1,
+          "active": 24,
+          "point": [
+            27.28,
+            1.5199,
+            -9.9337
+          ]
+        },
+        {
+          "frame": 1861,
+          "t": 30.9833,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 19.2,
+          "active": 28,
+          "point": [
+            26.7797,
+            1.4394,
+            -9.8465
+          ]
+        }
+      ],
+      "cloth": {
+        "count": 0,
+        "originToSkinMetres": null,
+        "trianglesMax": 0,
+        "hero": 1,
+        "npc": 8,
+        "traceSha": "01f15a002ae85249ae8c8ecda83d5020167bdf6e266819b645e56d13ec003144"
+      }
+    },
+    {
+      "name": "clothHits26",
+      "build": "f7220f84040849a5afb0",
+      "action": "chain",
+      "backend": "WebGL2",
+      "enabled": true,
+      "engine": "chromium",
+      "phone": false,
+      "recording": "5d7b92f8c9c619b9c308df723c347c579ad6c187b8f4410852adf6c42d44786d",
+      "frames": 2056,
+      "ms": {
+        "first": 23,
+        "p95": 18.4,
+        "worst": 24.8,
+        "over100": 0
+      },
+      "controls": 190,
+      "healthChanges": 4,
+      "contacts": 12,
+      "hits": 16,
+      "peak": 35,
+      "opening": [
+        [
+          2.583,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14
+        ],
+        [
+          3.083,
+          "strike",
+          2,
+          1181122989,
+          32,
+          14
+        ],
+        [
+          3.583,
+          "strike",
+          3,
+          1181122989,
+          18,
+          14
+        ]
+      ],
+      "wounds": [
+        {
+          "frame": 157,
+          "t": 2.5833,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 23,
+          "active": 8,
+          "point": [
+            27.7215,
+            1.344,
+            -9.7398
+          ]
+        },
+        {
+          "frame": 187,
+          "t": 3.0833,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 21.2,
+          "active": 13,
+          "point": [
+            27.7539,
+            1.439,
+            -9.6613
+          ]
+        },
+        {
+          "frame": 217,
+          "t": 3.5833,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 18.1,
+          "active": 18,
+          "point": [
+            27.7279,
+            1.2017,
+            -9.7613
+          ]
+        },
+        {
+          "frame": 282,
+          "t": 4.6667,
+          "kind": "counter",
+          "receiver": "npc",
+          "ms": 19.9,
+          "active": 26,
+          "point": [
+            27.707,
+            1.5334,
+            -9.677
+          ]
+        },
+        {
+          "frame": 1102,
+          "t": 18.3333,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 17.5,
+          "active": 11,
+          "point": [
+            46.2158,
+            1.1034,
+            -11.3831
+          ]
+        },
+        {
+          "frame": 1215,
+          "t": 20.2167,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 17.5,
+          "active": 18,
+          "point": [
+            46.1946,
+            1.1034,
+            -11.362
+          ]
+        },
+        {
+          "frame": 1299,
+          "t": 21.6167,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 19.2,
+          "active": 18,
+          "point": [
+            46.2172,
+            1.4394,
+            -11.2895
+          ]
+        },
+        {
+          "frame": 1338,
+          "t": 22.2667,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 24.8,
+          "active": 23,
+          "point": [
+            45.5727,
+            1.5195,
+            -10.8076
+          ]
+        },
+        {
+          "frame": 1370,
+          "t": 22.8,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 23,
+          "active": 24,
+          "point": [
+            46.221,
+            1.4394,
+            -11.2932
+          ]
+        },
+        {
+          "frame": 1783,
+          "t": 29.6833,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 16.8,
+          "active": 8,
+          "point": [
+            27.066,
+            1.407,
+            -9.7742
+          ]
+        },
+        {
+          "frame": 1822,
+          "t": 30.3333,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 20.5,
+          "active": 13,
+          "point": [
+            26.9187,
+            1.5202,
+            -10.2131
+          ]
+        },
+        {
+          "frame": 1854,
+          "t": 30.8667,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 19.9,
+          "active": 18,
+          "point": [
+            26.9622,
+            1.4394,
+            -9.9114
+          ]
+        },
+        {
+          "frame": 1893,
+          "t": 31.5167,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 19.8,
+          "active": 23,
+          "point": [
+            26.916,
+            1.5184,
+            -10.2177
+          ]
+        },
+        {
+          "frame": 1932,
+          "t": 32.1667,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 18,
+          "active": 30,
+          "point": [
+            27.0486,
+            1.1034,
+            -9.8968
+          ]
+        },
+        {
+          "frame": 1978,
+          "t": 32.9333,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 21.8,
+          "active": 32,
+          "point": [
+            26.9197,
+            1.5194,
+            -10.2113
+          ]
+        },
+        {
+          "frame": 2010,
+          "t": 33.4667,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 18.6,
+          "active": 35,
+          "point": [
+            26.9645,
+            1.4394,
+            -9.9074
+          ]
+        }
+      ],
+      "cloth": {
+        "count": 16,
+        "originToSkinMetres": 0.12362137187137764,
+        "trianglesMax": 348,
+        "hero": 4,
+        "npc": 12,
+        "traceSha": "1c3b2ac0870301401bad233baf708b7651826646634a3191eee8cb9f29819336"
+      }
+    },
+    {
+      "name": "pointDuel26",
+      "build": "cdcf2b046cb99c7f3ecd",
+      "action": "grounding",
+      "backend": "WebGL2",
+      "enabled": true,
+      "engine": "chromium",
+      "phone": false,
+      "recording": "b4316953da1cbd6ef53455a45d48a3185f644f4fd43d47943220cb507b1733cd",
+      "frames": 2051,
+      "ms": {
+        "first": 25.6,
+        "p95": 18.2,
+        "worst": 25.6,
+        "over100": 0
+      },
+      "controls": 134,
+      "healthChanges": 4,
+      "contacts": 10,
+      "hits": 14,
+      "peak": 30,
+      "opening": [
+        [
+          1.9,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14
+        ],
+        [
+          2.95,
+          "counter",
+          1,
+          1181122989,
+          16,
+          30
+        ],
+        [
+          4.467,
+          "kick",
+          1,
+          1181122989,
+          0,
+          16
+        ]
+      ],
+      "wounds": [
+        {
+          "frame": 116,
+          "t": 1.9,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 25.6,
+          "active": 8,
+          "point": [
+            27.5868,
+            1.3425,
+            -9.8404
+          ]
+        },
+        {
+          "frame": 179,
+          "t": 2.95,
+          "kind": "counter",
+          "receiver": "npc",
+          "ms": 20.3,
+          "active": 17,
+          "point": [
+            27.5817,
+            1.533,
+            -9.8517
+          ]
+        },
+        {
+          "frame": 270,
+          "t": 4.4667,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 20.5,
+          "active": 24,
+          "point": [
+            27.5678,
+            1.1034,
+            -9.8288
+          ]
+        },
+        {
+          "frame": 694,
+          "t": 11.5333,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 16.6,
+          "active": 11,
+          "point": [
+            28.4678,
+            1.1034,
+            -9.7688
+          ]
+        },
+        {
+          "frame": 783,
+          "t": 13.0167,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 16.7,
+          "active": 18,
+          "point": [
+            28.44,
+            1.1034,
+            -9.7906
+          ]
+        },
+        {
+          "frame": 829,
+          "t": 13.7833,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 24.1,
+          "active": 22,
+          "point": [
+            27.5323,
+            1.5159,
+            -10.5535
+          ]
+        },
+        {
+          "frame": 867,
+          "t": 14.4167,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 20.2,
+          "active": 29,
+          "point": [
+            28.4424,
+            1.1034,
+            -9.7888
+          ]
+        },
+        {
+          "frame": 1299,
+          "t": 21.6167,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 17.7,
+          "active": 11,
+          "point": [
+            51.2851,
+            1.1034,
+            -11.4462
+          ]
+        },
+        {
+          "frame": 1361,
+          "t": 22.65,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 21.2,
+          "active": 15,
+          "point": [
+            50.4988,
+            1.4441,
+            -11.133
+          ]
+        },
+        {
+          "frame": 1431,
+          "t": 23.8167,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 17.9,
+          "active": 20,
+          "point": [
+            51.2552,
+            1.4632,
+            -11.3815
+          ]
+        },
+        {
+          "frame": 1470,
+          "t": 24.4667,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 19.8,
+          "active": 22,
+          "point": [
+            50.4832,
+            1.5172,
+            -11.1204
+          ]
+        },
+        {
+          "frame": 1509,
+          "t": 25.1167,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 17.7,
+          "active": 28,
+          "point": [
+            51.2929,
+            1.1034,
+            -11.4477
+          ]
+        },
+        {
+          "frame": 1555,
+          "t": 25.8833,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 20.8,
+          "active": 29,
+          "point": [
+            50.4759,
+            1.519,
+            -11.1225
+          ]
+        },
+        {
+          "frame": 1587,
+          "t": 26.4167,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 19.8,
+          "active": 30,
+          "point": [
+            51.2617,
+            1.4579,
+            -11.3825
+          ]
+        }
+      ],
+      "cloth": {
+        "count": 14,
+        "originToSkinMetres": 0,
+        "trianglesMax": 392,
+        "hero": 4,
+        "npc": 10,
+        "traceSha": "df5c94b0baf14d570a8e3742906d6bf684811c40881c60166d5944f2b4db5986"
+      }
+    },
+    {
+      "name": "pointWK26",
+      "build": "cdcf2b046cb99c7f3ecd",
+      "action": "grounding",
+      "backend": "WebGL2",
+      "enabled": true,
+      "engine": "webkit",
+      "phone": false,
+      "recording": "526ab093e1a1b88f5d0f987ca5d46e43d6653ca25e517af53d2e822dc512a5c6",
+      "frames": 2085,
+      "ms": {
+        "first": 27,
+        "p95": 25,
+        "worst": 44,
+        "over100": 0
+      },
+      "controls": 198,
+      "healthChanges": 6,
+      "contacts": 14,
+      "hits": 20,
+      "peak": 33,
+      "opening": [
+        [
+          2.083,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14
+        ],
+        [
+          3.067,
+          "counter",
+          1,
+          1181122989,
+          16,
+          30
+        ],
+        [
+          4.25,
+          "counter",
+          1,
+          1181122989,
+          0,
+          16
+        ]
+      ],
+      "wounds": [
+        {
+          "frame": 126,
+          "t": 2.0833,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 27,
+          "active": 8,
+          "point": [
+            27.2992,
+            1.3778,
+            -9.8282
+          ]
+        },
+        {
+          "frame": 185,
+          "t": 3.0667,
+          "kind": "counter",
+          "receiver": "npc",
+          "ms": 18,
+          "active": 17,
+          "point": [
+            27.2258,
+            1.5285,
+            -9.9025
+          ]
+        },
+        {
+          "frame": 256,
+          "t": 4.25,
+          "kind": "counter",
+          "receiver": "npc",
+          "ms": 19,
+          "active": 24,
+          "point": [
+            27.2558,
+            1.533,
+            -9.8473
+          ]
+        },
+        {
+          "frame": 629,
+          "t": 10.4833,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 13,
+          "active": 8,
+          "point": [
+            27.3832,
+            1.3441,
+            -9.8419
+          ]
+        },
+        {
+          "frame": 702,
+          "t": 11.7,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 15,
+          "active": 13,
+          "point": [
+            27.3845,
+            1.4394,
+            -9.8036
+          ]
+        },
+        {
+          "frame": 742,
+          "t": 12.35,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 44,
+          "active": 18,
+          "point": [
+            27.0043,
+            1.5199,
+            -10.536
+          ]
+        },
+        {
+          "frame": 776,
+          "t": 12.9333,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 18,
+          "active": 26,
+          "point": [
+            27.4588,
+            1.1034,
+            -9.8154
+          ]
+        },
+        {
+          "frame": 822,
+          "t": 13.7,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 20,
+          "active": 29,
+          "point": [
+            27.0015,
+            1.516,
+            -10.5266
+          ]
+        },
+        {
+          "frame": 855,
+          "t": 14.25,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 21,
+          "active": 33,
+          "point": [
+            27.3945,
+            1.4394,
+            -9.7895
+          ]
+        },
+        {
+          "frame": 1251,
+          "t": 20.85,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 20,
+          "active": 8,
+          "point": [
+            50.1014,
+            1.3408,
+            -11.3387
+          ]
+        },
+        {
+          "frame": 1290,
+          "t": 21.5,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 26,
+          "active": 13,
+          "point": [
+            49.2126,
+            1.5184,
+            -10.7542
+          ]
+        },
+        {
+          "frame": 1328,
+          "t": 22.1333,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 26,
+          "active": 21,
+          "point": [
+            50.1287,
+            1.1034,
+            -11.4193
+          ]
+        },
+        {
+          "frame": 1374,
+          "t": 22.9,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 20,
+          "active": 25,
+          "point": [
+            49.2167,
+            1.5192,
+            -10.7574
+          ]
+        },
+        {
+          "frame": 1411,
+          "t": 23.5167,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 12,
+          "active": 32,
+          "point": [
+            50.1216,
+            1.1034,
+            -11.4137
+          ]
+        },
+        {
+          "frame": 1457,
+          "t": 24.2833,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 26,
+          "active": 33,
+          "point": [
+            49.222,
+            1.5165,
+            -10.7532
+          ]
+        },
+        {
+          "frame": 1495,
+          "t": 24.9167,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 19,
+          "active": 32,
+          "point": [
+            50.1226,
+            1.1034,
+            -11.4145
+          ]
+        },
+        {
+          "frame": 1770,
+          "t": 29.5,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 26,
+          "active": 11,
+          "point": [
+            52.8638,
+            1.1034,
+            -11.4169
+          ]
+        },
+        {
+          "frame": 1830,
+          "t": 30.5,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 19,
+          "active": 15,
+          "point": [
+            52.5753,
+            1.4517,
+            -11.0613
+          ]
+        },
+        {
+          "frame": 1869,
+          "t": 31.15,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 21,
+          "active": 20,
+          "point": [
+            52.1008,
+            1.5187,
+            -10.7145
+          ]
+        },
+        {
+          "frame": 1908,
+          "t": 31.8,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 21,
+          "active": 26,
+          "point": [
+            52.8465,
+            1.1034,
+            -11.3993
+          ]
+        }
+      ],
+      "cloth": {
+        "count": 20,
+        "originToSkinMetres": 0,
+        "trianglesMax": 335,
+        "hero": 6,
+        "npc": 14,
+        "traceSha": "ad6a23ce851e35f7dc6bf30b39106fd12bf0e3658aba44cb9c4f7ee8bf1f478c"
+      }
+    },
+    {
+      "name": "pointGPU26",
+      "build": "cdcf2b046cb99c7f3ecd",
+      "action": "grounding",
+      "backend": "WebGPU",
+      "enabled": true,
+      "engine": "webkit",
+      "phone": false,
+      "recording": "edbf38f7c099780bd8553a630d05623a93108ceb1cbcf01e6f1895915ddf763c",
+      "frames": 2083,
+      "ms": {
+        "first": 26,
+        "p95": 26,
+        "worst": 33,
+        "over100": 0
+      },
+      "controls": 246,
+      "healthChanges": 4,
+      "contacts": 10,
+      "hits": 14,
+      "peak": 33,
+      "opening": [
+        [
+          2.1,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14
+        ],
+        [
+          3.083,
+          "counter",
+          1,
+          1181122989,
+          16,
+          30
+        ],
+        [
+          4.233,
+          "counter",
+          1,
+          1181122989,
+          0,
+          16
+        ]
+      ],
+      "wounds": [
+        {
+          "frame": 128,
+          "t": 2.1,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 26,
+          "active": 8,
+          "point": [
+            27.2723,
+            1.3771,
+            -9.8309
+          ]
+        },
+        {
+          "frame": 187,
+          "t": 3.0833,
+          "kind": "counter",
+          "receiver": "npc",
+          "ms": 24,
+          "active": 17,
+          "point": [
+            27.197,
+            1.5285,
+            -9.9034
+          ]
+        },
+        {
+          "frame": 256,
+          "t": 4.2333,
+          "kind": "counter",
+          "receiver": "npc",
+          "ms": 24,
+          "active": 24,
+          "point": [
+            27.2205,
+            1.5329,
+            -9.8633
+          ]
+        },
+        {
+          "frame": 626,
+          "t": 10.4,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 17,
+          "active": 8,
+          "point": [
+            27.3112,
+            1.3556,
+            -9.8449
+          ]
+        },
+        {
+          "frame": 697,
+          "t": 11.5833,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 22,
+          "active": 13,
+          "point": [
+            27.3131,
+            1.4394,
+            -9.8038
+          ]
+        },
+        {
+          "frame": 736,
+          "t": 12.2333,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 32,
+          "active": 18,
+          "point": [
+            26.9665,
+            1.5196,
+            -10.5334
+          ]
+        },
+        {
+          "frame": 775,
+          "t": 12.8833,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 18,
+          "active": 26,
+          "point": [
+            27.3849,
+            1.1034,
+            -9.8175
+          ]
+        },
+        {
+          "frame": 821,
+          "t": 13.65,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 15,
+          "active": 29,
+          "point": [
+            26.9639,
+            1.5162,
+            -10.5239
+          ]
+        },
+        {
+          "frame": 851,
+          "t": 14.15,
+          "kind": "strike",
+          "receiver": "npc",
+          "ms": 22,
+          "active": 33,
+          "point": [
+            27.3018,
+            1.4566,
+            -9.8055
+          ]
+        },
+        {
+          "frame": 1793,
+          "t": 29.85,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 14,
+          "active": 11,
+          "point": [
+            29.7753,
+            1.1034,
+            -9.7337
+          ]
+        },
+        {
+          "frame": 1839,
+          "t": 30.6167,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 24,
+          "active": 15,
+          "point": [
+            30.8736,
+            1.5195,
+            -10.1807
+          ]
+        },
+        {
+          "frame": 1876,
+          "t": 31.2333,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 21,
+          "active": 23,
+          "point": [
+            29.7729,
+            1.1034,
+            -9.7326
+          ]
+        },
+        {
+          "frame": 1922,
+          "t": 32,
+          "kind": "reply",
+          "receiver": "player",
+          "ms": 28,
+          "active": 27,
+          "point": [
+            30.874,
+            1.519,
+            -10.1809
+          ]
+        },
+        {
+          "frame": 1958,
+          "t": 32.6167,
+          "kind": "kick",
+          "receiver": "npc",
+          "ms": 22,
+          "active": 33,
+          "point": [
+            29.7723,
+            1.1034,
+            -9.7323
+          ]
+        }
+      ],
+      "cloth": {
+        "count": 14,
+        "originToSkinMetres": 0,
+        "trianglesMax": 270,
+        "hero": 4,
+        "npc": 10,
+        "traceSha": "7d9dd6b02176a40d18f0eac9010d15becba188926fdd30903e51de202f3300d5"
+      }
+    }
+  ],
+  "selected": [
+    "pointChain26",
+    "pointDuel26",
+    "pointWK26",
+    "pointGPU26"
+  ],
+  "checks": {
+    "tally": 64,
+    "npc": 46,
+    "hero": 18,
+    "mode": "Mac browser, contact origin and playback only",
+    "phone": false,
+    "comparability": "opening three strikes only",
+    "meaning": "The first-event emitter coincides with the selected skin point. This does not rate the look of later marks. Bone mode and disabled controls are excluded from the denominator."
+  }
+}

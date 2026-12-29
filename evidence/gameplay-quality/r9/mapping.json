@@ -1,0 +1,194 @@
+{
+  "clips": {
+    "side": [
+      "bleedA25/grounding.mp4",
+      "noFreeze25/grounding.mp4"
+    ],
+    "fight": [
+      "bleedStrike25/chain.mp4",
+      "strikeQuick25/chain.mp4"
+    ],
+    "flank": [
+      "bleedW25/grounding.mp4",
+      "noFreezeWK25/grounding.mp4"
+    ],
+    "round": [
+      "landingG24/journey.mp4",
+      "whole25/journey.mp4"
+    ],
+    "turn": [
+      "duelStepNo25/chain.mp4",
+      "duelStep25/chain.mp4"
+    ]
+  },
+  "recordings": {
+    "bleedA25/grounding.mp4": {
+      "build": "96fc76b34528abb7bab6",
+      "sha256": "3f1728c9a51233b04b130b3722b984752236dbbdaec9244d1d95958626adbcf3",
+      "engine": "chromium",
+      "trigger": "grounding",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "noFreeze25/grounding.mp4": {
+      "build": "e792767bfdc578853075",
+      "sha256": "9f3b9cfa953250b4078e86c18bb4d31a493b55fe02225c48801bb48ffbf2a6d1",
+      "engine": "chromium",
+      "trigger": "grounding",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "bleedStrike25/chain.mp4": {
+      "build": "96fc76b34528abb7bab6",
+      "sha256": "aab3a1dd41e456f2d73b1e96a5b330417b68d7f9c661dc1e5c0182bb9935b4c9",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "strikeQuick25/chain.mp4": {
+      "build": "e792767bfdc578853075",
+      "sha256": "91ac2a6e0c44062b485afb2ebbf9fef9449b81e6b8bab97fd90eac89767d960e",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "bleedW25/grounding.mp4": {
+      "build": "96fc76b34528abb7bab6",
+      "sha256": "a965e1eb49a1a31b8433ee011c5d2554573a6061b25e2466732c562130d6c21b",
+      "engine": "webkit",
+      "trigger": "grounding",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "noFreezeWK25/grounding.mp4": {
+      "build": "e792767bfdc578853075",
+      "sha256": "cd5f8d02cda038c8d7891af90e148eb9a7650f5c816f280831a08c0bf9470bb7",
+      "engine": "webkit",
+      "trigger": "grounding",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "landingG24/journey.mp4": {
+      "build": "fdcee648196cd3a38da2",
+      "sha256": "4e8c5174471504a8ce92009a9ee89730afa365e8258da7ea21c8132012c885c4",
+      "engine": "chromium",
+      "trigger": "journey",
+      "figure": "natural",
+      "mode": "G",
+      "car": "articulated"
+    },
+    "whole25/journey.mp4": {
+      "build": "e792767bfdc578853075",
+      "sha256": "1bfa091f85c9faac98172fe5b42ab389de31248b1f9226eb4fd7ce2ef5b06b8c",
+      "engine": "chromium",
+      "trigger": "journey",
+      "figure": "natural",
+      "mode": "H",
+      "car": "manifold"
+    },
+    "duelStepNo25/chain.mp4": {
+      "build": "a54c73c0bcd32f574011",
+      "sha256": "108776aacd214b8e307970a18ee3b35e9ca7cb920567f0e96e1bf4bbfc8b639d",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "natural",
+      "mode": "H"
+    },
+    "duelStep25/chain.mp4": {
+      "build": "a54c73c0bcd32f574011",
+      "sha256": "64a0ef60ce722f0436cf55370b5867f2ef80cc6697c285472a99ff14beeafaae",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "natural",
+      "mode": "H"
+    }
+  },
+  "blindAssignments": {
+    "ocean926": {
+      "side-Q.mp4": [
+        "bleedA25/grounding.mp4",
+        "3f1728c9a51233b04b130b3722b984752236dbbdaec9244d1d95958626adbcf3"
+      ],
+      "side-A.mp4": [
+        "noFreeze25/grounding.mp4",
+        "9f3b9cfa953250b4078e86c18bb4d31a493b55fe02225c48801bb48ffbf2a6d1"
+      ],
+      "fight-Q.mp4": [
+        "bleedStrike25/chain.mp4",
+        "aab3a1dd41e456f2d73b1e96a5b330417b68d7f9c661dc1e5c0182bb9935b4c9"
+      ],
+      "fight-A.mp4": [
+        "strikeQuick25/chain.mp4",
+        "91ac2a6e0c44062b485afb2ebbf9fef9449b81e6b8bab97fd90eac89767d960e"
+      ],
+      "flank-Q.mp4": [
+        "bleedW25/grounding.mp4",
+        "a965e1eb49a1a31b8433ee011c5d2554573a6061b25e2466732c562130d6c21b"
+      ],
+      "flank-A.mp4": [
+        "noFreezeWK25/grounding.mp4",
+        "cd5f8d02cda038c8d7891af90e148eb9a7650f5c816f280831a08c0bf9470bb7"
+      ],
+      "round-Q.mp4": [
+        "landingG24/journey.mp4",
+        "4e8c5174471504a8ce92009a9ee89730afa365e8258da7ea21c8132012c885c4"
+      ],
+      "round-A.mp4": [
+        "whole25/journey.mp4",
+        "1bfa091f85c9faac98172fe5b42ab389de31248b1f9226eb4fd7ce2ef5b06b8c"
+      ],
+      "turn-Q.mp4": [
+        "duelStepNo25/chain.mp4",
+        "108776aacd214b8e307970a18ee3b35e9ca7cb920567f0e96e1bf4bbfc8b639d"
+      ],
+      "turn-A.mp4": [
+        "duelStep25/chain.mp4",
+        "64a0ef60ce722f0436cf55370b5867f2ef80cc6697c285472a99ff14beeafaae"
+      ]
+    },
+    "valley926": {
+      "side-D.mp4": [
+        "bleedA25/grounding.mp4",
+        "3f1728c9a51233b04b130b3722b984752236dbbdaec9244d1d95958626adbcf3"
+      ],
+      "side-T.mp4": [
+        "noFreeze25/grounding.mp4",
+        "9f3b9cfa953250b4078e86c18bb4d31a493b55fe02225c48801bb48ffbf2a6d1"
+      ],
+      "fight-D.mp4": [
+        "bleedStrike25/chain.mp4",
+        "aab3a1dd41e456f2d73b1e96a5b330417b68d7f9c661dc1e5c0182bb9935b4c9"
+      ],
+      "fight-T.mp4": [
+        "strikeQuick25/chain.mp4",
+        "91ac2a6e0c44062b485afb2ebbf9fef9449b81e6b8bab97fd90eac89767d960e"
+      ],
+      "flank-D.mp4": [
+        "bleedW25/grounding.mp4",
+        "a965e1eb49a1a31b8433ee011c5d2554573a6061b25e2466732c562130d6c21b"
+      ],
+      "flank-T.mp4": [
+        "noFreezeWK25/grounding.mp4",
+        "cd5f8d02cda038c8d7891af90e148eb9a7650f5c816f280831a08c0bf9470bb7"
+      ],
+      "round-D.mp4": [
+        "landingG24/journey.mp4",
+        "4e8c5174471504a8ce92009a9ee89730afa365e8258da7ea21c8132012c885c4"
+      ],
+      "round-T.mp4": [
+        "whole25/journey.mp4",
+        "1bfa091f85c9faac98172fe5b42ab389de31248b1f9226eb4fd7ce2ef5b06b8c"
+      ],
+      "turn-D.mp4": [
+        "duelStepNo25/chain.mp4",
+        "108776aacd214b8e307970a18ee3b35e9ca7cb920567f0e96e1bf4bbfc8b639d"
+      ],
+      "turn-T.mp4": [
+        "duelStep25/chain.mp4",
+        "64a0ef60ce722f0436cf55370b5867f2ef80cc6697c285472a99ff14beeafaae"
+      ]
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {createCounterAim} from '../actors/counter-aim.ts'
 import {kickBarrier,kickPlan} from '../actors/kick-contact.ts'
 import {replyContact,setReplyPose} from '../actors/reply-contact.ts'
 import {DuelTurns} from './duel-turns.ts'
@@ -8,10 +9,16 @@ export type {EncounterPose,EncounterAction,EncounterStage} from './encounters-po
 
 type Player=Vec3&{yaw:number;speed?:number}
 type Person=Pick<Resident,'id'|'x'|'y'|'z'|'yaw'|'variant'|'visible'|'activity'>
-export type EncounterInput={talk?:boolean;punch?:boolean;kick?:boolean;dodge?:boolean;counter?:boolean;guard?:boolean;yaw?:number;follow?:{who:Person;yaw:number}}
+export type EncounterInput={talk?:boolean;punch?:boolean;kick?:boolean;dodge?:boolean;counter?:boolean;guard?:boolean;yaw?:number;attackYaw?:number;stance?:Person;follow?:{who:Person;yaw:number}}
 export type EncounterImpact=Vec3&{id:number;item:string;kind:'bin'|'crate'|'can';speed:number;impulse:number}
-export type EncounterOptions={physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void}
+export type EncounterOptions={physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
+// An actual health transition. The HUD persists a single target, and
+// impactFrame also includes successful blocks. Neither is a damage event.
+export type DamageImpact={
+ id:number;kind:HitKind|'reply';amount:number;down:boolean;toHero:boolean;offhand:boolean;bodyHook:boolean
+ x:number;y:number;z:number;dx:number;dz:number;point?:Vec3&{item?:string}
+}
 type Feedback={id:number;kind:HitKind;damage:number;down:boolean;chain:number;frames:number}
 export type EncounterHUD={
   impact?:Feedback
@@ -20,6 +27,7 @@ export type EncounterHUD={
 }
 const button={talk:1,punch:2,kick:4,dodge:8,counter:16,guard:32}
 type ResidentState={
+  blow?:EncounterPose['blow']
   who:Person;hp:number;hostile:boolean;hurt:number;stun:number;quiet:number;yaw:number;apart:number;wait:number;reply?:Motion;recoil?:1|-1;bodyHook?:boolean
 }
 const health=60
@@ -40,6 +48,7 @@ class Encounters{
   impactFrame=false
   readonly hud:EncounterHUD={hp:100,maxHp:100,hint:'',dialogue:'',hostiles:0,canCounter:false,locked:false}
   playerPose?:EncounterPose
+  private readonly counterAim=createCounterAim()
   private readonly sight:EncounterOptions['physics']
   private readonly notice?:EncounterOptions['notice']
   private readonly poses=new Map<number,EncounterPose>()
@@ -57,7 +66,7 @@ class Encounters{
   private stoppedKick?:{move:Motion;room:number}
   // One edge, tied to the actual resident. A later recovery input
   // can supersede a tap made just as the fist landed.
-  private buffered?:{key:number;who:Person;early:boolean}
+  private buffered?:{key:number;who:Person;early:boolean;aim?:{yaw:number;target?:Person}}
   private last?:{who:Person;left:number;chain:number;fists:number;offhand:boolean}
   private victim?:Person
   private focus?:Person
@@ -67,11 +76,14 @@ class Encounters{
   private time=0
   private pressed=0
   private pending=0
+  private pendingYaw?:number
   private guardLatch=false
   private message=''
   private messageTicks=0
   private readonly kickScale:()=>number
-  constructor({physics,notice,kickScale}:EncounterOptions){
+  private readonly damage?:EncounterOptions['onDamage']
+  constructor({physics,notice,kickScale,onDamage}:EncounterOptions){
+    this.damage=onDamage
     this.sight=physics;this.notice=notice;this.kickScale=kickScale??(()=>1)
   }
   private clear(a:Vec3,b:Vec3,h=1.17){
@@ -95,6 +107,7 @@ class Encounters{
     return best
   }
   npcPose(id:number){return this.poses.get(id)}
+  get directedYaw(){return this.move?.directed?this.turns.hero:undefined}
   // A follow-up may retain the bearing of the fist that actually landed.
   // Never carry a missed swing, a recycled street slot or an old hit marker.
   recoveryBearing(n:Person){
@@ -139,16 +152,42 @@ class Encounters{
     if(d>moves[name][3]||!this.inLine(p,n,name,yaw,d))return false
     return name!=='kick'||kickPlan({gap:d,rise:n.y-p.y},this.kickScale()).reachable
   }
-  private select(p:Player,people:readonly Person[],name:MoveName,yaw:number){
-    let best:Person|undefined,d=Infinity
+  private select(p:Player,people:readonly Person[],name:MoveName,yaw:number,directed=false){
+    let best:Person|undefined,d=Infinity,error=Infinity
     for(const n of people){
       const r=distance(p,n)
-      if(r>d||r===d&&best&&n.id>best.id||!this.validTarget(p,n,name,yaw))continue
-      best=n;d=r
+      if(r>moves[name][3]||directed&&r<.08)continue
+      // In a crowd, favour a person along the chosen stick ray. A neutral
+      // button still chooses the nearest eligible person as before.
+      const delta=directed?1-Math.cos(bearing(p,n)-yaw):0
+      if(delta>error||delta===error&&(r>d||r===d&&best&&n.id>best.id)||!this.validTarget(p,n,name,yaw))continue
+      best=n;d=r;error=delta
     }
     return best
   }
-  private hurt(p:Player,n:Person,damage:number,kind:HitKind){
+  approachYaw(p:Player,people:readonly Person[],yaw:number|undefined,kick:boolean){
+    if(yaw===undefined||!Number.isFinite(yaw)||this.busy||this.move)return
+    const n=this.select(p,people,kick?'kick':'strike',yaw,true)
+    // Keep a tighter condition than the normal input cone for this brief
+    // handoff. Neither a miss nor a blocked approach can steer the next move.
+    if(n&&Math.cos(bearing(p,n)-yaw)>=.8)return yaw
+  }
+  private queue(p:Player,people:readonly Person[],key:number,who:Person,early:boolean,yaw?:number){
+    // Keep the chosen person's identity (or the miss), never just an ID.
+    const aim=yaw===undefined?undefined:{yaw,target:this.select(p,people,key&button.kick?'kick':'strike',yaw,true)}
+    this.buffered={key,who,early,aim}
+  }
+  private wound(p:Player,n:Person,amount:number,kind:DamageImpact['kind'],down:boolean,point?:Vec3){
+    if(!this.damage||amount<=0)return
+    const toHero=kind==='reply',who=toHero?p:n,from=point??(toHero?n:p)
+    const dx=who.x-from.x,dz=who.z-from.z,length=Math.hypot(dx,dz)
+    this.damage({id:n.id,kind,amount,down,toHero,point,x:who.x,y:who.y,z:who.z,
+      dx:length>.01?dx/length:Math.sin(from===n?n.yaw:p.yaw),
+      dz:length>.01?dz/length:Math.cos(from===n?n.yaw:p.yaw),
+      offhand:kind==='counter'||kind!=='throw'&&!toHero&&!!this.move?.offhand,
+      bodyHook:kind==='strike'&&!!this.move?.bodyHook})
+  }
+  private hurt(p:Player,n:Person,damage:number,kind:HitKind,point?:Vec3){
     const old=this.others.get(n.id)
     if(old?.hp===0)return
     const hp=Math.max(0,(old?.hp??health)-damage)
@@ -156,6 +195,7 @@ class Encounters{
       quiet:0,yaw:bearing(n,p),apart:0,wait:0,
       bodyHook:kind==='strike'&&this.move?.bodyHook,
       recoil:kind==='throw'?undefined:kind==='counter'||this.move?.offhand?-1:1}
+    if(hp>0&&(kind==='kick'||kind==='counter'))state.blow={damage,gap:distance(n,p),yaw:state.yaw}
     this.impactFrame=true
     this.others.set(n.id,state)
     const chain=kind!=='throw'&&this.last?.who===n?this.last.chain+1:1
@@ -164,6 +204,7 @@ class Encounters{
     this.last=kind==='throw'||hp===0?undefined:{who:n,left:54,chain,fists,offhand:!!this.move?.offhand}
     this.victim=n
     this.hud.impact={id:n.id,kind,chain,damage:(old?.hp??health)-hp,down:hp===0,frames:hp===0?53:38}
+    this.wound(p,n,this.hud.impact.damage,kind,!hp,point)
     if(!hp)this.say('對方倒地',49)
   }
   private projectiles(p:Player,people:readonly Person[]){
@@ -172,13 +213,14 @@ class Encounters{
       const hit=this.impacts.get(n.id)
       if(!hit||!available(n)||this.others.get(n.id)?.hp===0||distance(n,hit)>.86||hit.y<n.y-.09||hit.y>n.y+1.95||!this.clear(p,n))continue
       this.chat=undefined
-      this.hurt(p,n,Math.min(28,Math.round(6+.38*hit.impulse)),'throw')
+      this.hurt(p,n,Math.min(28,Math.round(6+.38*hit.impulse)),'throw',hit)
       if(!this.hud.impact?.down)this.say(distance(p,n)>4.8?'街坊：喂，睇住嚟掟呀！':'街坊：做咩掟我呀？')
     }
     this.impacts.clear()
   }
   private command(p:Player,people:readonly Person[],input:EncounterInput,down:number,previous?:Person){
-    const yaw=Number.isFinite(input.yaw)?input.yaw!:p.yaw
+    const attackYaw=down&(button.punch|button.kick)&&Number.isFinite(input.attackYaw)?input.attackYaw:undefined
+    const yaw=attackYaw??(Number.isFinite(input.yaw)?input.yaw!:p.yaw)
     const guarding=input.guard&&!this.guardLatch
     if(this.move?.name==='guard'){
       if(!guarding)this.move=undefined
@@ -186,12 +228,15 @@ class Encounters{
     }
     if(this.counter){
       const n=this.counter.who,q=this.others.get(n.id)
-      if(--this.counter.left<=0||!q?.hostile||q.who!==n||!this.validTarget(p,n,'counter',yaw))this.counter=undefined
+      // A fresh edge belongs to the frame whose prompt is on screen.
+      // Validate its target first, then spend an unused counter beat.
+      if(!q?.hostile||q.who!==n||!this.validTarget(p,n,'counter',yaw))this.counter=undefined
       else if(down&(button.counter|button.punch)){
         this.focus=n;this.move=start('counter',yaw,n.id)
+        if(attackYaw!==undefined)this.move.directed=true
         this.counter=undefined
         return
-      }
+      }else if(--this.counter.left<=0)this.counter=undefined
     }
     const current=this.move
     if(current&&current.name!=='guard'){
@@ -199,7 +244,7 @@ class Encounters{
       const key=down&(button.kick|button.punch)
       if(key&&current.landed&&(current.name==='strike'||current.name==='kick')&&
         sample(current).stage==='recovery'&&(!this.buffered||this.buffered.early)&&this.focus&&this.last?.who===this.focus)
-        this.buffered={key,who:this.focus,early:false}
+        this.queue(p,people,key,this.focus,false,attackYaw)
       return
     }
     const queued=!down&&!(guarding&&this.buffered?.early)?this.buffered:undefined
@@ -214,18 +259,23 @@ class Encounters{
     // run nearest-target selection along it or retarget to a recycled ID.
     // Resolve the buffered action first. A kick, guard, dodge or counter
     // must always retain its own direction even on the exact expiry tick.
-    const follow=name==='strike'?(queued?{who:queued.who,
+    const directed=queued?.aim?.yaw??attackYaw
+    const follow=name==='strike'&&directed===undefined?(queued?{who:queued.who,
       yaw:input.follow?.who===queued.who?input.follow.yaw:yaw}:input.follow):undefined
-    let heading=yaw
+    let heading=directed??yaw
     this.focus=undefined
     if(name==='kick'||name==='strike'){
-      if(!follow)this.focus=this.select(p,people,name,yaw)
+      if(queued?.aim){
+        const n=queued.aim.target
+        if(n&&people.includes(n)&&this.validTarget(p,n,name,heading))this.focus=n
+      }else if(!follow)this.focus=this.select(p,people,name,heading,directed!==undefined)
       else if(this.last?.who===follow.who&&people.includes(follow.who)&&this.validTarget(p,follow.who,name,follow.yaw)){
         this.focus=follow.who
         heading=follow.yaw
       }
     }
     this.move=start(name,heading,this.focus?.id)
+    if(directed!==undefined)this.move.directed=true
     if(name==='strike'&&!this.focus&&!follow&&!this.last&&previous&&p.speed&&p.speed>0&&Number.isFinite(p.speed)){
       const q=this.others.get(previous.id),d=distance(p,previous)
       if(q?.hostile&&q.who===previous&&d>moves.strike[3]&&d<=moves.strike[3]+p.speed*2/60){
@@ -293,6 +343,7 @@ class Encounters{
     if(eligible&&distance(p,n)>.08&&this.playerPose.stage!=='recovery'){
       m.contact={gap:distance(p,n),rise:n.y-p.y,engaged:!!this.others.get(n.id)?.hostile,yaw:bearing(p,n)}
       if(m.bodyHook)m.contact.variant=n.variant
+      if(m.name==='counter')m.contact.counterAim=this.counterAim(m,this.others.get(n.id)?.reply,n.variant,this.kickScale()??1,n.y-p.y)
     }
     if(m.contact){
       this.playerPose.contact=m.contact
@@ -301,9 +352,12 @@ class Encounters{
     if(m.landed||this.playerPose.stage!=='active')return
     // Turning is rate-limited by DuelTurns. Wait until this simulation tick
     // can actually face a sidestepping opponent, without widening the cone.
-    const aligned=m.name!=='kick'||Math.cos(aim-(this.turns.hero??p.yaw))>=Math.cos(.16)
+    const aligned=!m.directed&&m.name!=='kick'||Math.cos(aim-(this.turns.hero??p.yaw))>=Math.cos(.16)
     if(eligible&&aligned){
       m.landed=true
+      // A late hit gets the same first contact pose. A windup cue by
+      // itself must never trigger the follow-through on a miss.
+      if(m.contact)m.contact.impactPhase=this.playerPose.phase
       if(m.name==='strike'||m.name==='kick'||m.name==='counter')this.hurt(p,n,moves[m.name][4],m.name)
     }else if(m.age===moves[m.name][0]+moves[m.name][1]-1)this.say('距離唔啱，今次打空咗。')
   }
@@ -360,7 +414,9 @@ class Encounters{
     this.counter=undefined;this.focus=undefined
     this.last=undefined;this.buffered=undefined
     this.grace=25
-    this.hud.hp=Math.max(0,this.hud.hp-moves.reply[4])
+    const before=this.hud.hp
+    this.hud.hp=Math.max(0,before-moves.reply[4])
+    this.wound(p,n,before-this.hud.hp,'reply',!this.hud.hp)
     if(this.hud.hp===0){
       for(const other of this.others.values())if(other.hostile)this.release(other)
       this.move=start('down',p.yaw);this.playerPose=sample(this.move)
@@ -368,6 +424,7 @@ class Encounters{
       return
     }
     this.move=start('hit',p.yaw)
+    this.move.blow={damage:before-this.hud.hp,gap:d,yaw:bearing(p,n)}
     this.playerPose=sample(this.move)
     this.say('中咗一拳，退開啲！')
   }
@@ -389,6 +446,7 @@ class Encounters{
         const hit=pose('hit',q.yaw,q.hurt,0,6,q.stun-6)
         if(q.hostile&&q.recoil)hit.recoil=q.recoil
         if(q.bodyHook)hit.bodyHook=true
+        if(q.blow)hit.blow=q.blow
         this.poses.set(q.who.id,hit)
       }
       else if(q.reply){
@@ -416,6 +474,7 @@ class Encounters{
   }
   private frame(p:Player,people:readonly Person[],input:EncounterInput,down:number){
     this.impactFrame=false
+    const conversation=this.playerPose?.action==='talk'?this.playerPose.yaw:undefined
     this.poses.clear();this.playerPose=undefined
     const hud=this.hud,prior=hud.targetId===undefined?undefined:this.others.get(hud.targetId)
     // A street slot can be recycled and hit by a projectile in this very frame.
@@ -452,12 +511,17 @@ class Encounters{
     // very first active tick. Never carry an earlier windup edge or a miss.
     if(down===button.punch&&!input.guard&&!this.buffered&&this.move?.name==='strike'&&
       this.move.landed&&sample(this.move).stage==='active'&&this.focus&&this.last?.who===this.focus)
-      this.buffered={key:button.punch,who:this.focus,early:true}
+      this.queue(p,people,button.punch,this.focus,true,input.attackYaw)
     this.respond(p)
     if(this.busy||this.move?.name==='down')this.quiet=0
     else if(++this.quiet>210&&this.quiet%6===0&&hud.hp<hud.maxHp)hud.hp++
     this.display(p,people)
-    this.turns.step(p,this.playerPose,this.focus,this.poses,people)
+    const windup=this.move?.directed?moves[this.move.name][0]-this.move.age:0
+    // A chat faces its partner without steering the walking root.
+    if(windup>0&&conversation!==undefined)this.turns.hero=conversation
+    const stance=input.stance,opponent=stance&&this.others.get(stance.id)
+    const resting=stance&&opponent?.hostile&&opponent.who===stance&&!this.move?bearing(p,stance):undefined
+    this.turns.step(p,this.playerPose,this.focus,this.poses,people,windup,resting)
   }
   cancel(){
     this.impactFrame=false
@@ -468,6 +532,7 @@ class Encounters{
     this.chat=undefined;this.counter=undefined;this.message=''
     // Keep held edges latched until release, including a press between two ticks.
     this.guardLatch=!!(this.pressed&button.guard)
+    this.pendingYaw=undefined
     this.grace=this.quiet=this.messageTicks=this.time=this.pending=0
     Object.assign(this.hud,{hint:'',dialogue:'',targetId:undefined,targetHp:undefined,
       hostiles:0,canCounter:false,locked:false})
@@ -478,13 +543,18 @@ class Encounters{
     if(!input.guard)this.guardLatch=false
     const current=(input.guard?button.guard:0)|(input.talk?button.talk:0)|(input.punch?button.punch:0)|(input.kick?button.kick:0)|
       (input.dodge?button.dodge:0)|(input.counter?button.counter:0)
-    this.pending|=current&~this.pressed;this.pressed=current
+    const fresh=current&~this.pressed
+    // Multiple input samples can feed a single 60 Hz tick. Keep the yaw
+    // belonging to the winning edge (kick has priority over punch).
+    if(fresh&button.kick||fresh&button.punch&&!(this.pending&button.kick))this.pendingYaw=input.attackYaw
+    this.pending|=fresh;this.pressed=current
     const previous=this.playerPose
     this.time+=Math.min(.25,dt)*60
     while(this.time>=1-1e-8){
       this.time-=1
       const edge=this.pending;this.pending=0
-      this.frame(p,people,input,edge)
+      this.frame(p,people,edge&(button.punch|button.kick)?{...input,attackYaw:this.pendingYaw}:input,edge)
+      this.pendingYaw=undefined
     }
     // Defensive hands use the rendered facing, after DuelTurns and hit
     // interruption. Sweep only a fresh final pose, even after catch-up.

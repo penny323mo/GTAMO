@@ -1,0 +1,1274 @@
+// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit|parklook|cast|bin|crate|interrupt|median|replay
+// Public inputs and read-only diagnostics. Fresh profile, real clock, no player or NPC placement.
+import {chromium,webkit} from 'playwright'
+import {createHash} from 'node:crypto'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {join} from 'node:path'
+import assert from 'node:assert/strict'
+import {host} from '../static.mjs'
+import {serviceDriver} from './service-driver.mjs'
+import {recording,closePage} from './street-video.mjs'
+import {enterGame} from './enter-game.mjs'
+
+const [dist,out,action]=process.argv.slice(2),engine=process.env.ENGINE??'chromium'
+assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay'].includes(action))
+assert.ok(['chromium','webkit'].includes(engine))
+const sha=b=>createHash('sha256').update(b).digest('hex')
+const raw=await readFile(join(dist,'version.json')),{build,game,files}=JSON.parse(raw)
+assert.equal(game,'GTAmo')
+for(const [file,hash] of Object.entries(files)){
+  assert.match(file,/^(?:assets\/)?[a-zA-Z0-9_][\w.-]+$/)
+  assert.equal(sha(await readFile(join(dist,file))),hash)
+}
+const viewport={width:951,height:585},errors=[]
+const report={build,manifest:sha(raw),engine,action,physicalDevice:false,viewport,
+  controls:engine==='chromium'?'simulated multitouch':'mouse hold plus keyboard',errors,complete:false,
+  script:sha(await readFile(new URL(import.meta.url))),started:new Date().toISOString()}
+await mkdir(out)
+const local=await host(dist,'/GTAMO-play/play/')
+let browser,p,cdp,watch
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),degree=180/Math.PI
+function observe(){
+  const log={frames:[],inputs:[]},el=document.querySelector('#diagnostics')
+  for(const type of ['pointerdown','pointermove','pointerup','pointercancel','keydown','keyup']){
+    document.addEventListener(type,e=>{
+      if(e.repeat)return
+      const b=e.target.closest?.('button,#pad,#world')
+      log.inputs.push({type,ms:performance.now(),frame:log.frames.at(-1)?.frame,control:e.code||b?.dataset.key||b?.id,
+        trusted:e.isTrusted,id:e.pointerId,pointer:e.pointerType,x:e.clientX,y:e.clientY})
+    },{capture:true,passive:true})
+  }
+  function sample(){
+    if(!el.textContent)return
+    const d=JSON.parse(el.textContent)
+    if(!d.streetPlay||log.frames.at(-1)?.frame===d.frame)return
+    const {doorFrame,blood,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,x,y,z,age,frame,speed,yaw,heading,camera,target,drive,backend,safeCamera,action,boarding,streetPlay:s,contact:c}=d
+    const {other,impact,pose,stage,hp,targetHp,fight,near,curb,doorMotion}=s
+    log.frames.push({doorFrame,blood,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,camera,target,zone:d.zoneId,retained:d.retained,disembark:d.disembark,frame,age,ms:performance.now(),x,y,z,speed,yaw,heading,drive,backend,safeCamera,action,boarding,
+      other,impact,pose,stage,hp,targetHp,fight,near,curb,doorMotion,canCounter:s.canCounter,
+      held:s.held,thrown:s.thrown,aiming:s.aiming,props:s.held||s.thrown?s.props:undefined,hint:s.hint,hostiles:s.hostiles,hud:s.action,hero:c?.heroYaw,gap:(c?.kick??c?.surface)?.gap,
+      bearing:Math.atan2(target[0]-camera[0],target[2]-camera[2]),gear:document.querySelector('#gear')?.textContent,
+      damage:d.service?.damage,impacts:d.life?.impacts,
+      condition:document.querySelector('#bodywork')?.textContent,stick:document.querySelector('#stick').style.transform})
+  }
+  new MutationObserver(sample).observe(el,{childList:true})
+  sample()
+  return log
+}
+// Transferring tens of thousands of nested objects in one inspector task can
+// stop the measured page for several frames. Take one immutable cut, then
+// serialize it in small batches. A drain leaves the newest frame available to
+// the input controller and only discards records after the copy is verified.
+async function readTrace(drain=false){
+ const batch=await watch.evaluateHandle((w,drain)=>({
+   frames:w.frames.slice(0,drain?-1:undefined),inputs:w.inputs.slice()
+ }),drain)
+ try{
+   const count=await batch.evaluate(b=>({frames:b.frames.length,inputs:b.inputs.length}))
+   const out={frames:[],inputs:[]}
+   for(const key of ['frames','inputs']){
+     for(let i=0;i<count[key];i+=96){
+       const json=await batch.evaluate((b,{key,i})=>JSON.stringify(b[key].slice(i,i+96)),{key,i})
+       out[key].push(...JSON.parse(json))
+     }
+     assert.equal(out[key].length,count[key])
+   }
+   if(drain)await watch.evaluate((w,count)=>{
+     w.frames.splice(0,count.frames)
+     w.inputs.splice(0,count.inputs)
+   },count)
+   return out
+ }finally{await batch.dispose()}
+}
+async function wait(fn,arg,ms=8000){
+  const ref=await p.waitForFunction(fn,{watch,arg},{timeout:ms})
+  const value=await ref.jsonValue();await ref.dispose()
+  return value
+}
+const last=()=>watch.evaluate(w=>w.frames.at(-1))
+async function point(selector,dx=0,dy=0){
+  return p.locator(selector).evaluate((b,{dx,dy})=>{
+    const r=b.getBoundingClientRect(),x=r.left+r.width*(.5+dx),y=r.top+r.height*(.5+dy)
+    if(b.disabled||r.width<44||r.height<44||!b.contains(document.elementFromPoint(x,y)))throw Error('Unavailable '+b.id)
+    return {x,y}
+  },{dx,dy})
+}
+const touch=(type,...pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map((q,i)=>({...q,id:i+1}))})
+async function start(pt){
+  if(cdp)return touch('touchStart',pt)
+  await p.mouse.move(pt.x,pt.y)
+  await p.mouse.down()
+}
+const release=()=>cdp?touch('touchEnd'):p.mouse.up()
+async function walk(dx,dy,fn,arg){
+  await start(await point('#pad',dx,dy))
+  try{return await wait(fn,arg)}
+  finally{await release()}
+}
+async function photo(name){await p.screenshot({path:join(out,name+'.png')})}
+async function rear(){
+  const near=await walk(.057,-.37,({watch})=>{
+    const d=watch.frames.at(-1),n=d.other
+    return d.fight&&n?.visible&&n.x<d.x-.69&&n.gap<1.49&&d
+  })
+  console.log('approach',near.age,near.x,near.z,near.other)
+  const selector=action==='kick'?'#touch .kick':'#touch .attack'
+  const [stick,button]=await Promise.all([point('#pad',0,.37),point(selector)])
+  const before=await last(),n=before.other
+  report.before=before
+  assert.ok(n&&n.id===near.other.id)
+  const target=Math.atan2(n.x-before.x,n.z-before.z)
+  report.behind=Math.abs(wrap(target-before.yaw))*degree
+  assert.ok(report.behind>140,'target is not behind the player')
+  if(cdp){
+    await touch('touchStart',stick)
+    try{await touch('touchStart',stick,button)}
+    finally{await release()}
+  }else{
+    await start(stick)
+    try{await p.keyboard.press(action==='kick'?'g':'f')}
+    finally{await release()}
+  }
+  await wait(({watch,arg})=>watch.frames.find(d=>d.frame>arg&&d.stage==='active'),before.frame,2800)
+  await photo('active')
+  await wait(({watch,arg})=>watch.frames.at(-1).age>=arg+.9,before.age)
+  const {frames,inputs}=await readTrace()
+  const strike=frames.filter(d=>d.frame>before.frame&&d.pose===action&&d.stage==='active')
+  const hit=strike.find(d=>d.impact?.id===n.id&&d.impact.kind===action)
+  report.active=strike.map(d=>[d.frame,d.pose,d.targetHp,d.impact?.id,d.gap,d.hero,d.yaw])
+  report.hit=hit
+  report.exchange=frames.at(-1).exchange
+  if(process.env.COMBAT){
+    const {status,samples}=report.exchange
+    const take=action==='strike'?'jab':'knockback'
+    assert.equal(status[take],process.env.COMBAT)
+    const count=Object.entries(samples).find(([name])=>name.includes(action==='strike'?'JabLeft':'Hit_knockback'))?.[1].count??0
+    console.log('capture',take,status[take],count)
+    assert.equal(count>0,process.env.COMBAT==='enabled')
+  }
+  const keys=inputs.filter(i=>i.frame>=before.frame&&i.type.endsWith('down'))
+  assert.ok(keys.every(i=>i.trusted)&&keys.some(i=>i.control==='pad')&&keys.some(i=>i.control===(action==='kick'?'KeyG':'KeyF')))
+  assert.ok(hit,'no rear impact on the original pedestrian')
+  assert.ok(hit.other?.id===n.id&&hit.targetHp===(action==='kick'?38:46))
+  assert.ok(Math.abs(wrap(hit.hero-Math.atan2(hit.other.x-hit.x,hit.other.z-hit.z)))<.17)
+  assert.ok(strike.some(d=>d.gap!=null&&d.gap<(action==='kick'?.022:.06)),'no mesh contact')
+  assert.ok(strike.every(d=>Math.abs(wrap(d.yaw-before.yaw))<1e-5))
+  console.log('rear hit',report.behind,hit.frame,hit.targetHp,hit.gap)
+}
+async function driving(){
+  const stopped=()=>wait(({watch})=>{const d=watch.frames.at(-1);return d.speed===0&&d})
+  const holdFor=(age)=>wait(({watch,arg})=>{const d=watch.frames.at(-1);return d.age>=arg&&d},age,18000)
+  await walk(0,-.37,({watch})=>watch.frames.at(-1).x>33.55)
+  await stopped()
+  await walk(.37,0,({watch})=>watch.frames.at(-1).z> -6.7)
+  const door=await stopped()
+  assert.equal(door.near,'bay-6601')
+  if(action==='camera')report.walkLook=await dragOrbit(501,Number(process.env.PACE||4))
+  await p.locator('#touch .use').tap()
+  const ready=await wait(({watch})=>{const d=watch.frames.at(-1);return d.drive==='car'&&!d.doorMotion&&d})
+  assert.equal(ready.curb,6601)
+  report.board=ready
+  if(process.env.VEHICLE)assert.equal(ready.dynamics?.model,process.env.VEHICLE)
+  if(action==='camera'){
+    const rest=await holdFor(ready.age+.7)
+    report.follow=rest
+    report.carLook=await dragOrbit(465,20)
+    const end=(await last()).age
+    report.hold=await holdFor(end+.47)
+    report.ret=await holdFor(end+2.4)
+    const peak=Math.abs(report.carLook.observed),error=Math.abs(wrap(report.ret.heading-report.ret.bearing))*degree
+    console.log('vehicle',peak,error,report.ret.safeCamera)
+    assert.ok(peak>86&&error<2.5&&report.ret.safeCamera,'no deliberate orbit and return')
+    return
+  }
+  const pilot=serviceDriver(),held=new Set()
+  async function press(keys){
+    for(const k of [...held])if(!keys.has(k)){await p.keyboard.up(k);held.delete(k)}
+    for(const k of keys)if(!held.has(k)){await p.keyboard.down(k);held.add(k)}
+  }
+  try{
+    let d=ready
+    while(d.x<52){
+      assert.ok(d.age<31,'stuck pulling out')
+      await press(pilot(d))
+      d=await holdFor(d.age+.065)
+    }
+  }finally{await press(new Set())}
+  report.straight=await last()
+  console.log('aligned',report.straight.age,report.straight.x,report.straight.z,report.straight.heading)
+  const [gas,stick,brake]=await Promise.all([point('#touch .run'),point('#pad',.069,0),point('#touch .jump')])
+  if(cdp)await start(gas)
+  else await p.keyboard.down('Shift')
+  let turn,releaseAt
+  try{
+    turn=await wait(({watch})=>{const d=watch.frames.at(-1);return d.speed>=13.5&&d})
+    if(action==='drive'){
+    if(cdp)await touch('touchStart',gas,stick)
+    else await start(stick)
+    await holdFor(turn.age+.25)
+    await release()
+    releaseAt=await holdFor(turn.age+.40)
+    report.steering={turn,releaseAt,delta:wrap(turn.heading-releaseAt.heading)*degree,
+      camera:wrap(turn.bearing-releaseAt.bearing)*degree}
+    console.log('correction',turn.speed,turn.x,turn.z,report.steering.delta,report.steering.camera)
+    if(cdp)await start(gas)
+    }else releaseAt=turn
+    const crashed=await wait(({watch,arg})=>{
+      const d=watch.frames.at(-1)
+      return d.frame>arg&&(d.damage>0||d.speed===0||d.x>175)&&d
+    },releaseAt.frame,12000)
+    report.crash=crashed
+    console.log('impact',crashed.age,crashed.speed,crashed.x,crashed.z,crashed.damage,crashed.impacts)
+  }finally{
+    if(cdp)await release()
+    else{await p.mouse.up();await p.keyboard.up('Shift')}
+  }
+  const stop=await stopped()
+  report.stopped=stop
+  await photo('impact')
+  await start(brake)
+  let back
+  try{
+    report.brakeDown=await last()
+    back=await holdFor(report.brakeDown.age+1.8)
+    report.reverse=back
+    console.log('reverse',back.x,back.z,back.speed,back.gear,back.damage)
+    await photo('reverse')
+  }finally{await release()}
+  const finish=await stopped()
+  report.finish=finish
+  const retreat=(stop.x-finish.x)*Math.sin(stop.heading)+(stop.z-finish.z)*Math.cos(stop.heading)
+  report.retreat=retreat
+  assert.ok(report.crash.damage===1,'drive must cause a full loss')
+  assert.ok(back.speed<0&&back.gear==='R'&&retreat>.7,'no reverse travel after impact')
+  assert.ok(finish.damage===1&&finish.gear==='N')
+  if(action==='crash'){
+    await start(gas)
+    try{report.restart=await holdFor((await last()).age+.79)}finally{await release()}
+    assert.ok(report.restart.speed>0&&Math.hypot(report.restart.x-finish.x,report.restart.z-finish.z)>.3)
+    return
+  }
+  assert.ok(report.steering.delta>.15&&report.steering.delta<2.3)
+  assert.ok(Math.abs(report.steering.delta-report.steering.camera)<.2)
+  console.log('backed clear',retreat,finish.damage)
+}
+async function streetWalk(){
+ const t0=(await last()).age
+ const steps=[
+  ['still',.6],['slow',2.1,0,-.142],['walk',2.3,0,-.335],['run',1.82,0,-.36,'run'],
+  ['brake',.78],['opposite',2.05,0,.34],['sprint',1.9,0,.34,'run'],['stop',.6],
+  ['quarter',.83,.34,0],['turn45',.95,.24,-.24],['back-left',1.4,-.24,.24],
+  ['stop',.58],['start-jump',1.55,.035,-.345,'jump'],['still',.6],
+  ['run-arc',1.35,.114,-.32,'run'],['crest',1.46,-.092,-.32,'run'],['run-jump',1.22,0,-.34,'leap'],
+  ['land',.67],['pivot',.93,0,.34,'run'],['change',.89,0,-.34,'run'],['reverse',1.2,0,.34,'run'],
+  ['stop',.6],['s-bend',1.02,.16,.31],['s-bend',1.04,-.19,.28],['s-bend',1.0,.16,.31],['s-bend',1.19,-.18,.29],
+  ['jog',2.1,0,.33,'run'],['idle',1.13],['strafe',.68,-.33,0],['quarter',1.22,0,-.33],['recover',1.5],
+ ]
+ const run=await point('#touch .run'),jump=await point('#touch .jump')
+ const marks=report.route=[]
+ for(const [name,dt,dx,dy,button] of steps){
+   const a=await last()
+   try{
+     if(dx!==undefined){
+       const pt=await point('#pad',dx,dy)
+       await start(pt)
+       if(button){
+         const sprint=button!=='jump'
+         if(cdp)await touch('touchStart',pt,sprint?run:jump)
+         else await p.keyboard.down(sprint?'Shift':'Space')
+         if(button==='leap'){
+           await wait(({watch,arg})=>watch.frames.at(-1).age>=arg,a.age+.35)
+           if(cdp)await touch('touchStart',pt,run,jump)
+           else await p.keyboard.down('Space')
+         }
+       }
+     }
+     const b=await wait(({watch,arg})=>{const d=watch.frames.at(-1);return d.age>=arg&&d},a.age+dt)
+     marks.push({name,from:a.frame,to:b.frame,ms:b.ms-a.ms,t:b.age-t0,travel:Math.hypot(a.x-b.x,a.z-b.z),
+       x:b.x,z:b.z,action:b.action,speed:b.speed,heading:b.yaw})
+     console.log(name,b.frame,(b.age-t0).toFixed(2),b.action,b.x.toFixed(2),b.z.toFixed(2),b.speed.toFixed(2))
+   }finally{
+     if(dx!==undefined)await release()
+     if(!cdp&&button){await p.keyboard.up('Space');await p.keyboard.up('Shift')}
+   }
+ }
+ const {frames,inputs}=await readTrace()
+ const times=frames.slice(1).map((d,i)=>d.ms-frames[i].ms).sort((a,b)=>a-b)
+ report.movement={frames:frames.length,trusted:inputs.every(e=>e.trusted),seconds:frames.at(-1).age-t0,
+  wall:(frames.at(-1).ms-frames[0].ms)/1000,p95:times[Math.floor(times.length*.95)],p99:times[Math.floor(times.length*.99)],
+  longest:times.at(-1),actions:Object.fromEntries([...new Set(frames.map(d=>d.action))].map(k=>[k,frames.filter(d=>d.action===k).length])),
+  minY:Math.min(...frames.map(d=>d.y)),maxY:Math.max(...frames.map(d=>d.y)),blocked:marks.filter(d=>!d.travel&&!['brake','stop','still','idle','recover','land'].includes(d.name)).map(d=>d.name)}
+ console.log(report.movement)
+ assert.ok(report.movement.trusted&&report.movement.seconds>=30)
+ assert.ok(report.movement.maxY-report.movement.minY>.25)
+ assert.ok(frames.some(d=>d.speed>=5)&&marks.reduce((a,b)=>a+b.travel,0)>30)
+}
+async function dragOrbit(px,n){
+  const from={x:748,y:241}
+  const d=await last(),steps=[]
+  await start(from)
+  try{
+    for(let i=1;i<=n;i++){
+      const pt={x:from.x-px*i/n,y:from.y}
+      if(cdp)await touch('touchMove',pt)
+      else await p.mouse.move(pt.x,pt.y)
+      if(n>1)await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())))
+      if(n>10)await p.waitForTimeout(13)
+      const a=await last()
+      steps.push([a.frame,a.age,a.yaw,a.bearing,a.heading,a.safeCamera])
+    }
+  }finally{await release()}
+  const r=await last(),log={from:d.frame,to:r.frame,move:n,pixels:px,steps,
+    expected:px*.006*degree,input:wrap(r.yaw-d.yaw)*degree,observed:wrap(r.bearing-d.bearing)*degree}
+  console.log('look',d.drive,n,log.expected,log.input,log.observed)
+  return log
+}
+
+// The only writes in a route are real touchscreen, mouse and keyboard inputs.
+// Targets and checkpoints are read after their world update. No clock stepping.
+const untilAge=(age,timeout=10000)=>wait(({watch,arg})=>{
+  const d=watch.frames.at(-1)
+  return d.age>=arg&&d
+},age,timeout)
+const keep=async seconds=>untilAge((await last()).age+seconds,Math.max(4500,seconds*2500))
+async function holdButton(name,s){
+  const pt=await point('#touch .'+name)
+  await start(pt)
+  try{return await keep(s)}finally{await release()}
+}
+async function stickWorld(dx,dz,scale=.35){
+  const {yaw:a}=await last()
+  const n=Math.max(1e-5,Math.hypot(dx,dz))
+  const f=(dx*Math.sin(a)+dz*Math.cos(a))/n,r=(dz*Math.sin(a)-dx*Math.cos(a))/n
+  return point('#pad',r*scale,-f*scale)
+}
+async function stepWorld(dx,dz,seconds,run=false){
+  const pt=await stickWorld(dx,dz)
+  if(run&&!cdp)await p.keyboard.down('Shift')
+  try{
+    await start(pt)
+    try{
+      if(run&&cdp)await touch('touchStart',pt,await point('#touch .run'))
+      return await keep(seconds)
+    }finally{await release()}
+  }finally{if(run&&!cdp)await p.keyboard.up('Shift')}
+}
+const summarizeFight=({frames,inputs})=>{
+  const seen={},contacts=[],poses={},replies={},focus=new Set()
+  let changes=0,prior,health=100,damage=0
+  for(const d of frames){
+    if(d.pose)poses[d.pose]=(poses[d.pose]??0)+1
+    if(d.other?.pose)replies[d.other.pose]=(replies[d.other.pose]??0)+1
+    if(d.other?.id)focus.add(d.other.id)
+    const i=d.impact
+    if(i){
+      const key=i.id+'-'+i.kind+'-'+i.chain
+      if(prior!==key||i.frames>(seen.frames??0)){
+        contacts.push([+d.age.toFixed(3),i.kind,i.chain,i.id,d.targetHp,i.damage,d.gap??null])
+      }
+      prior=key;seen.frames=i.frames
+    }else prior=undefined
+    if(d.hp<health){damage+=health-d.hp;changes++}
+    health=d.hp
+  }
+  return {poses,replies,contacts,damage,changes,people:focus.size,
+    buttons:inputs.filter(i=>i.type==='pointerdown').map(i=>i.control),trusted:inputs.every(i=>i.trusted)}
+}
+async function bout(length,reverse=false){
+ const initial=await last(),t0=initial.age
+ if(!reverse)await walk(0,-.35,({watch})=>{
+   const d=watch.frames.at(-1)
+   return d.fight&&d.other?.visible&&d.other.gap<1.16&&d.other.x>d.x&&d
+ })
+ const tap=async key=>{
+   const pt=await point('#touch .'+key)
+   await p.touchscreen.tap(pt.x,pt.y)
+ }
+ if(reverse){
+   const near=await walk(.057,-.37,({watch})=>{
+     const d=watch.frames.at(-1),n=d.other
+     return d.fight&&n?.visible&&n.x<d.x-.69&&n.gap<1.49&&d
+   })
+   const n=near.other
+   const [stick,button]=await Promise.all([point('#pad',0,.37),point('#touch .attack')])
+   const yaw=Math.atan2(n.x-near.x,n.z-near.z)
+   assert.ok(Math.abs(wrap(yaw-near.yaw))>2.45)
+   try{
+     await start(stick)
+     if(cdp)await touch('touchStart',stick,button)
+     else await p.keyboard.press('f')
+   }finally{await release()}
+   const strike=await wait(({watch})=>{const d=watch.frames.at(-1);return d.pose==='strike'&&d})
+   for(const k of [19,49]){
+     await untilAge(strike.age+k/60)
+     await tap('attack')
+   }
+   await untilAge(strike.age+1.34)
+   const data=await readTrace()
+   report.chain={...summarizeFight(data),origin:n.id,view:near.yaw,heading:yaw,first:strike.frame,
+     exchange:data.frames.at(-1).exchange}
+   console.log('chain',JSON.stringify(report.chain))
+ }else await tap('attack')
+ let plan=0,direction=1,lastHit=t0,turns=0,distanceToLast=0
+ let prev=await last()
+ while((await last()).age<t0+length){
+   const d=await last(),n=d.other
+   if(d.age-prev.age>.05){
+     distanceToLast+=Math.hypot(d.x-prev.x,d.z-prev.z)
+     prev=d
+   }
+   if(action==='grounding'&&n?.visible&&n.pose==='down'&&!report.fallWindow){
+     // Keep the first recipient in shot through full recovery. Do not
+     // steer the NPC or change either combatant's pose or position.
+     const start=d.frame
+     await untilAge(d.age+3.36)
+     const end=await last()
+     report.fallWindow={start,end:end.frame,who:n.id,at:d.age,duration:end.age-d.age,
+       displacement:Math.hypot(end.x-d.x,end.z-d.z),samples:end.exchange.samples}
+     continue
+   }
+   if(d.pose&&d.pose!=='guard'){
+     await keep(.085)
+     continue
+   }
+   if(!d.fight||!n||!n.visible||n.pose==='down'||n.gap>1.66){
+     if(d.x>=54)direction=-1
+     if(d.x<=23)direction=1
+     const gap=n?.gap??10,target=n?.visible&&n.pose!=='down'&&gap<4&&d.fight
+     const dx=target?n.x-d.x:direction,dz=target?n.z-d.z:Math.max(-.33,Math.min(.33,(-10.25-d.z)*.6))
+     await stepWorld(dx,dz,target?Math.min(.4,(gap-1.05)/2.3):.27,!target&&d.age>lastHit+3)
+     continue
+   }
+   if(d.age-t0<8&&n.pose==='strike'&&n.stage==='windup'&&plan===0){
+     await holdButton('guard',.46)
+     if((await last()).canCounter)await tap('attack')
+     plan++
+   }else if(n.pose==='strike'&&n.stage==='windup'&&(plan%3===1||plan%3===2)){
+     if(n.stagePhase<.22){await keep(.065);continue}
+     if(plan%3===1)await tap('evade')
+     else await holdButton('guard',.48)
+     plan++
+   }else if(d.canCounter){
+     await tap('attack')
+     lastHit=d.age
+   }else if(d.hostiles&&d.age-lastHit<(plan%3===0?1.1:1.6)){
+     await keep(.06)
+     continue
+   }else{
+     const kind=n.gap>1.35||turns%3===1?'kick':'attack'
+     await tap(kind)
+     lastHit=d.age
+     turns++
+   }
+   await keep(.1)
+ }
+ const review=summarizeFight(await readTrace())
+ report.combat={...review,elapsed:(await last()).age-t0,distanceToLast}
+ console.log('fight',JSON.stringify(report.combat))
+}
+async function fight(){
+ await bout(34)
+ if(action==='grounding'){
+   const span=report.fallWindow
+   assert.ok(span&&span.duration>=3.3&&span.displacement<.1)
+   for(const take of ['Death_fall_backwards','Move_get_up_from_the_ground'])
+     assert.equal((span.samples[take]?.count??0)>0,process.env.FALL==='enabled'||process.env.FALL==='unconstrained',take)
+ }
+ const {poses,replies,contacts,trusted,elapsed}=report.combat
+ assert.ok(elapsed>=30&&trusted&&poses.guard&&poses.strike&&poses.kick&&poses.dodge&&poses.counter)
+ assert.ok(contacts.length>=4&&replies.down&&replies.hit&&replies.strike)
+}
+
+async function chain(){
+ await bout(34,true)
+ const opening=report.chain.contacts
+ assert.ok(report.combat.elapsed>=30&&report.combat.trusted)
+ if(process.env.SEQUENCE){
+   const {sequence,samples}=report.chain.exchange
+   const mode=process.env.COMBAT
+   const target=mode&&mode!=='enabled'?mode:process.env.SEQUENCE
+   assert.equal(sequence,target)
+   for(const key of ['Male2_E4_CrossRight','Male2_E5_HookLeft','Hit_to_the_head','Hit_to_the_chest']){
+     assert.equal((samples[key]?.count??0)>0,target==='recorded',key+' '+target)
+   }
+ }
+ assert.equal(opening.length,3)
+ assert.deepEqual(opening.map(o=>[o[1],o[2],o[3]]),[1,2,3].map(chain=>['strike',chain,report.chain.origin]))
+}
+// Follow the same Rua de Roma / Rua de Berlim road geometry as drive-stream82.
+const route=[[35.295,-6.099],[43,-3.2],[55,-1.8],[100,-1.8],[125,-1.8],[135.5,-2.4],[139,-11],[139,-105],[137.5,-145],[137,-195],[136.8,-212],[136.6,-220],[134.5,-226.5],[128,-229.52],[111,-229.52],[83,-229.52]]
+const segs=[]
+for(let i=1,s=0;i<route.length;i++){
+  const [x,z]=route[i-1],[u,v]=route[i],len=Math.hypot(u-x,v-z)
+  segs.push({i,s,len,x,z,u,v});s+=len
+}
+const length=segs.at(-1).s+segs.at(-1).len
+function routePoint(s){
+  const q=segs.find(v=>s<=v.s+v.len)??segs.at(-1),t=Math.max(0,Math.min(1,(s-q.s)/q.len))
+  return {x:q.x+(q.u-q.x)*t,z:q.z+(q.v-q.z)*t}
+}
+function project(d,min=0){
+  let best
+  for(const q of segs){
+    const t=Math.max(0,Math.min(1,((d.x-q.x)*(q.u-q.x)+(d.z-q.z)*(q.v-q.z))/q.len**2))
+    const x=q.x+(q.u-q.x)*t,z=q.z+(q.v-q.z)*t,s=q.s+t*q.len
+    if(s<min-3)continue
+    const error=Math.hypot(d.x-x,d.z-z)
+    if(!best||error<best.error)best={s,error,segment:q.i}
+  }
+  return best
+}
+
+async function walkToBay(){
+  const stopped=()=>wait(({watch})=>{const d=watch.frames.at(-1);return d.speed===0&&d})
+  await walk(0,-.37,({watch})=>watch.frames.at(-1).x>33.55)
+  await stopped()
+  await walk(.37,0,({watch})=>watch.frames.at(-1).z> -6.7)
+  const door=await stopped()
+  assert.equal(door.near,'bay-6601')
+  return boardBay()
+}
+async function boardBay(){
+  await p.locator('#touch .use').tap()
+  const ready=await wait(({watch})=>{const d=watch.frames.at(-1);return d.drive==='car'&&!d.doorMotion&&d})
+  assert.equal(ready.curb,6601)
+  assert.ok(Math.hypot(ready.x-35.295,ready.z+6.099)<.6&&ready.speed===0)
+  if(process.env.VEHICLE)assert.equal(ready.dynamics?.model,process.env.VEHICLE)
+  report.board=ready
+  return ready
+}
+// One real thumb holds the pad while the other changes between the two
+// pedals. No keyboard events and no camera steering during the driving test.
+async function roadThumbs(){
+ assert.ok(cdp,'Chromium touch transport required')
+ const [origin,max,gas,brake]=await Promise.all([point('#pad'),point('#pad',.345,0),
+   point('#touch .run'),point('#touch .jump')])
+ const radius=max.x-origin.x
+ const entry=report.touchRoad={pressed:0,released:0,turns:0,simultaneous:0,controller:'two-finger'}
+ let pedal,axis=0,steer=origin
+ const send=(type,...pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts})
+ const tip=(pt,id)=>({...pt,id})
+ await start(origin)
+ return {
+  async set(keys,error,distance,speed){
+   const next=keys.has('Space')?brake:keys.has('w')?gas:undefined
+   const maxLock=Math.min(.59/(1+.071*Math.abs(speed)),Math.atan2(2.654*1.05,Math.abs(speed)),
+     Math.atan2(2.654*11.4,speed**2))
+   // Feed-forward geometric pursuit. Steering is still entirely via CSS
+   // pixel coordinates on the live pad. The input and physics own the rest.
+   const wheel=Math.atan2(2*2.654*Math.sin(error),distance)
+   const u=Math.min(1,Math.abs(wheel)/maxLock)
+   const x=(Math.sqrt(.45**2+4*.55*u)-.45)/1.10
+   const side=Math.abs(error)<.014?0:-Math.sign(error)*(.06+.94*x)
+   if(pedal&&next!==pedal){
+     await send('touchEnd',tip(pedal,2))
+     entry.released++;pedal=undefined
+   }
+   if(Math.abs(axis-side)>.009){
+     axis=side;steer={x:origin.x+radius*axis,y:origin.y}
+     await send('touchMove',tip(steer,1),...pedal?[tip(pedal,2)]:[])
+     entry.turns++
+   }
+   if(!pedal&&next){
+     pedal=next
+     await touch('touchStart',steer,pedal)
+     entry.pressed++
+   }
+   if(pedal&&Math.abs(axis)>.1)entry.simultaneous++
+  },
+  async end(){
+    if(pedal)entry.released++
+    await release()
+  }
+ }
+}
+async function transport(ready,fast=false){
+  // Give the queue time to leave the first traffic light.
+  if(ready.age<27.5)await untilAge(27.5,38000)
+  const thumbs=process.env.THUMB==='1'?await roadThumbs():undefined
+  const held=new Set()
+  async function press(want){
+    for(const key of [...held])if(!want.has(key)){await p.keyboard.up(key);held.delete(key)}
+    for(const key of want)if(!held.has(key)){await p.keyboard.down(key);held.add(key)}
+  }
+  let prev=ready,s=0,moved=0,at=0,stopping=false,d=await last(),maxError=0
+  const begin=d.age,caption=[]
+  report.road={begin,caption}
+  try{
+    while(d.age-begin<180){
+      assert.ok(d.drive==='car'&&d.curb===6601,'lost vehicle')
+      const pos=project(d,s)
+      s=pos.s
+      if(!at||s>moved+.75){at=d.age;moved=s}
+      if(d.age-at>12)throw Error('B1 car stalled at '+d.x+','+d.z)
+      if(d.damage===1||pos.error>5.5)throw Error('B1 no longer driveable on the road at '+s)
+      maxError=Math.max(maxError,pos.error)
+      const target=routePoint(Math.min(length,s+((s>90&&s<130||s>305&&s<355)?3.5:6.2)))
+      const desired=Math.atan2(target.x-d.x,target.z-d.z)
+      const dt=Math.max(1/60,Math.min(.22,d.age-prev.age||.05))
+      const error=wrap(desired-d.heading)-wrap(d.heading-prev.heading)/dt*.105
+      const speed=fast&&s>=27&&s<75?8.5:fast&&s>=142&&s<284?11.5:
+        s<75?4.1:s<105?3.0:s<142?2.25:s>304&&s<354?2.25:4.1
+      const want=new Set()
+      if(d.x<88&&d.z< -215&&d.zone>=ready.zone+4){want.add('Space');stopping=true}
+      else{
+        if(d.speed<speed-.25)want.add('w')
+        if(d.speed>speed+1.35)want.add('Space')
+        if(Math.abs(error)>.027+.08*dt)want.add(error>0?'a':'d')
+      }
+      if(!caption.length||d.zone!==prev.zone||s>=caption.at(-1)[1]+25){
+        const checkpoint=[d.age,s,d.x,d.z,d.speed,d.zone,d.retained,d.damage]
+        caption.push(checkpoint);console.log('road',...checkpoint)
+      }
+      if(thumbs)await thumbs.set(want,stopping?0:error,Math.max(1,Math.hypot(target.x-d.x,target.z-d.z)),d.speed)
+      else await press(want)
+      if(stopping&&Math.abs(d.speed)<.02)break
+      prev=d
+      d=await untilAge(prev.age+.058)
+    }
+  }finally{
+    if(thumbs)await thumbs.end()
+    else await press(new Set())
+  }
+  report.road.end=d
+  report.road.elapsed=d.age-begin
+  report.road.maxError=maxError
+  assert.ok(stopping&&Math.abs(d.speed)<.02&&s>length-7)
+  assert.ok(caption.some(row=>row[6]===false),'no unretained handoff')
+  return d
+}
+async function roadTest(ready){
+ const d=await transport(ready??await walkToBay(),true)
+ await keep(.65)
+ await holdButton('jump',1.55)
+ const reversed=await last()
+ report.parking={reversed}
+ assert.ok(reversed.speed<0&&reversed.gear==='R'&&Math.hypot(d.x-reversed.x,d.z-reversed.z)>.75)
+ await wait(({watch})=>watch.frames.at(-1).speed===0)
+ await holdButton('run',.9)
+ await holdButton('jump',.34)
+ await keep(1)
+ await wait(({watch})=>Math.abs(watch.frames.at(-1).speed)<.03)
+ assert.ok((await last()).age-report.road.begin>=60)
+ if(report.touchRoad){
+   const {inputs}=await readTrace(),hand=report.touchRoad
+   assert.equal(hand.pressed,hand.released)
+   assert.ok(hand.simultaneous>=10&&hand.turns>30)
+   const block=inputs.filter(i=>i.ms>=report.board.ms)
+   assert.ok(block.every(i=>i.trusted&&!i.type.startsWith('key'))&&block.some(i=>i.control==='BrakeReverse'))
+ }
+}
+
+async function stepOut(){
+  const before=await last()
+  assert.equal(before.hud,'exit')
+  await p.locator('#touch .use').tap()
+  const foot=await wait(({watch})=>{const d=watch.frames.at(-1);return !d.drive&&!d.doorMotion&&d},null,6000)
+  report.onFoot={before,foot}
+  console.log('out',foot.age,foot.x,foot.z,foot.yaw)
+  return foot
+}
+async function exploreUntil(end){
+  const run=await point('#touch .run')
+  let pass=0,previous=await last(),blocked=0
+  let dx=-1,dz=0
+  while(previous.age<end){
+    if(previous.fight&&previous.other?.visible&&previous.other.gap<1.36&&previous.other.pose!=='down'&&!previous.pose){
+      const n=previous.other
+      const stick=await stickWorld(n.x-previous.x,n.z-previous.z)
+      await start(stick)
+      try{
+        const kick=pass%2===0
+        if(cdp)await touch('touchStart',stick,await point(kick?'#touch .kick':'#touch .attack'))
+        else await p.keyboard.press(kick?'g':'f')
+      }finally{await release()}
+      await keep(.75)
+    }else{
+      const sprint=pass%5!==1,jump=pass%6===4
+      const stick=await stickWorld(dx,dz,.325)
+      if(!cdp&&sprint)await p.keyboard.down('Shift')
+      await start(stick)
+      try{
+        if(cdp&&sprint)await touch('touchStart',stick,run)
+        if(jump){
+          await keep(.31)
+          if(cdp)await touch('touchStart',stick,...sprint?[run]:[],await point('#touch .jump'))
+          else await p.keyboard.press('Space')
+        }
+        await keep(1.45)
+      }finally{
+        await release()
+        if(!cdp&&sprint)await p.keyboard.up('Shift')
+      }
+    }
+    const d=await last()
+    if(Math.hypot(d.x-previous.x,d.z-previous.z)<.42)blocked++
+    else blocked=0
+    if(blocked){[dx,dz]=blocked%2?[dz,-dx]:[-dx,-dz]}
+    else if(pass%8===6){dx=-dx;dz=-dz}
+    if(pass%6===1)await dragOrbit(pass%12===1?222:-222,16)
+    pass++
+    if(pass%5===1)console.log('foot',pass,d.age,d.x,d.z,d.action,d.zone)
+    previous=await last()
+  }
+}
+async function fullPlay(patrol){
+ const t0=(await last()).age
+ await bout(5.3)
+ assert.ok(report.combat.poses.counter&&report.combat.contacts.length>=3)
+ await keep(.66)
+ const ready=await walkToBay()
+ console.log('seat',ready.age,ready.x,ready.z,ready.curb)
+ await keep(.6)
+ await dragOrbit(350,26)
+ await keep(2.1)
+ await dragOrbit(-144,16)
+ await roadTest(ready)
+ const foot=await stepOut()
+ await keep(.7)
+ if(patrol)await patrol(t0+185)
+ else{
+   await stepWorld(0,-1,1.53)
+   await exploreUntil(t0+185)
+ }
+ const {frames,inputs}=await readTrace()
+ const d=frames.at(-1)
+ const walking=frames.filter(f=>f.age>foot.age&&!f.drive&&Math.abs(f.speed)>.2)
+ report.journey={elapsed:d.age-t0,verifiedEvents:inputs.length,walkAfter:walking.length,
+   walkRange:Math.max(...walking.map(f=>Math.hypot(f.x-foot.x,f.z-foot.z))),
+   outside:frames.filter(f=>!f.safeCamera).length}
+ console.log('journey',report.journey)
+ assert.ok(d.age-t0>=180&&inputs.length&&inputs.every(i=>i.trusted)&&walking.length>60&&report.journey.walkRange>5)
+}
+
+// Follow the same world route on foot in alternating directions after the
+// car is parked. Projection is used to read the road only. Walking, avoidance,
+// looking, jumping and defending are all performed using the player's inputs.
+function footCircuit(){
+ let forward=false,index=route.length-2,steps=0,stale=0,detour=0,visits=0
+ const circuit=report.circuit={turns:[],markers:[],bypasses:[],stuck:[],inputs:0}
+ return async function walkCircuit(until){
+   const run=await point('#touch .run')
+   let d=await last(),held=false,quick=false
+   async function lift(){
+     if(held)await release()
+     if(!cdp&&quick)await p.keyboard.up('Shift')
+     held=quick=false
+   }
+   try{
+     while(d.age<until){
+       const [x,z]=route[index],dx=x-d.x,dz=z-d.z
+       const gap=Math.hypot(dx,dz)
+       if(gap<(index===1||index===route.length-1?3.8:2.9)){
+         circuit.markers.push([d.age,d.x,d.z,d.zone,index])
+         if(!forward&&index===1||forward&&index===route.length-1){
+           await lift();await keep(.32)
+           forward=!forward;visits++
+           circuit.turns.push([d.age,d.x,d.z,d.zone])
+           console.log('reached',visits,index,d.zone,d.age,d.x,d.z)
+           await dragOrbit(forward?-460:460,28)
+           await keep(.5)
+         }
+         index+=forward?1:-1
+         stale=detour=0
+         d=await last()
+         continue
+       }
+       const stride=steps%35<30&&gap>2.7
+       let a=Math.atan2(dx,dz)
+       if(detour>0){
+         const side=(Math.floor(stale/5)%2===0?1:-1)
+         a+=side*(detour>1?1.64:.65)
+         detour--
+       }
+       if(d.fight&&d.other?.visible&&d.other.gap<1.26&&!d.pose&&d.other.pose!=='down'&&steps%7===2){
+         await lift()
+         const n=d.other,stick=await stickWorld(n.x-d.x,n.z-d.z)
+         await start(stick)
+         try{if(cdp)await touch('touchStart',stick,await point('#touch .attack'))
+           else await p.keyboard.press('f')}finally{await release()}
+         d=await keep(.57)
+       }
+       const stick=await stickWorld(Math.sin(a),Math.cos(a),.35)
+       if(held&&quick!==stride)await lift()
+       if(!held){
+         await start(stick)
+         if(stride){if(cdp)await touch('touchStart',stick,run);else await p.keyboard.down('Shift')}
+         quick=stride;held=true
+       }else if(cdp)await touch('touchMove',stick,...stride?[run]:[])
+       else await p.mouse.move(stick.x,stick.y)
+       const leap=(steps%64===28||stale===3)&&stride&&gap>6
+       if(leap){
+         if(cdp)await touch('touchStart',stick,run,await point('#touch .jump'))
+         else await p.keyboard.press('Space')
+       }
+       const b=await keep(.32)
+       if(leap)await lift()
+       circuit.inputs++
+       const improvement=gap-Math.hypot(x-b.x,z-b.z)
+       if(improvement<.1||Math.hypot(d.x-b.x,d.z-b.z)<.35)stale++
+       else if(!detour)stale=0
+       if(stale>=3&&!detour){
+         detour=stale%2===1?3:4
+         circuit.bypasses.push([b.age,index,b.x,b.z])
+       }
+       if(stale>=10){
+         circuit.stuck.push([b.age,index,b.x,b.z])
+         await lift()
+         forward=!forward;index=Math.min(route.length-1,Math.max(1,index+(forward?1:-1)))
+         stale=detour=0
+       }
+       steps++;d=b
+     }
+   }finally{await lift()}
+ }
+}
+
+async function endurance(){
+ const startFrame=await last()
+ const summary=report.endurance={start:startFrame.age,segments:[],trusted:0,untrusted:0,meters:0,walk:0,drive:0,unsafe:0}
+ let prev,high=0,frames=0
+ const zones=new Set()
+ async function drain(){
+   const {frames:entries,inputs}=await readTrace(true)
+   if(!entries.length)return
+   const elapsed=[],index=summary.segments.length
+   const name='trace-part-'+String(index).padStart(3,'0')+'.json'
+   const raw=JSON.stringify({frames:entries,inputs})
+   await writeFile(join(out,name),raw,{flag:'wx'})
+   for(const f of entries){
+     if(prev){
+       const dt=f.ms-prev.ms
+       const distance=Math.hypot(f.x-prev.x,f.z-prev.z)
+       elapsed.push(dt)
+       if(f.drive===prev.drive&&distance<1.5){
+         summary.meters+=distance
+         if(f.drive)summary.drive+=distance
+         else summary.walk+=distance
+       }
+     }
+     if(!f.safeCamera)summary.unsafe++
+     if(f.zone)zones.add(f.zone)
+     high=Math.max(high,f.geo||0)
+     frames++
+     prev=f
+   }
+   elapsed.sort((a,b)=>a-b)
+   const trust=inputs.filter(i=>i.trusted).length
+   summary.trusted+=trust
+   summary.untrusted+=inputs.length-trust
+   const heap=cdp?await cdp.send('Runtime.getHeapUsage'):null
+   const part={name,hash:sha(raw),from:entries[0].age,to:prev.age,events:inputs.length,frames:entries.length,
+     p95Ms:elapsed[Math.floor(.95*elapsed.length)],worstMs:elapsed.at(-1),delays100:elapsed.filter(t=>t>=100).length,
+     geo:prev.geo,tex:prev.textures,heap,health:prev.hp,x:prev.x,z:prev.z}
+   summary.segments.push(part)
+   console.log('sample',index,prev.age,Math.round(summary.meters),prev.geo,prev.textures,prev.hp,part.p95Ms,part.worstMs)
+ }
+ const patrol=footCircuit()
+ await fullPlay(patrol)
+ await drain()
+ while(prev.age-startFrame.age<1210||prev.ms-startFrame.ms<1205000){
+   await patrol(prev.age+45)
+   await drain()
+   assert.deepEqual(errors,[])
+ }
+ Object.assign(summary,{frames,zones:[...zones],geoPeak:high,simSeconds:prev.age-startFrame.age,wallSeconds:(prev.ms-startFrame.ms)/1000})
+ assert.equal(summary.untrusted,0)
+ assert.ok(report.circuit.turns.length>=4&&summary.walk>1600,'insufficient cross-district travel')
+ assert.ok(summary.trusted>1500&&summary.drive>200&&summary.walk>150&&summary.wallSeconds>=1200)
+}
+
+async function transfer(){
+  const start=(await last()).age
+  await walkToBay()
+  const events=[]
+  for(let repeat=0;repeat<3;repeat++){
+    await untilAge(start+10+repeat*8)
+    const pre=await last()
+    assert.equal(pre.curb,6601)
+    const landing=await stepOut()
+    events.push({when:'land',at:landing.age,near:landing.near})
+    await untilAge(start+12.05+repeat*8)
+    const before=await last()
+    if(repeat===1)await dragOrbit(276,14)
+    if(repeat===2)await dragOrbit(-234,14)
+    if(repeat<2){
+      assert.equal(before.near,'bay-6601')
+      const ready=await boardBay()
+      events.push({when:'drive',at:ready.age})
+      assert.equal(ready.speed,0)
+    }
+  }
+  await stepWorld(0,-1,1.31)
+  await untilAge(start+32)
+  const data=await readTrace()
+  let lastEye,lastHip,eyeMax=0,hipMax=0,leaf=0,moving=0
+  for(const f of data.frames){
+    const x=f.doorFrame
+    if(lastEye)eyeMax=Math.max(eyeMax,Math.hypot(...f.camera.map((q,i)=>q-lastEye[i])))
+    if(lastHip&&x?.hip)hipMax=Math.max(hipMax,Math.hypot(...x.hip.map((q,i)=>q-lastHip[i])))
+    lastEye=f.camera;lastHip=x?.hip
+    if(x?.leaf>.95)leaf++
+    if(f.doorMotion&&Math.abs(f.speed)>.02)moving++
+  }
+  report.transfers={events,eyeMax,hipMax,leaf,moving,unsafe:data.frames.filter(f=>!f.safeCamera).length,
+     verified:data.inputs.every(i=>i.trusted),keys:data.inputs.length}
+  console.log('transfer',JSON.stringify(report.transfers))
+  assert.ok(report.transfers.verified&&events.length===5)
+}
+
+// Sweep across real parked geometry before and after using the same door.
+// Only read the optical axis of submitted frames, never infer it from yaw.
+async function parkingView(){
+ const t0=(await last()).age
+ const shots=report.parkingLook=[]
+ const pan=async(px,steps=28)=>{
+   const before=await last(),from={x:px>0?728:223,y:239}
+   assert.equal(await p.evaluate(v=>document.elementFromPoint(v.x,v.y)?.id,from),'world')
+   await start(from)
+   let finger
+   try{
+     for(let i=1;i<=steps;i++){
+       const pt={x:from.x-px*i/steps,y:from.y}
+       if(cdp)await touch('touchMove',pt)
+       else await p.mouse.move(pt.x,pt.y)
+       if(steps>4)await untilAge(before.age+1.86*i/steps)
+     }
+     finger=await last()
+   }finally{await release()}
+   const after=await keep(.75)
+   const target=before.bearing+px*.006
+   const error=f=>Math.abs(wrap(target-f.bearing))*degree
+   const item={from:before.frame,to:finger.frame,settled:after.frame,x:before.x,z:before.z,
+     pixels:px,steps,target:target*degree,input:finger.yaw*degree,start:before.bearing*degree,
+     shown:finger.bearing*degree,atRelease:error(finger),after:error(after)}
+   shots.push(item)
+   console.log('drag',steps,px,before.x,before.z,item.atRelease,item.after)
+ }
+ await walkToBay()
+ await keep(.5)
+ const foot=await stepOut()
+ assert.equal(foot.near,'bay-6601')
+ await keep(1.18)
+ for(const px of [460,-460,-460,460])await pan(px)
+ await stepWorld(-Math.sin(foot.heading),-Math.cos(foot.heading),.575)
+ await keep(.65)
+ for(const px of [460,-460,-460,460])await pan(px)
+ await pan(460,4);await pan(-460,1)
+ await keep(1.25)
+ const {frames,inputs}=await readTrace()
+ for(const s of shots){
+   const a=frames.filter(d=>d.frame>=s.from&&d.frame<=s.settled)
+   s.unsafe=a.filter(f=>!f.safeCamera).length
+   s.maxStep=Math.max(...a.slice(1).map((f,j)=>Math.hypot(...f.camera.map((q,i)=>q-a[j].camera[i]))))
+   s.maxTurn=Math.max(...a.slice(1).map((f,j)=>Math.abs(wrap(f.bearing-a[j].bearing))*degree))
+ }
+ assert.ok(inputs.length>100&&inputs.every(i=>i.trusted))
+ assert.ok(frames.at(-1).age>=t0+30)
+ assert.ok(shots.every(s=>!s.unsafe),'unsafe lens')
+ assert.ok(shots.filter(s=>s.steps===28).every(s=>s.atRelease<8),'lost sustained corner drag')
+}
+
+// Original touch sequence recorded at 951×585 during crossJab26. Each
+// tuple contains press/release ticks at 60 Hz and the pressed control.
+// Only the stick needs coordinates. No actor positions or state writes.
+const streetBout=[
+  [0,137,"pad",101.296,438.64],[139,143,"pad",94,533.36],[141,143,"KeyF"],[165,165,"KeyF"],
+  [195,195,"KeyF"],[238,268,"KeyQ"],[270,270,"KeyF"],[302,323,"pad",82.676,442.655],
+  [304,323,"ShiftLeft"],[325,346,"pad",87.961,441.609],[327,346,"ShiftLeft"],[348,369,"pad",96.758,441.285],
+  [350,369,"ShiftLeft"],[371,392,"pad",97.489,441.336],[373,392,"ShiftLeft"],[394,415,"pad",93.898,441.2],
+  [396,415,"ShiftLeft"],[417,438,"pad",92.377,441.229],[419,438,"ShiftLeft"],[440,461,"pad",93.492,441.203],
+  [442,461,"ShiftLeft"],[463,484,"pad",94.2,441.2],[465,484,"ShiftLeft"],[486,486,"KeyF"],
+  [524,550,"pad",65.836,520.84],[552,576,"pad",75.071,526.605],[578,578,"KeyG"],[628,647,"pad",108.039,443.457],
+  [649,668,"pad",108.039,443.457],[670,689,"pad",108.039,443.457],[691,710,"pad",102.746,442.062],[712,731,"pad",98.163,441.394],
+  [733,752,"pad",95.579,441.228],[754,773,"pad",94.452,441.202],[775,796,"pad",94.187,441.2],[777,796,"ShiftLeft"],
+  [798,819,"pad",94.187,441.2],[800,819,"ShiftLeft"],[821,842,"pad",94.187,441.2],[823,842,"ShiftLeft"],
+  [844,865,"pad",94.187,441.2],[846,865,"ShiftLeft"],[867,888,"pad",94.187,441.2],[869,888,"ShiftLeft"],
+  [890,911,"pad",94.187,530.8],[892,911,"ShiftLeft"],[913,934,"pad",94.187,530.8],[915,934,"ShiftLeft"],
+  [936,957,"pad",94.187,530.8],[938,957,"ShiftLeft"],[959,980,"pad",94.187,530.8],[961,980,"ShiftLeft"],
+  [982,1003,"pad",94.187,530.8],[984,1003,"ShiftLeft"],[1005,1026,"pad",94.187,530.8],[1007,1026,"ShiftLeft"],
+  [1028,1028,"KeyG"],[1079,1079,"KeyG"],[1130,1152,"pad",62.768,453.882],[1154,1154,"KeyC"],
+  [1193,1193,"KeyG"],[1244,1275,"KeyQ"],[1284,1284,"KeyF"],[1355,1355,"KeyF"],
+  [1388,1407,"pad",106.16,529.118],[1409,1428,"pad",103.135,529.859],[1430,1449,"pad",98.776,530.545],[1451,1470,"pad",95.969,530.757],
+  [1472,1491,"pad",94.633,530.796],[1493,1512,"pad",94.303,530.799],[1514,1533,"pad",94.303,530.799],[1535,1554,"pad",94.303,530.799],
+  [1556,1577,"pad",94.303,530.799],[1558,1577,"ShiftLeft"],[1579,1600,"pad",94.303,530.799],[1581,1600,"ShiftLeft"],
+  [1602,1623,"pad",94.303,530.799],[1604,1623,"ShiftLeft"],[1625,1646,"pad",94.303,530.799],[1627,1646,"ShiftLeft"],
+  [1648,1669,"pad",94.303,530.799],[1650,1669,"ShiftLeft"],[1671,1692,"pad",94.303,530.799],[1673,1692,"ShiftLeft"],
+  [1694,1715,"pad",94.303,530.799],[1696,1715,"ShiftLeft"],[1717,1717,"KeyG"],[1768,1768,"KeyF"],
+  [1839,1839,"KeyF"],[1910,1910,"KeyG"],[1995,1995,"KeyF"],[2028,2047,"pad",94.303,530.799]
+]
+async function replayBout(){
+ assert.ok(cdp&&viewport.width===951&&viewport.height===585)
+ const buttons={KeyF:{x:822,y:521},KeyQ:{x:56,y:388},KeyG:{x:826,y:401},KeyC:{x:111,y:388},ShiftLeft:{x:890,y:514}},active=[]
+ const startAt=4/60
+ const at=async n=>{
+  const t=startAt+n/60
+  if((await last()).age<t-1/60)await untilAge(t-1/60)
+ }
+ try{
+  for(let i=0;i<streetBout.length;i++){
+   const [down,up,k,x,y]=streetBout[i]
+   await at(down)
+   active.push(k==='pad'?{x,y}:buttons[k])
+   await touch('touchStart',...active)
+   if(streetBout[i+1]?.[0]<up){
+    assert.equal(streetBout[i+1][1],up)
+    continue
+   }
+   if(up>down)await at(up)
+   await release();active.length=0
+  }
+ }finally{if(active.length)await release()}
+ await keep(.92)
+ const trace=await readTrace(),press=trace.inputs.filter(e=>e.type==='pointerdown'&&e.frame)
+ const signature=streetBout.map(e=>e[2])
+ const errors=press.map((e,i)=>e.frame-press[0].frame-streetBout[i][0])
+ report.replay={sha:sha(JSON.stringify(streetBout)),startAt,presses:press.length,first:press[0].frame,driftTicks:errors,summary:summarizeFight(trace)}
+ console.log('replay',press.length,Math.min(...errors),Math.max(...errors),report.replay.summary.contacts.length)
+ assert.deepEqual(press.map(e=>e.control),signature)
+ assert.ok(report.replay.summary.contacts.length>=3,'no opening exchange')
+ assert.ok(press.every(e=>e.trusted)&&trace.frames.at(-1).age-startAt>34)
+}
+
+// Keep the same strip of the real divider under the actor. The general
+// roaming script can choose a bypass if a longer jump changes its stride.
+async function dividerCrossings(end){
+  const shots=report.crossings=[]
+  const run=await point('#touch .run'),jump=await point('#touch .jump')
+  for(let i=0;i<6;i++){
+    const west=i%2===0,sign=west?-1:1
+    const near=west?-2.53:-7.54,far=west?-10.82:1.03
+    const pt=await stickWorld(sign,0,.325)
+    const approach=async x=>wait(({watch,arg})=>{
+     const d=watch.frames.at(-1)
+     return (d.x-arg.x)*arg.sign>=0&&d
+    },{x,sign},9500)
+    if(!cdp)await p.keyboard.down('Shift')
+    try{
+      await start(pt)
+      if(cdp)await touch('touchStart',pt,run)
+      await approach(near)
+      if(i===1||i===4)await keep(.45)
+      const at=await last()
+      if(cdp)await touch('touchStart',pt,run,jump)
+      else await p.keyboard.press('Space')
+      const launch=await wait(({watch,arg})=>{
+        const d=watch.frames.at(-1);return d.frame>arg&&d.action==='vault'&&d
+      },at.frame,1200)
+      const landed=await wait(({watch,arg})=>{
+        const d=watch.frames.at(-1);return d.frame>arg&&d.action!=='vault'&&d
+      },launch.frame,2500)
+      const shot={from:at.frame,first:launch.frame,to:landed.frame,x:at.x,z:at.z,startSpeed:at.speed,endX:landed.x,endZ:landed.z,sec:landed.age-at.age}
+      shots.push(shot)
+      console.log('divider',JSON.stringify(shot))
+      assert.ok((landed.x-(west?-6.67:-3.41))*sign>0,'did not clear both faces')
+      await approach(far)
+    }finally{
+      await release()
+      if(!cdp)await p.keyboard.up('Shift')
+    }
+    await keep(.41)
+    if(i===1||i===3)await dragOrbit(i===1?222:-222,16)
+  }
+  if((await last()).age<end)await exploreUntil(end)
+}
+
+// Pick the loose can at spawn or walk to the bin or crate. No placement,
+// no forced damage and no look writes. A real drag selects the target.
+async function throwAtPasserby(){
+ const kind=action==='cast'||action==='median'?'can':action
+ const before=await last()
+ if(kind!=='can'){
+   await walk(.235,kind==='bin'?-.265:.21,({watch,arg})=>{
+    const f=watch.frames.at(-1)
+    return f.hud==='pick'&&f.near?.includes(arg)&&f
+   },kind)
+   await keep(.18)
+ }
+ const approach=await last(),item=approach.near
+ console.log('pick',item,approach.x,approach.z,approach.other?.gap,approach.yaw)
+ assert.ok(approach.hud==='pick'&&item?.includes(kind))
+ await p.locator('#touch .use').tap()
+ const held=await wait(({watch,arg})=>{const d=watch.frames.at(-1);return d.held===arg&&d},item)
+ if(kind!=='bin')await dragOrbit(kind==='crate'?-3:-34,5)
+ const selected=await wait(({watch})=>{const d=watch.frames.at(-1);return d.aiming&&d},null,2600)
+ await untilAge(held.age+(kind==='can'?.89:kind==='bin'?.13:1.04))
+ const aimed=await last()
+ console.log('aim',item,selected.aiming,aimed.aiming,aimed.other?.gap,aimed.yaw)
+ assert.equal(aimed.aiming,selected.aiming)
+ await p.locator('#touch .use').tap()
+ const release=await wait(({watch})=>{const d=watch.frames.at(-1);return d.thrown>=1&&d})
+ await keep(1.78)
+ const {frames,inputs}=await readTrace()
+ const hit=frames.find(d=>d.impact?.kind==='throw'&&d.impact.id===selected.aiming)
+ const marks=frames.filter((f,i)=>f.blood?.hits>(frames[i-1]?.blood?.hits??0)&&f.blood?.kind==='throw')
+ report.cast={item,target:selected.aiming,held:held.frame,thrown:release.frame,hit:hit?.frame,
+  first:marks[0]?.frame,count:marks.length,measured:marks[0]?.blood?.measuredThrows,cloth:marks[0]?.blood?.cloth?.hits,life:hit?.targetHp,receiver:hit?.impact?.id,trusted:inputs.every(e=>e.trusted)}
+ console.log('throw result',JSON.stringify(report.cast))
+ assert.ok(hit&&hit.targetHp<60&&report.cast.trusted,'no damage to selected NPC')
+ assert.equal(marks.length,process.env.BLOOD==='off'?0:1)
+ if(marks.length)assert.equal(marks[0].frame,hit.frame,'blood detached from damage tick')
+ await keep(1.5)
+ if((await last()).hostiles)await holdButton('guard',.92)
+ if(action==='median')await dividerCrossings(before.age+31.2)
+ else await exploreUntil(before.age+31.2)
+ const end=await last()
+ assert.ok(end.thrown===1&&!end.held&&end.age-before.age>=30)
+}
+
+/** Do not release the moving thumb to change direction. Changing the
+ * held run finger is an independent event, including a real touchEnd. */
+async function continuity(){
+ const run=await point('#touch .run'),jump=await point('#touch .jump')
+ const lift=(pt,id)=>cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{...pt,id}]})
+ const t0=(await last()).age
+ const path=report.continuity=[]
+ // dx/dy are fractions of the pad diameter. +Y is toward the camera.
+ // A short strip in front of the shops avoids the tree at x=39.2.
+ // Mirror repeated reversals, and include short side steps in both
+ // directions. Keep the collision-inclusive continuity route unchanged.
+ const steps=action==='interrupt'?[
+   ...[-1,1,-1,1].flatMap((d,i)=>[
+     ['run-in',1.32,0,d*.34,1],['countersteer',[.15,.1,.183,.117][i],0,-d*.34,1],['cut-release',1.15]
+   ]),
+   ...[-1,1,-1,1].flatMap((d,i)=>[
+     ['walk-in',1.88,0,d*.34],['half-turn',i<2?.075:.15,0,-d*.34],['release',.05],
+     ['walk-on',.88,0,-d*.34],['settle',.93]
+   ]),
+   ['walk',1.25,0,-.34],['sprint',1.27,0,-.34,1],['jump',.78,0,-.34,1,1],
+   ['land',.64,0,-.34,1],['halt',.9],['return',1.89,0,.34,1],['halt',1.24]
+ ]:action==='brake'?[
+   ['walk',1.32,0,-.34],['jog',.86,0,-.34,1],['stop',1.25],
+   ['sprint',1.28,0,.34,1],['stop',1.18],
+   ['sprint',1.54,0,-.34,1],['stop',1.14],
+   ['sprint',1.33,0,.34,1],['stop',1.33],
+   ['walk',1.07,0,-.32],['stop',1.1],
+   ['sprint',1.21,0,.34,1],['stop',.11],
+   ['restart',.55,0,.34,1],['stop',1.04],
+   ['open',1.12,0,-.34],['sprint',1.2,0,-.34,1],['jump',.82,0,-.34,1,1],
+   ['land',.81,0,-.34,1],['stop',1.42],
+   ['turn-around',1.35,0,.34,1],['stop',1.15],
+   ['sprint',1.37,0,-.34,1],['pivot',1.5,0,.34,1],['gather',1.51],
+   ['walk-home',1.75,0,.34],['settle',1.35]
+ ]:action==='shuttle'?[
+   ['walk-out',1.9,0,-.34],['accelerate',1.38,0,-.34,1],['pivot',1.22,0,.34,1],
+   ['ease',1.52,0,.34],['walk-back',1.5,0,-.34],['settle',1.08],
+   ['open',1.42,0,-.34],['cut-left',.42,-.34,0],['cross',.46,.34,0],
+   ['go',.76,0,-.34,1],['plant',1.44,0,.34,1],['slow',1.1,0,.34],['settle',.95],
+   ['walk',1.03,0,-.21],['arc-in',.5,-.24,-.24],['arc-out',.5,.24,-.24],
+   ['sprint',1.6,0,-.34,1],['pivot',1.36,0,.34,1],['slow',1.24,0,.34],
+   ['check',1.05,0,-.34],['settle',.94],
+   ['run',1.04,0,.34,1],['reverse',1.18,0,-.34,1],['jump',.88,0,-.35,1,1],
+   ['land',.78,0,-.34],['walk-home',2.95,0,.34],['settle',1.27]
+ ]:[
+   ['walk',1.4,0,-.34],['accelerate',1.45,0,-.34,1],['cut-left',.62,-.34,0,1],
+   ['cut-back',.8,.34,0,1],['turn-away',.89,0,-.35,1],['decelerate',1.33,0,-.35],
+   ['rush',1.12,0,-.35,1],['running-pivot',1.2,0,.35,1],['release',.65],
+   ['run',1.35,0,.34,1],['bend',.9,.1,.34,1],['switch',.7,-.16,.34,1],
+   ['ease',1.1,0,.34],['reverse',.83,0,-.34],['gather',.52],
+   ['walk',.95,0,-.35],['bend45',.76,.245,-.245],['cut135',.94,0,.34],
+   ['cross',1.15,-.312,.112],['turn90',1.25,.12,.321],['gather',.59],
+   ['gradual',1.4,0,-.164],['open',.94,0,-.35],['rush',.98,0,-.35,1],
+   ['arc1',.66,.16,-.332,1],['arc2',.78,-.2,-.31,1],['arc3',.91,.14,-.32,1],
+   ['leap',.84,0,-.35,1,1],['recover',.73,0,-.35,1],['switch',1.32,0,.35,1],
+   ['walk-home',1.23,0,.35],['recover',1.34]
+ ]
+ let active=false,fast=false,air=false
+ try{
+  for(const [name,s,dx,dy,r,j] of steps){
+    const a=await last()
+    if(dx===undefined){
+      if(active)await release()
+      if(fast&&!cdp)await p.keyboard.up('Shift')
+      active=fast=air=false
+    }else{
+      const pt=await point('#pad',dx,dy)
+      if(!active)await start(pt)
+      else if(!cdp)await p.mouse.move(pt.x,pt.y)
+      else{
+        if(air&&!j)await lift(jump,3)
+        if(fast&&!r)await lift(run,2)
+        await touch('touchMove',pt,...fast&&r?[run]:[])
+      }
+      if(cdp){
+        if(!fast&&r)await touch('touchStart',pt,run)
+        if(j)await touch('touchStart',pt,run,jump)
+      }else{
+        if(fast!==!!r)await p.keyboard[r?'down':'up']('Shift')
+        if(j)await p.keyboard.press('Space')
+      }
+      active=true;fast=!!r;air=!!j
+    }
+    const b=await untilAge(a.age+s)
+    path.push({name,from:a.frame,to:b.frame,x:b.x,z:b.z,heading:b.heading,action:b.action,speed:b.speed,
+      t:b.age-t0,travel:Math.hypot(b.x-a.x,b.z-a.z)})
+  }
+ }finally{if(active)await release();if(!cdp)await p.keyboard.up('Shift')}
+ const {frames,inputs}=await readTrace()
+ const clips={},actions={}
+ for(const d of frames){
+   const clip=d.locomotion?.clip
+   if(clip&&d.locomotion.influence>.05)clips[clip]=(clips[clip]??0)+1
+   actions[d.action]=(actions[d.action]??0)+1
+ }
+ report.contactRun={clips,actions,seconds:frames.at(-1).age-t0,
+   heldInputs:inputs.filter(e=>e.control==='pad'&&e.type==='pointerdown').length,
+   trusted:inputs.every(e=>e.trusted),samples:frames.length}
+ console.log(report.contactRun)
+ assert.equal(report.contactRun.heldInputs,action==='interrupt'?14:action==='brake'?11:4,'stick must stay down across all direction and run changes')
+ assert.ok(report.contactRun.seconds>30&&report.contactRun.trusted)
+ assert.ok(actions.jump&&actions.walk&&actions.run&&path.reduce((s,d)=>s+d.travel,0)>30)
+}
+try{
+  browser=engine==='chromium'?await chromium.launch({channel:'chromium'}):await webkit.launch()
+  p=await browser.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1,...recording(out,viewport.width,viewport.height)})
+  if(engine==='chromium')cdp=await p.context().newCDPSession(p)
+  p.on('pageerror',e=>errors.push(e.message.slice(0,180)))
+  p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname])})
+  const query=new URLSearchParams({diagnostics:'1',contacts:'1',renderer:process.env.BACKEND??'webgl'})
+  if(process.env.FIGURE)query.set('figure',process.env.FIGURE)
+  if(process.env.COMBAT)query.set('combat',process.env.COMBAT)
+  if(process.env.RESPONSE)query.set('response',process.env.RESPONSE)
+  if(process.env.VAULT)query.set('vault',process.env.VAULT)
+  if(process.env.BLOOD)query.set('blood',process.env.BLOOD)
+  if(process.env.STRIKE)query.set('strike',process.env.STRIKE)
+  if(process.env.SEQUENCE)query.set('sequence',process.env.SEQUENCE)
+  if(process.env.MOTION)query.set('motion',process.env.MOTION)
+  if(process.env.FALL)query.set('fall',process.env.FALL)
+  if(process.env.PACE)query.set('pace',process.env.PACE)
+  if(process.env.VEHICLE)query.set('vehicle',process.env.VEHICLE)
+  const response=await p.goto(local.url+'?'+query,{waitUntil:'domcontentloaded'})
+  assert.equal(sha(await response.body()),files['index.html'])
+  watch=await p.evaluateHandle(observe)
+  await enterGame(p)
+  await p.locator('body[data-ready=yes]').waitFor({timeout:90000})
+  await wait(({watch})=>watch.frames.length>1)
+  report.initial=await last()
+  if(process.env.PACE)assert.equal(report.initial.locomotion.pace,process.env.PACE)
+  if(process.env.FIGURE)assert.equal(report.initial.figure,process.env.FIGURE)
+  if(action==='drive'||action==='crash'||action==='camera')await driving()
+  else if(action==='journey')await fullPlay()
+  else if(action==='circuit')await fullPlay(footCircuit())
+  else if(action==='endurance')await endurance()
+  else if(action==='transfer')await transfer()
+  else if(action==='parklook')await parkingView()
+  else if(action==='cast'||action==='bin'||action==='crate'||action==='median')await throwAtPasserby()
+  else if(action==='road')await roadTest()
+  else if(action==='continuity'||action==='shuttle'||action==='brake'||action==='interrupt')await continuity()
+  else if(action==='walk')await streetWalk()
+  else if(action==='fight'||action==='grounding')await fight()
+  else if(action==='replay')await replayBout()
+  else if(action==='chain')await chain()
+  else await rear()
+  assert.deepEqual(errors,[])
+  report.complete=true
+}finally{
+  try{
+    if(watch)await writeFile(join(out,'trace.json'),JSON.stringify(await readTrace()))
+    if(p)await closePage(p,out,action,report)
+  }finally{
+    if(browser)await browser.close()
+    await local.close()
+    await writeFile(join(out,'report.json'),JSON.stringify(report,null,2)+'\n')
+  }
+}

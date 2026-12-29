@@ -10,7 +10,7 @@ const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 function smooth(x:number){const u=clamp(x);return u*u*(3-2*u)}
 const unit=1/20000,row=67
 const axes=new Euler()
-const q=new Quaternion(),end=new Quaternion(),hip=new Vector3()
+const q=new Quaternion(),end=new Quaternion(),hip=new Vector3(),up=new Vector3(0,1,0)
 class Pose {
   angles=names.map(()=>new Quaternion())
   position=new Vector3()
@@ -32,6 +32,10 @@ class Pose {
   copy(rig:Rig){
     this.position.copy(rig.pelvis.position)
     for(let i=0;i<names.length;i++)this.angles[i].copy(rig.joints[names[i]].quaternion)
+    if(rig.motion.slide){
+      q.setFromAxisAngle(up,-rig.motion.slide)
+      this.position.applyQuaternion(q);this.angles[0].premultiply(q)
+    }
   }
 }
 
@@ -54,6 +58,13 @@ settleUpper(ready,2)
 // One envelope per active jumper. Snapshot the actual push-off pose, including
 // an interrupted running step. The simulation owns translation and yaw.
 export class JumpLayer {
+  // A street leap and the following grounded stride share one B18 clock.
+  // The physical contact fixes key 90, peak absorption is key 95.
+  frame=71
+  capture=0
+  free=0
+  load=0
+  contactY=NaN
   private prior=new Pose()
   private clip=new Pose()
   private time=-Infinity
@@ -73,6 +84,7 @@ export class JumpLayer {
     const fresh=elapsed<0||elapsed>.22||phase<this.phase||Number.isFinite(this.contact)||seek
     if(fresh){
       this.brace=undefined
+      this.contactY=NaN
       this.speed=speed
       this.arrival=undefined
       this.approach=0;this.bend=0;this.plane=undefined
@@ -145,7 +157,14 @@ export class JumpLayer {
     // A running leap has a leading knee and a trailing heel. Rotate the
     // recorded chains together. The source bend, wrist and ankle timing
     // stay intact and all additional reach is gone before the next step.
-    const drive=smooth(this.speed/5.4)*smooth((phase-.08)/.27)*(1-smooth((phase-.6)/.34))
+    // Establish the contralateral arm and knee during push-off, including
+    // a short run-up. A top-speed-only drive was barely visible until apex.
+    this.frame=71+19*phase
+    this.capture=state.ground&&!this.brace?smooth(this.speed/1.5)*smooth((phase-.23)/.34):0
+    this.free=this.capture*(1-smooth((phase-.67)/.25))
+    this.load=0
+    const momentum=smooth(this.speed/2.2)
+    const drive=momentum*smooth(phase/.175)*(1-smooth((phase-.6)/.34))
     if(drive){
       p.turn(1,drive,.18,.095)
       p.turn(3,drive,-.13)
@@ -155,13 +174,16 @@ export class JumpLayer {
       p.turn(8,drive,-.52)
       p.turn(10,drive,-.72);p.turn(12,drive,.72)
       p.turn(13,drive,.74);p.turn(15,drive,-.74)
+      const split=drive*smooth((phase-.135)/.16)*(1-smooth((phase-.32)/.2))
+      p.turn(10,split,-.18);p.turn(13,split,.12)
     }
     // The courier's longer fingers sweep across the waistband as the
     // leading arm leaves the back swing. Arc the shoulder past the pocket
     // before reaching overhead, keeping the recorded elbow and wrist.
     if(phase<.33){
       const arc=smooth(phase/.14)*(1-smooth((phase-.18)/.15))
-      p.turn(7,arc,-.125,0,-.115)
+      p.turn(7,arc,-.125-.25*drive,0,-.115-.29*drive)
+      p.turn(4,arc*drive,.23,0,.11)
     }
     const previous=this.prior
     const legs=rise*(1-reach)
@@ -181,6 +203,10 @@ export class JumpLayer {
       const weight=1-smooth((state.time-start)/duration)
       rig.pelvis.position.lerp(pose.position,weight)
       for(let i=0;i<names.length;i++)rig.joints[names[i]].quaternion.slerp(pose.angles[i],weight)
+    }
+    if(rig.motion.slide){
+      q.setFromAxisAngle(up,rig.motion.slide)
+      rig.pelvis.position.applyQuaternion(q);rig.pelvis.quaternion.premultiply(q)
     }
     for(const leg of rig.limbs)leg.grip.quaternion.identity()
     resetMotion(rig.motion)
@@ -205,7 +231,15 @@ export class JumpLayer {
     const p=this.clip
     p.sample(2,key,this.approach>0)
     const weight=1-smooth((t-load*.79)/(duration-load*.79))
-    const sink=clamp((.96-p.position.y)/.52)*weight
+    // A kerb drop and a full jump do not carry the same closing speed.
+    // Use the final airborne phase, retained through the entire recovery.
+    const impact=.15+.85*smooth(((this.phase-.5)*11.4-1.35)/3.75)
+    const sink=clamp((.96-p.position.y)/.52)*weight*impact
+    const compress=.20
+    this.frame=t<compress?90+5*(t/compress)**1.08:95+14*(t-compress)/(duration-compress)
+    this.capture=state.ground&&!this.brace?smooth(this.speed/1.5)*impact*(1-smooth((t/duration-.51)/.49)):0
+    this.free=0
+    this.load=this.capture
     if(this.approach){
       const arms=key+2*(1-smooth(key/8))
       p.sample(2,arms)

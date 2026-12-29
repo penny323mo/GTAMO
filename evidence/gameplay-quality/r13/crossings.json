@@ -1,0 +1,809 @@
+{
+  "evidence": "Mac browser. Submission timing in ms, not scanout. Videos encoded 25 fps, real time. No iPhone, acceptance or score implied. Failed attempts retained.",
+  "comparison": "Off, leap and step share the short supported motion of the collision capsule. Only the last candidate plants a sole on the island via a separate contact-aware pose. Occlusion is not proof of realism. Step and leap use two of the four available takes in these recordings.",
+  "clips": {
+    "stepRoma28": {
+      "build": "c0beed4318b400ba33c9",
+      "manifest": "c0174cbf8f37520441e2d9a16d621f18e56b3c379017752647cb3b60a620fbff",
+      "engine": "chromium",
+      "action": "median",
+      "evidenceSha": "cbeed79629b3020cbc68f59ae6d26143b99e12276919b0d74959e18288468225",
+      "scenarioPassed": true,
+      "duration": 32.864,
+      "count": 1974,
+      "submittedHz": 60.036,
+      "p50": 16.7,
+      "p95": 17.7,
+      "p99": 18.5,
+      "worst": 22.4,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 89,
+      "untrusted": 0,
+      "sourceSha": "a30e5c8e18f3119de58a6318724e18baa54682341d52ecbebb6d82c823df4111",
+      "path": "afterlight/output/playwright/stepRoma28/median.mp4",
+      "durationEncoded": 36.2,
+      "contact": {
+        "item": "N-can-24.48",
+        "target": 1181122989,
+        "held": 9,
+        "thrown": 91,
+        "hit": 105,
+        "first": 105,
+        "count": 1,
+        "measured": 1,
+        "cloth": 1,
+        "life": 52,
+        "receiver": 1181122989,
+        "trusted": true
+      },
+      "peakHits": 1,
+      "hit": {
+        "age": 1.7166666666666655,
+        "submissionMs": 22.4,
+        "after": 52,
+        "air": 6,
+        "kind": "throw",
+        "attachedTriangles": 12,
+        "skinCorrectionM": 7.980395487123253e-9,
+        "firstSeenOnImpact": true
+      },
+      "shots": [
+        {
+          "from": 617,
+          "first": 620,
+          "to": 683,
+          "x": -2.547988003003411,
+          "z": -10.559999138754051,
+          "startSpeed": 5.086954236030581,
+          "endX": -7.256688505294733,
+          "endZ": -10.559998985998611,
+          "sec": 1.1000000000000547,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.2359,
+          "atFrame": 639,
+          "invalidCamera": 0
+        },
+        {
+          "from": 839,
+          "first": 842,
+          "to": 910,
+          "x": -6.689370464759122,
+          "z": -10.554484933172816,
+          "startSpeed": 0.019564034291047222,
+          "endX": -2.9334276739900815,
+          "endZ": -10.553828667059802,
+          "sec": 1.1833333333333922,
+          "take": [
+            "127_28"
+          ],
+          "peakCameraStepM": 0.1823,
+          "atFrame": 888,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1127,
+          "first": 1130,
+          "to": 1193,
+          "x": -2.54111938294227,
+          "z": -10.553829102241938,
+          "startSpeed": 5.086956024170059,
+          "endX": -7.256709467845212,
+          "endZ": -10.553830194344664,
+          "sec": 1.0999999999999375,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.1332,
+          "atFrame": 1146,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1322,
+          "first": 1325,
+          "to": 1388,
+          "x": -7.523533361025329,
+          "z": -10.553830556808927,
+          "startSpeed": 5.08695513010031,
+          "endX": -2.8648690283225733,
+          "endZ": -10.553829843970021,
+          "sec": 1.0999999999999375,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.1016,
+          "atFrame": 1364,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1623,
+          "first": 1626,
+          "to": 1694,
+          "x": -3.4318467383272946,
+          "z": -10.560437592892832,
+          "startSpeed": 0.021930528018484267,
+          "endX": -7.187817140507832,
+          "endZ": -10.561168564737788,
+          "sec": 1.183333333333266,
+          "take": [
+            "127_28"
+          ],
+          "peakCameraStepM": 0.2189,
+          "atFrame": 1645,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1834,
+          "first": 1837,
+          "to": 1900,
+          "x": -7.495609924222663,
+          "z": -10.561167973502428,
+          "startSpeed": 5.0869578123093,
+          "endX": -2.8650952475400118,
+          "endZ": -10.56116743554524,
+          "sec": 1.0999999999999375,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.1967,
+          "atFrame": 1878,
+          "invalidCamera": 0
+        }
+      ],
+      "worstCameraM": 0.2359
+    },
+    "stepKit28": {
+      "build": "c0beed4318b400ba33c9",
+      "manifest": "c0174cbf8f37520441e2d9a16d621f18e56b3c379017752647cb3b60a620fbff",
+      "engine": "webkit",
+      "action": "median",
+      "evidenceSha": "d94554f59b1903314e3da077a1af2eccadb722d9db99f77146e9e2a66c4a4462",
+      "scenarioPassed": true,
+      "duration": 32.925,
+      "count": 1981,
+      "submittedHz": 60.137,
+      "p50": 17,
+      "p95": 24,
+      "p99": 26,
+      "worst": 30,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 101,
+      "untrusted": 0,
+      "sourceSha": "7e6840e8c5df2c551c64fbd2c13419db0e5d6e6dea767eb8c2e78d5207129920",
+      "path": "afterlight/output/playwright/stepKit28/median.mp4",
+      "durationEncoded": 36.76,
+      "contact": {
+        "item": "N-can-24.48",
+        "target": 1181122989,
+        "held": 38,
+        "thrown": 122,
+        "hit": 134,
+        "first": 134,
+        "count": 1,
+        "measured": 1,
+        "cloth": 1,
+        "life": 52,
+        "receiver": 1181122989,
+        "trusted": true
+      },
+      "peakHits": 1,
+      "hit": {
+        "age": 2.1333333333333306,
+        "submissionMs": 24,
+        "after": 52,
+        "air": 6,
+        "kind": "throw",
+        "attachedTriangles": 14,
+        "skinCorrectionM": 8.124816466749527e-9,
+        "firstSeenOnImpact": true
+      },
+      "shots": [
+        {
+          "from": 652,
+          "first": 653,
+          "to": 715,
+          "x": -2.56197633582633,
+          "z": -10.735429524067113,
+          "startSpeed": 4.98817131894708,
+          "endX": -7.256079241284169,
+          "endZ": -10.766431897146104,
+          "sec": 1.0500000000000522,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.2357,
+          "atFrame": 672,
+          "invalidCamera": 0
+        },
+        {
+          "from": 866,
+          "first": 867,
+          "to": 935,
+          "x": -6.690684425397194,
+          "z": -10.858761462268886,
+          "startSpeed": 0.03978717894775235,
+          "endX": -2.934673940324501,
+          "endZ": -10.904154955301236,
+          "sec": 1.1500000000000572,
+          "take": [
+            "127_28"
+          ],
+          "peakCameraStepM": 0.1823,
+          "atFrame": 913,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1107,
+          "first": 1108,
+          "to": 1170,
+          "x": -2.5349167702061095,
+          "z": -11.043984342498332,
+          "startSpeed": 5.090541260921751,
+          "endX": -7.25758737770775,
+          "endZ": -11.148528173610428,
+          "sec": 1.0499999999999403,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.232,
+          "atFrame": 1127,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1296,
+          "first": 1297,
+          "to": 1359,
+          "x": -7.527439899769888,
+          "z": -11.274370831049053,
+          "startSpeed": 5.031450277114998,
+          "endX": -2.8695609299738862,
+          "endZ": -11.32086799925946,
+          "sec": 1.0499999999999403,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.2032,
+          "atFrame": 1317,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1553,
+          "first": 1554,
+          "to": 1622,
+          "x": -3.435527549698236,
+          "z": -11.412271001334373,
+          "startSpeed": 0.05376972864040379,
+          "endX": -7.191960839289095,
+          "endZ": -11.43708050163296,
+          "sec": 1.1499999999999346,
+          "take": [
+            "127_28"
+          ],
+          "peakCameraStepM": 0.3813,
+          "atFrame": 1569,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1756,
+          "first": 1757,
+          "to": 1819,
+          "x": -7.528266491219256,
+          "z": -11.508860228597412,
+          "startSpeed": 5.1329574554547595,
+          "endX": -2.870676776245091,
+          "endZ": -11.565149810061127,
+          "sec": 1.0499999999999403,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.1966,
+          "atFrame": 1798,
+          "invalidCamera": 0
+        }
+      ],
+      "worstCameraM": 0.3813
+    },
+    "leapRoma28": {
+      "build": "c0beed4318b400ba33c9",
+      "manifest": "c0174cbf8f37520441e2d9a16d621f18e56b3c379017752647cb3b60a620fbff",
+      "engine": "chromium",
+      "action": "median",
+      "evidenceSha": "31c8908e4fbdb2d777abec4496c17a7ddf16af270a1cc62d45140628a3fe7bbc",
+      "scenarioPassed": true,
+      "duration": 32.744,
+      "count": 1967,
+      "submittedHz": 60.041,
+      "p50": 16.7,
+      "p95": 18.1,
+      "p99": 18.6,
+      "worst": 21.9,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 89,
+      "untrusted": 0,
+      "sourceSha": "012c3e5825030610b31001ddcd578acfd8c37cd23f0427412fba3458eb73875a",
+      "path": "afterlight/output/playwright/leapRoma28/median.mp4",
+      "durationEncoded": 35.8,
+      "contact": {
+        "item": "N-can-24.48",
+        "target": 1181122989,
+        "held": 9,
+        "thrown": 91,
+        "hit": 105,
+        "first": 105,
+        "count": 1,
+        "measured": 1,
+        "cloth": 1,
+        "life": 52,
+        "receiver": 1181122989,
+        "trusted": true
+      },
+      "peakHits": 1,
+      "hit": {
+        "age": 1.7166666666666655,
+        "submissionMs": 21.9,
+        "after": 52,
+        "air": 6,
+        "kind": "throw",
+        "attachedTriangles": 12,
+        "skinCorrectionM": 7.980395487123253e-9,
+        "firstSeenOnImpact": true
+      },
+      "shots": [
+        {
+          "from": 616,
+          "first": 619,
+          "to": 682,
+          "x": -2.547988003003411,
+          "z": -10.559999138754051,
+          "startSpeed": 5.086954236030581,
+          "endX": -7.256688505294733,
+          "endZ": -10.559998985998611,
+          "sec": 1.1000000000000547,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.2359,
+          "atFrame": 638,
+          "invalidCamera": 0
+        },
+        {
+          "from": 838,
+          "first": 841,
+          "to": 909,
+          "x": -6.689370464759122,
+          "z": -10.554484933172816,
+          "startSpeed": 0.019564034291047222,
+          "endX": -2.9334276739900815,
+          "endZ": -10.553828667059802,
+          "sec": 1.1833333333333922,
+          "take": [
+            "127_28"
+          ],
+          "peakCameraStepM": 0.1823,
+          "atFrame": 887,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1124,
+          "first": 1127,
+          "to": 1190,
+          "x": -2.54111938294227,
+          "z": -10.553829102241938,
+          "startSpeed": 5.086956024170059,
+          "endX": -7.256709467845212,
+          "endZ": -10.553830194344664,
+          "sec": 1.0999999999999375,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.1332,
+          "atFrame": 1143,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1319,
+          "first": 1322,
+          "to": 1385,
+          "x": -7.523533361025329,
+          "z": -10.553830556808927,
+          "startSpeed": 5.08695513010031,
+          "endX": -2.8648690283225733,
+          "endZ": -10.553829843970021,
+          "sec": 1.0999999999999375,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.1016,
+          "atFrame": 1361,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1616,
+          "first": 1619,
+          "to": 1687,
+          "x": -3.4318467383272946,
+          "z": -10.560437592892832,
+          "startSpeed": 0.021930528018484267,
+          "endX": -7.187817140507832,
+          "endZ": -10.561168564737788,
+          "sec": 1.183333333333266,
+          "take": [
+            "127_28"
+          ],
+          "peakCameraStepM": 0.2189,
+          "atFrame": 1638,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1827,
+          "first": 1830,
+          "to": 1893,
+          "x": -7.495609924222663,
+          "z": -10.561167973502428,
+          "startSpeed": 5.0869578123093,
+          "endX": -2.8650952475400118,
+          "endZ": -10.56116743554524,
+          "sec": 1.0999999999999375,
+          "take": [
+            "127_25"
+          ],
+          "peakCameraStepM": 0.1967,
+          "atFrame": 1871,
+          "invalidCamera": 0
+        }
+      ],
+      "worstCameraM": 0.2359
+    },
+    "stepOff28": {
+      "build": "c0beed4318b400ba33c9",
+      "manifest": "c0174cbf8f37520441e2d9a16d621f18e56b3c379017752647cb3b60a620fbff",
+      "engine": "chromium",
+      "action": "median",
+      "evidenceSha": "a32f24358880b9ad2d03992083b31d4ba0109f6f95d3673ac5a8f8ff8e039c36",
+      "scenarioPassed": true,
+      "duration": 32.848,
+      "count": 1973,
+      "submittedHz": 60.035,
+      "p50": 16.7,
+      "p95": 17.2,
+      "p99": 17.6,
+      "worst": 21.7,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 89,
+      "untrusted": 0,
+      "sourceSha": "d5f54a303d1e9bd11fefc1d9931b217eeb6013073880056dbe2c793f2d95df23",
+      "path": "afterlight/output/playwright/stepOff28/median.mp4",
+      "durationEncoded": 36.04,
+      "contact": {
+        "item": "N-can-24.48",
+        "target": 1181122989,
+        "held": 9,
+        "thrown": 91,
+        "hit": 105,
+        "first": 105,
+        "count": 1,
+        "measured": 1,
+        "cloth": 1,
+        "life": 52,
+        "receiver": 1181122989,
+        "trusted": true
+      },
+      "peakHits": 1,
+      "hit": {
+        "age": 1.7166666666666655,
+        "submissionMs": 21.7,
+        "after": 52,
+        "air": 6,
+        "kind": "throw",
+        "attachedTriangles": 12,
+        "skinCorrectionM": 7.980395487123253e-9,
+        "firstSeenOnImpact": true
+      },
+      "shots": [
+        {
+          "from": 616,
+          "first": 619,
+          "to": 682,
+          "x": -2.547988003003411,
+          "z": -10.559999138754051,
+          "startSpeed": 5.086954236030581,
+          "endX": -7.256688505294733,
+          "endZ": -10.559998985998611,
+          "sec": 1.1000000000000547,
+          "take": [],
+          "peakCameraStepM": 0.2359,
+          "atFrame": 638,
+          "invalidCamera": 0
+        },
+        {
+          "from": 838,
+          "first": 841,
+          "to": 909,
+          "x": -6.689370464759122,
+          "z": -10.554484933172816,
+          "startSpeed": 0.019564034291047222,
+          "endX": -2.9334276739900815,
+          "endZ": -10.553828667059802,
+          "sec": 1.1833333333333922,
+          "take": [],
+          "peakCameraStepM": 0.1823,
+          "atFrame": 887,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1126,
+          "first": 1129,
+          "to": 1192,
+          "x": -2.54111938294227,
+          "z": -10.553829102241938,
+          "startSpeed": 5.086956024170059,
+          "endX": -7.256709467845212,
+          "endZ": -10.553830194344664,
+          "sec": 1.0999999999999375,
+          "take": [],
+          "peakCameraStepM": 0.1332,
+          "atFrame": 1145,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1321,
+          "first": 1324,
+          "to": 1387,
+          "x": -7.523533361025329,
+          "z": -10.553830556808927,
+          "startSpeed": 5.08695513010031,
+          "endX": -2.8648690283225733,
+          "endZ": -10.553829843970021,
+          "sec": 1.0999999999999375,
+          "take": [],
+          "peakCameraStepM": 0.1016,
+          "atFrame": 1363,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1622,
+          "first": 1625,
+          "to": 1693,
+          "x": -3.4318467383272946,
+          "z": -10.560437592892832,
+          "startSpeed": 0.021930528018484267,
+          "endX": -7.187817140507832,
+          "endZ": -10.561168564737788,
+          "sec": 1.183333333333266,
+          "take": [],
+          "peakCameraStepM": 0.2189,
+          "atFrame": 1644,
+          "invalidCamera": 0
+        },
+        {
+          "from": 1833,
+          "first": 1836,
+          "to": 1899,
+          "x": -7.495609924222663,
+          "z": -10.561167973502428,
+          "startSpeed": 5.0869578123093,
+          "endX": -2.8650952475400118,
+          "endZ": -10.56116743554524,
+          "sec": 1.0999999999999375,
+          "take": [],
+          "peakCameraStepM": 0.1967,
+          "atFrame": 1877,
+          "invalidCamera": 0
+        }
+      ],
+      "worstCameraM": 0.2359
+    }
+  },
+  "watched": [
+    {
+      "samples": 146,
+      "last": [
+        [
+          34.84,
+          1,
+          871,
+          0,
+          true,
+          36299.20000000298
+        ],
+        [
+          36.2,
+          1,
+          905,
+          0,
+          true,
+          36299.20000000298
+        ]
+      ]
+    },
+    {
+      "samples": 144,
+      "last": [
+        [
+          36.04,
+          1,
+          901,
+          0,
+          true,
+          36313.29999999702
+        ],
+        [
+          36.2,
+          1,
+          905,
+          0,
+          true,
+          36313.29999999702
+        ]
+      ]
+    },
+    {
+      "samples": 147,
+      "last": [
+        [
+          35.8,
+          1,
+          895,
+          0,
+          true,
+          36892.5
+        ],
+        [
+          36.76,
+          1,
+          919,
+          0,
+          true,
+          36892.5
+        ]
+      ]
+    }
+  ],
+  "align": [
+    {
+      "left": "oldSides28/median.mp4",
+      "right": "stepRoma28/median.mp4",
+      "lo": 136,
+      "hi": 276,
+      "align": [
+        [
+          5.234,
+          -7
+        ],
+        [
+          6.042,
+          -8
+        ],
+        [
+          10.055,
+          -6
+        ]
+      ],
+      "windows": [
+        [
+          3.634,
+          -7
+        ],
+        [
+          3.21,
+          -7
+        ],
+        [
+          1.601,
+          -7
+        ],
+        [
+          1.716,
+          -7
+        ],
+        [
+          6.68,
+          -8
+        ],
+        [
+          6.914,
+          -7
+        ],
+        [
+          6.945,
+          -8
+        ],
+        [
+          7.72,
+          -7
+        ],
+        [
+          6.439,
+          -7
+        ],
+        [
+          5.926,
+          -8
+        ],
+        [
+          5.295,
+          -7
+        ]
+      ]
+    },
+    {
+      "left": "stepOff28/median.mp4",
+      "right": "stepRoma28/median.mp4",
+      "lo": 145,
+      "hi": 292,
+      "align": [
+        [
+          4.463,
+          -4
+        ],
+        [
+          7.179,
+          -3
+        ],
+        [
+          10.248,
+          -5
+        ]
+      ],
+      "windows": [
+        [
+          7.007,
+          -3
+        ],
+        [
+          1.575,
+          -3
+        ],
+        [
+          1.191,
+          -3
+        ],
+        [
+          3.712,
+          -4
+        ],
+        [
+          4.797,
+          -4
+        ],
+        [
+          4.29,
+          -4
+        ],
+        [
+          5.783,
+          -4
+        ],
+        [
+          4.419,
+          -4
+        ],
+        [
+          4.046,
+          -4
+        ],
+        [
+          3.69,
+          -4
+        ],
+        [
+          3.842,
+          -4
+        ],
+        [
+          5.066,
+          -4
+        ]
+      ]
+    }
+  ]
+}

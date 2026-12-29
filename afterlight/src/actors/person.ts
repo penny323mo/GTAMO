@@ -8,7 +8,10 @@ import { nearResident } from './npc-near.ts'
 import { Surface, type Point } from './mesh.ts'
 
 export type PersonAction = 'idle' | 'walk' | 'run' | 'jump' | 'vault' | 'drive' | 'guard' | 'strike' | 'dodge' | 'counter'
-export type PersonState = MotionInput & { action?: PersonAction, vehicle?: VehicleKind, steer?: number }
+export type PersonState = MotionInput & {
+  vaultSeconds?:number
+  vaultSupport?:Readonly<{top:number;rise:number;descend:number;distance:number}>
+  action?: PersonAction, vehicle?: VehicleKind, steer?: number, ready?: boolean }
 export type PersonOptions = { hero?: boolean, variant?: number, lod?: 'high' | 'low' }
 
 const sides = [-1, 1] as const
@@ -382,6 +385,12 @@ const cast = [
   [0x334142, 0xd77558, 0x766c5b, 0x83543c, 0x1a1921, .997, 1.07, 7],
 ] as const
 
+/** Same per-actor height and build for motion-only sampling and the visible body. */
+export function residentSize(variant:number){
+  const v=cast[Math.abs(Math.trunc(variant))%cast.length||0]
+  return {height:v[5],width:v[6]}
+}
+
 function pedestrian(g: Surface, id: Rig['ids'], variant: number, detailed: boolean, hero: boolean) {
   const style = hero ? 0 : cast[variant][7]
   const n = detailed ? 12 : 6
@@ -574,6 +583,8 @@ export function createMotionRig(frame?:Object3D) {
   root.add(rig.pelvis)
   return {
     root,joints:rig.joints,motion:rig.motion,
+    get landing(){return rig.jump!==undefined},
+    get leap(){return rig.jump},
     pose(state:PersonState) {
       posePerson(rig,state,scale,frame??root)
       root.updateMatrixWorld(true)

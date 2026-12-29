@@ -1,0 +1,122 @@
+{
+  "clips": {
+    "pace": [
+      "soft23/continuity.mp4",
+      "firm23/continuity.mp4"
+    ],
+    "battle": [
+      "chainPivot23/fight.mp4",
+      "liftStep23/fight.mp4"
+    ],
+    "impact": [
+      "hardBody23/drive.mp4",
+      "yawBody23/drive.mp4"
+    ]
+  },
+  "recordings": {
+    "soft23/continuity.mp4": {
+      "build": "f4bb4090f286d87d13e1",
+      "sha256": "4827bc683d31b3a4a42b295ce9ffd165d2706149417aa87b3387e647fd0046ba",
+      "engine": "chromium",
+      "trigger": "continuity",
+      "figure": "casual",
+      "mode": "E"
+    },
+    "firm23/continuity.mp4": {
+      "build": "f4bb4090f286d87d13e1",
+      "sha256": "6dff875af1dfb8a1301cb7a25a1fe54eff66b00d5990ae0e7c227dc158bbcb55",
+      "engine": "chromium",
+      "trigger": "continuity",
+      "figure": "casual",
+      "mode": "E"
+    },
+    "chainPivot23/fight.mp4": {
+      "build": "f4bb4090f286d87d13e1",
+      "sha256": "d5948c69943bb8a71c03cfc52e63068f785fa502c5c4b5ecd36f20b8a73243b5",
+      "engine": "chromium",
+      "trigger": "fight",
+      "figure": "casual",
+      "mode": "E"
+    },
+    "liftStep23/fight.mp4": {
+      "build": "c1a047fdafd1a1de2b01",
+      "sha256": "731c2d63052632a94e7626f297e0ae9ef03ba98a29b44cc6c2e9e5a12ef8e511",
+      "engine": "chromium",
+      "trigger": "fight",
+      "figure": "casual",
+      "mode": "E"
+    },
+    "hardBody23/drive.mp4": {
+      "build": "b68f5865680503d8dbd7",
+      "sha256": "1ac3f5f3f7ed0688bf1c866c316647e6adb5a1bdd0d69b96af0895fa82aa025f",
+      "engine": "chromium",
+      "trigger": "drive",
+      "figure": "casual",
+      "mode": "E",
+      "car": "sprung"
+    },
+    "yawBody23/drive.mp4": {
+      "build": "b68f5865680503d8dbd7",
+      "sha256": "af6f867d0852434315c892d406a71f3ad486a941821d683e5008655fce2c480c",
+      "engine": "chromium",
+      "trigger": "drive",
+      "figure": "casual",
+      "mode": "E",
+      "car": "compliant"
+    }
+  },
+  "blindAssignments": {
+    "amber": {
+      "pace-M.mp4": [
+        "soft23/continuity.mp4",
+        "4827bc683d31b3a4a42b295ce9ffd165d2706149417aa87b3387e647fd0046ba"
+      ],
+      "pace-N.mp4": [
+        "firm23/continuity.mp4",
+        "6dff875af1dfb8a1301cb7a25a1fe54eff66b00d5990ae0e7c227dc158bbcb55"
+      ],
+      "battle-M.mp4": [
+        "chainPivot23/fight.mp4",
+        "d5948c69943bb8a71c03cfc52e63068f785fa502c5c4b5ecd36f20b8a73243b5"
+      ],
+      "battle-N.mp4": [
+        "liftStep23/fight.mp4",
+        "731c2d63052632a94e7626f297e0ae9ef03ba98a29b44cc6c2e9e5a12ef8e511"
+      ],
+      "impact-M.mp4": [
+        "hardBody23/drive.mp4",
+        "1ac3f5f3f7ed0688bf1c866c316647e6adb5a1bdd0d69b96af0895fa82aa025f"
+      ],
+      "impact-N.mp4": [
+        "yawBody23/drive.mp4",
+        "af6f867d0852434315c892d406a71f3ad486a941821d683e5008655fce2c480c"
+      ]
+    },
+    "jasper": {
+      "pace-S.mp4": [
+        "soft23/continuity.mp4",
+        "4827bc683d31b3a4a42b295ce9ffd165d2706149417aa87b3387e647fd0046ba"
+      ],
+      "pace-H.mp4": [
+        "firm23/continuity.mp4",
+        "6dff875af1dfb8a1301cb7a25a1fe54eff66b00d5990ae0e7c227dc158bbcb55"
+      ],
+      "battle-S.mp4": [
+        "chainPivot23/fight.mp4",
+        "d5948c69943bb8a71c03cfc52e63068f785fa502c5c4b5ecd36f20b8a73243b5"
+      ],
+      "battle-H.mp4": [
+        "liftStep23/fight.mp4",
+        "731c2d63052632a94e7626f297e0ae9ef03ba98a29b44cc6c2e9e5a12ef8e511"
+      ],
+      "impact-S.mp4": [
+        "hardBody23/drive.mp4",
+        "1ac3f5f3f7ed0688bf1c866c316647e6adb5a1bdd0d69b96af0895fa82aa025f"
+      ],
+      "impact-H.mp4": [
+        "yawBody23/drive.mp4",
+        "af6f867d0852434315c892d406a71f3ad486a941821d683e5008655fce2c480c"
+      ]
+    }
+  }
+}

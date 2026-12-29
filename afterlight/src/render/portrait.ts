@@ -105,6 +105,7 @@ export function portrait(view:Display,lead:Lead,finish:()=>void,edit=false){
   function editCharacter(){
     if(editor)return
     panel.hidden=true
+    lead.editing(true)
     editor=creator(lead,{
       changeCamera(value,rotation){
         near=value
@@ -192,7 +193,7 @@ export function portrait(view:Display,lead:Lead,finish:()=>void,edit=false){
   }
   function dispose(){
     if(ended)return
-    ended=true;editor?.dispose();abort.abort();cancelAnimationFrame(request)
+    ended=true;editor?.dispose();lead.editing(false);abort.abort();cancelAnimationFrame(request)
     view.renderer.toneMappingExposure=exposure
     lead.reset();root.removeFromParent();root.position.copy(before);root.quaternion.copy(orientation);home?.add(root)
     feet.dispose();key.shadow.dispose();freeGroup(stage);scene.clear()

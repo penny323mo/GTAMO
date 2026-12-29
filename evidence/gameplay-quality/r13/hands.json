@@ -1,0 +1,775 @@
+{
+  "evidence": "Mac browser. Submission timing in ms, not scanout. Videos encoded 25 fps, real time. No iPhone, acceptance or score implied. Failed attempts retained.",
+  "scope": "Gameplay timing of the c0beed intermediate, then a 92-press on/off comparison with the same script after both touch fixes. Only 020be7 records are from the handover patch. 25 fps frame hashes measure identical encoded frames only. They cannot show display latency or rule out stuttering.",
+  "source": "0fd98ee732cd698f8ae3156a42bcf189f4466d4a",
+  "predecessor": "57e7f5c68b276d79c7419bf2ee3369b98061a848",
+  "controls": "motion=K&vehicle=cage&strike=cmu&response=load&vault=step",
+  "clips": {
+    "fullStep28": {
+      "build": "c0beed4318b400ba33c9",
+      "manifest": "c0174cbf8f37520441e2d9a16d621f18e56b3c379017752647cb3b60a620fbff",
+      "engine": "chromium",
+      "action": "circuit",
+      "evidenceSha": "7f87ea75d75dc618272fc734a7a3acd6b6c561af6415642cdc1a1258098d11b5",
+      "scenarioPassed": true,
+      "duration": 185.755,
+      "count": 11147,
+      "submittedHz": 60.004,
+      "p50": 16.7,
+      "p95": 18,
+      "p99": 18.7,
+      "worst": 30.5,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 1068,
+      "untrusted": 0,
+      "sourceSha": "40fdb26fd87578a6fce9336b5a250baf786c7f0f7b71c44845e2762c18c66a5d",
+      "path": "afterlight/output/playwright/fullStep28/circuit.mp4",
+      "durationEncoded": 189.64,
+      "exactDuplicates": {
+        "clip": "fullStep28/circuit.mp4",
+        "total": 4741,
+        "consecutiveEqual": 0,
+        "longest": 0,
+        "runs": {}
+      },
+      "registered": [
+        {
+          "tick": 116,
+          "at": 1.9166666666666647,
+          "submittedInMs": 24,
+          "kind": "strike",
+          "hits": 1,
+          "hero": 0,
+          "npc": 1,
+          "air": 8,
+          "ground": 0,
+          "point": [
+            27.55986945918865,
+            1.3424971759279867,
+            -9.840155288758785
+          ],
+          "shirt": {
+            "correction": 0.019594509181173465,
+            "active": 1,
+            "triangles": 20,
+            "vertices": 12
+          }
+        },
+        {
+          "tick": 179,
+          "at": 2.966666666666661,
+          "submittedInMs": 19.8,
+          "kind": "counter",
+          "hits": 2,
+          "hero": 0,
+          "npc": 2,
+          "air": 12,
+          "ground": 5,
+          "point": [
+            27.553697059630498,
+            1.5329793268940581,
+            -9.852053352832433
+          ],
+          "shirt": {
+            "correction": 0.022905166572604403,
+            "active": 2,
+            "triangles": 116,
+            "vertices": 76
+          }
+        },
+        {
+          "tick": 270,
+          "at": 4.483333333333323,
+          "submittedInMs": 20.7,
+          "kind": "kick",
+          "hits": 3,
+          "hero": 0,
+          "npc": 3,
+          "air": 11,
+          "ground": 13,
+          "point": [
+            27.540162938834992,
+            1.1033868499705148,
+            -9.828793674243137
+          ],
+          "shirt": {
+            "correction": 0.08896997754824014,
+            "active": 3,
+            "triangles": 132,
+            "vertices": 86
+          }
+        }
+      ]
+    },
+    "handsAct28": {
+      "build": "020be7cd31beb01ecdb1",
+      "manifest": "4cfa1cb61f379bf71de4f0f3af189eaa56ec0f0a8c7f6eb0ab7d2ca19afaddf8",
+      "engine": "chromium",
+      "action": "replay",
+      "evidenceSha": "792a72f807623a3d6017bbe6df2930a0dc07a0b8096eed73af60bf8540924978",
+      "scenarioPassed": true,
+      "duration": 35.202,
+      "count": 2114,
+      "submittedHz": 60.025,
+      "p50": 16.7,
+      "p95": 18.2,
+      "p99": 18.7,
+      "worst": 22.8,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 190,
+      "untrusted": 0,
+      "sourceSha": "27da8efe76bd619ef36f61858c54a561c6e019cab990b1cdcc0b9ec2086ceb01",
+      "path": "afterlight/output/playwright/handsAct28/replay.mp4",
+      "durationEncoded": 38.36,
+      "exactDuplicates": {
+        "clip": "handsAct28/replay.mp4",
+        "total": 959,
+        "consecutiveEqual": 0,
+        "longest": 0,
+        "runs": {}
+      },
+      "registered": [
+        {
+          "tick": 1104,
+          "at": 18.366666666666905,
+          "submittedInMs": 19,
+          "kind": "kick",
+          "hits": 1,
+          "hero": 0,
+          "npc": 1,
+          "air": 11,
+          "ground": 0,
+          "point": [
+            46.30441487194918,
+            1.103386849970515,
+            -11.420996064044397
+          ],
+          "shirt": {
+            "correction": 0.0551844481404489,
+            "active": 1,
+            "triangles": 12,
+            "vertices": 8
+          }
+        },
+        {
+          "tick": 1218,
+          "at": 20.266666666666797,
+          "submittedInMs": 17.8,
+          "kind": "kick",
+          "hits": 2,
+          "hero": 0,
+          "npc": 2,
+          "air": 11,
+          "ground": 7,
+          "point": [
+            46.29035976992191,
+            1.1033868499705153,
+            -11.406205671648484
+          ],
+          "shirt": {
+            "correction": 0.06247725368630247,
+            "active": 2,
+            "triangles": 28,
+            "vertices": 18
+          }
+        },
+        {
+          "tick": 1302,
+          "at": 21.666666666666718,
+          "submittedInMs": 19.5,
+          "kind": "strike",
+          "hits": 3,
+          "hero": 0,
+          "npc": 3,
+          "air": 8,
+          "ground": 11,
+          "point": [
+            46.2709545730785,
+            1.45597164794349,
+            -11.318808387905941
+          ],
+          "shirt": {
+            "correction": 0.033680109571465756,
+            "active": 3,
+            "triangles": 124,
+            "vertices": 79
+          }
+        },
+        {
+          "tick": 1341,
+          "at": 22.31666666666668,
+          "submittedInMs": 22.8,
+          "kind": "reply",
+          "hits": 4,
+          "hero": 1,
+          "npc": 3,
+          "air": 8,
+          "ground": 14,
+          "point": [
+            45.63260315952462,
+            1.5196569431625169,
+            -10.817581462869455
+          ],
+          "shirt": {
+            "correction": 0.005259722221041689,
+            "active": 4,
+            "triangles": 220,
+            "vertices": 130
+          }
+        },
+        {
+          "tick": 1374,
+          "at": 22.86666666666665,
+          "submittedInMs": 22.2,
+          "kind": "strike",
+          "hits": 5,
+          "hero": 1,
+          "npc": 4,
+          "air": 11,
+          "ground": 12,
+          "point": [
+            46.27041501679237,
+            1.4615108961956194,
+            -11.326348175414203
+          ],
+          "shirt": {
+            "correction": 0.040716388723394954,
+            "active": 4,
+            "triangles": 304,
+            "vertices": 180
+          }
+        }
+      ]
+    },
+    "handsBlank28": {
+      "build": "020be7cd31beb01ecdb1",
+      "manifest": "4cfa1cb61f379bf71de4f0f3af189eaa56ec0f0a8c7f6eb0ab7d2ca19afaddf8",
+      "engine": "chromium",
+      "action": "replay",
+      "evidenceSha": "87b4fa0e4d48e8714768bb8d84c516d36199380de7abf6416eea30a056b81554",
+      "scenarioPassed": true,
+      "duration": 35.197,
+      "count": 2114,
+      "submittedHz": 60.034,
+      "p50": 16.7,
+      "p95": 17.3,
+      "p99": 18.8,
+      "worst": 22.6,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 190,
+      "untrusted": 0,
+      "sourceSha": "960d1399360fa0cfe8f6c49850ab03b8ef35e1da6e870beabca2a5fb40f7c786",
+      "path": "afterlight/output/playwright/handsBlank28/replay.mp4",
+      "durationEncoded": 38.32,
+      "exactDuplicates": {
+        "clip": "handsBlank28/replay.mp4",
+        "total": 958,
+        "consecutiveEqual": 0,
+        "longest": 0,
+        "runs": {}
+      },
+      "registered": []
+    },
+    "handsPass28": {
+      "build": "020be7cd31beb01ecdb1",
+      "manifest": "4cfa1cb61f379bf71de4f0f3af189eaa56ec0f0a8c7f6eb0ab7d2ca19afaddf8",
+      "engine": "webkit",
+      "action": "transfer",
+      "evidenceSha": "ca06a3fdaa039289a353dfb46977de68637f2ca7c9282d046ae5d9a4aeaa3548",
+      "scenarioPassed": true,
+      "duration": 32.565,
+      "count": 1962,
+      "submittedHz": 60.218,
+      "p50": 17,
+      "p95": 23,
+      "p99": 26,
+      "worst": 27,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 61,
+      "untrusted": 0,
+      "sourceSha": "893dffd8d4002fc632223447824d4383de3ddfee50c651278ae4be651bcadee1",
+      "path": "afterlight/output/playwright/handsPass28/transfer.mp4",
+      "durationEncoded": 36,
+      "transfers": {
+        "events": [
+          {
+            "when": "land",
+            "at": 12.10000000000018,
+            "near": "bay-6601"
+          },
+          {
+            "when": "drive",
+            "at": 14.616666666666973
+          },
+          {
+            "when": "land",
+            "at": 20.10000000000014,
+            "near": "bay-6601"
+          },
+          {
+            "when": "drive",
+            "at": 23.116666666666635
+          },
+          {
+            "when": "land",
+            "at": 28.11666666666635,
+            "near": "bay-6601"
+          }
+        ],
+        "eyeMax": 0.4531157496449032,
+        "hipMax": 0.09524751083670288,
+        "leaf": 314,
+        "moving": 0,
+        "unsafe": 0,
+        "verified": true,
+        "keys": 61
+      },
+      "exactDuplicates": {
+        "clip": "handsPass28/transfer.mp4",
+        "total": 900,
+        "consecutiveEqual": 7,
+        "longest": 7,
+        "runs": {
+          "7": 1
+        }
+      },
+      "registered": []
+    },
+    "bloodStep28": {
+      "build": "c0beed4318b400ba33c9",
+      "manifest": "c0174cbf8f37520441e2d9a16d621f18e56b3c379017752647cb3b60a620fbff",
+      "engine": "chromium",
+      "action": "bin",
+      "evidenceSha": "5738fee1d3f16d144aaf6ecbc4af55169c415399dabe04ebd6377d391d7c1e83",
+      "scenarioPassed": true,
+      "duration": 31.283,
+      "count": 1879,
+      "submittedHz": 60.033,
+      "p50": 16.7,
+      "p95": 17.7,
+      "p99": 18.5,
+      "worst": 22.4,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 124,
+      "untrusted": 0,
+      "sourceSha": "9da20845c22d3b3083a0f71173ac7e27f72c23fb8c1372650e2cfe7b352e2f9e",
+      "path": "afterlight/output/playwright/bloodStep28/bin.mp4",
+      "durationEncoded": 34.72,
+      "contact": {
+        "item": "N-bin-25.54",
+        "target": 1181122989,
+        "held": 76,
+        "thrown": 112,
+        "hit": 121,
+        "first": 121,
+        "count": 1,
+        "measured": 1,
+        "cloth": 1,
+        "life": 32,
+        "receiver": 1181122989,
+        "trusted": true
+      },
+      "peakHits": 3,
+      "hit": {
+        "age": 1.9833333333333312,
+        "submissionMs": 22.4,
+        "after": 32,
+        "air": 12,
+        "kind": "throw",
+        "attachedTriangles": 24,
+        "skinCorrectionM": 1.762363084209964e-8,
+        "firstSeenOnImpact": true
+      },
+      "exactDuplicates": {
+        "clip": "bloodStep28/bin.mp4",
+        "total": 868,
+        "consecutiveEqual": 0,
+        "longest": 0,
+        "runs": {}
+      },
+      "registered": [
+        {
+          "tick": 121,
+          "at": 1.9833333333333312,
+          "submittedInMs": 22.4,
+          "kind": "throw",
+          "hits": 1,
+          "hero": 0,
+          "npc": 1,
+          "air": 12,
+          "ground": 0,
+          "point": [
+            27.389899986971567,
+            1.2868276832121697,
+            -9.505306250798432
+          ],
+          "shirt": {
+            "correction": 1.762363084209964e-8,
+            "active": 1,
+            "triangles": 24,
+            "vertices": 13
+          }
+        },
+        {
+          "tick": 332,
+          "at": 5.499999999999986,
+          "submittedInMs": 18.4,
+          "kind": "kick",
+          "hits": 2,
+          "hero": 0,
+          "npc": 2,
+          "air": 11,
+          "ground": 2,
+          "point": [
+            26.42206600698026,
+            1.103386849970515,
+            -9.669135965096308
+          ],
+          "shirt": {
+            "correction": 0.04158433200078182,
+            "active": 2,
+            "triangles": 36,
+            "vertices": 22
+          }
+        },
+        {
+          "tick": 377,
+          "at": 6.249999999999983,
+          "submittedInMs": 21.8,
+          "kind": "strike",
+          "hits": 3,
+          "hero": 0,
+          "npc": 3,
+          "air": 9,
+          "ground": 7,
+          "point": [
+            26.001845878713194,
+            1.4389656098087218,
+            -9.527866762565207
+          ],
+          "shirt": {
+            "correction": 0.04581166119506453,
+            "active": 2,
+            "triangles": 25,
+            "vertices": 19
+          }
+        }
+      ]
+    },
+    "bloodKit28": {
+      "build": "c0beed4318b400ba33c9",
+      "manifest": "c0174cbf8f37520441e2d9a16d621f18e56b3c379017752647cb3b60a620fbff",
+      "engine": "webkit",
+      "action": "bin",
+      "evidenceSha": "50e56eba7856deb2f25a5f13a175ab367f0cb84c736e6220e196f0b6f33f6814",
+      "scenarioPassed": true,
+      "duration": 32.64,
+      "count": 1963,
+      "submittedHz": 60.11,
+      "p50": 17,
+      "p95": 25,
+      "p99": 28,
+      "worst": 47,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 149,
+      "untrusted": 0,
+      "sourceSha": "1e1a6920bdb163d1698b449e39cfa20a029830741839eb68d07243d29c1b9488",
+      "path": "afterlight/output/playwright/bloodKit28/bin.mp4",
+      "durationEncoded": 36.76,
+      "contact": {
+        "item": "N-bin-25.54",
+        "target": 1181122989,
+        "held": 103,
+        "thrown": 141,
+        "hit": 145,
+        "first": 145,
+        "count": 1,
+        "measured": 1,
+        "cloth": 1,
+        "life": 32,
+        "receiver": 1181122989,
+        "trusted": true
+      },
+      "peakHits": 3,
+      "hit": {
+        "age": 2.3499999999999965,
+        "submissionMs": 35,
+        "after": 32,
+        "air": 12,
+        "kind": "throw",
+        "attachedTriangles": 15,
+        "skinCorrectionM": 2.6249256093581905e-8,
+        "firstSeenOnImpact": true
+      },
+      "exactDuplicates": {
+        "clip": "bloodKit28/bin.mp4",
+        "total": 919,
+        "consecutiveEqual": 7,
+        "longest": 7,
+        "runs": {
+          "7": 1
+        }
+      },
+      "registered": [
+        {
+          "tick": 145,
+          "at": 2.3499999999999965,
+          "submittedInMs": 35,
+          "kind": "throw",
+          "hits": 1,
+          "hero": 0,
+          "npc": 1,
+          "air": 12,
+          "ground": 0,
+          "point": [
+            26.85278465100897,
+            1.4525223185484926,
+            -9.640735164722269
+          ],
+          "shirt": {
+            "correction": 2.6249256093581905e-8,
+            "active": 1,
+            "triangles": 15,
+            "vertices": 11
+          }
+        },
+        {
+          "tick": 191,
+          "at": 3.1166666666666605,
+          "submittedInMs": 39,
+          "kind": "reply",
+          "hits": 2,
+          "hero": 1,
+          "npc": 1,
+          "air": 8,
+          "ground": 8,
+          "point": [
+            25.393012901953522,
+            1.502789173102642,
+            -9.428565794422852
+          ],
+          "shirt": {
+            "correction": 0.014094133272112655,
+            "active": 2,
+            "triangles": 105,
+            "vertices": 61
+          }
+        },
+        {
+          "tick": 282,
+          "at": 4.616666666666656,
+          "submittedInMs": 22,
+          "kind": "reply",
+          "hits": 3,
+          "hero": 2,
+          "npc": 1,
+          "air": 8,
+          "ground": 13,
+          "point": [
+            25.41411395616113,
+            1.5184693607796902,
+            -9.451078214541017
+          ],
+          "shirt": {
+            "correction": 0.010474783443092583,
+            "active": 3,
+            "triangles": 201,
+            "vertices": 111
+          }
+        }
+      ]
+    }
+  },
+  "journey": {
+    "elapsed": 185.26666666670624,
+    "verifiedEvents": 1068,
+    "walkAfter": 3110,
+    "walkRange": 216.01016234294636,
+    "outside": 0
+  },
+  "views": [
+    {
+      "samples": 153,
+      "last": [
+        [
+          38.32,
+          1,
+          958,
+          0,
+          true,
+          38524.60000000894
+        ],
+        [
+          38.36,
+          1,
+          959,
+          0,
+          true,
+          38524.60000000894
+        ]
+      ]
+    },
+    {
+      "samples": 762,
+      "last": [
+        [
+          189.64,
+          1,
+          4741,
+          0,
+          true,
+          189743
+        ]
+      ]
+    },
+    {
+      "samples": 146,
+      "last": [
+        [
+          34.72,
+          1,
+          868,
+          0,
+          true,
+          36908.5
+        ],
+        [
+          36.76,
+          1,
+          919,
+          0,
+          true,
+          36908.5
+        ]
+      ]
+    }
+  ],
+  "effect": {
+    "pair": {
+      "left": "handsBlank28/replay.mp4",
+      "right": "handsAct28/replay.mp4",
+      "lo": 105,
+      "hi": 251,
+      "align": [
+        [
+          7.961,
+          0
+        ],
+        [
+          9.139,
+          -1
+        ],
+        [
+          14.491,
+          1
+        ]
+      ],
+      "windows": [
+        [
+          6.89,
+          -1
+        ],
+        [
+          21.056,
+          0
+        ],
+        [
+          19.29,
+          0
+        ],
+        [
+          9.478,
+          0
+        ],
+        [
+          2.282,
+          0
+        ],
+        [
+          1.349,
+          0
+        ],
+        [
+          2.896,
+          0
+        ],
+        [
+          5.892,
+          0
+        ],
+        [
+          5.034,
+          0
+        ],
+        [
+          6.101,
+          0
+        ],
+        [
+          6.03,
+          0
+        ],
+        [
+          8.868,
+          -1
+        ]
+      ]
+    },
+    "script": "9f74750c51aead084401f110733152944aaad50002f0d87a09d830569d7ffbed",
+    "presses": 92,
+    "contactRows": [
+      [
+        18.367,
+        "kick",
+        1,
+        1414925908,
+        38,
+        22,
+        0.000011733921939422812
+      ],
+      [
+        20.267,
+        "kick",
+        1,
+        1414925908,
+        16,
+        22,
+        0.00047587071980304923
+      ],
+      [
+        21.667,
+        "strike",
+        1,
+        1414925908,
+        2,
+        14,
+        0.000026728804082767572
+      ],
+      [
+        22.867,
+        "strike",
+        1,
+        1414925908,
+        0,
+        2,
+        0.00006772397587618971
+      ]
+    ],
+    "damageReceived": 12,
+    "unchangedSummary": true,
+    "identicalTargetAndHealth": true
+  },
+  "note": "Burn-in begins before gameplay, so elapsed game time and video time are distinct. Camera-visible marks vary with facing and surface. Not a street accuracy acceptance."
+}

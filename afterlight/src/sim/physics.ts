@@ -1,6 +1,10 @@
 import R from '@dimforge/rapier3d-compat'
+import {crossing,vaultAt,vaultPlan} from './vault-arc.ts'
+import {impactBodies,separation} from './parking-impact.ts'
 
 export type Vec3={x:number;y:number;z:number}
+export type Strike={box:Obstacle;x:number;z:number;nx:number;nz:number;width:number}
+type Movement=Vec3 & {normalLoss:number;turnBlocked?:boolean;strike?:Strike}
 export type Obstacle={x:number;z:number;width:number;depth:number;height?:number;base?:number;yaw:number;vault?:boolean}
 const rotation=(yaw:number)=>({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)})
 let ready:Promise<void>|undefined
@@ -14,6 +18,9 @@ export class Physics {
   private solids=new Map<number,Obstacle>()
   private bodies:R.Collider[]=[]
   private parking:{box:Obstacle;prior:Obstacle;body:R.Collider|undefined}[]=[]
+  private parkingBodies=new WeakMap<Obstacle,R.Collider>()
+  parkingClear?:(seed:number,next:Obstacle)=>boolean
+  onParkingShift?:(seed:number,box:Obstacle)=>void
   private shape='person'
   private center=.87
   private standing=.87
@@ -38,12 +45,13 @@ export class Physics {
     const body=this.world.createCollider(R.ColliderDesc.cuboid(box.width/2,h/2,box.depth/2)
       .setTranslation(box.x,(box.base??0)+h/2,box.z).setRotation(rotation(box.yaw)))
     this.solids.set(body.handle,box)
+    if(impactBodies.has(box))this.parkingBodies.set(box,body)
     return body
   }
   replace(items:Obstacle[],parking?:ReadonlySet<Obstacle>){
     for(const b of this.bodies)this.world.removeCollider(b,false)
     for(const slot of this.parking)if(slot.body)this.world.removeCollider(slot.body,false)
-    this.bodies=[];this.solids.clear();this.parking=[]
+    this.bodies=[];this.solids.clear();this.parking=[];this.parkingBodies=new WeakMap()
     for(const box of items){
       const body=this.insert(box)
       // Also remember disabled bays. A streamed district can arrive while
@@ -60,7 +68,7 @@ export class Physics {
       if(box.height===prior.height&&box.x===prior.x&&box.z===prior.z&&box.base===prior.base&&
         box.width===prior.width&&box.depth===prior.depth&&box.yaw===prior.yaw)continue
       if(body){
-        this.solids.delete(body.handle)
+        this.solids.delete(body.handle);this.parkingBodies.delete(box)
         this.world.removeCollider(body,false)
       }
       slot.body=this.insert(box)
@@ -70,6 +78,47 @@ export class Physics {
     // New sight and clearance queries run on the same tick as boarding.
     if(changed)this.world.step()
   }
+  hasParkingBody(box:Obstacle){return this.parkingBodies.has(box)}
+
+  /** Continuous conservative sweep of a rotating parked body. Each
+   * midpoint box is padded by a bound on the displacement of ANY corner
+   * over the half interval, including both translation and rotation. */
+  shiftParking(box:Obstacle,dx:number,dz:number,turn:number,
+      driver:{x:number;y:number;z:number;width:number;length:number;yaw:number},seed:number){
+    const body=this.parkingBodies.get(box)
+    if(!body||!box.height)return 0
+    const h=box.height/2,y=(box.base??0)+h,r=Math.hypot(box.width,box.depth)/2
+    const travel=Math.hypot(dx,dz)+Math.abs(turn)*r
+    if(!travel)return 1
+    const count=Math.max(1,Math.ceil(travel/.019)),pad=travel/count
+    const size=r+travel+.03,near:Obstacle[]=[]
+    this.visitSolids({x:box.x,y,z:box.z},{x:size,y:h,z:size},other=>{
+      const floor=other.base??0
+      if(other!==box&&floor<y+h&&floor+(other.height??32)>y-h+.13)near.push(other)
+    })
+    // The Rapier player collider is query-only and may contain the previous
+    // frame's pose. Protect the accepted full vehicle pose explicitly.
+    near.push({x:driver.x,z:driver.z,yaw:driver.yaw,width:driver.width,depth:driver.length})
+    const next={...box,width:box.width+pad,depth:box.depth+pad}
+    let done=0
+    for(;done<count;done++){
+      const f=(done+.5)/count
+      next.x=box.x+f*dx;next.z=box.z+f*dz;next.yaw=box.yaw+f*turn
+      if(near.some(other=>separation(next,other)<.003)||this.parkingClear&&!this.parkingClear(seed,next))break
+    }
+    const fraction=done/count
+    if(fraction){
+      box.x+=dx*fraction;box.z+=dz*fraction;box.yaw+=turn*fraction
+      body.setTranslation({x:box.x,y,z:box.z});body.setRotation(rotation(box.yaw))
+      const slot=this.parking.find(s=>s.box===box)
+      if(slot)slot.prior={...box}
+    }
+    return fraction
+  }
+  // Like refreshParking, this updates the broad phase of a world with no
+  // dynamic rigid bodies. Never replay a motor, suspension or traffic tick.
+  publishParking(){this.world.step()}
+
   isClear(x:number,y:number,z:number,radius=this.radius+.01){
     const hit=this.world.intersectionWithShape({x,y:y+this.standing,z},rotation(0),new R.Capsule(this.standing-radius,radius),
       undefined,undefined,this.person)
@@ -95,17 +144,44 @@ export class Physics {
       return true
     })
   }
-  railAhead(from:Vec3,yaw:number){
+  /** The query is only needed after landing above the road. A vertical
+   * wall, an empty landing or the underside of a beam cannot give support.
+   * Keep the controller's 18 mm clearance, not a guessed collider height. */
+  walkableTop(p:Vec3){
+    const above=.04
+    const ray=new R.Ray({x:p.x,y:p.y+above,z:p.z},{x:0,y:-1,z:0})
+    const hit=this.world.castRay(ray,above+.022,true,undefined,undefined,this.person)
+    if(!hit||hit.timeOfImpact<above-.001)return
+    const box=this.solids.get(hit.collider.handle)
+    if(box?.vault)return (box.base??0)+(box.height??0)
+  }
+  railAhead(from:Vec3,yaw:number,speed=0,strideVault=false){
     const ray=new R.Ray({x:from.x,y:from.y+.46,z:from.z},{x:Math.sin(yaw),y:0,z:Math.cos(yaw)})
     const hit=this.world.castRay(ray,1.35,true,undefined,undefined,this.person)
     if(!hit)return
     const b=this.solids.get(hit.collider.handle)
     if(!b?.vault || (b.height??999)>1.1)return
-    const dist=hit.timeOfImpact+Math.min(b.depth,b.width)+.82
+    const path=crossing(from,yaw,b,hit.timeOfImpact,this.radius)
+    if(!path)return
+    const {dist}=path
     if(!this.isClear(from.x+ray.dir.x*dist,from.y,from.z+ray.dir.z*dist))return
-    return {handle:hit.collider.handle,dist}
+    // Only probe on jump intent. A ground ray misses a beam or an
+    // overhanging side wall even when the far landing is unobstructed.
+    const plan=vaultPlan(path,speed,strideVault),shape=this.body(),q=rotation(0)
+    const filter=(body:R.Collider)=>body.handle!==hit.collider.handle
+    const duration=plan?.duration??.64,count=Math.ceil(duration/.04)
+    const origin={x:from.x,y:from.y+this.standing,z:from.z}
+    for(let i=1;i<=count;i++){
+      const t=i/count,pose=plan?vaultAt(plan,duration*t):undefined
+      const d=pose?.distance??dist*t
+      const x=from.x+ray.dir.x*d,y=from.y+this.standing+(pose?.lift??1.17*Math.sin(Math.PI*t)),z=from.z+ray.dir.z*d
+      const delta={x:x-origin.x,y:y-origin.y,z:z-origin.z}
+      if(this.world.castShape(origin,q,delta,shape,.006,1,true,undefined,undefined,this.person,undefined,filter))return
+      origin.x=x;origin.y=y;origin.z=z
+    }
+    return {handle:hit.collider.handle,...path}
   }
-  move(p:Vec3,delta:Vec3,ignore?:number,vehicle?:{width:number;length:number;yaw:number;roof?:number;grade?:number}){
+  move(p:Vec3,delta:Vec3,ignore?:number,vehicle?:{width:number;length:number;yaw:number;roof?:number;grade?:number;fromYaw?:number;witness?:boolean}):Movement{
     // Roof is measured from the road, not from the underside of the chassis.
     // Preserve the original 13 cm clearance and short-vehicle sweep by default.
     const roof=vehicle?.roof??1.41,clearance=.13
@@ -127,10 +203,10 @@ export class Physics {
       this.person.setRotation(q)
       this.person.setTranslation({x:p.x,y:p.y+this.center,z:p.z})
     }
-    this.motor.computeColliderMovement(this.person,delta,undefined,undefined,
-      ignore===undefined?undefined:b=>b.handle!==ignore)
+    const filter=ignore===undefined?undefined:(b:R.Collider)=>b.handle!==ignore
+    this.motor.computeColliderMovement(this.person,delta,undefined,undefined,filter)
     const v=this.motor.computedMovement()
-    let normalLoss=0
+    let normalLoss=0,strike:Strike|undefined
     if(vehicle)for(let i=0;i<this.motor.numComputedCollisions();i++){
       const hit=this.motor.computedCollision(i)
       if(!hit)continue
@@ -141,9 +217,30 @@ export class Physics {
         const t=hit.translationDeltaApplied
         return {x:t.x,y:t.y,z:t.z,normalLoss:Math.hypot(delta.x,delta.z)}
       }
-      normalLoss=Math.max(normalLoss,-(delta.x*n.x+delta.z*n.z))
+      const into=-(delta.x*n.x+delta.z*n.z)
+      if(vehicle.witness&&into>normalLoss){
+        const box=hit.collider&&this.solids.get(hit.collider.handle),len=Math.hypot(n.x,n.z)
+        strike=box&&len>.95&&impactBodies.has(box)?{box,x:hit.witness1.x,z:hit.witness1.z,
+          nx:n.x/len,nz:n.z/len,width:vehicle.width}:undefined
+      }
+      normalLoss=Math.max(normalLoss,into)
     }
-    return {x:v.x,y:v.y,z:v.z,normalLoss}
+    // Rapier sweeps translation only. Check the final pose so a
+    // rotation cannot swing a bumper through a wall. In that case
+    // take the straight step at the old angle, still subject to the full cast.
+    if(vehicle?.fromYaw!==undefined&&vehicle.fromYaw!==yaw){
+      const next=this.person.translation()
+      next.x+=v.x;next.y+=v.y;next.z+=v.z
+      if(this.world.intersectionWithShape(next,this.person.rotation(),this.person.shape,
+        undefined,undefined,this.person,undefined,filter)){
+        const from=vehicle.fromYaw,mid=(from+yaw)/2
+        const step=delta.x*Math.sin(mid)+delta.z*Math.cos(mid)
+        const straight={x:step*Math.sin(from),y:delta.y,z:step*Math.cos(from)}
+        const move=this.move(p,straight,ignore,{...vehicle,yaw:from,fromYaw:undefined})
+        return {...move,turnBlocked:true}
+      }
+    }
+    return strike?{x:v.x,y:v.y,z:v.z,normalLoss,strike}:{x:v.x,y:v.y,z:v.z,normalLoss}
   }
   sight(origin:Vec3,end:Vec3){
     const x=end.x-origin.x,y=end.y-origin.y,z=end.z-origin.z

@@ -1,0 +1,1283 @@
+{
+  "evidence": "Mac browser. Submission timing in ms, not scanout. Videos encoded 25 fps, real time. No iPhone, acceptance or score implied. Failed attempts retained.",
+  "comparison": "A 350 ms start lost the opening, retained here as a failure. Fix the start at four ticks on both sides and compare trusted pointerdown recipients at identical absolute screen points. The target no longer changes HUD hit testing. Commands can still be buffered or miss. The world and damage gates have not been relaxed.",
+  "clips": {
+    "fingerJ28": {
+      "build": "ffac85cd1e2e7a625d6e",
+      "manifest": "9d6bade68e5e6679ca0aca2d31d037cb2f3de5eb222ec8b7f3f8e433781fb3bf",
+      "engine": "chromium",
+      "action": "replay",
+      "evidenceSha": "9ccd08e8744eabe3ece8467c8cb49a4f0707ac76d696730e31615657e188594c",
+      "scenarioPassed": false,
+      "duration": 35.458,
+      "count": 2129,
+      "submittedHz": 60.014,
+      "p50": 16.7,
+      "p95": 17.7,
+      "p99": 18.4,
+      "worst": 20.5,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 190,
+      "untrusted": 0,
+      "sourceSha": "0f20f59a7d1082e592263729df3e2c045f2ebb2fb27256cfbb1e19f4332b253a",
+      "path": "afterlight/output/playwright/fingerJ28/replay.mp4",
+      "durationEncoded": 38.8,
+      "script": "9f74750c51aead084401f110733152944aaad50002f0d87a09d830569d7ffbed",
+      "startAt": 0.35,
+      "trusted": true,
+      "presses": 92,
+      "worstDriftTick": 1,
+      "otherReceivers": [
+        {
+          "index": 4,
+          "frame": 219,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 5,
+          "frame": 262,
+          "at": [
+            56,
+            388
+          ],
+          "control": "world",
+          "wanted": "KeyQ"
+        },
+        {
+          "index": 6,
+          "frame": 294,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 59,
+          "frame": 1177,
+          "at": [
+            111,
+            388
+          ],
+          "control": "world",
+          "wanted": "KeyC"
+        },
+        {
+          "index": 60,
+          "frame": 1216,
+          "at": [
+            826,
+            401
+          ],
+          "control": "world",
+          "wanted": "KeyG"
+        },
+        {
+          "index": 61,
+          "frame": 1267,
+          "at": [
+            56,
+            388
+          ],
+          "control": "world",
+          "wanted": "KeyQ"
+        },
+        {
+          "index": 62,
+          "frame": 1307,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 63,
+          "frame": 1379,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 86,
+          "frame": 1741,
+          "at": [
+            826,
+            401
+          ],
+          "control": "world",
+          "wanted": "KeyG"
+        },
+        {
+          "index": 87,
+          "frame": 1792,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 88,
+          "frame": 1863,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 89,
+          "frame": 1934,
+          "at": [
+            826,
+            401
+          ],
+          "control": "world",
+          "wanted": "KeyG"
+        },
+        {
+          "index": 90,
+          "frame": 2019,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        }
+      ],
+      "output": {
+        "contacts": [],
+        "poses": {
+          "strike": 60,
+          "kick": 129
+        },
+        "replies": {},
+        "changes": 0,
+        "damage": 0,
+        "people": 2
+      },
+      "blood": []
+    },
+    "fingerK28": {
+      "build": "ffac85cd1e2e7a625d6e",
+      "manifest": "9d6bade68e5e6679ca0aca2d31d037cb2f3de5eb222ec8b7f3f8e433781fb3bf",
+      "engine": "chromium",
+      "action": "replay",
+      "evidenceSha": "72e0f21e8c6944a1aa458f913647fe85b15fb8f88108df857352b6e445f076e9",
+      "scenarioPassed": false,
+      "duration": 35.497,
+      "count": 2132,
+      "submittedHz": 60.033,
+      "p50": 16.7,
+      "p95": 17.4,
+      "p99": 18.1,
+      "worst": 21,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 190,
+      "untrusted": 0,
+      "sourceSha": "d4cd00e1cd6798b32be7fb493eb5991cab2be4132cc40d927dc32aadc3855c36",
+      "path": "afterlight/output/playwright/fingerK28/replay.mp4",
+      "durationEncoded": 38.64,
+      "script": "9f74750c51aead084401f110733152944aaad50002f0d87a09d830569d7ffbed",
+      "startAt": 0.36666666666666664,
+      "trusted": true,
+      "presses": 92,
+      "worstDriftTick": 1,
+      "otherReceivers": [
+        {
+          "index": 4,
+          "frame": 221,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 5,
+          "frame": 264,
+          "at": [
+            56,
+            388
+          ],
+          "control": "world",
+          "wanted": "KeyQ"
+        },
+        {
+          "index": 6,
+          "frame": 296,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 59,
+          "frame": 1179,
+          "at": [
+            111,
+            388
+          ],
+          "control": "world",
+          "wanted": "KeyC"
+        },
+        {
+          "index": 60,
+          "frame": 1218,
+          "at": [
+            826,
+            401
+          ],
+          "control": "world",
+          "wanted": "KeyG"
+        },
+        {
+          "index": 61,
+          "frame": 1269,
+          "at": [
+            56,
+            388
+          ],
+          "control": "world",
+          "wanted": "KeyQ"
+        },
+        {
+          "index": 62,
+          "frame": 1309,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 63,
+          "frame": 1381,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 86,
+          "frame": 1743,
+          "at": [
+            826,
+            401
+          ],
+          "control": "world",
+          "wanted": "KeyG"
+        },
+        {
+          "index": 87,
+          "frame": 1794,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 88,
+          "frame": 1865,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 89,
+          "frame": 1936,
+          "at": [
+            826,
+            401
+          ],
+          "control": "world",
+          "wanted": "KeyG"
+        },
+        {
+          "index": 90,
+          "frame": 2021,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        }
+      ],
+      "output": {
+        "contacts": [],
+        "poses": {
+          "strike": 60,
+          "kick": 129
+        },
+        "replies": {},
+        "changes": 0,
+        "damage": 0,
+        "people": 2
+      },
+      "blood": []
+    },
+    "earlyJ28": {
+      "build": "ffac85cd1e2e7a625d6e",
+      "manifest": "9d6bade68e5e6679ca0aca2d31d037cb2f3de5eb222ec8b7f3f8e433781fb3bf",
+      "engine": "chromium",
+      "action": "replay",
+      "evidenceSha": "62d2bdb1b5184cb461a34c40843c1bf506848feaed76aab682bc9648cecb4fc5",
+      "scenarioPassed": false,
+      "duration": 35.191,
+      "count": 2113,
+      "submittedHz": 60.015,
+      "p50": 16.7,
+      "p95": 18.2,
+      "p99": 18.8,
+      "worst": 25,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 190,
+      "untrusted": 0,
+      "sourceSha": "13f557ab392b286a3eb226b93abdd80a4382aee2d0098293af77eca72def93fd",
+      "path": "afterlight/output/playwright/earlyJ28/replay.mp4",
+      "durationEncoded": 38.48,
+      "script": "9f74750c51aead084401f110733152944aaad50002f0d87a09d830569d7ffbed",
+      "startAt": 0.06666666666666667,
+      "trusted": true,
+      "presses": 92,
+      "worstDriftTick": 1,
+      "otherReceivers": [
+        {
+          "index": 4,
+          "frame": 202,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 5,
+          "frame": 245,
+          "at": [
+            56,
+            388
+          ],
+          "control": "world",
+          "wanted": "KeyQ"
+        },
+        {
+          "index": 6,
+          "frame": 277,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 86,
+          "frame": 1724,
+          "at": [
+            826,
+            401
+          ],
+          "control": "world",
+          "wanted": "KeyG"
+        },
+        {
+          "index": 87,
+          "frame": 1775,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 88,
+          "frame": 1846,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 89,
+          "frame": 1917,
+          "at": [
+            826,
+            401
+          ],
+          "control": "world",
+          "wanted": "KeyG"
+        },
+        {
+          "index": 90,
+          "frame": 2002,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        }
+      ],
+      "output": {
+        "contacts": [
+          [
+            18.367,
+            "kick",
+            1,
+            1414925908,
+            38,
+            22,
+            0.000011733921939422812
+          ],
+          [
+            20.267,
+            "kick",
+            1,
+            1414925908,
+            16,
+            22,
+            0.00047587071980304923
+          ],
+          [
+            21.667,
+            "strike",
+            1,
+            1414925908,
+            2,
+            14,
+            0.000026728804082767572
+          ],
+          [
+            22.867,
+            "strike",
+            1,
+            1414925908,
+            0,
+            2,
+            0.00006772397587618971
+          ]
+        ],
+        "poses": {
+          "strike": 120,
+          "kick": 172,
+          "dodge": 31,
+          "guard": 31,
+          "hit": 17
+        },
+        "replies": {
+          "hit": 65,
+          "guard": 55,
+          "strike": 150,
+          "down": 53
+        },
+        "changes": 1,
+        "damage": 12,
+        "people": 2
+      },
+      "blood": [
+        {
+          "age": 18.366666666666905,
+          "frame": 1103,
+          "hits": 1,
+          "hero": 0,
+          "npc": 1,
+          "kind": "kick",
+          "point": [
+            46.30441487194918,
+            1.103386849970515,
+            -11.420996064044397
+          ],
+          "surface": {
+            "active": 1,
+            "triangles": 12,
+            "correction": 0.0551844481404489
+          }
+        },
+        {
+          "age": 20.266666666666797,
+          "frame": 1217,
+          "hits": 2,
+          "hero": 0,
+          "npc": 2,
+          "kind": "kick",
+          "point": [
+            46.29035976992191,
+            1.1033868499705153,
+            -11.406205671648484
+          ],
+          "surface": {
+            "active": 2,
+            "triangles": 28,
+            "correction": 0.06247725368630247
+          }
+        },
+        {
+          "age": 21.666666666666718,
+          "frame": 1301,
+          "hits": 3,
+          "hero": 0,
+          "npc": 3,
+          "kind": "strike",
+          "point": [
+            46.2709545730785,
+            1.45597164794349,
+            -11.318808387905941
+          ],
+          "surface": {
+            "active": 3,
+            "triangles": 124,
+            "correction": 0.033680109571465756
+          }
+        },
+        {
+          "age": 22.31666666666668,
+          "frame": 1340,
+          "hits": 4,
+          "hero": 1,
+          "npc": 3,
+          "kind": "reply",
+          "point": [
+            45.63260315952462,
+            1.5196569431625169,
+            -10.817581462869455
+          ],
+          "surface": {
+            "active": 4,
+            "triangles": 220,
+            "correction": 0.005259722221041689
+          }
+        },
+        {
+          "age": 22.86666666666665,
+          "frame": 1373,
+          "hits": 5,
+          "hero": 1,
+          "npc": 4,
+          "kind": "strike",
+          "point": [
+            46.27041501679237,
+            1.4615108961956194,
+            -11.326348175414203
+          ],
+          "surface": {
+            "active": 4,
+            "triangles": 304,
+            "correction": 0.040716388723394954
+          }
+        }
+      ]
+    },
+    "earlyK28": {
+      "build": "ffac85cd1e2e7a625d6e",
+      "manifest": "9d6bade68e5e6679ca0aca2d31d037cb2f3de5eb222ec8b7f3f8e433781fb3bf",
+      "engine": "chromium",
+      "action": "replay",
+      "evidenceSha": "55aecb8b57f3f4e5bcf039d055547be0bfe475513fbfea99029c3e2fa4232f37",
+      "scenarioPassed": false,
+      "duration": 35.213,
+      "count": 2115,
+      "submittedHz": 60.034,
+      "p50": 16.7,
+      "p95": 17.7,
+      "p99": 18.6,
+      "worst": 25.9,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 190,
+      "untrusted": 0,
+      "sourceSha": "75052faab9f99fecc6ca1bbc809b5076d2a6072b46e45a08dbaac52f109097ae",
+      "path": "afterlight/output/playwright/earlyK28/replay.mp4",
+      "durationEncoded": 38.4,
+      "script": "9f74750c51aead084401f110733152944aaad50002f0d87a09d830569d7ffbed",
+      "startAt": 0.06666666666666667,
+      "trusted": true,
+      "presses": 92,
+      "worstDriftTick": 1,
+      "otherReceivers": [
+        {
+          "index": 4,
+          "frame": 203,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 5,
+          "frame": 246,
+          "at": [
+            56,
+            388
+          ],
+          "control": "world",
+          "wanted": "KeyQ"
+        },
+        {
+          "index": 6,
+          "frame": 278,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 86,
+          "frame": 1725,
+          "at": [
+            826,
+            401
+          ],
+          "control": "world",
+          "wanted": "KeyG"
+        },
+        {
+          "index": 87,
+          "frame": 1776,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 88,
+          "frame": 1847,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        },
+        {
+          "index": 89,
+          "frame": 1918,
+          "at": [
+            826,
+            401
+          ],
+          "control": "world",
+          "wanted": "KeyG"
+        },
+        {
+          "index": 90,
+          "frame": 2003,
+          "at": [
+            822,
+            521
+          ],
+          "control": "world",
+          "wanted": "KeyF"
+        }
+      ],
+      "output": {
+        "contacts": [
+          [
+            18.367,
+            "kick",
+            1,
+            1414925908,
+            38,
+            22,
+            0.000011733921939422812
+          ],
+          [
+            20.267,
+            "kick",
+            1,
+            1414925908,
+            16,
+            22,
+            0.00047587071980304923
+          ],
+          [
+            21.667,
+            "strike",
+            1,
+            1414925908,
+            2,
+            14,
+            0.000026728804082767572
+          ],
+          [
+            22.867,
+            "strike",
+            1,
+            1414925908,
+            0,
+            2,
+            0.00006772397587618971
+          ]
+        ],
+        "poses": {
+          "strike": 120,
+          "kick": 172,
+          "dodge": 31,
+          "guard": 31,
+          "hit": 17
+        },
+        "replies": {
+          "hit": 65,
+          "guard": 55,
+          "strike": 150,
+          "down": 53
+        },
+        "changes": 1,
+        "damage": 12,
+        "people": 2
+      },
+      "blood": [
+        {
+          "age": 18.366666666666905,
+          "frame": 1104,
+          "hits": 1,
+          "hero": 0,
+          "npc": 1,
+          "kind": "kick",
+          "point": [
+            46.30441487194918,
+            1.103386849970515,
+            -11.420996064044397
+          ],
+          "surface": {
+            "active": 1,
+            "triangles": 12,
+            "correction": 0.0551844481404489
+          }
+        },
+        {
+          "age": 20.266666666666797,
+          "frame": 1218,
+          "hits": 2,
+          "hero": 0,
+          "npc": 2,
+          "kind": "kick",
+          "point": [
+            46.29035976992191,
+            1.1033868499705153,
+            -11.406205671648484
+          ],
+          "surface": {
+            "active": 2,
+            "triangles": 28,
+            "correction": 0.06247725368630247
+          }
+        },
+        {
+          "age": 21.666666666666718,
+          "frame": 1302,
+          "hits": 3,
+          "hero": 0,
+          "npc": 3,
+          "kind": "strike",
+          "point": [
+            46.2709545730785,
+            1.45597164794349,
+            -11.318808387905941
+          ],
+          "surface": {
+            "active": 3,
+            "triangles": 124,
+            "correction": 0.033680109571465756
+          }
+        },
+        {
+          "age": 22.31666666666668,
+          "frame": 1341,
+          "hits": 4,
+          "hero": 1,
+          "npc": 3,
+          "kind": "reply",
+          "point": [
+            45.63260315952462,
+            1.5196569431625169,
+            -10.817581462869455
+          ],
+          "surface": {
+            "active": 4,
+            "triangles": 220,
+            "correction": 0.005259722221041689
+          }
+        },
+        {
+          "age": 22.86666666666665,
+          "frame": 1374,
+          "hits": 5,
+          "hero": 1,
+          "npc": 4,
+          "kind": "strike",
+          "point": [
+            46.27041501679237,
+            1.4615108961956194,
+            -11.326348175414203
+          ],
+          "surface": {
+            "active": 4,
+            "triangles": 304,
+            "correction": 0.040716388723394954
+          }
+        }
+      ]
+    },
+    "steadyJ28": {
+      "build": "c0beed4318b400ba33c9",
+      "manifest": "c0174cbf8f37520441e2d9a16d621f18e56b3c379017752647cb3b60a620fbff",
+      "engine": "chromium",
+      "action": "replay",
+      "evidenceSha": "00ba7a0cd4aa9f83431238edccd3f33a76d6f3942f09a1183a43c90213956fd6",
+      "scenarioPassed": true,
+      "duration": 35.205,
+      "count": 2114,
+      "submittedHz": 60.021,
+      "p50": 16.7,
+      "p95": 17.8,
+      "p99": 18.8,
+      "worst": 24.6,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 190,
+      "untrusted": 0,
+      "sourceSha": "525a3dbad53f3a3fbb4610ff057a038bd5360ddb3ef41b47b2b7b1c49652fffc",
+      "path": "afterlight/output/playwright/steadyJ28/replay.mp4",
+      "durationEncoded": 38.48,
+      "script": "9f74750c51aead084401f110733152944aaad50002f0d87a09d830569d7ffbed",
+      "startAt": 0.06666666666666667,
+      "trusted": true,
+      "presses": 92,
+      "worstDriftTick": 1,
+      "otherReceivers": [],
+      "output": {
+        "contacts": [
+          [
+            18.367,
+            "kick",
+            1,
+            1414925908,
+            38,
+            22,
+            0.000011733921939422812
+          ],
+          [
+            20.267,
+            "kick",
+            1,
+            1414925908,
+            16,
+            22,
+            0.00047587071980304923
+          ],
+          [
+            21.667,
+            "strike",
+            1,
+            1414925908,
+            2,
+            14,
+            0.000026728804082767572
+          ],
+          [
+            22.867,
+            "strike",
+            1,
+            1414925908,
+            0,
+            2,
+            0.00006772397587618971
+          ]
+        ],
+        "poses": {
+          "strike": 270,
+          "guard": 61,
+          "kick": 258,
+          "dodge": 31,
+          "hit": 17
+        },
+        "replies": {
+          "hit": 65,
+          "guard": 55,
+          "strike": 150,
+          "down": 53
+        },
+        "changes": 1,
+        "damage": 12,
+        "people": 2
+      },
+      "blood": [
+        {
+          "age": 18.366666666666905,
+          "frame": 1103,
+          "hits": 1,
+          "hero": 0,
+          "npc": 1,
+          "kind": "kick",
+          "point": [
+            46.30441487194918,
+            1.103386849970515,
+            -11.420996064044397
+          ],
+          "surface": {
+            "active": 1,
+            "triangles": 12,
+            "correction": 0.0551844481404489
+          }
+        },
+        {
+          "age": 20.266666666666797,
+          "frame": 1217,
+          "hits": 2,
+          "hero": 0,
+          "npc": 2,
+          "kind": "kick",
+          "point": [
+            46.29035976992191,
+            1.1033868499705153,
+            -11.406205671648484
+          ],
+          "surface": {
+            "active": 2,
+            "triangles": 28,
+            "correction": 0.06247725368630247
+          }
+        },
+        {
+          "age": 21.666666666666718,
+          "frame": 1301,
+          "hits": 3,
+          "hero": 0,
+          "npc": 3,
+          "kind": "strike",
+          "point": [
+            46.2709545730785,
+            1.45597164794349,
+            -11.318808387905941
+          ],
+          "surface": {
+            "active": 3,
+            "triangles": 124,
+            "correction": 0.033680109571465756
+          }
+        },
+        {
+          "age": 22.31666666666668,
+          "frame": 1340,
+          "hits": 4,
+          "hero": 1,
+          "npc": 3,
+          "kind": "reply",
+          "point": [
+            45.63260315952462,
+            1.5196569431625169,
+            -10.817581462869455
+          ],
+          "surface": {
+            "active": 4,
+            "triangles": 220,
+            "correction": 0.005259722221041689
+          }
+        },
+        {
+          "age": 22.86666666666665,
+          "frame": 1373,
+          "hits": 5,
+          "hero": 1,
+          "npc": 4,
+          "kind": "strike",
+          "point": [
+            46.27041501679237,
+            1.4615108961956194,
+            -11.326348175414203
+          ],
+          "surface": {
+            "active": 4,
+            "triangles": 304,
+            "correction": 0.040716388723394954
+          }
+        }
+      ]
+    },
+    "steadyK28": {
+      "build": "c0beed4318b400ba33c9",
+      "manifest": "c0174cbf8f37520441e2d9a16d621f18e56b3c379017752647cb3b60a620fbff",
+      "engine": "chromium",
+      "action": "replay",
+      "evidenceSha": "42a0e2edf5f0443fdd6c10c375dbcdf44862767158654065a3155dd90915cd09",
+      "scenarioPassed": true,
+      "duration": 35.214,
+      "count": 2115,
+      "submittedHz": 60.032,
+      "p50": 16.7,
+      "p95": 18,
+      "p99": 18.7,
+      "worst": 25.8,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 190,
+      "untrusted": 0,
+      "sourceSha": "ec83a52dc9c5924fd968bb71bab0dc6df90ee5b6ecfea6b0a4a12098dfcfe4e5",
+      "path": "afterlight/output/playwright/steadyK28/replay.mp4",
+      "durationEncoded": 38.56,
+      "script": "9f74750c51aead084401f110733152944aaad50002f0d87a09d830569d7ffbed",
+      "startAt": 0.06666666666666667,
+      "trusted": true,
+      "presses": 92,
+      "worstDriftTick": 1,
+      "otherReceivers": [],
+      "output": {
+        "contacts": [
+          [
+            18.367,
+            "kick",
+            1,
+            1414925908,
+            38,
+            22,
+            0.000011733921939422812
+          ],
+          [
+            20.267,
+            "kick",
+            1,
+            1414925908,
+            16,
+            22,
+            0.00047587071980304923
+          ],
+          [
+            21.667,
+            "strike",
+            1,
+            1414925908,
+            2,
+            14,
+            0.000026728804082767572
+          ],
+          [
+            22.867,
+            "strike",
+            1,
+            1414925908,
+            0,
+            2,
+            0.00006772397587618971
+          ]
+        ],
+        "poses": {
+          "strike": 270,
+          "guard": 61,
+          "kick": 258,
+          "dodge": 31,
+          "hit": 17
+        },
+        "replies": {
+          "hit": 65,
+          "guard": 55,
+          "strike": 150,
+          "down": 53
+        },
+        "changes": 1,
+        "damage": 12,
+        "people": 2
+      },
+      "blood": [
+        {
+          "age": 18.366666666666905,
+          "frame": 1104,
+          "hits": 1,
+          "hero": 0,
+          "npc": 1,
+          "kind": "kick",
+          "point": [
+            46.30441487194918,
+            1.103386849970515,
+            -11.420996064044397
+          ],
+          "surface": {
+            "active": 1,
+            "triangles": 12,
+            "correction": 0.0551844481404489
+          }
+        },
+        {
+          "age": 20.266666666666797,
+          "frame": 1218,
+          "hits": 2,
+          "hero": 0,
+          "npc": 2,
+          "kind": "kick",
+          "point": [
+            46.29035976992191,
+            1.1033868499705153,
+            -11.406205671648484
+          ],
+          "surface": {
+            "active": 2,
+            "triangles": 28,
+            "correction": 0.06247725368630247
+          }
+        },
+        {
+          "age": 21.666666666666718,
+          "frame": 1302,
+          "hits": 3,
+          "hero": 0,
+          "npc": 3,
+          "kind": "strike",
+          "point": [
+            46.2709545730785,
+            1.45597164794349,
+            -11.318808387905941
+          ],
+          "surface": {
+            "active": 3,
+            "triangles": 124,
+            "correction": 0.033680109571465756
+          }
+        },
+        {
+          "age": 22.31666666666668,
+          "frame": 1341,
+          "hits": 4,
+          "hero": 1,
+          "npc": 3,
+          "kind": "reply",
+          "point": [
+            45.63260315952462,
+            1.5196569431625169,
+            -10.817581462869455
+          ],
+          "surface": {
+            "active": 4,
+            "triangles": 220,
+            "correction": 0.005259722221041689
+          }
+        },
+        {
+          "age": 22.86666666666665,
+          "frame": 1374,
+          "hits": 5,
+          "hero": 1,
+          "npc": 4,
+          "kind": "strike",
+          "point": [
+            46.27041501679237,
+            1.4615108961956194,
+            -11.326348175414203
+          ],
+          "surface": {
+            "active": 4,
+            "triangles": 304,
+            "correction": 0.040716388723394954
+          }
+        }
+      ]
+    }
+  },
+  "watched": {
+    "samples": 155,
+    "last": [
+      [
+        38.4,
+        1,
+        960,
+        0,
+        true,
+        38788.29999999702
+      ],
+      [
+        38.56,
+        1,
+        964,
+        0,
+        true,
+        38788.29999999702
+      ]
+    ]
+  },
+  "pair": {
+    "left": "earlyK28/replay.mp4",
+    "right": "steadyK28/replay.mp4",
+    "lo": 64,
+    "hi": 126,
+    "align": [
+      [
+        4.461,
+        -4
+      ],
+      [
+        8.537,
+        -3
+      ],
+      [
+        11.531,
+        -5
+      ]
+    ],
+    "windows": [
+      [
+        2.784,
+        -4
+      ],
+      [
+        3.495,
+        -4
+      ],
+      [
+        3.516,
+        -4
+      ],
+      [
+        3.323,
+        -4
+      ],
+      [
+        8.095,
+        -4
+      ]
+    ]
+  }
+}

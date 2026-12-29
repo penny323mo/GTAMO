@@ -1,0 +1,428 @@
+{
+  "sourceTree": "a75fe2f513a9f68106233bf804d0aa3a797efa22",
+  "build": "cdda3acaaba9a3b22809",
+  "requirements": [
+    "R01",
+    "R06"
+  ],
+  "runs": {
+    "briskReal26": {
+      "action": "shuttle",
+      "engine": "chromium",
+      "backend": "WebGL2",
+      "figure": "natural",
+      "motion": "J",
+      "video": "2689c2d14a25d7ac7ed8cb2703a1403bb5a03f7911cb326c62d4120a0e698b78",
+      "trace": "0b3468d6b82a6dbc5add71650cfd778d647081cdfc740843a02821677eb9c643",
+      "seconds": 31.73333333333281,
+      "clipSamples": {
+        "TevyIdle": 131,
+        "CMUStartWalk": 104,
+        "CMUBrisk1": 274,
+        "CMUBrisk2": 291,
+        "C5": 60,
+        "CMURun2": 173,
+        "CMURun1": 218,
+        "C16": 104,
+        "C4": 57,
+        "B15": 92,
+        "CMUJog1": 51,
+        "CMUStopWalk": 120,
+        "B9": 21,
+        "CMUJog2": 29,
+        "CMUWalk2": 32,
+        "B12": 19,
+        "CMUStartRun": 31,
+        "B18": 55
+      },
+      "held": 4,
+      "trusted": true,
+      "p95ms": 17.3,
+      "worstMs": 20.2,
+      "firstWalk": {
+        "distance": 3.842913808650337,
+        "frames": 115,
+        "contact": [
+          0,
+          99,
+          16
+        ]
+      }
+    },
+    "gatherReal26": {
+      "action": "brake",
+      "engine": "chromium",
+      "backend": "WebGL2",
+      "figure": "natural",
+      "motion": "J",
+      "video": "1ea88f0864a3382afee9340344ea9c0cc7b94a606ac7ad3c35b381f6e9b4eeb7",
+      "trace": "d74e2d068f70cae015dcb548beee6f0f99828448fedc444c70c70723eb1e86f2",
+      "seconds": 31.933333333332797,
+      "clipSamples": {
+        "TevyIdle": 373,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 36,
+        "CMUBrisk2": 137,
+        "C5": 62,
+        "CMURun1": 263,
+        "CMURun2": 203,
+        "CMUStopRun": 319,
+        "CMUStartRun": 186,
+        "CMUWalk2": 3,
+        "CMUStopWalk": 60,
+        "CMUJog2": 3,
+        "B18": 55,
+        "C16": 26
+      },
+      "held": 11,
+      "trusted": true,
+      "p95ms": 18.2,
+      "worstMs": 19.6,
+      "firstWalk": {
+        "distance": 2.5781798384850845,
+        "frames": 80,
+        "contact": [
+          0,
+          65,
+          15
+        ]
+      }
+    },
+    "checkWalkWK26": {
+      "action": "shuttle",
+      "engine": "webkit",
+      "backend": "WebGL2",
+      "figure": "natural",
+      "motion": "J",
+      "video": "048b9fff0be4a3caa414c10e67b1ebc797a799af4b3f4fb303ef5959343d2f90",
+      "trace": "43d5cfc530dd5b3278ac4d6fef53a1eb355cdfd1586f120b1f111e5b2dcfaac1",
+      "seconds": 31.733333333332787,
+      "clipSamples": {
+        "TevyIdle": 164,
+        "CMUStartWalk": 102,
+        "CMUBrisk1": 275,
+        "CMUBrisk2": 290,
+        "C5": 40,
+        "CMURun2": 179,
+        "CMURun1": 215,
+        "C16": 104,
+        "C4": 57,
+        "B15": 92,
+        "CMUJog1": 51,
+        "CMUStopWalk": 120,
+        "B9": 19,
+        "CMUJog2": 29,
+        "C11": 20,
+        "CMUWalk2": 29,
+        "B12": 19,
+        "CMUStartRun": 31,
+        "B18": 55
+      },
+      "held": 4,
+      "trusted": true,
+      "p95ms": 22,
+      "worstMs": 28,
+      "firstWalk": {
+        "distance": 3.9218338415957987,
+        "frames": 115,
+        "contact": [
+          0,
+          100,
+          15
+        ]
+      }
+    },
+    "checkStopGPU26": {
+      "action": "brake",
+      "engine": "webkit",
+      "backend": "WebGPU",
+      "figure": "natural",
+      "motion": "J",
+      "video": "3a8b17f9e20d404c25d58fd666a542d658e712ec575148011c88e40fe431ea44",
+      "trace": "96f331f183b5881bfb4a93efbe05573b608d720d087aeeb6eca6ec0e5c488cd5",
+      "seconds": 31.933333333332772,
+      "clipSamples": {
+        "TevyIdle": 415,
+        "CMUStartWalk": 136,
+        "CMUBrisk1": 34,
+        "CMUBrisk2": 135,
+        "C5": 60,
+        "CMURun1": 247,
+        "CMURun2": 225,
+        "CMUStopRun": 320,
+        "CMUStartRun": 186,
+        "CMUWalk2": 3,
+        "CMUStopWalk": 60,
+        "CMUJog2": 3,
+        "B18": 55,
+        "C16": 26
+      },
+      "held": 11,
+      "trusted": true,
+      "p95ms": 24,
+      "worstMs": 34,
+      "firstWalk": {
+        "distance": 2.6431502238847315,
+        "frames": 80,
+        "contact": [
+          0,
+          66,
+          14
+        ]
+      }
+    },
+    "gatherRaw26": {
+      "action": "brake",
+      "engine": "chromium",
+      "backend": "WebGL2",
+      "figure": "natural",
+      "motion": "I",
+      "video": "1e32ab09d7498697e77a51e9093a0c884415591484dfcf7f4e090d6f090b3056",
+      "trace": "7fa9c727f60ce56aaf5d4356bdee8ffdb2ee87b6985ac49379081f48b25b64c5",
+      "seconds": 31.933333333332797,
+      "clipSamples": {
+        "TevyIdle": 375,
+        "CMUStartWalk": 148,
+        "CMUJog1": 32,
+        "CMUJog2": 117,
+        "C5": 62,
+        "CMURun1": 270,
+        "CMURun2": 197,
+        "CMUStopRun": 319,
+        "CMUStartRun": 186,
+        "CMUWalk2": 30,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      },
+      "held": 11,
+      "trusted": true,
+      "p95ms": 17.5,
+      "worstMs": 21,
+      "firstWalk": {
+        "distance": 2.5781798384850845,
+        "frames": 80,
+        "contact": [
+          19,
+          59,
+          2
+        ]
+      }
+    },
+    "briskOld26": {
+      "action": "shuttle",
+      "engine": "chromium",
+      "backend": "WebGL2",
+      "figure": "natural",
+      "motion": "H",
+      "video": "f0863ece138e6bbd24b08de5eea4ad17e8ca8e0befd52b369d4aac2e2a7f78fc",
+      "trace": "b1346829593d386e72a768a63fa30cf4579396a40954b6d3f90a42ea170e1587",
+      "seconds": 31.766666666666143,
+      "clipSamples": {
+        "TevyIdle": 155,
+        "B1": 74,
+        "CMUJog1": 376,
+        "CMUJog2": 291,
+        "C5": 60,
+        "CMURun1": 228,
+        "CMURun2": 169,
+        "C16": 104,
+        "C4": 57,
+        "B15": 92,
+        "B2": 100,
+        "B9": 21,
+        "CMUWalk2": 40,
+        "B12": 19,
+        "C1": 27,
+        "B18": 55
+      },
+      "held": 4,
+      "trusted": true,
+      "p95ms": 18.3,
+      "worstMs": 20,
+      "firstWalk": {
+        "distance": 3.842913808650337,
+        "frames": 115,
+        "contact": [
+          21,
+          92,
+          2
+        ]
+      }
+    },
+    "gatherOld26": {
+      "action": "brake",
+      "engine": "chromium",
+      "backend": "WebGL2",
+      "figure": "natural",
+      "motion": "H",
+      "video": "c24db934a38b6dfb4ae1062b70739117631f459cb9f67677d6d77cfc5f5e340d",
+      "trace": "59c5072b8d495aaa43c1c2c4d0fca33a24107c471cc0fcc50b194b4783f88dc8",
+      "seconds": 31.933333333332797,
+      "clipSamples": {
+        "TevyIdle": 427,
+        "B1": 108,
+        "CMUJog1": 52,
+        "CMUJog2": 126,
+        "C5": 62,
+        "CMURun1": 269,
+        "CMURun2": 221,
+        "C2": 271,
+        "C1": 162,
+        "CMUWalk2": 40,
+        "B2": 50,
+        "B18": 55,
+        "C16": 26
+      },
+      "held": 11,
+      "trusted": true,
+      "p95ms": 17.6,
+      "worstMs": 21.7,
+      "firstWalk": {
+        "distance": 2.5420445821946487,
+        "frames": 80,
+        "contact": [
+          16,
+          61,
+          3
+        ]
+      }
+    }
+  },
+  "pairs": [
+    {
+      "a": "briskOld26",
+      "b": "briskReal26",
+      "path": "afterlight/output/playwright/pairs/stepJoin26.mp4",
+      "sha256": "53374770c56bc2d49b04c283ff0e314da9e46331def153dfd189275c1b39da51",
+      "leftLeadingFramesRemoved": 0,
+      "rightLeadingFramesRemoved": 18,
+      "pathChecks": 27,
+      "maxCheckpointErrorM": 0.17739138007164001,
+      "note": "Same input script, device scheduling varies. Original recordings retained."
+    },
+    {
+      "a": "gatherOld26",
+      "b": "gatherReal26",
+      "path": "afterlight/output/playwright/pairs/stopJoin26.mp4",
+      "sha256": "4a564eca5fc62bacc60877e5c304fceb63b6c0152e2508d17c9d7b6909e02d41",
+      "leftLeadingFramesRemoved": 6,
+      "rightLeadingFramesRemoved": 0,
+      "pathChecks": 27,
+      "maxCheckpointErrorM": 0.03613525629043579,
+      "note": "Same input script, device scheduling varies. Original recordings retained."
+    }
+  ],
+  "checks": [
+    {
+      "mode": "H",
+      "rate": 30,
+      "speed": "walk",
+      "trials": 48,
+      "exceeded": 0,
+      "peak": 7.66,
+      "meanPeak": 5.893
+    },
+    {
+      "mode": "H",
+      "rate": 30,
+      "speed": "run",
+      "trials": 48,
+      "exceeded": 1,
+      "peak": 18,
+      "meanPeak": 12.326
+    },
+    {
+      "mode": "H",
+      "rate": 60,
+      "speed": "walk",
+      "trials": 48,
+      "exceeded": 0,
+      "peak": 8.81,
+      "meanPeak": 6.571
+    },
+    {
+      "mode": "H",
+      "rate": 60,
+      "speed": "run",
+      "trials": 48,
+      "exceeded": 3,
+      "peak": 20.46,
+      "meanPeak": 13.189
+    },
+    {
+      "mode": "H",
+      "rate": 120,
+      "speed": "walk",
+      "trials": 48,
+      "exceeded": 5,
+      "peak": 11.71,
+      "meanPeak": 8.803
+    },
+    {
+      "mode": "H",
+      "rate": 120,
+      "speed": "run",
+      "trials": 48,
+      "exceeded": 7,
+      "peak": 19.28,
+      "meanPeak": 13.554
+    },
+    {
+      "mode": "J",
+      "rate": 30,
+      "speed": "walk",
+      "trials": 48,
+      "exceeded": 0,
+      "peak": 6.76,
+      "meanPeak": 6.571
+    },
+    {
+      "mode": "J",
+      "rate": 30,
+      "speed": "run",
+      "trials": 48,
+      "exceeded": 0,
+      "peak": 13.6,
+      "meanPeak": 13.6
+    },
+    {
+      "mode": "J",
+      "rate": 60,
+      "speed": "walk",
+      "trials": 48,
+      "exceeded": 0,
+      "peak": 7.11,
+      "meanPeak": 6.68
+    },
+    {
+      "mode": "J",
+      "rate": 60,
+      "speed": "run",
+      "trials": 48,
+      "exceeded": 0,
+      "peak": 13.99,
+      "meanPeak": 13.99
+    },
+    {
+      "mode": "J",
+      "rate": 120,
+      "speed": "walk",
+      "trials": 48,
+      "exceeded": 0,
+      "peak": 7.68,
+      "meanPeak": 7.502
+    },
+    {
+      "mode": "J",
+      "rate": 120,
+      "speed": "run",
+      "trials": 48,
+      "exceeded": 0,
+      "peak": 13.99,
+      "meanPeak": 13.99
+    }
+  ],
+  "scope": "Ground contact flags describe the final ankle solve. Peak ankle speed in m/s of the rendered skeleton during launch, travel and stop. 48 release requests from 1 to 1 + 47/48 seconds per rate and gait, rounded to a simulation tick. A lower maximum accompanied a higher mean peak in sprint. No judgement on weight or phone performance.",
+  "repro": "tests/weighted-release.test.mjs replay and logs/landingSteps26.mjs, with the original hold times retained in the suite."
+}

@@ -1,0 +1,1042 @@
+{
+  "evidence": "Mac browser. Submission timing in ms, not scanout. Videos encoded 25 fps, real time. No iPhone, acceptance or score implied. Failed attempts retained.",
+  "trials": "30/60/120 Hz, three body heights. Prior sprint trial failed toe-off speed. Correction offset alone was insufficient. Residual sole rotation carries through release. J vs K differs in the full speed take, but corner entry remains unresolved.",
+  "old": [
+    {
+      "hz": 30,
+      "h": 1.55,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.010379360124188107,
+        "steps": 4.235337466459411,
+        "min": -0.0005532991056549641,
+        "drift": 1.4214272929076372e-14,
+        "peak": 10.627882446224596,
+        "release": 3.9969682565329796,
+        "load": 0.28205128205128205,
+        "flight": 0.5042735042735043,
+        "dual": 0,
+        "pelvis": 0.08204164379010281
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.022328161512133682,
+        "steps": 3.824293440357612,
+        "min": -0.0002608065951871519,
+        "drift": 1.065972261191231e-14,
+        "peak": 11.198152869707261,
+        "release": 5.075486621060881,
+        "load": 0.24786324786324787,
+        "flight": 0.5384615384615384,
+        "dual": 0,
+        "pelvis": 0.08810406470521825
+      }
+    },
+    {
+      "hz": 30,
+      "h": 1.7856690735,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.011901768270200218,
+        "steps": 3.676366002209365,
+        "min": -0.00017628376410547264,
+        "drift": 7.129400775451842e-15,
+        "peak": 10.638142621402467,
+        "release": 4.528089108641101,
+        "load": 0.28205128205128205,
+        "flight": 0.5213675213675214,
+        "dual": 0,
+        "pelvis": 0.09494585124432464
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.02640409188929355,
+        "steps": 3.316228951867686,
+        "min": -0.00011950229952573804,
+        "drift": 1.066591399974615e-14,
+        "peak": 11.210669136834273,
+        "release": 5.456759709865628,
+        "load": 0.3076923076923077,
+        "flight": 0.5213675213675214,
+        "dual": 0,
+        "pelvis": 0.10133907617198534
+      }
+    },
+    {
+      "hz": 30,
+      "h": 1.98,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.01408859297058699,
+        "steps": 3.315109152427775,
+        "min": -2.635805088080368e-9,
+        "drift": 1.0664884250122075e-14,
+        "peak": 10.64619826709409,
+        "release": 4.967493425182789,
+        "load": 0.2905982905982906,
+        "flight": 0.5213675213675214,
+        "dual": 0,
+        "pelvis": 0.10574972404692107
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.02986488664692904,
+        "steps": 2.9925595411771546,
+        "min": -2.6447715684163606e-9,
+        "drift": 1.4217900282770143e-14,
+        "peak": 11.22471724686146,
+        "release": 5.8418773589828525,
+        "load": 0.2905982905982906,
+        "flight": 0.5641025641025641,
+        "dual": 0,
+        "pelvis": 0.1112337379777475
+      }
+    },
+    {
+      "hz": 60,
+      "h": 1.55,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.010301094837903865,
+        "steps": 4.235337466459412,
+        "min": -0.00091807517725645,
+        "drift": 1.421144593190094e-14,
+        "peak": 10.716242247391229,
+        "release": 6.589534137096043,
+        "load": 0.31196581196581197,
+        "flight": 0.5128205128205128,
+        "dual": 0,
+        "pelvis": 0.08260647648531216
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.02208128184915325,
+        "steps": 3.8250634213329606,
+        "min": -0.0006294409131247583,
+        "drift": 1.0663617673743106e-14,
+        "peak": 11.29195311900182,
+        "release": 6.969723087158096,
+        "load": 0.2905982905982906,
+        "flight": 0.5427350427350427,
+        "dual": 0,
+        "pelvis": 0.08905775168710561
+      }
+    },
+    {
+      "hz": 60,
+      "h": 1.7856690735,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.011843400196316302,
+        "steps": 3.676605954622087,
+        "min": -0.0008127824531544703,
+        "drift": 1.0661250887684861e-14,
+        "peak": 10.692638811588793,
+        "release": 7.252103621552589,
+        "load": 0.32905982905982906,
+        "flight": 0.5042735042735043,
+        "dual": 0,
+        "pelvis": 0.09525506401014205
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.026181560247298775,
+        "steps": 3.3158947716633427,
+        "min": -0.0007268276850370126,
+        "drift": 1.0660056288155645e-14,
+        "peak": 11.30909613566603,
+        "release": 7.721941437989768,
+        "load": 0.3162393162393162,
+        "flight": 0.5555555555555556,
+        "dual": 0,
+        "pelvis": 0.10233342092410125
+      }
+    },
+    {
+      "hz": 60,
+      "h": 1.98,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.013758145590771658,
+        "steps": 3.3151091524277896,
+        "min": -0.0011921711829801164,
+        "drift": 1.0665874465008195e-14,
+        "peak": 10.715851754038884,
+        "release": 7.429160863239968,
+        "load": 0.358974358974359,
+        "flight": 0.5042735042735043,
+        "dual": 0,
+        "pelvis": 0.10569338784430293
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.029299263561035925,
+        "steps": 2.9925595411771546,
+        "min": -0.0007031365601475119,
+        "drift": 1.4212406394847617e-14,
+        "peak": 11.328373704099615,
+        "release": 7.890318127364599,
+        "load": 0.3333333333333333,
+        "flight": 0.5512820512820513,
+        "dual": 0,
+        "pelvis": 0.12845047204883153
+      }
+    },
+    {
+      "hz": 120,
+      "h": 1.55,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.010282145881741344,
+        "steps": 4.2354756843957135,
+        "min": -0.0005307690425525799,
+        "drift": 1.0663052836866996e-14,
+        "peak": 10.76358583785036,
+        "release": 10.76358583785036,
+        "load": 0.32905982905982906,
+        "flight": 0.5106837606837606,
+        "dual": 0,
+        "pelvis": 0.08276458901398942
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.02196484955306479,
+        "steps": 3.82564090706444,
+        "min": -0.0002975799004570623,
+        "drift": 1.4214229317302843e-14,
+        "peak": 11.385859521784464,
+        "release": 10.72259917530589,
+        "load": 0.3141025641025641,
+        "flight": 0.5448717948717948,
+        "dual": 0,
+        "pelvis": 0.08963755457579015
+      }
+    },
+    {
+      "hz": 120,
+      "h": 1.7856690735,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.011818760613068604,
+        "steps": 3.6767859189316487,
+        "min": -0.0010724331836845236,
+        "drift": 1.4212602989544518e-14,
+        "peak": 12.099666022540143,
+        "release": 12.099666022540143,
+        "load": 0.3525641025641026,
+        "flight": 0.5085470085470085,
+        "dual": 0,
+        "pelvis": 0.09524536615031254
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.026082287499671546,
+        "steps": 3.3158947716633325,
+        "min": -0.0005349586059329239,
+        "drift": 1.0666009891155663e-14,
+        "peak": 12.35271387774039,
+        "release": 12.35271387774039,
+        "load": 0.32905982905982906,
+        "flight": 0.5491452991452992,
+        "dual": 0,
+        "pelvis": 0.10755773232402577
+      }
+    },
+    {
+      "hz": 120,
+      "h": 1.98,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.013621502624414476,
+        "steps": 3.3151091524277656,
+        "min": -0.0012210158246933752,
+        "drift": 1.0669990651766192e-14,
+        "peak": 11.988965031759218,
+        "release": 11.988965031759218,
+        "load": 0.3717948717948718,
+        "flight": 0.5042735042735043,
+        "dual": 0,
+        "pelvis": 0.10563010777059079
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.02891967241796186,
+        "steps": 2.993011613340703,
+        "min": -0.0005862484020034838,
+        "drift": 1.4215604082334335e-14,
+        "peak": 13.609379929369167,
+        "release": 13.609379929369167,
+        "load": 0.33974358974358976,
+        "flight": 0.5512820512820513,
+        "dual": 0,
+        "pelvis": 0.12762115410763852
+      }
+    }
+  ],
+  "final": [
+    {
+      "hz": 30,
+      "h": 1.55,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.010379360124188107,
+        "steps": 4.235337466459411,
+        "min": -0.0005532991056549641,
+        "drift": 1.4214272929076372e-14,
+        "peak": 10.627882446224596,
+        "release": 3.9969682565329796,
+        "load": 0.28205128205128205,
+        "flight": 0.5042735042735043,
+        "dual": 0,
+        "pelvis": 0.08204164379010281
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.022328161512133682,
+        "steps": 3.824293440357612,
+        "min": -0.0002608065951871519,
+        "drift": 1.065972261191231e-14,
+        "peak": 11.198152869707261,
+        "release": 4.246989181206596,
+        "load": 0.24786324786324787,
+        "flight": 0.5384615384615384,
+        "dual": 0,
+        "pelvis": 0.08810406470521825
+      }
+    },
+    {
+      "hz": 30,
+      "h": 1.7856690735,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.011901768270200218,
+        "steps": 3.676366002209365,
+        "min": -0.00017628376410547264,
+        "drift": 7.129400775451842e-15,
+        "peak": 10.638142621402467,
+        "release": 4.528089108641101,
+        "load": 0.28205128205128205,
+        "flight": 0.5213675213675214,
+        "dual": 0,
+        "pelvis": 0.09494585124432464
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.02640409188929355,
+        "steps": 3.316228951867686,
+        "min": -0.00011950229952573804,
+        "drift": 1.066591399974615e-14,
+        "peak": 11.210669136834273,
+        "release": 4.431139381731622,
+        "load": 0.3076923076923077,
+        "flight": 0.5213675213675214,
+        "dual": 0,
+        "pelvis": 0.10133907617198534
+      }
+    },
+    {
+      "hz": 30,
+      "h": 1.98,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.01408859297058699,
+        "steps": 3.315109152427775,
+        "min": -2.635805088080368e-9,
+        "drift": 1.0664884250122075e-14,
+        "peak": 10.64619826709409,
+        "release": 4.967493425182789,
+        "load": 0.2905982905982906,
+        "flight": 0.5213675213675214,
+        "dual": 0,
+        "pelvis": 0.10574972404692107
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.678253343074093
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.02986488664692904,
+        "steps": 2.9925595411771546,
+        "min": -2.6447715684163606e-9,
+        "drift": 1.4217900282770143e-14,
+        "peak": 11.22471724686146,
+        "release": 4.449199258982796,
+        "load": 0.2905982905982906,
+        "flight": 0.5641025641025641,
+        "dual": 0,
+        "pelvis": 0.1112337379777475
+      }
+    },
+    {
+      "hz": 60,
+      "h": 1.55,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.010301094837903865,
+        "steps": 4.235337466459412,
+        "min": -0.00091807517725645,
+        "drift": 1.421144593190094e-14,
+        "peak": 10.716242247391229,
+        "release": 6.589534137096043,
+        "load": 0.31196581196581197,
+        "flight": 0.5128205128205128,
+        "dual": 0,
+        "pelvis": 0.08260647648531216
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.02208128184915325,
+        "steps": 3.8250634213329606,
+        "min": -0.0006294409131247583,
+        "drift": 1.0663617673743106e-14,
+        "peak": 11.29195311900182,
+        "release": 4.299342229606318,
+        "load": 0.2905982905982906,
+        "flight": 0.5427350427350427,
+        "dual": 0,
+        "pelvis": 0.08905775168710561
+      }
+    },
+    {
+      "hz": 60,
+      "h": 1.7856690735,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.011843400196316302,
+        "steps": 3.676605954622087,
+        "min": -0.0008127824531544703,
+        "drift": 1.0661250887684861e-14,
+        "peak": 10.692638811588793,
+        "release": 7.252103621552589,
+        "load": 0.32905982905982906,
+        "flight": 0.5042735042735043,
+        "dual": 0,
+        "pelvis": 0.09525506401014205
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.026181560247298775,
+        "steps": 3.3158947716633427,
+        "min": -0.0007268276850370126,
+        "drift": 1.0660056288155645e-14,
+        "peak": 11.30909613566603,
+        "release": 4.317214284942166,
+        "load": 0.3162393162393162,
+        "flight": 0.5555555555555556,
+        "dual": 0,
+        "pelvis": 0.10233342092410125
+      }
+    },
+    {
+      "hz": 60,
+      "h": 1.98,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.013758145590771658,
+        "steps": 3.3151091524277896,
+        "min": -0.0011921711829801164,
+        "drift": 1.0665874465008195e-14,
+        "peak": 10.715851754038884,
+        "release": 7.429160863239968,
+        "load": 0.358974358974359,
+        "flight": 0.5042735042735043,
+        "dual": 0,
+        "pelvis": 0.10569338784430293
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677964726889563
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.029299263561035925,
+        "steps": 2.9925595411771546,
+        "min": -0.0007031365601475119,
+        "drift": 1.4212406394847617e-14,
+        "peak": 11.328373704099615,
+        "release": 4.382620747998936,
+        "load": 0.3333333333333333,
+        "flight": 0.5512820512820513,
+        "dual": 0,
+        "pelvis": 0.12845047204883153
+      }
+    },
+    {
+      "hz": 120,
+      "h": 1.55,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.010282145881741344,
+        "steps": 4.2354756843957135,
+        "min": -0.0005307690425525799,
+        "drift": 1.0663052836866996e-14,
+        "peak": 10.76358583785036,
+        "release": 10.76358583785036,
+        "load": 0.32905982905982906,
+        "flight": 0.5106837606837606,
+        "dual": 0,
+        "pelvis": 0.08276458901398942
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.02196484955306479,
+        "steps": 3.82564090706444,
+        "min": -0.0002975799004570623,
+        "drift": 1.4214229317302843e-14,
+        "peak": 11.385859521784464,
+        "release": 4.4863851157598145,
+        "load": 0.3141025641025641,
+        "flight": 0.5448717948717948,
+        "dual": 0,
+        "pelvis": 0.08963755457579015
+      }
+    },
+    {
+      "hz": 120,
+      "h": 1.7856690735,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.011818760613068604,
+        "steps": 3.6767859189316487,
+        "min": -0.0010724331836845236,
+        "drift": 1.4212602989544518e-14,
+        "peak": 12.099666022540143,
+        "release": 12.099666022540143,
+        "load": 0.3525641025641026,
+        "flight": 0.5085470085470085,
+        "dual": 0,
+        "pelvis": 0.09524536615031254
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.026082287499671546,
+        "steps": 3.3158947716633325,
+        "min": -0.0005349586059329239,
+        "drift": 1.0666009891155663e-14,
+        "peak": 11.388497827130777,
+        "release": 4.77414811528459,
+        "load": 0.32905982905982906,
+        "flight": 0.5491452991452992,
+        "dual": 0,
+        "pelvis": 0.10755773232402577
+      }
+    },
+    {
+      "hz": 120,
+      "h": 1.98,
+      "old": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMURun1",
+          "CMURun2"
+        ],
+        "meanChest": 0.013621502624414476,
+        "steps": 3.3151091524277656,
+        "min": -0.0012210158246933752,
+        "drift": 1.0669990651766192e-14,
+        "peak": 11.988965031759218,
+        "release": 11.988965031759218,
+        "load": 0.3717948717948718,
+        "flight": 0.5042735042735043,
+        "dual": 0,
+        "pelvis": 0.10563010777059079
+      },
+      "now": {
+        "path": [
+          0,
+          0,
+          25.677244741988257
+        ],
+        "clips": [
+          "CMUSprint1",
+          "CMUSprint2"
+        ],
+        "meanChest": 0.02891967241796186,
+        "steps": 2.993011613340703,
+        "min": -0.0005862484020034838,
+        "drift": 1.4215604082334335e-14,
+        "peak": 11.418674467202017,
+        "release": 5.001668288697423,
+        "load": 0.33974358974358976,
+        "flight": 0.5512820512820513,
+        "dual": 0,
+        "pelvis": 0.12762115410763852
+      }
+    }
+  ],
+  "restart": [
+    "unfixed 1.7856690735 air 41 peak 22.935937 slip 0.00164 locked 0 lowHip 0.736146 hipV 7.26654 low -0.001088",
+    "unfixed 1.55 air 44 peak 18.468476 slip 0.003725 locked 0 lowHip 0.574785 hipV 6.232927 low -0.000781",
+    "unfixed 1.98 air 59 peak 19.528155 slip 0.004921 locked 0 lowHip 0.866697 hipV 6.805243 low -0.000866",
+    "rerun 1.7856690735 air 0 peak 8.805133 slip 0.001568 locked 0 lowHip 0.856814 hipV 3.962635 low -0.001078",
+    "rerun 1.55 air 0 peak 8.41707 slip 0 locked 0 lowHip 0.734621 hipV 2.844897 low -0.000817",
+    "rerun 1.98 air 0 peak 9.148546 slip 0.004921 locked 0 lowHip 0.952076 hipV 3.890747 low -0.001042",
+    "0",
+    "ℹ tests 113",
+    "ℹ suites 0",
+    "ℹ pass 113",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 2667.345",
+    "rate=30, cmp=0",
+    "rate=60, cmp=0",
+    "rate=120, cmp=0"
+  ],
+  "clips": {
+    "trackJ27": {
+      "build": "ee3fbab89677ba061d29",
+      "manifest": "ae4fd7addebaefd16e1ee0c37cee1cb0c5e34b3fa17857e93ab25c7bfe318478",
+      "engine": "chromium",
+      "action": "shuttle",
+      "evidenceSha": "7e88ccf8f91faae1b5b0eef007be3a3692d9f0e980769d323969c9dd17211eb5",
+      "scenarioPassed": true,
+      "duration": 31.893,
+      "count": 1915,
+      "submittedHz": 60.013,
+      "p50": 16.7,
+      "p95": 18,
+      "p99": 18.9,
+      "worst": 20.8,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 39,
+      "untrusted": 0,
+      "sourceSha": "8584170735dd86320911473581af59924ac1ca30c8301ff2cbfdfe815a9c6352",
+      "path": "afterlight/output/playwright/trackJ27/shuttle.mp4",
+      "durationEncoded": 35.36
+    },
+    "trackK27": {
+      "build": "ee3fbab89677ba061d29",
+      "manifest": "ae4fd7addebaefd16e1ee0c37cee1cb0c5e34b3fa17857e93ab25c7bfe318478",
+      "engine": "chromium",
+      "action": "shuttle",
+      "evidenceSha": "83f7b9f0469045289d751051a082c084fb992bcfdaac2d13e12b5596e963f985",
+      "scenarioPassed": true,
+      "duration": 31.823,
+      "count": 1911,
+      "submittedHz": 60.02,
+      "p50": 16.7,
+      "p95": 17.6,
+      "p99": 18.4,
+      "worst": 20.4,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 39,
+      "untrusted": 0,
+      "sourceSha": "0228900d655fb6e88477003d61bfba7d98bcd752de5aad7f6bfa4c9f59a345e4",
+      "path": "afterlight/output/playwright/trackK27/shuttle.mp4",
+      "durationEncoded": 35.36
+    },
+    "stopK27": {
+      "build": "ee3fbab89677ba061d29",
+      "manifest": "ae4fd7addebaefd16e1ee0c37cee1cb0c5e34b3fa17857e93ab25c7bfe318478",
+      "engine": "chromium",
+      "action": "brake",
+      "evidenceSha": "e7f1f2b83b3091a641bd26e312b65466fca40a0a92f9c0c0cfcd140667af150f",
+      "scenarioPassed": true,
+      "duration": 32.007,
+      "count": 1922,
+      "submittedHz": 60.017,
+      "p50": 16.7,
+      "p95": 18.2,
+      "p99": 18.8,
+      "worst": 20.8,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 49,
+      "untrusted": 0,
+      "sourceSha": "e1c47a81615a2aa032eb167dda17a9c040d43ccfdcc3858d3ff58b41bbf3745c",
+      "path": "afterlight/output/playwright/stopK27/brake.mp4",
+      "durationEncoded": 35.36
+    },
+    "cutK27": {
+      "build": "ee3fbab89677ba061d29",
+      "manifest": "ae4fd7addebaefd16e1ee0c37cee1cb0c5e34b3fa17857e93ab25c7bfe318478",
+      "engine": "chromium",
+      "action": "interrupt",
+      "evidenceSha": "1170caf72169a0f7c33bacaa51b02045044220842b893aa34da5e1c13642596d",
+      "scenarioPassed": true,
+      "duration": 34.261,
+      "count": 2058,
+      "submittedHz": 60.039,
+      "p50": 16.7,
+      "p95": 17.4,
+      "p99": 18.1,
+      "worst": 20.9,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 56,
+      "untrusted": 0,
+      "sourceSha": "ff2d1739f9c9725d55f66624be0a4d446c2f0b91fa0a039a2b43793d7febdf6d",
+      "path": "afterlight/output/playwright/cutK27/interrupt.mp4",
+      "durationEncoded": 37.6
+    },
+    "touchK27": {
+      "build": "ee3fbab89677ba061d29",
+      "manifest": "ae4fd7addebaefd16e1ee0c37cee1cb0c5e34b3fa17857e93ab25c7bfe318478",
+      "engine": "webkit",
+      "action": "shuttle",
+      "evidenceSha": "b2be309ef9a32250a7cad91b9257f2ebc0f6944464713de1bc17845aca9598dc",
+      "scenarioPassed": true,
+      "duration": 32.378,
+      "count": 1944,
+      "submittedHz": 60.01,
+      "p50": 17,
+      "p95": 24,
+      "p99": 26,
+      "worst": 30,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 48,
+      "untrusted": 0,
+      "sourceSha": "e935e990536cdb5bcce206ab530fc99744346c6b38ee5d1c8b17e0107cd5faff",
+      "path": "afterlight/output/playwright/touchK27/shuttle.mp4",
+      "durationEncoded": 37.04
+    },
+    "interruptOld27": {
+      "build": "b3ea31e573af0d2f8ed7",
+      "manifest": "b4b12ea966938ee0b6f15fcf4a9f8791e12a39e150f091bff3085f76b0a48d9b",
+      "engine": "chromium",
+      "action": "interrupt",
+      "evidenceSha": "41a22fc6125486e984e9a3d43077b561cf0c9e59b9ec5b82389393e2e2afe839",
+      "scenarioPassed": true,
+      "duration": 34.229,
+      "count": 2056,
+      "submittedHz": 60.037,
+      "p50": 16.7,
+      "p95": 17.2,
+      "p99": 17.8,
+      "worst": 20.2,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 56,
+      "untrusted": 0,
+      "sourceSha": "3e20536da650017f62ac1679fa4153c1d3e50e52b0b5e30799127fa0e32b7fe8",
+      "path": "afterlight/output/playwright/interruptOld27/interrupt.mp4",
+      "durationEncoded": 37.4
+    },
+    "interruptJ27": {
+      "build": "d27d66bf2706827818ac",
+      "manifest": "1ef64d5d7058c9853ad8cb3d45c3b0945a76fa201a62ab5b7d7b09b91653a6dd",
+      "engine": "chromium",
+      "action": "interrupt",
+      "evidenceSha": "2aafa6437104c89ccb08d4d4fff755349898d89b1e9080c18fb652d63ca3c70c",
+      "scenarioPassed": true,
+      "duration": 34.228,
+      "count": 2056,
+      "submittedHz": 60.039,
+      "p50": 16.7,
+      "p95": 17.9,
+      "p99": 18.6,
+      "worst": 20.7,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 56,
+      "untrusted": 0,
+      "sourceSha": "e93705a6d01ebe982f58cb0ed235aa67caeacbaa4182b4ed1efafed641b3481c",
+      "path": "afterlight/output/playwright/interruptJ27/interrupt.mp4",
+      "durationEncoded": 37.48
+    },
+    "lowAir27": {
+      "build": "ee3fbab89677ba061d29",
+      "manifest": "ae4fd7addebaefd16e1ee0c37cee1cb0c5e34b3fa17857e93ab25c7bfe318478",
+      "engine": "chromium",
+      "action": "grounding",
+      "evidenceSha": "bfa759a6fb7b9ebbb2991a68921d7fce950a5a07459014b3e4fe24759d61cc8b",
+      "scenarioPassed": true,
+      "duration": 34.148,
+      "count": 2051,
+      "submittedHz": 60.033,
+      "p50": 16.7,
+      "p95": 17.3,
+      "p99": 18.5,
+      "worst": 25,
+      "over50ms": 0,
+      "over100ms": 0,
+      "unsafe": 0,
+      "inputs": 134,
+      "untrusted": 0,
+      "sourceSha": "75e4e20c1fbd315abf6553ef8885d7f0714e345843ec6ba75394d2b6735cd4f8",
+      "path": "afterlight/output/playwright/lowAir27/grounding.mp4",
+      "durationEncoded": 37.28
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "clips": {
+    "stride": [
+      "strideD21/walk.mp4",
+      "strideE21/walk.mp4"
+    ],
+    "punch": [
+      "seriesOld21/chain.mp4",
+      "seriesNative21/chain.mp4"
+    ],
+    "orbit": [
+      "arcSwipes2-1/camera.mp4",
+      "crownReplay1-1/camera.mp4"
+    ],
+    "drive": [
+      "sprungRide22/drive.mp4",
+      "crushRide22/drive.mp4"
+    ]
+  },
+  "recordings": {
+    "strideD21/walk.mp4": {
+      "build": "32f14ab3234afa43b50b",
+      "sha256": "648de5c02f87bb5643f103be817640e3d35505b10de9e3c1da9d4430c82dec26",
+      "engine": "chromium",
+      "trigger": "walk",
+      "figure": "casual",
+      "mode": "D"
+    },
+    "strideE21/walk.mp4": {
+      "build": "32f14ab3234afa43b50b",
+      "sha256": "ea1eb539d1628c8bf988cf5f645732e98d99e6ddf73f8f18936e0e2ac796a9a0",
+      "engine": "chromium",
+      "trigger": "walk",
+      "figure": "casual",
+      "mode": "E"
+    },
+    "seriesOld21/chain.mp4": {
+      "build": "c69a63d0b8635afe2eb2",
+      "sha256": "4b16d89e76eaf2ab61a4def2190a22580fe92e779b8545274dee318c0f5fcae5",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "casual",
+      "mode": "C"
+    },
+    "seriesNative21/chain.mp4": {
+      "build": "c69a63d0b8635afe2eb2",
+      "sha256": "6615e65f9d5c9e9866325554b82abf9b0b080b7b987e54505119dce7d8a24165",
+      "engine": "chromium",
+      "trigger": "chain",
+      "figure": "casual",
+      "mode": "C"
+    },
+    "arcSwipes2-1/camera.mp4": {
+      "build": "0baf2da91d1dce5efa10",
+      "sha256": "737bfe26060db43e73ea4ee7eac385834c900e465ca7e79f850f29d0da23dba0",
+      "engine": "chromium",
+      "trigger": "camera",
+      "figure": "ink",
+      "mode": "A",
+      "car": "sprung"
+    },
+    "crownReplay1-1/camera.mp4": {
+      "build": "c69a63d0b8635afe2eb2",
+      "sha256": "7b4af5068424ba7ab209ec795275b1d69043544e551e050b425ab6866fd22f36",
+      "engine": "chromium",
+      "trigger": "camera",
+      "figure": "ink",
+      "mode": "A",
+      "car": "sprung"
+    },
+    "sprungRide22/drive.mp4": {
+      "build": "789ff1078d8cac805fac",
+      "sha256": "68234c08f4dc29fcc5948221c321e457b3d0be0f8f640e2bca78c972ba54e3dc",
+      "engine": "chromium",
+      "trigger": "drive",
+      "figure": "casual",
+      "mode": "E",
+      "car": "sprung"
+    },
+    "crushRide22/drive.mp4": {
+      "build": "789ff1078d8cac805fac",
+      "sha256": "1d9fd32a21ed5ff4212d92b2acf8b0a8d0c2acc69e975f8297b1448fe8f21dd0",
+      "engine": "chromium",
+      "trigger": "drive",
+      "figure": "casual",
+      "mode": "E",
+      "car": "crush"
+    }
+  },
+  "blindAssignments": {
+    "topaz": {
+      "stride-Z.mp4": [
+        "strideD21/walk.mp4",
+        "648de5c02f87bb5643f103be817640e3d35505b10de9e3c1da9d4430c82dec26"
+      ],
+      "stride-K.mp4": [
+        "strideE21/walk.mp4",
+        "ea1eb539d1628c8bf988cf5f645732e98d99e6ddf73f8f18936e0e2ac796a9a0"
+      ],
+      "punch-Z.mp4": [
+        "seriesOld21/chain.mp4",
+        "4b16d89e76eaf2ab61a4def2190a22580fe92e779b8545274dee318c0f5fcae5"
+      ],
+      "punch-K.mp4": [
+        "seriesNative21/chain.mp4",
+        "6615e65f9d5c9e9866325554b82abf9b0b080b7b987e54505119dce7d8a24165"
+      ],
+      "orbit-Z.mp4": [
+        "arcSwipes2-1/camera.mp4",
+        "737bfe26060db43e73ea4ee7eac385834c900e465ca7e79f850f29d0da23dba0"
+      ],
+      "orbit-K.mp4": [
+        "crownReplay1-1/camera.mp4",
+        "7b4af5068424ba7ab209ec795275b1d69043544e551e050b425ab6866fd22f36"
+      ],
+      "drive-Z.mp4": [
+        "sprungRide22/drive.mp4",
+        "68234c08f4dc29fcc5948221c321e457b3d0be0f8f640e2bca78c972ba54e3dc"
+      ],
+      "drive-K.mp4": [
+        "crushRide22/drive.mp4",
+        "1d9fd32a21ed5ff4212d92b2acf8b0a8d0c2acc69e975f8297b1448fe8f21dd0"
+      ]
+    },
+    "cobalt": {
+      "stride-Y.mp4": [
+        "strideD21/walk.mp4",
+        "648de5c02f87bb5643f103be817640e3d35505b10de9e3c1da9d4430c82dec26"
+      ],
+      "stride-B.mp4": [
+        "strideE21/walk.mp4",
+        "ea1eb539d1628c8bf988cf5f645732e98d99e6ddf73f8f18936e0e2ac796a9a0"
+      ],
+      "punch-Y.mp4": [
+        "seriesOld21/chain.mp4",
+        "4b16d89e76eaf2ab61a4def2190a22580fe92e779b8545274dee318c0f5fcae5"
+      ],
+      "punch-B.mp4": [
+        "seriesNative21/chain.mp4",
+        "6615e65f9d5c9e9866325554b82abf9b0b080b7b987e54505119dce7d8a24165"
+      ],
+      "orbit-Y.mp4": [
+        "arcSwipes2-1/camera.mp4",
+        "737bfe26060db43e73ea4ee7eac385834c900e465ca7e79f850f29d0da23dba0"
+      ],
+      "orbit-B.mp4": [
+        "crownReplay1-1/camera.mp4",
+        "7b4af5068424ba7ab209ec795275b1d69043544e551e050b425ab6866fd22f36"
+      ],
+      "drive-Y.mp4": [
+        "sprungRide22/drive.mp4",
+        "68234c08f4dc29fcc5948221c321e457b3d0be0f8f640e2bca78c972ba54e3dc"
+      ],
+      "drive-B.mp4": [
+        "crushRide22/drive.mp4",
+        "1d9fd32a21ed5ff4212d92b2acf8b0a8d0c2acc69e975f8297b1448fe8f21dd0"
+      ]
+    }
+  }
+}

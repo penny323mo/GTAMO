@@ -143,13 +143,14 @@ export function creator(lead:Lead,callbacks:Options){
     const dock=el('editDock')
     dock.inert=true
     try{
-      if(local)await saveLook(draft)
+      if(local)await saveLook(draft,lead.finish)
     }catch{
       error(true);return
     }finally{
       pending=false;dock.inert=false
     }
     if(done)return
+    lead.acceptLook()
     leave(false);callbacks.finish()
   }
   panel.addEventListener('click',e=>{

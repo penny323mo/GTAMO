@@ -22,8 +22,11 @@ export class StreetFleet{
   private cars:Ride[]
   depot?:DepotFleet
   curb?:{motor:Motor;model:CurbDrive}
+  animateBays=false
+  entryArea?:ExitSpace
   exitArea?:ExitSpace
-  exitFloor?:(motor:Motor,point:Position,sweep?:ExitSpace)=>number|undefined
+  private closing?:Motor
+  exitFloor?:(motor:Motor,point:Position,sweep?:ExitSpace,reclaim?:number)=>number|undefined
   onParking?:(seed:number,motor?:Motor)=>void
   beforePark?:(motor:Motor,model:CurbDrive)=>void
   constructor(world:Physics,walker:Walker,lead:Object3D,scene:Object3D,cars:Ride[],parked:Parked,refresh:()=>void){
@@ -99,11 +102,17 @@ export class StreetFleet{
     this.refresh()
     const motor=new Motor(this.world,t.motorKind,t.x,t.z,t.yaw,t)
     motor.y=t.y;motor.damage=t.damage
-    if(!motor.enter(this.walker)){
+    const entry=this.animateBays&&t.kind==='car'?new ExitSpace(motor,this.walker):undefined
+    // Test after taking back the static footprint. A failed reach must
+    // restore that exact parking bay without registering a trip.
+    if((entry&&(Math.abs(this.walker.y-motor.y)>=.17||!entry.clearStatics(this.world)||
+        this.cars.some(r=>entry.vehicle(r.motor))||
+        (this.exitFloor&&!Number.isFinite(this.exitFloor(motor,this.walker,entry,t.seed)))))||!motor.enter(this.walker)){
       this.parked.park(motor);this.refresh()
       return
     }
     this.onParking?.(t.seed)
+    this.entryArea=entry
     this.curb={motor,model}
     this.sit(model.seat)
     model.sync(motor)
@@ -113,8 +122,10 @@ export class StreetFleet{
     const owner=this.curb??this.depot?.active
     if(owner&&motor!==owner.motor)return false
     const floor=this.exitFloor,seat=this.lead.parent
-    const space=!owner&&motor.kind==='car'&&seat?.userData.hingedSaloon===true&&
-      this.cars.some(r=>r.motor===motor&&r.model.seat===seat)?new ExitSpace(motor):undefined
+    const bay=this.animateBays&&this.curb?.model.target.kind==='car'&&this.curb.model.seat===seat
+    const hinged=!owner&&motor.kind==='car'&&seat?.userData.hingedSaloon===true&&
+      this.cars.some(r=>r.motor===motor&&r.model.seat===seat)
+    const space=bay||hinged?new ExitSpace(motor):undefined
     const at=floor||space?(p:Position)=>{
       const sweep=space?.driver(p)?space:undefined
       const y=floor?floor(motor,p,sweep):motor.y
@@ -126,10 +137,21 @@ export class StreetFleet{
     if(!left)return false
     this.exitArea=space?.driver(this.walker)?space:undefined
     if(space&&!this.exitArea)motor.door=0
-    this.detach(motor)
+    this.entryArea=undefined
+    if(bay&&this.exitArea){
+      this.scene.add(this.lead)
+      this.closing=motor
+    }else this.detach(motor)
     return true
   }
+  finishBayExit(){
+    if(!this.closing)return
+    this.exitArea=undefined
+    this.detach(this.closing)
+  }
   detach(motor:Motor){
+    this.closing=undefined
+    this.entryArea=undefined
     const bus=this.depot?.active
     if(bus&&bus.motor!==motor)return
     this.scene.add(this.lead)

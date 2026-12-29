@@ -14,6 +14,7 @@ export class Stream {
   private pending?:(e:Error)=>void
   private viewId=0
   private routeId=0
+  private staged?:Generator<void,void>
   private x=Infinity;private z=Infinity
   onView?:(view:View)=>void
   onPath?:(path:Point[]|null)=>void
@@ -46,8 +47,25 @@ export class Stream {
       this.worker.postMessage({event:'start',preloadStreet:this.preloadStreet,url:new URL('macao.json.gz',document.baseURI).href})
     })
   }
+  private cancelStage(){
+    const work=this.staged
+    this.staged=undefined
+    work?.return()
+  }
+  stage(work:Generator<void,void>){
+    this.cancelStage()
+    if(this.closed)work.return()
+    else this.staged=work
+  }
+  advance(){
+    const work=this.staged
+    if(!work)return
+    this.staged=undefined
+    if(!work.next().done)this.staged=work
+  }
   focus(x:number,z:number,force=false){
     if(this.closed||(!force&&Math.hypot(x-this.x,z-this.z)<82))return
+    this.cancelStage()
     this.x=x;this.z=z
     this.worker.postMessage({event:'view',id:++this.viewId,x,z})
   }
@@ -59,6 +77,7 @@ export class Stream {
   dispose(){
     if(this.closed)return
     this.closed=true
+    this.cancelStage()
     this.worker.onmessage=null;this.worker.onerror=null
     this.onView=this.onPath=this.onError=undefined
     this.worker.terminate()

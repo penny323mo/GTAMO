@@ -1,4 +1,5 @@
-import {Quaternion,Vector3,type SkinnedMesh} from 'three'
+import {figureSurface} from './figure-adapter.ts'
+import {Quaternion,Vector3} from 'three'
 import {Chain,type Body} from './encounter-pose-ik.ts'
 import type {Vec3} from '../sim/physics.ts'
 
@@ -6,7 +7,7 @@ import type {Vec3} from '../sim/physics.ts'
 // Keep the measured tread on the same tilted deck during that change of axes.
 export function exitFooting(actor:Body,car:Quaternion,at:Vec3){
   const {root,joints}=actor,hip=joints.pelvis!
-  const shoes=root.getObjectByName('Trainers') as SkinnedMesh|undefined
+  const shoes=figureSurface(root,'Trainers')
   if(!shoes?.isSkinnedMesh)return
   const ground=new Vector3(at.x,at.y,at.z)
   const normal=new Vector3(0,1,0).applyQuaternion(car)

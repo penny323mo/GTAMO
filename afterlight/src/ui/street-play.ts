@@ -28,11 +28,18 @@ export function driveReadout(speed:number){
 export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
   const mode=drive?'drive':s.held?'carry':s.fight?'fight':'walk'
   const play=el('play')
+  // Losing a target changes aim, never the owner of the next tap.
+  // During a pickup, door or pull another interaction owns both hands.
+  const handsFree=!drive&&!s.held&&!s.takeover&&!s.doorMotion&&s.pose!=='throw'
+  const combat=handsFree?'on':'off'
+  if(play.dataset.combat!==combat){
+    play.dataset.combat=combat
+    for(const key of ['attack','kick','guard','evade'])touch(key).hidden=!handsFree
+  }
   if(play.dataset.controls!==mode){
     play.dataset.controls=mode
     play.classList.toggle('in-car',!!drive)
     el('keyboard').innerHTML=modes[mode]
-    for(const key of ['attack','kick','guard','evade'])touch(key).hidden=!s.fight
     button('run',drive?'油門':'跑步',drive?undefined:'run')
     button('jump',drive?'煞車':'跳躍',drive?undefined:'jump')
     const brake=touch('jump')
@@ -43,7 +50,7 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
   }
   if(drive){
     driveReadout(drive.speed)
-    el('bodywork').textContent='車況 '+Math.round(100*(1-drive.damage))+'%'
+    el('bodywork').textContent='車況 '+Math.round(100*(1-drive.damage))+'%'+(drive.limping?' · 慢駛':'')
   }
   const hp=el('condition')
   hp.hidden=!!drive||(!s.hostiles&&s.hp>=s.maxHp)
@@ -58,7 +65,7 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
   use.disabled=!!s.doorMotion
   use.classList.toggle('ready',!!s.prompt&&!s.doorMotion)
   touch('attack').classList.toggle('counter',s.canCounter)
-  if(s.fight){
+  if(handsFree){
     button('attack',s.canCounter?'反擊':'出拳')
     button('guard','格擋')
     button('evade','閃避')

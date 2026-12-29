@@ -3,10 +3,17 @@ import {
   type KeyframeTrack, type Mesh, type Object3D
 } from 'three'
 import { createMotionRig,type PersonState } from './person.ts'
+import {VaultTake} from './vault-take.ts'
 import {travelPlayer} from './travel.ts'
 import {driverFit} from './seat-motion.ts'
 import {bindTreads} from './tread-contact.ts'
 import { gaitCadence,kneePole } from './locomotion.ts'
+import {PlayerCapture,isLocomotionMode,type LocomotionMode} from './player-capture.ts'
+import {motionLevel,motionStride} from './cmu-blend.ts'
+import {authorSockets} from './author-takes.ts'
+import {shoePatch} from './figure-shoes.ts'
+import {figureGuest,figureSurface} from './figure-adapter.ts'
+import {AuthorGround,authorClock,authorStride} from './author-ground.ts'
 
 type LimbPart='thigh'|'knee'|'foot'|'toes'|'clavicle'|'shoulder'|'elbow'|'hand'
 type Side='L'|'R'
@@ -17,15 +24,15 @@ export type HumanoidOptions={
   floor?:number
 }
 type Source=ReturnType<typeof createMotionRig>
-type Joint={
+export type Joint={
   key:string;bone:Bone;bindPosition:Vector3;bindRotation:Quaternion;origin:Vector3
   parent?:Joint;parentRest:Quaternion;inverseParent:Quaternion;parentScale:Vector3
   correction:Quaternion;delta:Quaternion
 }
 type Digit={joint:Joint;rest:Quaternion;closed:Quaternion}
-type Leg={side:Side;s:number;thigh:Joint;knee:Joint;foot:Joint;toes?:Joint
+export type Leg={side:Side;s:number;thigh:Joint;knee:Joint;foot:Joint;toes?:Joint
   offset:Vector3;femur:Vector3;tibia:Vector3;thighLength:number;shinLength:number
-  height:number;ankle:Vector3;direction:Vector3;rotation:Quaternion
+  height:number;ankle:Vector3;direction:Vector3;rotation:Quaternion;patch:ReturnType<typeof shoePatch>
   clavicle?:Joint;shoulder:Joint;elbow:Joint;hand:Joint;digits:Digit[]}
 const sign=(side:Side)=>side==='L'?1:-1
 const sides=['L','R'] as const
@@ -196,7 +203,8 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     // points forward even at zero rotation. Preserve the latter's pitch.
     const forward=source.joints['hand'+suffix].position.clone().normalize()
     hand.correction.premultiply(new Quaternion().setFromUnitVectors(new Vector3(0,-1,0),forward))
-    legs.push({side,s,thigh,knee,foot,toes,offset,femur:femur.normalize(),tibia:tibia.normalize(),
+    const patch=shoePatch(figureGuest(root),side,foot.origin)
+    legs.push({side,s,thigh,knee,foot,toes,offset,patch,femur:femur.normalize(),tibia:tibia.normalize(),
       thighLength,shinLength,height:foot.origin.y-(options.floor??0),ankle:new Vector3(),direction:new Vector3(),
       rotation:new Quaternion(),clavicle,shoulder,elbow,hand,digits})
   }
@@ -215,25 +223,175 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(link.parent)rotation.multiply(q3.copy(link.parent.delta).invert())
     rotation.multiply(link.delta).multiply(link.parentRest).multiply(link.bindRotation).normalize()
   }
-  function copyJoint(src:Source,link:Joint,from=link.key){
-    q.setFromRotationMatrix(src.joints[from].matrixWorld).multiply(link.correction)
+  function copyJoint(src:Source,link:Joint,weight=0){
+    q.setFromRotationMatrix(src.joints[link.key].matrixWorld).multiply(link.correction)
+    if(weight)q.slerp(capture.target[link.key as JointName],weight)
     put(link,q)
   }
   const hip=new Vector3(),base=new Vector3(),kneePoint=new Vector3(),pole=new Vector3()
   const legRatio=(legs[0].thighLength+legs[0].shinLength+legs[1].thighLength+legs[1].shinLength)/(2*.818)
-  function feet(src:Source,standing:boolean){
+  // Give the stride solver the same socket offsets and leg lengths as
+  // the final dressed skeleton. The bind pose is invariant across frames.
+  const geometry=(leg:Leg)=>({length:leg.thighLength+leg.shinLength,offset:leg.offset,height:leg.height})
+  const reach={origin:pelvis.origin,L:geometry(legs[0]),R:geometry(legs[1])}
+  const capture=new PlayerCapture(links)
+  let direct:AuthorGround|undefined
+  let vault:VaultTake|undefined
+  const sockets=legs.map((leg,i)=>{
+    const shift=new Vector3().fromArray(authorSockets[i]).multiplyScalar(legRatio)
+    const local=shift.clone().applyQuaternion(leg.thigh.inverseParent).divide(leg.thigh.parentScale)
+    return {leg,shift,local,rest:leg.offset.clone()}
+  })
+  let socketWeight=0
+  function setSockets(weight:number){
+    if(socketWeight===weight)return
+    socketWeight=weight
+    for(const {leg,rest,shift,local} of sockets){
+      leg.offset.copy(rest).addScaledVector(shift,weight)
+      leg.thigh.bone.position.copy(leg.thigh.bindPosition).addScaledVector(local,weight)
+    }
+  }
+  const vector=new Vector3(),ankleFK=new Vector3(),upInShoe=new Vector3()
+  const lateralAxis=new Vector3(),limitAxis=new Vector3(),fkKnee=new Vector3()
+  function footWeight(m:Source['motion'],side:Side,player:PlayerCapture){
+    const f=m[side]
+    if(m.standing||f.planted||f.onStep||m.time-f.pivotAt<.14)return 1
+    const t=clamp((f.phase-f.stance)/Math.max(.01,1-f.stance),0,1)
+    if(player.mode==='D'){
+      // At either end of a free step the existing tread is already
+      // rolling on the surface. Give the capture the middle of the arc.
+      const ramp=clamp(Math.min(m.activity,(t-.082)/.224,(.944-t)/.265,(m.time-f.pivotAt-.14)/.078),0,1)
+      return 1-ramp*ramp*(3-2*ramp)
+    }
+    const height=f.previousLift-Math.sin(f.pitch)*(f.pitch>0?.19:-.091)
+    // Directional and pace-change takes were captured with a different
+    // stride length. Give the swinging shoe enough time to meet the next
+    // contact instead of forcing the mismatch through the final frames.
+    const duration=.21+.23*player.influence
+    const u=clamp(Math.min((Math.min(t,1-t)-.085)/duration,(height*m.scale.y-.021)/.024),0,1)
+    return 1-u*u*(3-2*u)
+  }
+  function recordedLeg(leg:Leg,pose:PlayerCapture['target']){
+    const s=leg.side
+    put(leg.thigh,pose['thigh.'+s as JointName])
+    put(leg.knee,pose['knee.'+s as JointName])
+    put(leg.foot,pose['foot.'+s as JointName])
+    if(leg.toes)put(leg.toes,pose['toes.'+s as JointName])
+  }
+  // C starts from the same absolute captured leg as B. Only the supporting
+  // patch, a nearby surface or the end of the free arc requests an IK solve.
+  const ascent={L:Infinity,R:Infinity}
+  function shoeRise(leg:Leg,m:Source['motion'],reserve:number){
+    const f=m[leg.side],n=f.normal
+    // Measure along the actual local surface normal at the swinging ankle.
+    // The planned footfall can be half a metre downhill from the toe.
+    const u=upInShoe.copy(n).applyQuaternion(q.copy(leg.rotation).invert())
+    const {width,heel,toe}=leg.patch
+    const span=leg.height*u.y+Math.abs(u.x)*width+Math.max(u.z*heel,-u.z*toe)
+    // Keep a descending heel out of contact until the foot has finished
+    // reaching forward. The last few degrees roll into its load.
+    if(!m.standing){
+      const releasing=f.pitch>0&&f.phase<.8
+      if(releasing||f.pitch<0&&f.phase>.8)reserve=Math.max(reserve,Math.min(.014,Math.abs(f.pitch)*.21))
+      if(m.activity<1&&f.phase>.60&&f.previousLift>.008)reserve=Math.max(reserve,.014)
+    }
+    return (span-vector.subVectors(leg.ankle,f.sole).dot(n))/n.y-f.previousLift+reserve/m.scale.y
+  }
+  function blendFoot(leg:Leg,src:Source,player:PlayerCapture){
+    const side=leg.side,weight=player.contact[side],f=src.motion[side]
+    if(weight>=1)return true
+    const pose=player.target
+    fkKnee.copy(base).addScaledVector(vector.copy(leg.femur).applyQuaternion(pose['thigh.'+side as JointName]),leg.thighLength)
+    ankleFK.copy(fkKnee).addScaledVector(vector.copy(leg.tibia).applyQuaternion(pose['knee.'+side as JointName]),leg.shinLength)
+    leg.ankle.lerp(ankleFK,1-weight)
+    leg.rotation.slerp(pose['foot.'+side as JointName],1-weight)
+    // A late replant can release in the middle of the recording's
+    // highest backswing. Recover the missed height over successive ticks.
+    const rising=leg.ankle.y>ascent[side]
+    if(rising)leg.ankle.y=ascent[side]
+    // Height of the tipped heel/forefoot relative to the ankle. A lifted
+    // shoe retains the recording. Only a descending tread is pushed up.
+    upInShoe.copy(upAxis).applyQuaternion(q.copy(leg.rotation).invert())
+    const u=upInShoe
+    const clearance=leg.height*u.y+Math.abs(u.x)*.065+Math.max(u.z*.095,-u.z*.20)
+    const floor=f.sole.y-f.previousLift
+    const reserve=player.mode==='D'?.021*(1-weight):.021
+    const dy=player.mode==='D'?shoeRise(leg,src.motion,reserve):floor+clearance+reserve/src.motion.scale.y-leg.ankle.y
+    if(dy>0)leg.ankle.y+=dy
+    const yaw=src.motion.yawOffset,sn=Math.sin(yaw),cs=Math.cos(yaw)
+    const lateral=leg.s*((leg.ankle.x-hip.x)*cs-(leg.ankle.z-hip.z)*sn)
+    const dx=.032/src.motion.scale.x-lateral
+    if(dx>0){leg.ankle.x+=leg.s*dx*cs;leg.ankle.z-=leg.s*dx*sn}
+    return rising||weight>0||dy>0||dx>0
+  }
+  function feet(src:Source,standing:boolean,player?:PlayerCapture){
+    const lastY=player?.pelvisY??NaN,dt=src.motion.elapsed
+    if(player){
+      if(Number.isFinite(lastY)&&dt>0)hip.y=clamp(hip.y,lastY-2*dt,lastY+1.65*dt)
+      const m=src.motion
+      lateralAxis.copy(xAxis).applyAxisAngle(upAxis,m.yawOffset)
+      const x=hip.dot(lateralAxis),margin=.023/m.scale.x
+      const min=footWeight(m,'R',player)===1?m.R.ankle.dot(lateralAxis)+margin:-Infinity
+      const max=footWeight(m,'L',player)===1?m.L.ankle.dot(lateralAxis)-margin:Infinity
+      hip.addScaledVector(lateralAxis,clamp(x,min,max)-x)
+    }
     for(const leg of legs) {
       const f=src.motion[leg.side]
+      if(player)player.contact[leg.side]=footWeight(src.motion,leg.side,player)
+      ascent[leg.side]=player?.mode==='D'&&!f.onStep&&!f.planted&&dt>0&&Number.isFinite(lastY)?
+        leg.ankle.y+8.2*dt/src.motion.scale.y:Infinity
       leg.rotation.copy(f.orientation)
       leg.ankle.set(0,leg.height,0).applyQuaternion(leg.rotation).add(f.sole)
+      if(player?.mode==='D'&&!f.planted&&player.contact[leg.side]===1)
+        leg.ankle.y+=Math.max(0,shoeRise(leg,src.motion,0))
       base.copy(leg.offset).applyQuaternion(pelvis.delta)
       const d=(leg.ankle.x-base.x-hip.x)**2+(leg.ankle.z-base.z-hip.z)**2
       const max=leg.thighLength+leg.shinLength-.001
-      hip.y=Math.min(hip.y,leg.ankle.y-base.y+Math.sqrt(Math.max(.001,max*max-d)))
+      const limit=leg.ankle.y-base.y+Math.sqrt(Math.max(.001,max*max-d))
+      // A recovering shoe may still be beyond extension. It cannot
+      // drag the pelvis to its next touchdown before bearing weight.
+      const cap=player&&!f.planted&&Number.isFinite(lastY)&&dt>0?Math.max(limit,lastY-2*dt):limit
+      if(cap<hip.y)hip.y+=(cap-hip.y)*(player?.contact[leg.side]??1)
     }
     for(const leg of legs) {
       const {thighLength:a,shinLength:b,direction,rotation}=leg
       base.copy(leg.offset).applyQuaternion(pelvis.delta).add(hip)
+      if(player&&player.contact[leg.side]<1){
+        const correction=blendFoot(leg,src,player)
+        const safe=leg.s*(fkKnee.dot(lateralAxis)-hip.dot(lateralAxis))>.049/src.motion.scale.x
+        if(safe&&!correction){
+          recordedLeg(leg,player.target)
+          continue
+        }
+        // The captured swing knee is already in the right place. A small
+        // toe clearance needs only the lower segment, not both leg links.
+        const ankleOnly=player.mode==='D'?.23:.22*(1-player.influence)
+        if(safe&&player.contact[leg.side]<ankleOnly&&(player.mode!=='D'||src.motion[leg.side].normal.y>.998)){
+          vector.subVectors(leg.ankle,fkKnee).applyAxisAngle(upAxis,-src.motion.yawOffset)
+          const remaining=b*b-vector.x*vector.x-vector.y*vector.y
+          if(remaining>0&&Math.abs(vector.z+Math.sqrt(remaining))<.095){
+            vector.z=-Math.sqrt(remaining)
+            vector.normalize().applyAxisAngle(upAxis,src.motion.yawOffset)
+            put(leg.thigh,player.target['thigh.'+leg.side as JointName])
+            q2.copy(player.target['knee.'+leg.side as JointName])
+            put(leg.knee,q.setFromUnitVectors(pole.copy(leg.tibia).applyQuaternion(q2),vector).multiply(q2))
+            put(leg.foot,rotation)
+            if(leg.toes)put(leg.toes,rotation)
+            continue
+          }
+        }
+      }
+      const free=src.motion[leg.side]
+      if(player?.mode==='D'&&(standing||free.phase<.50&&free.pitch>0)&&!free.planted&&dt>0){
+        // A high recovering shoe cannot snap the knee fully straight in
+        // one tick. Spread the last extension over the unweighted descent.
+        const prior=vector.copy(leg.femur).applyQuaternion(leg.thigh.delta)
+          .angleTo(tmp.copy(leg.tibia).applyQuaternion(leg.knee.delta))
+        const flex=Math.max(0,prior-30*dt)
+        const r=a*a+b*b+2*a*b*Math.cos(flex)
+        const horizontal=(leg.ankle.x-base.x)**2+(leg.ankle.z-base.z)**2
+        if(r>horizontal)leg.ankle.y=Math.max(leg.ankle.y,base.y-Math.sqrt(r-horizontal))
+      }
       const d=clamp(direction.subVectors(leg.ankle,base).length(),Math.abs(a-b)+.001,a+b-.0001)
       direction.normalize()
       pole.set(standing?leg.s*.054:kneePole(leg.s,src.motion[leg.side].heading),0,1)
@@ -241,11 +399,44 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       // swing alone discards twist around an almost vertical thigh.
       q2.setFromAxisAngle(upAxis,src.motion.yawOffset)
       pole.applyQuaternion(q2)
+      if(player){
+        const weight=player.contact[leg.side]
+        vector.copy(leg.femur).applyQuaternion(player.target['thigh.'+leg.side as JointName])
+        vector.addScaledVector(direction,-vector.dot(direction))
+        // Near full extension even a millimetre can put the projected
+        // knee on the opposite side. Prefer the stable forward pole until
+        // the take supplies a measurable bend in the same direction.
+        const strength=clamp((vector.dot(pole)-.04)/.18,0,1)
+        if(strength>0){
+          vector.normalize()
+          const lateral=leg.s*vector.dot(lateralAxis)
+          const alignment=clamp((vector.dot(pole)-.6)/.32,0,1)
+          pole.lerp(vector,(1-weight)*strength*alignment*clamp((lateral+.055)/.115,0,1))
+        }
+      }
       pole.addScaledVector(direction,-pole.dot(direction)).normalize()
       const along=(a*a+d*d-b*b)/(2*d)
-      kneePoint.copy(base).addScaledVector(direction,along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)))
+      const radius=Math.sqrt(Math.max(0,a*a-along*along))
+      kneePoint.copy(base).addScaledVector(direction,along)
+      if(player&&radius>.001){
+        // Rotate the knee pole in its own solution plane, preserving both
+        // segment lengths and the world support point under the sole.
+        limitAxis.copy(lateralAxis).multiplyScalar(leg.s)
+        const side=vector.subVectors(kneePoint,hip).dot(limitAxis)
+        limitAxis.addScaledVector(direction,-limitAxis.dot(direction))
+        const length=limitAxis.length()
+        if(length>.001){
+          limitAxis.multiplyScalar(1/length)
+          const need=clamp((.048/src.motion.scale.x-side)/(radius*length),-1,.98)
+          const dot=pole.dot(limitAxis)
+          if(need>dot)pole.addScaledVector(limitAxis,-dot).normalize().multiplyScalar(Math.sqrt(1-need*need)).addScaledVector(limitAxis,need)
+        }
+      }
+      kneePoint.addScaledVector(pole,radius)
+      if(player)q2.copy(player.target['thigh.'+leg.side as JointName])
       put(leg.thigh,q.setFromUnitVectors(pole.copy(leg.femur).applyQuaternion(q2),
         tmp.subVectors(kneePoint,base).normalize()).multiply(q2))
+      if(player)q2.copy(player.target['knee.'+leg.side as JointName])
       put(leg.knee,q.setFromUnitVectors(pole.copy(leg.tibia).applyQuaternion(q2),
         tmp.subVectors(leg.ankle,kneePoint).normalize()).multiply(q2))
       put(leg.foot,rotation)
@@ -258,7 +449,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
 
   // During a bank the inside forearm can swing through the planted hip.
   // Test its sweep in pelvis space. Keep the wrist and grasp unchanged.
-  const dressed=root.getObjectByName('Trousers')
+  const dressed=figureSurface(root,'Polo')
   const hipInverse=new Matrix4(),wrist=new Vector3(),elbow=new Vector3(),palm=new Vector3()
   const thighAxis=new Vector3(),offset=new Vector3(),tip=new Vector3()
   function clearThigh(leg:Leg,bank:number){
@@ -288,31 +479,198 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(open>0)leg.shoulder.bone.quaternion.premultiply(q.setFromAxisAngle(zAxis,leg.s*Math.min(.44,open*1.08)))
   }
 
-  const fitTreads=bindTreads(root)
+  let fitTreads=bindTreads(root),shoes=figureSurface(root,'Trainers')
   const affected=[...basis.values()]
   let disposed=false
   const driveCar=driverFit({root,joints})
-  function apply(src:Source,state:PersonState){
+  function applyCapture(player:PlayerCapture,src:Source,state:PersonState,idle:boolean){
+    const m=src.motion
+    const airborne=src===source&&state.action==='vault'?vault:undefined
+    if(airborne)airborne.air(m,state,root,player)
+    else{
+      player.read(m,src===source&&vault?vault.groundInput(state,m):state)
+      if(src===source&&vault&&!vault.recover(state,player,last.time))vault=undefined
+    }
+    setSockets(player.mode==='D'||player.nativeGround&&!player.measuredSteps?m.activity:0)
+    hip.copy(player.position).multiplyScalar(legRatio).add(pelvis.origin)
+    const pose=player.nativeGround&&src===source&&direct&&!vault?direct.display(m,hip,player.target):player.target
+    put(pelvis,pose.pelvis)
+    if(player.nativeGround||player.mode==='B'||player.mode==='D'&&!state.ground&&!state.clearance){
+      for(const leg of legs)recordedLeg(leg,pose)
+      if(airborne)airborne.fit(direct!,hip,pelvis,m,put,player)
+      else if(player.nativeGround&&(state.ground||state.clearance)){
+        direct??=new AuthorGround(root,legs)
+        direct.apply(m,state,hip,pelvis.delta,put,player)
+      }
+    }else feet(src,idle,player)
+    pelvis.bone.position.copy(hip).sub(pelvis.origin).applyQuaternion(pelvis.inverseParent)
+      .divide(pelvis.parentScale).add(pelvis.bindPosition)
+    if((player.mode==='C'||player.mode==='D')&&state.ground?.step&&fitTreads?.(m,state.ground)){
+      feet(src,idle,player)
+      pelvis.bone.position.copy(hip).sub(pelvis.origin).applyQuaternion(pelvis.inverseParent)
+        .divide(pelvis.parentScale).add(pelvis.bindPosition)
+    }
+    player.pelvisY=hip.y
+    put(spine,pose.spine)
+    if(ribs)put(ribs,pose.ribs)
+    put(chest,pose.chest)
+    if(neck)put(neck,pose.neck)
+    put(head,pose.head)
+    for(const leg of legs){
+      const s=leg.side
+      if(leg.clavicle)put(leg.clavicle,pose['clavicle.'+s as JointName])
+      put(leg.shoulder,pose['shoulder.'+s as JointName])
+      put(leg.elbow,pose['elbow.'+s as JointName])
+      put(leg.hand,pose['hand.'+s as JointName])
+      const grip=.065+m.activity*(.095+.7*m.runMix)
+      for(const digit of leg.digits){
+        q.copy(digit.rest).slerp(digit.closed,grip)
+        put(digit.joint,q.premultiply(leg.hand.delta))
+      }
+    }
+  }
+  function protectLeap(leg:Leg,room:NonNullable<PersonState['clearance']>){
+    const yaw=root.rotation.y,u=Math.sin(yaw),v=Math.cos(yaw),sx=root.scale.x,sz=root.scale.z
+    base.copy(leg.offset).applyQuaternion(pelvis.delta).add(hip)
+    pole.copy(leg.femur).applyQuaternion(leg.thigh.delta)
+    vector.copy(pole)
+    if(room.arc(vector,base.x,base.z,leg.thighLength,.104,u,v,sx,sz)){
+      q2.setFromUnitVectors(pole,vector)
+      put(leg.thigh,q.multiplyQuaternions(q2,leg.thigh.delta))
+      put(leg.knee,q.multiplyQuaternions(q2,leg.knee.delta))
+    }
+    kneePoint.copy(base).addScaledVector(vector,leg.thighLength)
+    pole.copy(leg.tibia).applyQuaternion(leg.knee.delta)
+    vector.copy(pole)
+    // Contact the end of the toe box and heel separately. An upward
+    // pointing toe needs less horizontal clearance than a flat shoe.
+    tmp.set(0,-.045,.165).applyQuaternion(leg.foot.delta).add(kneePoint)
+    const toe=room.arc(vector,tmp.x,tmp.z,leg.shinLength,.092,u,v,sx,sz)
+    tmp.set(0,-.045,-.032).applyQuaternion(leg.foot.delta).add(kneePoint)
+    const heel=room.arc(vector,tmp.x,tmp.z,leg.shinLength,.082,u,v,sx,sz)
+    if(toe||heel)put(leg.knee,q.setFromUnitVectors(pole,vector).multiply(leg.knee.delta))
+    put(leg.foot,leg.foot.delta)
+  }
+  const lastSlide=new Vector3()
+  let slideTime=NaN
+  function followPanel(src:Source,state:PersonState){
+    const dt=state.time-slideTime,p=root.position,m=src.motion
+    const locomotion=state.action==='walk'||state.action==='run'||state.action==='idle'||state.action==='jump'
+    if(!locomotion||state.reacting||state.ready||!(dt>=0&&dt<.22))m.slide=0
+    else if(dt>0&&(state.clearance||m.slide)){
+      const target=state.clearance?.tangent(root.rotation.y,p.x-lastSlide.x,p.z-lastSlide.z,m.slide)??0
+      m.slide+=clamp(target-m.slide,-10.2*dt,10.2*dt)
+    }
+    lastSlide.copy(p);slideTime=state.time
+  }
+  function gatherCapture(m:Source['motion']){
+    // The controller predicts the next plant, but an unweighted shoe may
+    // still follow the authored swing. Gather from the last rendered sole.
+    for(const leg of legs){
+      const f=m[leg.side]
+      if(f.planted||f.onStep)continue
+      const frame=m.yaw-m.yawOffset,floor=f.sole.y-f.previousLift
+      vector.set(0,-leg.height,0).applyQuaternion(leg.foot.delta)
+        .add(hip).add(base.copy(leg.offset).applyQuaternion(pelvis.delta))
+        .addScaledVector(base.copy(leg.femur).applyQuaternion(leg.thigh.delta),leg.thighLength)
+        .addScaledVector(base.copy(leg.tibia).applyQuaternion(leg.knee.delta),leg.shinLength)
+      f.previousLift=Math.max(0,vector.y-floor)
+      f.previous.copy(vector).multiply(m.scale).applyAxisAngle(upAxis,frame).add(m.root)
+      // A sprinter points the toes beyond vertical. Derive heading from
+      // the lateral edge so that pitch can pass 90° without a half-turn.
+      vector.copy(xAxis).applyQuaternion(leg.foot.delta)
+      const heading=Math.atan2(-vector.z,vector.x)
+      vector.set(0,0,1).applyQuaternion(leg.foot.delta)
+      f.previousPitch=Math.atan2(-vector.y,vector.z*Math.cos(heading)+vector.x*Math.sin(heading))
+      f.previousYaw=frame+heading
+    }
+  }
+  function launchFromCapture(src:Source){
+    // JumpLayer takes its initial pose from the motion rig. The independent
+    // ground path has deliberately left that rig untouched for every stride.
+    const pivot=src.joints.pelvis
+    pivot.position.copy(hip).sub(pelvis.origin).divideScalar(legRatio)
+    pivot.position.y+=.93
+    for(const joint of Object.values(src.joints)){
+      const link=links[joint.name]
+      if(!link)continue
+      const parent=links[joint.parent!.name]
+      joint.quaternion.copy(link.delta).multiply(q.copy(link.correction).invert())
+      if(parent)joint.quaternion.premultiply(q.copy(parent.correction).multiply(q2.copy(parent.delta).invert()))
+    }
+  }
+  function apply(src:Source,state:PersonState,player=capture){
     // A traffic sweep can stop Walker after it classified this tick as
     // running. Gather the feet instead of playing the preview speed in place.
     if(state.clearance&&state.speed===0&&state.phase===undefined&&(state.action==='run'||state.action==='walk'))
       state={...state,action:'idle'}
-    src.motion.travel??=travelPlayer(legRatio)
-    src.pose(state)
+    if(src===source)followPanel(src,state)
+    const blinkValue=blink(state.time)
+    for(const m of morphs)m.weights[m.index]=blinkValue
+    const native=player.nativeGround&&(!state.action||state.action==='walk'||state.action==='run'||state.action==='idle')
+    if(src===source){
+      const t=state.phase
+      if(player.nativeGround&&state.action==='vault'&&t!==undefined&&t>=0&&t<=1&&
+         (t<1&&Number.isFinite(state.vaultSeconds)&&state.vaultSeconds!>0||t===1&&vault?.flying)){
+        if(!vault||!vault.flying||t<vault.phase){
+          vault=new VaultTake(links,hip,legRatio,src.motion,state,root)
+          src.reset();player.reset()
+          direct??=new AuthorGround(root,legs)
+          direct.reset()
+        }
+        return applyCapture(player,src,state,false)
+      }
+      if(!native||state.phase!==undefined)vault=undefined
+    }
+    if(native&&!src.landing){
+      const returning=src===source&&vault?.flying
+      authorClock(src.motion,returning?{...state,phase:0}:state,root,legRatio,player.measuredSteps,player.loadedSteps,player.racing)
+      if(returning)direct!.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
+    }
+    else{
+      if(player.nativeGround){
+        if(state.action==='jump'&&!src.landing&&Number.isFinite(src.motion.time))launchFromCapture(src)
+        direct?.reset()
+      }
+      src.motion.travel??=travelPlayer(legRatio)
+      src.motion.reach=reach
+      if(player.mode==='D'&&state.action==='idle'&&state.ground&&src.motion.moving)gatherCapture(src.motion)
+      src.pose(state)
+      if(native&&!src.landing){
+        authorClock(src.motion,{...state,phase:0},root,legRatio,player.measuredSteps,player.loadedSteps,player.racing)
+        direct??=new AuthorGround(root,legs)
+        direct.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
+      }
+    }
     const moving=src.motion.moving
     const action=state.action??(moving?(src.motion.running?'run':'walk'):'idle')
     const idle=action==='idle'
     const breath=idle?Math.sin(state.time*1.67)*(1-src.motion.activity):0
     const swing=moving?Math.cos(src.motion.phase*Math.PI*2)*src.motion.activity:0
-    const blinkValue=blink(state.time)
-    for(const m of morphs)m.weights[m.index]=blinkValue
-    copyJoint(src,pelvis)
+    if(player.mode!=='A'){
+      if((moving||idle)&&!src.landing)return applyCapture(player,src,state,idle)
+      player.reset()
+    }
+    const leap=src.leap,weight=leap?.capture??0
+    if(leap&&weight)player.readLeap(leap.frame,weight,action==='jump'?src.motion.slide:src.motion.yawOffset)
+    setSockets(0)
+    copyJoint(src,pelvis,weight*.67)
     hip.copy(src.joints.pelvis.position)
     hip.y-=.93
     hip.multiplyScalar(legRatio).add(pelvis.origin)
-    if(moving||idle)feet(src,idle)
-    else for(const leg of legs){
-      copyJoint(src,leg.thigh);copyJoint(src,leg.knee);copyJoint(src,leg.foot)
+    if(moving||idle){
+      // Keep the measured change of height, not the source root's absolute
+      // altitude. A long planted stride may already require a lower socket.
+      if(leap?.load&&Number.isFinite(leap.contactY)){
+        const requested=leap.contactY+player.position.y*legRatio*.72
+        hip.y+=Math.min(0,requested-hip.y)*leap.load
+      }
+      feet(src,idle)
+      if(leap?.load&&!Number.isFinite(leap.contactY))leap.contactY=hip.y
+    }else for(const leg of legs){
+      const free=leap?.free??0
+      copyJoint(src,leg.thigh,free);copyJoint(src,leg.knee,free);copyJoint(src,leg.foot,free)
+      if(action==='jump'&&state.clearance)protectLeap(leg,state.clearance)
       if(leg.toes)put(leg.toes,leg.foot.delta)
     }
     pelvis.bone.position.copy(hip).sub(pelvis.origin).applyQuaternion(pelvis.inverseParent)
@@ -322,14 +680,19 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       pelvis.bone.position.copy(hip).sub(pelvis.origin).applyQuaternion(pelvis.inverseParent)
         .divide(pelvis.parentScale).add(pelvis.bindPosition)
     }
-    copyJoint(src,spine)
+    copyJoint(src,spine,weight*.75)
     if(ribs){
       q.copy(spine.delta).slerp(q2.setFromRotationMatrix(src.joints.chest.matrixWorld),.54)
+      if(weight)q.slerp(player.target.ribs,weight*.75)
       put(ribs,q)
     }
-    copyJoint(src,chest)
-    if(neck)put(neck,q.copy(chest.delta).slerp(q2.setFromRotationMatrix(src.joints.head.matrixWorld),.44))
-    copyJoint(src,head)
+    copyJoint(src,chest,weight*.75)
+    if(neck){
+      q.copy(chest.delta).slerp(q2.setFromRotationMatrix(src.joints.head.matrixWorld),.44)
+      if(weight)q.slerp(player.target.neck,weight*.65)
+      put(neck,q)
+    }
+    copyJoint(src,head,weight*.56)
     for(const leg of legs) {
       if(leg.clavicle){
         const travel=src.motion.travel?.pose,index=leg.s>0?9:21
@@ -353,9 +716,9 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
         q.copy(chest.delta).multiply(q2.setFromAxisAngle(upAxis,reach+slide))
         put(leg.clavicle,q.multiply(q2.setFromAxisAngle(zAxis,raise+shrug+rise)))
       }
-      copyJoint(src,leg.shoulder)
-      copyJoint(src,leg.elbow)
-      copyJoint(src,leg.hand)
+      copyJoint(src,leg.shoulder,weight*.85)
+      copyJoint(src,leg.elbow,weight*.85)
+      copyJoint(src,leg.hand,weight*.85)
       const grasp=moving||idle?.065+src.motion.activity*(.095+src.motion.runMix*(.7+leg.s*swing*.052)):
         action==='drive'?.86:['guard','counter','strike'].includes(action)?1:.065
       for(const digit of leg.digits){
@@ -366,8 +729,28 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     }
     if(action==='drive'&&state.vehicle==='car'&&root.parent?.userData.hingedSaloon)driveCar(state.steer??0)
   }
+  function setLocomotion(mode:LocomotionMode){
+    if(!isLocomotionMode(mode))throw Error('Unknown locomotion mode')
+    if(mode===capture.mode)return
+    if(capture.nativeGround||mode==='E'||mode==='F'||mode==='G'||mode==='H'||mode==='I'||mode==='J'||mode==='K'){direct?.reset();source.reset()}
+    vault=undefined
+    capture.mode=mode
+    capture.reset()
+    last.time=NaN
+  }
   function reset(){
+    // Confirming or cancelling an edit can change the visible skin
+    // without changing the underlying skeleton. Refit it only on a swap.
+    const next=figureSurface(root,'Trainers')
+    if(next!==shoes){
+      shoes=next;fitTreads=bindTreads(root);direct=undefined
+      const guest=figureGuest(root)
+      for(const leg of legs)leg.patch=shoePatch(guest,leg.side,leg.foot.origin)
+    }
+    vault=undefined
+    capture.reset();direct?.reset()
     source.reset()
+    slideTime=NaN;motion.slide=0;setSockets(0)
     last.time=NaN;last.ground=undefined
     for(const link of affected){
       link.bone.position.copy(link.bindPosition)
@@ -382,16 +765,22 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       throw Error('Invalid gait sampling speed or rate')
     const size=root.getWorldScale(tmp).z
     if(!Number.isFinite(size) || size<=0)throw Error('Invalid clip scale')
-    const duration=size/gaitCadence(action,speed),frames=Math.ceil(duration*hz)
+    const brisk=capture.loadedSteps
+    const duration=capture.measuredSteps?motionStride(false,motionLevel(speed,brisk),size*legRatio,brisk?speed:undefined,capture.racing)/speed:
+      capture.nativeGround?authorStride(action==='run'?1:0,size*legRatio)/speed:size/gaitCadence(action,speed)
+    const frames=Math.ceil(duration*hz)
     const src=createMotionRig(root)
+    const preview=new PlayerCapture(links)
+    preview.mode=capture.mode
     const times=Float32Array.from({length:frames+1},(_,i)=>duration*i/frames)
-    const saved=affected.map(j=>j.bone.quaternion.clone()),origin=pelvis.bone.position.clone()
+    const saved=affected.map(j=>j.bone.quaternion.clone()),origin=pelvis.bone.position.clone(),priorSockets=socketWeight
+    const liveHip=hip.clone(),liveDeltas=affected.map(j=>j.delta.clone())
     const weights=morphs.map(m=>m.weights[m.index])
     const positions=new Float32Array((frames+1)*3)
     const rotations=affected.map(()=>new Float32Array((frames+1)*4))
     try{
       for(let i=0;i<=frames;i++){
-        apply(src,{action,speed,time:times[i],phase:i/frames})
+        apply(src,{action,speed,time:times[i],phase:i/frames},preview)
         pelvis.bone.position.toArray(positions,i*3)
         for(let j=0;j<affected.length;j++) {
           const a=rotations[j],r=affected[j].bone.quaternion
@@ -403,12 +792,20 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
         }
       }
     }finally{
-      src.motion.travel?.dispose()
-      for(let i=0;i<affected.length;i++)affected[i].bone.quaternion.copy(saved[i])
+      src.motion.travel?.dispose();setSockets(priorSockets)
+      hip.copy(liveHip)
+      for(let i=0;i<affected.length;i++){
+        affected[i].bone.quaternion.copy(saved[i])
+        affected[i].delta.copy(liveDeltas[i])
+      }
       pelvis.bone.position.copy(origin)
       for(let i=0;i<morphs.length;i++)morphs[i].weights[morphs[i].index]=weights[i]
     }
     const tracks:KeyframeTrack[]=[new VectorKeyframeTrack(pelvis.bone.uuid+'.position',times,positions)]
+    if(preview.mode==='D'||preview.nativeGround&&!preview.measuredSteps)for(const {leg,local} of sockets){
+      const position=leg.thigh.bindPosition.clone().add(local).toArray()
+      tracks.push(new VectorKeyframeTrack(leg.thigh.bone.uuid+'.position',[0,duration],[...position,...position]))
+    }
     for(let j=0;j<affected.length;j++)
       tracks.push(new QuaternionKeyframeTrack(affected[j].bone.uuid+'.quaternion',times,rotations[j]))
     return new AnimationClip(action,duration,tracks)
@@ -423,7 +820,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(disposed)return
     if(state.phase===undefined && last.phase===undefined && state.time===motion.time &&
        state.time===last.time && state.action===last.action && state.speed===last.speed &&
-       state.vehicle===last.vehicle && state.steer===last.steer &&
+       state.vehicle===last.vehicle && state.steer===last.steer && state.ready===last.ready &&
        state.turnRate===last.turnRate && state.lockFeet===last.lockFeet && state.ground===last.ground &&
        state.clearance===last.clearance && state.clearance?.version===lastClearance){
       root.updateWorldMatrix(true,false)
@@ -433,13 +830,13 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(state.time===motion.time){
       lastWorld.copy(root.matrixWorld)
       last.time=state.time;last.action=state.action;last.speed=state.speed;last.phase=state.phase
-      last.vehicle=state.vehicle;last.steer=state.steer
+      last.vehicle=state.vehicle;last.steer=state.steer;last.ready=state.ready
       last.turnRate=state.turnRate;last.lockFeet=state.lockFeet;last.ground=state.ground
       last.clearance=state.clearance;lastClearance=state.clearance?.version
     }
   }
   return {
-    root,joints,motion,clip,reset,pose,
+    root,joints,motion,clip,reset,pose,capture,setLocomotion,vaultTake:()=>vault?.clip.id,
     dispose(){if(!disposed){reset();motion.travel?.dispose()}disposed=true}
   }
 }

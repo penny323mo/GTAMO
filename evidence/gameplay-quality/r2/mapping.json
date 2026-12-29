@@ -1,0 +1,121 @@
+{
+  "clips": {
+    "locomotion": [
+      "mocapA1/walk.mp4",
+      "mocapC2/walk.mp4"
+    ],
+    "duel": [
+      "fightA1/fight.mp4",
+      "fightSide1/fight.mp4"
+    ],
+    "corner": [
+      "hybridRide1/drive.mp4",
+      "hybridRide2/drive.mp4"
+    ]
+  },
+  "recordings": {
+    "mocapA1/walk.mp4": {
+      "build": "a90009eeb7308a770156",
+      "sha256": "4eaa3db23f3d6a2e242044a321c8d5a531eac7bef85df72a721d0b0b85968fd7",
+      "engine": "chromium",
+      "trigger": "walk",
+      "figure": "casual",
+      "mode": "A"
+    },
+    "mocapC2/walk.mp4": {
+      "build": "6920c2184a29b95e5a8d",
+      "sha256": "5a2fb649af9526e31bb33b3039ed2d9c1675f9720d8e6fea55e9f454d2b8c714",
+      "engine": "chromium",
+      "trigger": "walk",
+      "figure": "casual",
+      "mode": "C"
+    },
+    "fightA1/fight.mp4": {
+      "build": "a90009eeb7308a770156",
+      "sha256": "aca4ba6edbba047b36765d5e4fa5278f64ce5f97a512af8c60028d07224d6069",
+      "engine": "chromium",
+      "trigger": "fight",
+      "figure": "casual",
+      "mode": "C"
+    },
+    "fightSide1/fight.mp4": {
+      "build": "14fb31534e9c85f89c27",
+      "sha256": "f680e56c7b5674df1833aeab4e6bab7411472961ef6b840d733f1f9162587d38",
+      "engine": "chromium",
+      "trigger": "fight",
+      "figure": "casual",
+      "mode": "C"
+    },
+    "hybridRide1/drive.mp4": {
+      "build": "3486a10865a56af950f8",
+      "sha256": "fddbd0b30178e1c12ea0bcaecc71ea49d835810a7f2a85842bf499dafcd77942",
+      "engine": "chromium",
+      "trigger": "drive",
+      "figure": "casual",
+      "car": "hybrid"
+    },
+    "hybridRide2/drive.mp4": {
+      "build": "6920c2184a29b95e5a8d",
+      "sha256": "49e84bb029582d26b64b79be57904c76393b1aea41401ddf93871dad9c4af94d",
+      "engine": "chromium",
+      "trigger": "drive",
+      "figure": "casual",
+      "mode": "C",
+      "car": "hybrid"
+    }
+  },
+  "blindAssignments": {
+    "fennel": {
+      "locomotion-H.mp4": [
+        "mocapA1/walk.mp4",
+        "4eaa3db23f3d6a2e242044a321c8d5a531eac7bef85df72a721d0b0b85968fd7"
+      ],
+      "locomotion-W.mp4": [
+        "mocapC2/walk.mp4",
+        "5a2fb649af9526e31bb33b3039ed2d9c1675f9720d8e6fea55e9f454d2b8c714"
+      ],
+      "duel-H.mp4": [
+        "fightA1/fight.mp4",
+        "aca4ba6edbba047b36765d5e4fa5278f64ce5f97a512af8c60028d07224d6069"
+      ],
+      "duel-W.mp4": [
+        "fightSide1/fight.mp4",
+        "f680e56c7b5674df1833aeab4e6bab7411472961ef6b840d733f1f9162587d38"
+      ],
+      "corner-H.mp4": [
+        "hybridRide1/drive.mp4",
+        "fddbd0b30178e1c12ea0bcaecc71ea49d835810a7f2a85842bf499dafcd77942"
+      ],
+      "corner-W.mp4": [
+        "hybridRide2/drive.mp4",
+        "49e84bb029582d26b64b79be57904c76393b1aea41401ddf93871dad9c4af94d"
+      ]
+    },
+    "sage": {
+      "locomotion-P.mp4": [
+        "mocapA1/walk.mp4",
+        "4eaa3db23f3d6a2e242044a321c8d5a531eac7bef85df72a721d0b0b85968fd7"
+      ],
+      "locomotion-Q.mp4": [
+        "mocapC2/walk.mp4",
+        "5a2fb649af9526e31bb33b3039ed2d9c1675f9720d8e6fea55e9f454d2b8c714"
+      ],
+      "duel-P.mp4": [
+        "fightA1/fight.mp4",
+        "aca4ba6edbba047b36765d5e4fa5278f64ce5f97a512af8c60028d07224d6069"
+      ],
+      "duel-Q.mp4": [
+        "fightSide1/fight.mp4",
+        "f680e56c7b5674df1833aeab4e6bab7411472961ef6b840d733f1f9162587d38"
+      ],
+      "corner-P.mp4": [
+        "hybridRide1/drive.mp4",
+        "fddbd0b30178e1c12ea0bcaecc71ea49d835810a7f2a85842bf499dafcd77942"
+      ],
+      "corner-Q.mp4": [
+        "hybridRide2/drive.mp4",
+        "49e84bb029582d26b64b79be57904c76393b1aea41401ddf93871dad9c4af94d"
+      ]
+    }
+  }
+}

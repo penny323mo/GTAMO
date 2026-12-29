@@ -1,3 +1,4 @@
+import {pullLocal} from '../actors/door-pull.ts'
 import type {Motor} from '../sim/motor.ts'
 import type {Physics,Vec3} from '../sim/physics.ts'
 import type {Position} from '../world/types.ts'
@@ -25,19 +26,37 @@ export class ExitSpace{
   private car:Motor
   private c:number
   private s:number
-  constructor(car:Motor){
+  private mirror=1
+  private space=bands
+  private radius=1.2
+  constructor(car:Motor,from?:Vec3){
     this.car=car;this.c=Math.cos(car.yaw);this.s=Math.sin(car.yaw)
+    if(!from)return
+    const dx=from.x-car.x,dz=from.z-car.z
+    const side=dx*this.c-dz*this.s
+    this.mirror=side>0?-1:1
+    // The player may be at the rear handle. Reserve the short walk to
+    // the front as well as the moving leaf, including on rotated bays.
+    const home=pullLocal(1),x=side*this.mirror,z=dx*this.s+dz*this.c
+    const n=Math.max(1,Math.ceil(Math.hypot(x-home.x,z-home.z)/.27))
+    this.space=bands.slice()
+    const a=.33+Math.abs(home.x-x)/(2*n),b=.33+Math.abs(home.z-z)/(2*n)
+    for(let i=0;i<n;i++){
+      const u=(i+.5)/n
+      this.space.push({x:x+(home.x-x)*u,z:z+(home.z-z)*u,a,b,base:Math.max(0,from.y-car.y)+.01,top:2.1})
+    }
+    this.radius=Math.max(this.radius,Math.hypot(x+1.4,z-.23)+.51)
   }
   driver(p:Position){
     return (p.x-this.car.x)*this.c-(p.z-this.car.z)*this.s < -this.car.width/2
   }
   private intersects(p:Position,yaw:number,w:number,d:number,y:number,height:number){
     const dx=p.x-this.car.x,dz=p.z-this.car.z
-    const x=dx*this.c-dz*this.s,z=dx*this.s+dz*this.c,base=y-this.car.y
-    const angle=yaw-this.car.yaw,c=Math.cos(angle),s=Math.sin(angle),u=Math.abs(c),v=Math.abs(s)
+    const x=(dx*this.c-dz*this.s)*this.mirror,z=dx*this.s+dz*this.c,base=y-this.car.y
+    const angle=yaw-this.car.yaw,c=Math.cos(angle),s=Math.sin(angle)*this.mirror,u=Math.abs(c),v=Math.abs(s)
     // Project onto both pairs of local axes; a slanted rail's AABB can
     // overlap the landing while the actual rail misses the complete arc.
-    return bands.some(b=>{
+    return this.space.some(b=>{
       if(base>=b.top||base+height<=b.base)return false
       const i=x-b.x,j=z-b.z
       return Math.abs(i)<=b.a+w*u+d*v && Math.abs(j)<=b.b+w*v+d*u &&
@@ -47,8 +66,8 @@ export class ExitSpace{
   clearStatics(world:Physics){
     const {x,y,z}=this.car
     let free=true
-    world.visitSolids({x:x-1.4*this.c+.23*this.s,y:y+1.05,z:z+1.4*this.s+.23*this.c},
-      {x:1.2,y:1.06,z:1.2},box=>{
+    world.visitSolids({x:x-1.4*this.c*this.mirror+.23*this.s,y:y+1.05,z:z+1.4*this.s*this.mirror+.23*this.c},
+      {x:this.radius,y:1.06,z:this.radius},box=>{
         if(free&&this.intersects(box,box.yaw,box.width/2,box.depth/2,box.base??0,box.height??32))free=false
       })
     return free
@@ -84,8 +103,8 @@ export class ExitSpace{
   }
   person(p:Vec3,advance=0){
     const dx=p.x-this.car.x,dz=p.z-this.car.z
-    const x=dx*this.c-dz*this.s,z=dx*this.s+dz*this.c,base=p.y-this.car.y
-    return bands.some(b=>base<b.top&&base+1.98>b.base&&
+    const x=(dx*this.c-dz*this.s)*this.mirror,z=dx*this.s+dz*this.c,base=p.y-this.car.y
+    return this.space.some(b=>base<b.top&&base+1.98>b.base&&
       Math.max(0,Math.abs(x-b.x)-b.a)**2+Math.max(0,Math.abs(z-b.z)-b.b)**2<(.34+advance)**2)
   }
 }

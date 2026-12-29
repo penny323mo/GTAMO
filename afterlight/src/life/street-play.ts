@@ -1,12 +1,14 @@
 import type {Object3D} from 'three'
+import {ClothContact} from '../render/cloth-contact.ts'
+import {BloodSpray} from '../render/blood-spray.ts'
 import {createDoorPull} from '../actors/door-pull.ts'
 import {createEncounterPose} from '../actors/encounter-pose.ts'
 import {assistedThrow,withTrafficSight} from './throwable-aim.ts'
 import {createThrowableAction} from './throwable-action.ts'
 import type {Motor} from '../sim/motor.ts'
-import type {Walker} from '../sim/walk.ts'
+import {approach,wrap,type Walker} from '../sim/walk.ts'
 import type {Physics} from '../sim/physics.ts'
-import type {Controls} from '../ui/input.ts'
+import {stickHeading,type Controls} from '../ui/input.ts'
 import {walkFloor} from '../world/walks.ts'
 import {createEncounters,type EncounterInput} from './encounters.ts'
 import type {StreetFleet} from './player-fleet.ts'
@@ -18,12 +20,13 @@ import {createThrowables,type ThrowOptions} from './throwable-street.ts'
 type Use='exit'|'talk'|'throw'|'pick'|'board'|'take'|'hail'|'none'
 type Door=NonNullable<ReturnType<StreetFleet['nearest']>>
 type Focus={action:Use;prompt:string;near?:string;door?:Door}
-type Keys=Pick<Controls,'yaw'|'pitch'|'down'|'take'|'reset'>
+type Keys=Pick<Controls,'yaw'|'pitch'|'forward'|'right'|'attackYaw'|'releasedAttackYaw'|'down'|'take'|'reset'>
 type Actor=Parameters<typeof createEncounterPose>[0]
 
 /** One physical object per action. Re-evaluate distance and line of sight
  * when the key arrives, even if the last HUD sample is a few frames old. */
 export class StreetPlay{
+  readonly blood:BloodSpray
   readonly props:ReturnType<typeof createThrowables>
   readonly encounters:ReturnType<typeof createEncounters>
   fleet?:StreetFleet
@@ -41,15 +44,19 @@ export class StreetPlay{
   private command:EncounterInput={}
   private thrown=0
   private passed?:Resident|DriverEscape
+  private threat?:{who:Resident|DriverEscape;view:number}
+  private view=0
   constructor(physics:Physics,player:Walker,life:StreetLife,hero:Actor,scene:Object3D,
-      isWater:ThrowOptions['isWater'],message:(text:string)=>void){
+      isWater:ThrowOptions['isWater'],message:(text:string)=>void,surfaceMarks=true,finish:'print'|'wick'='print'){
     this.physics=physics;this.player=player;this.life=life;this.message=message
     // An occupied traffic car leaves Traffic as soon as its driver
     // surrenders it. Keep its live footprint until it leaves StreetFleet.
     // Leave door and boarding queries on the original Physics instance.
     const street=withTrafficSight(physics,()=>life.traffic?.cars)
     this.sight=withTrafficSight(street,()=>this.fleet?.roadVehicles)
-    this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y})
+    const actor=(id:number)=>life.residentModel(id)
+    this.blood=new BloodSpray(scene,hero,actor,this.sight,walkFloor,surfaceMarks?new ClothContact(scene,actor,finish):undefined,surfaceMarks?'surface':'bone')
+    this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:this.blood.emit})
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,
       impactSkin:id=>{
@@ -60,7 +67,7 @@ export class StreetPlay{
       }})
     scene.add(this.props)
     this.pull=createDoorPull(hero)
-    this.overlay=createEncounterPose(hero)
+    this.overlay=createEncounterPose(hero,life.exchange)
     this.action=createThrowableAction(this.props,this.overlay)
   }
   private focus(drive?:Motor):Focus{
@@ -106,6 +113,34 @@ export class StreetPlay{
     const id=this.selected?.id
     return id===undefined?this.opponent:this.people.find(n=>n.id===id)
   }
+  // A passer can step just across the side plane while a jab lands.
+  // Only keep facing that same live opponent after the action finishes.
+  // A move or deliberate camera turn releases the stance. Never use it
+  // to redirect a buffered input, a miss or an attack at an unrelated NPC.
+  private guardLine(keys:Keys,command:EncounterInput){
+    const lock=this.threat
+    if(!lock)return
+    const {who:n,view}=lock,p=this.player,h=this.encounters.hud
+    if(!h.hostiles||!n.visible||this.opponent!==n||!h.targetHp||
+       Math.abs(wrap(keys.yaw-view))>.22||Math.hypot(keys.forward,keys.right)>=.09||
+       command.attackYaw!==undefined){this.threat=undefined;return}
+    const dx=n.x-p.x,dz=n.z-p.z,gap=Math.hypot(dx,dz)
+    if(gap<.08||gap>1.79||Math.abs(p.y-n.y)>.76||
+       this.sight.sight({x:p.x,y:p.y+1.17,z:p.z},{x:n.x,y:n.y+1.17,z:n.z})<Math.hypot(gap,n.y-p.y)-.004){
+      this.threat=undefined;return
+    }
+    const pose=this.encounters.playerPose
+    if(pose&&pose.action!=='guard'){
+      // On the last recovery tick Encounters advances before reading the
+      // buffered punch. Keep the exact previous contact for that tick;
+      // never select a new pedestrian along this rearward bearing.
+      const yaw=this.encounters.recoveryBearing(n)
+      if(yaw!==undefined)command.follow={who:n,yaw}
+      return
+    }
+    command.stance=n
+    return Math.atan2(dx,dz)
+  }
   private facing(yaw:number,command:EncounterInput){
     const {hud,playerPose}=this.encounters
     if(playerPose?.action==='talk')return playerPose.yaw
@@ -129,9 +164,10 @@ export class StreetPlay{
   }
   input(keys:Keys,drive?:Motor,disembarking=false):Motor|undefined{
     const p=this.player,use=keys.take('KeyE'),other=keys.take('KeyH')
-    const pull=keys.take('KeyJ')
+    const pull=keys.take('KeyJ'),attackYaw=keys.attackYaw,lift=keys.releasedAttackYaw
     const punch=keys.take('KeyF'),kick=keys.take('KeyG'),dodge=keys.take('KeyC')
     this.command={}
+    this.view=keys.yaw
     this.selected=undefined;this.life.aimedAt=undefined
     if(disembarking)return drive
     if(drive){
@@ -195,10 +231,30 @@ export class StreetPlay{
       }
     }else if(!this.props.held){
       this.command={punch,kick,dodge,guard:keys.down('KeyQ')}
-      this.command.yaw=this.facing(keys.yaw,this.command)
+      if(!dodge&&(punch||kick))this.command.attackYaw=attackYaw??stickHeading(keys)??
+        this.encounters.approachYaw(this.player,this.people,lift,kick)
+      if(this.command.attackYaw!==undefined&&!this.encounters.hud.locked)
+        p.braceStrike(this.command.attackYaw)
+      const bearing=this.guardLine(keys,this.command)
+      this.command.yaw=this.command.attackYaw??bearing??this.facing(keys.yaw,this.command)
     }
   }
-  get locked(){return !!this.life.pulling||this.action.busy||this.encounters.hud.locked}
+  // Input runs before Walker.step. Don't turn the walker and then pivot
+  // a second time on the same tick as a directed attack.
+  get captures(){return this.overlay.takes}
+  get strikeStatus(){return this.overlay.strikeStatus}
+  get sequenceStatus(){return this.overlay.sequenceStatus}
+  // The prop leaves the hand before the throw animation frees the controls.
+  get handMode(){
+    if(this.action.throwing)return this.props.held?'throw':'recovery'
+    if(this.life.pulling)return 'pull'
+    return this.props.held?'carry':'free'
+  }
+  get combatFootwork(){
+    const {punch,kick,guard,dodge}=this.command
+    return !!(punch||kick||guard||dodge||this.locked||this.props.held)
+  }
+  get locked(){return !!this.life.pulling||this.action.busy||this.command.attackYaw!==undefined||this.encounters.hud.locked}
   advance(dt:number,drive?:Motor,people:readonly Resident[]=this.life.traffic?.people??[]){
     if(!drive&&this.life.pulling){
       const car=this.life.stepPull(dt,this.player,this.physics)
@@ -218,10 +274,21 @@ export class StreetPlay{
     this.people=drivers.length?this.pedestrians:people
     if(!drive){
       this.encounters.step(dt,this.player,this.people,this.command)
+      // DuelTurns already rotates the drawn fighter. Hand the turn back to
+      // the walking root over at most 20 ticks for a half-turn. Feeding the
+      // faster punch pivot into stride as well would make the pelvis resist
+      // the second rotation and pull the fist backwards at contact.
+      const bearing=this.encounters.directedYaw
+      if(bearing!==undefined)this.player.yaw+=approach(0,wrap(bearing-this.player.yaw),3*Math.PI*dt)
       // Keep the fall and damage attached to the actual victim. Once the
       // player walks away the camera should not trail that person behind
       // their back, even if they pause while the hit marker is still up.
       const h=this.encounters.hud
+      if(!h.hostiles)this.threat=undefined
+      else if(this.encounters.impactFrame&&h.impact&&h.impact.kind!=='throw'&&!h.impact.down&&this.encounters.playerPose?.stage==='active'){
+        const who=this.opponent
+        if(who&&h.impact.id===who.id&&this.encounters.playerPose.action===h.impact.kind)this.threat={who,view:this.view}
+      }
       if(h.targetHp!==0||this.passed!==this.opponent)this.passed=undefined
       if(h.targetHp===0&&!h.locked&&this.player.speed>.1)this.passed=this.opponent
       if(this.encounters.playerPose?.action==='down')this.action.cancel()
@@ -242,12 +309,13 @@ export class StreetPlay{
     this.overlay.apply(dt,pose,this.action.carry)
   }
   leave(drive?:Motor){
+    this.blood.reset()
     if(drive)this.fleet?.detach(drive)
     this.cancelActions()
   }
   /** A modal clears unfinished commands but keeps the player's vehicle and health. */
   cancelActions(){
-    this.passed=undefined;this.command={};this.selected=undefined;this.life.aimedAt=undefined;this.life.cancelHail();this.encounters.cancel()
+    this.passed=undefined;this.threat=undefined;this.command={};this.selected=undefined;this.life.aimedAt=undefined;this.life.cancelHail();this.encounters.cancel()
     this.action.cancel();this.overlay.reset();this.pull.reset()
   }
   state(drive?:Motor,doorMotion?:'boarding'|'exiting'){
@@ -282,6 +350,6 @@ export class StreetPlay{
   dispose(){
     this.pedestrians.length=0;this.people=[];this.life.aimedAt=undefined
     this.life.encounters=undefined;this.life.cancelHail()
-    this.encounters.reset();this.overlay.reset();this.props.dispose()
+    this.blood.dispose();this.encounters.reset();this.overlay.reset();this.props.dispose()
   }
 }
