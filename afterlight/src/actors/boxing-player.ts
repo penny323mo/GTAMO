@@ -105,11 +105,14 @@ export function boxingLayer(actor:Body){
    player.pose(index,frame)
    return take.sample(p,index)
   },
-  resolve(p:EncounterPose){
+  resolve(p:EncounterPose,taskSpace=false){
    const t=p.stagePhase,gather=p.stage==='windup',returning=p.stage==='recovery'
    const free=gather?1-smooth(0,.74,t):returning?smooth(.02,.45,t)*(1-smooth(.45,.73,t)):0
    const gaze=returning?1-smooth(.45,.73,t):1
    if(free)for(let i=1;i<joints.length;i++){
+    // Contact-space strokes keep the measured lead arm through recoil.
+    // Preserve FK on the covering arm during the transition out of a run.
+    if(taskSpace&&(i<6||(p.offhand||p.action==='counter'?i<10:i>=10)))continue
     if(gather&&i<=3||i===4||i===5)continue
     joints[i].quaternion.slerp(player.bones[i].quaternion,free)
    }

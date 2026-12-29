@@ -5,6 +5,7 @@ import {Arm,Chain,clamp,mix,rotate,smooth,type Body,type Side} from './encounter
 import {exchange,type ExchangeOptions} from './exchange.ts'
 import {createDefence} from './defence-take.ts'
 import {createReplyMotion} from './reply-contact.ts'
+import {createStrikeTake} from './strike-take.ts'
 import {createStrikeMotion} from './strike-motion.ts'
 import {carryPoint,scoop,THROW_RELEASE,type EncounterCarry} from './encounter-pose-carry.ts'
 export {THROW_DURATION,THROW_RELEASE,type EncounterCarry} from './encounter-pose-carry.ts'
@@ -44,7 +45,8 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions){
     front=Infinity;aimedMove=false;wrote=false;previous='';elapsed=lastPhase=priorPitch=0;priorKick.set(0,0,0);priorPlant.set(0,0,0)
   }
   const captures=exchange(options)
-  const strike=createStrikeMotion(actor,limbs,kick,captures)
+  const transfer=createStrikeTake(actor,options)
+  const strike=createStrikeMotion(actor,limbs,kick,captures,transfer.sample)
   const reply=createReplyMotion(actor,limbs)
   const defence=createDefence(actor,limbs)
   const size=new Vector3()
@@ -313,5 +315,5 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions){
   const rotationAux=new Quaternion()
   // Pose-free scale only. Never read last frame's hand or root position.
   function measure(out:Vector3){return pelvis.parent!.getWorldScale(out)}
-  return {apply,reset,measure,takes:captures.takes,sampleTake:captures.sample,sequence:captures.sequence,sequenceStatus:captures.sequenceStatus}
+  return {apply,reset,measure,strikeStatus:transfer.status,takes:captures.takes,sampleTake:captures.sample,sequence:captures.sequence,sequenceStatus:captures.sequenceStatus}
 }

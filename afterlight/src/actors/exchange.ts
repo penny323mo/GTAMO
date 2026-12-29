@@ -1,12 +1,13 @@
 import {Quaternion,Vector3,type Bone} from 'three'
 import type {EncounterPose} from '../life/encounters-pose.ts'
 import {clamp,mix,smooth,type Body} from './encounter-pose-ik.ts'
+import type {StrikeOptions} from './strike-take.ts'
 import {sequenceSource,type SequenceOptions} from './exchange-sequence.ts'
 import {jabKeys,jabMeta,knockbackKeys,knockbackMeta} from './exchange-keys.ts'
 
 type Take='jab'|'knockback'
 type Mode='enabled'|'legacy'|'disabled'
-export type ExchangeOptions=SequenceOptions&{
+export type ExchangeOptions=SequenceOptions&StrikeOptions&{
  mode?:Mode
  data?:Partial<Record<Take,Int16Array>>
  onSample?:(clip:string,frame:number)=>void

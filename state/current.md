@@ -1,11 +1,14 @@
 # GTAmo · 核心玩法修復進行中
 
-2026-12-29 03:26 UTC。**Owner 拒收，尚在重建**。外置獨立分支 fix/core-gameplay-recovery，私人 main ee6ca5340b6ccbeb2b9580a0dff22a414ced0141，公開 GTAMO-play 758b6e80a21fd6c9618afc223c8a5a9050b63721。上次核對兩公開站均為 146cbb27ed522846fb1e。本輪限獨立 Preview，勿覆蓋 production 或混合私人來源與公開編譯。原創角、存檔及澳門地圖保留。暫停擴區和選單微調。
+2026-12-29 04:08 UTC。**Owner 拒收，尚在重建**。外置獨立分支 fix/core-gameplay-recovery，私人 main ee6ca5340b6ccbeb2b9580a0dff22a414ced0141，公開 GTAMO-play 758b6e80a21fd6c9618afc223c8a5a9050b63721。上次核對兩公開站均為 146cbb27ed522846fb1e。本輪限獨立 Preview，勿覆蓋 production 或混合私人來源與公開編譯。原創角、存檔及澳門地圖保留。暫停擴區和選單微調。
 
 - 品質與工程分開。R1 配對 20.0 → 20.8，兩邊均有證據項目 0 變化。R2 配對 21.6 → 26.0，按權重已觀察 68/100。各組來源、情境與覆蓋不同，不能相減。R3 27.6 → 27.0，R4 29.8 → 29.8（已觀察 69/100），碰撞僅增加形變和凹痕在盲審未有增加重量感。改用受限回彈及角動量。R5 配對 26.8 → 26.0，兩邊可比較項目無分差，已觀察 74/100。R6 ruby 交出樣本評級，opal 因無法連續目視全部保留。未驗 100/100，雙人可計 0 項，未能推斷分數升跌。歷輪評審採瀏覽器 1× 全段播放及關鍵畫面時間序列，不能視作親眼連續原速驗收。未驗證不加分。實體 iPhone 未驗，正式街景沿用 0/200，沒有按灰盒加分。尚無 6/6 個核心需求通過正式驗收。
 - 入口見 [單一 SDD](../CORE_GAMEPLAY_RECOVERY.md)、[影片觀察及排除項目](../docs/reference-gameplay-analysis.md)、[素材及使用證據](../evidence/gameplay-quality/assets.json)、[固定量表](../docs/gameplay-quality-standard.md) 和 [評分與缺口](gameplay-quality.json)。本機原片、輸入及失敗追蹤在外置驗證工作樹 afterlight/output/playwright/<代號>/，以全新目錄執行 afterlight/tools/hero/street-controls.mjs。stages/ 保存封裝，logs/ 保存逐次數據、審核及工具結果。嚴禁將原片、診斷或目錄副本發佈。
 - 同時上限含主代理共 4，峰值 4。主代理負責整合、外觀、操作、攝影機、上落車與瀏覽器。gait_walk 負責步態、crash_escape 負責物理、aim_dir 負責戰鬥、smooth_frames 負責效能、rig_arch 作獨立架構評審、wheel_contact 作碰撞替代、fight_fall 作 NPC 倒地及起身。indigo/ember、sage/fennel、basil/cedar、topaz/cobalt、amber/jasper、ruby/opal 依序獨立評審。gait_arch24 反方否決 F 直行自然度。floor_support 檢查倒地碰樹、boarding_critique 處理車門和構圖、coldframe24 分析夜景首次載入。onyx/jade 覆核 R7 轉身、車身、上落及支撐，未達正式驗收。人數按實際空位輪替。
 - 最近封裝 candidate1 3565c23c2021a977efd8、mount1 8c72d7fdb64c94c19192、door1 bc2ada34e72bafc36fba、floor2 7a5bc2c891af0ac6ee4d、gaitraw1 9e78c2695faf98520121、gaitsole2 fdcee648196cd3a38da2。獨立預覽用 ?motion=G&vehicle=articulated，無 diagnostics。必須記錄 figure、motion、pace、vehicle、combat、sequence、floor、diagnostics 及實際啟用狀態，不能用候選參數代表公開預設。
+
+- R7 onyx/jade 16 個共同項目，16.0 → 16.0，覆蓋 46/100。R8 river825/lagoon825 六組覆核及 R9 五組覆核在進行中。首份意見仍覺得收步僵硬，下一組以原始全身骨盆軌跡取代循環收步。steady_lens25、contact_strike25、impact_resolve25 分別負責上車遮擋、受擊及撞車。不得將接觸量測、頓幀消失或單人偏好換算成品質加分。
+- 私人 PR #14 上次部署 ade151d 的 G。今次 H 獨立候選 e792767bfdc578853075 用 ?motion=H&vehicle=manifold&strike=cmu&response=load，受傷效果預設開。實測羅馬街連拳初擊 79.6 → 22.1 ms，WebKit 側身受擊 86 → 23 ms。舊存檔、新舊程式同時開啟及離線重開已在兩個 Mac 瀏覽器跑過。封裝與獨立工作樹 65 個檔案內容一致。詳見 [R9 實測](../evidence/gameplay-quality/r9/impacts.json)。同一受擊點跟隨骨架仍有偏離皮膚問題，正試蒙皮表面定位。20 分鐘 stamina25 未完成，實體 iPhone 未驗。
 
 ## 玩家可見缺陷與下一個實驗
 

@@ -1,4 +1,5 @@
 import type {Object3D} from 'three'
+import {BloodSpray} from '../render/blood-spray.ts'
 import {createDoorPull} from '../actors/door-pull.ts'
 import {createEncounterPose} from '../actors/encounter-pose.ts'
 import {assistedThrow,withTrafficSight} from './throwable-aim.ts'
@@ -24,6 +25,7 @@ type Actor=Parameters<typeof createEncounterPose>[0]
 /** One physical object per action. Re-evaluate distance and line of sight
  * when the key arrives, even if the last HUD sample is a few frames old. */
 export class StreetPlay{
+  readonly blood:BloodSpray
   readonly props:ReturnType<typeof createThrowables>
   readonly encounters:ReturnType<typeof createEncounters>
   fleet?:StreetFleet
@@ -51,7 +53,8 @@ export class StreetPlay{
     // Leave door and boarding queries on the original Physics instance.
     const street=withTrafficSight(physics,()=>life.traffic?.cars)
     this.sight=withTrafficSight(street,()=>this.fleet?.roadVehicles)
-    this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y})
+    this.blood=new BloodSpray(scene,hero,id=>life.residentModel(id),this.sight,walkFloor)
+    this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:this.blood.emit})
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,
       impactSkin:id=>{
@@ -237,6 +240,7 @@ export class StreetPlay{
   // Input runs before Walker.step. Don't turn the walker and then pivot
   // a second time on the same tick as a directed attack.
   get captures(){return this.overlay.takes}
+  get strikeStatus(){return this.overlay.strikeStatus}
   get sequenceStatus(){return this.overlay.sequenceStatus}
   get combatFootwork(){
     const {punch,kick,guard,dodge}=this.command
@@ -297,6 +301,7 @@ export class StreetPlay{
     this.overlay.apply(dt,pose,this.action.carry)
   }
   leave(drive?:Motor){
+    this.blood.reset()
     if(drive)this.fleet?.detach(drive)
     this.cancelActions()
   }
@@ -337,6 +342,6 @@ export class StreetPlay{
   dispose(){
     this.pedestrians.length=0;this.people=[];this.life.aimedAt=undefined
     this.life.encounters=undefined;this.life.cancelHail()
-    this.encounters.reset();this.overlay.reset();this.props.dispose()
+    this.blood.dispose();this.encounters.reset();this.overlay.reset();this.props.dispose()
   }
 }

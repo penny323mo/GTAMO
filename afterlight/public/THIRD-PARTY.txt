@@ -519,10 +519,11 @@ Casual Walker v1, tevy
 https://tevy.dev/models/casual-walker
 The bodies and Grab3D Walk / Run and tevy idle clips were adapted to the game's skeleton. The tee study has no independent finger weights.
 
-Carnegie Mellon Graphics Lab Motion Capture Database · subjects 07 and 16
+Carnegie Mellon Graphics Lab Motion Capture Database · subjects 07, 16 and 143
 https://mocap.cs.cmu.edu/
 Funded by NSF grant EIA-0196217. BVH conversion by Bruce Hahne.
 Walk, jog and run from 07_09, 16_35, 16_36, 16_45 and 16_46.
+Punch, counter and kick balance from 143_23 and 143_24.
 Selections retargeted, phase aligned, resampled and adapted for GTAmo.
 Use in research and commercial projects allowed. No separate resale of the motion data.
 

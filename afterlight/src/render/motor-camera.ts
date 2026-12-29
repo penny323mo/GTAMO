@@ -83,6 +83,27 @@ function canopyPitch(boxes:readonly Solid[],v:Car,yaw:number,reach:number,aim:nu
   return Math.max(.105,pitch)
 }
 
+// A low shopfront can trap the rear boom outside a bay. Measure its
+// clearance in the slab's own frame. The close view is independent of a
+// manual orbit, so crossing a canopy edge cannot produce a vertical cut.
+function arcade(boxes:readonly Solid[],v:Car){
+  let pressure=0
+  const sn=Math.sin(v.yaw),cs=Math.cos(v.yaw)
+  for(const b of boxes){
+    const y=b.low-v.y
+    if(y<2.15||y>3.82||Math.max(b.w,b.d)<4)continue
+    const x=v.x-b.x,z=v.z-b.z
+    const u=x*b.c-z*b.s,w=x*b.s+z*b.c
+    const side=u-clamp(u,-b.w,b.w),end=w-clamp(w,-b.d,b.d)
+    const distance=Math.hypot(side,end)
+    if(distance>=10||distance<.001)continue
+    const toward=(side*(sn*b.c-cs*b.s)+end*(sn*b.s+cs*b.c))/distance
+    const t=clamp((10-distance)/4.45,0,1)*clamp((toward-.44)/.41,0,1)
+    pressure=Math.max(pressure,t*t*(3-2*t))
+  }
+  return pressure
+}
+
 /** Keep the player vehicle in frame. Frame the chassis first, then select
  * a clear boom length. The manual orbit remains independent from steering. */
 export class MotorCamera{
@@ -95,13 +116,24 @@ export class MotorCamera{
   private x=Infinity
   private z=Infinity
   private eye=new Vector3()
+  private corners=new Float64Array(16)
   private yaw=0
   private pitch=0
   private arm=0
   private lift=0
   private reversePitch=0
+  private adjusted?:PerspectiveCamera
+  private baseZoom=1
+  // The pedestrian lens shares this camera. Restore its original optics
+  // on exit, camera replacement, reset and the first unconstrained frame.
+  private restoreZoom(){
+    if(!this.adjusted)return
+    this.adjusted.zoom=this.baseZoom
+    this.adjusted.updateProjectionMatrix()
+    this.adjusted=undefined
+  }
   safe=false
-  reset(){this.reversePitch=0;this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
+  reset(){this.restoreZoom();this.reversePitch=0;this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
   private select(items:readonly Obstacle[],extra:readonly Obstacle[],v:Car){
     if(this.items!==items||this.extra!==extra){
       if(this.items!==items)this.crowns=indexSolids(leafBounds(items))
@@ -123,53 +155,72 @@ export class MotorCamera{
     const bike=v.kind==='bike',bus=v.kind==='bus',dt=clamp(elapsed,0,.15)
     const height=bus?3.36:bike?1.92:v.length>=4.8?1.96:1.57
     const speed=clamp(Math.abs(v.speed)/26,0,1),backing=clamp(-v.speed/2.1,0,1)
-    // Reveal the ground behind the bumper without a 180-degree orbit.
-    // Keep manual bearing, frame fitting and the same obstacle sweep.
-    const vertical=Math.tan(camera.fov*Math.PI/360)/camera.zoom*.925
+    if(this.adjusted&&this.adjusted!==camera)this.restoreZoom()
+    if(!this.adjusted)this.baseZoom=camera.zoom
+    const vertical=Math.tan(camera.fov*Math.PI/360)/this.baseZoom*.925
     const horizontal=vertical*camera.aspect
     const radius=Math.hypot(v.width,v.length)/2
     // A side-on vehicle is wider than it is tall. Preserve the user's full
     // orbit on narrow screens rather than clamping the bearing.
-    const far=Math.max(v.length*.72+(bike?4.08:4.7),radius*Math.hypot(1,1/horizontal)+.31*height,
+    const saloon=look.chassis&&!bus&&!bike
+    const orbit=saloon?Math.abs(Math.sin(look.yaw-v.yaw)):1
+    const sideView=radius*Math.hypot(1,1/horizontal)+.31*height
+    const far=Math.max(v.length*.72+(bike?4.08:4.7),sideView*orbit,
       Math.hypot(radius,.77*height)*Math.hypot(1,1/vertical)+.04)+speed*1.4+backing*(1.26+.19*v.length)
     const eye=this.eye,old=camera.position
     const warm=this.arm>0&&Math.hypot(old.x-v.x,old.z-v.z)<far+4
     const yaw=warm&&!look.chassis?this.yaw+clamp(wrap(look.yaw-this.yaw),-5.6*dt,5.6*dt):look.yaw
     // Rear visibility and passing traffic are independent controls.
     // Smooth only the automatic parking offset, never a deliberate drag.
-    const rear=.235*backing
+    const reverseArc=saloon?.151:.235
+    const rear=reverseArc*backing
     this.reversePitch=warm?this.reversePitch+clamp(rear-this.reversePitch,-.68*dt,.68*dt):rear
     const wantTilt=clamp(look.pitch+.155+this.reversePitch,.105,1.035)
     const nominal=this.pitch-this.lift
     const requested=warm?nominal+clamp(wantTilt-nominal,-2.35*dt,2.35*dt):wantTilt
     const covered=look.chassis?shelter(this.deck,v,yaw,far):0
+    const shade=saloon?arcade(this.near,v)*(1-covered):0
     // On a low approach shorten the arm before the back of the boom
     // reaches a shoulder sign. Keep enough space to fit a narrow screen.
     const underArm=v.length/2+Math.max(4.47,.42+v.width*.50/horizontal,.69+height*.55/vertical)
-    const span=far+(Math.min(far,underArm)-far)*covered
+    // Leave extra space for the tail corners in portrait.
+    const short=v.length/2+3.08+clamp((.55-horizontal)*1.28,0,.22)
+    const span=far+(Math.min(far,underArm)-far)*covered+(Math.min(far,short)-far)*shade
     const reach=warm?clamp(span,this.arm-dt*3.2,this.arm+dt*3.1):span
-    const pad=Math.max(.18,camera.near*Math.hypot(1,vertical,horizontal)+.055)
+    const zoomLimit=saloon?clamp(horizontal*1.5,.5,.97):1
+    const pad=Math.max(.18,camera.near*Math.hypot(1,vertical/zoomLimit,horizontal/zoomLimit)+.055)
     const normalAim=height*(bike?.644:.77)+(look.chassis?(bus?.24:.32):0)
-    const aim=normalAim+(height*.54-normalAim)*covered
+    // In reverse, aim closer to the tyres. The road behind the tail now
+    // enters the frame even where foliage forbids lifting the actual eye.
+    const parking=saloon?clamp(this.reversePitch/reverseArc,0,1):0
+    const drop=parking*.91*(1-shade-covered)
+    const aim=normalAim+(height*.54-normalAim)*covered+(height*.71-normalAim)*shade-drop
     const low=Math.asin(clamp((2.46-height*.54)/reach,0,1))
     // Crown boxes extend beyond their lowest clusters. They are a
     // ceiling for *extra* elevation (parking, passing or orbit), not a
     // reason to push the neutral road view down at each roadside tree.
     // The original solid sweep is still mandatory at every pitch.
     const neutral=(bus?.105:.078)+.155
-    const cap=look.chassis?Math.max(neutral,canopyPitch(this.leaves,v,yaw,reach,aim)):1.035
-    const roadTilt=covered?Math.min(requested,wantTilt+(Math.min(wantTilt,low)-wantTilt)*covered):requested
+    const cap=look.chassis?Math.max(neutral+Math.atan2(drop,reach),canopyPitch(this.leaves,v,yaw,reach,aim)):1.035
+    const limit=wantTilt-Math.max(0,wantTilt-.19)*shade-Math.max(0,wantTilt-low)*covered
+    const roadTilt=covered||shade?Math.min(requested,limit):requested
     const tilt=cap<roadTilt&&warm?Math.max(nominal-1.05*dt,cap):Math.min(roadTilt,cap)
     const attempt=(a:number,elevation:number,max:number,soft=false,full=false)=>{
       const sn=Math.sin(a),cs=Math.cos(a),rise=Math.sin(elevation),range=Math.cos(elevation)
       const relative=a-v.yaw
       const c=Math.cos(relative),s=Math.sin(relative)
-      let min=v.length/2+1.05
+      // On a tall display a side view may need a wider lens to fit at
+      // all. Keep the near plane ahead of the wall and the exact heading.
+      const bounds=this.corners
+      let min=v.length/2+1.05,normalMin=min,count=0
       for(const x of [-v.width/2,v.width/2])for(const z of [-v.length/2,v.length/2]){
         const lateral=Math.abs(c*x-s*z),forward=s*x+c*z
         for(const h of [-aim,height-aim]){
           const margin=h*rise-forward*range
-          min=Math.max(min,margin+lateral/horizontal,margin+Math.abs(h*range+forward*rise)/vertical)
+          const projection=Math.max(lateral/horizontal,Math.abs(h*range+forward*rise)/vertical)
+          bounds[count++]=margin;bounds[count++]=projection
+          min=Math.max(min,margin+projection*zoomLimit)
+          normalMin=Math.max(normalMin,margin+projection)
         }
       }
       if(soft)min=Math.max(min,this.arm-dt*3.2)
@@ -197,6 +248,21 @@ export class MotorCamera{
         arm=min
         eye.set(v.x-arm*sn*range,v.y+aim+arm*rise,v.z-arm*cs*range)
       }
+      // Anticipate the wide side of the car in a narrow bay. This avoids
+      // a sudden zoom on the first few degrees of a deliberate swipe.
+      const fit=Math.min(1,horizontal*Math.sqrt(Math.max(0,arm*arm-radius*radius))/radius)
+      let zoom=1-shade*(1-fit)*clamp(orbit/.36,0,1)
+      if(arm<normalMin)for(let i=0;i<count;i+=2){
+        zoom=Math.min(zoom,(arm-bounds[i])/bounds[i+1])
+      }
+      zoom=Math.max(zoomLimit,zoom)
+      if(zoom<1){
+        this.adjusted=camera
+        if(camera.zoom!==this.baseZoom*zoom){
+          camera.zoom=this.baseZoom*zoom
+          camera.updateProjectionMatrix()
+        }
+      }else this.restoreZoom()
       this.arm=arm;this.yaw=a;this.pitch=elevation
       focus.set(v.x,v.y+aim,v.z);old.copy(eye)
       camera.lookAt(focus);camera.updateMatrixWorld()

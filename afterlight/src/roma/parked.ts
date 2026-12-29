@@ -2,6 +2,7 @@ import {
  BufferGeometry,Color,DataTexture,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,
  MeshPhysicalMaterial,MeshStandardMaterial,PlaneGeometry,Vector3,LinearFilter,NearestFilter,type Material,
 } from 'three'
+import {impactBodies} from '../sim/parking-impact.ts'
 import {accessible,curbTarget,dimensions,heading,variant,type CurbTarget,type CurbRecord} from './curb-access.ts'
 import {dentedPanels} from './curb-forms.ts'
 import {driveForms} from './curb-prefabs.ts'
@@ -26,7 +27,7 @@ export type Parked=Group & {
  take(seed:number):CurbDrive|undefined
  park(pose:CurbPose,support?:ParkSupport):boolean
  readonly active?:CurbDrive
- update(camera:Vector3,night:number,wet:number):void
+ update(camera:Vector3,night:number,wet:number,nearCars?:boolean):void
  dispose():void
 }
 const colours={
@@ -153,6 +154,21 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    const levels=([0,1,2] as const).map(q=>prototype(kind,kind==='car'&&q<2?0:v,q))
    return {vehicle:{...p},damage:0,solid,color,matrix,paint,bars,contact,levels,tier:-2,ink:0}
  })
+ // Keep a displaced vehicle in its original ownership record. Its door,
+ // selectable model, shadow, ink and every detail tier observe one pose.
+ for(const r of rides)if(r.vehicle.kind!=='scooter'){
+   const p=r.vehicle,b=r.solid
+   impactBodies.set(b,{seed:p.seed,mass:p.kind==='van'?1970:1350,sync:damage=>{
+     if(disposed||r===selected)return
+     p.x=b.x;p.z=b.z;p.yaw=b.yaw
+     r.damage=clamp(r.damage+damage)
+     r.support=undefined;last=undefined
+     r.matrix.makeRotationY(heading(p)).setPosition(b.x,b.base??0,b.z)
+     r.contact.copy(r.matrix).multiply(lift).scale(new Vector3(b.width*1.47,1,b.depth*1.18))
+     r.bars=strokes(p.kind,p.seed,r.matrix)
+     if(r.tier>=0){refresh();refreshInk(true)}
+   }})
+ }
  const contact=batch('contact',new PlaneGeometry(1,1).rotateX(-Math.PI/2),f.contact,rides.length).mesh
  contact.renderOrder=-2
  const marks=batch('marks',new PlaneGeometry(1,1),f.ink,rides.reduce((n,r)=>n+r.bars.length,0)).mesh
@@ -233,11 +249,27 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    root.update(cameraAt,sky,rain)
    return true
  }
- function refresh(){
+ let priming=false
+ const offAxis:InstancedMesh[]=[]
+ function refresh(nearCars=false){
+   for(const mesh of offAxis)mesh.frustumCulled=true
+   offAxis.length=0
+   priming=nearCars
    for(const {mesh} of buckets)if(mesh!==marks)mesh.count=0
    for(const r of rides){
      if(r.tier<0)continue
-     for(const {mesh,paint} of r.levels[r.tier]){
+     // Mirror only saloons already in the 15 m middle tier into their
+     // close buckets during the scissored loading passes. Keep the normal
+     // tier, plate, occupancy and contact untouched. Restoring the camera
+     // drops the extra rows even if no car changes tier.
+     const row=r.levels[r.tier]
+     const extra=nearCars&&r.tier===1&&r.vehicle.kind==='car'?r.levels[2]:undefined
+     // The first light pass sees behind the eye. Submit the matching paint
+     // at the same time, then reinstate culling before the next view.
+     if(extra)for(const {mesh} of extra)if(mesh.frustumCulled){
+       mesh.frustumCulled=false;offAxis.push(mesh)
+     }
+     for(const {mesh,paint} of extra?[...row,...extra]:row){
        mesh.setMatrixAt(mesh.count,r.matrix)
        if(paint)mesh.setColorAt(mesh.count,r.paint)
        if(mesh.morphTexture){
@@ -276,7 +308,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
      if(moved){marks.instanceMatrix.needsUpdate=true;marks.computeBoundingSphere()}
    }
  }
- root.update=(camera,night,wet)=>{
+ root.update=(camera,night,wet,nearCars=false)=>{
    if(disposed)return
    cameraAt.copy(camera);sky=clamp(night);rain=clamp(wet)
    active?.weather(sky,rain)
@@ -295,7 +327,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
        r.ink=ink;inkChanged=true
      }
    }
-   if(changed)refresh()
+   if(changed||priming!==nearCars)refresh(nearCars)
    if(inkChanged)refreshInk(moved)
    const w=clamp(wet),n=clamp(night)
    f.coat.roughness=.304-.131*w
@@ -314,6 +346,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    for(const {mesh} of buckets){mesh.geometry.dispose();mesh.dispose()}
    for(const resource of Object.values(f))resource.dispose()
    root.removeFromParent();root.clear()
+   for(const r of rides)impactBodies.delete(r.solid)
    catalogue.clear();buckets.length=0;rides.length=0
  }
  return root

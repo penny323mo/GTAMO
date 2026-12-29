@@ -2,6 +2,7 @@ import {Vector3} from 'three'
 import {openingJab,type Exchange} from './exchange.ts'
 import {combination} from './exchange-sequence.ts'
 import {boxingLayer} from './boxing-player.ts'
+import type {createStrikeTake} from './strike-take.ts'
 import {createKickMotion} from './kick-contact.ts'
 import type {EncounterPose} from '../life/encounters-pose.ts'
 import {clamp,mix,rotate,smooth,type Arm,type Body,type Chain} from './encounter-pose-ik.ts'
@@ -16,7 +17,8 @@ type Arms=readonly {arm:Arm,leg:Chain,s:number}[]
 /** The simulation owns the striking side and the hit window. All movement is
  * sampled from that same timeline, including replays and skipped draw ticks.
  * Coordinates are in the rig frame (+Z forward, -X on the right). */
-export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:Exchange){
+export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:Exchange,
+  sampleTransfer?:ReturnType<typeof createStrikeTake>['sample']){
   const j=actor.joints,hips=j.pelvis!,spine=j.spine!,chest=j.chest!,head=j.head!
   const point=new Vector3()
   const targeted=createKickMotion(actor,arms,kick)
@@ -31,7 +33,12 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:E
     const side=heavy?1:-1,dir=-side
     if(foot||p.contact||p.obstacle!==undefined)hips.parent!.getWorldScale(scale)
     const boundary=p.obstacle===undefined?Infinity:Math.max(.083,(p.obstacle-.082)/scale.z)
-    if(foot)return targeted(p,p.contact,scale.z,boundary,side)
+    const transfer=sampleTransfer?.(p)
+    if(foot){
+      const motion=targeted(p,p.contact,scale.z,boundary,side)
+      transfer?.balance(arms,boundary)
+      return motion
+    }
     const aimed=!!p.contact
     // Brake into the range step gradually instead of turning on the full
     // pelvis offset in the last walking tick.
@@ -104,6 +111,7 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:E
     take?.torso(actor,anchor)
     const recorded=series?.start(p,anchor,rear,result.lift)?series:undefined
     const openingTake=!body&&!heavy&&jab?.start(p,anchor)?jab:undefined
+    transfer?.torso(anchor)
     const collar=side<0?j['clavicle.R']:j['clavicle.L']
     if(collar)rotate(collar,0,dir*(.285*extend-.073*coil),dir*-.086*extend)
     for(const {s,arm} of arms){
@@ -118,13 +126,14 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:E
         const flare=take?.fist(point)??0
         const plane=boxing?.elbowPlane(s)
         if(plane){openingTake?.arm(point,plane,true);recorded?.hand(point,plane,true)}
+        if(cue)point.z+=Math.max(0,step)*(progress-stroke)
         if(intercept)point.x=mix(point.x,intercept.x/scale.x,extend)
-        const pitch=mix(1.14,body?-.098:.07,stroke)
+        const hand=plane&&transfer?transfer.lead(point,plane,reach,level,step,progress,!!opening):stroke
+        const pitch=mix(1.14,body?-.098:.07,hand)
         if(cue){
           // Carry the glove with the step, then extend from that guard.
           // Keep the wrist ahead of the actual moving shoulder through
           // recoil so the two-bone solver cannot reverse its elbow.
-          point.z+=Math.max(0,step)*(progress-stroke)
           arm.chain.capture()
           point.z=Math.max(point.z,arm.chain.start.z+.155+.116*Math.cos(pitch))
           point.y=Math.min(point.y,arm.chain.start.y+.082+.36*stroke**3+.09*(take?.ready??0))
@@ -136,6 +145,7 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:E
         take?.guard(point)
         const plane=boxing?.elbowPlane(s)
         if(plane){openingTake?.arm(point,plane,false);recorded?.hand(point,plane,false)}
+        transfer?.cover(point)
         if(cue){
           arm.chain.capture()
           point.z=Math.max(point.z,arm.chain.start.z+.216)
@@ -144,7 +154,7 @@ export function createStrikeMotion(actor:Body,arms:Arms,kick:Vector3,captures?:E
         arm.reach(point,1.21,.98,take?.98:.408,-s*.18,undefined,plane)
       }
     }
-    boxing?.resolve(p)
+    boxing?.resolve(p,!!transfer)
     return result
   }
 }

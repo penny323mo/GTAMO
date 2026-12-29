@@ -535,7 +535,7 @@ class Contact {
     }
     // The ramp can rotate a descending shoe without moving the ankle.
     // Publish that sole orientation even if the knee needed no IK.
-    if(delta>1e-6||(player.mode==='F'||player.mode==='G')&&!a.foot.delta.equals(this.foot)){
+    if(delta>1e-6||(player.mode==='F'||player.measuredSteps)&&!a.foot.delta.equals(this.foot)){
       put(a.foot,this.foot)
       if(a.toes)put(a.toes,this.toes)
     }
@@ -658,10 +658,10 @@ export class AuthorGround {
   }
   apply(m:Motion,state:PersonState,hip:Vector3,pelvis:Quaternion,put:Put,player:PlayerCapture){
     let drop=0
-    const adaptive=player.mode==='F'||player.mode==='G'
+    const adaptive=player.mode==='F'||player.measuredSteps
     for(const f of this.feet){
       f.source(hip,pelvis)
-      f.plan(m,player.mode==='G')
+      f.plan(m,player.measuredSteps)
     }
     const [left,right]=this.feet
     if(adaptive&&m.moving&&m.time<m.pivotUntil&&left.load&&right.load){
@@ -709,7 +709,7 @@ export class AuthorGround {
     }
     if(player.mode==='F')this.followSupport(m,hip)
     for(const f of this.feet){
-      if(player.mode==='G')f.fitLanding(m)
+      if(player.measuredSteps)f.fitLanding(m)
       f.prepare(m,state,adaptive)
       if(f.load)this.lastSupport=m.time
       drop=Math.min(drop,f.attainable(m,adaptive))

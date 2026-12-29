@@ -1,12 +1,13 @@
 import {Matrix4,Quaternion,Vector3,type SkinnedMesh} from 'three'
 import {floorKeys,floorMeta} from './npc-floor-keys.ts'
 import {clamp,mix,smooth,type Body} from './encounter-pose-ik.ts'
+import type {ResponseOptions} from './npc-response.ts'
 import type {ExchangeOptions} from './exchange.ts'
 import type {StreetObstacle} from '../life/traffic.ts'
 import type {GroundSample} from './locomotion.ts'
 
 type Status='enabled'|'disabled'|'invalid'|'legacy'
-export type NpcImpactOptions=ExchangeOptions&{
+export type NpcImpactOptions=ExchangeOptions&ResponseOptions&{
   floorTake?:true|false|'disabled'|'invalid'|'legacy'
   floorData?:Int16Array|null
   floorSupport?:boolean

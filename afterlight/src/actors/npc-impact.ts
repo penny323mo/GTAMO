@@ -2,6 +2,7 @@ import {Matrix4,Quaternion,Sphere,Vector3,type Bone,type SkinnedMesh} from 'thre
 import {absorbHit,reactHand,reactionTake,rollBody} from './reaction-take.ts'
 import {fistReaction} from './exchange-sequence.ts'
 import {receiveBlow} from './exchange.ts'
+import {createNpcResponse} from './npc-response.ts'
 import {npcFloorTake,type NpcImpactOptions} from './npc-floor-take.ts'
 import {takeRebound} from './throw-response.ts'
 import {createEncounterPose,type EncounterCarry} from './encounter-pose.ts'
@@ -14,6 +15,7 @@ export type {NpcImpactOptions} from './npc-floor-take.ts'
  * body around its feet, never the route, collision origin or mesh scale. */
 export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
   const floorTake=npcFloorTake(actor,options)
+  const response=createNpcResponse(actor,options)
   const normal=createEncounterPose(actor,options),bones=actor.joints
   const fists=normal.sequence?fistReaction(actor,normal.sequence):undefined
   const knockback=receiveBlow(actor,normal.sampleTake)
@@ -80,7 +82,7 @@ export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
     applied=false
   }
   function reset(){
-    restore();floorTake.reset?.();normal.reset();entering=false;recoilTime=-1;previous=undefined
+    restore();response?.reset();floorTake.reset?.();normal.reset();entering=false;recoilTime=-1;previous=undefined
     takeRebound(frame);prop=undefined;lastHit=-1
   }
 
@@ -93,7 +95,7 @@ export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
   }
 
   function apply(dt:number,p?:EncounterPose,carry?:EncounterCarry,ground?:GroundSample){
-    restore()
+    restore();response?.restore()
     const rebound=takeRebound(frame)
     if(carry||p?.action!=='hit'||p.recoil!==undefined||p.phase<lastHit)prop=undefined
     else if(rebound)prop=rebound
@@ -103,7 +105,9 @@ export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
     if(previous?.action!=='down'){entering=false;floorTake.reset?.()}
     if(carry||!p||p.action!=='hit'&&p.action!=='down'){
       recoilTime=-1
-      return normal.apply(dt,p,carry)
+      const value=normal.apply(dt,p,carry)
+      response?.apply(dt,carry?undefined:p)
+      return value
     }
     // A resident hit in an exchange folds into a guard. Keep this base
     // through the next counterswing so their arms never reset to idle.
@@ -143,6 +147,7 @@ export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
     const t=prop?.kind==='bin'?.265+.735*phase:phase
     const u=cover?clamp((recoilTime-contactTicks)/(contactTicks/p.activeEnd-contactTicks)):
       p.stage==='recovery'?clamp(p.stagePhase):0
+    response?.apply(dt,p,t,u)
     if(down&&floorTake.sample){
       for(const item of saved)item.base.copy(item.bone.quaternion)
       start.copy(hip.position)
@@ -216,8 +221,10 @@ export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
     // Absorb the impulse at the hips before returning to the guard. The
     // high hand stays at the temple while the near arm covers the flank.
     if(cover)hip.position.z-=.149*shock+.042*fold
+    const absorbed=cover&&response?.absorb(t,!!p.blow)
     const punch=cover&&!p.blow&&fists?.begin(side,!!p.bodyHook,t,u)
     const strong=cover&&p.blow&&knockback.yieldBody(p.blow,t,u,side)
+    if(absorbed)response!.turn(absorbed)
     if(drop)hip.position.y=mix(hip.position.y,supportHeight()+floorY,drop)
     const reach=down?smooth(.039,.20,t)*(1-smooth(.553,.977,u)):0
     for(const {s,leg,arm,palm,grip} of limbs){
@@ -259,5 +266,6 @@ export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
     for(const item of saved)item.written.copy(item.bone.quaternion)
     applied=true
   }
-  return {apply,measure:normal.measure,takes:normal.takes,floorStatus:floorTake.status,reset,dispose:reset}
+  return {apply,measure:normal.measure,takes:normal.takes,floorStatus:floorTake.status,
+    responseStatus:options?.response??'prior',get responseCount(){return response?.count??0},reset,dispose:reset}
 }

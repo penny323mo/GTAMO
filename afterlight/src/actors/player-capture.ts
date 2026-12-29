@@ -6,7 +6,7 @@ import {authorParents,authorTakes} from './author-takes.ts'
 import type {Motion} from './locomotion.ts'
 import type {PersonState} from './person.ts'
 
-export type LocomotionMode='A'|'B'|'C'|'D'|'E'|'F'|'G'
+export type LocomotionMode='A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'
 const takes={...movementTakes,...authorTakes,...cmuTakes}
 type Clip=keyof typeof takes
 type Key=typeof captureJoints[number]
@@ -89,12 +89,35 @@ const turnWeights=Object.fromEntries(captureJoints.map(k=>{
 type Event={clip:Clip;start:number;duration:number;mirror:boolean;entered:number}
 const corner=(key?:string):key is 'B9'|'B12'|'B15'|'C11'|'C14'|'C16'=>key==='B9'||key==='B12'||key==='B15'||key==='C11'||key==='C14'||key==='C16'
 
+// The input controller may be stationary before the last foot lands. Keep
+// the filmed body's timeline independent of the horizontal collision sweep.
+// Ranges are fractions of the baked ACCAD windows, counted from the first
+// actual weight transfer, not the lead-in at the start of each BVH file.
+const impulses={
+ B1:[.425,.04,.87,.085,.15],C1:[.485,.12,.98,.09,.18],
+ B2:[.445,.04,.98,.083,.166],C2:[.590,.00,.98,.096,.18],
+ C4:[.343,.05,.94,.094,.147],C5:[.366,.04,.92,.094,.128],
+ B9:[.345,.10,.87,.088,.147],B12:[.345,.10,.87,.088,.147],
+ C11:[.366,.11,.90,.091,.135],C14:[.366,.11,.90,.091,.135],
+ B15:[.408,.408,.997,.116,.163],C16:[.475,.07,.967,.105,.203]
+} as const
+type Impulse=keyof typeof impulses
+type Lift={id:Impulse;start:number;mirror:boolean;phase:number;weight:number;from:number}
+const matchBones=['thigh.L','thigh.R','knee.L','knee.R','shoulder.L','shoulder.R','elbow.L','elbow.R'] as const
+function isImpulse(k?:string):k is Impulse{
+ return !!k&&Object.hasOwn(impulses,k)
+}
+
 /** Measured FK expressed in root-space bind deltas. Each actor owns its
  * timeline. Only the immutable recording samples are shared. */
 export class PlayerCapture {
  mode:LocomotionMode='A'
- get nativeGround(){return this.mode==='E'||this.mode==='F'||this.mode==='G'}
+ get measuredSteps(){return this.mode==='G'||this.mode==='H'}
+ get nativeGround(){return this.mode==='E'||this.mode==='F'||this.measuredSteps}
+ private lift?:Lift
+ private lastSpeed=0
  private turning?:{id:Clip;phase:number;time:number;mirror:boolean;rate:number;sign?:number}
+ private readonly entry=new Performance()
  private readonly priorRoot=new Vector3()
  private readonly priorSpeed=new Vector3()
  private readonly travelDelta=new Vector3()
@@ -137,6 +160,7 @@ export class PlayerCapture {
   }
  }
  reset(){
+  this.lift=undefined;this.lastSpeed=0
   this.turning=undefined;this.priorSpeed.setScalar(0)
   this.previous=undefined
   this.event=undefined
@@ -225,6 +249,58 @@ export class PlayerCapture {
   this.cycle.position.x+=weight*.36*this.cue.position.x
   this.cycle.position.y+=weight*.22*(this.cue.position.y-this.cycle.position.y)
  }
+ // A running stop can be initiated with either shoe in front. Choose the
+ // entry and support once, using the pose that was actually sent to the rig.
+ // Never mirror the same clip back and forth while the knees pass.
+ private startImpulse(id:Impulse,m:Motion,phase:number):Lift{
+  this.entry.copy(this.outgoing)
+  const [,,end]=impulses[id]
+  let from:number=impulses[id][1],mirror=id==='C16'?m.turnRate>0:id==='B15'&&m.turnRate<0
+  if(!corner(id)&&id!=='B1'&&id!=='C1'){
+   let best=Infinity
+   for(let side=0;side<2;side++){
+    for(let sample=0;sample<=3;sample++){
+     const at=impulses[id][1]+sample/30
+     this.cue.sample(id,at,!!side)
+     let cost=sample*.01
+     for(const key of matchBones){
+      const d=this.outgoing.angles[key].dot(this.cue.angles[key])
+      const lower=key.startsWith('thigh')||key.startsWith('knee')
+      cost+=(1-d*d)*(lower?2:1)
+     }
+     if(cost<best&&at<end){best=cost;mirror=!!side;from=at}
+    }
+   }
+  }
+  // A quick tap is a check-step, not a full sprint brake.
+  const braking=id==='B2'||id==='C2'
+  const weight=braking?Math.min(1,this.lastSpeed/(id==='C2'?3.7:1.35)):1
+  return {id,phase,start:m.time-m.elapsed,from,mirror,weight}
+ }
+ private transfer(m:Motion,state:PersonState){
+  const request=state.groundTravel,id=request?.clip
+  const owned=!!m.elapsed&&m.time-this.lastTime<.22&&m.time>this.lastTime&&
+    !state.ready&&!state.reacting&&state.phase===undefined&&!!request
+  if(!owned)this.lift=undefined
+  if(owned&&isImpulse(id)){
+   if(!this.lift||this.lift.id!==id||request.phase<this.lift.phase)
+    this.lift=this.startImpulse(id,m,request.phase)
+   this.lift.phase=request.phase
+  }
+  this.lastTime=m.time;this.lastSpeed=m.speed
+  const lift=this.lift
+  if(!lift)return
+  const [duration,,end,enter,exit]=impulses[lift.id]
+  const age=m.time-lift.start
+  const brake=lift.id==='B2'||lift.id==='C2'
+  if(age>=duration||brake&&m.moving&&!id||!brake&&m.standing&&!id){this.lift=undefined;return}
+  const phase=lift.from+(end-lift.from)*age/duration
+  const t=lift.weight*smooth((duration-age)/exit)
+  this.cue.sample(lift.id,phase,lift.mirror)
+  this.clip=lift.id;this.progress=phase;this.influence=t*smooth(age/enter)
+  this.cycle.mix(this.cue,t)
+  if(age<enter)this.cycle.mix(this.entry,1-smooth(age/enter))
+ }
  private author(m:Motion,state:PersonState){
   // Align first support under the left shoe. Use the original sample
   // interval within a cycle. The controller determines travelled distance.
@@ -236,7 +312,7 @@ export class PlayerCapture {
   this.progress=m.standing?idle:m.running?r:w
   this.influence=1
   if(!m.activity)this.cycle.sample('TevyIdle',idle)
-  else if(this.mode==='G'){
+  else if(this.measuredSteps){
    const {a,b,mix}=steps(m.secondStep,m.runMix)
    this.clip=mix<.5?a:b;this.progress=m.phase
    this.cycle.sample(a,m.phase)
@@ -262,7 +338,10 @@ export class PlayerCapture {
     this.cycle.mix(this.cue,1-m.activity)
    }
   }
-  if(this.mode==='F'||this.mode==='G')this.cornerPose(m,state)
+  if(this.mode==='H'){
+   this.transfer(m,state)
+   this.outgoing.copy(this.cycle)
+  }else if(this.mode==='F'||this.mode==='G')this.cornerPose(m,state)
   const yaw=temp.setFromAxisAngle(up,m.yawOffset)
   this.position.copy(this.cycle.position)
   if(this.nativeGround&&m.forward<1)this.position.z*=m.forward

@@ -484,7 +484,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
   function applyCapture(player:PlayerCapture,src:Source,state:PersonState,idle:boolean){
     player.read(src.motion,state)
     const m=src.motion
-    setSockets(player.mode==='D'||player.nativeGround&&player.mode!=='G'?m.activity:0)
+    setSockets(player.mode==='D'||player.nativeGround&&!player.measuredSteps?m.activity:0)
     hip.copy(player.position).multiplyScalar(legRatio).add(pelvis.origin)
     const pose=player.nativeGround&&src===source&&direct?direct.display(m,hip,player.target):player.target
     put(pelvis,pose.pelvis)
@@ -598,7 +598,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       state={...state,action:'idle'}
     if(src===source)followPanel(src,state)
     const native=player.nativeGround&&(!state.action||state.action==='walk'||state.action==='run'||state.action==='idle')
-    if(native&&!src.landing)authorClock(src.motion,state,root,legRatio,player.mode==='G')
+    if(native&&!src.landing)authorClock(src.motion,state,root,legRatio,player.measuredSteps)
     else{
       if(player.nativeGround){
         if(state.action==='jump'&&!src.landing&&Number.isFinite(src.motion.time))launchFromCapture(src)
@@ -609,7 +609,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       if(player.mode==='D'&&state.action==='idle'&&state.ground&&src.motion.moving)gatherCapture(src.motion)
       src.pose(state)
       if(native&&!src.landing){
-        authorClock(src.motion,{...state,phase:0},root,legRatio,player.mode==='G')
+        authorClock(src.motion,{...state,phase:0},root,legRatio,player.measuredSteps)
         direct??=new AuthorGround(root,legs)
         direct.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
       }
@@ -704,9 +704,9 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(action==='drive'&&state.vehicle==='car'&&root.parent?.userData.hingedSaloon)driveCar(state.steer??0)
   }
   function setLocomotion(mode:LocomotionMode){
-    if(mode!=='A'&&mode!=='B'&&mode!=='C'&&mode!=='D'&&mode!=='E'&&mode!=='F'&&mode!=='G')throw Error('Unknown locomotion mode')
+    if(mode!=='A'&&mode!=='B'&&mode!=='C'&&mode!=='D'&&mode!=='E'&&mode!=='F'&&mode!=='G'&&mode!=='H')throw Error('Unknown locomotion mode')
     if(mode===capture.mode)return
-    if(capture.nativeGround||mode==='E'||mode==='F'||mode==='G'){direct?.reset();source.reset()}
+    if(capture.nativeGround||mode==='E'||mode==='F'||mode==='G'||mode==='H'){direct?.reset();source.reset()}
     capture.mode=mode
     capture.reset()
     last.time=NaN
@@ -737,7 +737,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       throw Error('Invalid gait sampling speed or rate')
     const size=root.getWorldScale(tmp).z
     if(!Number.isFinite(size) || size<=0)throw Error('Invalid clip scale')
-    const duration=capture.mode==='G'?motionStride(false,motionLevel(speed),size*legRatio)/speed:
+    const duration=capture.measuredSteps?motionStride(false,motionLevel(speed),size*legRatio)/speed:
       capture.nativeGround?authorStride(action==='run'?1:0,size*legRatio)/speed:size/gaitCadence(action,speed)
     const frames=Math.ceil(duration*hz)
     const src=createMotionRig(root)
@@ -773,7 +773,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       for(let i=0;i<morphs.length;i++)morphs[i].weights[morphs[i].index]=weights[i]
     }
     const tracks:KeyframeTrack[]=[new VectorKeyframeTrack(pelvis.bone.uuid+'.position',times,positions)]
-    if(preview.mode==='D'||preview.nativeGround&&preview.mode!=='G')for(const {leg,local} of sockets){
+    if(preview.mode==='D'||preview.nativeGround&&!preview.measuredSteps)for(const {leg,local} of sockets){
       const position=leg.thigh.bindPosition.clone().add(local).toArray()
       tracks.push(new VectorKeyframeTrack(leg.thigh.bone.uuid+'.position',[0,duration],[...position,...position]))
     }

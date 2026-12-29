@@ -1,3 +1,4 @@
+import type {ParkingImpact} from './parking-impact.ts'
 import type {CompliantContact} from './compliant-contact.ts'
 import type {SprungMass} from './sprung-mass.ts'
 import {designs} from '../actors/chassis.ts'
@@ -33,6 +34,7 @@ export function shaft(s:{u:number;throttle:number},cmd:DriverInput,h:number,dama
 export class AxleBody {
   sprung?:SprungMass
   contact?:CompliantContact
+  exchange?:ParkingImpact
   u=0;v=0;r=0;steer=0;spin=0;throttle=0
   y=0;dy=0;roll=0;rollRate=0;pitch=0;pitchRate=0;ax=0;ay=0
   front:number=designs.car.front;rear:number=designs.car.rear

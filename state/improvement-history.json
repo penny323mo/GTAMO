@@ -8041,6 +8041,1515 @@
         "NPC 倒地手撐有分歧，向樹滑動待修正。"
       ],
       "formalAcceptance": "UNVERIFIED, no formal 2-vote score. Not comparable to R5."
+    },
+    {
+      "schema": 2,
+      "baseline": {
+        "gait": "9e78c2695faf98520121",
+        "load": "8c72d7fdb64c94c19192",
+        "hit": "8c72d7fdb64c94c19192",
+        "street": "7a5bc2c891af0ac6ee4d",
+        "fall": "7a5bc2c891af0ac6ee4d"
+      },
+      "reviewed": {
+        "gait": "9e78c2695faf98520121",
+        "load": "bc2ada34e72bafc36fba",
+        "hit": "8c72d7fdb64c94c19192",
+        "street": "7a5bc2c891af0ac6ee4d",
+        "fall": "7a5bc2c891af0ac6ee4d"
+      },
+      "reviewId": "r7",
+      "source": "ade151d5142eaa9d9f43d51f03930520fd8e0789",
+      "status": "EXPERIMENT_ONLY_NEEDS_FIX",
+      "evaluated": "2026-12-29T03:31:09.320Z",
+      "weight": 100,
+      "physicalIPhone": "UNVERIFIED",
+      "engineeringCompletion": null,
+      "formalStreetCoverage": {
+        "accepted": 0,
+        "required": 200,
+        "status": "NOT_REASSESSED"
+      },
+      "baselineSummary": {
+        "score": 16,
+        "coverage": 46,
+        "count": 16,
+        "categories": [
+          {
+            "id": "A",
+            "group": "人物移動及全身動作",
+            "weight": 25,
+            "awarded": 6.2,
+            "unverifiedWeight": 8,
+            "verified": true
+          },
+          {
+            "id": "B",
+            "group": "車輛及駕駛體驗",
+            "weight": 25,
+            "awarded": 3.6,
+            "unverifiedWeight": 13,
+            "verified": true
+          },
+          {
+            "id": "C",
+            "group": "戰鬥及受擊系統",
+            "weight": 20,
+            "awarded": 3.8,
+            "unverifiedWeight": 9,
+            "verified": true
+          },
+          {
+            "id": "D",
+            "group": "鏡頭及操作反應",
+            "weight": 15,
+            "awarded": 1.2,
+            "unverifiedWeight": 12,
+            "verified": true
+          },
+          {
+            "id": "E",
+            "group": "人物造型及材質",
+            "weight": 10,
+            "awarded": 1.2,
+            "unverifiedWeight": 7,
+            "verified": true
+          },
+          {
+            "id": "F",
+            "group": "核心穩定性及效能",
+            "weight": 5,
+            "awarded": 0,
+            "unverifiedWeight": 5,
+            "verified": false
+          }
+        ],
+        "unverifiedWeight": 54,
+        "upperBound": 70
+      },
+      "score": 16,
+      "coverage": 46,
+      "count": 16,
+      "categories": [
+        {
+          "id": "A",
+          "group": "人物移動及全身動作",
+          "weight": 25,
+          "awarded": 6.2,
+          "unverifiedWeight": 8,
+          "verified": true
+        },
+        {
+          "id": "B",
+          "group": "車輛及駕駛體驗",
+          "weight": 25,
+          "awarded": 3.6,
+          "unverifiedWeight": 13,
+          "verified": true
+        },
+        {
+          "id": "C",
+          "group": "戰鬥及受擊系統",
+          "weight": 20,
+          "awarded": 3.8,
+          "unverifiedWeight": 9,
+          "verified": true
+        },
+        {
+          "id": "D",
+          "group": "鏡頭及操作反應",
+          "weight": 15,
+          "awarded": 1.2,
+          "unverifiedWeight": 12,
+          "verified": true
+        },
+        {
+          "id": "E",
+          "group": "人物造型及材質",
+          "weight": 10,
+          "awarded": 1.2,
+          "unverifiedWeight": 7,
+          "verified": true
+        },
+        {
+          "id": "F",
+          "group": "核心穩定性及效能",
+          "weight": 5,
+          "awarded": 0,
+          "unverifiedWeight": 5,
+          "verified": false
+        }
+      ],
+      "unverifiedWeight": 54,
+      "upperBound": 70,
+      "earned": 16,
+      "change": 0,
+      "commonWeight": 46,
+      "matchedChange": 0,
+      "items": [
+        {
+          "id": "A01",
+          "group": "人物移動及全身動作",
+          "label": "步行",
+          "weight": 3,
+          "requirement": "R01",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r01",
+          "scenario": "步行",
+          "evidence": [
+            "afterlight/output/playwright/labWalkF24/shuttle.mp4",
+            "afterlight/output/playwright/labWalkG24/shuttle.mp4"
+          ],
+          "remaining": "gait 4.5–7.5/12–16s 步行可辨但偏僵 ／ gait 0:04–0:10 步行可控但僵",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 3,
+              "current": 3,
+              "record": "evidence/gameplay-quality/r7/onyx.json#A01"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#A01"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "LOW",
+          "next": "同一路線比原裝骨架、全身動捕及足底約束",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "A02",
+          "group": "人物移動及全身動作",
+          "label": "慢跑、奔跑及衝刺",
+          "weight": 3,
+          "requirement": "R01",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r01",
+          "scenario": "慢跑、奔跑及衝刺",
+          "evidence": [
+            "afterlight/output/playwright/labWalkF24/shuttle.mp4",
+            "afterlight/output/playwright/labWalkG24/shuttle.mp4"
+          ],
+          "remaining": "gait 6–7.5/20–23s 跑姿可辨，對齊後軌跡近同 ／ gait 0:07、0:20 跑步循環重複",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 3,
+              "current": 3,
+              "record": "evidence/gameplay-quality/r7/onyx.json#A02"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#A02"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "LOW",
+          "next": "核對手腳擺幅與循環步相",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "A03",
+          "group": "人物移動及全身動作",
+          "label": "起步、急停及速度變化",
+          "weight": 3,
+          "requirement": "R01",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r01",
+          "scenario": "起步、急停及速度變化",
+          "evidence": [
+            "afterlight/output/playwright/labWalkF24/shuttle.mp4",
+            "afterlight/output/playwright/labWalkG24/shuttle.mp4"
+          ],
+          "remaining": "gait sim7.74–7.88s 放桿約0.14s停，收步急 ／ gait 0:04–0:17 起停轉速偏突兀，Y 折返短停",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#A03"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#A03"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "MEDIUM",
+          "next": "量度多段換姿時手腕及頭部的速度斷層",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "A04",
+          "group": "人物移動及全身動作",
+          "label": "原地及移動轉向",
+          "weight": 3,
+          "requirement": "R01",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 0.6,
+          "current": 0.6,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r01",
+          "scenario": "原地及移動轉向",
+          "evidence": [
+            "afterlight/output/playwright/labWalkF24/shuttle.mp4",
+            "afterlight/output/playwright/labWalkG24/shuttle.mp4"
+          ],
+          "remaining": "gait 10–12/18–20s 急轉可控，身體帶動偏硬 ／ gait 0:07–0:17 折返近原地急翻",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#A04"
+            },
+            {
+              "id": "jade",
+              "previous": 1,
+              "current": 1,
+              "record": "evidence/gameplay-quality/r7/jade.json#A04"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "LOW",
+          "next": "比對髖膝落點、支撐腳及急轉",
+          "previousRating": 1,
+          "currentRating": 1
+        },
+        {
+          "id": "A05",
+          "group": "人物移動及全身動作",
+          "label": "骨盆及重心",
+          "weight": 3,
+          "requirement": "R01",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r01",
+          "scenario": "骨盆及重心",
+          "evidence": [],
+          "remaining": "gait 4Hz不足判骨盆重心 ／ gait 0:04–0:22 骨盆及重心變化薄弱",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#A05"
+            },
+            {
+              "id": "jade",
+              "previous": 1,
+              "current": 1,
+              "record": "evidence/gameplay-quality/r7/jade.json#A05"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "驗證落地後承重維持時間",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "A06",
+          "group": "人物移動及全身動作",
+          "label": "雙腳接觸與滑步",
+          "weight": 3,
+          "requirement": "R01",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r01",
+          "scenario": "雙腳接觸與滑步",
+          "evidence": [],
+          "remaining": "gait 4Hz不足判腳底接觸/滑步 ／ 腳掌接地及滑步未可靠辨清",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#A06"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#A06"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "量腳底交界速度與支撐時間",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "A07",
+          "group": "人物移動及全身動作",
+          "label": "上下身協調與混合",
+          "weight": 3,
+          "requirement": "R01",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r01",
+          "scenario": "上下身協調與混合",
+          "evidence": [
+            "afterlight/output/playwright/labWalkF24/shuttle.mp4",
+            "afterlight/output/playwright/labWalkG24/shuttle.mp4"
+          ],
+          "remaining": "gait 6–7.5/20–23s 手腳配合可辨但制式 ／ gait 0:07–0:22 上下身有動作但混合僵",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#A07"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#A07"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "MEDIUM",
+          "next": "追蹤換段時手腕、肩及頭部",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "A08",
+          "group": "人物移動及全身動作",
+          "label": "跳躍、落地及跨越",
+          "weight": 2,
+          "requirement": "R01",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r01",
+          "scenario": "跳躍、落地及跨越",
+          "evidence": [],
+          "remaining": "gait 28–29s見跳，未覆蓋跨越及完整落地 ／ 單次跳躍不足覆核跨越及落地",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#A08"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#A08"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "紅車旁以實際小腿和鞋底網格量穿入",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "A09",
+          "group": "人物移動及全身動作",
+          "label": "待機及恢復",
+          "weight": 2,
+          "requirement": "R01",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r01",
+          "scenario": "待機及恢復",
+          "evidence": [
+            "afterlight/output/playwright/labWalkF24/shuttle.mp4",
+            "afterlight/output/playwright/labWalkG24/shuttle.mp4"
+          ],
+          "remaining": "gait 17–17.5/33–34s 可回待機 ／ gait 0:10、0:35 回待機快而僵",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 3,
+              "current": 3,
+              "record": "evidence/gameplay-quality/r7/onyx.json#A09"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#A09"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "LOW",
+          "next": "檢查停步後髖位、肩臂及呼吸",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "B01",
+          "group": "車輛及駕駛體驗",
+          "label": "起步、油門及加速",
+          "weight": 3,
+          "requirement": "R02",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r02",
+          "scenario": "起步、油門及加速",
+          "evidence": [
+            "afterlight/output/playwright/trailCoil24/road.mp4",
+            "afterlight/output/playwright/trailMount24/road.mp4",
+            "afterlight/output/playwright/oldStroke24/crash.mp4",
+            "afterlight/output/playwright/bodyStroke24/crash.mp4"
+          ],
+          "remaining": "street 30–45/73–85s 加速至約42km/h，兩邊近同 ／ hit 0:17–0:25 可加速，重量感有限",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 3,
+              "current": 3,
+              "record": "evidence/gameplay-quality/r7/onyx.json#B01"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#B01"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "LOW",
+          "next": "同一路口 0–50 轉向及離開車位",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "B02",
+          "group": "車輛及駕駛體驗",
+          "label": "煞車減速及停止",
+          "weight": 3,
+          "requirement": "R02",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r02",
+          "scenario": "煞車減速及停止",
+          "evidence": [
+            "afterlight/output/playwright/trailCoil24/road.mp4",
+            "afterlight/output/playwright/trailMount24/road.mp4",
+            "afterlight/output/playwright/oldStroke24/crash.mp4",
+            "afterlight/output/playwright/bodyStroke24/crash.mp4"
+          ],
+          "remaining": "street 45–48/118–120s 可減速停車，重量感弱 ／ street 1:25–1:31 煞停可見，制動變化單薄",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#B02"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#B02"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "MEDIUM",
+          "next": "錄製及覆核 煞車減速及停止",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "B03",
+          "group": "車輛及駕駛體驗",
+          "label": "高低速轉向",
+          "weight": 3,
+          "requirement": "R02",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r02",
+          "scenario": "高低速轉向",
+          "evidence": [],
+          "remaining": "street 52–56/98–104s 低速轉彎，高速不足 ／ 有低速轉彎，缺高低速同條件轉向",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#B03"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#B03"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 高低速轉向",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "B04",
+          "group": "車輛及駕駛體驗",
+          "label": "輪胎抓地與側滑",
+          "weight": 3,
+          "requirement": "R02",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r02",
+          "scenario": "輪胎抓地與側滑",
+          "evidence": [],
+          "remaining": "未見可判抓地/側滑情境 ／ 無足夠可見側滑/抓地反例",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#B04"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#B04"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 輪胎抓地與側滑",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "B05",
+          "group": "車輛及駕駛體驗",
+          "label": "懸掛及重量轉移",
+          "weight": 3,
+          "requirement": "R02",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r02",
+          "scenario": "懸掛及重量轉移",
+          "evidence": [],
+          "remaining": "4Hz不足判懸掛與重量轉移 ／ street 0:55、hit 0:25 車身側傾與回彈弱",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#B05"
+            },
+            {
+              "id": "jade",
+              "previous": 1,
+              "current": 1,
+              "record": "evidence/gameplay-quality/r7/jade.json#B05"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "加實際俯仰、懸掛及阻尼對照",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "B06",
+          "group": "車輛及駕駛體驗",
+          "label": "撞擊及擦碰",
+          "weight": 3,
+          "requirement": "R02",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 0.6,
+          "current": 0.6,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r02",
+          "scenario": "撞擊及擦碰",
+          "evidence": [
+            "afterlight/output/playwright/trailCoil24/road.mp4",
+            "afterlight/output/playwright/trailMount24/road.mp4",
+            "afterlight/output/playwright/oldStroke24/crash.mp4",
+            "afterlight/output/playwright/bodyStroke24/crash.mp4"
+          ],
+          "remaining": "hit sim22.905–22.927s 21.11m/s一格變-0.06，硬停反彈 ／ hit 0:25–0:27 約73–75km/h後即停，缺撞擊衝量",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 1,
+              "current": 1,
+              "record": "evidence/gameplay-quality/r7/onyx.json#B06"
+            },
+            {
+              "id": "jade",
+              "previous": 1,
+              "current": 1,
+              "record": "evidence/gameplay-quality/r7/jade.json#B06"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "MEDIUM",
+          "next": "同車位斜撞貨車角和正撞後反彈，保留車流",
+          "previousRating": 1,
+          "currentRating": 1
+        },
+        {
+          "id": "B07",
+          "group": "車輛及駕駛體驗",
+          "label": "倒車、泊位及脫困",
+          "weight": 2,
+          "requirement": "R02",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r02",
+          "scenario": "倒車、泊位及脫困",
+          "evidence": [],
+          "remaining": "hit sim23–26s 可倒車脫困，反應生硬 ／ 倒車可見但泊位及脫困未完整覆核",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#B07"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#B07"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "長按煞車、確認退路和再起步",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "B08",
+          "group": "車輛及駕駛體驗",
+          "label": "車種差異",
+          "weight": 2,
+          "requirement": "R02",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r02",
+          "scenario": "車種差異",
+          "evidence": [],
+          "remaining": "僅單一紅色車種 ／ 只見一款可操車",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#B08"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#B08"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 車種差異",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "B09",
+          "group": "車輛及駕駛體驗",
+          "label": "上落車及駕駛姿態",
+          "weight": 3,
+          "requirement": "R02",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 0.6,
+          "current": 0.6,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r02",
+          "scenario": "上落車及駕駛姿態",
+          "evidence": [
+            "afterlight/output/playwright/doorOrigin24/transfer.mp4",
+            "afterlight/output/playwright/doorEase24/transfer.mp4"
+          ],
+          "remaining": "load 7–12/20–32s 上落車可完成，鏡頭急跳俯視 ／ load 0:10–0:18 上落車鏡頭急切，門/坐姿缺失",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#B09"
+            },
+            {
+              "id": "jade",
+              "previous": 1,
+              "current": 1,
+              "record": "evidence/gameplay-quality/r7/jade.json#B09"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "LOW",
+          "next": "檢查泊車位開門、骨骼就座與鏡頭交接",
+          "previousRating": 1,
+          "currentRating": 1
+        },
+        {
+          "id": "C01",
+          "group": "戰鬥及受擊系統",
+          "label": "目標方向及轉體",
+          "weight": 3,
+          "requirement": "R03",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r03",
+          "scenario": "目標方向及轉體",
+          "evidence": [
+            "afterlight/output/playwright/fallAgainst24/grounding.mp4",
+            "afterlight/output/playwright/fallSlide24/grounding.mp4"
+          ],
+          "remaining": "fall 4–6/14–16s 面向目標，轉體偏整塊 ／ fall 0:05–0:08 面向對手但轉體僵",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#C01"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#C01"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "MEDIUM",
+          "next": "錄製及覆核 目標方向及轉體",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "C02",
+          "group": "戰鬥及受擊系統",
+          "label": "拳腳發力、支撐及收招",
+          "weight": 3,
+          "requirement": "R03",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 0.6,
+          "current": 0.6,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r03",
+          "scenario": "拳腳發力、支撐及收招",
+          "evidence": [
+            "afterlight/output/playwright/fallAgainst24/grounding.mp4",
+            "afterlight/output/playwright/fallSlide24/grounding.mp4"
+          ],
+          "remaining": "fall 5–6/14–16s 拳腳可辨，發力及支撐弱 ／ fall 0:05–0:14 拳腳發力及支撐弱",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#C02"
+            },
+            {
+              "id": "jade",
+              "previous": 1,
+              "current": 1,
+              "record": "evidence/gameplay-quality/r7/jade.json#C02"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "LOW",
+          "next": "錄製及覆核 拳腳發力、支撐及收招",
+          "previousRating": 1,
+          "currentRating": 1
+        },
+        {
+          "id": "C03",
+          "group": "戰鬥及受擊系統",
+          "label": "接觸、落空及距離",
+          "weight": 3,
+          "requirement": "R03",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r03",
+          "scenario": "接觸、落空及距離",
+          "evidence": [],
+          "remaining": "fall 接觸/落空距離無足夠逐格目視 ／ 有傷害數字，落空與距離未完整可辨",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#C03"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#C03"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 接觸、落空及距離",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "C04",
+          "group": "戰鬥及受擊系統",
+          "label": "格擋、閃避與反擊",
+          "weight": 3,
+          "requirement": "R03",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r03",
+          "scenario": "格擋、閃避與反擊",
+          "evidence": [
+            "afterlight/output/playwright/fallAgainst24/grounding.mp4",
+            "afterlight/output/playwright/fallSlide24/grounding.mp4"
+          ],
+          "remaining": "fall sim2.3–4.2s guard/dodge/counter可觸發，姿態制式 ／ fall 0:05–0:08 格擋閃避反擊姿勢可見，效果有限",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#C04"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#C04"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "MEDIUM",
+          "next": "錄製及覆核 格擋、閃避與反擊",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "C05",
+          "group": "戰鬥及受擊系統",
+          "label": "受擊方向及力度",
+          "weight": 3,
+          "requirement": "R03",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r03",
+          "scenario": "受擊方向及力度",
+          "evidence": [],
+          "remaining": "fall 受擊力度方向無完整原速目視 ／ fall 0:07–0:10 對手被擊倒，受力方向簡單",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#C05"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#C05"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 受擊方向及力度",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "C06",
+          "group": "戰鬥及受擊系統",
+          "label": "失衡、倒地、起身",
+          "weight": 2,
+          "requirement": "R03",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r03",
+          "scenario": "失衡、倒地、起身",
+          "evidence": [
+            "afterlight/output/playwright/fallAgainst24/grounding.mp4",
+            "afterlight/output/playwright/fallSlide24/grounding.mp4"
+          ],
+          "remaining": "fall 7–11/17–18s NPC倒地起身可見，落地突兀 ／ fall 0:07–0:10 都倒地及快起，S偏平板，Y回復更急",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#C06"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#C06"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "MEDIUM",
+          "next": "錄製及覆核 失衡、倒地、起身",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "C07",
+          "group": "戰鬥及受擊系統",
+          "label": "連擊、取消及 NPC 反應",
+          "weight": 3,
+          "requirement": "R03",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r03",
+          "scenario": "連擊、取消及 NPC 反應",
+          "evidence": [],
+          "remaining": "fall 22s後輸入分叉，取消及同條件NPC反應未證 ／ 連擊取消及NPC反應鏈未完整覆核",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#C07"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#C07"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 連擊、取消及 NPC 反應",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "D01",
+          "group": "鏡頭及操作反應",
+          "label": "行人跟隨與環視",
+          "weight": 3,
+          "requirement": "R04",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r04",
+          "scenario": "行人跟隨與環視",
+          "evidence": [],
+          "remaining": "gait有跟隨，手動環視不足 ／ gait 0:04–0:35 跟隨穩，load 後段可環視",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#D01"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#D01"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "控制前後按已畫出的方向比較",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "D02",
+          "group": "鏡頭及操作反應",
+          "label": "車頭跟隨、手動觀察及回正",
+          "weight": 3,
+          "requirement": "R04",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r04",
+          "scenario": "車頭跟隨、手動觀察及回正",
+          "evidence": [],
+          "remaining": "street 車頭跟隨，手動觀察回正不足 ／ 未見完整車頭手動觀察及回正",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#D02"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#D02"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "固定跟車頭、手動拖動及延時回正",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "D03",
+          "group": "鏡頭及操作反應",
+          "label": "遮擋、倒車及交接",
+          "weight": 3,
+          "requirement": "R04",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r04",
+          "scenario": "遮擋、倒車及交接",
+          "evidence": [
+            "afterlight/output/playwright/labWalkF24/shuttle.mp4",
+            "afterlight/output/playwright/labWalkG24/shuttle.mp4",
+            "afterlight/output/playwright/trailCoil24/road.mp4",
+            "afterlight/output/playwright/trailMount24/road.mp4",
+            "afterlight/output/playwright/doorOrigin24/transfer.mp4",
+            "afterlight/output/playwright/doorEase24/transfer.mp4",
+            "afterlight/output/playwright/oldStroke24/crash.mp4",
+            "afterlight/output/playwright/bodyStroke24/crash.mp4",
+            "afterlight/output/playwright/fallAgainst24/grounding.mp4",
+            "afterlight/output/playwright/fallSlide24/grounding.mp4"
+          ],
+          "remaining": "load 7–32/street 31–40 俯視交接可用，樹冠遮擋 ／ load 0:10–0:18 交接突兀，hit 0:26 倒車鏡頭仍可用",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#D03"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#D03"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "MEDIUM",
+          "next": "核對路牌、樹冠及上下車遮擋",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "D04",
+          "group": "鏡頭及操作反應",
+          "label": "多點觸控、死區及方向",
+          "weight": 3,
+          "requirement": "R04",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r04",
+          "scenario": "多點觸控、死區及方向",
+          "evidence": [],
+          "remaining": "桌面觸控模擬，死區及真多點觸控未證 ／ 桌面觸控模擬，不能證實真多點死區",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#D04"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#D04"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 多點觸控、死區及方向",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "D05",
+          "group": "鏡頭及操作反應",
+          "label": "輸入至可見反應",
+          "weight": 3,
+          "requirement": "R04",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r04",
+          "scenario": "輸入至可見反應",
+          "evidence": [],
+          "remaining": "CSV同1–2個60Hz frame見pose/速度反應，4Hz僅粗查畫面 ／ 4Hz影格不足可靠量輸入至顯示延遲",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 3,
+              "current": 3,
+              "record": "evidence/gameplay-quality/r7/onyx.json#D05"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#D05"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 輸入至可見反應",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "E01",
+          "group": "人物造型及材質",
+          "label": "造型比例與關節",
+          "weight": 3,
+          "requirement": "R05",
+          "status": "REVIEWED_SAMPLE",
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "reference": "docs/reference-gameplay-analysis.md#r05",
+          "scenario": "造型比例與關節",
+          "evidence": [
+            "afterlight/output/playwright/labWalkF24/shuttle.mp4",
+            "afterlight/output/playwright/labWalkG24/shuttle.mp4",
+            "afterlight/output/playwright/fallAgainst24/grounding.mp4",
+            "afterlight/output/playwright/fallSlide24/grounding.mp4"
+          ],
+          "remaining": "gait/fall人物比例可辨，關節偏硬 ／ gait/fall 全身比例基本可辨，關節僵",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 3,
+              "current": 3,
+              "record": "evidence/gameplay-quality/r7/onyx.json#E01"
+            },
+            {
+              "id": "jade",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/jade.json#E01"
+            }
+          ],
+          "environment": [
+            "macOS Chromium WebGL2, 951×585, simulated touch + keys, 25 fps capture"
+          ],
+          "confidence": "LOW",
+          "next": "同一街道以兩個授權人物做對照",
+          "previousRating": 2,
+          "currentRating": 2
+        },
+        {
+          "id": "E02",
+          "group": "人物造型及材質",
+          "label": "衣物、皮膚及眼髮受光",
+          "weight": 3,
+          "requirement": "R05",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r05",
+          "scenario": "衣物、皮膚及眼髮受光",
+          "evidence": [],
+          "remaining": "gait/load衣髮皮膚基礎受光，細節有限 ／ 眼髮/材質細節解像不足",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 2,
+              "current": 2,
+              "record": "evidence/gameplay-quality/r7/onyx.json#E02"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#E02"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "對照描邊、自然材質與下載角色",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "E03",
+          "group": "人物造型及材質",
+          "label": "腳底陰影與場景融合",
+          "weight": 2,
+          "requirement": "R05",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r05",
+          "scenario": "腳底陰影與場景融合",
+          "evidence": [],
+          "remaining": "4Hz及視角不足判腳底陰影 ／ 腳底陰影接地欠可靠近鏡證據",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#E03"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#E03"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "量鞋底與投影落點",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "E04",
+          "group": "人物造型及材質",
+          "label": "遠近景及創角一致性",
+          "weight": 2,
+          "requirement": "R05",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r05",
+          "scenario": "遠近景及創角一致性",
+          "evidence": [],
+          "remaining": "未見創角對照 ／ 無創角對照",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#E04"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#E04"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 遠近景及創角一致性",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "F01",
+          "group": "核心穩定性及效能",
+          "label": "載入、轉鏡、跨區幀時間",
+          "weight": 2,
+          "requirement": "R06",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r06",
+          "scenario": "載入、轉鏡、跨區幀時間",
+          "evidence": [],
+          "remaining": "10段CSV p95 17.5–18.6ms、max28.1ms，僅桌面短片 ／ 影片不等於實際幀時間",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": 3,
+              "current": 3,
+              "record": "evidence/gameplay-quality/r7/onyx.json#F01"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#F01"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 載入、轉鏡、跨區幀時間",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "F02",
+          "group": "核心穩定性及效能",
+          "label": "20 分鐘及恢復",
+          "weight": 1,
+          "requirement": "R06",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r06",
+          "scenario": "20 分鐘及恢復",
+          "evidence": [],
+          "remaining": "無20分鐘/恢復片 ／ 最長street約128秒，無20分鐘恢復",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#F02"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#F02"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 20 分鐘及恢復",
+          "previousRating": null,
+          "currentRating": null
+        },
+        {
+          "id": "F03",
+          "group": "核心穩定性及效能",
+          "label": "實體 iPhone Safari",
+          "weight": 2,
+          "requirement": "R06",
+          "status": "UNVERIFIED",
+          "previous": null,
+          "current": null,
+          "delta": null,
+          "reference": "docs/reference-gameplay-analysis.md#r06",
+          "scenario": "實體 iPhone Safari",
+          "evidence": [],
+          "remaining": "無實體iPhone Safari ／ 只有桌面Chromium觸控模擬",
+          "reviewers": [
+            {
+              "id": "onyx",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/onyx.json#F03"
+            },
+            {
+              "id": "jade",
+              "previous": null,
+              "current": null,
+              "record": "evidence/gameplay-quality/r7/jade.json#F03"
+            }
+          ],
+          "environment": [],
+          "confidence": "NONE",
+          "next": "錄製及覆核 實體 iPhone Safari",
+          "previousRating": null,
+          "currentRating": null
+        }
+      ],
+      "scope": "Earlier staged gameplay comparisons, not the subsequent corrected foot-contact build. Blind browser playback with sampled observation and input CSV. 16 mutually rated items, no supported improvement.",
+      "formalAcceptance": "UNVERIFIED. Neither reviewer could continuously observe the entire original at 1x. This is a sample score, not acceptance.",
+      "formalReviewedItems": 0,
+      "verifiedEffects": [
+        "Same speed and steering routes. The suspension response was not consistently perceptible.",
+        "Raw gait file selection alone did not resolve stop and pivot stiffness.",
+        "The opponent landing positions differ. Later combat inputs diverged and were not scored as an improvement."
+      ]
     }
   ],
   "recordRule": "Two independent votes per item. Only compare common rated footage. Changed coverage is not a quality gain."

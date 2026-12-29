@@ -1,4 +1,4 @@
-import type {ExchangeOptions} from '../actors/exchange.ts'
+import type {NpcImpactOptions} from '../actors/npc-impact.ts'
 import type {ExitSpace} from './exit-space.ts'
 import type {DuelTurns} from './duel-turns.ts'
 import {surface} from '../world/street.ts'
@@ -19,7 +19,8 @@ import { approaching,Hail } from './hail.ts'
 import { Motor } from '../sim/motor.ts'
 import type { Walker as Player } from '../sim/walk.ts'
 import type {VehicleSupport} from '../sim/vehicle-support.ts'
-import type { Physics } from '../sim/physics.ts'
+import type { Physics,Obstacle } from '../sim/physics.ts'
+import {separation} from '../sim/parking-impact.ts'
 import { Wayfinding } from './wayfinding.ts'
 import { Frustum, Group, Matrix4, Sphere, type Camera, type Object3D } from 'three'
 import { createPerson,createVehicle } from '../actors/index.ts'
@@ -58,6 +59,7 @@ export class StreetLife {
   private floor?:ReturnType<typeof pedestrianFloor>
   private readonly circuit:Edge[]
   private readonly parked:ParkedVehicle[]
+  private readonly shifted=new Set<ParkedVehicle>()
   private readonly relocated=new Map<number,ParkedVehicle>()
   private readonly scene:Object3D
   private request?:Hail
@@ -78,8 +80,8 @@ export class StreetLife {
   private readonly furniture:Wayfinding
   private disposed=false
 
-  readonly exchange?:ExchangeOptions
-  constructor(scene:Object3D,circuit:Edge[],parked:readonly ParkedVehicle[]=[],exchange?:ExchangeOptions) {
+  readonly exchange?:NpcImpactOptions
+  constructor(scene:Object3D,circuit:Edge[],parked:readonly ParkedVehicle[]=[],exchange?:NpcImpactOptions) {
     this.exchange=exchange
     this.circuit=circuit
     this.parked=parked.slice()
@@ -101,7 +103,7 @@ export class StreetLife {
     if(old){
       const i=this.parked.indexOf(old)
       if(i!==-1)this.parked.splice(i,1)
-      this.relocated.delete(seed)
+      this.relocated.delete(seed);this.shifted.delete(old)
     }
     if(motor){
       const {x,y,z,yaw,kind,width,length}=motor,pose={x,y,z,yaw,kind,width,length}
@@ -109,9 +111,46 @@ export class StreetLife {
       this.parked.push(pose)
     }
   }
+  // One proxy keeps AI and door queries current. Physics already casts
+  // this exact vehicle. A second SAT response would erase the impulse.
+  shiftCurb(seed:number,box:Obstacle){
+    let car=this.relocated.get(seed)
+    if(!car){
+      car={kind:'car',x:box.x,y:box.base??0,z:box.z,yaw:box.yaw,width:box.width,length:box.depth}
+      this.relocated.set(seed,car);this.parked.push(car)
+    }
+    car.x=box.x;car.z=box.z;car.yaw=box.yaw
+    this.shifted.add(car)
+  }
+  readonly parkingClear=(seed:number,box:Obstacle)=>{
+    const y=box.base??0,s=Math.sin(box.yaw),c=Math.cos(box.yaw)
+    const same=this.relocated.get(seed)
+    for(const u of [-box.width/2,box.width/2])for(const v of [-box.depth/2,box.depth/2]){
+      const x=box.x+u*c+v*s,z=box.z-u*s+v*c
+      const floor=walkFloor(x,z)
+      if(floor!==undefined&&Math.abs(floor-y)>.075)return false
+    }
+    if(this.view){
+      const deck=surface(this.view.district,this.view.altitude,box.x,box.z,y)
+      if(deck.kind==='sea'||Math.abs(deck.y-y)>.25)return false
+    }
+    const clear=(car:ParkedVehicle)=>{
+      if(car===same||car.seated||Math.abs(car.y-y)>2.2||
+        Math.abs(car.x-box.x)>9||Math.abs(car.z-box.z)>9)return true
+      const {side,half}=vehicleFootprint(car)
+      return separation(box,{x:car.x,z:car.z,yaw:car.yaw,width:side*2,depth:half*2})>.024
+    }
+    const person=(p:{x:number;y:number;z:number})=>{
+      if(Math.abs(p.y-y)>1.8)return true
+      const x=p.x-box.x,z=p.z-box.z
+      return Math.abs(x*c-z*s)>box.width/2+.35||Math.abs(x*s+z*c)>box.depth/2+.35
+    }
+    return this.parked.every(clear)&&this.formerDrivers.every(person)&&
+      (!this.traffic||this.traffic.cars.every(clear)&&this.traffic.people.every(person))
+  }
   // The active traffic lists are already local to the loaded district.
   readonly clearTurn=(v:Motor,yaw:number)=>{
-    for(const c of this.parked)if(c!==v&&!c.seated&&turnClips(v,yaw,c))return false
+    for(const c of this.parked)if(c!==v&&!c.seated&&!this.shifted.has(c)&&turnClips(v,yaw,c))return false
     const sim=this.traffic
     if(sim){
       for(const c of sim.cars)if(turnClips(v,yaw,c))return false
@@ -348,7 +387,7 @@ export class StreetLife {
       }
     }
     if(!previous)return
-    const hit=contacts(sim,this.parked,player,drive,previous,this.formerDrivers)
+    const hit=contacts(sim,this.parked,player,drive,previous,this.formerDrivers,this.shifted)
     if(!hit)return
     this.stats.contacts++
     if(hit.damage>0){
@@ -522,7 +561,7 @@ export class StreetLife {
     this.aimedAt=undefined
     for(const e of this.walkers.values())e.person.dispose()
     for(const e of this.cars.values()){e.person.dispose();e.model.dispose()}
-    this.walkers.clear();this.cars.clear();this.bodyDamage.clear();this.relocated.clear();this.parked.length=0
+    this.walkers.clear();this.cars.clear();this.bodyDamage.clear();this.relocated.clear();this.shifted.clear();this.parked.length=0
     this.root.clear()
     this.encounters=undefined
     this.traffic=undefined;this.view=undefined;this.floor=undefined;this.support=undefined

@@ -1,4 +1,4 @@
-// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|grounding|circuit
+// ENGINE=chromium|webkit [RECORD=1] node tools/hero/street-controls.mjs DIST NEW_OUTPUT kick|strike|drive|crash|walk|camera|fight|road|journey|endurance|transfer|chain|continuity|shuttle|brake|grounding|circuit
 // Public inputs and read-only diagnostics. Fresh profile, real clock, no player or NPC placement.
 import {chromium,webkit} from 'playwright'
 import {createHash} from 'node:crypto'
@@ -11,7 +11,7 @@ import {recording,closePage} from './street-video.mjs'
 import {enterGame} from './enter-game.mjs'
 
 const [dist,out,action]=process.argv.slice(2),engine=process.env.ENGINE??'chromium'
-assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','grounding','circuit'].includes(action))
+assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit'].includes(action))
 assert.ok(['chromium','webkit'].includes(engine))
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const raw=await readFile(join(dist,'version.json')),{build,game,files}=JSON.parse(raw)
@@ -42,9 +42,9 @@ function observe(){
     if(!el.textContent)return
     const d=JSON.parse(el.textContent)
     if(!d.streetPlay||log.frames.at(-1)?.frame===d.frame)return
-    const {doorFrame,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,x,y,z,age,frame,speed,yaw,heading,camera,target,drive,backend,safeCamera,action,boarding,streetPlay:s,contact:c}=d
+    const {doorFrame,blood,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,x,y,z,age,frame,speed,yaw,heading,camera,target,drive,backend,safeCamera,action,boarding,streetPlay:s,contact:c}=d
     const {other,impact,pose,stage,hp,targetHp,fight,near,curb,doorMotion}=s
-    log.frames.push({doorFrame,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,camera,target,zone:d.zoneId,retained:d.retained,disembark:d.disembark,frame,age,ms:performance.now(),x,y,z,speed,yaw,heading,drive,backend,safeCamera,action,boarding,
+    log.frames.push({doorFrame,blood,exchange,locomotion,dynamics,orbit,fieldOfView,draws,triangles,geo,textures,figure,camera,target,zone:d.zoneId,retained:d.retained,disembark:d.disembark,frame,age,ms:performance.now(),x,y,z,speed,yaw,heading,drive,backend,safeCamera,action,boarding,
       other,impact,pose,stage,hp,targetHp,fight,near,curb,doorMotion,canCounter:s.canCounter,hint:s.hint,hostiles:s.hostiles,hud:s.action,hero:c?.heroYaw,gap:(c?.kick??c?.surface)?.gap,
       bearing:Math.atan2(target[0]-camera[0],target[2]-camera[2]),gear:document.querySelector('#gear')?.textContent,
       damage:d.service?.damage,impacts:d.life?.impacts,
@@ -927,7 +927,20 @@ async function continuity(){
  // A short strip in front of the shops avoids the tree at x=39.2.
  // Mirror repeated reversals, and include short side steps in both
  // directions. Keep the collision-inclusive continuity route unchanged.
- const steps=action==='shuttle'?[
+ const steps=action==='brake'?[
+   ['walk',1.32,0,-.34],['jog',.86,0,-.34,1],['stop',1.25],
+   ['sprint',1.28,0,.34,1],['stop',1.18],
+   ['sprint',1.54,0,-.34,1],['stop',1.14],
+   ['sprint',1.33,0,.34,1],['stop',1.33],
+   ['walk',1.07,0,-.32],['stop',1.1],
+   ['sprint',1.21,0,.34,1],['stop',.11],
+   ['restart',.55,0,.34,1],['stop',1.04],
+   ['open',1.12,0,-.34],['sprint',1.2,0,-.34,1],['jump',.82,0,-.34,1,1],
+   ['land',.81,0,-.34,1],['stop',1.42],
+   ['turn-around',1.35,0,.34,1],['stop',1.15],
+   ['sprint',1.37,0,-.34,1],['pivot',1.5,0,.34,1],['gather',1.51],
+   ['walk-home',1.75,0,.34],['settle',1.35]
+ ]:action==='shuttle'?[
    ['walk-out',1.9,0,-.34],['accelerate',1.38,0,-.34,1],['pivot',1.22,0,.34,1],
    ['ease',1.52,0,.34],['walk-back',1.5,0,-.34],['settle',1.08],
    ['open',1.42,0,-.34],['cut-left',.42,-.34,0],['cross',.46,.34,0],
@@ -992,7 +1005,7 @@ async function continuity(){
    heldInputs:inputs.filter(e=>e.control==='pad'&&e.type==='pointerdown').length,
    trusted:inputs.every(e=>e.trusted),samples:frames.length}
  console.log(report.contactRun)
- assert.equal(report.contactRun.heldInputs,4,'stick must stay down across all direction and run changes')
+ assert.equal(report.contactRun.heldInputs,action==='brake'?11:4,'stick must stay down across all direction and run changes')
  assert.ok(report.contactRun.seconds>30&&report.contactRun.trusted)
  assert.ok(actions.jump&&actions.walk&&actions.run&&path.reduce((s,d)=>s+d.travel,0)>30)
 }
@@ -1005,6 +1018,9 @@ try{
   const query=new URLSearchParams({diagnostics:'1',contacts:'1',renderer:process.env.BACKEND??'webgl'})
   if(process.env.FIGURE)query.set('figure',process.env.FIGURE)
   if(process.env.COMBAT)query.set('combat',process.env.COMBAT)
+  if(process.env.RESPONSE)query.set('response',process.env.RESPONSE)
+  if(process.env.BLOOD)query.set('blood',process.env.BLOOD)
+  if(process.env.STRIKE)query.set('strike',process.env.STRIKE)
   if(process.env.SEQUENCE)query.set('sequence',process.env.SEQUENCE)
   if(process.env.MOTION)query.set('motion',process.env.MOTION)
   if(process.env.FALL)query.set('fall',process.env.FALL)
@@ -1025,7 +1041,7 @@ try{
   else if(action==='endurance')await endurance()
   else if(action==='transfer')await transfer()
   else if(action==='road')await roadTest()
-  else if(action==='continuity'||action==='shuttle')await continuity()
+  else if(action==='continuity'||action==='shuttle'||action==='brake')await continuity()
   else if(action==='walk')await streetWalk()
   else if(action==='fight'||action==='grounding')await fight()
   else if(action==='chain')await chain()

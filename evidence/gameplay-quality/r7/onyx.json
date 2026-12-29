@@ -1,0 +1,196 @@
+{
+  "reviewer": "onyx",
+  "labels": [
+    "A",
+    "T"
+  ],
+  "rows": {
+    "A01": [
+      3,
+      3,
+      "gait 4.5–7.5/12–16s 步行可辨但偏僵"
+    ],
+    "A02": [
+      3,
+      3,
+      "gait 6–7.5/20–23s 跑姿可辨，對齊後軌跡近同"
+    ],
+    "A03": [
+      2,
+      2,
+      "gait sim7.74–7.88s 放桿約0.14s停，收步急"
+    ],
+    "A04": [
+      2,
+      2,
+      "gait 10–12/18–20s 急轉可控，身體帶動偏硬"
+    ],
+    "A05": [
+      null,
+      null,
+      "gait 4Hz不足判骨盆重心"
+    ],
+    "A06": [
+      null,
+      null,
+      "gait 4Hz不足判腳底接觸/滑步"
+    ],
+    "A07": [
+      2,
+      2,
+      "gait 6–7.5/20–23s 手腳配合可辨但制式"
+    ],
+    "A08": [
+      null,
+      null,
+      "gait 28–29s見跳，未覆蓋跨越及完整落地"
+    ],
+    "A09": [
+      3,
+      3,
+      "gait 17–17.5/33–34s 可回待機"
+    ],
+    "B01": [
+      3,
+      3,
+      "street 30–45/73–85s 加速至約42km/h，兩邊近同"
+    ],
+    "B02": [
+      2,
+      2,
+      "street 45–48/118–120s 可減速停車，重量感弱"
+    ],
+    "B03": [
+      null,
+      null,
+      "street 52–56/98–104s 低速轉彎，高速不足"
+    ],
+    "B04": [
+      null,
+      null,
+      "未見可判抓地/側滑情境"
+    ],
+    "B05": [
+      null,
+      null,
+      "4Hz不足判懸掛與重量轉移"
+    ],
+    "B06": [
+      1,
+      1,
+      "hit sim22.905–22.927s 21.11m/s一格變-0.06，硬停反彈"
+    ],
+    "B07": [
+      2,
+      2,
+      "hit sim23–26s 可倒車脫困，反應生硬"
+    ],
+    "B08": [
+      null,
+      null,
+      "僅單一紅色車種"
+    ],
+    "B09": [
+      2,
+      2,
+      "load 7–12/20–32s 上落車可完成，鏡頭急跳俯視"
+    ],
+    "C01": [
+      2,
+      2,
+      "fall 4–6/14–16s 面向目標，轉體偏整塊"
+    ],
+    "C02": [
+      2,
+      2,
+      "fall 5–6/14–16s 拳腳可辨，發力及支撐弱"
+    ],
+    "C03": [
+      null,
+      null,
+      "fall 接觸/落空距離無足夠逐格目視"
+    ],
+    "C04": [
+      2,
+      2,
+      "fall sim2.3–4.2s guard/dodge/counter可觸發，姿態制式"
+    ],
+    "C05": [
+      null,
+      null,
+      "fall 受擊力度方向無完整原速目視"
+    ],
+    "C06": [
+      2,
+      2,
+      "fall 7–11/17–18s NPC倒地起身可見，落地突兀"
+    ],
+    "C07": [
+      null,
+      null,
+      "fall 22s後輸入分叉，取消及同條件NPC反應未證"
+    ],
+    "D01": [
+      null,
+      null,
+      "gait有跟隨，手動環視不足"
+    ],
+    "D02": [
+      null,
+      null,
+      "street 車頭跟隨，手動觀察回正不足"
+    ],
+    "D03": [
+      2,
+      2,
+      "load 7–32/street 31–40 俯視交接可用，樹冠遮擋"
+    ],
+    "D04": [
+      null,
+      null,
+      "桌面觸控模擬，死區及真多點觸控未證"
+    ],
+    "D05": [
+      3,
+      3,
+      "CSV同1–2個60Hz frame見pose/速度反應，4Hz僅粗查畫面"
+    ],
+    "E01": [
+      3,
+      3,
+      "gait/fall人物比例可辨，關節偏硬"
+    ],
+    "E02": [
+      2,
+      2,
+      "gait/load衣髮皮膚基礎受光，細節有限"
+    ],
+    "E03": [
+      null,
+      null,
+      "4Hz及視角不足判腳底陰影"
+    ],
+    "E04": [
+      null,
+      null,
+      "未見創角對照"
+    ],
+    "F01": [
+      3,
+      3,
+      "10段CSV p95 17.5–18.6ms、max28.1ms，僅桌面短片"
+    ],
+    "F02": [
+      null,
+      null,
+      "無20分鐘/恢復片"
+    ],
+    "F03": [
+      null,
+      null,
+      "無實體iPhone Safari"
+    ]
+  },
+  "decision": "兩邊同級。gait 片頭相差約半秒，對齊後 heading/camera 相同，沒有更自然、易控或有重量的證據。fall 約22秒後 A 跑離、T 留戰，無法比較。下一步查承重、硬停、車門和近身接觸。",
+  "note": "Lead transcription, condensed wording. Experimental ratings from 1× browser playback, 4 Hz visual analysis and CSV. No complete human real-time viewing. Formal acceptance UNVERIFIED for all 37 items."
+}

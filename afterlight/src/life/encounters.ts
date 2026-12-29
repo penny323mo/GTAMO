@@ -11,8 +11,14 @@ type Player=Vec3&{yaw:number;speed?:number}
 type Person=Pick<Resident,'id'|'x'|'y'|'z'|'yaw'|'variant'|'visible'|'activity'>
 export type EncounterInput={talk?:boolean;punch?:boolean;kick?:boolean;dodge?:boolean;counter?:boolean;guard?:boolean;yaw?:number;attackYaw?:number;stance?:Person;follow?:{who:Person;yaw:number}}
 export type EncounterImpact=Vec3&{id:number;item:string;kind:'bin'|'crate'|'can';speed:number;impulse:number}
-export type EncounterOptions={physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void}
+export type EncounterOptions={physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
+// An actual health transition. The HUD persists a single target, and
+// impactFrame also includes successful blocks. Neither is a damage event.
+export type DamageImpact={
+ id:number;kind:HitKind|'reply';amount:number;down:boolean;toHero:boolean;offhand:boolean;bodyHook:boolean
+ x:number;y:number;z:number;dx:number;dz:number;point?:Vec3
+}
 type Feedback={id:number;kind:HitKind;damage:number;down:boolean;chain:number;frames:number}
 export type EncounterHUD={
   impact?:Feedback
@@ -75,7 +81,9 @@ class Encounters{
   private message=''
   private messageTicks=0
   private readonly kickScale:()=>number
-  constructor({physics,notice,kickScale}:EncounterOptions){
+  private readonly damage?:EncounterOptions['onDamage']
+  constructor({physics,notice,kickScale,onDamage}:EncounterOptions){
+    this.damage=onDamage
     this.sight=physics;this.notice=notice;this.kickScale=kickScale??(()=>1)
   }
   private clear(a:Vec3,b:Vec3,h=1.17){
@@ -169,7 +177,17 @@ class Encounters{
     const aim=yaw===undefined?undefined:{yaw,target:this.select(p,people,key&button.kick?'kick':'strike',yaw,true)}
     this.buffered={key,who,early,aim}
   }
-  private hurt(p:Player,n:Person,damage:number,kind:HitKind){
+  private wound(p:Player,n:Person,amount:number,kind:DamageImpact['kind'],down:boolean,point?:Vec3){
+    if(!this.damage||amount<=0)return
+    const toHero=kind==='reply',who=toHero?p:n,from=point??(toHero?n:p)
+    const dx=who.x-from.x,dz=who.z-from.z,length=Math.hypot(dx,dz)
+    this.damage({id:n.id,kind,amount,down,toHero,point,x:who.x,y:who.y,z:who.z,
+      dx:length>.01?dx/length:Math.sin(from===n?n.yaw:p.yaw),
+      dz:length>.01?dz/length:Math.cos(from===n?n.yaw:p.yaw),
+      offhand:kind==='counter'||kind!=='throw'&&!toHero&&!!this.move?.offhand,
+      bodyHook:kind==='strike'&&!!this.move?.bodyHook})
+  }
+  private hurt(p:Player,n:Person,damage:number,kind:HitKind,point?:Vec3){
     const old=this.others.get(n.id)
     if(old?.hp===0)return
     const hp=Math.max(0,(old?.hp??health)-damage)
@@ -186,6 +204,7 @@ class Encounters{
     this.last=kind==='throw'||hp===0?undefined:{who:n,left:54,chain,fists,offhand:!!this.move?.offhand}
     this.victim=n
     this.hud.impact={id:n.id,kind,chain,damage:(old?.hp??health)-hp,down:hp===0,frames:hp===0?53:38}
+    this.wound(p,n,this.hud.impact.damage,kind,!hp,point)
     if(!hp)this.say('對方倒地',49)
   }
   private projectiles(p:Player,people:readonly Person[]){
@@ -194,7 +213,7 @@ class Encounters{
       const hit=this.impacts.get(n.id)
       if(!hit||!available(n)||this.others.get(n.id)?.hp===0||distance(n,hit)>.86||hit.y<n.y-.09||hit.y>n.y+1.95||!this.clear(p,n))continue
       this.chat=undefined
-      this.hurt(p,n,Math.min(28,Math.round(6+.38*hit.impulse)),'throw')
+      this.hurt(p,n,Math.min(28,Math.round(6+.38*hit.impulse)),'throw',hit)
       if(!this.hud.impact?.down)this.say(distance(p,n)>4.8?'街坊：喂，睇住嚟掟呀！':'街坊：做咩掟我呀？')
     }
     this.impacts.clear()
@@ -392,7 +411,9 @@ class Encounters{
     this.counter=undefined;this.focus=undefined
     this.last=undefined;this.buffered=undefined
     this.grace=25
-    this.hud.hp=Math.max(0,this.hud.hp-moves.reply[4])
+    const before=this.hud.hp
+    this.hud.hp=Math.max(0,before-moves.reply[4])
+    this.wound(p,n,before-this.hud.hp,'reply',!this.hud.hp)
     if(this.hud.hp===0){
       for(const other of this.others.values())if(other.hostile)this.release(other)
       this.move=start('down',p.yaw);this.playerPose=sample(this.move)

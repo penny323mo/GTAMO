@@ -86,12 +86,14 @@ export class ChaseCamera {
   private clearTime=0
   private drag=0
   private guided=false
+  private duelSide=0
   private readonly guideEye={x:0,y:0,z:0}
   private readonly ahead={x:0,y:0,z:0}
 
   reset(){
     this.arm=this.drag=this.clearTime=this.angularSpeed=0
     this.guided=this.safe=false
+    this.duelSide=0
   }
 
   private select(items:readonly Obstacle[],p:Target){
@@ -160,6 +162,53 @@ export class ChaseCamera {
     return this.yaw
   }
 
+  // A safe player silhouette can still leave the other fighter hidden
+  // behind a shop column. Prefer a nearby bearing on the same shoulder
+  // with both sightlines clear. This is only an orbit request; the regular
+  // swept lens, near plane and player framing checks still own the result.
+  private duel(p:Target,other:Readonly<Vec3>,yaw:number,elevation:number,arm:number,
+    normal:number,low:number,high:number,radius:number,profile:number,horizontal:number){
+    if(!this.nearby.length)return yaw
+    const dx=other.x-p.x,dz=other.z-p.z
+    const bearing=Math.atan2(dx,dz),delta=angle(profile-bearing)
+    const sign=delta<0?-1:1
+    const range=arm*Math.cos(elevation),y=normal+arm*Math.sin(elevation)
+    const eye=this.guideEye
+    const clear=(a:number)=>{
+      const s=Math.sin(a),c=Math.cos(a)
+      const depth=arm+Math.cos(elevation)*(dx*s+dz*c)-(other.y+1.86-normal)*Math.sin(elevation)
+      if(Math.abs(dx*c-dz*s+.39)+.24>horizontal*.94*depth)return false
+      eye.x=p.x-.39*c-range*s;eye.y=y;eye.z=p.z+.39*s-range*c
+      for(const box of this.nearby){
+        if(intersects(box,eye,p,low,high,.15)||
+          intersects(box,eye,other,other.y+.04,other.y+1.83,.18)||
+          intersects(box,eye,eye,y,y,Math.max(radius,.18)))return false
+      }
+      for(const box of this.branches)if(intersects(box,eye,eye,y,y,radius))return false
+      return true
+    }
+    if(!this.duelSide&&clear(profile))return yaw
+    for(const side of this.duelSide?[this.duelSide]:[sign,-sign]){
+      for(let d=Math.abs(delta);d>.46;d-=.04){
+        const a=bearing+side*d
+        if(clear(a)){
+          if(side!==sign)this.duelSide=side
+          // Refine the first opening so that a slow step along a column
+          // doesn't make the camera turn in discrete angular steps.
+          if(d===Math.abs(delta))return a
+          let lo=d,hi=Math.min(Math.abs(delta),d+.04)
+          for(let i=0;i<5;i++){
+            const mid=(lo+hi)*.5
+            if(clear(bearing+side*mid))lo=mid
+            else hi=mid
+          }
+          return bearing+side*lo
+        }
+      }
+    }
+    return yaw
+  }
+
   update(camera:PerspectiveCamera,focus:Vector3,p:Target,look:FramedLook,scale:number,items:readonly Obstacle[],elapsed:number,manual=false){
     const changed=items!==this.source
     this.select(items,p)
@@ -191,22 +240,25 @@ export class ChaseCamera {
     const resting=warm&&!changed&&!drag&&movement<.0001&&far===this.lastReach
     this.lastReach=far
     this.still=resting?this.still+dt:0
-    const automatic=this.guided&&dt>0
+    const opponent=manual?undefined:look.opponent
+    if(!opponent)this.duelSide=0
+    const automatic=this.guided&&dt>0&&!opponent
     const settled=automatic&&this.still>.5&&Math.abs(this.arm-this.guideArm)<.001&&
       Math.abs(this.angularSpeed)<.02&&this.arm<=far+.001&&this.arm>=near
     const elevation=Math.atan2(Math.sin(look.pitch)+.08,Math.cos(look.pitch))
-    const requested=settled?this.yaw:automatic?
+    const requested=opponent?this.duel(p,opponent,look.yaw,elevation,far,normal,low,high,radius,look.profile??look.yaw,tangent*camera.aspect):
+      settled?this.yaw:automatic?
       this.guide(p,look.yaw,dt,far,near,normal,elevation,low,high,radius):look.yaw
     const input=look.returnTo??look
     this.lastX=p.x;this.lastZ=p.z;this.lastYaw=input.yaw;this.lastPitch=input.pitch
-    const turn=(manual&&!look.returnTo?9.2:turnRate)*dt
+    const turn=(manual&&!look.returnTo?9.2:opponent&&requested!==look.yaw?3.7:turnRate)*dt
     const offset=angle(requested-this.yaw)
     // Velocity and acceleration limits are in radians per second and per
     // second squared. The tested sweep below still has the final say.
     const limit=Math.min(2.42,1.13+2.9*Math.abs(angle(this.yaw-look.yaw)))
     const demand=clamp(offset*14,-limit,limit)
     const velocity=automatic&&!settled?this.angularSpeed+clamp(demand-this.angularSpeed,-dt*22,dt*22):0
-    const wanted=warm?this.yaw+(automatic?velocity*dt:clamp(offset,-turn,turn)):look.yaw
+    const wanted=warm?this.yaw+(automatic?velocity*dt:clamp(offset,-turn,turn)):requested
     const tilt=warm?this.pitch+clamp(look.pitch-this.pitch,-3*dt,3*dt):look.pitch
     const start=automatic?this.arm+clamp(this.guideArm-this.arm,-1.8*dt,1.8*dt):warm?Math.min(this.arm+dt*3.2,far):far
     const end=warm?Math.max(this.arm-dt*7,near):near
@@ -268,6 +320,7 @@ export class ChaseCamera {
       last.set(eye.x,eye.y,eye.z)
       focus.set(goal.x,y,goal.z)
       if(goal.x!==x||goal.z!==z)focus.sub(last).setLength(arm).add(last)
+      if(opponent&&requested!==look.yaw)look.resolved?.(Math.atan2(focus.x-last.x,focus.z-last.z))
       camera.lookAt(focus);camera.updateMatrixWorld()
       return true
     }

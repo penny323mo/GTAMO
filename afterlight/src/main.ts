@@ -147,7 +147,9 @@ class Game {
   private fovLift=0
   support=new VehicleSupport()
   private dynamics=profile.vehicle
-  roadDriver=this.dynamics==='articulated'?new StreetDrive(this.support,'articulated'):
+  roadDriver=this.dynamics==='manifold'?new StreetDrive(this.support,'manifold'):
+    this.dynamics==='exchange'?new StreetDrive(this.support,'exchange'):
+    this.dynamics==='articulated'?new StreetDrive(this.support,'articulated'):
     this.dynamics==='compliant'?new StreetDrive(this.support,'compliant'):
     this.dynamics==='crush'?new StreetDrive(this.support,'crush'):
     this.dynamics==='sprung'?new StreetDrive(this.support,'sprung'):
@@ -176,14 +178,15 @@ class Game {
     this.session=session
     this.hero=hero
     const motion=profile.motion
-    if(motion==='A'||motion==='B'||motion==='C'||motion==='D'||motion==='E'||motion==='F'||motion==='G')hero.setLocomotion(motion)
+    if(motion==='A'||motion==='B'||motion==='C'||motion==='D'||motion==='E'||motion==='F'||motion==='G'||motion==='H')hero.setLocomotion(motion)
     this.fitPerson()
     this.pools=new ContactPools(view.scene)
     this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
     this.sky=new Sky(view.scene)
     // Compare the same street and skeleton using an explicit source. Fault
     // injection is restricted to a diagnostic session and reports invalid.
-    let exchange:NpcImpactOptions={floorTake:true}
+    const strike=params.get('strike')
+    let exchange:NpcImpactOptions={floorTake:true,strikeSource:strike==='cmu'?'cmu':'prior'}
     if(this.debug){
       const mode=params.get('combat')
       const floor=params.get('fall')??mode
@@ -200,8 +203,12 @@ class Game {
         sequence:params.get('sequence')==='prior'?'prior':'recorded',
         sequenceData:params.get('sequence')==='invalid'?{}:undefined,
         data:mode==='invalid'?{jab:new Int16Array(),knockback:new Int16Array()}:undefined,
-        onSample:sample,onSequenceSample:sample}
+        strikeSource:strike==='cmu'||strike==='invalid'?'cmu':strike==='disabled'?'disabled':'prior',
+        strikeData:strike==='invalid'?{}:undefined,
+        onSample:sample,onSequenceSample:sample,onStrikeSample:sample,onResponseSample:sample}
     }
+    const response=params.get('response')
+    exchange.response=response==='load'||response==='disabled'?response:'prior'
     exchange.floorObstacles=()=>this.zone?.obstacles??[]
     this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor),exchange)
     if(!lab){
@@ -210,10 +217,18 @@ class Game {
         const v=this.zone?.data
         return !!v&&surface(v.district,v.altitude,x,z,y).kind==='sea'
       },notice)
+      this.play.blood.enabled=params.get('blood')!=='off'
       if(data.scenery){
         this.waterfront=new Waterfront(data.scenery,kernel,materials,new Set(this.play.props.items.map(p=>p.id)))
         this.session?.restoreOwner(this.waterfront.roma.parked)
         this.parking=new Set([...this.waterfront.roma.parked.colliders,...this.waterfront.yards.buses.map(b=>b.solid)])
+        if(this.roadDriver?.exchange){
+          this.physics.parkingClear=this.life.parkingClear
+          this.physics.onParkingShift=(seed,box)=>{
+            this.life!.shiftCurb(seed,box)
+            if(this.zone)this.zone.obstacles=this.zone.obstacles.slice()
+          }
+        }
         const refresh=()=>{
           const zone=this.zone!
           // The camera caches a spatial index by array identity.
@@ -621,15 +636,17 @@ class Game {
     if(curb)this.pools.atBody(curb.motor,night>.32)
     this.life?.draw(camera,this.age,night,this.pools)
     this.play?.props.presentImpact()
+    this.play?.blood.draw(elapsed)
     this.pools.street(this.zone!.street,this.zone!.block.shops,this.zone!.block.colliders,this.focus)
     this.pools.end()
     this.zone!.update(camera.position,night,this.wet)
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
     if(!this.prepared&&!lab){
-      this.pools.prepareDusk(()=>prepareArrivalView(this.view,this.focus,()=>{
+      const prepare=()=>prepareArrivalView(this.view,this.focus,nearCars=>{
         this.life?.draw(camera,this.age,night)
-        this.zone?.roma?.parked.update(camera.position,night,this.wet)
-      },this.waterfront?.roma.parked.driveSample(true)))
+        this.zone?.roma?.parked.update(camera.position,night,this.wet,nearCars)
+      },this.waterfront?.roma.parked.driveSample(true))
+      this.pools.prepareDusk(()=>this.play?this.play.blood.prepare(prepare):prepare())
       this.prepared=true
       // Shadow maps and render statistics are scoped to a display frame.
       // Only a second, full draw may release the loading overlay.
@@ -670,14 +687,14 @@ class Game {
       const resident=id===undefined?undefined:this.life?.residentModel(id)
       const contact=resident&&id!==undefined?strikeProbe(this.hero,resident,this.play?.encounters.playerPose,
         this.play?.encounters.npcPose(id)):undefined
-      output.textContent=JSON.stringify({mode:'street',contact,locomotion:{mode,clip,progress,influence,plant,pace:capturedPace?'recorded':'direct',rootTake:p.travel.clip,rootTime:p.travel.phase},exchange:{floor:this.floorStatus,status:this.play?.captures,sequence:this.play?.sequenceStatus,samples:this.samples},figure:this.hero.finish,look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
+      output.textContent=JSON.stringify({mode:'street',contact,locomotion:{mode,clip,progress,influence,plant,pace:capturedPace?'recorded':'direct',rootTake:p.travel.clip,rootTime:p.travel.phase},blood:this.play?.blood.stats,exchange:{floor:this.floorStatus,response:this.life?.exchange?.response,status:this.play?.captures,sequence:this.play?.sequenceStatus,strike:this.play?.strikeStatus,samples:this.samples},figure:this.hero.finish,look:this.hero.look,visibleCuts:this.hero.visibleCuts,people,parts:this.hero.partCount,joints:this.hero.jointCount,
         speed:a.speed,action:driving?'drive':p.action,phase:this.hero.motion.phase,x:a.x,y:a.y,z:a.z,yaw,heading:a.yaw,frame:this.frames,zoneId:this.zone!.data.id,retained:!!this.zone!.resident,roma:!!this.zone!.roma,ground:p.ground,
         boarding:driving?this.boarding?.progress:undefined,disembark:this.exiting?.progress,
         doorFrame:doorFrame(this.hero,this.life?.root,this.life?.pulling,this.exiting??this.boarding),
         fieldOfView:camera.fov,orbit:driving?{yaw:ctrl.orbit.yaw,pitch:ctrl.orbit.pitch,active:ctrl.orbit.active}:undefined,
         camera:camera.position.toArray(),safeCamera:driving?this.carCamera.safe:this.chase.safe,target:this.focus.toArray(),backend:this.view.backend,
         service:this.session?.state(driving,this.curbSeed),life:this.life?.stats??null,streetPlay:this.play?.diagnostics(driving,this.doorMotion)??null,age:this.age,drive:driving?.kind??null,
-        dynamics:driving?.ride?{model:this.dynamics,body:this.bodyTilt,contact:driving.ride.contact?{...driving.ride.contact.diagnostics}:undefined,u:driving.ride.u,v:driving.ride.v,yawRate:driving.ride.r,steer:driving.ride.steer,heights:[...driving.ride.heights]}:undefined,
+        dynamics:driving?.ride?{model:this.dynamics,body:this.bodyTilt,parkedImpact:this.roadDriver?.exchange?.last,contact:driving.ride.contact?{...driving.ride.contact.diagnostics}:undefined,u:driving.ride.u,v:driving.ride.v,yawRate:driving.ride.r,steer:driving.ride.steer,heights:[...driving.ride.heights]}:undefined,
         draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
         geo:renderer.info.memory.geometries,textures:renderer.info.memory.textures,clock:this.hour,wet:this.wet})
     }

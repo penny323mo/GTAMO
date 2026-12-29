@@ -83,12 +83,12 @@ function sweep(a:Body,from:Position,b:Body,car?:TrafficCar):Hit|undefined {
   return {t:Math.max(0,enter-.008/Math.max(.008,Math.hypot(dx,dz))),nx,nz,body:b,car}
 }
 
-export function contacts(sim:Traffic,parked:readonly ParkedVehicle[],walker:Walker,drive:Driver|undefined,from:Position,former:readonly Walker[]=[]){
+export function contacts(sim:Traffic,parked:readonly ParkedVehicle[],walker:Walker,drive:Driver|undefined,from:Position,former:readonly Walker[]=[],swept?:ReadonlySet<ParkedVehicle>){
   const a=drive??walker
   if(Math.abs(a.x-from.x)+Math.abs(a.z-from.z)<.000001)return
   let hit:Hit|undefined
   for(const car of parked) {
-    if(car===drive || car.seated)continue
+    if(car===drive || car.seated || swept?.has(car))continue
     const next=sweep(a,from,car)
     if(next && (!hit || next.t<hit.t))hit=next
   }
@@ -115,6 +115,10 @@ export function contacts(sim:Traffic,parked:readonly ParkedVehicle[],walker:Walk
     const impact=(p:Body)=>(Math.sin(p.yaw)*hit!.nx+Math.cos(p.yaw)*hit!.nz)*(p.speed??0)
     const lost=Math.max(0,impact(b)-impact(drive))
     const ride=drive.ride
+    if(ride?.exchange&&hit.car){
+      drive.speed=ride.exchange.traffic(ride,drive,hit.car,hit.t,hit.nx,hit.nz)
+      return {damage:applyImpact(drive,lost),car:hit.car}
+    }
     if(ride?.sprung)ride.sprung.traffic(ride,hit.t,drive.impact>0?0:lost,drive.yaw,hit.nx,hit.nz,b.kind)
     if(b.kind)damage=applyImpact(drive,lost)
     if(hit.car)hit.car.speed=0

@@ -1,0 +1,198 @@
+{
+  "clips": {
+    "gait": [
+      "labWalkF24/shuttle.mp4",
+      "labWalkG24/shuttle.mp4"
+    ],
+    "load": [
+      "doorOrigin24/transfer.mp4",
+      "doorEase24/transfer.mp4"
+    ],
+    "hit": [
+      "oldStroke24/crash.mp4",
+      "bodyStroke24/crash.mp4"
+    ],
+    "street": [
+      "trailCoil24/road.mp4",
+      "trailMount24/road.mp4"
+    ],
+    "fall": [
+      "fallAgainst24/grounding.mp4",
+      "fallSlide24/grounding.mp4"
+    ]
+  },
+  "recordings": {
+    "labWalkF24/shuttle.mp4": {
+      "build": "9e78c2695faf98520121",
+      "sha256": "f49854b302d2adcc14711c6ed7190826333cfad8f2c2ecd71f1193c52ec01f19",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "natural",
+      "mode": "F"
+    },
+    "labWalkG24/shuttle.mp4": {
+      "build": "9e78c2695faf98520121",
+      "sha256": "28aca2e75435bed26845b5ba5d4ed35de3d0f49f2cce1614fbe60fb86dc21ec8",
+      "engine": "chromium",
+      "trigger": "shuttle",
+      "figure": "natural",
+      "mode": "G"
+    },
+    "doorOrigin24/transfer.mp4": {
+      "build": "8c72d7fdb64c94c19192",
+      "sha256": "25916a6df6da3d1b53046d98f012729fe952ff3a9f421fab4cee9a23e051cd9e",
+      "engine": "chromium",
+      "trigger": "transfer",
+      "figure": "natural",
+      "mode": "F",
+      "car": "compliant"
+    },
+    "doorEase24/transfer.mp4": {
+      "build": "bc2ada34e72bafc36fba",
+      "sha256": "f880e22f207e360a8754504c93161fe17ee7d82156df36fa03a152ddd4bc49bd",
+      "engine": "chromium",
+      "trigger": "transfer",
+      "figure": "natural",
+      "mode": "F",
+      "car": "compliant"
+    },
+    "oldStroke24/crash.mp4": {
+      "build": "8c72d7fdb64c94c19192",
+      "sha256": "5052c4dc43a7b46da8b6cab4878b6f991a8e735221eff92db79f7729cc432d9b",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "natural",
+      "mode": "F",
+      "car": "compliant"
+    },
+    "bodyStroke24/crash.mp4": {
+      "build": "8c72d7fdb64c94c19192",
+      "sha256": "661f20a5773d6ee0235694ffcd79698b5426670802b60f7742190c7ca59fbfcd",
+      "engine": "chromium",
+      "trigger": "crash",
+      "figure": "natural",
+      "mode": "F",
+      "car": "articulated"
+    },
+    "trailCoil24/road.mp4": {
+      "build": "7a5bc2c891af0ac6ee4d",
+      "sha256": "74ebe8d92566d96afd76515e4e89532f756cd8eb0ad74f2a3daf789a9013c652",
+      "engine": "chromium",
+      "trigger": "road",
+      "figure": "natural",
+      "mode": "F",
+      "car": "compliant"
+    },
+    "trailMount24/road.mp4": {
+      "build": "7a5bc2c891af0ac6ee4d",
+      "sha256": "0fd3fc82498d24443ce454cfcebca8e18db6c525f2e8e69f1e892504db7794ef",
+      "engine": "chromium",
+      "trigger": "road",
+      "figure": "natural",
+      "mode": "F",
+      "car": "articulated"
+    },
+    "fallAgainst24/grounding.mp4": {
+      "build": "7a5bc2c891af0ac6ee4d",
+      "sha256": "fbe7ba6c478795bc508c4f9966ec13448e986cdca3d6515de250a19873f00f2f",
+      "engine": "chromium",
+      "trigger": "grounding",
+      "figure": "casual",
+      "mode": "F"
+    },
+    "fallSlide24/grounding.mp4": {
+      "build": "7a5bc2c891af0ac6ee4d",
+      "sha256": "0a148fb351f38ebaf09dcd3a6addd71f6e2b9db56eab30cfc579de06f848e2b5",
+      "engine": "chromium",
+      "trigger": "grounding",
+      "figure": "casual",
+      "mode": "F"
+    }
+  },
+  "blindAssignments": {
+    "onyx": {
+      "gait-A.mp4": [
+        "labWalkF24/shuttle.mp4",
+        "f49854b302d2adcc14711c6ed7190826333cfad8f2c2ecd71f1193c52ec01f19"
+      ],
+      "gait-T.mp4": [
+        "labWalkG24/shuttle.mp4",
+        "28aca2e75435bed26845b5ba5d4ed35de3d0f49f2cce1614fbe60fb86dc21ec8"
+      ],
+      "load-A.mp4": [
+        "doorOrigin24/transfer.mp4",
+        "25916a6df6da3d1b53046d98f012729fe952ff3a9f421fab4cee9a23e051cd9e"
+      ],
+      "load-T.mp4": [
+        "doorEase24/transfer.mp4",
+        "f880e22f207e360a8754504c93161fe17ee7d82156df36fa03a152ddd4bc49bd"
+      ],
+      "hit-A.mp4": [
+        "oldStroke24/crash.mp4",
+        "5052c4dc43a7b46da8b6cab4878b6f991a8e735221eff92db79f7729cc432d9b"
+      ],
+      "hit-T.mp4": [
+        "bodyStroke24/crash.mp4",
+        "661f20a5773d6ee0235694ffcd79698b5426670802b60f7742190c7ca59fbfcd"
+      ],
+      "street-A.mp4": [
+        "trailCoil24/road.mp4",
+        "74ebe8d92566d96afd76515e4e89532f756cd8eb0ad74f2a3daf789a9013c652"
+      ],
+      "street-T.mp4": [
+        "trailMount24/road.mp4",
+        "0fd3fc82498d24443ce454cfcebca8e18db6c525f2e8e69f1e892504db7794ef"
+      ],
+      "fall-A.mp4": [
+        "fallAgainst24/grounding.mp4",
+        "fbe7ba6c478795bc508c4f9966ec13448e986cdca3d6515de250a19873f00f2f"
+      ],
+      "fall-T.mp4": [
+        "fallSlide24/grounding.mp4",
+        "0a148fb351f38ebaf09dcd3a6addd71f6e2b9db56eab30cfc579de06f848e2b5"
+      ]
+    },
+    "jade": {
+      "gait-S.mp4": [
+        "labWalkF24/shuttle.mp4",
+        "f49854b302d2adcc14711c6ed7190826333cfad8f2c2ecd71f1193c52ec01f19"
+      ],
+      "gait-Y.mp4": [
+        "labWalkG24/shuttle.mp4",
+        "28aca2e75435bed26845b5ba5d4ed35de3d0f49f2cce1614fbe60fb86dc21ec8"
+      ],
+      "load-S.mp4": [
+        "doorOrigin24/transfer.mp4",
+        "25916a6df6da3d1b53046d98f012729fe952ff3a9f421fab4cee9a23e051cd9e"
+      ],
+      "load-Y.mp4": [
+        "doorEase24/transfer.mp4",
+        "f880e22f207e360a8754504c93161fe17ee7d82156df36fa03a152ddd4bc49bd"
+      ],
+      "hit-S.mp4": [
+        "oldStroke24/crash.mp4",
+        "5052c4dc43a7b46da8b6cab4878b6f991a8e735221eff92db79f7729cc432d9b"
+      ],
+      "hit-Y.mp4": [
+        "bodyStroke24/crash.mp4",
+        "661f20a5773d6ee0235694ffcd79698b5426670802b60f7742190c7ca59fbfcd"
+      ],
+      "street-S.mp4": [
+        "trailCoil24/road.mp4",
+        "74ebe8d92566d96afd76515e4e89532f756cd8eb0ad74f2a3daf789a9013c652"
+      ],
+      "street-Y.mp4": [
+        "trailMount24/road.mp4",
+        "0fd3fc82498d24443ce454cfcebca8e18db6c525f2e8e69f1e892504db7794ef"
+      ],
+      "fall-S.mp4": [
+        "fallAgainst24/grounding.mp4",
+        "fbe7ba6c478795bc508c4f9966ec13448e986cdca3d6515de250a19873f00f2f"
+      ],
+      "fall-Y.mp4": [
+        "fallSlide24/grounding.mp4",
+        "0a148fb351f38ebaf09dcd3a6addd71f6e2b9db56eab30cfc579de06f848e2b5"
+      ]
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {ParkingImpact,skinOnly} from './parking-impact.ts'
 import {CompliantContact} from './compliant-contact.ts'
 import {SprungMass} from './sprung-mass.ts'
 import {AxleBody,saloon,shaft} from './axle-dynamics.ts'
@@ -84,8 +85,12 @@ export class StreetDrive {
   private readonly yielding:boolean
   private readonly compliant:boolean
   private readonly articulated:boolean
-  constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'){
-    this.articulated=mode==='articulated'
+  readonly exchange?:ParkingImpact
+  private readonly manifold:boolean
+  constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'|'exchange'|'manifold'){
+    this.manifold=mode==='manifold'
+    if(mode==='exchange'||this.manifold)this.exchange=new ParkingImpact()
+    this.articulated=mode==='articulated'||!!this.exchange
     this.support=support;this.compliant=mode==='compliant'||this.articulated
     this.yielding=mode==='crush'||this.compliant
     this.sprung=mode==='sprung'||this.yielding
@@ -94,19 +99,21 @@ export class StreetDrive {
       clearTurn?:(v:Motor,yaw:number)=>boolean){
     if(Math.abs(dt-1/60)>1e-8)throw Error('車輛物理需要固定 60 Hz 步進')
     if(m.ride!==this.body||Math.abs(m.y-this.body.y)>.75||Math.hypot(m.x-this.lastX,m.z-this.lastZ)>2){
-      this.constrained=false
+      this.constrained=false;this.exchange?.reset()
       const b=this.body=m.ride=new AxleBody()
       if(this.sprung)b.sprung=new SprungMass(this.yielding,this.articulated?{physics,m}:undefined)
       if(this.compliant)b.contact=new CompliantContact()
+      if(this.exchange)b.exchange=this.exchange
       b.y=m.y;b.u=m.speed;b.steer=m.steer;b.spin=m.distance/b.radius;b.travel.fill(m.distance)
-    }else if(Math.abs(m.speed-this.body.u)>.001||Math.abs(m.yaw-this.lastYaw)>.001||
-        Math.hypot(m.x-this.lastX,m.z-this.lastZ)>.001){
+    }else if(!this.exchange?.accepted(m)&&(Math.abs(m.speed-this.body.u)>.001||Math.abs(m.yaw-this.lastYaw)>.001||
+        Math.hypot(m.x-this.lastX,m.z-this.lastZ)>.001)){
       // Traffic and MarineMotion may reject or shorten the previous move.
       // Never restore rejected velocity or a stale yaw on the next tick.
       this.body.u=m.speed;this.body.v=this.body.r=this.body.throttle=0
       this.body.contact?.cancel()
     }
     const b=this.body
+    this.exchange?.advance(physics,m,dt,clamp(this.wet,0,1))
     this.support.tyreHeights(m,view,b)
     const max=.59/(1+.071*Math.abs(b.u))
     const steer=stickSteering('car',b.base,max,b.u,b.steer,cmd.right??0,dt)
@@ -117,10 +124,13 @@ export class StreetDrive {
     this.constrained=!!(this.constrained&&predicted&&clearTurn&&!clearTurn(m,m.yaw+predicted))
     m.steer=b.steer=this.constrained?0:steer
     const request=shaft(b,cmd,dt,m.damage,m.limping)
-    if(m.limping&&m.impact>0&&!cmd.forward)request.braking=true
+    if((m.limping&&m.impact>0||this.exchange?.recovering)&&!cmd.forward)request.braking=true
     const grade=b.advance(request,1.04-.49*clamp(this.wet,0,1),dt)
     b.contact?.step(b,m.x,m.z,m.yaw,dt)
-    if(m.limping)b.u=clamp(b.u,-2.5,4)
+    // A damaged powertrain limits engine torque, never the momentum
+    // exchanged with the other body. Let the tyres stop the wreck first.
+    if(this.exchange?.recovering&&b.u===0)this.exchange.recovering=false
+    if(m.limping&&!this.exchange?.recovering)b.u=clamp(b.u,-2.5,4)
     let turn=b.r*dt
     if(turn&&clearTurn&&!clearTurn(m,m.yaw+turn)){
       // A blocked parking turn must not accumulate the sideways velocity
@@ -133,8 +143,15 @@ export class StreetDrive {
     const step=b.u*dt
     const delta={x:dx,y:step*grade,z:dz}
     const actual=physics.move(m,delta,undefined,{width:m.width,length:m.length,
-      yaw:m.yaw+turn,fromYaw:m.yaw,grade})
-    const lost=resolveSweep(b,mid,m.width,m.length,dx,dz,actual,dt,m.x,m.z)
+      yaw:m.yaw+turn,fromYaw:m.yaw,grade,witness:!!this.exchange})
+    let transfer:number|undefined
+    if(actual.strike&&this.exchange&&!actual.turnBlocked){
+      const fraction=clamp(Math.hypot(actual.x,actual.z)/(Math.hypot(dx,dz)||1),0,1)
+      if(this.manifold&&skinOnly(m,actual.strike.box,dx,dz,turn)){
+        b.normalImpulse=0;b.sprung!.accept(fraction);transfer=0
+      }else transfer=this.exchange.hit(b,actual.strike,mid,m.x+actual.x,m.z+actual.z,fraction)
+    }
+    const lost=transfer??resolveSweep(b,mid,m.width,m.length,dx,dz,actual,dt,m.x,m.z)
     if(lost>0)applyImpact(m,lost)
     m.x+=actual.x;m.z+=actual.z
     if(!actual.turnBlocked)m.yaw=wrap(m.yaw+turn)
