@@ -1,0 +1,65 @@
+{
+  "clips": {
+    "turn": [
+      "matchN40/pivot.mp4",
+      "matchP40/pivot.mp4"
+    ]
+  },
+  "recordings": {
+    "matchN40/pivot.mp4": {
+      "build": "db817eb1f5c0261d47e1",
+      "sha256": "05d88143fd7b2aac5965995bba5c2962d300506a3acf16913b703513387992f5",
+      "engine": "chromium",
+      "trigger": "pivot",
+      "figure": "natural",
+      "mode": "N",
+      "events": 38,
+      "seconds": 33.911,
+      "videoSeconds": 37.6,
+      "p95": 17.3,
+      "p99": 18.2,
+      "worst": 20.8,
+      "unsafe": 0,
+      "gameManifest": "da3f317f9d5df3a437bfc0583d9cd6c85ae1f098d59b15b560343348657640a2"
+    },
+    "matchP40/pivot.mp4": {
+      "build": "db817eb1f5c0261d47e1",
+      "sha256": "da40c8a79c21b23e72fe3dcd2e0bd0cf470c1f8aa5015ef973ce404d0187843e",
+      "engine": "chromium",
+      "trigger": "pivot",
+      "figure": "natural",
+      "mode": "P",
+      "events": 38,
+      "seconds": 33.857,
+      "videoSeconds": 37.12,
+      "p95": 18,
+      "p99": 18.6,
+      "worst": 20.9,
+      "unsafe": 0,
+      "gameManifest": "da3f317f9d5df3a437bfc0583d9cd6c85ae1f098d59b15b560343348657640a2"
+    }
+  },
+  "blindAssignments": {
+    "harbor40": {
+      "J.mp4": [
+        "matchN40/pivot.mp4",
+        "05d88143fd7b2aac5965995bba5c2962d300506a3acf16913b703513387992f5"
+      ],
+      "R.mp4": [
+        "matchP40/pivot.mp4",
+        "da40c8a79c21b23e72fe3dcd2e0bd0cf470c1f8aa5015ef973ce404d0187843e"
+      ]
+    },
+    "reef40": {
+      "P.mp4": [
+        "matchP40/pivot.mp4",
+        "da40c8a79c21b23e72fe3dcd2e0bd0cf470c1f8aa5015ef973ce404d0187843e"
+      ],
+      "S.mp4": [
+        "matchN40/pivot.mp4",
+        "05d88143fd7b2aac5965995bba5c2962d300506a3acf16913b703513387992f5"
+      ]
+    }
+  },
+  "note": "羅馬街同一建置 db817eb1f5c0261d47e1，N 與 P 各 38 個輸入事件，五次靜止反向啟動 P。兩人九項均判同分。並排片左側略過選單 12 格，只供定位，盲審為兩條原速原片。上次 r21 只覆核七項，本次多覆核跑步及跳躍樣本，增加覆蓋不可算作改善。轉身中途出招及加速的交接另於 d3337c4660d8a2e91f82 修正，不沿用此評分驗收。P 留作實驗，未設為預設。"
+}

@@ -59,6 +59,7 @@ Walk, brisk walk, jog and run from 07_09, 07_12, 16_35, 16_36, 16_45 and 16_46.
 Faster paired strides from 78_12 and 78_06.
 90-degree walk, jog and run turns from 16_27, 16_29, 16_41, 16_44, 16_51 and 16_53.
 Walk and run starts and stops from 104_19, 104_53, 16_33 and 127_20.
+Standing half-turn and support changes from 143_32 (frames 336–500).
 Run Jump Over excerpts from 127_25, 127_26, 127_27 and 127_28.
 Punch, counter and kick balance from 143_23 and 143_24.
 Selections retargeted, phase aligned, resampled and adapted for GTAmo.

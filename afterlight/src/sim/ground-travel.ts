@@ -1,3 +1,4 @@
+import {pivotFraction,pivotSeconds} from './pivot-arc.ts'
 import {rootSpeed} from './pace-keys.ts'
 
 type Action=keyof typeof rootSpeed
@@ -36,9 +37,16 @@ export class GroundTravel {
  private aimX=0
  private aimZ=0
  private blend=0
+ private pivotX=0
+ private pivotZ=0
+ private pivotOrigin=0
+ private pivotAngle=0
+ get pivotYaw(){return this.pivoting?this.pivotOrigin+this.pivotAngle*pivotFraction(this.phase):undefined}
+ get pivoting(){return !!(this.pivotX||this.pivotZ)}
 
  reset(){
    this.clip=undefined
+   this.pivotX=this.pivotZ=0
    this.elapsed=this.phase=this.duration=this.target=this.blend=0
    this.x=this.z=0
  }
@@ -48,10 +56,35 @@ export class GroundTravel {
    this.duration=seconds
    this.startX=x;this.startZ=z
  }
- solve(x:number,z:number,dx:number,dz:number,dt:number){
+ solve(x:number,z:number,dx:number,dz:number,dt:number,pivotFrom?:number){
    const v=Math.hypot(x,z),goal=Math.hypot(dx,dz)
    const wanted=goal>1e-5
    const ux=wanted?dx/goal:0,uz=wanted?dz/goal:0
+   // The 143_32 turn has two small support exchanges before push-off.
+   // Keep every displacement on the normal swept path, including tick one.
+   // Compare against the original ray so slow changes of mind can cancel too.
+   if(this.pivoting&&(pivotFrom===undefined||ux*this.pivotX+uz*this.pivotZ<.94))this.reset()
+   else if(pivotFrom!==undefined&&wanted&&v<.1&&!this.pivoting&&(!this.clip||stopping(this.clip))&&
+       ux*Math.sin(pivotFrom)+uz*Math.cos(pivotFrom)<-.68){
+     this.begin('B1',pivotSeconds,x,z)
+     const delta=Math.atan2(ux,uz)-pivotFrom
+     this.pivotOrigin=pivotFrom
+     this.pivotAngle=Math.atan2(Math.sin(delta),Math.cos(delta))
+     this.pivotX=ux;this.pivotZ=uz
+   }
+   if(this.pivoting){
+     const t=this.elapsed+dt*.5,blend=clamp((t-.20)/(this.duration-.20))
+     const load=Math.min(goal,mix(.14,.32,clamp(t/.20)))
+     const speed=mix(load,goal,blend*blend*(3-2*blend))
+     this.x=ux*speed;this.z=uz*speed
+     this.aimX=ux;this.aimZ=uz;this.target=goal
+     this.elapsed+=dt;this.phase=clamp(this.elapsed/this.duration)
+     if(this.phase===1){
+       this.clip=undefined
+       this.pivotX=this.pivotZ=0
+     }
+     return
+   }
    const same=ux*this.aimX+uz*this.aimZ
    const facing=v>.001?(ux*x+uz*z)/v:1
    const speed=v>2.85||goal>2.85

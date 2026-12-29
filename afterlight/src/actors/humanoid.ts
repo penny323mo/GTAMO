@@ -624,7 +624,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     }
     if(native&&!src.landing){
       const returning=src===source&&vault?.flying
-      authorClock(src.motion,returning?{...state,phase:0}:state,root,legRatio,player.measuredSteps,player.loadedSteps,player.racing,player.contactGraph,player.pivotSteps)
+      authorClock(src.motion,returning?{...state,phase:0}:state,root,legRatio,player.measuredSteps,player.loadedSteps,player.racing,player.contactGraph,player.pivotSteps,player.pivot)
       if(returning)direct!.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
     }
     else{
@@ -637,7 +637,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       if(player.mode==='D'&&state.action==='idle'&&state.ground&&src.motion.moving)gatherCapture(src.motion)
       src.pose(state)
       if(native&&!src.landing){
-        authorClock(src.motion,{...state,phase:0},root,legRatio,player.measuredSteps,player.loadedSteps,player.racing,player.contactGraph,player.pivotSteps)
+        authorClock(src.motion,{...state,phase:0},root,legRatio,player.measuredSteps,player.loadedSteps,player.racing,player.contactGraph,player.pivotSteps,player.pivot)
         direct??=new AuthorGround(root,legs)
         direct.resume(src.motion,state,player,links,hip,lastWorld,state.time-last.time)
       }

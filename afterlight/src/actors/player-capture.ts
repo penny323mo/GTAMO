@@ -1,6 +1,8 @@
 import {Quaternion,Vector3} from 'three'
 import {captureJoints,movementTakes} from './player-takes.ts'
 import {transferTakes} from './transfer-takes.ts'
+import {PivotMotion} from './pivot-motion.ts'
+import {pivotTakes} from './pivot-takes.ts'
 import {cornerTakes} from './corner-takes.ts'
 import {cmuTakes} from './cmu-takes.ts'
 import {steps} from './cmu-blend.ts'
@@ -8,12 +10,12 @@ import {authorParents,authorTakes} from './author-takes.ts'
 import type {Motion} from './locomotion.ts'
 import type {PersonState} from './person.ts'
 
-const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L','M','N'] as const
+const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L','M','N','P'] as const
 export type LocomotionMode=typeof locomotionModes[number]
 export function isLocomotionMode(s:string|null):s is LocomotionMode{
  return locomotionModes.some(mode=>mode===s)
 }
-const takes={...movementTakes,...authorTakes,...cmuTakes,...transferTakes,...cornerTakes}
+const takes={...movementTakes,...authorTakes,...cmuTakes,...transferTakes,...cornerTakes,...pivotTakes}
 type Clip=keyof typeof takes
 type Key=typeof captureJoints[number]
 type Quats=Record<Key,Quaternion>
@@ -49,7 +51,7 @@ class Performance {
   this.position.set(source[a]+(source[b]-source[a])*f,source[a+1]+(source[b+1]-source[a+1])*f,
     source[a+2]+(source[b+2]-source[a+2])*f)
   if(mirror)this.position.x*=-1
-  const relative=key in authorTakes||key in cmuTakes||key in transferTakes||key in cornerTakes
+  const relative=key in authorTakes||key in cmuTakes||key in transferTakes||key in cornerTakes||key in pivotTakes
   // Neither native loop duplicates its first key. Distribute the remaining
   // offset equally over the adjacent two samples on each side of the seam.
   const seam=loop?.5*smooth(1-Math.min(frame,end-frame)/2):0
@@ -137,7 +139,9 @@ function isImpulse(k?:string):k is Impulse{
  * timeline. Only the immutable recording samples are shared. */
 export class PlayerCapture {
  mode:LocomotionMode='A'
- get weightedStops(){return this.mode==='N'}
+ private readonly pivotTake=new PivotMotion()
+ get pivot(){return this.mode==='P'?this.pivotTake:undefined}
+ get weightedStops(){return this.mode==='N'||this.mode==='P'}
  get pivotSteps(){return this.mode==='M'||this.weightedStops}
  get startingPivot(){
   if(!this.pivotSteps||this.clip!=='CMUStartWalk')return false
@@ -157,6 +161,7 @@ export class PlayerCapture {
  // An explicit window authorizes the ground solver to release a shoe
  // even while input is zero. Outside the take, return control to stride.
  support(side:'L'|'R'){
+  if(this.pivot?.active)return this.pivot.support(side)
   if(this.swingBrake)return (side==='R')!==this.swingBrake.mirror
   if(!this.loadedSteps||!this.lift||this.influence<.30)return
   const {id,mirror}=this.lift
@@ -195,6 +200,7 @@ export class PlayerCapture {
  private lift?:Lift
  private lastSpeed=0
  private turning?:{id:Clip;phase:number;time:number;mirror:boolean;rate:number;sign?:number}
+ private readonly pivotExit=new Performance()
  private readonly entry=new Performance()
  private readonly priorRoot=new Vector3()
  private readonly priorSpeed=new Vector3()
@@ -238,6 +244,7 @@ export class PlayerCapture {
   }
  }
  reset(){
+  this.pivotTake.reset()
   this.brakeRelease=-Infinity
   this.swingBrake=undefined
   this.lift=undefined;this.lastSpeed=0;this.releaseAt=-Infinity;this.stopShift=0
@@ -466,6 +473,27 @@ export class PlayerCapture {
    this.releaseAt=this.lastTime
    this.lift=undefined
   }
+  const pivot=this.pivot
+  if(pivot?.active){
+   if(pivot.age<=m.elapsed+.00001)this.entry.copy(this.outgoing)
+   this.lift=undefined;this.lastTime=m.time;this.lastSpeed=m.speed
+   this.clip='CMUPivot';this.progress=pivot.progress
+   const fade=smooth((.46-pivot.age)/.136),enter=smooth(pivot.age/.071)
+   this.influence=enter*fade
+   this.cue.sample(this.clip,this.progress,pivot.mirror)
+   this.cycle.mix(this.cue,fade)
+   if(enter<1)this.cycle.mix(this.entry,1-enter)
+   return
+  }
+  if(pivot?.settling){
+   // The ordinary B2 starts on a full walking stride. An interrupted
+   // pivot is still between its own heel strikes, including when Walker
+   // needs another few ticks to dissipate its small residual velocity.
+   this.lift=undefined;this.lastTime=m.time;this.lastSpeed=m.speed
+   this.clip='TevyIdle';this.progress=idle
+   this.cycle.sample(this.clip,idle)
+   return
+  }
   if(owned&&isImpulse(id)){
    if(!this.lift||this.lift.id!==id||request.phase<this.lift.phase)
     this.lift=this.startImpulse(id,m,request.phase)
@@ -584,6 +612,11 @@ export class PlayerCapture {
   }
   if(this.mode==='H'||this.wholeSteps){
    this.transfer(m,state,idle)
+   if(this.pivot&&m.time-this.pivot.released<.122){
+    const age=m.time-this.pivot.released
+    if(age<=m.elapsed+.00001)this.pivotExit.copy(this.outgoing)
+    this.cycle.mix(this.pivotExit,1-smooth(age/.122))
+   }
    this.outgoing.copy(this.cycle)
   }else if(this.mode==='F'||this.mode==='G')this.cornerPose(m,state)
   const yaw=temp.setFromAxisAngle(up,m.yawOffset)

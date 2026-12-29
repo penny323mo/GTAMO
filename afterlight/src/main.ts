@@ -538,6 +538,7 @@ class Game {
       const jump=ctrl.take('Space'),locked=this.play?.locked||!!this.exiting
       this.player.step({yaw:ctrl.yaw,forward:locked?0:ctrl.forward,right:locked?0:ctrl.right,
         run:ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
+        pivot:profile.motion==='P',
         groundResponse:locked||this.play?.combatFootwork?'combat':capturedPace?'capture':'direct'},dt)
     }
     const cmd=this.boarding?.locked?{brake:true}:this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt):

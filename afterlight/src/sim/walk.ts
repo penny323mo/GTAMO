@@ -9,6 +9,8 @@ export type WalkInput={
   /** On an approach to a strike or dodge, preserve its committed braking
    * distance. Existing replays recorded without a mode use that response. */
   groundResponse?:'direct'|'combat'|'capture'
+  /** Pair the captured near-standstill half turn with its push-off. */
+  pivot?:boolean
 }
 export const approach=(value:number,goal:number,max:number)=>value+clamp(goal-value,-max,max)
 export const wrap=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle))
@@ -171,7 +173,7 @@ export class Walker {
         // as far as a standing jump with the same stick displacement.
         if(dot>=0&&speed<2.2*Math.hypot(vx,vz)){this.vx=vx*2.2;this.vz=vz*2.2}
       }else if(grounded&&capture){
-        this.travel.solve(this.vx,this.vz,vx*target,vz*target,dt)
+        this.travel.solve(this.vx,this.vz,vx*target,vz*target,dt,input.pivot&&!input.run?this.yaw:undefined)
         this.vx=this.travel.x;this.vz=this.travel.z
       }else if(grounded){
         // Solve the two axes together. Idle is immediate in physics while
@@ -184,7 +186,9 @@ export class Walker {
         const brake=clamp((-dot/Math.max(.1,speed)-.35)/.55,0,1)
         this.steer(vx*target,vz*target,(3.5+8*brake)*dt)
       }
-      if(this.movingInput||launch){
+      const turn=this.travel.pivotYaw
+      if(turn!==undefined)this.yaw=turn
+      else if(this.movingInput||launch){
         const delta=wrap(heading-this.yaw)*(1-Math.exp(-32*dt))
         this.yaw+=clamp(delta,-16.3*dt,16.3*dt)
       }

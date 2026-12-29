@@ -10,7 +10,7 @@ export type GroundSample=((x:number,z:number)=>number|undefined|null)&{
 }
 export type MotionInput={
   /** Controller-owned, collision-resolved timing. The pose never drives it. */
-  groundTravel?:Readonly<{clip?:string;phase:number}>
+  groundTravel?:Readonly<{clip?:string;phase:number;pivoting?:boolean}>
   time:number;speed:number;phase?:number
   /** Residents take shorter steps between kerbs than on an open pavement. */
   crossing?:boolean

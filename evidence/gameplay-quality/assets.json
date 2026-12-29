@@ -7119,9 +7119,39 @@
             "DISCOVERED",
             "DOWNLOADED",
             "LICENSE_VERIFIED",
-            "FILE_VALIDATED"
+            "FILE_VALIDATED",
+            "IMPORTED",
+            "RETARGETED",
+            "RUNTIME_BOUND",
+            "GAMEPLAY_TRIGGERED",
+            "VISUALLY_REVIEWED"
           ],
-          "decision": "No gameplay use claimed"
+          "decision": "EXPERIMENT_ONLY",
+          "takes": [
+            "CMUPivot"
+          ],
+          "samples": {
+            "CMUPivot": {
+              "matchN40": 0,
+              "matchP40": 135,
+              "aimP40": 29,
+              "stopP40": 297,
+              "soloGuard40": 297,
+              "arcStreet41": 135,
+              "arcAim41": 29
+            }
+          },
+          "derivative": "src/actors/pivot-takes.ts",
+          "derivativeSha256": "a08c02244eef4926c2bb8b6fb667a4327bf632cffa1e10b43e6a602b7201276c",
+          "derivativeBytes": 21512,
+          "baker": "tools/hero/bake-pivot-motion.mjs",
+          "sourceFrames": [
+            336,
+            500
+          ],
+          "recordedSamples": 83,
+          "gameplay": "P, deep standing walk reversal, GroundTravel + PlayerCapture",
+          "review": "evidence/gameplay-quality/r23/mapping.json"
         },
         {
           "bytes": 815039,
@@ -13855,6 +13885,111 @@
         "CurveWalkL": 56,
         "CurveJogL": 23,
         "CurveJogR": 69
+      },
+      "pace": "recorded",
+      "completed": true
+    },
+    "matchN40": {
+      "manifest": "da3f317f9d5df3a437bfc0583d9cd6c85ae1f098d59b15b560343348657640a2",
+      "build": "db817eb1f5c0261d47e1",
+      "engine": "chromium",
+      "scenario": "pivot",
+      "figure": "natural",
+      "mode": "N",
+      "path": "afterlight/output/playwright/matchN40",
+      "recordingSha256": "05d88143fd7b2aac5965995bba5c2962d300506a3acf16913b703513387992f5",
+      "observed": {
+        "CMUPivot": 0
+      },
+      "pace": "recorded",
+      "completed": true
+    },
+    "matchP40": {
+      "manifest": "da3f317f9d5df3a437bfc0583d9cd6c85ae1f098d59b15b560343348657640a2",
+      "build": "db817eb1f5c0261d47e1",
+      "engine": "chromium",
+      "scenario": "pivot",
+      "figure": "natural",
+      "mode": "P",
+      "path": "afterlight/output/playwright/matchP40",
+      "recordingSha256": "da40c8a79c21b23e72fe3dcd2e0bd0cf470c1f8aa5015ef973ce404d0187843e",
+      "observed": {
+        "CMUPivot": 135
+      },
+      "pace": "recorded",
+      "completed": true
+    },
+    "aimP40": {
+      "manifest": "da3f317f9d5df3a437bfc0583d9cd6c85ae1f098d59b15b560343348657640a2",
+      "build": "db817eb1f5c0261d47e1",
+      "engine": "chromium",
+      "scenario": "rearcombo",
+      "figure": "natural",
+      "mode": "P",
+      "path": "afterlight/output/playwright/aimP40",
+      "recordingSha256": "8ed8a8c8e90c66f1f96b3e4618fdbde8bdce17bd26793bcb7228046970dbd419",
+      "observed": {
+        "CMUPivot": 29
+      },
+      "pace": "recorded",
+      "completed": true
+    },
+    "stopP40": {
+      "manifest": "da3f317f9d5df3a437bfc0583d9cd6c85ae1f098d59b15b560343348657640a2",
+      "build": "db817eb1f5c0261d47e1",
+      "engine": "chromium",
+      "scenario": "stopguard",
+      "figure": "natural",
+      "mode": "P",
+      "path": "afterlight/output/playwright/stopP40",
+      "recordingSha256": "3bd450f35d18d107ebdca2bf29be67376478ee89fe55481e67bbfec7f87ad72f",
+      "observed": {
+        "CMUPivot": 297
+      },
+      "pace": "recorded",
+      "completed": false
+    },
+    "soloGuard40": {
+      "manifest": "da3f317f9d5df3a437bfc0583d9cd6c85ae1f098d59b15b560343348657640a2",
+      "build": "db817eb1f5c0261d47e1",
+      "engine": "chromium",
+      "scenario": "stopguard",
+      "figure": "natural",
+      "mode": "P",
+      "path": "afterlight/output/playwright/soloGuard40",
+      "recordingSha256": "b447c61a90a93a44012089ad70ac842b1d8359d62a881475e4b41cc6df3e4db0",
+      "observed": {
+        "CMUPivot": 297
+      },
+      "pace": "recorded",
+      "completed": true
+    },
+    "arcStreet41": {
+      "manifest": "261e999991ee0bdfefb1bdf1d2f7734f569d4f01a4d8921c1f1225404992f03a",
+      "build": "d3337c4660d8a2e91f82",
+      "engine": "chromium",
+      "scenario": "pivot",
+      "figure": "natural",
+      "mode": "P",
+      "path": "afterlight/output/playwright/arcStreet41",
+      "recordingSha256": "2128cc17ff7176d054dc89dc3331e6152b61540156221099574531c09c6cc0b6",
+      "observed": {
+        "CMUPivot": 135
+      },
+      "pace": "recorded",
+      "completed": true
+    },
+    "arcAim41": {
+      "manifest": "261e999991ee0bdfefb1bdf1d2f7734f569d4f01a4d8921c1f1225404992f03a",
+      "build": "d3337c4660d8a2e91f82",
+      "engine": "chromium",
+      "scenario": "rearcombo",
+      "figure": "natural",
+      "mode": "P",
+      "path": "afterlight/output/playwright/arcAim41",
+      "recordingSha256": "5d72f1c68608f348ebd817d628135161a153b2d163930e574b56409a18f796cb",
+      "observed": {
+        "CMUPivot": 29
       },
       "pace": "recorded",
       "completed": true
