@@ -1,5 +1,10 @@
 # GTAmo · 核心玩法修復進行中
 
+2026-12-29 09:25 UTC。私人 main 基準 01121b9，R03t 格鬥間隙改用 ACCAD E17 已有素材作低位戒備，無自動格擋。79b01841e11a2d6f29c5，65 個資產。4 名額包含主代理。counteraudit40 獨立覆核，turncarry40、attackcarry40 分別接手轉身、定向攻擊。
+
+- 羅馬街 sceneFight38/39，兩邊相同 204 次輸入類別、7 次主角命中、2 次受擊，生命值同為 76。兩段原速 37.60/37.72 秒，並排只略過右方最初 4 個畫面，見 afterlight/output/gameplay-quality/round-22/fight-pair.mp4 約 31 秒。空檔維持胸前戒備，對手仍於第 49 幀打中，真格擋、離開、移動、轉鏡均保留。獨立評審認為改善可見，拳位仍偏高，未作雙評加分。桌面 Chromium 模擬觸控，非 iPhone。轉身 O 仍拒用。
+- Vercel 免費團隊於澳門時間 2026-12-29 17:03:05 被套用 FAIR_USE_LIMITS_EXCEEDED，類別 fastDataTransfer。預計 2027-01-28 17:03:05 解封。d364264 候選雲端建置完成，正式及預覽均 HTTP 402 DEPLOYMENT_DISABLED，未更改收費、專案或保護。GitHub Pages /GTAMO-play/latest/ 可用，未將候選覆寫公開站。
+
 2026-12-29 09:10 UTC。私人 main 基準 741288f，R21。四個實際名額含主代理，stance38、bike38、footcrit38、willow38、tide38、turnarch39、contactcrit38 分段完成實作及審查。O 實驗撤出，正式動作開關沿用 N，TypeScript + 封裝 9fa66a72da0201a85db7。公開站未改。
 
 - R01s 同一路線 38 次輸入，左右片只對齊開始時間，原片分開盲評。7/37 細項、20/100 權重，N、O 各 8.6 分，差 0。其餘 80 分未驗，不能與上次 17 分權重原始分數比較。短停 .15 秒後第一或第二步即攻擊，實際骨架髖角 N 0.461/0.444、O 0.560/0.531 rad。結果撤出 O，保留 afterlight/output/gameplay-quality/round-21/{before,after,pivot}.mp4 及 rejected-step/pivot37-v2.patch、重現程式及輸出。分數及原票見 evidence/gameplay-quality/r21。Mac WebKit 路線 p95 25ms，非 iPhone。

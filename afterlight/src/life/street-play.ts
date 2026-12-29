@@ -320,7 +320,12 @@ export class StreetPlay{
     this.pull.reset()
     const pose=this.encounters.playerPose
     root.rotation.y=this.action.yaw??this.encounters.turns.hero??pose?.yaw??this.player.yaw
-    this.overlay.apply(dt,pose,this.action.carry)
+    // Carry the fists between blows only on the same live engagement.
+    // No guard input or playerPose is manufactured for the damage sweep.
+    const who=this.threat?.who
+    const alert=!!who&&!pose&&this.player.action==='idle'&&this.encounters.hud.hostiles>0&&
+      (this.command.stance===who||this.command.follow?.who===who)&&this.opponent===who
+    this.overlay.apply(dt,pose,this.action.carry,alert)
   }
   leave(drive?:Motor){
     this.blood.reset()

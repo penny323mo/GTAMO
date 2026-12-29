@@ -234,8 +234,9 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions&Response
     world.copy(centre).applyMatrix4(support.matrixWorld)
     return 1-smooth(.686,1,t)
   }
-  function apply(dt:number,p?:EncounterPose,carry?:EncounterCarry):Vector3|undefined{
-    const name=carry?.kind??p?.action??''
+  const watch={action:'watch' as const,elapsed:0}
+  function apply(dt:number,p?:EncounterPose,carry?:EncounterCarry,alert=false):Vector3|undefined{
+    const name=carry?.kind??p?.action??(alert&&defence?'watch':'')
     if(!name&&!wrote)return
     restore()
     // Two taps can produce consecutive moves of the same type with no
@@ -286,6 +287,9 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions&Response
         if(name==='kick')kickSide=motion.side
         if(name==='kick'||response)plant.set(0,motion.raise,motion.plant)
       }else weight=respond(p)
+    }else if(name==='watch'&&defence){
+      watch.elapsed=elapsed
+      weight=defence(watch,1)
     }
     pelvis.position.lerp(base,1-weight).lerp(from,1-alpha)
     // The stop is already loading the hips. Introduce the extra crouch
@@ -302,7 +306,7 @@ export function createEncounterPose(actor:Body,options?:ExchangeOptions&Response
       if(alpha<1)b.bone.quaternion.slerp(b.from,1-alpha)
     }
     // Preserve clearance through the last arc back to idle, too.
-    if(name)front=p?.obstacle===undefined?Infinity:
+    if(name&&name!=='watch')front=p?.obstacle===undefined?Infinity:
       Math.max(.075,(p.obstacle-.074)/pelvis.parent!.getWorldScale(size).z)
     if(Number.isFinite(front))for(const {arm} of limbs)arm.limitFront(front)
     if(!pelvis.position.equals(base)||kick.lengthSq()>1e-9){
