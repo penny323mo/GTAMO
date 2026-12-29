@@ -8,6 +8,7 @@ const names=['pelvis','spine','chest','head','shoulder.L','elbow.L','hand.L',
   'shoulder.R','elbow.R','hand.R','thigh.L','knee.L','foot.L','thigh.R','knee.R','foot.R']
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 function smooth(x:number){const u=clamp(x);return u*u*(3-2*u)}
+const sprint=(speed:number)=>smooth((speed-2.2)/3.2)
 const unit=1/20000,row=67
 const axes=new Euler()
 const q=new Quaternion(),end=new Quaternion(),hip=new Vector3(),up=new Vector3(0,1,0)
@@ -65,6 +66,9 @@ export class JumpLayer {
   free=0
   load=0
   contactY=NaN
+  fold=0
+  private sprintWeight=0
+  private compression=0
   private prior=new Pose()
   private clip=new Pose()
   private time=-Infinity
@@ -77,6 +81,9 @@ export class JumpLayer {
   private bend=0
   private requested=0
   private brace?:{pose:Pose,start:number,duration:number}
+  landingDrop(recorded:number){
+    return recorded+(this.compression-recorded)*this.sprintWeight
+  }
   air(rig:Rig,state:MotionInput,scale:Vector3,root:Object3D,phase:number){
     const elapsed=state.time-this.time
     const speed=Math.abs(state.speed)
@@ -141,7 +148,7 @@ export class JumpLayer {
       const next=this.arrival??=speed>3?'run':speed>.1?'walk':'idle'
       stride(rig,{time:state.time,speed:Math.max(.1,speed),phase:0,lockFeet:false},next,root,scale)
       // Pre-flex without pulling the incoming shoe off its foot target.
-      this.bend=this.approach*(.049-.024*clamp(speed/5.4))
+      this.bend=this.approach*(.049-.024*clamp(speed/5.4)+.018*sprint(speed))
       if(this.bend){
         rig.pelvis.position.y-=this.bend
         for(const leg of rig.limbs)solveLeg(leg,rig.pelvis,leg.s>0?rig.motion.L:rig.motion.R)
@@ -162,7 +169,7 @@ export class JumpLayer {
     this.frame=71+19*phase
     this.capture=state.ground&&!this.brace?smooth(this.speed/1.5)*smooth((phase-.23)/.34):0
     this.free=this.capture*(1-smooth((phase-.67)/.25))
-    this.load=0
+    this.load=this.fold=0
     const momentum=smooth(this.speed/2.2)
     const drive=momentum*smooth(phase/.175)*(1-smooth((phase-.6)/.34))
     if(drive){
@@ -240,6 +247,13 @@ export class JumpLayer {
     this.capture=state.ground&&!this.brace?smooth(this.speed/1.5)*impact*(1-smooth((t/duration-.51)/.49)):0
     this.free=0
     this.load=this.capture
+    // A sprinter releases the first tread before B18's walking low point.
+    // Let the landing leg yield immediately. The shoulders follow the load
+    // and unwind into the next stride without speeding up the arm capture.
+    this.sprintWeight=sprint(this.speed)
+    const absorb=clamp(t/.105)
+    this.compression=.185*(1-(1-absorb)**1.55)*(1-smooth((t-.105)/.21))
+    this.fold=.175*this.load*this.sprintWeight*smooth(t/.119)*(1-smooth((t-.119)/.17))
     if(this.approach){
       const arms=key+2*(1-smooth(key/8))
       p.sample(2,arms)

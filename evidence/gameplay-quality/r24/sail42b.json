@@ -1,0 +1,42 @@
+{
+  "verdict": "J、H 無明顯質素差距；未見可信嘅改善或倒退。",
+  "ratings_0_to_5": {
+    "J": {
+      "A05_weight_pelvis": 2,
+      "A07_full_body_blending": 3,
+      "A08_jump_landing": 2
+    },
+    "H": {
+      "A05_weight_pelvis": 2,
+      "A07_full_body_blending": 3,
+      "A08_jump_landing": 2
+    }
+  },
+  "observations": [
+    {
+      "time": "J 3.0–4.5s；H 3.0–4.5s",
+      "finding": "跑跳可辨認，但騰空時雙臂外張、軀幹偏硬；落地後很快恢復跑步，骨盆下沉及膝部吸震不足。"
+    },
+    {
+      "time": "J 16.5–18.1s；H 16.5–18.1s",
+      "finding": "第二次跑跳呈現相同問題；兩片動作相位略錯開，不能據此判斷優劣。"
+    },
+    {
+      "time": "J 20.0–22.0s；H 20.0–22.0s",
+      "finding": "正面跳躍落地以單腳承接，但重心轉移較輕，落地至跑步嘅銜接偏急。"
+    },
+    {
+      "time": "J 28.0–29.6s；H 28.0–29.6s",
+      "finding": "步行及轉身功能完整；骨盆、肩膀協調有限，停步姿勢略僵。"
+    }
+  ],
+  "most_natural": "並列",
+  "most_weighted": "並列，兩者仍偏輕",
+  "most_controllable": "影片沒有操作輸入紀錄，無法判定",
+  "closer_to_quality_reference": "並列；兩者尚未達參考級動作質感",
+  "residual_flaws": "落地吸震不足、腳步承重感弱、騰空及落地時上身姿勢僵硬。",
+  "regressions": "未見可確認嘅相對倒退。",
+  "alternatives": "現有兩片無足夠差異支持選邊；若要比較反應性，需同步操作輸入與相同路徑錄影。",
+  "next_best_fix": "優先改善落地：明確腳掌接地、膝與骨盆短暫下沉，再平順接回跑步週期。",
+  "viewing_limitations": "已按指定指令以 1× 播放，並檢查連續畫面及約 0.1 秒間隔幀。影片為 952×586、25 fps、約 37 秒；只見跑跳，無可評估嘅 vault，亦無操作輸入或指定參考片。"
+}

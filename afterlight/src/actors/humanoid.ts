@@ -223,9 +223,10 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
     if(link.parent)rotation.multiply(q3.copy(link.parent.delta).invert())
     rotation.multiply(link.delta).multiply(link.parentRest).multiply(link.bindRotation).normalize()
   }
-  function copyJoint(src:Source,link:Joint,weight=0){
+  function copyJoint(src:Source,link:Joint,weight=0,offset?:Quaternion){
     q.setFromRotationMatrix(src.joints[link.key].matrixWorld).multiply(link.correction)
     if(weight)q.slerp(capture.target[link.key as JointName],weight)
+    if(offset)q.premultiply(offset)
     put(link,q)
   }
   const hip=new Vector3(),base=new Vector3(),kneePoint=new Vector3(),pole=new Vector3()
@@ -662,7 +663,7 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       // Keep the measured change of height, not the source root's absolute
       // altitude. A long planted stride may already require a lower socket.
       if(leap?.load&&Number.isFinite(leap.contactY)){
-        const requested=leap.contactY+player.position.y*legRatio*.72
+        const requested=leap.contactY-leap.landingDrop(-player.position.y*.72)*legRatio
         hip.y+=Math.min(0,requested-hip.y)*leap.load
       }
       feet(src,idle)
@@ -680,16 +681,22 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
       pelvis.bone.position.copy(hip).sub(pelvis.origin).applyQuaternion(pelvis.inverseParent)
         .divide(pelvis.parentScale).add(pelvis.bindPosition)
     }
-    copyJoint(src,spine,weight*.75)
+    // Apply the impact above the pelvis in the current heading. These
+    // joints are absolute, so carry the lean through the retargeted chain.
+    const fold=leap?.fold??0
+    if(fold)lateralAxis.copy(xAxis).applyAxisAngle(upAxis,src.motion.yawOffset)
+    copyJoint(src,spine,weight*.75,fold?q2.setFromAxisAngle(lateralAxis,fold):undefined)
     if(ribs){
       q.copy(spine.delta).slerp(q2.setFromRotationMatrix(src.joints.chest.matrixWorld),.54)
       if(weight)q.slerp(player.target.ribs,weight*.75)
+      if(fold)q.premultiply(q2.setFromAxisAngle(lateralAxis,fold*.875))
       put(ribs,q)
     }
-    copyJoint(src,chest,weight*.75)
+    copyJoint(src,chest,weight*.75,fold?q2.setFromAxisAngle(lateralAxis,fold):undefined)
     if(neck){
       q.copy(chest.delta).slerp(q2.setFromRotationMatrix(src.joints.head.matrixWorld),.44)
       if(weight)q.slerp(player.target.neck,weight*.65)
+      if(fold)q.premultiply(q2.setFromAxisAngle(lateralAxis,fold*.32))
       put(neck,q)
     }
     copyJoint(src,head,weight*.56)
@@ -716,9 +723,12 @@ export function bindHumanoid(root:Object3D,options:HumanoidOptions={}) {
         q.copy(chest.delta).multiply(q2.setFromAxisAngle(upAxis,reach+slide))
         put(leg.clavicle,q.multiply(q2.setFromAxisAngle(zAxis,raise+shrug+rise)))
       }
-      copyJoint(src,leg.shoulder,weight*.85)
-      copyJoint(src,leg.elbow,weight*.85)
-      copyJoint(src,leg.hand,weight*.85)
+      // Let the outstretched arms close as weight passes over the lead knee.
+      const tuck=fold?q2.setFromAxisAngle(
+        vector.copy(zAxis).applyAxisAngle(upAxis,src.motion.yawOffset),-leg.s*fold*.82):undefined
+      copyJoint(src,leg.shoulder,weight*.85,tuck)
+      copyJoint(src,leg.elbow,weight*.85,tuck)
+      copyJoint(src,leg.hand,weight*.85,tuck)
       const grasp=moving||idle?.065+src.motion.activity*(.095+src.motion.runMix*(.7+leg.s*swing*.052)):
         action==='drive'?.86:['guard','counter','strike'].includes(action)?1:.065
       for(const digit of leg.digits){

@@ -29328,5 +29328,42 @@
       "controlledWeight": 25
     }
   ],
-  "recordRule": "Two independent votes per item. Only compare common rated footage. Changed coverage is not a quality gain."
+  "recordRule": "Two independent votes per item. Only compare common rated footage. Changed coverage is not a quality gain.",
+  "probes": [
+    {
+      "reviewId": "r24",
+      "evaluated": "2026-12-29T10:22:02.255Z",
+      "previous": 3.2,
+      "current": 3.2,
+      "delta": 0,
+      "weight": 8,
+      "items": [
+        {
+          "id": "A05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A07",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A08",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r24/mapping.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "No visible win. Keep first-support correction only. Investigate rapid re-jump and replace stiff upper-body route. Reviewers inspected timed frame samples during or after 1× playback."
+    }
+  ]
 }

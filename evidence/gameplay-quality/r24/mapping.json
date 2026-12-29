@@ -1,0 +1,218 @@
+{
+  "reviewId": "r24",
+  "scope": "Rua de Roma, alternating 10 real sprint jumps, N, B18. No vault, physical iPhone, control latency or full character rating.",
+  "source": "4362b45c35abb830135145e1bd9ced8e47452ada",
+  "environment": "macOS Chromium WebGL2 951×585 touch emulation. Video 25 fps. Intervals are submitted frames, not display scanout.",
+  "assignments": {
+    "pearl42b": {
+      "A": {
+        "trial": "loadN42",
+        "sha": "f4ef87a723a46c778c2a8f06e5e7b164ff8ae97d5d364c389a80a94e80227f67",
+        "build": "d3337c4660d8a2e91f82"
+      },
+      "B": {
+        "trial": "loadSmooth42",
+        "sha": "cdbf1dfbf5d84e72b10135405a1e75b69e07e08b0180f77864a1ba9495a2caef",
+        "build": "e517f92def06716ef23f"
+      }
+    },
+    "sail42b": {
+      "J": {
+        "trial": "loadSmooth42",
+        "sha": "cdbf1dfbf5d84e72b10135405a1e75b69e07e08b0180f77864a1ba9495a2caef",
+        "build": "e517f92def06716ef23f"
+      },
+      "H": {
+        "trial": "loadN42",
+        "sha": "f4ef87a723a46c778c2a8f06e5e7b164ff8ae97d5d364c389a80a94e80227f67",
+        "build": "d3337c4660d8a2e91f82"
+      }
+    }
+  },
+  "playback": {
+    "pearl42b": [
+      {
+        "time": 36.72,
+        "rate": 1,
+        "frames": 918,
+        "drops": 0,
+        "ended": true
+      },
+      {
+        "time": 36.6,
+        "rate": 1,
+        "frames": 915,
+        "drops": 0,
+        "ended": true
+      }
+    ],
+    "sail42b": [
+      {
+        "time": 36.6,
+        "rate": 1,
+        "frames": 915,
+        "drops": 0,
+        "ended": true
+      },
+      {
+        "time": 36.72,
+        "rate": 1,
+        "frames": 918,
+        "drops": 0,
+        "ended": true
+      }
+    ]
+  },
+  "votes": {
+    "pearl42b": {
+      "before": {
+        "A05": 2,
+        "A07": 2,
+        "A08": 3
+      },
+      "after": {
+        "A05": 2,
+        "A07": 2,
+        "A08": 3
+      }
+    },
+    "sail42b": {
+      "after": {
+        "A05": 2,
+        "A07": 3,
+        "A08": 2
+      },
+      "before": {
+        "A05": 2,
+        "A07": 3,
+        "A08": 2
+      }
+    }
+  },
+  "recordings": {
+    "before": {
+      "build": "d3337c4660d8a2e91f82",
+      "path": "afterlight/output/gameplay-quality/round-24/before.mp4",
+      "sha256": "f4ef87a723a46c778c2a8f06e5e7b164ff8ae97d5d364c389a80a94e80227f67",
+      "script": "0b5382db3e32e33f5bee5ee7ac6ffe3b880d16612d99f2478f2f13bef1fe25e6",
+      "age": 33.39999999999939,
+      "videoSeconds": 36.72,
+      "rate": "25/1",
+      "inputs": 66,
+      "contactSpeed": [
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322
+      ],
+      "frameIntervalMs": {
+        "p95": 17.3,
+        "max": 20
+      }
+    },
+    "after": {
+      "build": "e517f92def06716ef23f",
+      "path": "afterlight/output/gameplay-quality/round-24/after.mp4",
+      "sha256": "cdbf1dfbf5d84e72b10135405a1e75b69e07e08b0180f77864a1ba9495a2caef",
+      "script": "0b5382db3e32e33f5bee5ee7ac6ffe3b880d16612d99f2478f2f13bef1fe25e6",
+      "age": 33.39999999999939,
+      "videoSeconds": 36.6,
+      "rate": "25/1",
+      "inputs": 66,
+      "contactSpeed": [
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322,
+        5.322
+      ],
+      "frameIntervalMs": {
+        "p95": 18.2,
+        "max": 20.3
+      }
+    }
+  },
+  "rig60Hz": {
+    "before": {
+      "walk": {
+        "at": 0.2,
+        "drop": 0.188,
+        "flex": 101.7061,
+        "lean": 0.1857,
+        "spread": 0.2057,
+        "rebound": 0,
+        "held": 0.25,
+        "planted": true,
+        "sole": 0,
+        "slip": 0,
+        "sweep": 3.5607,
+        "release": 0.2932,
+        "clip": "CMUBrisk1"
+      },
+      "sprint": {
+        "at": 0.2,
+        "drop": 0.188,
+        "flex": 95.0935,
+        "lean": 0.1827,
+        "spread": 0.2132,
+        "rebound": 0,
+        "held": 0.0833,
+        "planted": false,
+        "sole": 0,
+        "slip": 0,
+        "sweep": 4.6962,
+        "release": 0.2544,
+        "clip": "CMUSprint2"
+      }
+    },
+    "after": {
+      "walk": {
+        "at": 0.2,
+        "drop": 0.188,
+        "flex": 101.7061,
+        "lean": 0.1857,
+        "spread": 0.2057,
+        "rebound": 0,
+        "held": 0.25,
+        "planted": true,
+        "sole": 0,
+        "slip": 0,
+        "sweep": 3.5607,
+        "release": 0.2932,
+        "clip": "CMUBrisk1"
+      },
+      "sprint": {
+        "at": 0.1167,
+        "drop": 0.1915,
+        "flex": 97.315,
+        "lean": 0.2441,
+        "spread": 0.1793,
+        "rebound": 0.0811,
+        "held": 0.1,
+        "planted": true,
+        "sole": 0,
+        "slip": 0,
+        "sweep": 4.7322,
+        "release": 0.2767,
+        "clip": "CMUSprint2"
+      }
+    }
+  },
+  "pair": {
+    "path": "afterlight/output/gameplay-quality/round-24/landings.mp4",
+    "sha256": "4ca91ae27686deda5d3f565b1c3f53b89ddc367a6e7598d15000ebccc2f382db",
+    "note": "Before left, only 3 menu frames omitted on left for alignment. Reviewers received uncut originals. Input dispatch and game frames not perfectly synchronized."
+  },
+  "result": "No visible win. Keep first-support correction only. Investigate rapid re-jump and replace stiff upper-body route. Reviewers inspected timed frame samples during or after 1× playback."
+}

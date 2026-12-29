@@ -1086,5 +1086,40 @@
   "interpretation": "羅馬街同一建置 db817eb1f5c0261d47e1，N 與 P 各 38 個輸入事件，五次靜止反向啟動 P。兩人九項均判同分。並排片左側略過選單 12 格，只供定位，盲審為兩條原速原片。上次 r21 只覆核七項，本次多覆核跑步及跳躍樣本，增加覆蓋不可算作改善。轉身中途出招及加速的交接另於 d3337c4660d8a2e91f82 修正，不沿用此評分驗收。P 留作實驗，未設為預設。",
   "unpairedEvidence": [],
   "controlledChange": 0,
-  "controlledWeight": 25
+  "controlledWeight": 25,
+  "lastProbe": {
+    "reviewId": "r24",
+    "evaluated": "2026-12-29T10:22:02.255Z",
+    "previous": 3.2,
+    "current": 3.2,
+    "delta": 0,
+    "weight": 8,
+    "items": [
+      {
+        "id": "A05",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A07",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A08",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r24/mapping.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "No visible win. Keep first-support correction only. Investigate rapid re-jump and replace stiff upper-body route. Reviewers inspected timed frame samples during or after 1× playback."
+  }
 }
