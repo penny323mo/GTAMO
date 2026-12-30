@@ -20,6 +20,7 @@ import {doorRoute,gripPoint,gap,pullSpace} from './door-route.ts'
 import {pedestrianFloor} from './pedestrian-floor.ts'
 import type {ContactPools} from '../render/ground-light.ts'
 import {createNpcEncounterPose as createEncounterPose} from '../actors/npc-impact.ts'
+import type {Reach} from '../actors/surrender.ts'
 import {turnResident,holdResidentTurn,finishResidentTurn,faceResident} from '../actors/npc-pivot.ts'
 import type {EncounterPose} from './encounters.ts'
 import { contacts,turnClips,type Walker,type Driver } from './contacts.ts'
@@ -253,6 +254,8 @@ export class StreetLife {
     this.grab={car,route,elapsed:0,phase:'approach',progress:0}
     return true
   }
+  /** Someone drawn with both hands on a point, here a prisoner's wrists. */
+  reach?:Reach&{id:number}
   posePull(){
     const g=this.grab
     if(!g||!g.exit)return
@@ -626,6 +629,7 @@ export class StreetLife {
     if(!repaint)entry.stumble=faceResident(person,facing,poseTime,hit,entry.stumble)
     root.position.set(p.x,height,p.z)
     root.userData.activity=p.activity
+    root.userData.reach=this.reach?.id===p.id?this.reach:undefined
     // Someone against the lens would fill the whole picture with cloth.
     root.visible=!this.bodies||!!held||d2>(root.visible?.95:1.25)**2
     root.children[0].castShadow=d2<19*19

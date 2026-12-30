@@ -1,3 +1,4 @@
+import {reachFor,type Reach} from './surrender.ts'
 import {Bone,BufferAttribute,BufferGeometry,Group,Matrix4,MeshStandardMaterial,NoColorSpace,Quaternion,SRGBColorSpace,
   Skeleton,SkinnedMesh,Sphere,Vector3,DoubleSide,type Camera,type Object3D,type Texture} from 'three'
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
@@ -266,7 +267,11 @@ export function dressResidents(l:Library){
     l.load(playable.find(id=>id===figure)??residentFigure(variant,seed)).then(t=>{
       if(!ended)worn=new ResidentFigure(t,l.motions!,body,joints,variant)
     }).catch(()=>{if(!ended)body.layers.set(0)})
-    const leave=enrol({root,draw:(time,level)=>worn?.update(time,speed,gaits.has(action)&&!touched(),root.rotation.y,level,fight,l.actions)})
+    const leave=enrol({root,draw:(time,level)=>{
+      worn?.update(time,speed,gaits.has(action)&&!touched(),root.rotation.y,level,fight,l.actions)
+      const hold=root.userData.reach as Reach|undefined
+      if(worn&&hold)reachFor(worn.figure.root,hold.weight,hold.left,hold.right)
+    }})
     return {
       pose(state){speed=state.speed;action=state.action??(Math.abs(speed)>2.6?'run':Math.abs(speed)>.08?'walk':'idle');settle()},
       act(value){fight=value;if(value&&!l.actions)l.action().catch(()=>{})},

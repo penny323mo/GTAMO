@@ -15,7 +15,7 @@ import type {Physics} from '../sim/physics.ts'
 import {stickHeading,type Controls} from '../ui/input.ts'
 import {walkFloor} from '../world/walks.ts'
 import {createEncounters,type DamageImpact,type EncounterInput} from './encounters.ts'
-import {raiseHands} from '../actors/surrender.ts'
+import {handsBehind,raiseHands} from '../actors/surrender.ts'
 import type {StreetFleet} from './player-fleet.ts'
 import type {StreetLife} from './street-life.ts'
 import type {Resident,TrafficCar} from './traffic.ts'
@@ -567,6 +567,8 @@ export class StreetPlay{
   }
   /** Seconds since the player gave up, or undefined while free. */
   surrendered?:number
+  /** Seconds since an officer took hold of the wrists. */
+  cuffed=0
   get locked(){return this.surrendered!==undefined||!!this.life.pulling||this.action.busy||this.command.attackYaw!==undefined||this.encounters.hud.locked}
   advance(dt:number,drive?:Motor,people:readonly Resident[]=this.life.traffic?.people??[]){
     this.frame=Math.min(.05,dt)
@@ -632,7 +634,14 @@ export class StreetPlay{
     if(this.surrendered!==undefined){
       root.rotation.y=this.player.yaw
       const w=Math.min(1,Math.max(0,this.surrendered-.1)/.55)
-      raiseHands(root,w*w*(3-2*w),this.surrendered)
+      const c=Math.min(1,this.cuffed/.6),down=c*c*(3-2*c)
+      raiseHands(root,w*w*(3-2*w)*(1-down),this.surrendered)
+      handsBehind(root,down)
+      const hold=this.life.reach
+      if(hold){
+        hold.weight=Math.min(1,this.cuffed/.35)
+        root.getObjectByName('LeftHand')?.getWorldPosition(hold.left);root.getObjectByName('RightHand')?.getWorldPosition(hold.right)
+      }
       return
     }
     const pose=this.encounters.playerPose

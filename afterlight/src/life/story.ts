@@ -1,9 +1,9 @@
-import {AdditiveBlending,BoxGeometry,CylinderGeometry,DoubleSide,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,type Camera,type Object3D} from 'three'
+import {AdditiveBlending,BoxGeometry,CylinderGeometry,DoubleSide,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Vector3,type Camera,type Object3D} from 'three'
 import type {Motor} from '../sim/motor.ts'
 import type {Physics} from '../sim/physics.ts'
-import type {Walker} from '../sim/walk.ts'
+import {wrap,type Walker} from '../sim/walk.ts'
 import {walkFloor,type Walk} from '../world/walks.ts'
-import type {Point,Position} from '../world/types.ts'
+import {clamp,type Point,type Position} from '../world/types.ts'
 import {MissionView} from '../ui/mission.ts'
 import {Actor} from './actor.ts'
 import {Getaway} from './getaway.ts'
@@ -264,8 +264,19 @@ export class Story{
     const {play}=this.game
     if(play.surrendered===undefined){play.cancelActions();play.surrendered=0;this.police.custody=true;this.arrested=0;this.view.hush()}
     this.arrested+=dt
-    const held=this.police.officers.some(o=>!o.who.beaten&&Math.hypot(o.who.x-me.x,o.who.z-me.z)<1.7)
-    return this.arrested<(held&&play.surrendered>1.5?2.6:5)
+    const {life,player,drive}=this.game
+    // The nearest officer steps up behind and puts the handcuffs on.
+    let who=this.police.officers.find(o=>o.who.id===life.reach?.id)?.who
+    if(!who&&!drive&&play.surrendered>.9){
+      const gap=(o:Position)=>Math.hypot(o.x-me.x,o.z-me.z)
+      who=this.police.officers.filter(o=>!o.who.beaten&&gap(o.who)<4).sort((a,b)=>gap(a.who)-gap(b.who))[0]?.who
+      if(who){life.reach={id:who.id,weight:0,left:new Vector3(),right:new Vector3()};who.near=.56;who.flank=Math.atan2(who.x-me.x,who.z-me.z)}
+    }
+    if(!who)return this.arrested<5
+    const off=wrap(who.flank!+Math.PI-player.yaw)
+    player.yaw+=clamp(off,-3.4*dt,3.4*dt)
+    if(Math.hypot(who.x-me.x,who.z-me.z)<.8&&Math.abs(off)<.2)play.cuffed+=dt
+    return play.cuffed<2.2&&this.arrested<8
   }
   /** Arrested on one's own account, outside the job. */
   private caught(){
@@ -281,7 +292,7 @@ export class Story{
     this.runner.clear()
     if(sim)for(const g of this.gang)sim.take(g)
     this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.waiting=false;this.staged=-1;this.ended=false;this.worn=0
-    this.game.play.surrendered=undefined
+    this.game.play.surrendered=this.game.life.reach=undefined;this.game.play.cuffed=0
     this.game.play.encounters.reset()
   }
   retry(){
