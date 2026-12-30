@@ -590,7 +590,12 @@ export type WalkPlan={
   ux:number; uz:number; length:number; min:number; max:number; score:number
   crossingId?:number; stopId?:number; signal?:TrafficSignal; roma?:boolean
   cidade?:boolean; blockedExits?:[boolean,boolean]
+  /** A few steps between two footways, with where each end of them leads. */
+  bridge?:{back:Footing;on:Footing}
 }
+type Way={plan:WalkPlan;direction:number;room?:number}
+/** A place on a footway and the way somebody faces there. */
+export type Footing={plan:WalkPlan;progress:number;direction:number;home:number;side?:number}
 export interface StreetObstacle {
   x:number;z:number;width:number;depth:number;yaw:number;base?:number;height?:number
 }
@@ -695,7 +700,7 @@ function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,a
   }
 }
 
-function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Position,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean,prior?:Resident) {
+function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Position,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean,prior?:Resident,keep?:(clear:(x:number,z:number)=>boolean)=>void,peopled=false) {
   const local=d.roads.some(r=>r.id===roma)
   // Older views supply only generic avenue obstacles. Recover the small
   // furniture footprints from the same placement plan, without a renderer.
@@ -710,6 +715,7 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
     }
   }
   const clear=walkable(d,fixtures,focus,alt), routes:WalkPlan[]=[]
+  keep?.(clear)
   const crossingIds=new Map(d.crossings.map(c=>[c.id,c]))
   const found=new Set<number>()
   const ranking=(x:number,z:number)=>Math.hypot(x-focus.x,z-focus.z)
@@ -823,8 +829,10 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
           for(let k=lo;k<=hi;k+=2)if(!clear(x+ux*k*.5+uz*bias,z+uz*k*.5-ux*bias))return false
           return true
         }
+        // A narrow pavement still leaves room to step aside for somebody.
+        const room=(side:number)=>(peopled?[1.04,.75,.5]:[1.04]).find(w=>safe(side*w))??0
         routes.push({id,kind:'walk',x:x+ux*lo*.5,z:z+uz*lo*.5,ux,uz,length:(hi-lo)*.5,
-          min:safe(-1.04)?-1.04:0,max:safe(1.04)?1.04:0,score:mid+(side?4:0)+(id%163)/10})
+          min:-room(-1),max:room(1),score:mid+(side?4:0)+(id%163)/10})
       }
     }
   }
@@ -884,11 +892,56 @@ export class Resident implements Pose {
   private home=0
   /** Sets how long this person lingers at the end of the way. */
   private habit:number
+  private friend?:Resident
+  private get paired(){return !!this.friend}
+  /** Covers a bridge in the same time as a friend on the inside of the bend. */
+  private stride=1
+  /** Where this footway carries on. Set where the town is peopled in earnest;
+   * without it everybody turns back at the end of their own stretch. */
+  onward?:(plan:WalkPlan,direction:number,paired:boolean,habit:number)=>Way|undefined
+  /** Take the next stretch of pavement. False at a dead end. */
+  private follow(){
+    const r=this.plan,end=this.direction>0
+    if(r.bridge){this.stand(end?r.bridge.on:r.bridge.back);return true}
+    const next=this.onward?.(r,this.direction,this.paired,this.habit)
+    if(!next)return false
+    const to=next.plan,progress=next.direction>0?0:to.length
+    // Keep to the same hand, whichever way the new line happens to be drawn.
+    const home=clamp(this.home*this.direction*next.direction,to.min,to.max)
+    const x=to.x+to.ux*progress+home*to.uz,z=to.z+to.uz*progress-home*to.ux
+    const fx=this.x-this.leapt.x,fz=this.z-this.leapt.z
+    const dx=x-fx,dz=z-fz,length=Math.hypot(dx,dz),on={plan:to,progress,direction:next.direction,home}
+    if(length<.05){this.stand(on);return true}
+    const at=end?r.length:0
+    const middle=Math.hypot(to.x+to.ux*progress-r.x-r.ux*at,to.z+to.uz*progress-r.z-r.uz*at)
+    const back={plan:r,progress:at,direction:-this.direction,home:this.home,side:this.drift+this.give}
+    this.stand({plan:{id:to.id,kind:'walk',x:fx,z:fz,ux:dx/length,uz:dz/length,length,min:-(next.room??0),max:next.room??0,score:0,
+      roma:r.roma||to.roma,bridge:{back,on}},progress:0,direction:1,home:0})
+    this.stride=middle>.5?clamp(length/middle,.6,1.5):1
+    return true
+  }
+  private stand(at:Footing){
+    const {x,z}=this
+    this.plan=at.plan;this.progress=at.progress;this.direction=at.direction
+    this.home=at.home;this.drift=at.side??at.home;this.give=0;this.stride=1
+    if(!at.plan.roma)this.y=0
+    this.place()
+    // Whoever stepped aside at the corner walks back to the line from there.
+    this.leapt.x+=x-this.x;this.leapt.z+=z-this.z;this.x=x;this.z=z
+  }
+  /** The footway this person is on, or is just stepping over to. */
+  get footway(){return this.plan.bridge?.on.plan??this.plan}
+  /** Carry on along the same stretch after the map around it was renewed. */
+  renew(plan:WalkPlan){
+    if(this.plan.bridge)this.plan.bridge.on.plan=plan
+    else this.plan=plan
+  }
   /** Walk abreast of a friend. False where the pavement is too narrow. */
   join(friend:Resident){
     const r=this.plan,gap=.95,at=friend.home+gap<=r.max?friend.home+gap:friend.home-gap
     if(friend.plan!==r||at<r.min||at>r.max)return false
     this.home=this.drift=at;this.direction=friend.direction;this.pace=friend.pace;this.progress=friend.progress;this.habit=friend.habit
+    this.friend=friend;friend.friend=this
     this.place();this.yaw=friend.yaw
     return true
   }
@@ -1084,7 +1137,7 @@ export class Resident implements Pose {
     if(this.fear>0){this.fear=Math.max(0,this.fear-dt);this.pause=0}
     if(this.pause>0){this.pause-=dt;return}
     if(this.give)this.give-=clamp(this.give,-.7*dt,.7*dt)
-    const pace=this.fear>0?2.75+(this.id%7)*.13:this.pace
+    const pace=(this.fear>0?2.75+(this.id%7)*.13:this.pace)*this.stride
     const r=this.plan, dir=this.direction
     let aim=this.home, free=Infinity
     const avoid=(other:Position & {y:number},width:number,bodyHalf=0)=>{
@@ -1113,12 +1166,13 @@ export class Resident implements Pose {
     if(player.driving)avoidCar(player)
     else avoid(player,.775)
     for(const car of parked)if(!car.seated)avoidCar(car)
-    for(const other of neighbours)if(other!==this && other.visible)avoid(other,.72)
+    for(const other of neighbours)if(other!==this && other.visible && !(other===this.friend&&(r.bridge||other.plan.bridge)))avoid(other,this.onward&&this.wait>.35?.4:.72)
     this.drift+=clamp(aim-this.drift,-1.46*dt,1.46*dt)
     this.activity=aim!==this.home || free<.1?'avoid':'walk'
     this.progress=clamp(this.progress+dir*Math.min(free,pace*dt),0,r.length)
     this.place()
     this.wait=free<.03?this.wait+dt:0
+    if(this.wait<=1.36&&this.progress===(dir>0?r.length:0)&&this.follow()){this.wait=0;return}
     if(this.progress===0 || this.progress===r.length || this.wait>1.36) {
       this.direction*=-1;this.wait=this.fear=0
       this.pause=.97+(this.habit%32)/10
@@ -1571,7 +1625,7 @@ export class Traffic {
 
   private populate(d:District,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean) {
     const previous=new Map(this.residents.map(p=>[p.id,p]))
-    const choices=plans(d,this.signals,this.stops,this.focus,fixtures,alt,cidade,previous.get(hash(cidadeNode,47)))
+    const choices=plans(d,this.signals,this.stops,this.focus,fixtures,alt,cidade,previous.get(hash(cidadeNode,47)),clear=>{this.passable=clear},this.room.people>20)
     // Prefer an existing nearby trajectory when a camera tile is refreshed.
     for(const candidate of choices) {
       const old=previous.get(candidate.id)
@@ -1590,19 +1644,24 @@ export class Traffic {
       if(p.plan.kind==='cross')crossing++
     }
     this.footways=choices.filter(c=>c.kind==='walk')
+    // Nobody is put on a few metres of pavement that lead nowhere, to pace them.
+    const stubs=new Set(this.room.people>20?this.footways.filter(c=>c.length<25&&!this.onward(c,1,false,0)&&!this.onward(c,-1,false,0)):[])
     // Companions stay where they are when the map tile around them changes.
     const byId=new Map(this.footways.map(c=>[c.id,c]))
-    for(const p of previous.values())if(p.id!==p.plan.id&&!this.residents.includes(p)){
-      const plan=byId.get(p.plan.id)
-      if(!plan||plan.x!==p.plan.x||plan.z!==p.plan.z||plan.length!==p.plan.length)continue
-      p.plan=plan;this.residents.push(p)
+    for(const p of previous.values())if((p.id!==p.plan.id||p.plan.bridge)&&!this.residents.includes(p)){
+      const plan=byId.get(p.plan.id),old=p.footway
+      if(!plan||plan.x!==old.x||plan.z!==old.z||plan.length!==old.length)continue
+      p.renew(plan);this.residents.push(p)
       if(p.visible)this.people.push(p)
     }
     for(const plan of choices) {
+      if(stubs.has(plan))continue
       if(this.residents.length>=(this.room.people>20?this.room.people>>1:this.room.people))break
       if(plan.kind==='cross' && crossing>=this.room.crossing)continue
       const prior=previous.get(plan.id)
       if(prior?.visible&&this.encounters?.holds(prior.id))continue
+      // Somebody who has walked on elsewhere is not also still here.
+      if(prior&&this.residents.includes(prior))continue
       const retained=prior && prior.plan.x===plan.x && prior.plan.z===plan.z && prior.plan.length===plan.length
       const walker=retained?prior:new Resident(plan)
       if(!retained && this.residents.some(p=>Math.hypot(p.x-walker.x,p.z-walker.z)<2.2))continue
@@ -1611,8 +1670,10 @@ export class Traffic {
       this.residents.push(walker)
       if(walker.visible)this.people.push(walker)
     }
+    if(stubs.size)this.footways=this.footways.filter(c=>!stubs.has(c))
     if(this.room.people>20)this.gather(previous.size===0)
     this.people.push(...this.actors.filter(p=>p.visible))
+    if(this.room.people>20)for(const p of this.residents)p.onward=this.onward
   }
   /** Whether a body of this shape can stand here, asked of the buildings. */
   openAt?:(x:number,y:number,z:number)=>boolean
@@ -1705,6 +1766,25 @@ export class Traffic {
     car.x=x;car.z=z;car.yaw=yaw
   }
   private footways:WalkPlan[]=[]
+  private passable?:(x:number,z:number)=>boolean
+  /** The next stretch of pavement from one end of another: straight on, round
+   * the corner, or nothing where the way is not clear. */
+  private onward=(r:WalkPlan,direction:number,paired:boolean,habit:number)=>{
+    const at=direction>0?r.length:0,x=r.x+r.ux*at,z=r.z+r.uz*at,ways:Way[]=[]
+    for(const plan of this.footways){
+      if(plan.id===r.id||paired&&(plan.min>-1||plan.max<1))continue
+      for(const way of [1,-1]){
+        const q=way>0?0:plan.length,dx=plan.x+plan.ux*q-x,dz=plan.z+plan.uz*q-z,far=Math.hypot(dx,dz)
+        if(far>9||(plan.ux*r.ux+plan.uz*r.uz)*way*direction<-.35||(dx*r.ux+dz*r.uz)*direction<-2.5)continue
+        let open=true
+        for(let d=.5;d<far&&open;d+=.5)open=!!this.passable?.(x+dx*d/far,z+dz*d/far)
+        if(!open)continue
+        const aside=(w:number)=>{for(let d=0;d<=far;d+=.5)if(!this.passable!(x+(dx*d+dz*w)/(far||1),z+(dz*d-dx*w)/(far||1)))return false;return true}
+        ways.push({plan,direction:way,room:far>.5&&aside(.5)&&aside(-.5)?.5:0})
+      }
+    }
+    return ways.length?ways[hash(habit,r.id)%ways.length]:undefined
+  }
   private gathered=0
   /** Whether the player could see somebody at this spot. Known only where the
    * buildings are: without it, new arrivals simply keep their distance. */
@@ -1741,10 +1821,12 @@ export class Traffic {
       if(d<(fresh?3:front<-.35*d||hidden?18+(this.inSight?0:2):46)||this.residents.some(p=>p.id===id||Math.hypot(p.x-x,p.z-z)<1.7))continue
       if(!spare())return
       const walker=new Resident(plan,id,at)
+      walker.onward=this.onward
       this.residents.push(walker);this.people.push(walker)
       count.set(plan.id,(count.get(plan.id)??0)+1);left--
       if(this.inSight&&hash(id,19)%10<4&&spare()){
         const friend=new Resident(plan,hash(plan.id,700+ ++this.gathered),at)
+        friend.onward=this.onward
         if(friend.join(walker)&&!this.residents.some(p=>p.id===friend.id||p!==walker&&Math.hypot(p.x-friend.x,p.z-friend.z)<1.2)){
           this.residents.push(friend);this.people.push(friend);count.set(plan.id,count.get(plan.id)!+1);left--
         }

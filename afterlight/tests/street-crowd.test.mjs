@@ -56,3 +56,30 @@ test('only a bystander close to the lens and across the hero is taken out of the
  assert.ok(!at(0,5));assert.ok(!hides(lens,undefined,{x:0,z:1}))
  assert.ok(hides(lens,hero,{x:.5,z:.8},.12)&&!hides(lens,hero,{x:.55,z:.5}),'eases back in a little later')
 })
+test('people walk on round the corner instead of pacing one stretch, and keep off the road',()=>{
+ const t=new Traffic(district,[],new Map(),[],{x:120,z:120},{cars:0,people:56,crossing:0}),me={x:120,y:0,z:120,yaw:0,speed:0,driving:false}
+ const seen=new Map(),last=new Map(),turns=new Map();let walked=0,back=0
+ for(let i=0;i<60*150;i++){
+  t.step(1/60,me)
+  for(const p of t.people){
+   const before=last.get(p);last.set(p,{x:p.x,z:p.z})
+   if(before)assert.ok(Math.hypot(p.x-before.x,p.z-before.z)<.12,'jumped')
+   const road=Math.min(...[0,1,2,3,4].map(k=>Math.min(Math.abs(p.x-k*60),Math.abs(p.z-k*60))));assert.ok(road>4.5,'on the carriageway at '+road)
+   let s=seen.get(p);if(!s)seen.set(p,s={ways:new Set(),x:p.x,z:p.z,far:0});s.ways.add(p.plan.id);s.far=Math.max(s.far,Math.hypot(p.x-s.x,p.z-s.z))
+  }
+ }
+ const long=[...seen.values()].filter(s=>s.ways.size>2).length
+ assert.ok(long>=seen.size*.5,long+' of '+seen.size+' walked on')
+ assert.equal(new Set(t.people.map(p=>p.id)).size,t.people.length,'one of each')
+})
+test('friends stay together round a corner',()=>{
+ const r=plan(),next=plan({id:10,x:-4,z:64,ux:-1,uz:0,length:40}),a=new Resident(r,1001,.5),b=new Resident(r,2002,.1)
+ a.onward=b.onward=(p,d,paired)=>{assert.ok(paired);return p===r&&d>0?{plan:next,direction:1}:undefined}
+ assert.ok(b.join(a));let round=0
+ for(let i=0;i<60*120;i++){
+  for(const p of [a,b])p.advance(1/60,i/60,away,[],[a,b],[])
+  assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<2.2,'lost each other')
+  if(a.plan===next&&b.plan===next)round++
+ }
+ assert.ok(round>600)
+})
