@@ -444,6 +444,7 @@ class Game {
       const next=prepared??new Zone(v,this.kernel,this.materials,!lab,this.data.resident,this.waterfront)
       this.physics.replace(next.obstacles,this.parking)
       this.zone?.dispose()
+      if(!lab)this.trees.attach(next)
       this.zone=next;this.view.scene.add(next);if(this.view.finish){receive(next);if(this.waterfront)receive(this.waterfront);this.view.finish.refresh()};this.sky.use(next.street)
     }
     const {street,roma}=this.zone
@@ -958,7 +959,7 @@ async function boot(){
         return loadSurfaces(v,assets.signal)
       })).then(assets.keep),
       opening.wait('save',Promise.resolve(save?.load())),
-      rendering.then(v=>prepareTreeSight(v.renderer)),
+      rendering.then(v=>prepareTreeSight(v.renderer,!lab)),
       opening.wait('physics',Physics.init()),
       // Without this file the same plots keep their plain buildings.
       lab?undefined:loadFrontages(assets.signal).catch(e=>{console.warn('Street frontages',e);return undefined})

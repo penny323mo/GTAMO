@@ -113,3 +113,14 @@ test('the WebGPU mask leaves shadow coverage independent, restores materials and
   s.dispose()
   assert.equal(leaves.maskNode,undefined);assert.equal(wood.maskNode,undefined)
 })
+test('the city view thins its own street trees on foot too, and forgets those of a street left behind',async()=>{
+ const {prepareTreeSight}=await import('../src/render/tree-sight.ts'),{Group,InstancedMesh,BufferGeometry,MeshStandardMaterial}=await import('three')
+ const make=()=>{const m=new MeshStandardMaterial(),root=new Group(),mesh=new InstancedMesh(new BufferGeometry(),m,1);mesh.name='Street · leavesA';root.add(mesh);return {m,root}}
+ const city=await prepareTreeSight({},true),lab=await prepareTreeSight({}),a=make(),b=make(),plain=b.m.customProgramCacheKey()
+ city.attach(a.root);lab.attach(b.root)
+ assert.match(a.m.customProgramCacheKey(),/tree-sight-wide/);assert.equal(b.m.customProgramCacheKey(),plain)
+ const shader={uniforms:{},fragmentShader:'#include <clipping_planes_fragment>'};a.m.onBeforeCompile(shader,{})
+ for(let i=0;i<20;i++)city.driving(false,.05)
+ assert.equal(shader.uniforms.treeSightAmount.value,1)
+ a.m.dispose();city.dispose();assert.match(a.m.customProgramCacheKey(),/wide/,'a disposed material is left alone')
+})
