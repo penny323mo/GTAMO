@@ -278,6 +278,10 @@ export class TrafficCar implements Pose {
   retreat=0
   hold=0
   pressed=0
+  /** People standing or lying in the road for reasons of their own. */
+  bodies:readonly Resident[]=[]
+  private patience=0
+  private past=0
   private next=0
   private dwell=0
   private clear=Infinity
@@ -403,6 +407,17 @@ export class TrafficCar implements Pose {
   }
   private stop(gap:number,reason:Halt) {
     if(gap<this.clear){this.clear=Math.max(0,gap);this.reason=reason}
+  }
+  /** Wait for a brawl or somebody lying in the lane. Nobody waits for ever:
+   * after a while, sooner out of the player's sight, the driver goes round. */
+  private minded(dt:number,player:RoadUser){
+    if(this.past>0){this.past-=dt;return}
+    const before=this.clear
+    for(const p of this.bodies)if((p.x-this.x)**2+(p.z-this.z)**2<26*26)this.obstacle(p,.3,.3,'pedestrian')
+    if(this.clear<before&&this.speed<.05)this.patience+=dt
+    else this.patience=Math.max(0,this.patience-dt)
+    const far=(player.x-this.x)**2+(player.z-this.z)**2>40*40
+    if(this.patience>(far?10:45)){this.patience=0;this.past=6;this.clear=before}
   }
   private obstacle(p:Pose,side:number,half:number,why:Halt) {
     if(Math.abs(p.y-this.y)>1.67)return
@@ -554,6 +569,7 @@ export class TrafficCar implements Pose {
         if(gap>=-.06)this.stop(gap,'pedestrian')
       }
     }
+    if(this.bodies.length)this.minded(dt,player)
     this.keepZebraClear(body.half)
     const pickup=this.kind==='bus'?undefined:this.pickup
     const remaining=pickup?Math.max(0,pickup.at-this.distance):Infinity
@@ -1739,6 +1755,7 @@ export class Traffic {
    * heard, struck and spoken to like any other, but choose their own way. */
   readonly guests:TrafficCar[]=[]
   readonly actors:Resident[]=[]
+  private readonly bodies:Resident[]=[]
   enter(car:TrafficCar){if(!this.guests.includes(car)){this.guests.push(car);this.cars.push(car)}}
   leave(car:TrafficCar){
     for(const list of [this.guests,this.cars]){const i=list.indexOf(car);if(i>=0)list.splice(i,1)}
@@ -2115,6 +2132,11 @@ export class Traffic {
         else if(this.openAt&&person.dodge(dt/n,threats,this.openAt)){}
         else person.advance(dt/n,this.time,player,this.cars,this.actors,this.parked)
         if(person.visible)this.people.push(person)
+      }
+      if(this.openAt){
+        this.bodies.length=0
+        for(const p of this.people)if(this.actors.includes(p)||this.encounters?.holds(p.id))this.bodies.push(p)
+        for(const car of this.cars)car.bodies=this.bodies
       }
       for(const car of this.cars)car.junctionGap=Infinity
       arbitrate(this.junctions)

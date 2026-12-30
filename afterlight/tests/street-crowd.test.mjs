@@ -100,3 +100,16 @@ test('a driver standing on the bumper backs off for a shut in player, and asks t
  for(let i=0;i<60*5;i++){t.step(1/60,me);assert.ok(Math.abs(car.offset-last)<.05);last=car.offset}
  assert.ok(gap()>before+4,'backed only '+(gap()-before))
 })
+test('traffic stops short of somebody fighting in the road, and is not held up for good',()=>{
+ const t=new Traffic(district,[],new Map(),[],{x:120,z:120},{cars:14,people:56,crossing:0});t.openAt=()=>true
+ const far={x:120,y:0,z:500,yaw:0,speed:0,driving:false};let car
+ for(let i=0;i<60*60&&!car;i++){t.step(1/60,far);car=t.cars.find(c=>c.kind==='car'&&c.speed>5&&c.offset>40&&c.lane.metres-c.offset>60&&Math.abs(Math.sin(c.yaw)*Math.cos(c.yaw))<.01)}
+ const s=Math.sin(car.yaw),c=Math.cos(car.yaw),at={x:car.x+s*22,z:car.z+c*22}
+ const who={id:9e9,x:at.x,y:0,z:at.z,yaw:0,speed:0,visible:true,activity:'idle',action:'idle',advance(){},dodge(){return false}}
+ t.actors.push(who)
+ const me={x:at.x+4,y:0,z:at.z+4,yaw:0,speed:0,driving:false},gap=()=>(at.x-car.x)*s+(at.z-car.z)*c
+ for(let i=0;i<60*12;i++){t.step(1/60,me);assert.ok(gap()>2.4,'drove into them, '+gap())}
+ assert.ok(car.speed===0&&gap()<5,'stopped at '+gap())
+ for(let i=0;i<60*30&&gap()>-6;i++)t.step(1/60,far)
+ assert.ok(gap()<-6||!t.cars.includes(car),'still held up at '+gap())
+})
