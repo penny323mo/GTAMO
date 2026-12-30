@@ -1,4 +1,4 @@
-import {brittle} from './wear.ts'
+import {brittle,type Wear} from './wear.ts'
 import type {TrafficCar} from '../life/traffic.ts'
 import type {StreetDrive} from './street-drive.ts'
 import type {AxleBody} from './axle-dynamics.ts'
@@ -17,13 +17,13 @@ export type DriverInput={forward?:number;right?:number;brake?:boolean;stick?:boo
 type ReverseSample={arc:Position & {yaw:number};straight:Position}
 export type ReversePath=ReverseSample & {near:ReverseSample;mid:ReverseSample;exit?:ReverseSample}
 export type TurnCheck=(v:Motor,yaw:number,path?:ReversePath,contact?:TrafficCar)=>boolean
-export type Bodywork={damage:number;impact:number;limping?:boolean}
+export type Bodywork={damage:number;impact:number;limping?:boolean;wear?:Wear}
 /** Static geometry and moving traffic share the same impact and recovery rules.
  * A real write-off lets the seated driver clear the carriageway at walking pace.
  * Loading a wreck or receiving a tow does not restart its engine. */
 export function applyImpact(body:Bodywork,lost:number){
   if(!(lost>2.3&&body.impact<=0))return 0
-  const damage=clamp((lost-2.3)**2*.004,0,1)
+  const damage=clamp((body.wear??brittle).harm(lost-2.3),0,1)
   if(body.damage<1&&body.damage+damage>=1)body.limping=true
   body.damage=clamp(body.damage+damage,0,1)
   body.impact=.44
@@ -38,7 +38,7 @@ const chassis:Record<VehicleKind,Chassis>={
 export class Motor {
   x:number;y=0;z:number;yaw:number;kind:VehicleKind
   speed=0;steer=0;distance=0;damage=0;seated=false;door=0;impact=0;limping=false
-  wear=brittle
+  wear:Wear=brittle
   /** Speed lost in the hardest blow since it was last read. It can unseat a rider. */
   shock=0
   /** Which way a motorcycle lies on its side, or 0 on its wheels. */
