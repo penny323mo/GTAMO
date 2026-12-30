@@ -376,12 +376,12 @@ export class StreetLife {
     model.crush(dx*k-dz*s,.62,dx*s+dz*k,way*(c.nx*k-c.nz*s),way*(c.nx*s+c.nz*k),Math.min(.42,.035+(c.closing-2)*.028))
   }
   /** Turn a rider or a pedestrian into a body that flies, lies and gets up. */
-  private fling(person:Person,at:Position&{y:number;kind?:TrafficCar['kind']},vx:number,vz:number,rise:number){
+  private fling(person:Person,at:Position&{y:number;kind?:TrafficCar['kind'];lift?:number},vx:number,vz:number,rise:number){
     if(!this.bodies||!this.displaced.reserve(at))return false
     const yaw=Math.atan2(-vx,-vz)
     const e=new DriverEscape({kind:'bike',x:at.x,y:at.y,z:at.z,yaw,speed:0} as ParkedVehicle,person,this.bodies,this.driverFloor,this.exchange)
     e.x=at.x;e.y=at.y;e.z=at.z;e.yaw=yaw;e.flees=true
-    e.thrown={vx,vz,lift:at.kind?.75:.12,rise,age:0,span:4.1+Math.min(3,Math.hypot(vx,vz)*.22)}
+    e.thrown={vx,vz,lift:at.lift??(at.kind?.75:.12),rise,age:0,span:4.1+Math.min(3,Math.hypot(vx,vz)*.22)}
     e.follow()
     this.displaced.add(e)
     return true
@@ -455,7 +455,9 @@ export class StreetLife {
       if(!entry)model.dispose()
       return
     }
-    entry?.person.dispose()
+    // A rider is hauled off the far side and gets up again on the road.
+    const s=Math.sin(c.yaw),k=Math.cos(c.yaw),far=(player.x-c.x)*k-(player.z-c.z)*s>0?-1:1
+    if(entry&&!(c.kind==='bike'&&!entry.empty&&this.fling(entry.person,{x:c.x+k*far*.35,z:c.z-s*far*.35,y:c.y,lift:.3},k*far*2.3,-s*far*2.3,1)))entry.person.dispose()
     this.claim(c,model,physics,motor)
     return {id,motor,model}
   }

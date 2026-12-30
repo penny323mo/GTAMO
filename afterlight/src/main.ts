@@ -22,6 +22,7 @@ import {driveReadout,streetHUD} from './ui/street-play.ts'
 import {StreetPlay} from './life/street-play.ts'
 import {DoorExit} from './actors/door-exit.ts'
 import {DoorBoard,doorLook,doorFrame} from './actors/door-board.ts'
+import {SaddleBoard} from './actors/saddle-board.ts'
 import {StreetFleet} from './life/player-fleet.ts'
 import {proportions} from './actors/appearance.ts'
 import {isLocomotionMode} from './actors/player-capture.ts'
@@ -158,7 +159,7 @@ class Game {
   player=new Walker(this.physics,...spawn)
   cars=(lab?initialFleet:[]).map(([kind,x,z,yaw,color])=>({motor:new Motor(this.physics,kind,x,z,yaw),model:createVehicle(kind,color)}))
   drive?:Motor
-  private boarding?:DoorBoard
+  private boarding?:DoorBoard|SaddleBoard
   private exiting?:DoorExit
   private readonly trees:Awaited<ReturnType<typeof prepareTreeSight>>
   life?:StreetLife
@@ -575,6 +576,7 @@ class Game {
           if(!this.exiting)fleet?.finishBayExit()
         }
         if(this.drive&&fleet?.entryArea&&fleet.curb?.motor===this.drive)this.boarding=new DoorBoard(this.drive,true)
+        else if(this.drive?.kind==='bike'&&'fight'in this.hero&&!!this.hero.fight&&!this.boarding)this.boarding=new SaddleBoard(this.drive)
         if(!this.drive||!this.boarding?.begin(this.drive,this.hero,this.player,this.view.camera,this.focus))this.boarding=undefined
         if(this.boarding&&swipe&&this.boarding.continueSwipe(this.chase,this.view.camera,this.focus,this.player,
           swipe,this.hero.root.scale.y,swipe.items))this.chase=new ChaseCamera()
