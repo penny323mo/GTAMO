@@ -221,7 +221,7 @@ export class MotorCamera{
   /** Room left between the boom and the shortest one that still frames the car. */
   private slack=Infinity
   private climb=0
-  reset(){this.slack=Infinity;this.climb=0;this.rear?.clear();this.rear=undefined;this.restoreZoom();this.reversePitch=0;this.reverseLead=0;this.rollback=0;this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
+  reset(){this.tight=0;this.settled=false;this.carry.set(0,0,0);this.slack=Infinity;this.climb=0;this.rear?.clear();this.rear=undefined;this.restoreZoom();this.reversePitch=0;this.reverseLead=0;this.rollback=0;this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
   private select(items:readonly Obstacle[],extra:readonly Obstacle[],v:Car){
     if(this.items!==items||this.extra!==extra){
       if(this.items!==items)this.crowns=indexSolids(leafBounds(items))
@@ -239,6 +239,50 @@ export class MotorCamera{
     this.update(camera,focus,v,{yaw:v.yaw+(offset?.yaw??0),pitch:(v.kind==='bus'?.105:.078)+(offset?.pitch??0),chassis:true,reverseHeld},items,extra,elapsed,traffic)
   }
   update(camera:PerspectiveCamera,focus:Vector3,v:Car,look:Look,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0,traffic?:readonly Passing[]){
+    this.solve(camera,focus,v,look,items,extra,elapsed,traffic)
+    if(this.closes)this.close(camera,focus,v,look,clamp(elapsed,0,.15))
+  }
+  /** Backed against a wall, slide the eye in over the boot and keep looking
+   * along the car. The alternative is a view from straight above in which the
+   * top of the wall hides half the car. */
+  closes=false
+  private tight=0
+  private gap=0
+  private close(camera:PerspectiveCamera,focus:Vector3,v:Car,look:Look,dt:number){
+    const straight=!!look.chassis&&Math.cos(look.yaw-v.yaw)>.9&&v.kind!=='bike'&&v.speed<1.5
+    const tail={x:v.x-Math.sin(v.yaw)*v.length*.4,y:v.y+1,z:v.z-Math.cos(v.yaw)*v.length*.4},eye=camera.position
+    const steep=this.pitch>(this.tight?.5:.62)||v.speed<.3&&this.near.some(b=>intersects(b,eye,tail,v.y+1,v.y+1.05,.05))
+    const sn=Math.sin(v.yaw),cs=Math.cos(v.yaw),half=v.length/2,y=v.y+(v.kind==='bus'?4.6:3)
+    const free=(gap:number)=>{
+      const p={x:v.x-sn*(half+gap),y,z:v.z-cs*(half+gap)}
+      return !this.near.some(b=>intersects(b,p,v,y-.15,y+.16,.3)||intersects(b,p,p,y,y,.42))
+    }
+    let room=-9
+    if(straight&&steep)for(let g=3.4;g>-1.3;g-=.25)if(free(g)){room=g;break}
+    const on=room>-9
+    if(on)this.gap=this.tight?this.gap+clamp(room-this.gap,-6*dt,2.2*dt):room
+    if(!dt)return
+    this.tight=clamp(this.tight+(on?1.3:-1)*dt,0,1)
+    // The solver may hop over the wall in one frame. Spread that out.
+    const jump=this.slide.copy(eye).sub(this.solved),moved=Math.abs(v.speed)*dt+.12
+    if(straight&&this.settled&&jump.length()>moved)this.carry.addScaledVector(jump,moved/jump.length()-1)
+    this.settled=straight;this.solved.copy(eye);this.carry.multiplyScalar(Math.exp(-5*dt))
+    if(this.carry.length()<.01)this.carry.set(0,0,0)
+    if(!this.tight&&!this.carry.x&&!this.carry.y&&!this.carry.z)return
+    camera.position.add(this.carry)
+    const w=this.tight*this.tight*(3-2*this.tight),back=half+this.gap
+    this.slide.set(v.x-sn*back,y,v.z-cs*back);this.ahead.set(v.x+sn*(half+2.6),v.y+.5,v.z+cs*(half+2.6))
+    camera.position.lerp(this.slide,w);focus.lerp(this.ahead,w)
+    this.rear?.clear();this.rear=undefined
+    if(w>.5)this.restoreZoom()
+    camera.lookAt(focus);camera.updateMatrixWorld()
+  }
+  private readonly slide=new Vector3()
+  private readonly solved=new Vector3()
+  private readonly carry=new Vector3()
+  private settled=false
+  private readonly ahead=new Vector3()
+  private solve(camera:PerspectiveCamera,focus:Vector3,v:Car,look:Look,items:readonly Obstacle[],extra:readonly Obstacle[]=empty,elapsed=0,traffic?:readonly Passing[]){
     this.rear?.clear()
     this.select(items,extra,v)
     const bike=v.kind==='bike',bus=v.kind==='bus',dt=clamp(elapsed,0,.15)
@@ -300,8 +344,8 @@ export class MotorCamera{
     const roof=parking>.0001?parkingRoof(this.near,v,yaw)*parking:0
     // Rise early while a wall closes in behind. Waiting until the boom has
     // no room left forces a cut of a couple of metres.
-    if(saloon&&warm&&v.speed<-.3)this.climb=clamp(this.climb+clamp((1.5-this.slack)*1.6,-.35,1.2)*dt,0,.85)
-    else this.climb=warm?v.speed>.3?Math.max(0,this.climb-.5*dt):this.climb:0
+    if(saloon&&warm&&v.speed<-.3)this.climb=clamp(this.climb+clamp((1.5-this.slack)*1.6,-.35,1.2)*dt,0,this.closes?.5:.85)
+    else this.climb=warm?v.speed>.3?Math.max(0,this.climb-(this.closes?1.6:.5)*dt):this.climb:0
     const wantTilt=clamp(look.pitch+.155+this.reversePitch+.07*roof+this.climb,.105,1.035)
     const nominal=this.pitch-this.lift
     const requested=warm?nominal+clamp(wantTilt-nominal,-2.35*dt,2.35*dt):wantTilt

@@ -29,7 +29,7 @@ import {isLocomotionMode} from './actors/player-capture.ts'
 import {streetProfile,streetSteering} from './gameplay-profile.ts'
 import {loadLead,type Lead} from './actors/lead.ts'
 import {loadStreetLead} from './actors/street-lead.ts'
-import {drawFigures} from './actors/figures.ts'
+import {drawFigures,figureLibrary} from './actors/figures.ts'
 import {portrait} from './render/portrait.ts'
 import {ContactPools} from './render/ground-light.ts'
 import {enableOffline} from './ui/offline.ts'
@@ -728,6 +728,7 @@ class Game {
     if(Math.abs(camera.fov-fov)>.0001){camera.fov=fov;camera.updateProjectionMatrix()}
     if(driving){
       this.chase.reset();this.framing.reset()
+      this.carCamera.closes=!lab
       this.carCamera.chased=!!this.story?.police.stars
       this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed,this.life?.traffic?.cars,ctrl.orbit,
         !!this.play&&!this.boarding?.locked&&ctrl.down('BrakeReverse')&&
@@ -746,6 +747,7 @@ class Game {
     }
     if(this.chase.safe)this.exiting?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
     this.pools.begin(night,this.wet)
+    figureLibrary()?.dusk(night)
     if(!driving)this.pools.person(p,p.ground,this.hero.feet)
     for(const c of this.cars)this.pools.atBody(c.motor,night>.32)
     if(curb)this.pools.atBody(curb.motor,night>.32)

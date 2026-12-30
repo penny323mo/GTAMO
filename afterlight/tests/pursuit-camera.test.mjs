@@ -34,3 +34,23 @@ test('backing up to a wall raises the lens without hopping between fixed angles'
   assert.ok(r.step<.35,'one frame moved '+r.step);assert.ok(r.turns<=2,r.turns+' reversals')
  }
 })
+test('backed against a low wall the lens stays on the car side of it and looks along the car',()=>{
+ // A wall the eye could pass over: from beyond it the coping hides the boot.
+ for(const height of [3.2,30]){
+  const wall={x:0,z:-9,width:40,depth:2,height,base:0,yaw:0}
+  const camera=new PerspectiveCamera(59,844/390,.055,6200),focus=new Vector3(),boom=new MotorCamera();boom.closes=true
+  let last,step=0,v
+  for(let i=0;i<9*60;i++){
+   const t=i/60,d=t<5?Math.min(5.6,t*1.4):Math.max(-14,5.6-(t-5)*(t-5)*2.4)
+   v={x:0,y:.1,z:-d,yaw:0,speed:t<4?-1.4:t<5?0:(t-5)*4.8,width:1.8,length:4.72,kind:'car'}
+   boom.follow(camera,focus,v,[wall],[],1/60,[])
+   if(last&&i>60)step=Math.max(step,camera.position.distanceTo(last)-Math.abs(v.speed)/60)
+   last=camera.position.clone()
+   if(i===295){
+    assert.ok(camera.position.z>-8,'the eye is over the wall at '+camera.position.z)
+    const look=new Vector3();camera.getWorldDirection(look);assert.ok(look.y>-.62,'looks almost straight down '+look.y);assert.ok(look.z>.7)
+   }
+  }
+  assert.ok(step<.3,'one frame moved '+step);assert.ok(v.z-camera.position.z>5.5,'back to the open road view')
+ }
+})

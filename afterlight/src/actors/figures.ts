@@ -36,6 +36,12 @@ class Library{
   private fights?:Promise<MotionSet>
   disposed=false
   constructor(renderer:Parameters<KTX2Loader['detectSupport']>[0]){this.loader.detectSupport(renderer)}
+  private lift=0
+  /** 0 by day to 1 at night. */
+  dusk(night:number){
+    this.lift=.6*night
+    for(const t of this.ready.values())t.material.emissiveIntensity=this.lift
+  }
   peek(id:FigureId){return this.ready.get(id)}
   motion(){
     return this.moves??=binary('people-motion.bin').then(b=>this.motions=readMotions(b))
@@ -84,6 +90,9 @@ class Library{
     // Hair cards share the sheet; their alpha is cut, never blended or sorted.
     const material=new MeshStandardMaterial({map,normalMap,roughness:.8,metalness:0,alphaTest:.42,side:DoubleSide})
     material.name='StreetCloth'
+    // Street light reaches a person from every side at night, more than the
+    // three real lamps can show. The figure's own colours carry the rest.
+    material.emissive.set(0xc9d2f0);material.emissiveMap=map;material.emissiveIntensity=this.lift
     const made={id,sex:meta.sex??(id.includes('female')?'f' as const:'m' as const),bones:meta.bones,height:meta.height,levels,material}
     if(this.disposed)throw Error('Figures were released')
     this.ready.set(id,made)
