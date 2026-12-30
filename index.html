@@ -58,7 +58,6 @@ small{display:block;color:#d3cbd0}
 <script>
 (async () => {
   const status = document.getElementById('status')
-  const entry = location.href
   const gameEntry = location.origin === 'https://penny323mo.github.io' && ['/GTAMO/', '/GTAMO-play/game/'].includes(location.pathname)
   const site = gameEntry ? location.pathname : {
     'https://penny323mo.github.io': '/GTAMO-play/',
@@ -69,6 +68,13 @@ small{display:block;color:#d3cbd0}
     status.textContent = '請使用官方最新版本入口。'
     return
   }
+  // Facebook, Instagram and others add their own marks to a shared link.
+  // Drop those alone. Any other address is still refused below.
+  const marks = /^(?:fbclid|mibextid|igshid|igsh|gclid|gbraid|wbraid|ttclid|twclid|utm_[a-z]+)$/
+  if (location.search && !location.hash && location.search.slice(1).split('&').every(p => marks.test(p.split('=')[0]))) {
+    history.replaceState(null, '', address)
+  }
+  const entry = location.href
   const play = location.origin + site + 'play/'
   function fallback(message) {
     status.textContent = message
