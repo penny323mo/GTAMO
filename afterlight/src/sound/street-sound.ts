@@ -14,6 +14,7 @@ export class StreetSound {
   private bank?:AudioBuffer
   private noise?:AudioBuffer
   private last=-1
+  private volume=.8
   private readonly wake=()=>void this.start()
   constructor(){
     if(typeof window==='undefined'||!('AudioContext'in window))return
@@ -27,7 +28,7 @@ export class StreetSound {
     }
     const c=this.context=new AudioContext({latencyHint:'interactive'})
     const press=c.createDynamicsCompressor()
-    this.out=c.createGain();this.out.gain.value=.8
+    this.out=c.createGain();this.out.gain.value=this.volume
     this.out.connect(press).connect(c.destination)
     c.resume().catch(()=>{})
     const air=this.noise=c.createBuffer(1,Math.round(c.sampleRate*.3),c.sampleRate),data=air.getChannelData(0)
@@ -37,8 +38,18 @@ export class StreetSound {
       if(r.ok)this.bank=await c.decodeAudioData(await r.arrayBuffer())
     }catch{/* The street stays playable without sound. */}
   }
+  /** The running context and its output, or nothing while the page is silent. */
+  get live(){
+    const context=this.context,out=this.out
+    return context?.state==='running'&&out?{context,out}:undefined
+  }
+  /** Fades everything out while the game is paused or muted. */
+  silence(value:boolean){
+    this.volume=value?0:.8
+    if(this.context&&this.out)this.out.gain.setTargetAtTime(this.volume,this.context.currentTime,.06)
+  }
   /** Level and side of a source, heard from the player with the view's yaw. */
-  private place(at:Vec3|undefined,ear:Vec3,yaw:number){
+  place(at:Vec3|undefined,ear:Vec3,yaw:number){
     const c=this.context!,gain=c.createGain()
     let level=1,pan=0
     if(at){

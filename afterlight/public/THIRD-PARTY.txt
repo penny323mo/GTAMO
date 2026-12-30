@@ -585,6 +585,12 @@ https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
 https://creativecommons.org/publicdomain/zero/1.0/
 Trimmed and combined for GTAmo.
 
+城市聲音 city-sounds.mp3、engine.bin（2026-12-30 加入，全部 CC0 1.0）
+腳步、車門、響按、輪胎、街道環境及警號：Joseph Sardin，BigSoundBank，https://bigsoundbank.com/licenses.html
+  編號 0514 1318 0971 0257 0258 2368 0608 0886，剪裁及調整音量
+撞車：75 CC0 breaking / falling / hit sfx，rubberduck，OpenGameArt，多段混合
+引擎循環：Racing car engine sound loops，OpenGameArt，https://opengameart.org/content/racing-car-engine-sound-loops ，loop_0 及 loop_5
+
 --- Basis Universal transcoder, Binomial LLC ---
 https://github.com/BinomialLLC/basis_universal
                                  Apache License

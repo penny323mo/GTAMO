@@ -12,7 +12,7 @@ export function resumeAt(receipt:StreetReceipt,started:boolean){
 }
 type Store=Pick<Storage,'getItem'|'setItem'>
 type NumericOptions={time:number;rain:number;look:number}
-export type Options=NumericOptions&{fullResolution?:true}
+export type Options=NumericOptions&{fullResolution?:true;mute?:true}
 const defaults:Options={time:15.9,rain:0,look:1}
 const config='gtamo.options.v1',firstPlay='gtamo.roma.v1'
 export function readOptions(storage?:Store):Options{
@@ -21,6 +21,7 @@ export function readOptions(storage?:Store):Options{
     if([11,15.9,19.2].includes(row.time)&&[0,1].includes(row.rain)&&[.7,1,1.35].includes(row.look)){
       const options:Options={time:row.time,rain:row.rain,look:row.look}
       if(row.fullResolution===true)options.fullResolution=true
+      if(row.mute===true)options.mute=true
       return options
     }
   }catch{/* Blocked storage and old formats use the original street defaults. */}
@@ -58,6 +59,12 @@ export function optionsDialog(current:Options,apply:(value:Options,stored:boolea
   auto.onchange=()=>{
     if(auto.checked)delete next.fullResolution
     else next.fullResolution=true
+  }
+  const sound=el<HTMLInputElement>('soundOn')
+  sound.checked=!current.mute
+  sound.onchange=()=>{
+    if(sound.checked)delete next.mute
+    else next.mute=true
   }
   dialog.onclose=()=>closed?.()
   button('cancelOptions').onclick=()=>dialog.close()

@@ -1,5 +1,6 @@
 import type {Object3D} from 'three'
 import {StreetSound} from '../sound/street-sound.ts'
+import {CitySound,type Heard} from '../sound/city-sound.ts'
 import type {ActionInput} from '../actors/figure-action.ts'
 import {ClothContact} from '../render/cloth-contact.ts'
 import {BloodSpray} from '../render/blood-spray.ts'
@@ -79,7 +80,7 @@ export class StreetPlay{
     const take=life.exchange
     const extendedRise=take?.floorRise==='extended'&&take.floorTake===true&&take.floorSupport!==false&&take.floorData===undefined
     const recorded=!!hero.fight
-    if(recorded){this.sound=new StreetSound();life.driversFlee=true}
+    if(recorded){this.sound=new StreetSound();this.city=new CitySound(this.sound);life.driversFlee=true}
     this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise:extendedRise&&!recorded,
       ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true}:{}})
     this.encounters.paceOf=id=>this.paces.get(id)
@@ -117,6 +118,9 @@ export class StreetPlay{
     }
   }
   private readonly sound?:StreetSound
+  private readonly city?:CitySound
+  hear(dt:number,heard:Omit<Heard,'cars'>){this.city?.update(dt,{...heard,cars:this.life.traffic?.cars??[]})}
+  silence(value:boolean){this.sound?.silence(value)}
   private guardUp=0
   private readonly pushed=new Map<Resident|DriverEscape,{x:number;z:number;left:number}>()
   private swung=''

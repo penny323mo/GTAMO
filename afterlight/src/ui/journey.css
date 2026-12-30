@@ -110,17 +110,17 @@
 .gameSetting div,.dialogActions{display:flex;gap:7px}
 .gameSetting button,.dialogActions button{flex:1;border-radius:7px;background-color:#ffffff0e;font-size:15px}
 .gameSetting [aria-pressed=true]{color:#ffc887;background:#703f28;box-shadow:inset 0 0 0 1px #ffa355}
-#resolutionSetting{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;touch-action:manipulation}
-#resolutionSetting b{font-size:14px;color:#ffd4a0;letter-spacing:.05em}
+#resolutionSetting,.switchSetting{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;touch-action:manipulation}
+#resolutionSetting b,.switchSetting b{font-size:14px;color:#ffd4a0;letter-spacing:.05em}
 #resolutionSetting small{display:block;color:#eee4de;line-height:1.45;font-size:12px;margin-top:3px}
-#autoResolution{
+#autoResolution,#soundOn{
   appearance:none;flex:none;margin:0;width:46px;height:26px;border-radius:14px;
   background:#555363;box-shadow:inset 0 0 0 1px #ffffff50;cursor:pointer
 }
-#autoResolution::before{content:"";display:block;border-radius:50%;width:20px;height:20px;margin:3px;background:#fff4e5}
-#autoResolution:checked{background:#ffae58}
-#autoResolution:checked::before{transform:translateX(20px);background:#211320}
-#autoResolution:focus-visible{outline:2px solid #ffdb9d;outline-offset:3px}
+#autoResolution::before,#soundOn::before{content:"";display:block;border-radius:50%;width:20px;height:20px;margin:3px;background:#fff4e5}
+#autoResolution:checked,#soundOn:checked{background:#ffae58}
+#autoResolution:checked::before,#soundOn:checked::before{transform:translateX(20px);background:#211320}
+#autoResolution:focus-visible,#soundOn:focus-visible{outline:2px solid #ffdb9d;outline-offset:3px}
 .dialogActions{margin-top:22px}
 .titleDialog .accentButton{min-height:46px;justify-content:center;font-size:15px;padding:9px 12px}
 .titleDialog dd,.titleDialog p{margin:4px 0 14px;line-height:1.6;font-size:14px;color:#eee4de}

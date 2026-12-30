@@ -8,6 +8,7 @@ import './ui/journey.css'
 import {presentSteps} from './sim/presentation.ts'
 import {enduring} from './sim/wear.ts'
 import type {NpcImpactOptions} from './actors/npc-impact.ts'
+import type {Heard} from './sound/city-sound.ts'
 import {strikeProbe} from './actors/strike-probe.ts'
 import {chooseJourney,freshProgress,optionsDialog,readOptions,rememberRoma,settingsMessage,storeOptions,type Options} from './ui/journey.ts'
 import {trackOpening,retryAfterInstall} from './ui/opening.ts'
@@ -368,7 +369,9 @@ class Game {
     if(first)this.travel(first)
     else this.stream.focus(...spawn)
   }
+  private muted=false
   applyOptions(options:Options){
+    this.muted=!!options.mute;this.play?.silence(this.paused||this.muted)
     this.view.setAutomatic(!lab&&!options.fullResolution)
     this.hour=options.time;this.wet=options.rain;this.input.lookSpeed=options.look
     el('time').querySelector('span')!.textContent=this.hour>18?'入夜':'日間'
@@ -464,7 +467,7 @@ class Game {
       this.play?.cancelActions();this.framing.reset();this.session?.cancel()
       if(this.session)this.serviceHUD()
     }
-    this.paused=value
+    this.paused=value;this.play?.silence(value||this.muted)
     this.view.resetTiming()
     this.pedals.reset()
     if(!value&&this.zone&&this.play?.handMode!==this.hudHands)this.hud()
@@ -635,6 +638,18 @@ class Game {
         this.footRoom.at(p,this.cars,this.life?.traffic?.cars,this.play?.fleet?.curb?.motor):undefined,
       phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})
   }
+  private doorHeard=''
+  /** Hand the frame to the street's sound: feet, engine, tyres and doors. */
+  private listen(dt:number){
+    if(!this.play)return
+    const drive=this.drive,p=this.player
+    const door=this.life?.pulling?.phase==='pull'?'open':this.exiting?'leave':this.boarding?.locked?'board':drive?'in':'out'
+    const before=this.doorHeard;this.doorHeard=door
+    this.play.hear(dt,{ear:drive??p,yaw:this.input.yaw,drive,gait:(this.hero as {gait?:Heard['gait']}).gait,
+      afoot:!drive&&(p.action==='walk'||p.action==='run'),
+      door:!before||before===door||drive?.kind==='bike'?undefined:
+        door==='open'||door==='leave'?'open':door==='in'&&before!=='open'||door==='out'&&before==='leave'?'shut':undefined})
+  }
   draw(){
     const {camera,renderer,scene}=this.view,a=this.current,p=this.player,ctrl=this.input
     const driving=this.drive
@@ -657,6 +672,7 @@ class Game {
       this.support.apply(curb.motor,curb.model.root)
     }
     this.friend?.pose({time:this.age+.7,speed:0,action:'idle'})
+    this.listen(elapsed)
     for(const {motor:v,model:m} of this.cars){
       m.root.position.set(v.x,v.y,v.z);m.root.rotation.y=v.yaw
       m.pose({ride:v.ride,distance:v.distance,steer:v.steer,door:v.door,damage:v.damage,lights:night>.32})
