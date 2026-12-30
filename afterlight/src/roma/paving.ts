@@ -127,3 +127,31 @@ export function brickPaving():MeshStandardMaterial{
   material.addEventListener('dispose',release)
   return material
 }
+
+/** Grey concrete pavers in running bond, as laid along Avenida 24 de Junho and
+ * round its bus stops. Eight courses of 25 cm over a two-metre tile. */
+export function greyPavers(){
+  const n=512,units=8,albedo=new Uint8Array(4*n*n),rough=new Uint8Array(4*n*n),normals=new Uint8Array(4*n*n)
+  const height=new Float32Array(n*n),stain=new Float32Array(n*n),mask=n-1
+  variation(stain,n,128,13,3301);variation(stain,n,32,8,711);variation(stain,n,4,8,9127)
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const i=y*n+x,k=i*4,v=(y+.5)*units/n,row=Math.floor(v),u=(x+.5)*units/n+(row&1?.5:0),col=Math.floor(u)%units
+    const seed=row*units+col,tone=random(seed+517),warm=random(seed+2203),grit=random(i+60013)-.5
+    const du=u-Math.floor(u),dv=v-row,edge=Math.min(du,1-du,dv,1-dv)*250
+    const joint=clamp((5.2-edge)/3),bevel=clamp((10-edge)/5)
+    const value=136+(tone-.5)*30+stain[i]+grit*17+(grit>.478?20:grit<-.485?-24:0)-joint*52+bevel*(1-joint)*7
+    albedo[k]=byte(value+3+5*(warm-.5));albedo[k+1]=byte(value);albedo[k+2]=byte(value-5-7*(warm-.5));albedo[k+3]=255
+    rough[k]=255;rough[k+1]=byte(214+grit*24+joint*26);rough[k+2]=0;rough[k+3]=255
+    height[i]=(tone-.5)*.5+grit*.1-joint*2.1-bevel*.5
+  }
+  const stride=2*2001/n
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const k=4*(y*n+x),dx=(height[y*n+((x-1)&mask)]-height[y*n+((x+1)&mask)])/stride,dy=(height[((y-1)&mask)*n+x]-height[((y+1)&mask)*n+x])/stride
+    const scale=127.5/Math.sqrt(1+dx*dx+dy*dy)
+    normals[k]=byte(127.5+dx*scale);normals[k+1]=byte(127.5+dy*scale);normals[k+2]=byte(127.5+scale);normals[k+3]=255
+  }
+  const color=texture('pavers',albedo,n,1),normal=texture('paver relief',normals,n,1),arm=texture('paver grit',rough,n,1)
+  color.colorSpace=SRGBColorSpace
+  for(const t of [color,normal,arm]){t.anisotropy=8;t.userData.sharedSurface=true}
+  return {color,normal,arm}
+}

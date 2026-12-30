@@ -48,6 +48,7 @@ export class Avenue extends Group {
   private squareLights?:(night:number,wet:number)=>void
   private sea=estuary()
   private props=new Props()
+  private granite?:MeshStandardMaterial
   private dressing:Streetscape
   private view:View
   private reclaimed?:ReturnType<typeof createReclaimedLanes>
@@ -61,11 +62,15 @@ export class Avenue extends Group {
     this.view=view;this.fullStreet=fullStreet;this.reserved=replacedWay
     this.dressing=new Streetscape({...view,district:{...view.district,stops:[]}})
     this.asphalt=asphaltMaterial(materials.road)
-    this.sidewalk=pavementMaterial(materials.slab)
-    this.walk=pavementMaterial(materials.walk)
+    this.sidewalk=pavementMaterial(materials.pavers??materials.slab)
+    this.walk=pavementMaterial(materials.pavers??materials.walk)
+    if(materials.pavers){
+      this.granite=new MeshStandardMaterial({color:0xaea99f,roughness:.93,metalness:0,side:DoubleSide,normalMap:materials.slab.normal})
+      this.granite.name='Granite border'
+    }
     this.walk.color.setRGB(.83,.87,.91)
     const {district:d,altitude:alt}=view
-    const ground=new Faces(),water=new Faces(),parks=new Faces(),streets=new Faces(),paths=new Faces()
+    const ground=new Faces(),water=new Faces(),parks=new Faces(),streets=new Faces(),paths=new Faces(),border=new Faces()
     water.polygon([[-20000,-20000],[-20000,20000],[20000,20000],[20000,-20000]],-1.7,10)
     for(const p of d.land)ground.polygon(p.points,-.024,2.001)
     for(const p of islets)if(!d.land.some(l=>l.id===p.id))ground.polygon(p.points,-.024,2.001)
@@ -118,13 +123,18 @@ export class Avenue extends Group {
       }
       streets.strip(strip,-.008+Math.max(-.001,Math.min(.001,r.layer*.0007)),2.05)
       carvalhoJoints(streets,r,strip)
-      if(!r.bridge&&!r.tunnel&&r.layer===0&&r.nodes.every(n=>alt.get(n)===0))flat.set(r,strip)
+      if(!r.bridge&&!r.tunnel&&r.layer===0&&r.nodes.every(n=>alt.get(n)===0)){
+        flat.set(r,strip)
+        // A granite border under the carriageway. Wherever two streets meet it
+        // shows only along their common outline, corners included.
+        if(materials.pavers&&!isMarineRoad(r))border.strip(ribbonData(kernel,r,alt,-half-.36,half+.36),-.0175,1.2)
+      }
     }
     paintFerreiraCrossings(streets,this.props,d,alt,replacedWay)
     const refuge=createCidadeRefuge(d,alt,flat,replacedWay)
     if(refuge){
       // Level with the land it would flicker; keep it between that and the road.
-      const island=refuge.mesh(this.walk);island.position.y=.007
+      const island=refuge.mesh(materials.pavers?this.sidewalk:this.walk);island.position.y=.007
       this.add(island);refuge.paint(this.props)
     }
     this.francisco=createFrancisco(d.roads,d.paths,alt,kernel,replacedWay)
@@ -143,6 +153,7 @@ export class Avenue extends Group {
     openPlazaDrives(ground,water,d.roads,alt,replacedWay,streets)
     ground.addTo(this,this.sidewalk)
     paths.addTo(this,this.walk)
+    if(this.granite)border.addTo(this,this.granite)
     water.addTo(this,this.sea.material)
     const turf=materials.grass??lawnTile()
     parks.addTo(this,new MeshStandardMaterial({map:turf,bumpMap:turf,bumpScale:.024,
@@ -207,6 +218,11 @@ export class Avenue extends Group {
         return normal>.6?(walkLine.edge+(edge+.14)*skew)/normal:0
       }
       const clear=art&&crossingClearance(art,a,u,v,len,edge)
+      const mitre=(p:Point|undefined,q:Point,n:Point|undefined)=>{
+        if(!p||!n)return 0
+        const x=q[0]-p[0],z=q[1]-p[1],X=n[0]-q[0],Z=n[1]-q[1],turn=Math.atan2(x*Z-z*X,x*X+z*Z)
+        return Math.abs(turn)>1.2?0:(edge+.07)*Math.tan(turn/2)
+      }
       const lo=Math.max(start,opening(r.nodes[i-1]),clear?.[0]??0)
       const hi=Math.min(end,len-opening(r.nodes[i]),clear?.[1]??len)
       if(!approach&&hi-lo>.4 && Math.abs(y1-y0)<.16){
@@ -214,6 +230,11 @@ export class Avenue extends Group {
           const spans=fork?forkSpans(fork,a,u,v,s,edge,lo,hi):[[lo,hi]]
           for(const [left,right] of spans){
             let from=left,to=right
+            // Mitre the pieces round a bend, or each joint leaves a notch.
+            if(this.granite){
+              if(from<=0)from-=s*mitre(r.points[i-2],a,b)
+              if(to>=len)to-=s*mitre(a,b,r.points[i+1])
+            }
             // Only trim the east return beside the two recessed parking
             // bays. Preserve the opposite kerb and the rest of each span.
             if(alameda&&s<0&&v>.99){
@@ -308,8 +329,9 @@ export class Avenue extends Group {
     this.asphalt.metalness=.01+wet*.08
     this.asphalt.color.setRGB(.53,.65,.78).multiplyScalar(1-.39*wet)
     this.sidewalk.roughness=this.walk.roughness=.98-.6*wet
-    this.sidewalk.color.setRGB(.96,.985,1.02).multiplyScalar(1-.3*wet)
+    this.sidewalk.color.setRGB(.96,.985,1.02).multiplyScalar((this.granite?.88:1)*(1-.3*wet))
     this.walk.color.setRGB(.83,.87,.91).multiplyScalar(1-.3*wet)
+    this.granite?.color.setRGB(.43,.405,.37).multiplyScalar(1-.3*wet)
     this.sea.update(performance.now()*.001,night,wet)
   }
   dispose(){this.dressing.dispose();freeGroup(this)}

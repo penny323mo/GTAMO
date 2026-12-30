@@ -1,10 +1,11 @@
 import {DoubleSide,MeshStandardMaterial,NoColorSpace,RepeatWrapping,SRGBColorSpace,Vector2,type Texture} from 'three'
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
+import {greyPavers} from '../roma/paving.ts'
 import {lawnTile} from '../roma/plaza-stone.ts'
 import type {Display} from './engine.ts'
 
 interface Finish {color:Texture;normal:Texture;arm:Texture}
-export type Surfaces={grass?:Texture;road:Finish;slab:Finish;walk:Finish;dispose:()=>void}
+export type Surfaces={grass?:Texture;/** City pavements. */pavers?:Finish;road:Finish;slab:Finish;walk:Finish;dispose:()=>void}
 
 export async function loadSurfaces(view:Display,signal?:AbortSignal):Promise<Surfaces>{
   signal?.throwIfAborted()
@@ -43,7 +44,8 @@ export async function loadSurfaces(view:Display,signal?:AbortSignal):Promise<Sur
     signal?.throwIfAborted()
     const grass=lawnTile()
     grass.userData.sharedSurface=true;maps.push(grass)
-    return {road,slab,walk,grass,dispose}
+    const pavers=greyPavers();maps.push(pavers.color,pavers.normal,pavers.arm)
+    return {road,slab,walk,grass,pavers,dispose}
   }catch(e){
     dispose()
     throw e
