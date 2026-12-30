@@ -8,9 +8,9 @@ Run with a Python that has numpy, for example the one inside Blender.
 import gzip, json, struct
 import numpy as np
 
-STONE, METAL, GLASS, ROOM, SIGN, FLAT, LOBBY = range(7)
-FINISH = [(.24, FLAT), (.54, FLAT), (.592, METAL), (.612, STONE), (.632, STONE), (.652, METAL), (.672, LOBBY), (.692, STONE),
-          (.712, GLASS), (.732, METAL), (.752, SIGN), (.77, FLAT), (.794, STONE), (.805, STONE), (.82, SIGN), (.86, ROOM), (.895, STONE),
+STONE, METAL, GLASS, ROOM, SIGN, FLAT, LOBBY, SCREEN = range(8)
+FINISH = [(.24, FLAT), (.4, SCREEN), (.54, FLAT), (.592, METAL), (.612, STONE), (.632, STONE), (.652, METAL), (.672, LOBBY), (.692, STONE),
+          (.712, GLASS), (.732, METAL), (.752, SIGN), (.77, FLAT), (.794, STONE), (.805, STONE), (.82, SIGN), (.835, SIGN), (.86, ROOM), (.895, STONE),
           (.925, GLASS), (.95, GLASS), (.98, STONE), (1, STONE)]
 CELL, FINE = 120., 1.25
 
@@ -26,7 +26,7 @@ def pack(soup, path, ids, boxes=()):
     t, g = t[area > 1e-6], g[area > 1e-6]
     flip = (g*t[:, :, 3:6].mean(1)).sum(1) < 0; t[flip] = t[flip][:, ::-1]
     p = t[:, :, :3]; kind = finish(t[:, 0, 9])
-    span = np.ptp(p, axis=1).max(1); fine = (span < FINE).astype(int)
+    span = np.ptp(p, axis=1).max(1); fine = ((span < FINE) & (np.abs(t[:, 0, 9]-.835) > .004)).astype(int)   # .835: large lettering, always drawn
     key = np.floor(p.mean(1)[:, [0, 2]]/CELL).astype(int)
     order = {}
     for i, k in enumerate(zip(key[:, 0], key[:, 1], kind, fine)): order.setdefault(tuple(map(int, k)), []).append(i)
@@ -39,7 +39,7 @@ def pack(soup, path, ids, boxes=()):
         q = np.round((v[:, :3]-o)*100).astype(np.int32)
         assert np.abs(q).max() < 32767, (cx, cz, k)
         n = np.round(np.clip(v[:, 3:6], -1, 1)*127).astype(np.int8); c = np.round(np.clip(v[:, 6:9], 0, 1)*255).astype(np.uint8)
-        uv = v[:, 10:12].astype(np.float32) if k in (ROOM, FLAT) else None
+        uv = v[:, 10:12].astype(np.float32) if k in (ROOM, FLAT, SCREEN) else None
         rows = np.concatenate([q, n, c] + ([np.round(uv*512).astype(np.int32)] if uv is not None else []), axis=1).astype(np.int32)
         _, first, inv = np.unique(rows, axis=0, return_index=True, return_inverse=True); inv = inv.ravel()
         pad = np.zeros((len(first), 1))

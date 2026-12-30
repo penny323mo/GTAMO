@@ -4,8 +4,10 @@ import {carvalhoServiceRoads,carvalhoWay,type RouteGraph,type RouteVehicle} from
 import {laneOffset} from './lane-position.ts'
 
 export const testCircuit=[1816987771,518488395,518485384,1816987763,1816987771]
+/** Praceta 24 de Junho's lay-by, where terminating buses stand. OSM has no bus tag on it. */
+export const busStands:ReadonlySet<number>=new Set([409750483])
 export function drivable(r:Road){
-  return !['private','no','agricultural','forestry','permit','delivery','emergency'].includes(r.access)
+  return !busStands.has(r.id) && !['private','no','agricultural','forestry','permit','delivery','emergency'].includes(r.access)
     && r.kind!=='busway' && r.kind!=='construction' && r.kind!=='proposed'
 }
 

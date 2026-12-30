@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {Vector3} from 'three'
+import {busStands} from '../src/world/network.ts'
 import {Frontages,readFrontages,phoneReach} from '../src/roma/frontages.ts'
 
 const plain=u=>{const b=gunzipSync(readFileSync(new URL(u,import.meta.url)));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
@@ -26,7 +27,7 @@ test('packed frontages stand on the street and replace only mapped plots',()=>{
   fronts.dispose()
 })
 test('every collision box is a small thing outside the carriageway',()=>{
-  const roads=city.roads.filter(r=>!r.tunnel)
+  const roads=city.roads.filter(r=>!r.tunnel&&!busStands.has(r.id))
   for(const [x0,z0,x1,z1] of pack.solids){
     assert.ok(x1>x0&&z1>z0&&x1-x0<61&&z1-z0<61)
     const x=(x0+x1)/2,z=(z0+z1)/2

@@ -64,8 +64,8 @@ export function mgm(get:Source){
   const steps=[h,52.4,85.8,height]
   for(let j=0;j<3;j++){
     const p=tower.points.map(([x,z]):Point=>[x+[0,1.04,-.64][j],z+[0,-.41,.37][j]])
-    const skin=[0x9e5340,0x527d90,0xc39c51][j]
-    curtain(s,p,steps[j],steps[j+1],j===2?10:9,skin,[0xba774a,0x9cb6bb,0xe3bd70][j],j===1?6:2,3,.57)
+    const skin=[0xd27a44,0xa9b9ba,0xd3a14c][j]
+    curtain(s,p,steps[j],steps[j+1],j===2?10:9,skin,[0xd98a55,0xbfd2d6,0xe6bf74][j],j===1?6:2,3,.57)
     if(j>0)for(const f of edges(p)){
       s.mid.body.trim(f,f.l/2,steps[j]+.19,.285,f.l,.376,.56,0x433731)
     }

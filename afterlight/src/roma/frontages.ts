@@ -1,4 +1,4 @@
-import {BufferAttribute,BufferGeometry,DataTexture,DoubleSide,Group,LinearFilter,LinearMipmapLinearFilter,Mesh,MeshBasicMaterial,MeshStandardMaterial,
+import {BufferAttribute,BufferGeometry,CanvasTexture,DataTexture,DoubleSide,Group,LinearFilter,LinearMipmapLinearFilter,Mesh,MeshBasicMaterial,MeshStandardMaterial,
   RepeatWrapping,SRGBColorSpace,Sphere,Vector3,type Material} from 'three'
 import type {Building} from '../world/types.ts'
 import {residentWalls,type MappedCollider} from '../city/footprint.ts'
@@ -63,6 +63,28 @@ function cladding(g:BufferGeometry,o:readonly number[]){
   }
   g.setAttribute('uv',new BufferAttribute(uv,2))
 }
+/** Four original slides for the corner screen, stacked in one texture. */
+const slides=4,slideSeconds=7
+function screen(){
+  if(typeof document==='undefined'){const t=new DataTexture(new Uint8Array([210,150,70,255]),1,1);t.colorSpace=SRGBColorSpace;t.needsUpdate=true;return t}
+  const w=1024,h=256,c=document.createElement('canvas');c.width=w;c.height=h*slides
+  const g=c.getContext('2d')!
+  const looks=[['#5a1108','#e2962c','美高梅  MGM','澳門 · 外港新填海區'],['#eef7ee','#3fbf3a','夏日水舞','每晚八時  天幕廣場'],['#0b1f4d','#2fb4e8','濠江之夜','光影  音樂  美食'],['#3b0d3f','#e0508c','新春賀歲','恭喜發財  萬事如意']]
+  looks.forEach(([a,b,title,line],i)=>{
+    const y=i*h,f=g.createLinearGradient(0,y,w,y+h);f.addColorStop(0,a);f.addColorStop(.55,b);f.addColorStop(1,a)
+    g.save();g.beginPath();g.rect(0,y,w,h);g.clip();g.fillStyle=f;g.fillRect(0,y,w,h)
+    for(let k=0;k<9;k++){
+      g.beginPath();g.moveTo(0,y+40+k*26)
+      for(let x=0;x<=w;x+=32)g.lineTo(x,y+30+k*24+(28+k*3)*Math.sin((x/w)*Math.PI*2*(1+(k+i)%3)+k*.7))
+      g.strokeStyle=k%2?'rgba(255,255,255,.2)':b;g.lineWidth=5+k*1.6;g.stroke()
+    }
+    g.textAlign='center';g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=14
+    g.font='700 96px "Noto Sans TC","PingFang TC",sans-serif';g.fillText(title,w*.5,y+136)
+    g.font='600 38px "Noto Sans TC","PingFang TC",sans-serif';g.fillText(line,w*.5,y+202);g.restore()
+  })
+  const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.wrapS=RepeatWrapping;t.repeat.set(1,1/slides);t.anisotropy=8
+  return t
+}
 export type Reach={fine:number;far:number}
 export const phoneReach:Reach={fine:62,far:420},deskReach:Reach={fine:125,far:900}
 
@@ -93,6 +115,7 @@ export class Frontages extends Group{
       new MeshBasicMaterial({...paint,name:'sign'}),
       new MeshStandardMaterial({...paint,name:'flat',roughness:.6,map:flat,emissiveMap:flatGlow,emissive:0xffffff}),
       new MeshStandardMaterial({...paint,name:'lobby',roughness:.16,metalness:.25,emissive:0xffb469}),
+      new MeshBasicMaterial({name:'screen',side:DoubleSide,map:screen()}),
     ]
     for(const part of pack?.parts??[]){
       const g=new BufferGeometry(),{data,at}=pack!
@@ -101,7 +124,7 @@ export class Frontages extends Group{
       g.setAttribute('color',new BufferAttribute(new Uint8Array(data,at+part.c,part.n*4),4,true))
       // Housing walls carry metres, glazing one unit per bay and storey.
       if(part.u!==undefined){
-        const uv=new Float32Array(data.slice(at+part.u,at+part.u+part.n*8)),[a,b]=part.m===5?[1/23,1/25.6]:[1/8,1/8]
+        const uv=new Float32Array(data.slice(at+part.u,at+part.u+part.n*8)),[a,b]=part.m===5?[1/23,1/25.6]:part.m===7?[1,1]:[1/8,1/8]
         for(let i=0;i<uv.length;i+=2){uv[i]*=a;uv[i+1]*=b}
         g.setAttribute('uv',new BufferAttribute(uv,2))
       }
@@ -115,7 +138,7 @@ export class Frontages extends Group{
       mesh.name='frontage:'+mesh.material.name+(fine?':fine':'')
       mesh.position.set(...part.o);mesh.scale.setScalar(.01)
       mesh.updateMatrix();mesh.matrixAutoUpdate=false
-      mesh.receiveShadow=part.m!==4;mesh.castShadow=!fine&&(part.m===0||part.m===5)
+      mesh.receiveShadow=part.m!==4&&part.m!==7;mesh.castShadow=!fine&&(part.m===0||part.m===5)
       this.add(mesh);this.near.push({mesh,fine})
     }
     this.updateMatrixWorld(true)
@@ -127,18 +150,20 @@ export class Frontages extends Group{
       // Measure to the near side, so a long part does not vanish while the player stands beside it.
       mesh.visible=Math.hypot(x,y,z)-r*.6<(fine?this.reach.fine:this.reach.far)
     }
+    const show=(this.finishes[7] as MeshBasicMaterial).map!,slide=Math.floor(performance.now()/1000/slideSeconds)%slides
+    show.offset.set(0,1-(slide+1)/slides)
     const state=Math.round(night*100)*200+Math.round(wet*100)
     if(state===this.last)return
     this.last=state
     for(const m of this.finishes){
-      if(m instanceof MeshBasicMaterial)m.color.setScalar(.8+.85*night)
+      if(m instanceof MeshBasicMaterial)m.color.setScalar(m.name==='screen'?1.05+.5*night:.8+.85*night)
       else if(m instanceof MeshStandardMaterial)m.emissiveIntensity=m.name==='room'||m.name==='flat'?.02+.85*night:m.name==='lobby'?.16+.6*night:0
       if(m.name==='stone')(m as MeshStandardMaterial).roughness=.78-.25*wet
     }
   }
   dispose(){
     for(const {mesh} of this.near)mesh.geometry.dispose()
-    for(const m of this.finishes){if(m instanceof MeshStandardMaterial){m.map?.dispose();m.emissiveMap?.dispose()}m.dispose()}
+    for(const m of this.finishes){if(m instanceof MeshBasicMaterial)m.map?.dispose();if(m instanceof MeshStandardMaterial){m.map?.dispose();m.emissiveMap?.dispose()}m.dispose()}
     this.clear()
   }
 }
