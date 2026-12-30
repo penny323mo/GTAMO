@@ -624,6 +624,8 @@ export class StreetLife {
     if(!repaint)entry.stumble=faceResident(person,facing,poseTime,hit,entry.stumble)
     root.position.set(p.x,height,p.z)
     root.userData.activity=p.activity
+    // Someone against the lens would fill the whole picture with cloth.
+    root.visible=!this.bodies||!!held||d2>(root.visible?.95:1.25)**2
     root.children[0].castShadow=d2<19*19
     const interval=high?0:d2<35*35?1/24:1/12
     const browsing=p.activity==='browse'&&p.action==='idle'&&!held&&!response

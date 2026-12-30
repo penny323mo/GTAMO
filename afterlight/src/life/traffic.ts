@@ -922,9 +922,45 @@ export class Resident implements Pose {
   private place() {
     const r=this.plan
     const side=this.drift+this.give
-    this.x=r.x+this.progress*r.ux+side*r.uz
-    this.z=r.z+this.progress*r.uz-side*r.ux
+    this.x=r.x+this.progress*r.ux+side*r.uz+this.leapt.x
+    this.z=r.z+this.progress*r.uz-side*r.ux+this.leapt.z
     if(r.roma)this.y=groundHeight(this.x,this.z)??0
+  }
+  /** Ground covered in jumping clear of a car, given back at a walk afterwards. */
+  private readonly leapt={x:0,z:0}
+  private noticed=0
+  private hop:-1|0|1=0
+  /** Jump out of the path of a car about to run this person down. The line is
+   * judged from the car's own heading, and it takes a moment to react, so
+   * someone at close quarters can still be caught. True while jumping. */
+  dodge(dt:number,cars:readonly (Pose&VehicleFit&{kind?:Kind})[],open:(x:number,y:number,z:number)=>boolean){
+    if(this.plan.kind==='platform'||!this.visible||this.activity==='board')return false
+    for(const c of cars){
+      const v=c.speed,going=Math.sign(v)
+      if(Math.abs(v)<4||Math.abs(c.y-this.y)>1.67)continue
+      const s=Math.sin(c.yaw)*going,k=Math.cos(c.yaw)*going,dx=this.x-c.x,dz=this.z-c.z
+      const body=vehicleFootprint(c),ahead=dx*s+dz*k-body.half,side=dx*k-dz*s
+      if(ahead<-.6||ahead>Math.abs(v)*1.35+1||Math.abs(side)>body.side+.95)continue
+      this.noticed+=dt
+      if(this.noticed<.1+this.id%5*.06)return false
+      const step=4.3*dt,free=(w:number)=>[.35,.8].every(d=>open(this.x+k*w*d,this.y,this.z-s*w*d))
+      if(!this.hop)this.hop=side>=0?1:-1
+      if(!free(this.hop)){
+        if(Math.abs(side)>.45||!free(-this.hop))return false
+        this.hop=this.hop>0?-1:1
+      }
+      const mx=k*this.hop*step,mz=-s*this.hop*step
+      this.x+=mx;this.z+=mz;this.leapt.x+=mx;this.leapt.z+=mz
+      if(this.plan.roma)this.y=groundHeight(this.x,this.z)??0
+      this.speed=4.3;this.action='run'
+      this.yaw=wrap(this.yaw+clamp(wrap(Math.atan2(mx,mz)-this.yaw),-11*dt,11*dt))
+      this.fear=Math.max(this.fear,2.5);this.pause=0
+      return true
+    }
+    this.noticed=0;this.hop=0
+    const far=Math.hypot(this.leapt.x,this.leapt.z)
+    if(far){const keep=Math.max(0,1-1.1*dt/far);this.leapt.x*=keep;this.leapt.z*=keep}
+    return false
   }
   private canCross(cars:TrafficCar[],player:RoadUser,time:number){
     const r=this.plan
@@ -1877,9 +1913,11 @@ export class Traffic {
         }
       }
       this.people.length=0
+      const threats=this.openAt?player.driving?[player,...this.guests]:this.guests:[]
       for(const person of this.residents){
         if(person.visible&&this.encounters?.holds(person.id)){
           person.speed=0;person.action='idle'
+        }else if(this.openAt&&person.dodge(dt/n,threats,this.openAt)){
         }else person.advance(dt/n,this.time,player,this.cars,this.residents,this.parked)
         if(person.visible)this.people.push(person)
       }
