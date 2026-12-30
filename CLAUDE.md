@@ -4,7 +4,7 @@
 
 ## 先核實身份
 
-- 源碼庫為 penny323mo/GTAMO，專案根目錄含本檔及 afterlight/。GTAMO-play 是同一遊戲的靜態發佈庫。兩庫均公開，預設分支 main。僅 GitHub Pages 在用。勿啟動 Vercel 部署、建立收費服務或改動 Supabase。
+- 源碼庫為 penny323mo/GTAMO，專案根目錄含本檔及 afterlight/。遊戲主頁為 <https://penny323mo.github.io/GTAMO/>，由本庫 `gh-pages` 分支提供。Owner 於 2026-12-30 決定停用 GTAMO-play，該庫只保留轉址及凍結版，不要再發佈到該處。兩庫均公開，預設分支 main。僅 GitHub Pages 在用。勿啟動 Vercel 部署、建立收費服務或改動 Supabase。
 - 最終交接標籤 `gtamo-handover-20261230-307e6c63`。遊戲程式停在 `4332a56`。編譯站停在 `080b2b1`。封裝 `307e6c63ba78bb82bc18`。[固定入口](https://penny323mo.github.io/GTAMO-play/game/) 和[凍結版本](https://penny323mo.github.io/GTAMO-play/game/play/307e6c63ba78bb82bc18/) 用途不同。
 - 在原機先確認外置 SSD 已掛載，再從現有根目錄執行下方唯讀核對。保留原有工作樹、未提交檔案和失敗證據。不要直接套用舊 patch、reset、清理或強推。
 

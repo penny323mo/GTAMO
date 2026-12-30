@@ -68,7 +68,7 @@ const profile=streetProfile(params,import.meta.env.GTAMO_RECOVERY===true,import.
 const capturedPace=profile.pace==='recorded'
 // Keep the established gait. The new stop layer owns only an admitted
 // sprint release; a turn, obstacle, combat or grade stays on the base gait.
-const strideBrake=profile.motion==='W'||profile.motion==='X'||profile.motion==='N'&&params.get('stop')==='catch'
+const strideBrake=profile.motion==='W'||profile.motion==='X'||profile.motion==='N'&&params.get('stop')!=='short'
 const steering=streetSteering(params,import.meta.env.GTAMO_PAGES===true)
 const vaultMode=profile.vault
 const footVault=vaultMode==='step'||vaultMode==='stride'
@@ -132,6 +132,9 @@ class Game {
   physics=new Physics()
   private footRoom=new FootClearance(this.physics)
   private brakeRoom=(profile.motion==='V'||strideBrake)&&!lab?new BrakeRoom(this.physics):undefined
+  // The walk map ends at the kerb. A carriageway has the road's own height.
+  private brakeGround=(x:number,z:number)=>streetGround(x,z)??
+    surface(this.zone!.data.district,this.zone!.data.altitude,x,z,this.player.ground).y
   private clearBrake=(x:number,y:number,z:number)=>!!this.brakeRoom&&this.play?.encounters.directedYaw===undefined&&
     this.brakeRoom.clear(x,y,z,this.player.yaw,this.hero.motion,this.zone!.street.footGround,
       this.cars,this.life?.traffic?.cars,this.play?.fleet?.curb?.motor)
@@ -556,7 +559,8 @@ class Game {
         run:dash!==undefined||ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
         pivot:profile.motion==='P',anchor:profile.motion==='T',
         bodyTravel:!!this.brakeRoom&&profile.motion==='V',strideBrake:!!this.brakeRoom&&strideBrake,
-        bodyGround:this.brakeRoom?streetGround:undefined,bodyRoom:this.clearBrake,
+        recordedStop:profile.motion==='N'&&params.get('stop')!=='catch',
+        bodyGround:this.brakeRoom?this.brakeGround:undefined,bodyRoom:this.clearBrake,
         groundResponse:locked||this.play?.combatFootwork?'combat':capturedPace?'capture':'direct'},dt)
     }
     const cmd=this.boarding?.locked?{brake:true}:this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt,

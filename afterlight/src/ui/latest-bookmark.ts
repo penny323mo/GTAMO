@@ -6,7 +6,7 @@ import {probeLiveBuild} from './release-probe.ts'
 let installedEntry:string|undefined
 export function keepLatestAddress(){
   if(location.hash!=='#latest'||location.search)return
-  const build=/^\/(?:GTAMO-play\/(?:game\/)?)?play\/([a-f0-9]{20})\/$/.exec(location.pathname)?.[1]
+  const build=/^\/(?:GTAMO\/|GTAMO-play\/(?:game\/)?)?play\/([a-f0-9]{20})\/$/.exec(location.pathname)?.[1]
   if(!build)return
   const entry=location.href,pin=new URL('./',entry)
   const manifest=document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
@@ -16,7 +16,7 @@ export function keepLatestAddress(){
   base.href=pin.href
   document.head.prepend(base)
   try{
-    const bookmark=pin.pathname.startsWith('/GTAMO-play/game/')?'../../':'../../latest/'
+    const bookmark=/^\/(?:GTAMO|GTAMO-play\/game)\//.test(pin.pathname)?'../../':'../../latest/'
     history.replaceState(history.state,'',new URL(bookmark,pin))
     installedEntry=entry
   }catch{

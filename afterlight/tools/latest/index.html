@@ -59,8 +59,8 @@ small{display:block;color:#d3cbd0}
 (async () => {
   const status = document.getElementById('status')
   const entry = location.href
-  const gameEntry = location.origin === 'https://penny323mo.github.io' && location.pathname === '/GTAMO-play/game/'
-  const site = gameEntry ? '/GTAMO-play/game/' : {
+  const gameEntry = location.origin === 'https://penny323mo.github.io' && ['/GTAMO/', '/GTAMO-play/game/'].includes(location.pathname)
+  const site = gameEntry ? location.pathname : {
     'https://penny323mo.github.io': '/GTAMO-play/',
     'https://gtamo.vercel.app': '/'
   }[location.origin]

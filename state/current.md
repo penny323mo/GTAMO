@@ -3,7 +3,7 @@
 更新於 2026-12-30。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)
-- 試玩版：<https://penny323mo.github.io/GTAMO-play/next/>，封裝 `f741f7aeb9aa06a75def`。
+- 主頁：<https://penny323mo.github.io/GTAMO/>，封裝 `5e5c4e0fb3f0ddb02227`。由本庫 `gh-pages` 分支提供。GTAMO-play 已停用，只留轉址及凍結版。
 - 正式版 `/game/` 及凍結版 `307e6c63ba78bb82bc18` 沒有改動。
 - 階段：P0。下一項是減輕畫面負擔。
 - 已改善：車流永久停死、每格重複上載、拍波跑上身、一鍵搶私家車。

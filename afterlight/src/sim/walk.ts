@@ -1,5 +1,5 @@
 import {vaultPlan,vaultAt} from './vault-arc.ts'
-import {StrideStop} from './stride-stop.ts'
+import {StrideStop,strideBrakeExtent} from './stride-stop.ts'
 import {brakeExtent,GroundTravel} from './ground-travel.ts'
 import type {PersonAction} from '../actors/person.ts'
 import type {Physics} from './physics.ts'
@@ -17,6 +17,8 @@ export type WalkInput={
   /** Opt in to the measured sprint release on a clear, level strip. */
   bodyTravel?:boolean
   strideBrake?:boolean
+  /** Let the recorded stop also own the braking distance. */
+  recordedStop?:boolean
   bodyGround?:(x:number,z:number)=>number|null|undefined
   bodyRoom?:(x:number,y:number,z:number)=>boolean
 }
@@ -105,13 +107,13 @@ export class Walker {
     const fraction=Math.min(1,amount/Math.max(.00001,Math.hypot(dx,dz)))
     this.vx+=dx*fraction;this.vz+=dz*fraction
   }
-  private brakeClear({bodyGround:ground,bodyRoom}:WalkInput){
+  private brakeClear({bodyGround:ground,bodyRoom,recordedStop}:WalkInput){
     if(!this.travel.canBodyBrake||this.speed<3.7||this.lowerGround!==undefined||
        Math.abs(wrap(Math.atan2(this.vx,this.vz)-this.yaw))>.05)return false
     // Admission only, never advance or reposition the collider here.
     // A newly streamed wall is still caught by the regular sweep below.
     for(let i=0;i<=4;i++){
-      const k=brakeExtent*i/(4*5.4),x=this.x+this.vx*k,z=this.z+this.vz*k
+      const k=(recordedStop?strideBrakeExtent:brakeExtent)*i/(4*5.4),x=this.x+this.vx*k,z=this.z+this.vz*k
       if(this.scene.isClear?.(x,this.y,z)===false||bodyRoom?.(x,this.y,z)===false)return false
       if(ground&&![ground(x,z),ground(x-.5,z),ground(x+.5,z),ground(x,z-.5),ground(x,z+.5)]
           .every(h=>h!=null&&Math.abs(h-this.y)<.003))return false
@@ -148,7 +150,7 @@ export class Walker {
     const heading=vx||vz?Math.atan2(vx,vz):this.yaw
     const canStop=input.strideBrake&&!input.bodyTravel&&!input.anchor&&capture&&grounded&&
       !this.movingInput&&!launch&&!this.vault
-    const stopping=canStop?(this.travel.strideStop??(this.brakeClear(input)?new StrideStop(this.speed,this.yaw):undefined)):undefined
+    const stopping=canStop?(this.travel.strideStop??(this.brakeClear(input)?new StrideStop(this.speed,this.yaw,input.recordedStop):undefined)):undefined
     this.travel.strideStop=undefined
     if(launch){
       this.travel.reset()
@@ -198,7 +200,11 @@ export class Walker {
         // as far as a standing jump with the same stick displacement.
         if(dot>=0&&speed<2.2*Math.hypot(vx,vz)){this.vx=vx*2.2;this.vz=vz*2.2}
       }else if(grounded&&capture){
-        if(input.bodyTravel&&!input.anchor&&!this.movingInput&&(this.travel.bodyBraking||this.brakeClear(input))){
+        if(stopping?.recorded){
+          const now=stopping.request(dt)/Math.max(.001,speed)
+          this.travel.reset()
+          this.travel.x=this.vx*now;this.travel.z=this.vz*now
+        }else if(input.bodyTravel&&!input.anchor&&!this.movingInput&&(this.travel.bodyBraking||this.brakeClear(input))){
           // Traffic may move into the strip after the release. Retire
           // the measured request before it can add another step.
           if(this.travel.bodyBraking&&input.bodyRoom?.(this.x,this.y,this.z)===false)this.travel.reset()
@@ -254,6 +260,8 @@ export class Walker {
     if(stopping&&!blocked&&!clipped&&this.lowerGround===undefined&&
        input.bodyRoom?.(this.x,this.y,this.z)!==false&&stopping.step(dt,this.speed))
       this.travel.strideStop=stopping
+    // The recorded body has arrived. Its last centimetres of sway are not a walk.
+    if(stopping?.recorded&&!this.travel.strideStop&&!blocked&&!clipped)this.vx=this.vz=0
     // Classify actual movement after collision, with a small gap on deceleration.
     const runThreshold=this.action==='run'?2.85:3
     const reversing=this.travel.anchor?.event?.kind==='reverse'||direct&&this.movingInput&&this.speed>.001&&Math.hypot(this.vx,this.vz)<.1
