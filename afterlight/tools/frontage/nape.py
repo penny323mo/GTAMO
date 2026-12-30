@@ -167,7 +167,7 @@ def drum():
 STEEL, RED, ORANGE = 0xaeb4b6, 0xc02a2f, 0xe8622c
 def shelter(x0, x1, z=29.3):
     n = round((x1-x0)/3.4)
-    arc = [(.0, .1), (.02, 1.5), (.1, 2.25), (.42, 2.68), (1.0, 2.86), (1.8, 2.9), (2.5, 2.84)]
+    arc = [(.0, -.03), (.02, 1.5), (.1, 2.25), (.42, 2.68), (1.0, 2.86), (1.8, 2.9), (2.5, 2.84)]
     for i in range(n+1):
         x = x0+(x1-x0)*i/n
         for (a, y), (b, h) in zip(arc, arc[1:]): beam((x, y, z+a), (x, h, z+b), .085, STEEL, METAL)
@@ -175,10 +175,10 @@ def shelter(x0, x1, z=29.3):
         a, b = x0+(x1-x0)*i/n+.1, x0+(x1-x0)*(i+1)/n-.1
         for (p, y), (q, h) in zip(arc[3:], arc[4:]): quad([(a, y+.09, z+p), (b, y+.09, z+p), (b, h+.09, z+q), (a, h+.09, z+q)], (0, 1, 0), 0x8fa3a8, GLASS)
         quad([(a, .55, z+.03), (b, .55, z+.03), (b, 2.1, z+.06), (a, 2.1, z+.06)], (0, 0, 1), 0x9db3b6, GLASS)
-        if i % 2: box((a+b)/2, .42, z+.55, 2.3, .07, .38, 0x8b6a45, STONE); [beam((x, .1, z+.55), (x, .43, z+.55), .035, STEEL, METAL) for x in (a+.6, b-.6)]
+        if i % 2: box((a+b)/2, .42, z+.55, 2.3, .07, .38, 0x8b6a45, STONE); [beam((x, -.03, z+.55), (x, .43, z+.55), .035, STEEL, METAL) for x in (a+.6, b-.6)]
     for y, a in ((2.95, 2.5), (2.7, .42)): beam((x0-.3, y, z+a), (x1+.3, y, z+a), .06, STEEL, METAL)
 def stop_sign(x, z, routes, name='城市日前地', code='M268'):
-    beam((x, .1, z), (x, 3.0, z), .045, RED, METAL); box(x, 2.95, z, 1.35, 1.2, .1, 0xf4f3ee, STONE); box(x, 4.02, z, 1.37, .16, .12, RED, SIGN); box(x-.52, 3.55, z, .32, .6, .12, RED, SIGN); box(x, 2.72, z, .62, .24, .1, RED, SIGN)
+    beam((x, -.03, z), (x, 3.0, z), .045, RED, METAL); box(x, 2.95, z, 1.35, 1.2, .1, 0xf4f3ee, STONE); box(x, 4.02, z, 1.37, .16, .12, RED, SIGN); box(x-.52, 3.55, z, .32, .6, .12, RED, SIGN); box(x, 2.72, z, .62, .24, .1, RED, SIGN)
     for k in (1, -1):
         F = lambda dx, y, x=x: (lambda u, v, d: (x+k*(u+dx), y+v, z+k*(.066+d)))
         text(name, KAI, .2, .01, F(.17, 3.76), (0, 0, k), 0x24211f, STONE, 1); text(code, LAT, .15, .01, F(0, 2.77), (0, 0, k), 0xffffff, SIGN, 1)
@@ -202,21 +202,21 @@ def barrier(x, z, yaw):
     for y in (.3, 1.02): beam(P(-.95, y), P(.95, y), .035, 0x1f62b5, METAL)
     for i in range(9): beam(P(-.95+i*.2375, .3), P(-.95+i*.2375, 1.02), .022 if i % 8 else .04, 0x2a74cc, METAL)
     for u in (-.7, .7): box(P(u, 0)[0], .02, P(u, 0)[2], .12, .28, .55, 0x1f62b5, METAL, yaw)
+def berths():
+    """Collision only: terminus-buses.ts draws the modelled buses."""
+    for i, x in enumerate((-569, -556, -543)): bus(x, 43, -math.pi/2, ['3A', '50', '7'][i])
 def kiosk(x, z):
     box(x, .1, z, 3.4, 2.55, 2.1, 0xb8322c, METAL); box(x, 2.65, z, 3.9, .2, 2.7, 0xe7e2d6, METAL)
     for k in (-1, 1): box(x, 1.2, z+k*1.06, 2.7, 1.15, .05, (.62, .52, .38), LOBBY); box(x, 1.05, z+k*1.2, 2.9, .07, .4, 0xd8d3c7, METAL); box(x, 2.38, z+k*1.07, 3.3, .24, .06, 0xffe9c0, SIGN)
 def terminus():
-    box(-549.5, .0, 30.6, 60, .13, 3.5, 0x9a9b98, STONE)
-    for i in range(20): box(-578+i*3, .13, 30.6, .03, .004, 3.5, 0x6b6c6a, STONE)
     shelter(-577, -555); shelter(-546, -524)
     stop_sign(-551.8, 31.6, ['7', '29', '50', '50B', '60', 'MT1', 'MT2', 'N1A']); stop_sign(-579.2, 31.6, ['3A', '3AX', '7', '29', '50', 'N2'])
-    z0, z1, p = 33.4, 35.9, None
-    for x in (-576, -545):                                     # yellow no-stopping zigzag along the bus lane
-        pts = [(x+i*2.4, z0 if i % 2 else z1) for i in range(10)]
-        for (a, b), (c, d) in zip(pts, pts[1:]):
-            t = np.array([c-a, d-b]); t /= np.linalg.norm(t); o = np.array([-t[1], t[0]])*.075
-            quad([(a+o[0], .022, b+o[1]), (c+o[0], .022, d+o[1]), (c-o[0], .022, d-o[1]), (a-o[0], .022, b-o[1])], (0, 1, 0), 0xe0b43a, STONE)
-    for i, x in enumerate((-569, -556, -543)): bus(x, 43, -math.pi/2, ['3A', '50', '7'][i])
+    # Yellow no-stopping zigzag, one unbroken run beside the platform, mitred at each turn.
+    pts = [np.array([-577.5+i*2.65, 33.25 if i % 2 else 35.85]) for i in range(21)]; edge = []
+    for i, q in enumerate(pts):
+        d = [(b-a)/np.linalg.norm(b-a) for a, b in zip(pts[max(0, i-1):i+2], pts[max(0, i-1)+1:i+2])]; o = sum(np.array([-t[1], t[0]]) for t in d); o /= np.linalg.norm(o)
+        o *= .1/(o@np.array([-d[0][1], d[0][0]])); edge.append((q+o, q-o))
+    for (a, b), (c, d) in zip(edge, edge[1:]): quad([(a[0], .022, a[1]), (c[0], .022, c[1]), (d[0], .022, d[1]), (b[0], .022, b[1])], (0, 1, 0), 0xe3ab26, STONE)
     for i in range(7): barrier(-534+i*2.0, 47.0, 0)
     for i in range(3): barrier(-535.1, 48.1+i*2-.0 if i < 2 else 51.2, math.pi/2)
     kiosk(-528, 49.4); kiosk(-518, 49.4)
@@ -230,6 +230,7 @@ if __name__ == '__main__':
     for w in (south, north, east):
         sign(w, 'THE PARAGON', LAT, w.l*.5, 5.3, .55, .44, 0xf3d08c, .06); sign(w, '天鑽', KAI, w.l*.5, 15.35 if w is not east else 15.35, .9, .2, 0xf3d08c, .1)
     drum(); c = len(rows); terminus()
+    drawn = len(rows); berths(); np.save(out.replace('.npy', '-berths.npy'), np.array(rows[drawn:], np.float32).reshape(-1, 3, 12)); del rows[drawn:]
     s = np.array(rows, np.float32).reshape(-1, 3, 12); v = s[:, :, 6:9]
     s[:, :, 6:9] = np.where(v <= .04045, v/12.92, ((v+.055)/1.055)**2.4)   # colours above are sRGB, vertices are linear
     np.save(out, s)

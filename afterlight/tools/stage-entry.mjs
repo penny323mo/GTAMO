@@ -13,7 +13,7 @@ assert.match(id,/^[a-f0-9]{20}$/)
 assert.ok(destination)
 const target=resolve(destination)
 const landing=await readFile(new URL('./latest/index.html',import.meta.url))
-assert.equal(createHash('sha256').update(landing).digest('hex'),'cec486d6e8bc531c8436c67f67f186f92973aefd5b7b4da5a2511a1c7b6473c4')
+assert.equal(createHash('sha256').update(landing).digest('hex'),'9e33188971771a6852dff505f966daee4735e06df0918838d5bbc5c606590aa2')
 // The Pages gameplay channel has a separate bookmark, manifest and
 // offline scope. Never stage a replacement for the existing site root.
 const scoped=mode==='--pages-game'
