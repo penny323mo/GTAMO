@@ -197,6 +197,22 @@ export class StreetPlay{
       if(this.give(n,dx/gap*step,dz/gap*step))this.paces.set(n.id,pace)
     }
   }
+  private strolling=false
+  private facingFoe?:Pick<Resident,'id'|'x'|'z'>
+  /** Stay squared up to the opponent between blows and while being hit. The
+   * walking heading itself turns, so nothing swings back to it afterwards. */
+  private square(dt:number){
+    const e=this.encounters,p=this.player,pose=e.playerPose,foes=[...e.foes()]
+    const range=(n:{x:number;z:number})=>Math.hypot(n.x-p.x,n.z-p.z)
+    const struck=pose?.contact&&foes.find(n=>n.id===e.hud.targetId)
+    let foe=struck||foes.find(n=>n===this.facingFoe)
+    const near=foes.sort((a,b)=>range(a)-range(b))[0]
+    // Change over only for someone clearly closer, never back and forth.
+    if(!foe||!struck&&near&&range(near)<range(foe)-.45)foe=near
+    this.facingFoe=foe
+    if(!foe||range(foe)>3.2||range(foe)<.08||this.strolling||pose?.action==='down'||pose?.action==='talk')return
+    p.yaw=wrap(p.yaw+approach(0,wrap(Math.atan2(foe.x-p.x,foe.z-p.z)-p.yaw),10*dt))
+  }
   private give(n:Resident|DriverEscape,dx:number,dz:number){
     const far=Math.hypot(dx,dz)
     if(far<1e-6)return false
@@ -332,6 +348,7 @@ export class StreetPlay{
     const punch=keys.take('KeyF'),kick=keys.take('KeyG'),dodge=keys.take('KeyC')
     this.command={}
     this.view=keys.yaw
+    this.strolling=Math.hypot(keys.forward,keys.right)>=.09
     this.selected=undefined;this.life.aimedAt=undefined
     if(disembarking)return drive
     if(drive){
@@ -497,7 +514,7 @@ export class StreetPlay{
     this.people=drivers.length?this.pedestrians:people
     if(!drive){
       this.encounters.step(dt,this.player,this.people,this.command)
-      if(this.hero.fight)this.footwork(dt)
+      if(this.hero.fight){this.footwork(dt);this.square(dt)}
       // DuelTurns already rotates the drawn fighter. Hand the turn back to
       // the walking root over at most 20 ticks for a half-turn. Feeding the
       // faster punch pivot into stride as well would make the pelvis resist

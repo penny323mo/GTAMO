@@ -1,3 +1,4 @@
+import {trunkProfile} from '../render/tree-lens.ts'
 import {captureInstances} from '../render/view-batches.ts'
 import {cullRigidInstances} from '../render/instance-frustum.ts'
 import {
@@ -38,8 +39,14 @@ export function grove(parent:Group,colliders:Obstacle[],sites:Tree[],range=Infin
   }
   return {a,b}
  })
- for(const t of sites)colliders.push({x:t.x,z:t.z,width:.325*t.size,depth:.325*t.size,height:2.5*t.size,yaw:t.phase})
  const m=new Matrix4(),scale=new Vector3(),tint=new Color()
+ const place=(t:Tree)=>m.makeRotationY(t.phase).scale(scale.set(t.size*(1.59+.32*t.tint),t.size*(1.058+.131*Math.cos(t.phase)),
+   t.size*(1.31+.23*Math.sin(t.phase)))).setPosition(t.x,-.009,t.z)
+ const lens=trunkProfile(near.trunk)
+ for(const t of sites){
+   const item={x:t.x,z:t.z,width:.325*t.size,depth:.325*t.size,height:2.5*t.size,yaw:t.phase}
+   colliders.push(item);lens(item,place(t))
+ }
  let x=Infinity,z=Infinity
  return (px:number,pz:number)=>{
   if(Math.abs(px-x)+Math.abs(pz-z)<1.7)return
@@ -56,9 +63,7 @@ export function grove(parent:Group,colliders:Obstacle[],sites:Tree[],range=Infin
   for(const t of sites){
     if(!t.shown)continue
     const {a,b}=batches[t.near?0:1]
-    const r=t.size
-    m.makeRotationY(t.phase).scale(scale.set(r*(1.59+.32*t.tint),r*(1.058+.131*Math.cos(t.phase)),
-      r*(1.31+.23*Math.sin(t.phase)))).setPosition(t.x,-.009,t.z)
+    place(t)
     a.setMatrixAt(a.count++,m)
     tint.setRGB(.72+t.tint*.67,.69+t.tint*.43,.435+t.tint*.25)
     b.setColorAt(b.count,tint);b.setMatrixAt(b.count++,m)

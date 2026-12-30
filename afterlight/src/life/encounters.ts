@@ -189,6 +189,8 @@ class Encounters{
   }
   /** Residents standing up to the player, with room to take a step. */
   *rivals(){for(const q of this.others.values())if(q.hostile&&q.hurt>=q.stun&&!q.reply)yield q.who}
+  /** Everyone fighting the player, whatever they are doing this instant. */
+  *foes(){for(const q of this.others.values())if(q.hostile)yield q.who}
   /** Someone with a grudge starts the fight. Injuries carry over. */
   provoke(p:Player,n:Person){
     const old=this.others.get(n.id)
@@ -418,7 +420,7 @@ class Encounters{
     if(m.landed||this.playerPose.stage!=='active')return
     // Turning is rate-limited by DuelTurns. Wait until this simulation tick
     // can actually face a sidestepping opponent, without widening the cone.
-    const aligned=!m.directed&&m.name!=='kick'||Math.cos(aim-(this.turns.hero??p.yaw))>=Math.cos(.16)
+    const aligned=!this.allRound&&!m.directed&&m.name!=='kick'||Math.cos(aim-(this.turns.hero??p.yaw))>=Math.cos(.16)
     if(eligible&&aligned){
       m.landed=true
       // A late hit gets the same first contact pose. A windup cue by
