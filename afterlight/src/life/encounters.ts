@@ -11,7 +11,13 @@ type Player=Vec3&{yaw:number;speed?:number}
 type Person=Pick<Resident,'id'|'x'|'y'|'z'|'yaw'|'variant'|'visible'|'activity'>&Partial<Pick<Resident,'browseRemaining'>>
 export type EncounterInput={talk?:boolean;punch?:boolean;kick?:boolean;dodge?:boolean;counter?:boolean;guard?:boolean;yaw?:number;attackYaw?:number;opening?:{who:Person;yaw:number};stance?:Person;follow?:{who:Person;yaw:number}}
 export type EncounterImpact=Vec3&{id:number;item:string;kind:'bin'|'crate'|'can';speed:number;impulse:number}
-export type EncounterOptions={extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
+export type EncounterOptions={
+  /** Extra reach that a committed step will cover before the blow lands. */
+  stepIn?:number
+  /** Ticks on the ground, for a resident and for the player. */
+  downTicks?:number;heroDownTicks?:number;
+  /** Turn a neutral blow to someone beside or behind when nobody is ahead. */
+  allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
 // An actual health transition. The HUD persists a single target, and
 // impactFrame also includes successful blocks. Neither is a damage event.
@@ -83,8 +89,14 @@ class Encounters{
   private messageTicks=0
   private readonly kickScale:()=>number
   private readonly extendedRise:boolean
+  private readonly stepIn:number
+  readonly allRound:boolean
+  readonly downTicks:number
+  readonly heroDownTicks:number
   private readonly damage?:EncounterOptions['onDamage']
-  constructor({physics,notice,kickScale,onDamage,extendedRise}:EncounterOptions){
+  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false}:EncounterOptions){
+    this.allRound=allRound
+    this.stepIn=stepIn;this.downTicks=downTicks;this.heroDownTicks=heroDownTicks
     this.extendedRise=!!extendedRise
     this.damage=onDamage
     this.sight=physics;this.notice=notice;this.kickScale=kickScale??(()=>1)
@@ -100,14 +112,18 @@ class Encounters{
   }
   nearest(player:Player,people:readonly Person[],opening?:{yaw:number;kick:boolean}){
     if(this.busy||this.move)return
-    let best:Person|undefined,d=2.22
+    const reach=opening?Math.max(2.22,1.38+this.stepIn):2.22
+    let best:Person|undefined,d=this.allRound?Infinity:reach
     for(const p of people){
       if(!available(p)||this.others.get(p.id)?.hp===0)continue
-      const r=distance(p,player)
+      let r=distance(p,player)
+      if(r>reach)continue
+      const aside=opening&&(p.x-player.x)*Math.sin(opening.yaw)+(p.z-player.z)*Math.cos(opening.yaw)<=.12*r
+      if(aside&&!this.allRound)continue
+      if(aside)r+=reach
       if(r>d||r===d&&best&&p.id>best.id||!this.clear(player,p))continue
       if(opening){
-        const front=(p.x-player.x)*Math.sin(opening.yaw)+(p.z-player.z)*Math.cos(opening.yaw)
-        if(r<.08||front<=.12*r||!this.validTarget(player,p,opening.kick?'kick':'strike',bearing(player,p)))continue
+        if(r<.08||!this.validTarget(player,p,opening.kick?'kick':'strike',bearing(player,p),this.stepIn))continue
       }
       best=p;d=r
     }
@@ -129,6 +145,8 @@ class Encounters{
        this.move.landed&&this.focus===n&&this.last?.who===n&&
        this.playerPose?.stage==='recovery')return this.move.contact?.yaw
   }
+  /** Set by the street: how fast a rival is stepping toward the player. */
+  paceOf:(id:number)=>number|undefined=()=>undefined
   holds(id:number){return this.poses.has(id)}
   private say(text:string,frames=70){
     this.message=text;this.messageTicks=frames;this.notice?.(text)
@@ -161,21 +179,29 @@ class Encounters{
     return (d<.08||
       (n.x-p.x)*Math.sin(yaw)+(n.z-p.z)*Math.cos(yaw)>=.52*d)&&this.clear(p,n,name==='kick'?.87:1.17)
   }
-  private validTarget(p:Player,n:Person,name:MoveName,yaw:number){
+  /** Who the committed blow is for, while there is still time to step. */
+  get closing(){
+    const m=this.move
+    return m&&!m.landed&&this.focus&&(m.name==='strike'||m.name==='kick'||m.name==='counter')&&m.age<=moves[m.name][0]+moves[m.name][1]?
+      {who:this.focus,kick:m.name==='kick',low:!!m.bodyHook}:undefined
+  }
+  /** Residents standing up to the player, with room to take a step. */
+  *rivals(){for(const q of this.others.values())if(q.hostile&&q.hurt>=q.stun&&!q.reply)yield q.who}
+  private validTarget(p:Player,n:Person,name:MoveName,yaw:number,extra=0){
     if(!available(n)||this.others.get(n.id)?.hp===0)return false
     const d=distance(p,n)
-    if(d>moves[name][3]||!this.inLine(p,n,name,yaw,d))return false
-    return name!=='kick'||kickPlan({gap:d,rise:n.y-p.y},this.kickScale()).reachable
+    if(d>moves[name][3]+extra||!this.inLine(p,n,name,yaw,d))return false
+    return name!=='kick'||kickPlan({gap:extra?Math.min(d,1.5):d,rise:n.y-p.y},this.kickScale()).reachable
   }
   private select(p:Player,people:readonly Person[],name:MoveName,yaw:number,directed=false){
     let best:Person|undefined,d=Infinity,error=Infinity
     for(const n of people){
       const r=distance(p,n)
-      if(r>moves[name][3]||directed&&r<.08)continue
+      if(r>moves[name][3]+this.stepIn||directed&&r<.08)continue
       // In a crowd, favour a person along the chosen stick ray. A neutral
       // button still chooses the nearest eligible person as before.
       const delta=directed?1-Math.cos(bearing(p,n)-yaw):0
-      if(delta>error||delta===error&&(r>d||r===d&&best&&n.id>best.id)||!this.validTarget(p,n,name,yaw))continue
+      if(delta>error||delta===error&&(r>d||r===d&&best&&n.id>best.id)||!this.validTarget(p,n,name,yaw,this.stepIn))continue
       best=n;d=r;error=delta
     }
     return best
@@ -298,9 +324,9 @@ class Encounters{
       // changed the heading. A vanished resident leaves an empty swing.
       if(queued?.aim||opening){
         const n=queued?.aim?.target??opening?.who
-        if(n&&people.includes(n)&&this.validTarget(p,n,name,heading))this.focus=n
+        if(n&&people.includes(n)&&this.validTarget(p,n,name,heading,this.stepIn))this.focus=n
       }else if(!follow)this.focus=this.select(p,people,name,heading,directed!==undefined)
-      else if(this.last?.who===follow.who&&people.includes(follow.who)&&this.validTarget(p,follow.who,name,follow.yaw)){
+      else if(this.last?.who===follow.who&&people.includes(follow.who)&&this.validTarget(p,follow.who,name,follow.yaw,this.stepIn)){
         this.focus=follow.who
         heading=follow.yaw
       }
@@ -450,7 +476,8 @@ class Encounters{
     this.wound(p,n,before-this.hud.hp,'reply',!this.hud.hp)
     if(this.hud.hp===0){
       for(const other of this.others.values())if(other.hostile)this.release(other)
-      this.move=start('down',p.yaw);this.playerPose=sample(this.move)
+      this.move=start('down',p.yaw);if(this.heroDownTicks!==114)this.move.extra=this.heroDownTicks-114
+      this.playerPose=sample(this.move)
       this.say('唞一唞，等身體回復。',114)
       return
     }
@@ -472,7 +499,7 @@ class Encounters{
     const target=this.focus
     if(target){hud.targetId=target.id;hud.targetHp=this.others.get(target.id)?.hp??health}
     for(const q of this.others.values()){
-      if(q.hp===0)this.poses.set(q.who.id,pose('down',q.yaw,q.hurt,0,110,60))
+      if(q.hp===0)this.poses.set(q.who.id,pose('down',q.yaw,q.hurt,0,110,this.downTicks-110))
       else if(q.hurt<q.stun){
         const hit=pose('hit',q.yaw,q.hurt,0,6,q.stun-6)
         if(q.hostile&&q.recoil)hit.recoil=q.recoil
@@ -547,7 +574,7 @@ class Encounters{
       }
       q.hurt++
       if(q.hostile)continue
-      if(q.hp===0&&q.hurt>=170)q.hp=30
+      if(q.hp===0&&q.hurt>=this.downTicks)q.hp=30
       if(++q.quiet>180&&q.quiet%6===0&&q.hp>0&&++q.hp>=health)this.others.delete(id)
     }
     if(this.move?.name==='down')this.impacts.clear()

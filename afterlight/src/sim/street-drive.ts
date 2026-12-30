@@ -136,7 +136,7 @@ export class StreetDrive {
     this.exchange?.advance(physics,m,dt,clamp(this.wet,0,1))
     this.support.tyreHeights(m,view,b)
     const max=.59/(1+.071*Math.abs(b.u)),mu=1.04-.49*clamp(this.wet,0,1)
-    const request=shaft(b,cmd,dt,m.damage,m.limping,this.touring&&m.kind==='car')
+    const request=shaft(b,cmd,dt,m.damage,m.limping,this.touring&&m.kind==='car',m.wear)
     if((m.limping&&m.impact>0||this.exchange?.recovering)&&!cmd.forward)request.braking=true
     if(b.cage?.loading){request.torque=0;request.braking=true}
     let steer=this.rack?rackSteering(b,max,cmd,dt,mu,request,this.precision):
@@ -163,7 +163,7 @@ export class StreetDrive {
     // The bumper can be stationary while the cabin is still compressing.
     // Keep recovery braking available through the subsequent rebound.
     if(this.exchange?.recovering&&b.u===0&&b.contact?.diagnostics.phase==='free')this.exchange.endRecovery()
-    if(m.limping&&!this.exchange?.recovering)b.u=clamp(b.u,-2.5,4)
+    if(m.limping&&!this.exchange?.recovering)b.u=clamp(b.u,-2.5,m.wear.limp)
     let turn=b.r*dt
     if(turn&&clearTurn&&!clearTurn(m,m.yaw+turn)){
       // A blocked parking turn must not accumulate the sideways velocity

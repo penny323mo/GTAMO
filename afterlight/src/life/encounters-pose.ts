@@ -27,18 +27,18 @@ export const moves={
   down:[0,70,44,0,0],
 } as const
 export type MoveName=keyof typeof moves
-export type Motion={blow?:EncounterPose['blow'];name:MoveName;age:number;yaw:number;landed:boolean;target?:number;directed?:boolean;offhand?:boolean;bodyHook?:boolean;contact?:StrikeContact}
+export type Motion={extra?:number;blow?:EncounterPose['blow'];name:MoveName;age:number;yaw:number;landed:boolean;target?:number;directed?:boolean;offhand?:boolean;bodyHook?:boolean;contact?:StrikeContact}
 export function start(name:MoveName,yaw:number,target?:number):Motion{
   return {name,age:0,yaw,target,landed:false}
 }
 export function advance(m:Motion){
   if(m.name==='guard'){m.age=Math.min(30,m.age+1);return m}
   const [lead,active,out]=moves[m.name]
-  return ++m.age<lead+active+out?m:undefined
+  return ++m.age<lead+active+out+(m.extra??0)?m:undefined
 }
 export function sample(m:Motion){
   const [lead,active,out]=moves[m.name]
-  const result=pose(m.name==='reply'?'strike':m.name,m.yaw,m.age,lead,active,out)
+  const result=pose(m.name==='reply'?'strike':m.name,m.yaw,m.age,lead,active,out+(m.extra??0))
   if(m.blow)result.blow=m.blow
   if(m.offhand)result.offhand=true
   if(m.bodyHook)result.bodyHook=true

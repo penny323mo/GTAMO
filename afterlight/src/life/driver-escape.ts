@@ -38,6 +38,7 @@ export class DriverEscape{
   visible=true
   // Frustum loss hides a target without ending its physical lifetime.
   onCamera=true
+  downSeconds=170/60
   private overlay?:ReturnType<typeof createNpcEncounterPose>
   private lastPose=-Infinity
   x:number;y:number;z:number;yaw:number
@@ -103,6 +104,7 @@ export class DriverEscape{
     this.follow()
     if(pose)this.person.root.rotation.y=pose.yaw
     this.person.pose({action:pose?'idle':this.action,speed:pose?0:this.speed,time,ground:this.ground})
+    this.person.act(pose&&{pose,foe:true,variant:this.id%7,downSeconds:this.downSeconds})
     if(pose&&!this.overlay)this.overlay=createNpcEncounterPose(this.person,this.exchange)
     this.overlay?.apply(Math.min(.15,Math.max(0,time-this.lastPose)),pose,undefined,this.ground)
     this.lastPose=time

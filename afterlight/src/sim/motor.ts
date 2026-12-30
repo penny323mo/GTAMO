@@ -1,3 +1,4 @@
+import {brittle} from './wear.ts'
 import type {TrafficCar} from '../life/traffic.ts'
 import type {StreetDrive} from './street-drive.ts'
 import type {AxleBody} from './axle-dynamics.ts'
@@ -37,6 +38,7 @@ const chassis:Record<VehicleKind,Chassis>={
 export class Motor {
   x:number;y=0;z:number;yaw:number;kind:VehicleKind
   speed=0;steer=0;distance=0;damage=0;seated=false;door=0;impact=0;limping=false
+  wear=brittle
   ride?:AxleBody
   private scene:Physics
   private spec:Chassis
@@ -111,8 +113,8 @@ export class Motor {
     if(braking)this.speed=approach(this.speed,0,dt*12)
     else if(!throttle)this.speed=approach(this.speed,0,dt*(1.65+.007*this.speed**2))
     else {
-      this.speed+=power*throttle*dt*(1-.6*this.damage)*(this.speed<0?.62:1)
-      this.speed=this.limping?clamp(this.speed,-2.5,4):clamp(this.speed,-5.4,vmax*(1-.72*this.damage))
+      this.speed+=power*throttle*dt*this.wear.power(this.damage)*(this.speed<0?.62:1)
+      this.speed=this.limping?clamp(this.speed,-2.5,this.wear.limp):clamp(this.speed,-5.4,vmax*this.wear.top(this.damage))
     }
     const step=this.speed*dt
     const guard=step<0||this.limping||this.impact>0

@@ -1,3 +1,4 @@
+import {brittle} from './wear.ts'
 import type {CageRails} from './cage-rails.ts'
 import type {ParkingImpact} from './parking-impact.ts'
 import type {CompliantContact} from './compliant-contact.ts'
@@ -26,17 +27,17 @@ function blend(t:number){
   return x*x*(3-2*x)
 }
 
-export function shaft(s:DriveState,cmd:DriverInput,h:number,damage=0,limping=false,touring=false):Shaft{
+export function shaft(s:DriveState,cmd:DriverInput,h:number,damage=0,limping=false,touring=false,wear=brittle):Shaft{
   const request=clamp(cmd.forward??0,-1,1),opposes=request*s.u<-.1
   const braking=Boolean(cmd.brake||opposes||damage>=1&&!limping)
   const throttle=braking?0:request*(.45+.55*Math.abs(request))
   // A release cuts drive immediately. Only filter the torque build-up.
   s.throttle=throttle===0?0:s.throttle+(throttle-s.throttle)*(1-Math.exp(-h/.092))
   const speed=Math.abs(s.u),forward=s.throttle>=0
-  const top=limping?(forward?4:2.5):forward?saloon.top*(1-.72*damage):5.4
+  const top=limping?(forward?wear.limp:2.5):forward?saloon.top*wear.top(damage):5.4
   // A live write-off needs starting torque to clear a collision. Its speed
   // is capped by the recovery gear, with no restart for a loaded wreck.
-  const power=limping?(forward?.6:1):1-.6*damage
+  const power=limping?(forward?.6:1):wear.power(damage)
   let torque=s.throttle*(forward?saloon.force:saloon.reverse)*clamp((top-speed)/(limping?.32:1.3),0,1)*power
   let coast=mass*(rollingResistance+.0011*speed*speed+(!request?.38+.026*speed:0))
   if(touring&&s.u>4.2&&!braking&&!limping&&!cmd.handbrake&&request>=0&&forward){

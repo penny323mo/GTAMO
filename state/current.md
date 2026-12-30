@@ -3,12 +3,14 @@
 更新於 2026-12-30。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)
-- 主頁：<https://penny323mo.github.io/GTAMO/>，封裝 `9a78cf645a3ce3635829`。由本庫 `gh-pages` 分支提供。GTAMO-play 已停用，只留轉址及凍結版。
+- 主頁：<https://penny323mo.github.io/GTAMO/>，封裝 `3213c4ecd948d1755135`。由本庫 `gh-pages` 分支提供。GTAMO-play 已停用，只留轉址及凍結版。
+- 版本保護核對（2026-12-30）：13 個舊工作樹及其提交仍在，交接標籤沒有移動，凍結版可以開啟。工作樹內未提交的內容未逐檔比對。
 - 正式版 `/game/` 及凍結版 `307e6c63ba78bb82bc18` 沒有改動。
 - 階段：P0。下一項是減輕畫面負擔。
-- 人物：主角及八款途人已改用 Rocketbox 寫實人物及同一套錄影步態。創角功能暫時收起，打鬥、跌倒及起身仍用舊動作。
+- 人物：主角及八款途人已改用 Rocketbox 寫實人物及同一套錄影步態。創角功能暫時收起，見[復原清單](../docs/rebuild/RESTORE.md)及[人物庫標準](../docs/rebuild/LIBRARY.md)。
+- 打鬥：出拳、踢、格擋、跌倒及起身改用真人錄影，加入步法、擊退及聲音。未經獨立評審。
 - 已改善：車流永久停死、每格重複上載、拍波跑上身、一鍵搶私家車。
-- 主要缺口：每格約 154 萬三角形，司機被擋會無限等待，動作欠重量，撞車無動量，沒有聲音及任務。
+- 主要缺口：每格約 154 萬三角形，司機被擋會無限等待，上落車動作生硬，撞車無動量，沒有引擎聲及任務。
 - 完成度約 45%、品質 39／100，均為接手審查數字，未重新覆核。實體 iPhone 為 UNVERIFIED。
 
 ---

@@ -6,6 +6,7 @@ import './ui/service.css'
 import './ui/opening.css'
 import './ui/journey.css'
 import {presentSteps} from './sim/presentation.ts'
+import {enduring} from './sim/wear.ts'
 import type {NpcImpactOptions} from './actors/npc-impact.ts'
 import {strikeProbe} from './actors/strike-probe.ts'
 import {chooseJourney,freshProgress,optionsDialog,readOptions,rememberRoma,settingsMessage,storeOptions,type Options} from './ui/journey.ts'
@@ -570,7 +571,11 @@ class Game {
       {forward:ctrl.forward,right:ctrl.right,brake:ctrl.down('Space')}
     this.braking=!!cmd.brake
     if(this.roadDriver)this.roadDriver.wet=this.wet
-    for(const {motor} of this.cars)motor.step(cmd,dt,scene,this.life?.clearTurn,this.roadDriver)
+    for(const {motor} of this.cars){
+      if(!lab)motor.wear=enduring
+      motor.step(cmd,dt,scene,this.life?.clearTurn,this.roadDriver)
+    }
+    if(this.play?.fleet?.curb)this.play.fleet.curb.motor.wear=enduring
     this.play?.fleet?.curb?.motor.step(cmd,dt,scene,this.life?.clearTurn,this.roadDriver)
     if(this.boarding&&!this.boarding.tick(dt,this.player))this.boarding=undefined
     const fleet=this.play?.fleet

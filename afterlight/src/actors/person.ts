@@ -6,7 +6,7 @@ import { mounts, steerControl } from './mounts.ts'
 import { acquire } from './pool.ts'
 import { nearResident } from './npc-near.ts'
 import { Surface, type Point } from './mesh.ts'
-import { stage } from './figure-stage.ts'
+import { stage, type Outfit } from './figure-stage.ts'
 
 export type PersonAction = 'idle' | 'walk' | 'run' | 'jump' | 'vault' | 'drive' | 'guard' | 'strike' | 'dodge' | 'counter'
 export type PersonState = MotionInput & {
@@ -561,6 +561,8 @@ export function createPerson(options: PersonOptions = {}) {
     },
     /** The current joints are an ordinary stride, including a turn or glance. */
     settle() { outfit?.settle() },
+    /** Show a fight on the recorded figure. The joints keep the contact pose. */
+    act(input:Parameters<NonNullable<Outfit['act']>>[0]) { outfit?.act?.(input) },
     setLod(next: 'high' | 'low') {
       if (disposed || next === level) return
       const previous = resources

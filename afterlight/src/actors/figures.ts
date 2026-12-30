@@ -3,6 +3,7 @@ import {Bone,BufferAttribute,BufferGeometry,Group,Matrix4,MeshStandardMaterial,N
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {unpack} from './figure-pack.ts'
 import {stage} from './figure-stage.ts'
+import {FigureAction,type ActionInput} from './figure-action.ts'
 import {FigureGait,PoseFade,readMotions,type MotionSet} from './figure-gait.ts'
 
 export const playable=['male-10','male-08','male-11','male-01','business-male-06','female-05','female-08','female-02','business-female-04','police-male-05'] as const
@@ -15,16 +16,24 @@ type Template={id:FigureId;sex:'m'|'f';bones:BoneRow[];height:number;levels:Buff
 
 class Library{
   motions?:MotionSet
+  actions?:MotionSet
   private readonly loader=new KTX2Loader().setWorkerLimit(2)
   private readonly pending=new Map<FigureId,Promise<Template>>()
   private readonly ready=new Map<FigureId,Template>()
   private readonly textures:Texture[]=[]
   private moves?:Promise<MotionSet>
+  private fights?:Promise<MotionSet>
   disposed=false
   constructor(renderer:Parameters<KTX2Loader['detectSupport']>[0]){this.loader.detectSupport(renderer)}
   peek(id:FigureId){return this.ready.get(id)}
   motion(){
     return this.moves??=binary('people-motion.bin').then(b=>this.motions=readMotions(b))
+  }
+  /** Recorded blows, falls and get-ups, fetched once the street can be walked. */
+  action(){
+    const p=this.fights??=binary('people-action.bin').then(b=>this.actions=readMotions(b))
+    p.catch(()=>{this.fights=undefined})
+    return p
   }
   load(id:FigureId){
     let p=this.pending.get(id)
@@ -133,6 +142,7 @@ export class ResidentFigure{
   private time=NaN
   private readonly body:SkinnedMesh
   private readonly joints:Joints
+  private action?:FigureAction
   constructor(t:Template,motions:MotionSet,body:SkinnedMesh,joints:Joints,variant:number){
     this.body=body;this.joints=joints
     const f=this.figure=buildFigure(t)
@@ -181,15 +191,19 @@ export class ResidentFigure{
     }
     bones[0].position.copy(j.pelvis.position).multiplyScalar(hip/.93)
   }
-  update(time:number,speed:number,walking:boolean,yaw:number,level:number){
+  update(time:number,speed:number,walking:boolean,yaw:number,level:number,fight?:ActionInput,actions?:MotionSet){
     const f=this.figure,dt=Math.max(0,time-this.time)
     const cut=!(dt<.5)
     this.time=time
-    if(walking){
+    const pose=fight?.pose,fighting=!!actions&&(!!pose&&pose.action!=='talk'||!!this.action?.weight&&!pose)
+    if(walking||fighting){
+      if(fighting&&pose)speed=0
       this.gait.update({time,speed,yaw})
       writeGait(f,this.gait)
     }else{this.gait.reset();this.follow()}
-    this.fade.apply(walking?'gait':'act',cut?0:dt,cut)
+    this.fade.apply(walking||fighting?'gait':'act',cut?0:dt,cut)
+    if(fighting)(this.action??=new FigureAction(actions,f)).apply(cut?0:dt,fight??{})
+    else this.action?.reset()
     f.detail(level)
     f.mesh.castShadow=this.body.castShadow
   }
@@ -223,7 +237,7 @@ const gaits=new Set(['idle','walk','run'])
  * unless the download failed. */
 export function dressResidents(l:Library){
   stage.dress=({root,body,joints,variant})=>{
-    let worn:ResidentFigure|undefined,ended=false,speed=0,action='idle'
+    let worn:ResidentFigure|undefined,ended=false,speed=0,action='idle',fight:ActionInput|undefined
     const names=Object.values(joints),shot=names.map(b=>b.quaternion.clone()),hips=new Vector3()
     const settle=()=>{for(let i=0;i<names.length;i++)shot[i].copy(names[i].quaternion);hips.copy(joints.pelvis.position)}
     // A response, a door or a fall writes over the settled stride.
@@ -232,9 +246,10 @@ export function dressResidents(l:Library){
     l.load(residentFigure(variant)).then(t=>{
       if(!ended)worn=new ResidentFigure(t,l.motions!,body,joints,variant)
     }).catch(()=>{if(!ended)body.layers.set(0)})
-    const leave=enrol({root,draw:(time,level)=>worn?.update(time,speed,gaits.has(action)&&!touched(),root.rotation.y,level)})
+    const leave=enrol({root,draw:(time,level)=>worn?.update(time,speed,gaits.has(action)&&!touched(),root.rotation.y,level,fight,l.actions)})
     return {
       pose(state){speed=state.speed;action=state.action??(Math.abs(speed)>2.6?'run':Math.abs(speed)>.08?'walk':'idle');settle()},
+      act(value){fight=value;if(value&&!l.actions)l.action().catch(()=>{})},
       settle,dispose(){ended=true;leave();worn?.dispose()}
     }
   }

@@ -4,6 +4,7 @@ import {baseLook,proportions,type Look} from './appearance.ts'
 import {FigureGait,PoseFade} from './figure-gait.ts'
 import {buildFigure,dressResidents,openFigures,writeGait,type FigureId} from './figures.ts'
 import type {Lead} from './lead.ts'
+import {FigureAction,type ActionInput} from './figure-action.ts'
 
 const gaits=new Set(['idle','walk','run'])
 /** The player on the recorded street figure. Contacts, seats, doors and
@@ -18,6 +19,8 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
   figure.mesh.frustumCulled=false
   const rig=bindHumanoid(root),gait=new FigureGait(motions,template.sex)
   const fade=new PoseFade(figure.bones.slice(0,motions.body))
+  let action:FigureAction|undefined
+  library.action().catch(()=>{})
   let last=NaN,look:Look={...baseLook},disposed=false
   function pose(state:PersonState){
     rig.pose(state)
@@ -32,11 +35,21 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
     last=state.time
     root.updateMatrixWorld(true)
   }
-  const lead={...rig,pose,gait,
+  /** Recorded fighting over the settled pose. False until it has loaded. */
+  function fight(dt:number,input:ActionInput){
+    if(!action){
+      if(!library.actions)return false
+      action=new FigureAction(library.actions,figure)
+    }
+    action.apply(dt,input)
+    root.updateMatrixWorld(true)
+    return true
+  }
+  const lead={...rig,pose,gait,fight,get acting(){return action},
     feet:[rig.joints['foot.L']!,rig.joints['foot.R']!],jointCount:figure.bones.length,
     editing(){},acceptLook(){},finish:'natural' as const,hasFingers:true,partCount:1,
     dress(value:Look){look=value},get look(){return look},visibleCuts:0,
-    reset(){rig.reset();gait.reset();fade.reset();last=NaN},
+    reset(){rig.reset();gait.reset();action?.reset();fade.reset();last=NaN},
     dispose(){
       if(disposed)return
       disposed=true

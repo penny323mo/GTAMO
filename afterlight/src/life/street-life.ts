@@ -33,7 +33,7 @@ import { Traffic,vehicleFootprint,type Encounters,type ParkedVehicle,type Street
 type View=Position & {district:District;altitude:Elevations}
 type Person=ReturnType<typeof createPerson>
 type Vehicle=ReturnType<typeof createVehicle>
-type Reactions=Encounters&{turns?:DuelTurns;npcDrawPose?:(who:Resident)=>EncounterPose|undefined;npcPose?:(id:number)=>EncounterPose|undefined;hud?:{targetId?:number;locked?:boolean}}
+type Reactions=Encounters&{downTicks?:number;paceOf?:(id:number)=>number|undefined;turns?:DuelTurns;npcDrawPose?:(who:Resident)=>EncounterPose|undefined;npcPose?:(id:number)=>EncounterPose|undefined;hud?:{targetId?:number;locked?:boolean}}
 type WalkerModel={
   person:Person;variant:number;high:boolean;last:number;action:string
   stumble?:number;facing?:number;speed?:number;crossing?:boolean;held?:boolean
@@ -516,6 +516,7 @@ export class StreetLife {
       // The impact is drawn one simulation tick before traffic stops walking.
       person.pose({time:poseTime,speed:p.speed,action:hit&&p.action==='walk'?'idle':p.action,ground,
         crossing,reacting:!!response,impact:hit})
+      person.act(response&&{pose:response,foe:true,variant:p.id%7,pace:game?.paceOf?.(p.id),downSeconds:(game?.downTicks??170)/60})
       const rising=browsing&&entry.response?.action==='down'&&entry.response.stage==='recovery'
       turnResident(person,browsing,ground,rising?entry.facing:undefined,p.browseRemaining)
       person.settle()
@@ -595,6 +596,7 @@ export class StreetLife {
     for(const c of sim.cars)this.vehicle(c,range(c),time,night,camera,pools)
     for(const e of this.formerDrivers){
       const response=this.heldBy?.npcPose?.(e.id),d2=range(e)
+      e.downSeconds=(this.heldBy?.downTicks??170)/60
       const lod=this.displaced.draw(e,this.inView(e,.83,1.92),d2,time,response)
       if(!lod)continue
       const facing=this.heldBy?.turns?.other(e)

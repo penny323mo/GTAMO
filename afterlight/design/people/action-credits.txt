@@ -1,0 +1,13 @@
+--- Recorded street fighting ---
+Open Motion Project by ACCAD/The Ohio State University · CC BY 3.0
+https://accad.osu.edu/research/motion-lab/mocap-system-and-data
+https://creativecommons.org/licenses/by/3.0/
+Male 2 martial arts takes: guard, jab, cross, hook, body hook, uppercut, front kick,
+roundhouse, block, dodge, duck, advance and retreat. Trimmed, mirrored, resampled and
+retargeted to the GTAmo street figures.
+
+Carnegie Mellon University Graphics Lab Motion Capture Database
+https://mocap.cs.cmu.edu/
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+Falls and get-ups from subjects 90, 139 and 140, trimmed and retargeted.

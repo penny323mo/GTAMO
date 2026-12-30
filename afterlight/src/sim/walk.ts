@@ -102,6 +102,12 @@ export class Walker {
     const away=clamp(-this.vx*x-this.vz*z,0,2.2)
     this.vx+=x*away;this.vz+=z*away
   }
+  /** One committed step in a fight. The capsule still owns every wall. */
+  lunge(dx:number,dz:number){
+    if(this.vault||this.y>this.ground+.002||this.vy>0)return
+    const move=this.scene.move(this,{x:dx,y:0,z:dz})
+    this.x+=move.x;this.z+=move.z
+  }
   private steer(x:number,z:number,amount:number){
     const dx=x-this.vx,dz=z-this.vz
     const fraction=Math.min(1,amount/Math.max(.00001,Math.hypot(dx,dz)))

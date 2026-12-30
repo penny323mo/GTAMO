@@ -1,0 +1,201 @@
+import {Quaternion,Vector3,type Bone} from 'three'
+import type {EncounterPose} from '../life/encounters-pose.ts'
+import type {Clip,MotionSet} from './figure-gait.ts'
+
+/** Whole-body recorded fighting. The encounter rules own what happens and on
+ * which tick; this only finds the recorded moment that shows it. */
+export type ActionClip=Clip&{hit?:number;reach?:[number,number,number]}
+export type ActionInput={
+  pose?:EncounterPose
+  /** Fists stay up between blows. */
+  alert?:boolean
+  /** Forward pace on the fighting line, metres per second. */
+  pace?:number
+  /** Length of a knockdown in this simulation, seconds. */
+  downSeconds?:number
+  variant?:number
+  /** An opponent telegraphs; the player's own blow leaves at once. */
+  foe?:boolean
+}
+type Part={bones:Bone[];into:Quaternion[];out:Quaternion[];hip:number}
+const clamp=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v))
+const smooth=(t:number)=>t*t*(3-2*t)
+const mix=(a:number,b:number,t:number)=>a+(b-a)*t
+const stature=.9
+const x=new Vector3(1,0,0),y=new Vector3(0,1,0),z=new Vector3(0,0,1)
+const q=new Quaternion(),e=new Quaternion()
+
+/** Damped spring for the give of a body that was struck. */
+class Give{
+  value=0;speed=0
+  step(dt:number,stiff:number,damp:number){
+    for(let left=Math.min(dt,.1);left>1e-6;){
+      const h=Math.min(left,1/120)
+      this.speed+=(-stiff*stiff*this.value-2*damp*stiff*this.speed)*h
+      this.value+=this.speed*h;left-=h
+    }
+  }
+}
+/** Which blow follows which, as a boxer strings them together. */
+export function blowFor(p:EncounterPose,variant=0,foe=false){
+  if(p.action==='counter')return 'uppercut'
+  if(p.action==='kick')return p.offhand?'roundhouse':'frontkick'
+  if(p.bodyHook)return 'bodyhook'
+  if(foe)return ['cross2','jab','hook'][variant%3]
+  return p.offhand?'cross':'jab'
+}
+
+export class FigureAction{
+  /** Share of the recording on screen, 0 when the figure is not fighting. */
+  weight=0
+  readonly rotation:Quaternion[]
+  readonly hips=new Vector3(0,stature,0)
+  clip=''
+  private readonly set:MotionSet
+  private readonly part:Part
+  private readonly from:Quaternion[]
+  private readonly fromHips=new Vector3()
+  private fade=0
+  private fadeTime=1
+  private at=0
+  private lunge=0
+  private side=0
+  private clock=0
+  private rounds=0
+  private last?:EncounterPose
+  private readonly pitch=new Give()
+  private readonly twist=new Give()
+  private readonly back=new Give()
+  private readonly spine:number[]
+  private readonly curl:{bone:Bone;turn:Quaternion;rest:Quaternion}[]
+  constructor(set:MotionSet,part:Part){
+    this.set=set;this.part=part
+    const blank=()=>Array.from({length:set.body},()=>new Quaternion())
+    this.rotation=blank();this.from=blank()
+    this.spine=['Spine','Spine1','Spine2','Neck','Head'].map(n=>set.bones.indexOf(n))
+    this.curl=part.bones.slice(set.body).map(bone=>{
+      const side=bone.name.startsWith('Left')?-1:1,thumb=bone.name.includes('Thumb')
+      const turn=thumb?new Quaternion().setFromAxisAngle(new Vector3(.3,-.7*side,0).normalize(),.5):new Quaternion().setFromAxisAngle(z,side*1.35)
+      return {bone,turn,rest:bone.quaternion.clone()}
+    })
+  }
+  reset(){this.weight=this.fade=this.lunge=this.side=0;this.clip='';this.last=undefined;for(const g of [this.pitch,this.twist,this.back])g.value=g.speed=0}
+  private get(id:string){
+    const c=this.set.clips.get(id) as ActionClip|undefined
+    if(!c)throw Error('Missing action '+id)
+    return c
+  }
+  /** Pick the clip and the second within it. */
+  private choose(input:ActionInput,dt:number):{id:string;at:number;fade:number}{
+    const p=input.pose,v=input.variant??0
+    const fresh=p&&(p.action!==this.last?.action||p.phase<this.last.phase-1e-6)
+    if(p?.action==='hit'&&fresh)this.struck(p)
+    if(fresh){this.clock=0;this.rounds++}
+    else this.clock+=dt
+    this.last=p
+    if(p&&(p.action==='strike'||p.action==='kick'||p.action==='counter')){
+      const id=blowFor(p,v,input.foe),c=this.get(id),hit=c.hit!,f=p.stagePhase
+      const kick=p.action==='kick'
+      let at
+      if(p.stage==='windup'){
+        const lead=Math.min(hit,kick?.36:.21)
+        // A rival gathers visibly before the hand leaves the guard.
+        at=input.foe?f<.5?hit-lead-.14*(1-f*2):hit-lead*(1-(f-.5)*2):hit-lead*(1-f)
+      }else if(p.stage==='active')at=hit+f*.07
+      else at=hit+.07+f*(kick?.52:input.foe?.46:.36)
+      const gap=p.contact?.gap
+      const hold=p.stage==='windup'?smooth(f):p.stage==='active'?1:1-smooth(f)
+      if(gap!==undefined&&c.reach){
+        const k=this.part.hip/stature,far=(c.reach[2]+(kick?.03:.07))*k
+        this.lunge=clamp(gap-.13-far,-.45,.3)*hold
+        this.side=clamp(-c.reach[0]*k,-.16,.16)*hold
+      }
+      return {id,at:clamp(at,0,c.seconds),fade:p.stage==='windup'?.09:.12}
+    }
+    this.lunge*=Math.exp(-dt*9);this.side*=Math.exp(-dt*9)
+    if(p?.action==='down'){
+      const span=input.downSeconds??2.83,t=p.phase*span
+      const fall=this.get('fallback'),id=v%2?'rise_back2':'rise_back',rise=this.get(id)
+      const start=.25,end=rise.seconds-.3,rate=clamp((end-start)/Math.max(.6,span-1.35),1,1.9),begin=span-(end-start)/rate
+      return t<begin?{id:'fallback',at:Math.min(fall.seconds,.06+t*1.05),fade:.1}:{id,at:Math.min(end,start+(t-begin)*rate),fade:.38}
+    }
+    if(p?.action==='dodge'){
+      const id=this.rounds%2?'dodge':'duck',c=this.get(id)
+      return {id,at:Math.min(c.seconds,id==='duck'?.17+p.phase*.85:.3+p.phase*.95),fade:.08}
+    }
+    if(p?.action==='guard'&&!input.foe)return {id:'block',at:Math.min(.68,.28+this.clock*2.4)+.03*Math.sin(this.clock*2.3),fade:.12}
+    const pace=input.pace??0
+    if(Math.abs(pace)>.12){
+      const id=pace>0?'advance':'retreat',c=this.get(id),natural=Math.abs(c.travel*this.part.hip/stature)/c.seconds
+      if(this.clip!==id)this.at=0
+      return {id,at:(this.at+dt*clamp(Math.abs(pace)/Math.max(.1,natural),.5,2.4))%c.seconds,fade:.16}
+    }
+    const c=this.get('guard')
+    return {id:'guard',at:this.clip==='guard'?(this.at+dt)%c.seconds:(v*.83)%c.seconds,fade:p?.action==='hit'?.1:.24}
+  }
+  private struck(p:EncounterPose){
+    const force=clamp((p.blow?.damage??14)/22,.55,1.3),turn=p.recoil??(this.rounds%2?1:-1)
+    // A blow to the belt folds the body over it; one to the head snaps it back.
+    const low=p.bodyHook||(p.blow?.damage??0)===22
+    this.pitch.speed+=(low?9.5:-10.5)*force
+    this.twist.speed+=turn*(low?4:9.5)*force
+    this.back.speed-=(low?3.1:1.5)*force
+  }
+  private read(c:ActionClip,at:number){
+    const {data,body}=this.set,size=3+body*4,k=clamp(at/c.seconds)*(c.frames-1)
+    const a=Math.min(c.frames-1,Math.floor(k)),b=Math.min(c.frames-1,a+1),t=k-a,A=c.at+a*size,B=c.at+b*size
+    const h=(n:number)=>mix(data[A+n],data[B+n],t)/10000
+    this.hips.set(h(0),h(1),h(2))
+    if(c.id==='advance'||c.id==='retreat')this.hips.z-=data[c.at+2]/10000+c.travel/(this.part.hip/stature)*k/(c.frames-1)
+    for(let j=0;j<body;j++){
+      const i=A+3+j*4,n=B+3+j*4
+      const s=data[i]*data[n]+data[i+1]*data[n+1]+data[i+2]*data[n+2]+data[i+3]*data[n+3]<0?-1:1
+      this.rotation[j].set(mix(data[i],data[n]*s,t),mix(data[i+1],data[n+1]*s,t),mix(data[i+2],data[n+2]*s,t),mix(data[i+3],data[n+3]*s,t)).normalize()
+    }
+  }
+  /** Draw over a figure already posed by its gait. Returns the share shown. */
+  apply(dt:number,input:ActionInput){
+    const wanted=!!(input.pose&&input.pose.action!=='talk')||!!input.alert
+    const rate=wanted?input.pose?.action==='down'||input.pose?.action==='hit'?16:13:5.5
+    this.weight=clamp(this.weight+(wanted?1:-1)*dt*rate)
+    if(!this.weight&&!wanted){this.clip='';this.last=undefined;this.lunge=this.side=0;return 0}
+    const next=wanted?this.choose(input,dt):{id:this.clip||'guard',at:this.at,fade:.2}
+    if(next.id!==this.clip||next.at<this.at-.05&&next.id!=='block'){
+      if(this.clip&&this.weight>.02){
+        for(let i=0;i<this.rotation.length;i++)this.from[i].copy(this.rotation[i])
+        this.fromHips.copy(this.hips);this.fade=this.fadeTime=next.fade
+      }else this.fade=0
+    }
+    this.clip=next.id;this.at=next.at
+    this.read(this.get(next.id),next.at)
+    this.fade=Math.max(0,this.fade-dt)
+    if(this.fade>0){
+      const w=smooth(this.fade/this.fadeTime)
+      for(let i=0;i<this.rotation.length;i++)this.rotation[i].slerp(this.from[i],w)
+      this.hips.lerp(this.fromHips,w)
+    }
+    this.pitch.step(dt,15,.5);this.twist.step(dt,14,.55);this.back.step(dt,10,.7)
+    this.write()
+    return this.weight
+  }
+  private write(){
+    const {bones,into,out,hip}=this.part,w=smooth(this.weight),k=hip/stature
+    const place=this.place.copy(this.hips).multiplyScalar(k)
+    place.z+=this.lunge+this.back.value;place.x+=this.side
+    place.y-=Math.abs(this.back.value)*.22
+    bones[0].position.lerp(place,w)
+    for(let i=0;i<this.rotation.length;i++){
+      q.copy(into[i]).multiply(this.rotation[i]).multiply(out[i])
+      const s=this.spine.indexOf(i)
+      if(s>=0&&(this.pitch.value||this.twist.value)){
+        const low=this.pitch.value>0
+        q.multiply(e.setFromAxisAngle(x,this.pitch.value*(low?[.32,.3,.24,.05,.1]:[.1,.13,.2,.3,.42])[s]))
+        q.multiply(e.setFromAxisAngle(y,this.twist.value*[.12,.16,.2,.22,.36][s]))
+      }
+      bones[i].quaternion.slerp(q,w)
+    }
+    const down=this.clip==='fallback'||this.clip.startsWith('rise')
+    for(const c of this.curl)c.bone.quaternion.copy(c.rest).slerp(c.turn,down?w*.35:w)
+  }
+  private readonly place=new Vector3()
+}

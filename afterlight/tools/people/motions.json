@@ -1,0 +1,228 @@
+{
+ "comment": "Recorded takes for the street figures. cut and hit are source frames. aim is the opponent direction in the studio, in degrees. Convert with tools/people/retarget.mjs.",
+ "sources": {
+  "CC-BY-3.0": "Open Motion Project by ACCAD/The Ohio State University, https://accad.osu.edu/research/motion-lab/mocap-system-and-data",
+  "CMU-NSF-EIA-0196217": "Carnegie Mellon University Graphics Lab, https://mocap.cs.cmu.edu/"
+ },
+ "takes": [
+  {
+   "id": "guard",
+   "use": "拳架",
+   "file": "accad/all/Male2_E8_Bounce.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    20,
+    140
+   ],
+   "aim": 5,
+   "mirror": true
+  },
+  {
+   "id": "jab",
+   "use": "前手直拳",
+   "file": "accad/all/Male2_E2_JabRight.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    8,
+    60
+   ],
+   "aim": 1,
+   "mirror": true,
+   "hit": 24,
+   "blow": "RightHand"
+  },
+  {
+   "id": "cross",
+   "use": "後手直拳",
+   "file": "accad/all/Male2_E3_CrossLeft.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    8,
+    62
+   ],
+   "aim": 14,
+   "mirror": true,
+   "hit": 24,
+   "blow": "LeftHand"
+  },
+  {
+   "id": "cross2",
+   "use": "對手後手直拳",
+   "file": "accad/all/Male2_E4_CrossRight.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    5,
+    55
+   ],
+   "aim": -4,
+   "mirror": false,
+   "hit": 21,
+   "blow": "RightHand"
+  },
+  {
+   "id": "hook",
+   "use": "前手勾拳",
+   "file": "accad/all/Male2_E6_HookRight.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    14,
+    66
+   ],
+   "aim": 6,
+   "mirror": true,
+   "hit": 33,
+   "blow": "RightHand"
+  },
+  {
+   "id": "bodyhook",
+   "use": "打身勾拳",
+   "file": "accad/all/Male2_E10_BodyHookRight.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    5,
+    56
+   ],
+   "aim": 8,
+   "mirror": true,
+   "hit": 22,
+   "blow": "RightHand"
+  },
+  {
+   "id": "uppercut",
+   "use": "反擊上勾拳",
+   "file": "accad/all/Male2_E7_UppercutLeft.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    8,
+    62
+   ],
+   "aim": -2,
+   "mirror": true,
+   "hit": 26,
+   "blow": "LeftHand"
+  },
+  {
+   "id": "frontkick",
+   "use": "前踢",
+   "file": "accad/all/Male2_G2_FrontKick.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    4,
+    56
+   ],
+   "aim": 44,
+   "mirror": true,
+   "hit": 22,
+   "blow": "RightFoot"
+  },
+  {
+   "id": "roundhouse",
+   "use": "掃腿",
+   "file": "accad/all/Male2_G14_RoundhouseBodyLeft.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    4,
+    60
+   ],
+   "aim": -10,
+   "mirror": true,
+   "hit": 23,
+   "blow": "LeftFoot"
+  },
+  {
+   "id": "block",
+   "use": "格擋",
+   "file": "accad/all/Male2_E17_BlockMiddleHigh.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    4,
+    60
+   ],
+   "aim": 3,
+   "mirror": true
+  },
+  {
+   "id": "dodge",
+   "use": "閃身",
+   "file": "accad/all/Male2_E19_DodgeLeft.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    10,
+    62
+   ],
+   "aim": 3,
+   "mirror": true
+  },
+  {
+   "id": "duck",
+   "use": "下潛",
+   "file": "accad/all/Male2_E22_DuckRight.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    6,
+    60
+   ],
+   "aim": 3,
+   "mirror": true
+  },
+  {
+   "id": "advance",
+   "use": "進步",
+   "file": "accad/all/Male2_E3_Advance.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    20,
+    146
+   ],
+   "aim": 3,
+   "mirror": true
+  },
+  {
+   "id": "retreat",
+   "use": "退步",
+   "file": "accad/all/Male2_E5_Retreat.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    30,
+    190
+   ],
+   "aim": 3,
+   "mirror": true
+  },
+  {
+   "id": "fallback",
+   "use": "向後跌倒",
+   "file": "cmu/90_18.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    64,
+    210
+   ],
+   "look": "Hips"
+  },
+  {
+   "id": "rise_back",
+   "use": "起身一",
+   "file": "cmu/140_08.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    96,
+    640
+   ],
+   "look": "lie",
+   "settle": "fallback"
+  },
+  {
+   "id": "rise_back2",
+   "use": "起身二",
+   "file": "cmu/139_18.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    80,
+    640
+   ],
+   "look": "lie",
+   "settle": "fallback"
+  }
+ ]
+}

@@ -1,4 +1,6 @@
 import type {Object3D} from 'three'
+import {StreetSound} from '../sound/street-sound.ts'
+import type {ActionInput} from '../actors/figure-action.ts'
 import {ClothContact} from '../render/cloth-contact.ts'
 import {BloodSpray} from '../render/blood-spray.ts'
 import {createDoorPull} from '../actors/door-pull.ts'
@@ -25,7 +27,7 @@ type Jacking={car:TrafficCar;pulled:boolean;direct:boolean;tries?:number}
 // Fixed ticks spent looking for a way to the driver's door.
 const doorPatience=150
 type Keys=Pick<Controls,'yaw'|'pitch'|'forward'|'right'|'attackYaw'|'releasedAttackYaw'|'down'|'take'|'reset'>
-type Actor=Parameters<typeof createEncounterPose>[0]
+type Actor=Parameters<typeof createEncounterPose>[0]&{fight?:(dt:number,input:ActionInput)=>boolean}
 
 /** One physical object per action. Re-evaluate distance and line of sight
  * when the key arrives, even if the last HUD sample is a few frames old. */
@@ -34,6 +36,7 @@ export class StreetPlay{
   readonly props:ReturnType<typeof createThrowables>
   readonly encounters:ReturnType<typeof createEncounters>
   fleet?:StreetFleet
+  private readonly hero:Actor
   private readonly physics:Physics
   private readonly sight:Physics
   private selected?:ReturnType<typeof assistedThrow>
@@ -65,7 +68,7 @@ export class StreetPlay{
   private view=0
   constructor(physics:Physics,player:Walker,life:StreetLife,hero:Actor,scene:Object3D,
       isWater:ThrowOptions['isWater'],message:(text:string)=>void,surfaceMarks=true,finish:'print'|'wick'='print'){
-    this.physics=physics;this.player=player;this.life=life;this.message=message
+    this.hero=hero;this.physics=physics;this.player=player;this.life=life;this.message=message
     // An occupied traffic car leaves Traffic as soon as its driver
     // surrenders it. Keep its live footprint until it leaves StreetFleet.
     // Leave door and boarding queries on the original Physics instance.
@@ -75,7 +78,11 @@ export class StreetPlay{
     this.blood=new BloodSpray(scene,hero,actor,this.sight,walkFloor,surfaceMarks?new ClothContact(scene,actor,finish):undefined,surfaceMarks?'surface':'bone')
     const take=life.exchange
     const extendedRise=take?.floorRise==='extended'&&take.floorTake===true&&take.floorSupport!==false&&take.floorData===undefined
-    this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise})
+    const recorded=!!hero.fight
+    if(recorded)this.sound=new StreetSound()
+    this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise:extendedRise&&!recorded,
+      ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true}:{}})
+    this.encounters.paceOf=id=>this.paces.get(id)
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,
       impactSkin:id=>{
@@ -92,14 +99,72 @@ export class StreetPlay{
   /** Whoever was hit leaves once free to go. Someone going down clears the
    * pavement around them; an ordinary blow only moves the nearest onlookers. */
   private scatter(hit:DamageImpact){
+    const heavy=hit.kind==='kick'||hit.kind==='counter',at=hit.point??hit
+    this.sound?.play(hit.kind==='throw'?'thud':heavy?'heavy':'punch',heavy||hit.down?1:.8,this.player,this.view,at)
+    // The body meets the pavement most of a second after the blow.
+    if(hit.down)this.sound?.play('fall',.9,this.player,this.view,at,.72)
     // A thrown can or bottle startles; people carry on along their route.
     if(hit.kind==='throw'&&!hit.down)return
+    if(!hit.toHero&&hit.kind!=='throw'){
+      const n=this.people.find(n=>n.id===hit.id)
+      if(n)this.pushed.set(n,{x:hit.dx,z:hit.dz,left:hit.down?.3:hit.kind==='kick'?.75:hit.kind==='counter'?.5:hit.bodyHook?.22:hit.offhand?.3:.16})
+    }
     const range=hit.down?11:5
     for(const n of this.life.traffic?.people??[]){
       if(!hit.toHero&&n.id===hit.id)n.alarm(this.player,9)
       else if(Math.hypot(n.x-this.player.x,n.z-this.player.z)<range&&Math.abs(n.y-this.player.y)<1.7)
         n.alarm(this.player,hit.down?6:3.5)
     }
+  }
+  private readonly sound?:StreetSound
+  private guardUp=0
+  private readonly pushed=new Map<Resident|DriverEscape,{x:number;z:number;left:number}>()
+  private swung=''
+  private readonly paces=new Map<number,number>()
+  /** Both sides of a fight move their feet: the attacker steps into range, a
+   * struck body gives ground and a rival closes in again. */
+  private footwork(dt:number){
+    const p=this.player,e=this.encounters,aim=e.closing
+    const pose=e.playerPose,thrown=pose&&(pose.action==='strike'||pose.action==='kick'||pose.action==='counter')?pose.stage:''
+    if(thrown==='windup'&&this.swung!=='windup')this.sound?.swing(pose!.action==='kick',p,this.view)
+    this.swung=thrown
+    this.guardUp=e.hud.hostiles?2:Math.max(0,this.guardUp-dt)
+    this.paces.clear()
+    if(aim){
+      const n=aim.who,dx=n.x-p.x,dz=n.z-p.z,gap=Math.hypot(dx,dz),want=aim.kick?1.2:aim.low?.88:1
+      const left=gap-want
+      if(left>.01&&gap>.1){
+        const step=Math.min(left,(aim.kick?4.2:6.6)*dt)
+        p.lunge(dx/gap*step,dz/gap*step)
+      }
+    }
+    for(const [n,push] of this.pushed){
+      const step=push.left*(1-Math.exp(-dt*11))
+      push.left-=step
+      this.give(n,push.x*step,push.z*step)
+      if(push.left<.004||!n.visible)this.pushed.delete(n)
+    }
+    let place=0
+    for(const who of e.rivals()){
+      const n=this.people.find(o=>o===who)
+      if(!n||this.pushed.has(n)||!('shove'in n))continue
+      const dx=p.x-n.x,dz=p.z-n.z,gap=Math.hypot(dx,dz)
+      // One at a time gets close; the others wait a stride further out.
+      const want=place++?1.9:1.12,error=gap-want
+      if(Math.abs(error)<.09||gap<.1)continue
+      const pace=Math.sign(error)*Math.min(error>0?1.5:1,Math.abs(error)*4),step=pace*dt
+      if(this.give(n,dx/gap*step,dz/gap*step))this.paces.set(n.id,pace)
+    }
+  }
+  private give(n:Resident|DriverEscape,dx:number,dz:number){
+    const far=Math.hypot(dx,dz)
+    if(far<1e-6)return false
+    const x=n.x+dx,z=n.z+dz
+    if(!this.physics.isClear(x+dx/far*.12,n.y,z+dz/far*.12,.26)||
+       this.people.some(o=>o!==n&&o.visible&&Math.hypot(o.x-x,o.z-z)<.5&&Math.hypot(o.x-n.x,o.z-n.z)>Math.hypot(o.x-x,o.z-z)))return false
+    if('shove'in n)n.shove(dx,dz)
+    else{n.x=x;n.z=z}
+    return true
   }
   private focus(drive?:Motor):Focus{
     const p=this.player,life=this.life,h=this.encounters.hud
@@ -207,15 +272,16 @@ export class StreetPlay{
     }
     const p=this.player,dx=n.x-p.x,dz=n.z-p.z,d=Math.hypot(dx,dz)
     const front=dx*Math.sin(yaw)+dz*Math.cos(yaw)
-    if(d>2.22||d<.08||front<=0)return yaw
+    const around=this.encounters.allRound&&!!(command.punch||command.kick)
+    if(d>(around?2.33:2.22)||d<.08||front<=0&&!around)return yaw
     // The first hit can stop a passing resident just outside the opening
     // assist cone. Keep the landed punch's direction through recovery only.
     // The encounter still checks the actual range, angle and obstruction.
-    const bearing=front>.12*d?Math.atan2(dx,dz):this.encounters.recoveryBearing(n)
+    const bearing=around||front>.12*d?Math.atan2(dx,dz):this.encounters.recoveryBearing(n)
     if(bearing===undefined)return yaw
     const eye={x:p.x,y:p.y+1.17,z:p.z},target={x:n.x,y:n.y+1.17,z:n.z}
     if(this.sight.sight(eye,target)<Math.hypot(d,n.y-p.y)-.004)return yaw
-    if(front>.12*d)return bearing
+    if(around||front>.12*d)return bearing
     command.follow={who:n,yaw:bearing}
     return yaw
   }
@@ -384,6 +450,7 @@ export class StreetPlay{
     this.people=drivers.length?this.pedestrians:people
     if(!drive){
       this.encounters.step(dt,this.player,this.people,this.command)
+      if(this.hero.fight)this.footwork(dt)
       // DuelTurns already rotates the drawn fighter. Hand the turn back to
       // the walking root over at most 20 ticks for a half-turn. Feeding the
       // faster punch pivot into stride as well would make the pelvis resist
@@ -421,6 +488,12 @@ export class StreetPlay{
     const who=this.threat?.who
     const alert=!!who&&!pose&&this.player.action==='idle'&&this.encounters.hud.hostiles>0&&
       (this.command.stance===who||this.command.follow?.who===who)&&this.opponent===who
+    // The recording draws the fight. Until it has loaded, or with something
+    // in the hands, the solved pose stands in.
+    if(this.hero.fight&&!this.action.carry&&!this.action.throwing&&pose?.action!=='talk'){
+      const input={pose,alert:alert||!pose&&this.guardUp>0&&this.player.speed<.4,downSeconds:this.encounters.heroDownTicks/60}
+      if(this.hero.fight(dt,input)){this.overlay.apply(dt,undefined,undefined,false);this.hero.fight(0,input);return}
+    }
     this.overlay.apply(dt,pose,this.action.carry,alert)
   }
   leave(drive?:Motor){
@@ -465,6 +538,6 @@ export class StreetPlay{
   dispose(){
     this.pedestrians.length=0;this.people=[];this.life.aimedAt=undefined
     this.life.encounters=undefined;this.life.cancelHail()
-    this.blood.dispose();this.encounters.reset();this.overlay.reset();this.props.dispose()
+    this.sound?.dispose();this.blood.dispose();this.encounters.reset();this.overlay.reset();this.props.dispose()
   }
 }

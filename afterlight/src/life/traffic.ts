@@ -874,6 +874,17 @@ export class Resident implements Pose {
     if(Math.abs(away)>.05)this.direction=away>0?1:-1
     this.fear=Math.max(this.fear,seconds)
   }
+  private give=0
+  /** Give ground in a fight. Ahead and behind on the footway itself, and a
+   * little beyond its walking line where the caller found the way clear. */
+  shove(dx:number,dz:number){
+    const r=this.plan
+    if(r.kind!=='walk')return
+    this.progress=clamp(this.progress+dx*r.ux+dz*r.uz,0,r.length)
+    const side=dx*r.uz-dz*r.ux,drift=clamp(this.drift+side,Math.min(r.min,this.drift),Math.max(r.max,this.drift))
+    this.give=clamp(this.give+side-(drift-this.drift),-1.3,1.3);this.drift=drift
+    this.place()
+  }
   get alarmed(){return this.fear>0}
   get browseRemaining(){return this.activity==='browse'?Math.max(0,this.pause):0}
   constructor(plan:WalkPlan) {
@@ -890,8 +901,9 @@ export class Resident implements Pose {
   }
   private place() {
     const r=this.plan
-    this.x=r.x+this.progress*r.ux+this.drift*r.uz
-    this.z=r.z+this.progress*r.uz-this.drift*r.ux
+    const side=this.drift+this.give
+    this.x=r.x+this.progress*r.ux+side*r.uz
+    this.z=r.z+this.progress*r.uz-side*r.ux
     if(r.roma)this.y=groundHeight(this.x,this.z)??0
   }
   private canCross(cars:TrafficCar[],player:RoadUser,time:number){
@@ -997,6 +1009,7 @@ export class Resident implements Pose {
   private walk(dt:number,player:RoadUser,neighbours:Resident[],parked:readonly ParkedVehicle[]) {
     if(this.fear>0){this.fear=Math.max(0,this.fear-dt);this.pause=0}
     if(this.pause>0){this.pause-=dt;return}
+    if(this.give)this.give-=clamp(this.give,-.7*dt,.7*dt)
     const pace=this.fear>0?2.75+(this.id%7)*.13:this.pace
     const r=this.plan, dir=this.direction
     let aim=0, free=Infinity

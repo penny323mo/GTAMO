@@ -7,7 +7,7 @@ const files={}
 for(const path of (await readdir(dir,{recursive:true})).sort()){
   const file=resolve(dir,path),name=path.split(sep).join('/')
   if(!(await stat(file)).isFile() || name==='sw.js' || name==='version.json')continue
-  if(!/^(?:assets\/[\w.-]+\.(?:js|css|wasm|ktx2|glb|bin|ogg|webp|woff2)|index\.html|manifest\.webmanifest|mark\.svg|lantern-(?:192|512|mask)\.png|touch\.png|ribbon\.wasm|macao\.json\.gz|GEODATA\.txt|THIRD-PARTY\.txt)$/.test(name))
+  if(!/^(?:assets\/[\w.-]+\.(?:js|css|wasm|ktx2|glb|bin|ogg|webp|woff2)|assets\/street-hits\.mp3|index\.html|manifest\.webmanifest|mark\.svg|lantern-(?:192|512|mask)\.png|touch\.png|ribbon\.wasm|macao\.json\.gz|GEODATA\.txt|THIRD-PARTY\.txt)$/.test(name))
     throw Error('Unreviewed public asset '+name)
   files[name]=digest(await readFile(file))
 }
