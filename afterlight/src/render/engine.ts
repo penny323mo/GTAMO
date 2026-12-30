@@ -2,6 +2,7 @@ import {rearScreen} from './rear-screen.ts'
 import {PCFShadowMap, SRGBColorSpace, WebGLRenderer, PerspectiveCamera, Scene, ACESFilmicToneMapping} from 'three'
 import type {WebGPURenderer} from 'three/webgpu'
 import {viewBatches} from './view-batches.ts'
+import {installDrawRanges} from './draw-ranges.ts'
 import {FrameBudget,touchDisplay} from './frame-budget.ts'
 
 // Resizing invalidates the drawing buffer. Coalesce toolbar, viewport and
@@ -28,13 +29,14 @@ export async function display(canvas:HTMLCanvasElement){
   const request=new URLSearchParams(location.search).get('renderer')
   let renderer:WebGLRenderer|WebGPURenderer
   const camera=new PerspectiveCamera(60,1,.055,6200)
-  let backend='WebGL2'
+  let backend='WebGL2',ranges:ReturnType<typeof installDrawRanges>
   if(request!=='webgl' && 'gpu' in navigator){
     const {WebGPURenderer,TSL}=await import('three/webgpu')
     rearScreen(camera,TSL)
     const gpu=new WebGPURenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
     await gpu.init()
     renderer=gpu
+    if(new URLSearchParams(location.search).get('ranges')!=='0')ranges=installDrawRanges(gpu)
     backend=(gpu.backend as unknown as {isWebGPUBackend?:boolean}).isWebGPUBackend?'WebGPU':'WebGL2'
   }else renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
   renderer.outputColorSpace=SRGBColorSpace
@@ -77,7 +79,7 @@ export async function display(canvas:HTMLCanvasElement){
   const observer=new ResizeObserver(resize)
   observer.observe(canvas)
   resize()
-  return {scene,camera,renderer,backend,backdrop,setAutomatic,trackFrame,resetTiming:()=>budget.reset(),dispose(){
+  return {scene,camera,renderer,ranges,backend,backdrop,setAutomatic,trackFrame,resetTiming:()=>budget.reset(),dispose(){
     pointer.removeEventListener('change',resize)
     window.removeEventListener('pageshow',backdrop.invalidate)
     canvas.removeEventListener('webglcontextrestored',backdrop.invalidate)

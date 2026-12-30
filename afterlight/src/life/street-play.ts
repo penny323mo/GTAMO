@@ -21,7 +21,9 @@ type Use='exit'|'talk'|'throw'|'pick'|'board'|'take'|'hail'|'jack'|'none'
 type Door=NonNullable<ReturnType<StreetFleet['nearest']>>
 type Focus={action:Use;prompt:string;near?:string;door?:Door;car?:TrafficCar}
 /** A takeover in progress. `direct` skips the driver's door when it is blocked. */
-type Jacking={car:TrafficCar;pulled:boolean;direct:boolean}
+type Jacking={car:TrafficCar;pulled:boolean;direct:boolean;tries?:number}
+// Fixed ticks spent looking for a way to the driver's door.
+const doorPatience=150
 type Keys=Pick<Controls,'yaw'|'pitch'|'forward'|'right'|'attackYaw'|'releasedAttackYaw'|'down'|'take'|'reset'>
 type Actor=Parameters<typeof createEncounterPose>[0]
 
@@ -50,7 +52,13 @@ export class StreetPlay{
   /** Heading of the run towards a stopped car. The player's own stick wins. */
   get approach(){
     const c=this.jacking?.car,p=this.player
-    return this.chaseCar&&c&&!this.life.pulling?Math.atan2(c.x-p.x,c.z-p.z):undefined
+    if(!this.chaseCar||!c||this.life.pulling)return
+    if(c.kind==='bike')return Math.atan2(c.x-p.x,c.z-p.z)
+    // Run round the nearer end to the driver's side, never into the doors.
+    const s=Math.sin(c.yaw),k=Math.cos(c.yaw),dx=p.x-c.x,dz=p.z-c.z
+    const side=dx*k-dz*s,along=dx*s+dz*k,end=along<0?-3:3
+    const [x,z]=side<-1.1?[-1.6,-.2]:Math.abs(along)>2.7?[-1.7,end]:[Math.max(1.6,side),end*1.05]
+    return Math.atan2(c.x+x*k+z*s-p.x,c.z-x*s+z*k-p.z)
   }
   private passed?:Resident|DriverEscape
   private threat?:{who:Resident|DriverEscape;view:number}
@@ -301,13 +309,18 @@ export class StreetPlay{
     if(cancel||!this.fleet||this.props.held){this.jacking=undefined;life.cancelHail();return}
     if(!life.hailing){
       // The driver's side was blocked. Climb in from where the player stands.
-      if(!j.direct||!life.jack(j.car,p,this.physics)){this.jacking=undefined;return}
+      j.tries=(j.tries??0)+20
+      if(j.tries>=doorPatience)j.direct=true
+      if(!life.jack(j.car,p,this.physics)){this.jacking=undefined;return}
     }
     // A car leaves room beside its driver's door. A rider is taken face to face.
     const near=Math.hypot(p.x-j.car.x,p.z-j.car.z)<(j.car.kind==='bike'?1.7:3)
     if(!life.canTake(p,this.physics)){this.chaseCar=!near;return}
     if(!j.direct&&!this.encounters.hud.hostiles){
       if(life.beginPull(p,this.physics)){this.encounters.cancel();this.overlay.reset();return}
+      // Stepping straight into the seat is the last resort, not the default.
+      j.tries=(j.tries??0)+1
+      if(j.tries<doorPatience){this.chaseCar=true;return}
       j.direct=near
     }
     if(!near){this.chaseCar=true;return}

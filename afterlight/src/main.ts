@@ -205,6 +205,8 @@ class Game {
     if(isLocomotionMode(motion))hero.setLocomotion(motion)
     this.fitPerson()
     this.pools=new ContactPools(view.scene)
+    // Read-only handle for the replay and render census tools.
+    if(this.debug)Object.assign(globalThis,{gtamoView:view})
     this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
     this.sky=new Sky(view.scene)
     // Compare the same street and skeleton using an explicit source. Fault

@@ -162,6 +162,11 @@ export class Hail {
     if(this.remaining<=0||!c.pickup||this.id!==c.id||!sim.cars.includes(c)||
        !Number.isFinite(p.x+p.y+p.z)||Math.abs(p.y-c.y)>2.1||
        (p.x-c.x)**2+(p.z-c.z)**2>(this.waiting?16*16:30*30))return false
+    // Whatever brought the car to rest, the player or a queue, it is held now.
+    if(!this.waiting&&this.reach>4&&c.speed===0){
+      c.pickup={at:c.distance,rate:6.7}
+      c.stoppedFor='hail'
+    }
     if(!this.waiting&&c.speed===0&&c.stoppedFor==='hail'){
       this.waiting=true
       this.remaining=waitingSeconds
