@@ -13,3 +13,5 @@ test-results/
 
 # Local-only street research with separate source rights
 /survey/
+__pycache__/
+*.pyc

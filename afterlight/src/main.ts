@@ -48,6 +48,7 @@ import {entryPoint,findWalk,walkAt,walks,walkFloor as streetGround,type Walk} fr
 import {receive} from './render/finish.ts'
 import {loadFrontages,type FrontagePack} from './roma/frontages.ts'
 import {loadStar,type StarModel} from './roma/star-model.ts'
+import {loadBuses,type TerminusBuses} from './roma/terminus-buses.ts'
 import {Waterfront,Zone,stageOutside} from './render/zone.ts'
 import {coversView} from './world/district.ts'
 import {StreetDrive,driveFloor} from './sim/street-drive.ts'
@@ -172,6 +173,7 @@ class Game {
   kernel:RoadKernel
   zone?:Zone
   star?:StarModel
+  buses?:TerminusBuses
   private gone=false
   waterfront?:Waterfront
   private parking?:ReadonlySet<Obstacle>
@@ -231,6 +233,7 @@ class Game {
     this.sky=new Sky(view.scene,view.finish)
     // The street opens with the plain hotel; the finished one takes its place.
     if(!lab)void loadStar().then(m=>{if(this.gone)m.dispose();else this.star=m},e=>console.warn('StarWorld model',e))
+    if(!lab)void loadBuses().then(m=>{if(this.gone){m.dispose();return}this.buses=m;this.view.scene.add(m);this.view.finish?.refresh()},e=>console.warn('Bus model',e))
     // Compare the same street and skeleton using an explicit source. Fault
     // injection is restricted to a diagnostic session and reports invalid.
     const strike=profile.strike
@@ -748,6 +751,7 @@ class Game {
     this.play?.blood.draw(elapsed,projectile)
     this.pools.street(this.zone!.street,this.zone!.block.shops,this.zone!.block.colliders,this.focus)
     this.pools.end()
+    this.buses?.update(camera.position,nightFactor(this.hour),this.wet)
     if(this.star){if(!this.star.parent)this.view.finish?.refresh();this.waterfront?.west.adopt(this.star)}
     this.zone!.update(camera.position,night,this.wet)
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
@@ -882,7 +886,7 @@ class Game {
     this.request=requestAnimationFrame(this.loop)
   }
   dispose(){
-    this.gone=true;this.star?.dispose()
+    this.gone=true;this.star?.dispose();this.buses?.dispose()
     document.removeEventListener('visibilitychange',this.visibility)
     this.mini?.dispose();this.serviceMarker?.dispose()
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
