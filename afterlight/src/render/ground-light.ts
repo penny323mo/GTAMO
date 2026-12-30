@@ -1,4 +1,4 @@
-import {BufferAttribute,BufferGeometry,Color,DataTexture,DynamicDrawUsage,InstancedMesh,
+import {BufferAttribute,BufferGeometry,Color,DataTexture,StaticDrawUsage,InstancedMesh,
   InterleavedBuffer,InterleavedBufferAttribute,LinearFilter,Matrix4,Mesh,MeshBasicMaterial,
   CustomBlending,NormalBlending,OneFactor,OneMinusDstColorFactor,OneMinusSrcAlphaFactor,PlaneGeometry,Vector3,type Object3D} from 'three'
 import type {ShopAnchor} from '../city/shop-signs.ts'
@@ -35,7 +35,7 @@ function pool(bright:boolean){
   }
   const mesh=new InstancedMesh(new PlaneGeometry().rotateX(-Math.PI/2),mat,bright?180:500)
   mesh.name=bright?'Lamp pools':'Contact penumbra'
-  mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+  mesh.instanceMatrix.setUsage(StaticDrawUsage)
   mesh.frustumCulled=false
   mesh.renderOrder=bright?3:4
   mesh.count=0
@@ -65,8 +65,8 @@ class Contour {
   }
   private grow(size:number){
     const n=Math.max(256,2**Math.ceil(Math.log2(size)))
-    const data=new InterleavedBuffer(new Float32Array(n*8),8).setUsage(DynamicDrawUsage)
-    const index=new BufferAttribute(new Uint32Array(n*3),1).setUsage(DynamicDrawUsage)
+    const data=new InterleavedBuffer(new Float32Array(n*8),8).setUsage(StaticDrawUsage)
+    const index=new BufferAttribute(new Uint32Array(n*3),1).setUsage(StaticDrawUsage)
     if(this.data){data.array.set(this.data.array);index.array.set(this.index.array)}
     const geometry=new BufferGeometry()
     geometry.setAttribute('position',new InterleavedBufferAttribute(data,3,0))

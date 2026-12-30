@@ -1,7 +1,7 @@
 /** Coarse, permanently allocated outer city. OSM contributors, ODbL 1.0.
  * Positions and clearances share the same source and frame as the near simulation.
  */
-import {DoubleSide,DynamicDrawUsage,Group,Mesh,MeshStandardMaterial,type BufferGeometry} from 'three'
+import {DoubleSide,StaticDrawUsage,Group,Mesh,MeshStandardMaterial,type BufferGeometry} from 'three'
 import {Envelope,facadeStyle,findPodiums,normalize} from '../city/footprint.ts'
 import {addBowl,lakeShell} from '../roma/lake-pavilions.ts'
 import {distantDeck} from '../roma/one-central-deck.ts'
@@ -20,7 +20,7 @@ type Coarse=Mesh<BufferGeometry,MeshStandardMaterial>
  * UVs, textures and bindings survive changes of navigation district. */
 function layer(mesh:Coarse,parts:Slice[]){
   const index=mesh.geometry.index!
-  index.setUsage(DynamicDrawUsage)
+  index.setUsage(StaticDrawUsage)
   const source=index.array.slice()
   mesh.castShadow=mesh.receiveShadow=false
   return (hidden:Set<number>)=>{

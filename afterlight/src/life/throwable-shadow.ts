@@ -1,4 +1,4 @@
-import {BufferGeometry,DynamicDrawUsage,Float32BufferAttribute,Mesh,MeshBasicMaterial,Vector3} from 'three'
+import {BufferGeometry,StaticDrawUsage,Float32BufferAttribute,Mesh,MeshBasicMaterial,Vector3} from 'three'
 import type {StreetProp} from './throwable-motion.ts'
 
 /** One indexed mesh for the moving contact patches. Sample the actual
@@ -8,7 +8,7 @@ export function contactShade(items:StreetProp[],ground:(x:number,z:number)=>numb
   const g=new BufferGeometry(),indices:number[]=[]
   const xyz=new Float32BufferAttribute(new Float32Array(3*count*items.length),3)
   const rgba=new Float32BufferAttribute(new Float32Array(4*count*items.length),4)
-  xyz.setUsage(DynamicDrawUsage);rgba.setUsage(DynamicDrawUsage)
+  xyz.setUsage(StaticDrawUsage);rgba.setUsage(StaticDrawUsage)
   for(let k=0;k<items.length;k++)for(let j=1;j<radii.length;j++)for(let i=0;i<sides;i++){
     const a=k*count+(j-1)*sides+i,b=a-i+(i+1)%sides
     indices.push(a,b,a+sides,b,b+sides,a+sides)

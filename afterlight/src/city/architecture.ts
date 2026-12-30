@@ -1,7 +1,7 @@
 /** Original procedural facades. Parcel dimensions are design inputs, not certified survey data. */
 import {captureInstances} from '../render/view-batches.ts';
 import {
-  BoxGeometry, Color, CylinderGeometry, DynamicDrawUsage, ExtrudeGeometry, Group, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, Path, Shape,
+  BoxGeometry, Color, CylinderGeometry, StaticDrawUsage, ExtrudeGeometry, Group, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, Path, Shape,
 } from 'three';
 import { SignAtlas, SignFaces, shopFor, type ShopAnchor, type ShopName } from './shop-signs.ts';
 
@@ -111,9 +111,9 @@ export class ComponentPool extends Group {
           mesh.material.dispose();
         }
         mesh = partMesh(surface,2 ** Math.ceil(Math.log2(Math.max(8,count))));
-        mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+        mesh.instanceMatrix.setUsage(StaticDrawUsage);
         mesh.setColorAt(0,new Color(0xffffff));
-        mesh.instanceColor!.setUsage(DynamicDrawUsage);
+        mesh.instanceColor!.setUsage(StaticDrawUsage);
         mesh.count = 0;
         this.meshes.set(surface,mesh);
         this.add(mesh);

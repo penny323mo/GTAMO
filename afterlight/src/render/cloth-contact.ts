@@ -1,5 +1,5 @@
 import {
-  BufferAttribute,BufferGeometry,DataTexture,DoubleSide,DynamicDrawUsage,LinearFilter,
+  BufferAttribute,BufferGeometry,DataTexture,DoubleSide,StaticDrawUsage,LinearFilter,
   Matrix4,Mesh,MeshStandardMaterial,Ray,Triangle,Vector3,type Material,type Object3D,type SkinnedMesh
 } from 'three'
 import type {Body} from '../actors/encounter-pose-ik.ts'
@@ -119,7 +119,7 @@ function skin(mesh:SkinnedMesh,v:Vector3[],palette:Matrix4[]){
     }
   }
 }
-const attribute=(n:number)=>new BufferAttribute(new Float32Array(limit*n),n).setUsage(DynamicDrawUsage)
+const attribute=(n:number)=>new BufferAttribute(new Float32Array(limit*n),n).setUsage(StaticDrawUsage)
 
 /** The contact event owns a small set of material coordinates, never the
  * actor's geometry or shader. One draw for the entire street, none at rest. */

@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, BufferGeometry, Color, CylinderGeometry, DynamicDrawUsage,
+  BoxGeometry, BufferGeometry, Color, CylinderGeometry, StaticDrawUsage,
   Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardMaterial, PlaneGeometry,
   ShapeUtils, SphereGeometry, Texture, Vector2, Vector3, Matrix4, Euler, Sphere, Uint8BufferAttribute,
 } from 'three'
@@ -210,8 +210,8 @@ export class Assembly extends Group{
       this.ownedGeometry.add(geom)
       const mesh=new InstancedMesh(geom,this.materials[key],count)
       mesh.setColorAt(0,new Color(white))
-      mesh.instanceMatrix.setUsage(DynamicDrawUsage)
-      mesh.instanceColor!.setUsage(DynamicDrawUsage)
+      mesh.instanceMatrix.setUsage(StaticDrawUsage)
+      mesh.instanceColor!.setUsage(StaticDrawUsage)
       mesh.name='hang-kei-'+key
       mesh.boundingSphere=new Sphere(new Vector3(70,25,-40),91)
       mesh.castShadow=key==='stone'||key==='paint'||key==='enamel'

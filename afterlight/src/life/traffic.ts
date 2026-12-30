@@ -528,9 +528,10 @@ export class TrafficCar implements Pose {
     this.keepZebraClear(body.half)
     const pickup=this.kind==='bus'?undefined:this.pickup
     const remaining=pickup?Math.max(0,pickup.at-this.distance):Infinity
+    const open=this.clear,panic=!!pickup&&pickup.rate>6.7
     if(pickup)this.stop(remaining,'hail')
-    const target=Math.min(this.limit,Math.sqrt(6.7*this.clear),pickup?Math.sqrt(pickup.rate*remaining):Infinity)
-    this.speed=clamp(target,this.speed-4.2*dt,this.speed+2.1*dt)
+    const target=Math.min(this.limit,Math.sqrt(6.7*open),pickup?Math.sqrt(pickup.rate*remaining):Infinity)
+    this.speed=clamp(target,this.speed-(panic?9:4.2)*dt,this.speed+2.1*dt)
     this.stoppedFor=target<this.limit?this.reason:null
     let moved=Math.min(this.speed*dt,this.clear)
     // Sub-millimetre tolerance at the moving door prevents a jump to

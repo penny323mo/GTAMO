@@ -13,13 +13,15 @@ import {walkFloor} from '../world/walks.ts'
 import {createEncounters,type EncounterInput} from './encounters.ts'
 import type {StreetFleet} from './player-fleet.ts'
 import type {StreetLife} from './street-life.ts'
-import type {Resident} from './traffic.ts'
+import type {Resident,TrafficCar} from './traffic.ts'
 import type {DriverEscape} from './driver-escape.ts'
 import {createThrowables,type ThrowOptions} from './throwable-street.ts'
 
-type Use='exit'|'talk'|'throw'|'pick'|'board'|'take'|'hail'|'none'
+type Use='exit'|'talk'|'throw'|'pick'|'board'|'take'|'hail'|'jack'|'none'
 type Door=NonNullable<ReturnType<StreetFleet['nearest']>>
-type Focus={action:Use;prompt:string;near?:string;door?:Door}
+type Focus={action:Use;prompt:string;near?:string;door?:Door;car?:TrafficCar}
+/** A takeover in progress. `direct` skips the driver's door when it is blocked. */
+type Jacking={car:TrafficCar;pulled:boolean;direct:boolean}
 type Keys=Pick<Controls,'yaw'|'pitch'|'forward'|'right'|'attackYaw'|'releasedAttackYaw'|'down'|'take'|'reset'>
 type Actor=Parameters<typeof createEncounterPose>[0]
 
@@ -43,6 +45,13 @@ export class StreetPlay{
   private readonly action:ReturnType<typeof createThrowableAction>
   private command:EncounterInput={}
   private thrown=0
+  private jacking?:Jacking
+  private chaseCar=false
+  /** Heading of the run towards a stopped car. The player's own stick wins. */
+  get approach(){
+    const c=this.jacking?.car,p=this.player
+    return this.chaseCar&&c&&!this.life.pulling?Math.atan2(c.x-p.x,c.z-p.z):undefined
+  }
   private passed?:Resident|DriverEscape
   private threat?:{who:Resident|DriverEscape;view:number}
   private view=0
@@ -85,6 +94,14 @@ export class StreetPlay{
       return {action:'board',prompt:'搶車',near:'vacant-'+door.ride.model.root.userData.id,door}
     const gap=item?Math.hypot(item.position.x-p.x,item.position.z-p.z):Infinity
     const reach=door?.distance??Infinity
+    const jack=life.jackable(p,this.physics)
+    // A driver within a stride or two matters more than small talk.
+    const chat=person&&jack&&jack.gap>3?Math.hypot(person.x-p.x,person.z-p.z):Infinity
+    // Between a driven car and a parked one, take the one the camera faces.
+    const aside=(q:{x:number;z:number})=>1.6*(1-Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-this.view))
+    const spot=door?.kind==='car'?door.ride.motor:door?.kind==='curb'?door.target:undefined
+    if(jack&&jack.gap+(spot?aside(jack.car):0)<Math.min(reach+(spot?aside(spot):0),gap,chat))
+      return {action:'jack',prompt:'搶車',near:'driver-'+jack.car.id,car:jack.car}
     if(person&&Math.hypot(person.x-p.x,person.z-p.z)<Math.min(gap,reach))
       return {action:'talk',prompt:'傾偈',near:'resident-'+person.id}
     if(door&&reach<gap){
@@ -199,6 +216,11 @@ export class StreetPlay{
       keys.reset();keys.yaw=p.yaw
       return
     }
+    if(this.jacking){
+      const motor=this.jackStep(other)
+      if(motor){this.leave();keys.reset();keys.yaw=motor.yaw;keys.pitch=.18;return motor}
+      if(this.jacking)return
+    }
     if(this.life.pulling){
       if(other){this.life.cancelHail();this.pull.reset();p.stopOnSurfaceChange()}
       return
@@ -245,6 +267,10 @@ export class StreetPlay{
           return motor
         }
         case 'talk':this.command.talk=true;break
+        case 'jack':
+          if(choice.car&&this.life.jack(choice.car,p,this.physics))
+            this.jacking={car:choice.car,pulled:false,direct:choice.car.kind==='bike'}
+          break
         case 'hail':this.hail();break
         default:
           if(!this.encounters.hud.locked)this.message(this.life.hailing?'行近停低咗嘅車門。':'行近車門、街坊或可執起嘅物件。')
@@ -258,6 +284,36 @@ export class StreetPlay{
       const bearing=this.guardLine(keys,this.command)
       this.command.yaw=this.command.attackYaw??bearing??this.facing(keys.yaw,this.command)
     }
+  }
+  /** One press carries on until the player sits at the wheel: the car brakes,
+   * the driver is pulled out, then the free seat is taken. */
+  private jackStep(cancel:boolean):Motor|undefined{
+    const j=this.jacking!,p=this.player,life=this.life
+    this.chaseCar=false
+    if(j.pulled){
+      const door=this.fleet?.nearest()
+      this.jacking=undefined
+      if(door?.kind==='car'&&door.ride.model.root.userData.unoccupied)return this.fleet!.board(door)
+      this.message('行近車門再試。')
+      return
+    }
+    if(life.pulling)return
+    if(cancel||!this.fleet||this.props.held){this.jacking=undefined;life.cancelHail();return}
+    if(!life.hailing){
+      // The driver's side was blocked. Climb in from where the player stands.
+      if(!j.direct||!life.jack(j.car,p,this.physics)){this.jacking=undefined;return}
+    }
+    // A car leaves room beside its driver's door. A rider is taken face to face.
+    const near=Math.hypot(p.x-j.car.x,p.z-j.car.z)<(j.car.kind==='bike'?1.7:3)
+    if(!life.canTake(p,this.physics)){this.chaseCar=!near;return}
+    if(!j.direct&&!this.encounters.hud.hostiles){
+      if(life.beginPull(p,this.physics)){this.encounters.cancel();this.overlay.reset();return}
+      j.direct=near
+    }
+    if(!near){this.chaseCar=true;return}
+    const ride=life.takeHail(p,this.physics)
+    this.jacking=undefined
+    return ride&&this.fleet.accept(ride)
   }
   // Input runs before Walker.step. Don't turn the walker and then pivot
   // a second time on the same tick as a directed attack.
@@ -287,9 +343,12 @@ export class StreetPlay{
       if(car){
         this.fleet!.parkTransferred(car)
         this.pull.reset()
-        this.message('司機已離開，行近車門可以搶車。')
+        if(this.jacking)this.jacking.pulled=true
+        else this.message('司機已離開，行近車門可以搶車。')
       }else if(!this.life.pulling){
-        this.pull.reset();this.message('車門附近冇位，試吓另一架車。')
+        this.pull.reset()
+        if(this.jacking)this.jacking.direct=true
+        else this.message('車門附近冇位，試吓另一架車。')
       }
     }
     // Merge after the transfer so the vacated seat has a physical target
@@ -346,7 +405,7 @@ export class StreetPlay{
   }
   /** A modal clears unfinished commands but keeps the player's vehicle and health. */
   cancelActions(){
-    this.passed=undefined;this.threat=undefined;this.command={};this.selected=undefined;this.life.aimedAt=undefined;this.life.cancelHail();this.encounters.cancel()
+    this.jacking=undefined;this.passed=undefined;this.threat=undefined;this.command={};this.selected=undefined;this.life.aimedAt=undefined;this.life.cancelHail();this.encounters.cancel()
     this.action.cancel();this.overlay.reset();this.pull.reset()
   }
   state(drive?:Motor,doorMotion?:'boarding'|'exiting'){

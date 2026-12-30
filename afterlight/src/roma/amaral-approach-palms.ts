@@ -1,4 +1,4 @@
-import {Color,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Vector3} from 'three'
+import {Color,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Vector3} from 'three'
 import {cullRigidInstances} from '../render/instance-frustum.ts'
 import type {Point} from '../world/types.ts'
 import {Form,random,tau,type V} from './furnish-form.ts'
@@ -36,7 +36,7 @@ export function approachPalms(parent:Group,sites:Point[]){
   const m=new InstancedMesh(g,mat,sites.length)
   m.name=i?'亞馬喇 · 棕櫚遠景':'亞馬喇 · 羽狀複葉'
   m.castShadow=i===0;m.receiveShadow=true
-  m.instanceMatrix.setUsage(DynamicDrawUsage)
+  m.instanceMatrix.setUsage(StaticDrawUsage)
   cullRigidInstances(m);root.add(m)
   return m
  })

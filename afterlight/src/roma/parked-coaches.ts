@@ -1,5 +1,5 @@
 import {
- BufferGeometry,Color,DataTexture,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,LinearFilter,Matrix4,
+ BufferGeometry,Color,DataTexture,DoubleSide,StaticDrawUsage,Group,InstancedMesh,LinearFilter,Matrix4,
  MeshBasicMaterial,MeshStandardMaterial,PlaneGeometry,Vector3,type Material,
 } from 'three'
 import {chassis,wheelGeometry} from '../actors/chassis.ts'
@@ -169,8 +169,8 @@ export function parkCoaches(root:Group,records:DepotBus[]){
  function batch(name:string,g:BufferGeometry,m:Material,tint=false,shadow=false){
    const mesh=new InstancedMesh(g,m,Math.max(1,records.length)),drawn:number[]=[]
    mesh.name='Zona B · '+name;mesh.count=0;mesh.visible=false;mesh.userData.drawn=drawn
-   mesh.instanceMatrix.setUsage(DynamicDrawUsage)
-   if(tint){mesh.setColorAt(0,new Color());mesh.instanceColor!.setUsage(DynamicDrawUsage)}
+   mesh.instanceMatrix.setUsage(StaticDrawUsage)
+   if(tint){mesh.setColorAt(0,new Color());mesh.instanceColor!.setUsage(StaticDrawUsage)}
    mesh.castShadow=shadow;mesh.receiveShadow=m!==contact&&m!==lights
    const b={mesh,paint:tint,drawn}
    root.add(mesh);all.push(b);return b

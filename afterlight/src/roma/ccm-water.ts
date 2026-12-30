@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending,BufferGeometry,DoubleSide,DynamicDrawUsage,Float32BufferAttribute,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,
+  AdditiveBlending,BufferGeometry,DoubleSide,StaticDrawUsage,Float32BufferAttribute,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,
   Sphere,Vector3
 } from 'three'
 import type {Obstacle} from '../sim/physics.ts'
@@ -34,7 +34,7 @@ function plumes(hardware:Form,spill:Form){
  // One indexed triangular jet core and one impact ring per nozzle. Their
  // moving vertices share the droplet buffer so there is no per-frame rebuild.
  const sides=3,sections=14,rays=10,count=drops.length*3,stride=sides*(sections+1)+2*rays
- const p=new Float32BufferAttribute(new Float32Array((count+tips.length*stride)*3),3).setUsage(DynamicDrawUsage)
+ const p=new Float32BufferAttribute(new Float32Array((count+tips.length*stride)*3),3).setUsage(StaticDrawUsage)
  const indices=Array.from({length:count},(_,j)=>j)
  for(let i=0;i<tips.length;i++){
    const base=count+i*stride

@@ -1,7 +1,7 @@
 /** 永利澳門西面表演湖. Survey © OpenStreetMap contributors, ODbL 1.0.
  * See design/roma/wynn-lake.md for camera positions and missing observations. */
 import {
-  AdditiveBlending,BufferGeometry,CanvasTexture,DataTexture,DoubleSide,DynamicDrawUsage,
+  AdditiveBlending,BufferGeometry,CanvasTexture,DataTexture,DoubleSide,StaticDrawUsage,
   Float32BufferAttribute,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Sphere,
   SRGBColorSpace,Vector3,type Texture,
 } from 'three'
@@ -205,8 +205,8 @@ function columns(parent:Group,rays:Jet[]){
    phase:rng(),spread:rng()*tau,radius:rng(),width:.025+.077*rng(),speed:.82+.27*rng(),
  }))
  function dynamic(label:string,count:number,indices:number[],channels=3){
-   const positions=new Float32BufferAttribute(new Float32Array(3*count),3).setUsage(DynamicDrawUsage)
-   const colors=new Float32BufferAttribute(new Float32Array(channels*count),channels).setUsage(DynamicDrawUsage)
+   const positions=new Float32BufferAttribute(new Float32Array(3*count),3).setUsage(StaticDrawUsage)
+   const colors=new Float32BufferAttribute(new Float32Array(channels*count),channels).setUsage(StaticDrawUsage)
    const g=new BufferGeometry()
    g.setAttribute('position',positions);g.setAttribute('color',colors);g.setIndex(indices)
    g.boundingSphere=new Sphere(new Vector3(cx,8,cz),29)

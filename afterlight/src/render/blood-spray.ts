@@ -1,4 +1,4 @@
-import {BufferAttribute,Color,DynamicDrawUsage,IcosahedronGeometry,InstancedMesh,Matrix4,MeshBasicMaterial,Quaternion,Vector3,type Bone,type Object3D} from 'three'
+import {BufferAttribute,Color,StaticDrawUsage,IcosahedronGeometry,InstancedMesh,Matrix4,MeshBasicMaterial,Quaternion,Vector3,type Bone,type Object3D} from 'three'
 import type {ClothContact} from './cloth-contact.ts'
 import type {Body} from '../actors/encounter-pose-ik.ts'
 import type {ThrowSurface} from '../life/throw-impact.ts'
@@ -75,9 +75,9 @@ export class BloodSpray{
   const mesh=this.mesh
   mesh.name='combat:blood'
   mesh.visible=false;mesh.frustumCulled=false;mesh.count=0
-  mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+  mesh.instanceMatrix.setUsage(StaticDrawUsage)
   mesh.setColorAt(0,dark)
-  mesh.instanceColor!.setUsage(DynamicDrawUsage)
+  mesh.instanceColor!.setUsage(StaticDrawUsage)
   group.add(mesh)
  }
  readonly emit=(hit:DamageImpact)=>{

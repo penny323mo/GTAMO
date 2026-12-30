@@ -1,5 +1,5 @@
 import {
- BufferGeometry,Color,DataTexture,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,
+ BufferGeometry,Color,DataTexture,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,
  MeshPhysicalMaterial,MeshStandardMaterial,PlaneGeometry,Vector3,LinearFilter,NearestFilter,type Material,
 } from 'three'
 import {impactBodies} from '../sim/parking-impact.ts'
@@ -112,7 +112,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  const batch=(label:string,geometry:BufferGeometry,material:Material,size:number,paint=false)=>{
     const mesh=new InstancedMesh(geometry,material,Math.max(size,1))
     mesh.name='roma.parked.'+label
-    mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+    mesh.instanceMatrix.setUsage(StaticDrawUsage)
     if(geometry.morphAttributes.position){
       // Three sizes the texture from count on first write. Retain full
       // capacity even if the first frame shows just one of these cars.
@@ -120,7 +120,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
       mesh.setMorphAt(0,weights)
     }
     mesh.count=0;mesh.visible=false
-    if(paint){mesh.setColorAt(0,new Color());mesh.instanceColor!.setUsage(DynamicDrawUsage)}
+    if(paint){mesh.setColorAt(0,new Color());mesh.instanceColor!.setUsage(StaticDrawUsage)}
     const b={mesh,paint}
     buckets.push(b);root.add(mesh)
     return b
@@ -182,7 +182,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  contact.renderOrder=-2
  const marks=batch('marks',new PlaneGeometry(1,1),f.ink,rides.reduce((n,r)=>n+r.bars.length/16,0)).mesh
  marks.setColorAt(0,new Color())
- marks.instanceColor!.setUsage(DynamicDrawUsage)
+ marks.instanceColor!.setUsage(StaticDrawUsage)
  let disposed=false
  const cameraAt=new Vector3()
  let sky=0,rain=0,last:CurbTarget|undefined

@@ -549,8 +549,9 @@ class Game {
     const x=a.x,z=a.z
     if(!this.drive){
       const jump=ctrl.take('Space'),locked=this.play?.locked||!!this.exiting
-      this.player.step({yaw:ctrl.motionYaw,forward:locked?0:ctrl.forward,right:locked?0:ctrl.right,
-        run:ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
+      const dash=Math.hypot(ctrl.forward,ctrl.right)<.09&&!locked?this.play?.approach:undefined
+      this.player.step({yaw:dash??ctrl.motionYaw,forward:locked?0:dash===undefined?ctrl.forward:1,right:locked?0:ctrl.right,
+        run:dash!==undefined||ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
         pivot:profile.motion==='P',anchor:profile.motion==='T',
         bodyTravel:!!this.brakeRoom&&profile.motion==='V',strideBrake:!!this.brakeRoom&&strideBrake,
         bodyGround:this.brakeRoom?streetGround:undefined,bodyRoom:this.clearBrake,

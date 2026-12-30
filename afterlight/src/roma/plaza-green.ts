@@ -1,7 +1,7 @@
 import {captureInstances} from '../render/view-batches.ts'
 import {cullRigidInstances} from '../render/instance-frustum.ts'
 import {
- Color,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,Vector3,
+ Color,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,Vector3,
 } from 'three'
 import {streetTree,barkMap,foliageMap} from '../city/street-trees.ts'
 import {contains} from '../world/index.ts'
@@ -33,7 +33,7 @@ export function grove(parent:Group,colliders:Obstacle[],sites:Tree[],range=Infin
   const a=new InstancedMesh(trunk,wood,sites.length),b=new InstancedMesh(leaves,leaf,sites.length)
   for(const m of [a,b]){
     m.name='park · '+(i?'distant ':'')+(m===a?'bark':'foliage')
-    m.castShadow=!i;m.receiveShadow=true;m.instanceMatrix.setUsage(DynamicDrawUsage)
+    m.castShadow=!i;m.receiveShadow=true;m.instanceMatrix.setUsage(StaticDrawUsage)
     parent.add(m)
   }
   return {a,b}

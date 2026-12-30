@@ -1,5 +1,5 @@
 import {
-  BufferGeometry,Color,DoubleSide,DynamicDrawUsage,Float32BufferAttribute,Group,InstancedMesh,
+  BufferGeometry,Color,DoubleSide,StaticDrawUsage,Float32BufferAttribute,Group,InstancedMesh,
   Matrix4,MeshBasicMaterial,MeshStandardMaterial,Sphere,Vector3,
 } from 'three'
 import type {Material} from 'three'
@@ -112,7 +112,7 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
     const mesh=new InstancedMesh(mat===steel?enamelUV(geo):geo,mat,poses.length)
     mesh.name='roma:'+name
     mesh.castShadow=shadow;mesh.receiveShadow=mat!==shade
-    mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+    mesh.instanceMatrix.setUsage(StaticDrawUsage)
     batches.push({mesh,poses,distance,active:[]})
     root.add(mesh)
   }

@@ -1,5 +1,5 @@
 import {
-  BufferGeometry,DoubleSide,DynamicDrawUsage,Float32BufferAttribute,Group,Mesh,MeshBasicMaterial,
+  BufferGeometry,DoubleSide,StaticDrawUsage,Float32BufferAttribute,Group,Mesh,MeshBasicMaterial,
   MeshStandardMaterial,ShapeUtils,Vector2,
 } from 'three'
 import type {Point} from '../world/types.ts'
@@ -56,7 +56,7 @@ function fountain(){
  })
  const values=new Float32Array((body+mist.length*3)*3)
  const geometry=new BufferGeometry(),idx:number[]=[]
- const attr=new Float32BufferAttribute(values,3).setUsage(DynamicDrawUsage)
+ const attr=new Float32BufferAttribute(values,3).setUsage(StaticDrawUsage)
  for(let j=0;j<list.length;j++)for(let k=0;k<strips;k++){
    const offset=(j*(strips+1)+k)*sides
    for(let i=0;i<sides;i++){

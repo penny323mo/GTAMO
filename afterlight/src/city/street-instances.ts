@@ -1,5 +1,5 @@
 import {captureInstances} from '../render/view-batches.ts';
-import {Color,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,type BufferGeometry} from 'three';
+import {Color,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,type BufferGeometry} from 'three';
 import type {Pose,StreetPlan} from './street-placement.ts';
 import {barkMap,foliageMap,streetTree} from './street-trees.ts';
 import {lantern,treeWell} from './street-hardware.ts';
@@ -21,7 +21,7 @@ function instance(form:BufferGeometry,finish:MeshStandardMaterial,capacity:numbe
   batch.name='Street · '+key;
   batch.count=0;batch.visible=false;
   batch.castShadow=shadow;batch.receiveShadow=true;
-  batch.instanceMatrix.setUsage(DynamicDrawUsage);
+  batch.instanceMatrix.setUsage(StaticDrawUsage);
   return batch;
 }
 type Entry={at:Pose;seed:number;angle:number;w:number;h:number;d:number;near?:boolean;variant:boolean};

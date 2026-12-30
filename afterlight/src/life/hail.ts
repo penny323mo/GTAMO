@@ -90,14 +90,43 @@ export function approaching(p:Walker,physics:Sight,sim:Traffic,parked:readonly P
   return best
 }
 
+const jackReach=6.5,panic=15
+/** The nearest driver a player on foot can stop right now, whatever holds the
+ * car up: a light, a queue, a crossing or nothing at all. */
+export function jackable(p:Walker,physics:Sight,sim:Traffic,parked:readonly ParkedVehicle[]){
+  if(!grounded(p))return
+  let best:{car:TrafficCar;gap:number}|undefined
+  for(const c of sim.cars){
+    if(c.kind==='bus'||Math.abs(c.y-p.y)>1.16)continue
+    const dx=p.x-c.x,dz=p.z-c.z
+    if(dx*dx+dz*dz>jackReach**2)continue
+    const u=Math.sin(c.yaw),w=Math.cos(c.yaw),{half,side}=vehicleFootprint(c)
+    const along=dx*u+dz*w,across=dx*w-dz*u
+    if(c.speed>4&&along<-half)continue
+    const gap=Math.hypot(Math.max(0,Math.abs(along)-half),Math.max(0,Math.abs(across)-side))
+    if(gap>=(best?.gap??Infinity))continue
+    if(c.lane.cidade&&!cidadePickup(c.lane.cidade,c.offset+c.speed**2/panic,vehicleFootprint(c)))continue
+    if(!visible(p,c,physics,sim,parked))continue
+    best={car:c,gap}
+  }
+  return best
+}
+
 export class Hail {
   readonly car:TrafficCar
   private readonly id:number
   private remaining=10
   private waiting=false
-  constructor(c:TrafficCar,p:Walker,physics?:Pick<Physics,'isClear'>){
+  readonly reach:number
+  constructor(c:TrafficCar,p:Walker,physics?:Pick<Physics,'isClear'>,jack=false){
     this.id=c.id;this.car=c
-    if(waitingAtBar(c)){
+    this.reach=jack?11:3.48
+    if(jack&&c.speed>0){
+      // Someone stepping out makes the driver stamp on the brake.
+      c.pickup={at:c.distance+c.speed*c.speed/panic+.05,rate:panic}
+      return
+    }
+    if(jack||waitingAtBar(c)){
       c.pickup={at:c.distance,rate:6.7}
       c.stoppedFor='hail'
       this.waiting=true
@@ -144,7 +173,7 @@ export class Hail {
     if(c.lane.cidade&&!cidadePickup(c.lane.cidade,c.offset,vehicleFootprint(c)))return false
     return this.waiting&&grounded(p)&&c.id===this.id&&sim.cars.includes(c)&&c.kind!=='bus'&&
       c.speed===0&&c.stoppedFor==='hail'&&Math.abs(c.y-p.y)<=1.16&&
-      (p.x-c.x)**2+(p.z-c.z)**2<=3.48**2&&visible(p,c,physics,sim,parked)
+      (p.x-c.x)**2+(p.z-c.z)**2<=this.reach**2&&visible(p,c,physics,sim,parked)
   }
   cancel(){
     this.car.pickup=undefined

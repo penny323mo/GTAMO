@@ -17,7 +17,7 @@ import {createNpcEncounterPose as createEncounterPose} from '../actors/npc-impac
 import {turnResident,holdResidentTurn,finishResidentTurn,faceResident} from '../actors/npc-pivot.ts'
 import type {EncounterPose} from './encounters.ts'
 import { contacts,turnClips,type Walker,type Driver } from './contacts.ts'
-import { approaching,Hail } from './hail.ts'
+import { approaching,Hail,jackable } from './hail.ts'
 import { Motor,type TurnCheck } from '../sim/motor.ts'
 import type { Walker as Player } from '../sim/walk.ts'
 import type {VehicleSupport} from '../sim/vehicle-support.ts'
@@ -198,8 +198,18 @@ export class StreetLife {
     this.request=new Hail(c,player,physics)
     return this.hailing
   }
-  private clearDoor(physics:Physics,x:number,y:number,z:number){
-    if(!physics.isClear(x,y,z)||!this.doorFree(x,y,z))return false
+  jackable(player:Walker,physics:Physics){
+    if(!this.traffic||this.driving||this.request||this.disposed)return
+    return jackable(player,physics,this.traffic,this.parked)
+  }
+  /** Step in front of a driver. Unlike a hail, any nearby car will do. */
+  jack(car:TrafficCar,player:Walker,physics:Physics){
+    if(this.request||this.driving||!this.traffic?.cars.includes(car)||car.kind==='bus')return false
+    this.request=new Hail(car,player,physics,true)
+    return true
+  }
+  private clearDoor(physics:Physics,x:number,y:number,z:number,radius?:number){
+    if(!physics.isClear(x,y,z,radius)||!this.doorFree(x,y,z))return false
     const floor=this.driverFloor(x,z,y)
     return floor!==undefined&&Math.abs(floor-y)<=.14
   }
@@ -219,7 +229,10 @@ export class StreetLife {
   pullRoute(p:Player,physics:Physics){
     const c=this.request?.car
     if(!c||this.grab||!this.canTake(p,physics)||!this.displaced.canReserve(p))return
-    return doorRoute(p,c,(x,y,z)=>this.clearDoor(physics,x,y,z))
+    // Hurrying round the car, the player may brush a post on the way. The
+    // space beside the door itself keeps its full width in stepPull.
+    const jack=this.request!.reach>4
+    return doorRoute(p,c,(x,y,z)=>this.clearDoor(physics,x,y,z,jack?.27:undefined),this.request!.reach)
   }
   beginPull(p:Player,physics:Physics){
     const route=this.pullRoute(p,physics),car=this.request?.car
@@ -256,18 +269,22 @@ export class StreetLife {
       this.cancelHail();return
     }
     if(g.phase==='approach'){
-      const target=g.route[0],d=gap(p,target),step=Math.min(d,dt*3.18)
-      const scale=d>0?step/d:0,dx=(target.x-p.x)*scale,dz=(target.z-p.z)*scale
+      const target=g.route[0],d=gap(p,target),step=Math.min(d,dt*(this.request.reach>4?4.3:3.18))
+      const scale=d>0?step/d:0
+      let dx=(target.x-p.x)*scale,dz=(target.z-p.z)*scale
       const moved=physics.move(p,{x:dx,y:0,z:dz})
-      if(Math.hypot(moved.x-dx,moved.z-dz)>.001||this.displaced.blocks(p.x+dx,c.y,p.z+dz,p)||
-        !this.clearDoor(physics,p.x+dx,c.y,p.z+dz)){
+      // Brush past a neighbouring bumper as long as there is still headway.
+      const slide=moved.x*dx+moved.z*dz>.3*step*step&&this.request.reach>4
+      if(slide){dx=moved.x;dz=moved.z}
+      if(!slide&&Math.hypot(moved.x-dx,moved.z-dz)>.001||this.displaced.blocks(p.x+dx,c.y,p.z+dz,p)||
+        !this.clearDoor(physics,p.x+dx,c.y,p.z+dz,this.request.reach>4?.27:undefined)){
         this.cancelHail();return
       }
       const goal=gripPoint(c,0),last=g.route.length===1
       const heading=last&&d<.35?goal.yaw:Math.atan2(dx,dz)
       p.yaw+=wrap(heading-p.yaw)*Math.min(1,17*dt)
       p.x+=dx;p.z+=dz;p.speed=step/dt;p.action=p.speed>2.9?'run':p.speed>.1?'walk':'idle'
-      if(d>step+.00001)return
+      if(gap(p,target)>.012)return
       if(!last){g.route.shift();return}
       if(Math.abs(wrap(goal.yaw-p.yaw))>.045)return
       const clear=(x:number,y:number,z:number)=>this.clearDoor(physics,x,y,z)

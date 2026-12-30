@@ -1,4 +1,4 @@
-import {Color,DataTexture,DoubleSide,DynamicDrawUsage,Group,InstancedMesh,LinearFilter,LinearMipmapLinearFilter,
+import {Color,DataTexture,DoubleSide,StaticDrawUsage,Group,InstancedMesh,LinearFilter,LinearMipmapLinearFilter,
  Matrix4,Mesh,MeshStandardMaterial,RepeatWrapping,Sphere,SRGBColorSpace,Vector3} from 'three'
 import {Faces,freeGroup} from '../render/geometry.ts'
 import type {Scenery} from '../world/district.ts'
@@ -118,9 +118,9 @@ export function createReclaimedGround(data:Scenery){
  const sites=seed(faces)
  const tufts=new InstancedMesh(tussock(),new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.96}),capacity)
  tufts.name='Zona B · tussocks';tufts.receiveShadow=true
- tufts.instanceMatrix.setUsage(DynamicDrawUsage)
+ tufts.instanceMatrix.setUsage(StaticDrawUsage)
  const model=new Matrix4(),scale=new Vector3(),tint=new Color()
- tufts.setColorAt(0,tint);tufts.instanceColor!.setUsage(DynamicDrawUsage)
+ tufts.setColorAt(0,tint);tufts.instanceColor!.setUsage(StaticDrawUsage)
  tufts.boundingSphere=new Sphere(new Vector3(),reach+1)
  tufts.visible=false;tufts.count=0
  root.add(soil,tufts)
