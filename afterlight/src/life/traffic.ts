@@ -865,6 +865,16 @@ export class Resident implements Pose {
   private pause=0
   private pace:number
   private wait=0
+  private fear=0
+  /** Leave the scene on the ordinary footway route, quickly. The clock only
+   * runs while the person is free to move, not on the ground or in a fight. */
+  alarm(from:Position,seconds:number){
+    if(this.plan.kind!=='walk')return
+    const away=(this.x-from.x)*this.plan.ux+(this.z-from.z)*this.plan.uz
+    if(Math.abs(away)>.05)this.direction=away>0?1:-1
+    this.fear=Math.max(this.fear,seconds)
+  }
+  get alarmed(){return this.fear>0}
   get browseRemaining(){return this.activity==='browse'?Math.max(0,this.pause):0}
   constructor(plan:WalkPlan) {
     this.plan=plan;this.id=plan.id;this.variant=hash(plan.id,29)%8
@@ -985,7 +995,9 @@ export class Resident implements Pose {
     }
   }
   private walk(dt:number,player:RoadUser,neighbours:Resident[],parked:readonly ParkedVehicle[]) {
+    if(this.fear>0){this.fear=Math.max(0,this.fear-dt);this.pause=0}
     if(this.pause>0){this.pause-=dt;return}
+    const pace=this.fear>0?2.75+(this.id%7)*.13:this.pace
     const r=this.plan, dir=this.direction
     let aim=0, free=Infinity
     const avoid=(other:Position & {y:number},width:number,bodyHalf=0)=>{
@@ -1017,11 +1029,11 @@ export class Resident implements Pose {
     for(const other of neighbours)if(other!==this && other.visible)avoid(other,.72)
     this.drift+=clamp(aim-this.drift,-1.46*dt,1.46*dt)
     this.activity=aim!==0 || free<.1?'avoid':'walk'
-    this.progress=clamp(this.progress+dir*Math.min(free,this.pace*dt),0,r.length)
+    this.progress=clamp(this.progress+dir*Math.min(free,pace*dt),0,r.length)
     this.place()
     this.wait=free<.03?this.wait+dt:0
     if(this.progress===0 || this.progress===r.length || this.wait>1.36) {
-      this.direction*=-1;this.wait=0
+      this.direction*=-1;this.wait=this.fear=0
       this.pause=.97+(this.id%32)/10
       this.activity='browse'
     }

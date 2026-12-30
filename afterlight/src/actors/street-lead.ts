@@ -1,0 +1,46 @@
+import type {PersonState} from './person.ts'
+import {bindHumanoid} from './humanoid.ts'
+import {baseLook,proportions,type Look} from './appearance.ts'
+import {FigureGait,PoseFade} from './figure-gait.ts'
+import {buildFigure,dressResidents,openFigures,writeGait,type FigureId} from './figures.ts'
+import type {Lead} from './lead.ts'
+
+const gaits=new Set(['idle','walk','run'])
+/** The player on the recorded street figure. Contacts, seats, doors and
+ * fights bind to its skeleton directly; the stride is the recording itself. */
+export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],id:FigureId='male-10'):Promise<Lead>{
+  const library=openFigures(renderer)
+  const [template,motions]=await Promise.all([library.load(id),library.motion()])
+  dressResidents(library)
+  const figure=buildFigure(template),root=figure.root
+  root.userData.person=true
+  root.scale.setScalar(proportions(baseLook).scale)
+  figure.mesh.frustumCulled=false
+  const rig=bindHumanoid(root),gait=new FigureGait(motions,template.sex)
+  const fade=new PoseFade(figure.bones.slice(0,motions.body))
+  let last=NaN,look:Look={...baseLook},disposed=false
+  function pose(state:PersonState){
+    rig.pose(state)
+    const action=state.action??'idle'
+    const walking=gaits.has(action)&&!state.ready&&!state.reacting
+    const dt=state.time-last,cut=!(dt>=0&&dt<.5)
+    if(walking){
+      gait.update({time:state.time,speed:action==='idle'&&Math.abs(state.speed)<.05?0:state.speed,yaw:root.rotation.y})
+      writeGait(figure,gait)
+    }else gait.reset()
+    fade.apply(walking?'gait':action==='drive'?'drive':'act',cut?0:dt,cut||action==='drive')
+    last=state.time
+    root.updateMatrixWorld(true)
+  }
+  const lead={...rig,pose,gait,
+    feet:[rig.joints['foot.L']!,rig.joints['foot.R']!],jointCount:figure.bones.length,
+    editing(){},acceptLook(){},finish:'natural' as const,hasFingers:true,partCount:1,
+    dress(value:Look){look=value},get look(){return look},visibleCuts:0,
+    reset(){rig.reset();gait.reset();fade.reset();last=NaN},
+    dispose(){
+      if(disposed)return
+      disposed=true
+      rig.dispose();figure.dispose();library.dispose()
+    }}
+  return lead as unknown as Lead
+}

@@ -518,6 +518,7 @@ export class StreetLife {
         crossing,reacting:!!response,impact:hit})
       const rising=browsing&&entry.response?.action==='down'&&entry.response.stage==='recovery'
       turnResident(person,browsing,ground,rising?entry.facing:undefined,p.browseRemaining)
+      person.settle()
       if(response&&!entry.overlay)entry.overlay=createEncounterPose(person,this.exchange)
       entry.overlay?.apply(Math.min(.15,Math.max(0,time-entry.last)),response,undefined,ground)
       if(response)finishResidentTurn(person)

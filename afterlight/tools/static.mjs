@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {extname,resolve,sep} from 'node:path'
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json',
  '.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webp':'image/webp','.gz':'application/gzip','.webmanifest':'application/manifest+json',
- '.wasm':'application/wasm','.txt':'text/plain; charset=utf-8','.ktx2':'image/ktx2','.glb':'model/gltf-binary'}
+ '.wasm':'application/wasm','.txt':'text/plain; charset=utf-8','.ktx2':'image/ktx2','.glb':'model/gltf-binary','.bin':'application/octet-stream'}
 export async function host(directory,scope='/GTAMO/',beforeServe){
  let root=resolve(directory)
  const requests=[]

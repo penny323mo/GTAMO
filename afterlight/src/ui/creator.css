@@ -198,3 +198,6 @@
  .measure{margin-bottom:5px;font-size:13px;row-gap:0}
  #portraitEdit{right:calc(var(--r) + 151px);font-size:13px}
 }
+
+/* The editor dresses the earlier model only. */
+.streetFigures :is(#openCreator,#portraitEdit,#showCreator){display:none!important}

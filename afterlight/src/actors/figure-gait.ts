@@ -1,0 +1,142 @@
+import {Quaternion,Vector3,type Bone} from 'three'
+import {unpack} from './figure-pack.ts'
+
+/** Whole-body recordings of one performer per sex (Microsoft Rocketbox, MIT).
+ * Every loop starts at the left heel's furthest reach, so two gaits can be
+ * mixed at the same fraction of a stride without crossing their legs. */
+export type Clip={id:string;frames:number;seconds:number;travel:number;at:number}
+export type MotionSet={bones:string[];body:number;hip:number;clips:Map<string,Clip>;data:Int16Array}
+export function readMotions(data:ArrayBuffer):MotionSet{
+  const {meta,arrays}=unpack<{bones:string[];body:number;hip:number;clips:Clip[]}>(data)
+  return {bones:meta.bones,body:meta.body,hip:meta.hip,clips:new Map(meta.clips.map(c=>[c.id,c])),data:arrays.data as Int16Array}
+}
+
+const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v))
+const smooth=(t:number)=>t*t*(3-2*t)
+const x=new Vector3(1,0,0),z=new Vector3(0,0,1)
+const q=new Quaternion(),lean=new Quaternion()
+
+export type GaitInput={time:number;speed:number;yaw:number}
+/** Advance one figure's stride by the ground it actually covered. */
+export class FigureGait{
+  phase=0
+  /** idle, walk, run, sprint */
+  readonly weight=[1,0,0,0]
+  readonly rotation:Quaternion[]
+  readonly hips=new Vector3()
+  /** Hip height of the recorded performer, in metres. */
+  readonly stature:number
+  private readonly set:MotionSet
+  private readonly clips:Clip[]
+  private time=NaN
+  private yaw=0
+  private speed=0
+  private bank=0
+  private pitch=0
+  constructor(set:MotionSet,sex:'m'|'f',variant=0){
+    this.set=set;this.stature=sex==='f'?.916:.9
+    const get=(name:string)=>{
+      const c=set.clips.get(sex+'_'+name)
+      if(!c)throw Error('Missing motion '+name)
+      return c
+    }
+    this.clips=[get(variant%3===1?'idle_breathe_01':'idle_neutral_01'),
+      get(['walk_neutral','walk_neutral_02','walk_neutral_01'][variant%3]),get('run_neutral'),get('run_fast_01')]
+    this.rotation=Array.from({length:set.body},()=>new Quaternion())
+  }
+  /** Mix shares for a pace, before easing. Exposed for the measurements. */
+  static shares(speed:number,walk=1.4,run=3.1,sprint=5.8){
+    const v=Math.abs(speed),out=[0,0,0,0]
+    if(v<.75){const t=smooth(clamp((v-.03)/.72,0,1));out[0]=1-t;out[1]=t}
+    else if(v<walk)out[1]=1
+    else if(v<run){const t=(v-walk)/(run-walk);out[1]=1-t;out[2]=t}
+    else{const t=clamp((v-run)/(sprint-run),0,1);out[2]=1-t;out[3]=t}
+    return out
+  }
+  reset(){this.time=NaN;this.speed=this.bank=this.pitch=0;this.weight[0]=1;this.weight.fill(0,1)}
+  update({time,speed,yaw}:GaitInput){
+    const first=!Number.isFinite(this.time)||time<this.time||time-this.time>.5
+    const dt=first?0:time-this.time
+    this.time=time
+    const goal=FigureGait.shares(speed)
+    // Coming to rest takes longer than setting off: the last step has to land.
+    const ease=first?1:1-Math.exp(-dt*(goal[0]>.5?7.5:13))
+    let total=0
+    for(let i=0;i<4;i++)total+=this.weight[i]+=(goal[i]-this.weight[i])*ease
+    let stride=0
+    for(let i=0;i<4;i++){this.weight[i]/=total;stride+=this.weight[i]*this.clips[i].travel}
+    this.phase+=clamp(speed/Math.max(.45,stride),-2.4,2.4)*dt
+    this.phase-=Math.floor(this.phase)
+    if(first){this.bank=this.pitch=0}
+    else if(dt>0){
+      const turn=Math.atan2(Math.sin(yaw-this.yaw),Math.cos(yaw-this.yaw))/dt
+      const push=(speed-this.speed)/dt,k=1-Math.exp(-dt*8)
+      this.bank+=(clamp(turn*speed*.018,-.2,.2)-this.bank)*k
+      this.pitch+=(clamp(push*.017,-.17,.13)-this.pitch)*k
+    }
+    this.yaw=yaw;this.speed=speed
+    let mixed=0
+    for(let i=0;i<4;i++){
+      const w=this.weight[i]
+      if(w<.002)continue
+      mixed+=w
+      const c=this.clips[i]
+      this.sample(c,i?this.phase*c.frames:(time/c.seconds%1)*(c.frames-1),i>0,w/mixed)
+    }
+    if(Math.abs(this.bank)+Math.abs(this.pitch)>1e-4){
+      lean.setFromAxisAngle(z,-this.bank).multiply(q.setFromAxisAngle(x,this.pitch))
+      this.rotation[0].premultiply(lean)
+      this.hips.applyQuaternion(lean)
+    }
+  }
+  private sample(c:Clip,at:number,loop:boolean,share:number){
+    const {data,body}=this.set,size=3+body*4
+    const a=Math.min(c.frames-1,Math.floor(at)),b=loop?(a+1)%c.frames:Math.min(c.frames-1,a+1),t=at-a
+    const A=c.at+a*size,B=c.at+b*size
+    const h=this.hips,mix=(k:number)=>(data[A+k]*(1-t)+data[B+k]*t)/10000
+    h.set(h.x+(mix(0)-h.x)*share,h.y+(mix(1)-h.y)*share,h.z+(mix(2)-h.z)*share)
+    for(let j=0;j<body;j++){
+      const i=A+3+j*4,k=B+3+j*4
+      const sign=data[i]*data[k]+data[i+1]*data[k+1]+data[i+2]*data[k+2]+data[i+3]*data[k+3]<0?-1:1
+      q.set(data[i]*(1-t)+data[k]*t*sign,data[i+1]*(1-t)+data[k+1]*t*sign,
+        data[i+2]*(1-t)+data[k+2]*t*sign,data[i+3]*(1-t)+data[k+3]*t*sign).normalize()
+      if(share>.999)this.rotation[j].copy(q)
+      else this.rotation[j].slerp(q,share)
+    }
+  }
+}
+
+/** Ease out of whatever was on screen when the source of the pose changes. */
+export class PoseFade{
+  private readonly from:Quaternion[]
+  private readonly shown:Quaternion[]
+  private readonly at=new Vector3()
+  private readonly last=new Vector3()
+  private readonly bones:Bone[]
+  private left=0
+  private mode=''
+  private ready=false
+  private readonly seconds:number
+  constructor(bones:Bone[],seconds=.2){
+    this.bones=bones;this.seconds=seconds
+    this.from=bones.map(()=>new Quaternion());this.shown=bones.map(()=>new Quaternion())
+  }
+  reset(){this.ready=false;this.left=0;this.mode=''}
+  apply(mode:string,dt:number,cut=false){
+    if(cut||!this.ready)this.left=0
+    else if(mode!==this.mode){
+      this.left=this.seconds
+      for(let i=0;i<this.bones.length;i++)this.from[i].copy(this.shown[i])
+      this.at.copy(this.last)
+    }
+    this.mode=mode;this.ready=true
+    this.left=Math.max(0,this.left-dt)
+    if(this.left>0){
+      const w=smooth(this.left/this.seconds)
+      for(let i=0;i<this.bones.length;i++)this.bones[i].quaternion.slerp(this.from[i],w)
+      this.bones[0].position.lerp(this.at,w)
+    }
+    for(let i=0;i<this.bones.length;i++)this.shown[i].copy(this.bones[i].quaternion)
+    this.last.copy(this.bones[0].position)
+  }
+}

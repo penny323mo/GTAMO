@@ -25,6 +25,8 @@ import {proportions} from './actors/appearance.ts'
 import {isLocomotionMode} from './actors/player-capture.ts'
 import {streetProfile,streetSteering} from './gameplay-profile.ts'
 import {loadLead,type Lead} from './actors/lead.ts'
+import {loadStreetLead} from './actors/street-lead.ts'
+import {drawFigures} from './actors/figures.ts'
 import {portrait} from './render/portrait.ts'
 import {ContactPools} from './render/ground-light.ts'
 import {enableOffline} from './ui/offline.ts'
@@ -209,7 +211,7 @@ class Game {
     this.fitPerson()
     this.pools=new ContactPools(view.scene)
     // Read-only handle for the replay and render census tools.
-    if(this.debug)Object.assign(globalThis,{gtamoView:view})
+    if(this.debug)Object.assign(globalThis,{gtamoView:view,gtamoGame:this,gtamoMotor:Motor})
     this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
     this.sky=new Sky(view.scene)
     // Compare the same street and skeleton using an explicit source. Fault
@@ -678,6 +680,7 @@ class Game {
     for(const c of this.cars)this.pools.atBody(c.motor,night>.32)
     if(curb)this.pools.atBody(curb.motor,night>.32)
     this.life?.draw(camera,this.age,night,this.pools)
+    drawFigures(camera,this.age)
     const projectile=this.play?.props.presentImpact()
     this.trees.driving(!!driving||!!this.exiting,elapsed)
     this.play?.blood.draw(elapsed,projectile)
@@ -836,8 +839,12 @@ async function boot(){
   function loadView(){
     return opening.wait('renderer',display(el<HTMLCanvasElement>('world'))).then(assets.keep)
   }
-  function loadModel(){
-    return opening.wait('model',loadLead(undefined,profile.figure)).then(assets.keep)
+  // The character editor still works on the earlier dressed model.
+  const former=portraitFirst||params.has('figure')
+  document.body.classList.toggle('streetFigures',!former)
+  function loadModel(rendering:Promise<Display>){
+    return opening.wait('model',former?loadLead(undefined,profile.figure):
+      rendering.then(v=>loadStreetLead(v.renderer as Parameters<typeof loadStreetLead>[0]))).then(assets.keep)
   }
   async function street(portraitView?:{view:Display;hero:Lead}){
     delete document.body.dataset.ready
@@ -849,7 +856,7 @@ async function boot(){
     // Only KTX2 format negotiation must wait for an initialized renderer.
     const rendering=portraitView?Promise.resolve(portraitView.view):loadView()
     const [view,hero,data,kernel,materials,receipt,trees]=await Promise.all([
-      rendering,portraitView?.hero??loadModel(),
+      rendering,portraitView?.hero??loadModel(rendering),
       opening.wait('city',stream.open()),
       opening.wait('roads',fetch('./ribbon.wasm',{signal:assets.signal}).then(r=>r.arrayBuffer()).then(makeKernel)),
       opening.wait('surface',rendering.then(v=>{
@@ -872,7 +879,8 @@ async function boot(){
   }
   if(!portraitFirst)return assets.run(street)
   await assets.run(async()=>{
-    const [view,hero]=await Promise.all([loadView(),loadModel()])
+    const rendering=loadView()
+    const [view,hero]=await Promise.all([rendering,loadModel(rendering)])
     assets.signal.throwIfAborted()
     const close=portrait(view,hero,()=>{
       if(!assets.signal.aborted)watchStartup(assets.run(()=>street({view,hero})),fail)

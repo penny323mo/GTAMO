@@ -6,6 +6,7 @@ import { mounts, steerControl } from './mounts.ts'
 import { acquire } from './pool.ts'
 import { nearResident } from './npc-near.ts'
 import { Surface, type Point } from './mesh.ts'
+import { stage } from './figure-stage.ts'
 
 export type PersonAction = 'idle' | 'walk' | 'run' | 'jump' | 'vault' | 'drive' | 'guard' | 'strike' | 'dodge' | 'counter'
 export type PersonState = MotionInput & {
@@ -538,6 +539,7 @@ export function createPerson(options: PersonOptions = {}) {
   // Use the full clip envelope, independent of whichever pose was rendered first.
   body.boundingSphere = new Sphere(new Vector3(0, .95, .08), 1.24)
   if (!hero) body.scale.set(cast[variant][6], cast[variant][5], cast[variant][6])
+  const outfit = hero ? undefined : stage.dress?.({root,body,joints:rig.joints,variant})
   let helmet: Mesh | undefined
   let gear: ReturnType<typeof acquire> | undefined
   let disposed = false
@@ -546,6 +548,7 @@ export function createPerson(options: PersonOptions = {}) {
     pose(state: PersonState) {
       if (disposed) return
       posePerson(rig,state,body.scale,root)
+      outfit?.pose(state)
       const riding = state.action === 'drive' && state.vehicle === 'bike'
       if (riding && !helmet) {
         gear = acquire('rider-helmet', riderHelmet, () => new MeshStandardMaterial({ vertexColors:true, roughness:.32 }))
@@ -556,6 +559,8 @@ export function createPerson(options: PersonOptions = {}) {
       if (helmet && riding && !helmet.parent) rig.head.add(helmet)
       if (helmet && !riding && helmet.parent) helmet.removeFromParent()
     },
+    /** The current joints are an ordinary stride, including a turn or glance. */
+    settle() { outfit?.settle() },
     setLod(next: 'high' | 'low') {
       if (disposed || next === level) return
       const previous = resources
@@ -569,6 +574,7 @@ export function createPerson(options: PersonOptions = {}) {
       if (disposed) return
       disposed = true
       root.removeFromParent()
+      outfit?.dispose()
       body.skeleton.dispose()
       gear?.release()
       resources.release()

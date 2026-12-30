@@ -1,0 +1,241 @@
+import {Bone,BufferAttribute,BufferGeometry,Group,Matrix4,MeshStandardMaterial,NoColorSpace,Quaternion,SRGBColorSpace,
+  Skeleton,SkinnedMesh,Sphere,Vector3,DoubleSide,type Camera,type Object3D,type Texture} from 'three'
+import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
+import {unpack} from './figure-pack.ts'
+import {stage} from './figure-stage.ts'
+import {FigureGait,PoseFade,readMotions,type MotionSet} from './figure-gait.ts'
+
+export const playable=['male-10','male-08','male-11','male-01','business-male-06','female-05','female-08','female-02','business-female-04','police-male-05'] as const
+export type FigureId=typeof playable[number]
+/** The street cast, by the resident's stored variant. */
+const residents:FigureId[]=['business-male-06','female-05','male-11','female-08','male-08','female-02','business-female-04','male-01']
+export const residentFigure=(variant:number)=>residents[Math.abs(Math.trunc(variant))%residents.length]
+type BoneRow=[string,number,number,number,number,number,number,number,number]
+type Template={id:FigureId;sex:'m'|'f';bones:BoneRow[];height:number;levels:BufferGeometry[];material:MeshStandardMaterial}
+
+class Library{
+  motions?:MotionSet
+  private readonly loader=new KTX2Loader().setWorkerLimit(2)
+  private readonly pending=new Map<FigureId,Promise<Template>>()
+  private readonly ready=new Map<FigureId,Template>()
+  private readonly textures:Texture[]=[]
+  private moves?:Promise<MotionSet>
+  disposed=false
+  constructor(renderer:Parameters<KTX2Loader['detectSupport']>[0]){this.loader.detectSupport(renderer)}
+  peek(id:FigureId){return this.ready.get(id)}
+  motion(){
+    return this.moves??=binary('people-motion.bin').then(b=>this.motions=readMotions(b))
+  }
+  load(id:FigureId){
+    let p=this.pending.get(id)
+    if(!p){
+      p=this.build(id)
+      this.pending.set(id,p)
+      // A dropped connection may be retried by the next person who needs it.
+      p.catch(()=>this.pending.delete(id))
+    }
+    return p
+  }
+  private async build(id:FigureId):Promise<Template>{
+    const base='person-'+id
+    const [data,map,normalMap]=await Promise.all([binary(base+'.bin'),
+      this.loader.loadAsync('./assets/'+base+'-color.ktx2'),this.loader.loadAsync('./assets/'+base+'-normal.ktx2'),this.motion()])
+    map.colorSpace=SRGBColorSpace;normalMap.colorSpace=NoColorSpace
+    map.anisotropy=normalMap.anisotropy=4
+    this.textures.push(map,normalMap)
+    const {meta,arrays}=unpack<{bones:BoneRow[];height:number}>(data)
+    const shared=new BufferGeometry()
+    shared.setAttribute('position',new BufferAttribute(arrays.position,3))
+    const normal=new Float32Array(arrays.normal.length)
+    for(let i=0;i<normal.length;i++)normal[i]=arrays.normal[i]/127
+    shared.setAttribute('normal',new BufferAttribute(normal,3))
+    shared.setAttribute('uv',new BufferAttribute(arrays.uv,2))
+    shared.setAttribute('skinIndex',new BufferAttribute(arrays.joint,4))
+    const weight=new Float32Array(arrays.weight.length)
+    for(let i=0;i<weight.length;i++)weight[i]=arrays.weight[i]/255
+    shared.setAttribute('skinWeight',new BufferAttribute(weight,4))
+    const sphere=new Sphere(new Vector3(0,.93,.05),1.35)
+    const levels=[arrays.index,arrays.mid,arrays.low].map(index=>{
+      const g=new BufferGeometry()
+      for(const [name,a] of Object.entries(shared.attributes))g.setAttribute(name,a)
+      g.setIndex(new BufferAttribute(index,1));g.boundingSphere=sphere
+      return g
+    })
+    // Hair cards share the sheet; their alpha is cut, never blended or sorted.
+    const material=new MeshStandardMaterial({map,normalMap,roughness:.8,metalness:0,alphaTest:.42,side:DoubleSide})
+    material.name='StreetCloth'
+    const made={id,sex:id.includes('female')?'f' as const:'m' as const,bones:meta.bones,height:meta.height,levels,material}
+    if(this.disposed)throw Error('Figures were released')
+    this.ready.set(id,made)
+    return made
+  }
+  dispose(){
+    this.disposed=true;this.loader.dispose()
+    for(const t of this.ready.values()){for(const g of t.levels)g.dispose();t.material.dispose()}
+    for(const t of this.textures)t.dispose()
+    this.ready.clear()
+  }
+}
+async function binary(name:string){
+  const r=await fetch('./assets/'+name)
+  if(!r.ok)throw Error('未能載入人物 '+name)
+  return r.arrayBuffer()
+}
+let library:Library|undefined
+export function openFigures(renderer:Parameters<KTX2Loader['detectSupport']>[0]){
+  library?.dispose()
+  return library=new Library(renderer)
+}
+export const figureLibrary=()=>library
+
+/** The source bones each have their own roll. Every pose layer in the game
+ * expects a joint at rest to share the body's axes, so the skeleton is built
+ * that way and the recordings are converted once per joint. */
+export function buildFigure(t:Template){
+  const root=new Group(),world:Quaternion[]=[],at:Vector3[]=[],into:Quaternion[]=[],out:Quaternion[]=[]
+  const bones=t.bones.map(([name,p,x,y,z,a,b,c,d],i)=>{
+    const bone=new Bone();bone.name=name
+    const turn=new Quaternion(a,b,c,d),parent=p<0?new Quaternion():world[p]
+    bone.position.set(x,y,z).applyQuaternion(parent)
+    at.push(p<0?bone.position.clone():bone.position.clone().add(at[p]))
+    into.push(parent.clone());world.push(turn.premultiply(parent))
+    out.push(world[i].clone().invert())
+    return bone
+  })
+  t.bones.forEach(([,parent],i)=>(parent<0?root:bones[parent]).add(bones[i]))
+  const mesh=new SkinnedMesh(t.levels[0],t.material)
+  mesh.name='StreetBody';mesh.castShadow=mesh.receiveShadow=true
+  root.add(mesh);root.updateMatrixWorld(true)
+  mesh.bind(new Skeleton(bones),new Matrix4())
+  mesh.boundingSphere=t.levels[0].boundingSphere!.clone()
+  root.name='figure-'+t.id
+  return {root,mesh,bones,rest:t.bones,at,into,out,hip:at[0].y,
+    detail(level:number){const g=t.levels[level];if(mesh.geometry!==g)mesh.geometry=g},
+    dispose(){root.removeFromParent();mesh.skeleton.dispose()}}
+}
+export type Figure=ReturnType<typeof buildFigure>
+
+export function writeGait(figure:Figure,gait:FigureGait,scale=figure.hip/gait.stature){
+  figure.bones[0].position.copy(gait.hips).multiplyScalar(scale)
+  for(let i=0;i<gait.rotation.length;i++)figure.bones[i].quaternion.copy(figure.into[i]).multiply(gait.rotation[i]).multiply(figure.out[i])
+}
+
+type Joints=Record<string,Bone>
+/** Drives a figure from the street's light control skeleton. The control
+ * skeleton still owns contacts, fights and doors; only the skin is new. */
+export class ResidentFigure{
+  readonly figure:Figure
+  private readonly gait:FigureGait
+  private readonly fade:PoseFade
+  private readonly links:{bone:number;joint:string;blend?:string;turn:Quaternion}[]=[]
+  private readonly world:Quaternion[]
+  private readonly control=new Map<string,Quaternion>()
+  private time=NaN
+  private readonly body:SkinnedMesh
+  private readonly joints:Joints
+  constructor(t:Template,motions:MotionSet,body:SkinnedMesh,joints:Joints,variant:number){
+    this.body=body;this.joints=joints
+    const f=this.figure=buildFigure(t)
+    this.gait=new FigureGait(motions,t.sex,variant)
+    this.gait.phase=variant*.37%1
+    this.fade=new PoseFade(f.bones.slice(0,motions.body))
+    this.world=f.bones.map(()=>new Quaternion())
+    const at=f.at
+    const id=(name:string)=>f.rest.findIndex(b=>b[0]===name)
+    const plain=(name:string,joint:string,blend?:string)=>this.links.push({bone:id(name),joint,blend,turn:new Quaternion()})
+    // Bring the source's spread arms and stance onto the control limb first.
+    const limb=(name:string,next:string,joint:string,end:string)=>{
+      const from=at[id(next)].clone().sub(at[id(name)]).normalize()
+      this.links.push({bone:id(name),joint,turn:new Quaternion().setFromUnitVectors(from,controlRest(joint,end))})
+    }
+    plain('Hips','pelvis');plain('Spine','spine');plain('Spine1','spine','chest');plain('Spine2','chest')
+    plain('Neck','chest','head');plain('Head','head')
+    for(const [side,s] of [['Left','.L'],['Right','.R']]){
+      limb(side+'UpLeg',side+'Leg','thigh'+s,'knee'+s);limb(side+'Leg',side+'Foot','knee'+s,'foot'+s)
+      plain(side+'Foot','foot'+s);plain(side+'ToeBase','foot'+s)
+      plain(side+'Shoulder','chest')
+      limb(side+'Arm',side+'ForeArm','shoulder'+s,'elbow'+s);limb(side+'ForeArm',side+'Hand','elbow'+s,'hand'+s)
+      limb(side+'Hand',side+'HandMiddle1','hand'+s,'grip'+s)
+    }
+    for(const name of Object.keys(joints))this.control.set(name,new Quaternion())
+    body.layers.disableAll()
+    body.parent!.add(f.root)
+  }
+  private follow(){
+    const j=this.joints
+    // Parents precede children in the control map's insertion order.
+    for(const [name,out] of this.control){
+      const parent=j[name].parent as Bone,p=parent&&this.control.get(parent.name)
+      out.copy(j[name].quaternion);if(p)out.premultiply(p)
+    }
+    const {bones,rest,hip}=this.figure
+    for(const {bone,joint,blend,turn} of this.links){
+      const w=this.world[bone].copy(this.control.get(joint)!)
+      if(blend)w.slerp(this.control.get(blend)!,.5)
+      w.multiply(turn)
+    }
+    for(const {bone} of this.links){
+      const p=rest[bone][1]
+      bones[bone].quaternion.copy(this.world[bone])
+      if(p>=0)bones[bone].quaternion.premultiply(inverse.copy(this.world[p]).invert())
+    }
+    bones[0].position.copy(j.pelvis.position).multiplyScalar(hip/.93)
+  }
+  update(time:number,speed:number,walking:boolean,yaw:number,level:number){
+    const f=this.figure,dt=Math.max(0,time-this.time)
+    const cut=!(dt<.5)
+    this.time=time
+    if(walking){
+      this.gait.update({time,speed,yaw})
+      writeGait(f,this.gait)
+    }else{this.gait.reset();this.follow()}
+    this.fade.apply(walking?'gait':'act',cut?0:dt,cut)
+    f.detail(level)
+    f.mesh.castShadow=this.body.castShadow
+  }
+  dispose(){this.body.layers.set(0);this.figure.dispose()}
+}
+const inverse=new Quaternion()
+const controlPoints:Record<string,[number,number,number]>={thigh:[.097,.91,0],knee:[.097,.49,0],foot:[.097,.092,0],
+  shoulder:[.192,1.421,0],elbow:[.238,1.132,-.024],hand:[.249,.877,.05],grip:[.255,.798,.066]}
+function controlRest(a:string,b:string){
+  const at=(name:string)=>{const [k,s]=name.split('.'),p=controlPoints[k];return new Vector3(s==='L'?p[0]:-p[0],p[1],p[2])}
+  return at(b).sub(at(a)).normalize()
+}
+
+type Dressed={root:Object3D;draw:(time:number,level:number)=>void}
+const dressed=new Set<Dressed>()
+export const enrol=(d:Dressed)=>{dressed.add(d);return()=>{dressed.delete(d)}}
+const at=new Vector3()
+/** Last step before the picture: every pose, response and door is settled. */
+export function drawFigures(camera:Camera,time:number){
+  const e=camera.matrixWorld.elements
+  for(const d of dressed){
+    if(!d.root.parent)continue
+    d.root.getWorldPosition(at)
+    const r=(at.x-e[12])**2+(at.y-e[13])**2+(at.z-e[14])**2
+    d.draw(time,r<81?0:r<26*26?1:2)
+  }
+}
+
+const gaits=new Set(['idle','walk','run'])
+/** Dress residents from now on. Nobody is drawn with the old generated body
+ * unless the download failed. */
+export function dressResidents(l:Library){
+  stage.dress=({root,body,joints,variant})=>{
+    let worn:ResidentFigure|undefined,ended=false,speed=0,action='idle'
+    const names=Object.values(joints),shot=names.map(b=>b.quaternion.clone()),hips=new Vector3()
+    const settle=()=>{for(let i=0;i<names.length;i++)shot[i].copy(names[i].quaternion);hips.copy(joints.pelvis.position)}
+    // A response, a door or a fall writes over the settled stride.
+    const touched=()=>hips.distanceToSquared(joints.pelvis.position)>1e-5||names.some((b,i)=>Math.abs(b.quaternion.dot(shot[i]))<.9999)
+    body.layers.disableAll()
+    l.load(residentFigure(variant)).then(t=>{
+      if(!ended)worn=new ResidentFigure(t,l.motions!,body,joints,variant)
+    }).catch(()=>{if(!ended)body.layers.set(0)})
+    const leave=enrol({root,draw:(time,level)=>worn?.update(time,speed,gaits.has(action)&&!touched(),root.rotation.y,level)})
+    return {
+      pose(state){speed=state.speed;action=state.action??(Math.abs(speed)>2.6?'run':Math.abs(speed)>.08?'walk':'idle');settle()},
+      settle,dispose(){ended=true;leave();worn?.dispose()}
+    }
+  }
+}

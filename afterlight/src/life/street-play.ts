@@ -10,7 +10,7 @@ import {approach,wrap,type Walker} from '../sim/walk.ts'
 import type {Physics} from '../sim/physics.ts'
 import {stickHeading,type Controls} from '../ui/input.ts'
 import {walkFloor} from '../world/walks.ts'
-import {createEncounters,type EncounterInput} from './encounters.ts'
+import {createEncounters,type DamageImpact,type EncounterInput} from './encounters.ts'
 import type {StreetFleet} from './player-fleet.ts'
 import type {StreetLife} from './street-life.ts'
 import type {Resident,TrafficCar} from './traffic.ts'
@@ -75,7 +75,7 @@ export class StreetPlay{
     this.blood=new BloodSpray(scene,hero,actor,this.sight,walkFloor,surfaceMarks?new ClothContact(scene,actor,finish):undefined,surfaceMarks?'surface':'bone')
     const take=life.exchange
     const extendedRise=take?.floorRise==='extended'&&take.floorTake===true&&take.floorSupport!==false&&take.floorData===undefined
-    this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:this.blood.emit,extendedRise})
+    this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise})
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,
       impactSkin:id=>{
@@ -88,6 +88,18 @@ export class StreetPlay{
     this.pull=createDoorPull(hero)
     this.overlay=createEncounterPose(hero,life.exchange)
     this.action=createThrowableAction(this.props,this.overlay)
+  }
+  /** Whoever was hit leaves once free to go. Someone going down clears the
+   * pavement around them; an ordinary blow only moves the nearest onlookers. */
+  private scatter(hit:DamageImpact){
+    // A thrown can or bottle startles; people carry on along their route.
+    if(hit.kind==='throw'&&!hit.down)return
+    const range=hit.down?11:5
+    for(const n of this.life.traffic?.people??[]){
+      if(!hit.toHero&&n.id===hit.id)n.alarm(this.player,9)
+      else if(Math.hypot(n.x-this.player.x,n.z-this.player.z)<range&&Math.abs(n.y-this.player.y)<1.7)
+        n.alarm(this.player,hit.down?6:3.5)
+    }
   }
   private focus(drive?:Motor):Focus{
     const p=this.player,life=this.life,h=this.encounters.hud
