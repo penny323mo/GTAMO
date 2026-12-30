@@ -129,7 +129,8 @@ export class Story{
       this.gang.push(who);sim.actors.push(who)
     }
     // Nowhere to pull out from yet: try again on the next frame.
-    if(goal==='stop'&&!this.runner.start(this.me))return
+    // The ringleader pulls out as the player gets in, or loses patience.
+    if(goal==='stop'&&(!this.game.drive&&this.waited<14||!this.runner.start(this.me)))return
     this.staged=mission.index
   }
   /** Whoever a car has run over is no longer among the actors. For the gang
@@ -155,6 +156,7 @@ export class Story{
   step(dt:number,view:number){
     const {game,mission,police}=this,me=this.me
     this.missing()
+    this.waited=this.mission.stage.goal==='stop'&&!this.runner.car?this.waited+dt:0
     this.set()
     this.settled+=dt
     const goal=mission.stage.goal
@@ -242,6 +244,7 @@ export class Story{
     this.view.end({title:'被捕',text:'罰款 MOP 100，即時放人。',choices:[{label:'繼續',run:()=>{this.game.earn(-100);this.retry()}}]})
   }
   private rest=false
+  private waited=0
   private sweep(){
     const sim=this.game.life.traffic
     this.police.clear()
@@ -262,7 +265,7 @@ export class Story{
     const {from}=m.stage
     this.game.hold(false)
     // Beside the driver's door, with time to get in and pull away.
-    this.go(wanted?getaway:from)
+    this.go(wanted||m.stage.goal==='stop'?getaway:from)
     this.police.mercy=wanted?Math.min(2,this.police.mercy+1):0
     if(wanted)this.police.want(2,{...getaway,y:0,speed:0,driving:false},9)
     if(!this.rest&&m.index>1)this.provide(m.stage.goal==='deliver'?spare.pier:m.stage.goal==='reach'?spare.meet:spare.depot)
@@ -280,7 +283,10 @@ export class Story{
     if(this.rest||this.mission.status==='passed')return
     const s=this.mission.stage
     if(s.goal==='ride')return this.car&&{x:this.car.motor.x,y:this.car.motor.y+1.9,z:this.car.motor.z}
-    if(s.goal==='stop')return this.runner.car&&{x:this.runner.car.x,y:this.runner.car.y+2.3,z:this.runner.car.z}
+    if(s.goal==='stop'){
+      const c=this.runner.car??(this.game.drive?undefined:this.car?.motor)
+      return c&&{x:c.x,y:c.y+2.3,z:c.z}
+    }
     if(s.goal==='pickup')return this.bagAt&&{...this.bagAt,y:this.bagAt.y+.7}
     if(s.goal==='meet'&&this.friend)return {x:this.friend.x,y:this.friend.y+2.15,z:this.friend.z}
     if(s.goal==='fight'){

@@ -31,7 +31,7 @@ export class Police{
   constructor(world:World){
     this.world=world
     const police=this
-    this.orders={at:{x:0,y:0,z:0,yaw:0,speed:0,driving:false},seen:false,get stars(){return police.stars},
+    this.orders={at:{x:0,y:0,z:0,yaw:0,speed:0,driving:false},seen:false,get stars(){return police.stars},get mercy(){return police.mercy},
       plan:(a,b)=>world.traffic?.plan(a,b),open:world.open,clear:world.clear,damage:world.damage,ram:world.ram}
   }
   /** Seconds out of sight before the search is called off. */
@@ -104,7 +104,7 @@ export class Police{
     const list=[...sim.corners(me,78,135)].map(p=>{
       const d=Math.hypot(p.x-me.x,p.z-me.z),front=((p.x-me.x)*Math.sin(ahead)+(p.z-me.z)*Math.cos(ahead))/d
       const visible=front>.2&&this.world.clear(me,{...p,y:me.y})
-      return {p,score:d+(visible?500:0)+(this.next*37+Math.round(p.x*3)&31)}
+      return {p,score:d+(visible?500:0)+(me.driving?Math.max(0,front)*110:0)+(this.next*37+Math.round(p.x*3)&31)}
     }).sort((a,b)=>a.score-b.score)
     for(const {p,score} of list.slice(0,12)){
       if(score>450||sim.cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<9))continue
@@ -148,7 +148,7 @@ export class Police{
     const held=me.driving?
       (Math.abs(me.speed)<1.1||this.pin.time>4)&&this.cars.some(c=>!c.gone&&Math.hypot(c.x-me.x,c.z-me.z)<7.5):
       !this.reel&&this.officers.some(o=>!o.who.beaten&&Math.hypot(o.who.x-me.x,o.who.z-me.z)<1.5)
-    this.grip=held?Math.min(1,this.grip+dt/(me.driving?4.6:me.speed>2?6:1.9)):Math.max(0,this.grip-dt*.8)
+    this.grip=held?Math.min(1,this.grip+dt/(me.driving?6.2:me.speed>2?6:1.9)):Math.max(0,this.grip-dt*(me.driving?1.2:.8))
     if(this.grip>=1)this.busted=true
   }
   /** The search is over: cars drive off and vanish out of sight. */

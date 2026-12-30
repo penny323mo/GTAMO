@@ -7,6 +7,8 @@ import {TrafficCar,vehicleFootprint,type Lane,type ParkedVehicle,type Resident,t
 export type Orders={
   /** Last known place and movement of the suspect. */
   at:Position&{y:number;yaw:number;speed:number;driving:boolean};seen:boolean;stars:number
+  /** How far the control room is holding back, 0 to 2. */
+  readonly mercy?:number
   plan(from:Position&{yaw?:number},to:Position):Lane|undefined
   open(x:number,y:number,z:number):boolean
   clear(from:Position&{y:number},to:Position&{y:number}):boolean
@@ -30,6 +32,7 @@ export class Patrol extends TrafficCar{
   private swing=1
   private calm=0
   private stuck=0
+  private shy=0
   private glance=0
   private sees=false
   private lean=0
@@ -76,9 +79,13 @@ export class Patrol extends TrafficCar{
       if(Math.abs(p.y-this.y)<2)this.y+=(lane.samples[best].y-this.y)*Math.min(1,dt*6)
       for(let k=best;k<lane.samples.length&&lane.samples[k].s<lane.samples[best].s+6+v*1.3;k+=3)bend=Math.max(bend,Math.abs(lane.samples[k].bend))
     }else if(t.driving&&t.speed>3)aim={x:t.x+Math.sin(t.yaw)*t.speed*.35,z:t.z+Math.cos(t.yaw)*t.speed*.35}
-    const top=15.5+o.stars*1.7
+    // Fast enough to stay in the mirror, never faster than a car driven well.
+    const top=(13.4+o.stars*1.6)*(1-.07*(o.mercy??0))
+    this.shy=Math.max(0,this.shy-dt)
     let want=Math.min(top,Math.sqrt(6.2/Math.max(.004,bend)))
     if(direct)want=t.driving&&t.speed>2.5?Math.min(top,t.speed+(o.stars>1?4:2)+Math.max(-4,(far-7)*.5)):Math.min(want,Math.sqrt(9*Math.max(0,far-(t.driving?5.4:7.5))))
+    // After a knock it drops back, which is the moment to get away.
+    if(this.shy&&t.driving&&far<16)want=Math.min(want,Math.max(0,t.speed-3))
     // Block an oncoming car. Do not meet it head-on at full speed.
     if(direct&&t.driving&&far<34&&Math.cos(t.yaw-this.yaw)<-.3)want=Math.min(want,Math.max(3,far*.32))
     if(!direct&&far<14&&!o.seen)want=Math.min(want,far<7?0:5)
@@ -133,7 +140,7 @@ export class Patrol extends TrafficCar{
       const u=Math.sin(player.yaw),w=Math.cos(player.yaw),dx=this.x-player.x,dz=this.z-player.z,body=vehicleFootprint(player)
       const along=dx*u+dz*w,across=dx*w-dz*u,end=Math.abs(along)/body.half>Math.abs(across)/body.side
       const k=-Math.sign(end?along:across)||1
-      if(this.calm<=0){this.calm=.45;this.orders.ram(this,(end?u:w)*k,(end?w:-u)*k)}
+      if(this.calm<=0){this.calm=.45;if(this.shy<=0)this.shy=3.2-.6*this.orders.stars;this.orders.ram(this,(end?u:w)*k,(end?w:-u)*k)}
       else this.speed=Math.min(this.speed,Math.max(0,player.speed))
       return
     }
