@@ -1,3 +1,19 @@
+# GTAmo 目前狀態
+
+更新於 2026-12-30。方案 B 重建進行中，分支 `claude/rebuild-core`。
+
+- 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)
+- 試玩版：<https://penny323mo.github.io/GTAMO-play/next/>，封裝 `eea79fa3e2072ec267d3`。
+- 正式版 `/game/` 及凍結版 `307e6c63ba78bb82bc18` 沒有改動。
+- 階段：P0。下一項是減輕畫面負擔。
+- 已改善：車流永久停死、每格重複上載、拍波跑上身、一鍵搶私家車。
+- 主要缺口：每格約 220 萬三角形，司機被擋會無限等待，動作欠重量，撞車無動量，沒有聲音及任務。
+- 完成度約 45%、品質 39／100，均為接手審查數字，未重新覆核。實體 iPhone 為 UNVERIFIED。
+
+---
+
+以下為交接時的原文，只作歷史。
+
 # GTAmo 開發已停止，交接版本 307e6c63
 
 ## 最終移交 Claude Code

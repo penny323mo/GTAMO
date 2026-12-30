@@ -1,0 +1,422 @@
+{
+ "comment": "Every clip used by the player. originalAction is the label given by the source, not by this project.",
+ "sources": {
+  "CMU-NSF-EIA-0196217": "https://mocap.cs.cmu.edu/",
+  "CC-BY-3.0": "https://accad.osu.edu/research/motion-lab/mocap-system-and-data",
+  "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/"
+ },
+ "clips": [
+  {
+   "clip": "CMUWalk1",
+   "source": "07_09",
+   "originalAction": "walk",
+   "use": "walk",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUWalk2",
+   "source": "07_09",
+   "originalAction": "walk",
+   "use": "walk",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUBrisk1",
+   "source": "07_12",
+   "originalAction": "brisk walk",
+   "use": "walk",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUBrisk2",
+   "source": "07_12",
+   "originalAction": "brisk walk",
+   "use": "walk",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUJog1",
+   "source": "16_35",
+   "originalAction": "run/jog",
+   "use": "jog",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUJog2",
+   "source": "16_36",
+   "originalAction": "run/jog",
+   "use": "jog",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMURun1",
+   "source": "16_45",
+   "originalAction": "run/jog",
+   "use": "run",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMURun2",
+   "source": "16_46",
+   "originalAction": "run/jog",
+   "use": "run",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUStartWalk",
+   "source": "104_19",
+   "originalAction": "CasualWalk",
+   "use": "start",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUStartRun",
+   "source": "104_53",
+   "originalAction": "StartRun",
+   "use": "start",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUStopWalk",
+   "source": "16_33",
+   "originalAction": "slow walk, stop",
+   "use": "stop",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUStopRun",
+   "source": "127_20",
+   "originalAction": "Run Quick Stop Run",
+   "use": "stop",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUBriskR1",
+   "source": "132_18",
+   "originalAction": "Walk Fast",
+   "use": "experiment",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUBriskR2",
+   "source": "132_18",
+   "originalAction": "Walk Fast",
+   "use": "experiment",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUJogR1",
+   "source": "09_07",
+   "originalAction": "run",
+   "use": "experiment",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUJogR2",
+   "source": "09_09",
+   "originalAction": "run",
+   "use": "experiment",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUPivot",
+   "source": "143_32",
+   "originalAction": "Walk",
+   "use": "experiment",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUBrake143",
+   "source": "143_02",
+   "originalAction": "Run to Stop",
+   "use": "experiment",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "jab",
+   "source": "143_23",
+   "originalAction": "Punching",
+   "use": "strike",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "cross",
+   "source": "143_23",
+   "originalAction": "Punching",
+   "use": "strike",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "counter",
+   "source": "143_23",
+   "originalAction": "Punching",
+   "use": "strike",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "kick",
+   "source": "143_24",
+   "originalAction": "Kicking",
+   "use": "strike",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUSprint1",
+   "source": "78_12",
+   "originalAction": "RunningNoBall (basketball)",
+   "use": "retired",
+   "approved": false,
+   "note": "Basketball player. Kept for replay of older builds only.",
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUSprint2",
+   "source": "78_06",
+   "originalAction": "RunningStraight (basketball, dribbling)",
+   "use": "retired",
+   "approved": false,
+   "note": "Dribbles a ball. Must never drive the released character.",
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUSprintR1",
+   "source": "78_12+104_37",
+   "originalAction": "legs RunningNoBall (basketball), upper body RunThrough",
+   "use": "run",
+   "approved": true,
+   "note": "Temporary. Replace with one whole-body performer in P1.",
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CMUSprintR2",
+   "source": "78_06+104_48",
+   "originalAction": "legs RunningStraight (basketball, dribbling), upper body RunThrough",
+   "use": "run",
+   "approved": true,
+   "note": "Temporary, technical debt D1. Legs still come from the dribbling take.",
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CurveWalkL",
+   "source": "16_27",
+   "originalAction": "walk, 90-degree left turn",
+   "use": "turn",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CurveWalkR",
+   "source": "16_29",
+   "originalAction": "walk, 90-degree right turn",
+   "use": "turn",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CurveJogL",
+   "source": "16_41",
+   "originalAction": "run/jog, 90-degree left turn",
+   "use": "turn",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CurveJogR",
+   "source": "16_44",
+   "originalAction": "run/jog, 90-degree right turn",
+   "use": "turn",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CurveRunL",
+   "source": "16_51",
+   "originalAction": "run, 90-degree left turn",
+   "use": "turn",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "CurveRunR",
+   "source": "16_53",
+   "originalAction": "run, 90-degree right turn",
+   "use": "turn",
+   "approved": true,
+   "licence": "CMU-NSF-EIA-0196217"
+  },
+  {
+   "clip": "B1",
+   "source": "Male2_B1_StandToWalk",
+   "originalAction": "StandToWalk",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "B2",
+   "source": "Male2_B2_WalkToStand",
+   "originalAction": "WalkToStand",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "B3",
+   "source": "Male2_B3_Walk",
+   "originalAction": "Walk",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "B9",
+   "source": "Male2_B9_WalkTurnLeft90",
+   "originalAction": "WalkTurnLeft90",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "B12",
+   "source": "Male2_B12_WalkTurnRight90",
+   "originalAction": "WalkTurnRight90",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "B15",
+   "source": "Male2_B15_WalkTurnAround",
+   "originalAction": "WalkTurnAround",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "C1",
+   "source": "Male2_C1_StandToRun",
+   "originalAction": "StandToRun",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "C2",
+   "source": "Male2_C2_RunToStand",
+   "originalAction": "RunToStand",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "C3",
+   "source": "Male2_C3_Run",
+   "originalAction": "Run",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "C4",
+   "source": "Male2_C4_RunToWalk",
+   "originalAction": "RunToWalk",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "C5",
+   "source": "Male2_C5_WalkToRun",
+   "originalAction": "WalkToRun",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "C11",
+   "source": "Male2_C11_RunTurnLeft90",
+   "originalAction": "RunTurnLeft90",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "C14",
+   "source": "Male2_C14_RunTurnRight90",
+   "originalAction": "RunTurnRight90",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "C16",
+   "source": "Male2_C16_RunTurnAround",
+   "originalAction": "RunTurnAround",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "B18",
+   "source": "Male2_B18_WalkToLeapToWalk",
+   "originalAction": "WalkToLeapToWalk",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "D3",
+   "source": "Male2_D3_RunToReady",
+   "originalAction": "RunToReady",
+   "use": "transition",
+   "approved": true,
+   "licence": "CC-BY-3.0"
+  },
+  {
+   "clip": "GrabWalk",
+   "source": "Grab3D",
+   "originalAction": "Walk",
+   "use": "experiment",
+   "approved": true,
+   "licence": "CC0-1.0"
+  },
+  {
+   "clip": "GrabRun",
+   "source": "Grab3D",
+   "originalAction": "Run",
+   "use": "experiment",
+   "approved": true,
+   "licence": "CC0-1.0"
+  },
+  {
+   "clip": "TevyIdle",
+   "source": "tevy Casual Walker",
+   "originalAction": "Idle",
+   "use": "idle",
+   "approved": true,
+   "licence": "CC0-1.0"
+  }
+ ]
+}
