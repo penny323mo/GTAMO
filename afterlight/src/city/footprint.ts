@@ -449,6 +449,11 @@ function floorGrid(parcel: Parcel, face: Face) {
 function elevations(parcel: Parcel, envelope: Envelope, sheets: FacadeSheets) {
   for (const face of parcel.faces) {
     const {bottom, rows, columns} = floorGrid(parcel,face);
+    // A side without shops still has a ground floor, not one dark wall.
+    if (parcel.shops.length && !face.shop && face.y < 0.1 && face.width > 2.4) {
+      const [x,z] = at(face,0,0.03);
+      sheets.panel({...face,x,z,top:shopHeight-0.12},Math.max(0,parcel.solid.base),Math.max(1,Math.round(face.width/3.6)),1,parcel.color,'civic');
+    }
     if (face.width < 1.68 || face.top-bottom < 2.12 || face.y >= face.top - 0.25) {
       envelope.wall(at(face,-face.width/2,0),at(face,face.width/2,0),bottom,face.top,parcel.color);
     } else {

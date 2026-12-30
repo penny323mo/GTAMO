@@ -46,6 +46,7 @@ import {makeGuide} from './ui/guide.ts'
 import {placeAt} from './roma/south-layout.ts'
 import {entryPoint,findWalk,walkAt,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
 import {receive} from './render/finish.ts'
+import {loadFrontages,type FrontagePack} from './roma/frontages.ts'
 import {loadStar,type StarModel} from './roma/star-model.ts'
 import {Waterfront,Zone,stageOutside} from './render/zone.ts'
 import {coversView} from './world/district.ts'
@@ -208,7 +209,7 @@ class Game {
   private readonly samples:Record<string,{frame:number;count:number}>={}
   private readonly traceContact=this.debug&&new URLSearchParams(location.search).get('contacts')==='1'
   constructor(view:Display,kernel:RoadKernel,stream:Stream,data:MapData,materials:Surfaces,hero:Lead,
-      trees:Awaited<ReturnType<typeof prepareTreeSight>>,session?:StreetSession){
+      trees:Awaited<ReturnType<typeof prepareTreeSight>>,session?:StreetSession,frontages?:FrontagePack){
     this.trees=trees
     this.session=session
     this.hero=hero
@@ -261,7 +262,7 @@ class Game {
       },notice,params.get('blood')!=='bone'&&params.get('blood')!=='off',params.get('blood')==='wick'?'wick':'print')
       this.play.blood.enabled=params.get('blood')!=='off'
       if(data.scenery){
-        this.waterfront=new Waterfront(data.scenery,kernel,materials,new Set(this.play.props.items.map(p=>p.id)))
+        this.waterfront=new Waterfront(data.scenery,kernel,materials,new Set(this.play.props.items.map(p=>p.id)),frontages)
         this.trees.attach(this.waterfront.roma.furnish)
         this.session?.restoreOwner(this.waterfront.roma.parked)
         this.parking=new Set([...this.waterfront.roma.parked.colliders,...this.waterfront.yards.buses.map(b=>b.solid)])
@@ -904,7 +905,7 @@ async function boot(){
     // The worker and WASM need neither the character nor the graphics device.
     // Only KTX2 format negotiation must wait for an initialized renderer.
     const rendering=portraitView?Promise.resolve(portraitView.view):loadView()
-    const [view,hero,data,kernel,materials,receipt,trees]=await Promise.all([
+    const [view,hero,data,kernel,materials,receipt,trees,,frontages]=await Promise.all([
       rendering,portraitView?.hero??loadModel(rendering),
       opening.wait('city',stream.open()),
       opening.wait('roads',fetch('./ribbon.wasm',{signal:assets.signal}).then(r=>r.arrayBuffer()).then(makeKernel)),
@@ -914,12 +915,14 @@ async function boot(){
       })).then(assets.keep),
       opening.wait('save',Promise.resolve(save?.load())),
       rendering.then(v=>prepareTreeSight(v.renderer)),
-      opening.wait('physics',Physics.init())
+      opening.wait('physics',Physics.init()),
+      // Without this file the same plots keep their plain buildings.
+      lab?undefined:loadFrontages(assets.signal).catch(e=>{console.warn('Street frontages',e);return undefined})
     ])
     assets.signal.throwIfAborted()
     const first=fresh&&start?freshProgress(start):undefined
     const session=save&&receipt?new StreetSession(save,first??receipt.progress):undefined
-    assets.transfer(new Game(view,kernel,stream,data,materials,hero,trees,session))
+    assets.transfer(new Game(view,kernel,stream,data,materials,hero,trees,session,frontages))
     // A cancelled menu or a rejected model load must never replace the prior slot.
     if(save&&save.enabled&&first)afterRender=()=>{
       if(first.stop==='roma'&&save.status==='new')rememberRoma()

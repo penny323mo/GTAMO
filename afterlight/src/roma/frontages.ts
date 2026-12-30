@@ -1,0 +1,144 @@
+import {BufferAttribute,BufferGeometry,DataTexture,DoubleSide,Group,LinearFilter,LinearMipmapLinearFilter,Mesh,MeshBasicMaterial,MeshStandardMaterial,
+  RepeatWrapping,SRGBColorSpace,Sphere,Vector3,type Material} from 'three'
+import type {Building} from '../world/types.ts'
+import {residentWalls,type MappedCollider} from '../city/footprint.ts'
+
+/** Street frontages packed by tools/frontage/pack.py. Positions are centimetres from each part's origin. */
+type Part={m:number;f:number;o:[number,number,number];n:number;t:number;p:number;d:number;c:number;u?:number;w:2|4;i:number}
+/** Ground rectangle x0, z0, x1, z1 of a van, planter or column in front of a building. */
+export type Box=[number,number,number,number]
+export type FrontagePack={ids:number[];solids:Box[];parts:Part[];data:ArrayBuffer;at:number}
+
+export function readFrontages(raw:ArrayBuffer):FrontagePack{
+  const size=new DataView(raw).getUint32(0,true)
+  const head=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,size))) as {v:number;ids:number[];solids?:Box[];parts:Part[]}
+  if(head.v!==1)throw new Error('Unknown frontage format')
+  return {ids:head.ids,solids:head.solids??[],parts:head.parts,data:raw,at:4+size}
+}
+export async function loadFrontages(signal?:AbortSignal,url='./assets/frontages.bin'){
+  const answer=await fetch(url,{signal})
+  if(!answer.ok||!answer.body)throw new Error('Frontages '+answer.status)
+  return readFrontages(await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+}
+
+const chance=(i:number)=>{const v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v)}
+/** Windows drawn once: a frame, blinds at different heights, and lamps behind some of them. */
+function panes(cols:number,rows:number,cell:number,spandrel:number,wall:readonly number[]){
+  const w=cols*cell,h=rows*cell,face=new Uint8Array(w*h*4),glow=new Uint8Array(w*h*4)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const id=Math.floor(y/cell)*cols+Math.floor(x/cell),u=(x%cell+.5)/cell,v=(y%cell+.5)/cell,k=(y*w+x)*4
+    const solid=v<spandrel||v>.95||u<.06||u>.94,mullion=Math.abs(u-.5)<.022,blind=v>1-.6*chance(id+5),lit=chance(id+31)>.62
+    const tone=.75+.5*chance(id),c=solid?wall:mullion?[52,56,60]:blind?[120*tone,126*tone,124*tone]:[34*tone,50*tone,62*tone]
+    const warm=chance(id+77)>.3,g=!solid&&!mullion&&lit?(blind?.55:.95)*(.6+.4*v):0
+    for(let e=0;e<3;e++){face[k+e]=Math.min(255,c[e]);glow[k+e]=g*(warm?[255,190,112]:[205,226,255])[e]}
+    face[k+3]=glow[k+3]=255
+  }
+  return [face,glow].map(data=>{
+    const t=new DataTexture(data,w,h)
+    t.colorSpace=SRGBColorSpace;t.wrapS=t.wrapT=RepeatWrapping;t.magFilter=LinearFilter;t.minFilter=LinearMipmapLinearFilter
+    t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true
+    return t
+  })
+}
+/** Stone cladding, 4 by 4 slabs of 1.48 by 0.82 m: a tone per slab, fine grain, streaks and dark joints. */
+function slabs(){
+  const w=256,h=256,data=new Uint8Array(w*h*4)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const id=Math.floor(y/64)*4+Math.floor(x/64),k=(y*w+x)*4,joint=x%64<1||y%64<2
+    const v=(.93+.09*chance(id+3)+.05*(chance(x*3.1+y*811)-.5)+.03*Math.sin(x*.19+Math.sin(y*.049)*2))*(joint?.66:1)
+    data[k]=data[k+1]=data[k+2]=Math.min(255,v*250);data[k+3]=255
+  }
+  const t=new DataTexture(data,w,h)
+  t.colorSpace=SRGBColorSpace;t.wrapS=t.wrapT=RepeatWrapping;t.magFilter=LinearFilter;t.minFilter=LinearMipmapLinearFilter
+  t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true
+  return t
+}
+/** Metres along the wall and up it, so slabs line up between neighbouring faces. */
+function cladding(g:BufferGeometry,o:readonly number[]){
+  const p=g.attributes.position.array,n=g.attributes.normal.array,uv=new Float32Array(p.length/2)
+  for(let i=0;i<p.length/4;i++){
+    const x=p[i*4]/100+o[0],y=p[i*4+1]/100,z=p[i*4+2]/100+o[2],a=n[i*4]/127,b=n[i*4+1]/127,c=n[i*4+2]/127
+    if(Math.abs(b)>.6){uv[i*2]=x/5.92;uv[i*2+1]=z/5.92}
+    else{const l=Math.hypot(a,c)||1;uv[i*2]=(c*x-a*z)/l/5.92;uv[i*2+1]=y/3.28}
+  }
+  g.setAttribute('uv',new BufferAttribute(uv,2))
+}
+export type Reach={fine:number;far:number}
+export const phoneReach:Reach={fine:62,far:420},deskReach:Reach={fine:125,far:900}
+
+export class Frontages extends Group{
+  readonly claimed:readonly number[]
+  readonly colliders:MappedCollider[]
+  private readonly near:{mesh:Mesh;fine:boolean}[]=[]
+  private readonly finishes:Material[]
+  private readonly reach:Reach
+  private last=-1
+  constructor(buildings:Building[],pack:FrontagePack|undefined,reach:Reach=deskReach){
+    super()
+    this.reach=reach
+    this.name='street frontages'
+    const known=new Set(buildings.map(b=>b.id)),ids=new Set((pack?.ids??[]).filter(id=>known.has(id)))
+    this.claimed=[...ids]
+    const site=buildings.filter(b=>ids.has(b.id))
+    this.colliders=residentWalls(site,ids).flatMap(b=>b.walls)
+    for(const [x0,z0,x1,z1] of pack?.solids??[])this.colliders.push({id:-1,kind:'column',seed:0,x:(x0+x1)/2,z:(z0+z1)/2,width:x1-x0,depth:z1-z0,yaw:0,base:0,mappedBase:0,height:1.6,
+      heightSource:'estimated',points:[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]})
+    const paint={vertexColors:true,side:DoubleSide}
+    const [bay,bayGlow]=panes(8,8,32,.0,[70,74,78]),[flat,flatGlow]=panes(14,8,24,.34,[206,202,194])
+    this.finishes=[
+      new MeshStandardMaterial({...paint,name:'stone',roughness:.78,map:slabs()}),
+      new MeshStandardMaterial({...paint,name:'metal',roughness:.36,metalness:.45}),
+      new MeshStandardMaterial({...paint,name:'glass',roughness:.13,metalness:.35}),
+      new MeshStandardMaterial({...paint,name:'room',roughness:.2,metalness:.2,map:bay,emissiveMap:bayGlow,emissive:0xffffff}),
+      new MeshBasicMaterial({...paint,name:'sign'}),
+      new MeshStandardMaterial({...paint,name:'flat',roughness:.6,map:flat,emissiveMap:flatGlow,emissive:0xffffff}),
+      new MeshStandardMaterial({...paint,name:'lobby',roughness:.16,metalness:.25,emissive:0xffb469}),
+    ]
+    for(const part of pack?.parts??[]){
+      const g=new BufferGeometry(),{data,at}=pack!
+      g.setAttribute('position',new BufferAttribute(new Int16Array(data,at+part.p,part.n*4),4,false))
+      g.setAttribute('normal',new BufferAttribute(new Int8Array(data,at+part.d,part.n*4),4,true))
+      g.setAttribute('color',new BufferAttribute(new Uint8Array(data,at+part.c,part.n*4),4,true))
+      // Housing walls carry metres, glazing one unit per bay and storey.
+      if(part.u!==undefined){
+        const uv=new Float32Array(data.slice(at+part.u,at+part.u+part.n*8)),[a,b]=part.m===5?[1/23,1/25.6]:[1/8,1/8]
+        for(let i=0;i<uv.length;i+=2){uv[i]*=a;uv[i+1]*=b}
+        g.setAttribute('uv',new BufferAttribute(uv,2))
+      }
+      if(part.m===0)cladding(g,part.o)
+      g.setIndex(new BufferAttribute(part.w===4?new Uint32Array(data,at+part.i,part.t*3):new Uint16Array(data,at+part.i,part.t*3),1))
+      const box=new Vector3(),p=g.attributes.position.array,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9]
+      for(let i=0;i<p.length;i++)if(i%4<3){lo[i%4]=Math.min(lo[i%4],p[i]);hi[i%4]=Math.max(hi[i%4],p[i])}
+      box.set((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2)
+      g.boundingSphere=new Sphere(box,Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2)
+      const mesh=new Mesh(g,this.finishes[part.m]),fine=!!part.f
+      mesh.name='frontage:'+mesh.material.name+(fine?':fine':'')
+      mesh.position.set(...part.o);mesh.scale.setScalar(.01)
+      mesh.updateMatrix();mesh.matrixAutoUpdate=false
+      mesh.receiveShadow=part.m!==4;mesh.castShadow=!fine&&(part.m===0||part.m===5)
+      this.add(mesh);this.near.push({mesh,fine})
+    }
+    this.updateMatrixWorld(true)
+  }
+  update(camera:Vector3,night:number,wet:number){
+    for(const {mesh,fine} of this.near){
+      const s=mesh.geometry.boundingSphere!,r=s.radius*.01
+      const x=mesh.position.x+s.center.x*.01-camera.x,y=s.center.y*.01-camera.y,z=mesh.position.z+s.center.z*.01-camera.z
+      // Measure to the near side, so a long part does not vanish while the player stands beside it.
+      mesh.visible=Math.hypot(x,y,z)-r*.6<(fine?this.reach.fine:this.reach.far)
+    }
+    const state=Math.round(night*100)*200+Math.round(wet*100)
+    if(state===this.last)return
+    this.last=state
+    for(const m of this.finishes){
+      if(m instanceof MeshBasicMaterial)m.color.setScalar(.8+.85*night)
+      else if(m instanceof MeshStandardMaterial)m.emissiveIntensity=m.name==='room'||m.name==='flat'?.02+.85*night:m.name==='lobby'?.16+.6*night:0
+      if(m.name==='stone')(m as MeshStandardMaterial).roughness=.78-.25*wet
+    }
+  }
+  dispose(){
+    for(const {mesh} of this.near)mesh.geometry.dispose()
+    for(const m of this.finishes){if(m instanceof MeshStandardMaterial){m.map?.dispose();m.emissiveMap?.dispose()}m.dispose()}
+    this.clear()
+  }
+}
