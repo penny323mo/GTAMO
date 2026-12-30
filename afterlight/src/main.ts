@@ -637,7 +637,7 @@ class Game {
       const assisted=performance.now()-ctrl.lastLook>720
       const look=assisted&&g?doorLook(this.player,g.car,g.phase==='pull'?g.progress:-1,g.elapsed,ctrl):
         assisted&&this.boarding?this.boarding.look:
-        this.framing.update(dt,this.player,ctrl,this.play?.cameraOpponent,this.view.camera.aspect)
+        (this.framing.steady=!lab,this.framing.update(dt,this.player,ctrl,this.play?.cameraOpponent,this.view.camera.aspect))
       if(!lab)this.chase.standing=this.boarding||g?[]:this.standing.update(this.player,this.vehicles())
       this.chase.update(this.view.camera,this.focus,this.player,look,this.hero.root.scale.y,this.zone!.obstacles,dt,performance.now()-ctrl.lastLook<550)
     }

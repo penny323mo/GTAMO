@@ -45,6 +45,9 @@ export class EncounterFraming{
   private side=0
   private profile=0
   private opponent?:Readonly<Vec3>
+  /** In a brawl the opponent changes with every blow. Hold the view while both
+   * fighters are in the picture and only ease round when one would leave it. */
+  steady=false
   // A drag starts at the visible bearing, even if the original orbit
   // would have put a column between the camera and the other fighter.
   private readonly resolved=(bearing:number)=>{
@@ -92,15 +95,20 @@ export class EncounterFraming{
           const clear=distance*Math.sin(left)>.62+.18*distance*Math.cos(left)
           this.side=current<-.24&&clear?-1:1
         }
-        const wanted=bearing+this.side*viewAngle(distance,aspect,this.side)
+        let wanted=bearing+this.side*viewAngle(distance,aspect,this.side)
+        if(this.steady){
+          const off=wrap(look.yaw+this.yaw-bearing)
+          this.side=Math.abs(off)<.12?this.side:off<0?-1:1
+          wanted=bearing+this.side*clamp(Math.abs(off),.3,Math.max(.3,viewAngle(distance,aspect,this.side)-.1))
+        }
         this.profile=wanted
         const tilt=.117+clamp((player.y-other.y)*.17,-.054,.084)
-        this.yaw+=step(wrap(wanted-look.yaw-this.yaw),5.48,12,dt)
+        this.yaw+=step(wrap(wanted-look.yaw-this.yaw),this.steady?1.5:5.48,this.steady?5:12,dt)
         this.pitch+=step(tilt-look.pitch-this.pitch,2.66,11,dt)
       }else if(!this.grace){
         this.side=0
         const home=wrap(-this.yaw)
-        this.yaw=Math.abs(home)<.0001?0:this.yaw+step(home,3.96,8.5,dt)
+        this.yaw=Math.abs(home)<.0001?0:this.yaw+step(home,this.steady?1.6:3.96,this.steady?4:8.5,dt)
         this.pitch+=step(-this.pitch,2.32,8.5,dt)
       }
     }

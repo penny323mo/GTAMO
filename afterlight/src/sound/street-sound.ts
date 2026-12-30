@@ -6,6 +6,19 @@ const SLOT=.6
 const slots={punch:[0,1,2,3],heavy:[4,5],fall:[6],thud:[7]} as const
 type Sound=keyof typeof slots
 
+// Opening the audio device blocks the page for a tenth of a second. Spend it
+// on the first touch of the title screen, never on the first punch.
+const touches=['pointerdown','keydown','touchend'] as const
+let device:AudioContext|undefined
+function open(){return device??=new AudioContext({latencyHint:'interactive'})}
+if(typeof window!=='undefined'&&'AudioContext'in window){
+  const early=()=>{
+    open().resume().catch(()=>{})
+    for(const name of touches)window.removeEventListener(name,early)
+  }
+  for(const name of touches)window.addEventListener(name,early,{passive:true})
+}
+
 /** Sound of a street fight. Nothing is fetched or decoded before the first
  * touch, as Safari keeps an audio context silent until then. */
 export class StreetSound {
@@ -18,7 +31,9 @@ export class StreetSound {
   private readonly wake=()=>void this.start()
   constructor(){
     if(typeof window==='undefined'||!('AudioContext'in window))return
-    for(const name of ['pointerdown','keydown','touchend'])window.addEventListener(name,this.wake,{passive:true})
+    for(const name of touches)window.addEventListener(name,this.wake,{passive:true})
+    // The title has already been touched: get everything ready behind the loading screen.
+    if(device)void this.start()
   }
   private async start(){
     if(this.context){
@@ -26,7 +41,7 @@ export class StreetSound {
       if(this.context.state!=='running')this.context.resume().catch(()=>{})
       return
     }
-    const c=this.context=new AudioContext({latencyHint:'interactive'})
+    const c=this.context=open()
     const press=c.createDynamicsCompressor()
     this.out=c.createGain();this.out.gain.value=this.volume
     this.out.connect(press).connect(c.destination)
@@ -92,7 +107,8 @@ export class StreetSound {
     src.connect(band).connect(gain);src.start(t);src.stop(t+length)
   }
   dispose(){
-    if(typeof window!=='undefined')for(const name of ['pointerdown','keydown','touchend'])window.removeEventListener(name,this.wake)
-    void this.context?.close().catch(()=>{});this.context=undefined
+    if(typeof window!=='undefined')for(const name of touches)window.removeEventListener(name,this.wake)
+    // The device stays open for the next street. Only this one's output goes.
+    this.out?.disconnect();this.context=this.out=undefined
   }
 }
