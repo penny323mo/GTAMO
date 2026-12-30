@@ -270,6 +270,19 @@ export class StreetPlay{
       if(Math.abs(error)<.09||gap<.1)continue
       const pace=Math.sign(error)*Math.min(error>0?1.5:1,Math.abs(error)*4),step=pace*dt
       if(this.give(n,dx/gap*step,dz/gap*step))this.paces.set(n.id,pace)
+      else if(this.hero.fight&&error>0)this.skirt(n,dx/gap,dz/gap,dt)
+    }
+  }
+  /** Which way round each rival is going past something in the way. */
+  private readonly rounding=new Map<number,number>()
+  /** A car's corner stands between the two: step along it instead of waiting. */
+  private skirt(n:Resident,dx:number,dz:number,dt:number){
+    const step=1.5*dt,first=this.rounding.get(n.id)??(n.id%2?1:-1)
+    for(const side of [first,-first])for(const lean of [.5,0,-.4]){
+      const x=dz*side+dx*lean,z=-dx*side+dz*lean,size=Math.hypot(x,z)
+      if(!this.give(n,x/size*step,z/size*step))continue
+      this.rounding.set(n.id,side);this.paces.set(n.id,1.2)
+      return
     }
   }
   /** Rivals come from different sides instead of standing in one another. */

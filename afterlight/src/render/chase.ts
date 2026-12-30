@@ -201,6 +201,13 @@ export class ChaseCamera {
   // behind a shop column. Prefer a nearby bearing on the same shoulder
   // with both sightlines clear. This is only an orbit request; the regular
   // swept lens, near plane and player framing checks still own the result.
+  /** Lowest part of somebody standing at `y` that this solid may not hide.
+   * Insisting on the feet beside a parked car sends the lens overhead. */
+  private overCars=false
+  private sees(box:Solid,eye:Vec3,at:Vec3,y:number,low:number,high:number,pad:number){
+    if(this.overCars&&box.high-box.low>1&&box.high<=y+1.75)return !intersects(box,eye,at,y+1.25,high,.03)
+    return !intersects(box,eye,at,low,high,pad)
+  }
   private duel(p:Target,other:Readonly<Vec3>,yaw:number,elevation:number,arm:number,
     normal:number,low:number,high:number,radius:number,profile:number,horizontal:number){
     if(!this.nearby.length)return yaw
@@ -215,8 +222,8 @@ export class ChaseCamera {
       if(Math.abs(dx*c-dz*s+.39)+.24>horizontal*.94*depth)return false
       eye.x=p.x-.39*c-range*s;eye.y=y;eye.z=p.z+.39*s-range*c
       for(const box of this.nearby){
-        if(intersects(box,eye,p,low,high,.15)||
-          intersects(box,eye,other,other.y+.04,other.y+1.83,.18)||
+        if(!this.sees(box,eye,p,p.y,low,high,.15)||
+          !this.sees(box,eye,other,other.y,other.y+.04,other.y+1.83,.18)||
           intersects(box,eye,eye,y,y,Math.max(radius,.18)))return false
       }
       for(const box of this.branches)if(intersects(box,eye,eye,y,y,radius))return false
@@ -341,6 +348,7 @@ export class ChaseCamera {
     this.still=resting?this.still+dt:0
     const opponent=manual?undefined:look.opponent
     if(!opponent)this.duelSide=0
+    this.overCars=!!opponent&&!!look.overCars
     const automatic=this.guided&&dt>0&&!opponent
     const settled=automatic&&this.still>.5&&Math.abs(this.arm-this.guideArm)<.001&&
       Math.abs(this.angularSpeed)<.02&&this.arm<=far+.001&&this.arm>=near
@@ -424,7 +432,7 @@ export class ChaseCamera {
          shoulder>.92*tangent*camera.aspect*Math.min(bottom,top)||
          Math.max(Math.abs(low-y)/bottom,Math.abs(high-y)/top)*range/arm>.92*tangent)return false
       for(const box of this.nearby){
-        if(intersects(box,eye,p,low,high,clearance)||
+        if(!this.sees(box,eye,p,p.y,low,high,clearance)||
           settling&&intersects(box,eye,eye,eye.y,eye.y,Math.max(.18,radius))||
           next&&intersects(box,eye,next,low,high,radius)||
           warm&&intersects(box,eye,last,last.y,last.y,radius))return false

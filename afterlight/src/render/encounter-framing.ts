@@ -5,6 +5,8 @@ type Look=Readonly<{yaw:number;pitch:number;dragOrigin?:number;visibleYaw?:numbe
 export type FramedLook=Look&{
   readonly returnTo?:Look
   readonly opponent?:Readonly<Vec3>
+  /** A parked car may hide the fighters up to the chest. */
+  readonly overCars?:boolean
   readonly profile?:number
   readonly resolved?:(bearing:number)=>void
 }
@@ -120,7 +122,7 @@ export class EncounterFraming{
     if(this.manual||!this.grace)this.opponent=undefined
     else if(active)this.opponent=other
     const yaw=look.yaw+this.yaw,pitch=look.pitch+this.pitch
-    if(this.opponent)return {yaw,pitch,opponent:this.opponent,profile:this.profile,resolved:this.resolved}
+    if(this.opponent)return {yaw,pitch,overCars:this.steady,opponent:this.opponent,profile:this.profile,resolved:this.resolved}
     if(!this.yaw&&!this.pitch)return look
     if(this.manual&&look.visibleYaw!==undefined)return {yaw,pitch,dragOrigin:look.dragOrigin,visibleYaw:look.visibleYaw}
     // Ease back to the free view without continually restarting the manual
