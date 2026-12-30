@@ -17,7 +17,7 @@ export type EncounterOptions={
   /** Ticks on the ground, for a resident and for the player. */
   downTicks?:number;heroDownTicks?:number;
   /** Turn a neutral blow to someone beside or behind when nobody is ahead. */
-  replyDamage?:number;allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
+  spacing?:number;replyDamage?:number;allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
 // An actual health transition. The HUD persists a single target, and
 // impactFrame also includes successful blocks. Neither is a damage event.
@@ -94,10 +94,15 @@ class Encounters{
   private readonly stepIn:number
   readonly allRound:boolean
   private readonly replyDamage:number
+  /** Ticks between the starts of two rivals' blows: a group takes turns, so
+   * each one can be read and answered. */
+  private readonly spacing:number
+  private beat=0
   readonly downTicks:number
   readonly heroDownTicks:number
   private readonly damage?:EncounterOptions['onDamage']
-  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false,replyDamage=moves.reply[4]}:EncounterOptions){
+  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false,spacing=0,replyDamage=moves.reply[4]}:EncounterOptions){
+    this.spacing=spacing
     this.replyDamage=replyDamage
     this.allRound=allRound
     this.stepIn=stepIn;this.downTicks=downTicks;this.heroDownTicks=heroDownTicks
@@ -459,12 +464,12 @@ class Encounters{
     return true
   }
   /** Thrown from a motorcycle: down on the road, hurt but never finished by the fall alone. */
-  spill(p:Player,damage:number){
+  spill(p:Player,damage:number,age=16){
     this.cancel()
     this.hud.hp=Math.max(12,Math.round(this.hud.hp-damage));this.quiet=0
     this.move=start('down',p.yaw);this.move.extra=this.heroDownTicks-114
     // Already off balance on leaving the saddle.
-    this.move.age=16
+    this.move.age=age
     this.playerPose=sample(this.move)
     this.say('炒車！',90)
   }
@@ -473,7 +478,8 @@ class Encounters{
   }
   private respond(p:Player){
     // Resolve simultaneous contacts by range, then stable ID, never Map insertion order.
-    let contact:Person|undefined,range=Infinity
+    let contact:Person|undefined,range=Infinity,crowd=0
+    if(this.spacing)for(const q of this.others.values())if(q.hostile)crowd++
     for(const q of this.others.values()){
       const n=q.who,d=distance(n,p)
       if(!q.hostile)continue
@@ -488,7 +494,7 @@ class Encounters{
         q.reply=advance(q.reply)
         if(!q.reply)q.wait=n.tough?22:39
       }else if(q.wait>0)q.wait--
-      else if(d<=moves.reply[3])q.reply=start('reply',bearing(n,p))
+      else if(d<=moves.reply[3]&&(!this.beat||crowd<2)){q.reply=start('reply',bearing(n,p));this.beat=this.spacing}
       const hit=q.reply
       if(!hit||hit.landed)continue
       if(!hit.contact){
@@ -515,6 +521,7 @@ class Encounters{
     const dodge=this.playerPose?.action==='dodge'
     if(this.playerPose?.stage==='active'&&(block||dodge)){
       if(face>=d*.52)this.counter={who:n,left:21}
+      if(this.spacing)this.beat=Math.max(this.beat,this.spacing)
       this.grace=7
       this.say(block?'擋住咗！':'避開咗！',18)
       return
@@ -616,6 +623,7 @@ class Encounters{
     }
     if(this.messageTicks>0)this.messageTicks--
     if(this.grace>0)this.grace--
+    if(this.beat>0)this.beat--
     if(this.habit.left>0)this.habit.left--
     if(this.move){
       const downed=this.move.name==='down'

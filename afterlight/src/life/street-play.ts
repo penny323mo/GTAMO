@@ -95,7 +95,7 @@ export class StreetPlay{
       return this.sight.sight({...a,y},{...b,y})>=Math.hypot(b.x-a.x,b.z-a.z)-.004?d:r
     }}
     this.encounters=createEncounters({physics:over,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise:extendedRise&&!recorded,
-      ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true,replyDamage:9}:{}})
+      ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true,replyDamage:9,spacing:76}:{}})
     this.encounters.paceOf=id=>this.paces.get(id)
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,
@@ -172,6 +172,22 @@ export class StreetPlay{
   private swung=''
   private readonly paces=new Map<number,number>()
   private readonly skid={x:0,z:0}
+  /** The moment between the saddle and the ground. */
+  private tumble?:{time:number;over:boolean;turn:number}
+  get airborne(){return !!this.tumble}
+  private throwOff(dt:number,root:Object3D){
+    const f=this.tumble
+    if(!f)return
+    f.time+=dt
+    const long=f.over?.62:.34,t=f.time/long
+    if(t>=1||!this.encounters.playerPose){this.tumble=undefined;root.rotation.x=0;return}
+    if(!f.over){root.position.y+=.5*(1-t*t);return}
+    // Turn about the waist, which itself flies in an arc and comes down.
+    const a=Math.PI*2*t*t*(3-2*t),h=.95-.75*t,yaw=root.rotation.y,back=-h*Math.sin(a)
+    root.rotation.order='YXZ';root.rotation.x=a
+    root.position.x+=Math.sin(yaw)*back;root.position.z+=Math.cos(yaw)*back
+    root.position.y+=h*(1-Math.cos(a))+.35*(1-t)+1.1*t*(1-t)
+  }
   /** A hard blow throws a rider off. A car's body and belt hold its driver. */
   private unseat(drive:Motor){
     const blow=drive.shock
@@ -180,8 +196,11 @@ export class StreetPlay{
     const p=this.player,s=Math.sin(drive.yaw),k=Math.cos(drive.yaw),speed=drive.speed
     drive.speed=0;drive.toppled=drive.steer>0?1:-1
     if(!this.fleet.exit(drive)){drive.speed=speed;drive.toppled=0;return false}
+    // Over the handlebars where there is room, else straight down off the seat.
+    const from={x:p.x,y:p.y+1,z:p.z},ahead={x:p.x+s*3.2,y:p.y+1,z:p.z+k*3.2}
+    this.tumble={time:0,over:this.sight.sight(from,ahead)>=3.19,turn:Math.atan2(Math.sin(drive.yaw-p.yaw),Math.cos(drive.yaw-p.yaw))}
     this.skid.x=s*Math.min(7,blow*.55);this.skid.z=k*Math.min(7,blow*.55)
-    this.encounters.spill(p,Math.min(60,(blow-4)*4))
+    this.encounters.spill(p,Math.min(60,(blow-4)*4),this.tumble.over?30:24)
     this.jolt=1
     return true
   }
@@ -618,6 +637,7 @@ export class StreetPlay{
     }
     const pose=this.encounters.playerPose
     root.rotation.y=this.action.yaw??this.encounters.turns.hero??pose?.yaw??this.player.yaw
+    this.throwOff(dt,root)
     // Carry the fists between blows only on the same live engagement.
     // No guard input or playerPose is manufactured for the damage sweep.
     const who=this.threat?.who

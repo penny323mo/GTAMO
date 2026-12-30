@@ -183,6 +183,7 @@ class Game {
   framing=new EncounterFraming()
   private standing=new StandingCars()
   carCamera=new MotorCamera()
+  private lying=0
   private fovLift=0
   support=new VehicleSupport()
   private dynamics=profile.vehicle
@@ -737,6 +738,10 @@ class Game {
     }else if(!this.chase.safe){
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
     }
+    // Look down at a hero lying in the road, not over them.
+    const lying=!lab&&!driving&&!this.play?.airborne&&this.play?.encounters.playerPose?.action==='down'?1:0
+    this.lying+=(lying-this.lying)*(1-Math.exp(-Math.min(.1,elapsed)*4.5))
+    if(!driving&&this.lying>.01){camera.lookAt(this.focus.x,this.focus.y-.95*this.lying,this.focus.z);camera.updateMatrixWorld()}
     const jolt=this.play?.jolt??0
     if(jolt>.02){
       // A blow is felt for a third of a second, then the view is still again.

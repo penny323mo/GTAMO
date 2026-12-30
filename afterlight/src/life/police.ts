@@ -50,15 +50,20 @@ export class Police{
   /** Most stars this moment allows. Nobody comes while a staged fight is on,
    * and one patient unit at most before the pursuit the story asks for. */
   ceiling=3
+  /** One pile-up is one call: a new star needs a little time after the last,
+   * unless an officer is the one hurt. */
+  private fresh=0
   report(offence:Offence,at:Suspect){
     if(!this.ceiling)return
     this.points+=heat[offence]
+    if(this.fresh>0&&offence!=='officer'){this.points=Math.min(.7,this.points);this.hidden=0;return}
     if(this.points>=1){this.points-=1;this.want(this.stars+1,at)}
   }
   /** `grace` is how long before the first car sets out. */
   want(stars:number,at:Suspect,grace=1.2){
     const before=this.stars
     this.stars=Math.min(this.ceiling,Math.max(this.stars,stars))
+    if(this.stars>before)this.fresh=9
     if(!before&&this.stars){this.dispatch=grace;this.tip=12.8+grace}
     this.hidden=0;Object.assign(this.orders.at,this.copy(at))
   }
@@ -67,7 +72,7 @@ export class Police{
   step(dt:number,me:Suspect,view:number){
     const sim=this.world.traffic
     if(!sim)return
-    this.points=Math.max(0,this.points-dt*.012)
+    this.points=Math.max(0,this.points-dt*.012);this.fresh=Math.max(0,this.fresh-dt)
     if(this.stars>this.ceiling&&!this.busted){this.stars=this.ceiling;if(!this.stars)this.calls=this.points=this.grip=0}
     if(!this.stars){this.disperse(sim,me);return}
     const eyes=[...this.cars.filter(c=>!c.gone).map(c=>({p:c,range:62})),...this.officers.filter(o=>!o.who.beaten).map(o=>({p:o.who,range:32}))]
@@ -182,6 +187,6 @@ export class Police{
     const sim=this.world.traffic
     if(sim){for(const c of [...this.cars])this.dismiss(sim,c)}
     this.cars.length=this.officers.length=0
-    this.stars=this.points=this.grip=this.hidden=this.calls=this.reel=0;this.pin.x=Infinity;this.busted=this.custody=false
+    this.fresh=this.stars=this.points=this.grip=this.hidden=this.calls=this.reel=0;this.pin.x=Infinity;this.busted=this.custody=false
   }
 }

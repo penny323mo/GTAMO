@@ -202,3 +202,28 @@ test('no patrol breaks into a staged fight, and before the pursuit one patient c
   police.ceiling=0;police.step(1/30,me,0);assert.equal(police.stars,0);assert.equal(police.busted,false)
   police.ceiling=3;police.want(2,me);assert.equal(police.stars,2)
 })
+test('three rivals take turns, so every blow can be read',()=>{
+  const sight=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),player={x:0,y:0,z:0,yaw:0,speed:0,driving:false}
+  const bout=spacing=>{
+    const e=createEncounters({physics:{sight},replyDamage:9,spacing}),three=[0,1,2].map(i=>new Actor(7+i,2,{x:Math.sin(i*.7-.7),z:Math.cos(i*.7-.7),yaw:Math.PI},()=>true))
+    for(const who of three)assert.ok(e.provoke(player,who))
+    const starts=[];let up=new Set()
+    for(let k=0;k<900&&e.hud.hp;k++){
+      e.step(1/60,player,three)
+      const now=new Set([...e.poses].filter(([,p])=>p.stage==='windup'&&p.action!=='guard').map(([id])=>id))
+      for(const id of now)if(!up.has(id))starts.push(k)
+      up=now
+    }
+    return {hp:e.hud.hp,gap:Math.min(...starts.slice(1).map((v,i)=>v-starts[i])),n:starts.length}
+  }
+  const together=bout(0),turns=bout(76)
+  assert.ok(turns.n>=7,'they still press the attack '+turns.n);assert.ok(turns.gap>=74,'gap '+turns.gap);assert.ok(together.gap<40)
+})
+test('a pile-up earns one star at a time, but hurting an officer counts at once',()=>{
+  const sim=grid(),p=force(sim),me=suspect()
+  for(let i=0;i<4;i++)p.report('knockdown',me)
+  assert.equal(p.stars,1)
+  p.report('officer',me);assert.equal(p.stars,2)
+  for(let i=0;i<10*30;i++)p.step(1/30,me,0)
+  p.report('knockdown',me);assert.equal(p.stars,3)
+})

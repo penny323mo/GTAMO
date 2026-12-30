@@ -43,3 +43,24 @@ test('a fast motorcycle that hits a wall throws its rider, who gets up beside it
 test('a gentle bump and a car crash leave the driver seated',t=>{
  assert.ok(ride(t,'scooter',4).drive);assert.ok(ride(t,'car',14).drive)
 })
+test('with room ahead the rider goes over the handlebars, and lands level on the road',t=>{
+ const world=new Physics();world.replace([])
+ const parked=createParked([{x:0,z:0,yaw:0,kind:'scooter',seed:441}])
+ const player=new Walker(world,1.15,0),scene=new Group(),hero=createPerson({variant:0});hero.fight=()=>false
+ const life=new StreetLife(scene,[]),play=new StreetPlay(world,player,life,hero,scene,()=>false,()=>{})
+ play.fleet=new StreetFleet(world,player,hero.root,scene,[],parked,()=>world.replace([...parked.colliders]))
+ scene.add(hero.root);t.after(()=>{play.dispose();hero.dispose();parked.dispose();world.dispose()})
+ const keys={yaw:0,pitch:.1,forward:0,right:0,down:()=>false,take:()=>false,reset(){}}
+ player.yaw=-Math.PI/2
+ let drive=play.fleet.board(play.fleet.nearest());assert.ok(drive);drive.speed=11;drive.shock=12
+ let tilt=0,high=0,z=0
+ for(let i=0;i<90;i++){
+  drive=play.input(keys,drive);play.advance(1/60,drive,[]);if(drive)continue
+  hero.root.position.set(player.x,player.y,player.z);hero.root.rotation.y=player.yaw
+  play.pose(1/60,hero.root)
+  tilt=Math.max(tilt,hero.root.rotation.x);high=Math.max(high,hero.root.position.y-player.y);z=player.z
+  assert.ok(hero.root.position.y>player.y-.02,'under the road')
+ }
+ assert.equal(drive,undefined);assert.ok(tilt>5,'turned over');assert.ok(high>1&&high<3);assert.ok(z>1)
+ assert.equal(hero.root.rotation.x,0);assert.equal(hero.root.position.y,player.y)
+})
