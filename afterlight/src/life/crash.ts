@@ -59,7 +59,7 @@ export function collide(a:Body&Bodywork&{ride?:AxleBody},b:Body&{knock?:Knock},n
 }
 /** Damage to the player's own bodywork, less for a light opponent. */
 export function hurt(a:Bodywork,crash:Crash){
-  return applyImpact(a,crash.closing*(crash.kind==='bike'?.5:crash.kind==='car'?.82:1))
+  return applyImpact(a,crash.closing*(crash.kind==='bike'?.65:crash.kind==='car'?.82:1))
 }
 
 /** Slide to rest. Tyres roll more easily than they skid sideways. True while

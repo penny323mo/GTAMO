@@ -506,7 +506,7 @@ export class TrafficCar implements Pose {
     }
     this.holdForExit(player,fleet,parked)
     for(const leader of fleet) {
-      if(leader===this)continue
+      if(leader===this||lies(leader))continue
       if(leader.lane!==this.lane){this.yieldAlongPath(leader);continue}
       const ahead=this.ahead(leader.offset)
       if(ahead<0 || ahead>46)continue
@@ -861,6 +861,8 @@ function vehicleAcross(parked:readonly ParkedVehicle[],player:RoadUser,x:number,
   return false
 }
 
+/** Down on its side and no longer sliding. */
+const lies=(c:TrafficCar)=>!!c.knock?.fallen&&!c.knock.vx&&!c.knock.vz&&!c.knock.spin
 const nearest=(r:WalkPlan,p:Position)=>{
   const t=clamp((p.x-r.x)*r.ux+(p.z-r.z)*r.uz,0,r.length)
   return Math.hypot(r.x+r.ux*t-p.x,r.z+r.uz*t-p.z)
@@ -1628,13 +1630,15 @@ export class Traffic {
       }
       return true
     }
-    car.speed=0;car.stoppedFor='vehicle'
     const n=car.knock!,rolling=!!(n.vx||n.vz||n.spin)
     const waiting=slide(car,dt,free)
     // At rest it belongs to the nearest stretch of its lane again.
     if(rolling&&!(n.vx||n.vz||n.spin))this.anchor(car)
+    // Hold still only until the driver is fit to go, or the car would never
+    // gain more than a single tick of speed.
+    if(!waiting&&recoverable(n))return false
+    car.speed=0;car.stoppedFor='vehicle'
     if(waiting)return true
-    if(recoverable(car.knock!))return false
     const far=Math.hypot(car.x-this.focus.x,car.z-this.focus.z)
     if(far>70&&n.age>8||far>38&&n.age>45){
       this.cars.splice(this.cars.indexOf(car),1)
@@ -1914,12 +1918,19 @@ export class Traffic {
     return true
   }
 
+  /** Everything standing in the road that a driver goes round, including a
+   * motorcycle left lying after a crash. */
+  private around():readonly ParkedVehicle[]{
+    const down=this.cars.filter(lies)
+    return down.length?[...this.parked,...down]:this.parked
+  }
   setParked(vehicles:readonly ParkedVehicle[]) {
     this.parked=vehicles
+    const around=this.around()
     for(const car of this.cars){
       if(car.free)continue
       car.lane.place(car)
-      car.parkClearance(vehicles,car.distance===0?1:.02)
+      car.parkClearance(lies(car)?vehicles:around,car.distance===0?1:.02)
     }
   }
 
@@ -1956,9 +1967,10 @@ export class Traffic {
       }
       for(const car of this.cars)car.junctionGap=Infinity
       arbitrate(this.junctions)
+      const around=this.around()
       for(const car of [...this.cars]){
         if(car.knock&&!car.free&&this.reel(car,dt/n))continue
-        car.advance(dt/n,player,this.people,this.cars,this.parked)
+        car.advance(dt/n,player,this.people,this.cars,around)
       }
     }
   }
