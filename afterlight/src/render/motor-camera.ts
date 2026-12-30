@@ -12,6 +12,7 @@ import {nearSolids,indexSolids,intersects,type Solid} from './chase.ts'
 type Car=Pick<Motor,'x'|'y'|'z'|'yaw'|'speed'|'kind'|'length'|'width'>
 type Look={yaw:number;pitch:number;chassis?:boolean;reverseHeld?:boolean}
 const empty:Obstacle[]=[]
+const nearby=[0,.02,-.02,.045,-.045,.08,-.08,.13,-.13,.2,-.2,.3,-.3,.42,.56,.72,.9]
 const angles=[0,.09,-.09,.21,-.21,.38,-.38,.58,-.58,.84,-.84,1.17,-1.17,1.55,-1.55,2.1,-2.1,2.7,-2.7,Math.PI]
 
 type Passing=Pick<Car,'x'|'y'|'z'|'kind'|'yaw'|'speed'>
@@ -214,7 +215,13 @@ export class MotorCamera{
   }
   private rear?:RearScreen
   safe=false
-  reset(){this.rear?.clear();this.rear=undefined;this.restoreZoom();this.reversePitch=0;this.reverseLead=0;this.rollback=0;this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
+  /** Cars are on the bumper for good: once raised, stay up rather than nod with every gap. */
+  chased=false
+  private calm=0
+  /** Room left between the boom and the shortest one that still frames the car. */
+  private slack=Infinity
+  private climb=0
+  reset(){this.slack=Infinity;this.climb=0;this.rear?.clear();this.rear=undefined;this.restoreZoom();this.reversePitch=0;this.reverseLead=0;this.rollback=0;this.lift=0;this.arm=0;this.safe=false;this.items=undefined;this.x=Infinity}
   private select(items:readonly Obstacle[],extra:readonly Obstacle[],v:Car){
     if(this.items!==items||this.extra!==extra){
       if(this.items!==items)this.crowns=indexSolids(leafBounds(items))
@@ -291,7 +298,11 @@ export class MotorCamera{
     const far=saloon?rest+.45*parking+tailDepth*(ratio-1)*(1-parking):
       base+speed*1.4+backing*(1.26+.19*v.length)
     const roof=parking>.0001?parkingRoof(this.near,v,yaw)*parking:0
-    const wantTilt=clamp(look.pitch+.155+this.reversePitch+.07*roof,.105,1.035)
+    // Rise early while a wall closes in behind. Waiting until the boom has
+    // no room left forces a cut of a couple of metres.
+    if(saloon&&warm&&v.speed<-.3)this.climb=clamp(this.climb+clamp((1.5-this.slack)*1.6,-.35,1.2)*dt,0,.85)
+    else this.climb=warm?v.speed>.3?Math.max(0,this.climb-.5*dt):this.climb:0
+    const wantTilt=clamp(look.pitch+.155+this.reversePitch+.07*roof+this.climb,.105,1.035)
     const nominal=this.pitch-this.lift
     const requested=warm?nominal+clamp(wantTilt-nominal,-2.35*dt,2.35*dt):wantTilt
     const covered=look.chassis?shelter(this.deck,v,yaw,far):0
@@ -340,6 +351,7 @@ export class MotorCamera{
           normalMin=Math.max(normalMin,margin+projection)
         }
       }
+      const min0=min
       if(soft)min=Math.max(min,this.arm-dt*3.2)
       // Preserve the projected body bounds when the low arc needs a longer arm.
       if(covered&&max<far)max=Math.min(far,Math.max(max,min+.035))
@@ -380,6 +392,7 @@ export class MotorCamera{
           camera.updateProjectionMatrix()
         }
       }else this.restoreZoom()
+      this.slack=arm<max-1e-6?arm-min0:Infinity
       this.arm=arm;this.yaw=a;this.pitch=elevation
       const ahead=lead*(1-shade-covered)
       focus.set(v.x+ahead*sn*range,v.y+aim-ahead*rise,v.z+ahead*cs*range);old.copy(eye)
@@ -396,7 +409,9 @@ export class MotorCamera{
     if(traffic?.length||this.lift){
       const target=Math.max(0,Math.min(cap,trafficPitch(traffic??[],v,yaw,reach,aim,tilt,screen))-tilt)*(1-covered)
       const smooth=(target-this.lift)*(1-Math.exp(-dt*11))
-      const lift=warm?Math.min((1-covered)*(1.035-tilt),this.lift+clamp(smooth,-.74*dt,1.27*dt)):target
+      this.calm=target<this.lift-.02?this.calm+dt:0
+      const ease=!this.chased?.74:this.calm<3.2?0:.14
+      const lift=warm?Math.min((1-covered)*(1.035-tilt),this.lift+clamp(smooth,-ease*dt,1.27*dt)):target
       if(lift>.0001&&attempt(yaw,tilt+lift,reach,warm,true)){
         this.lift=lift;this.safe=true;return
       }
@@ -420,6 +435,12 @@ export class MotorCamera{
     // For an offset fallback, solve from the requested angle. Feeding the
     // last emergency pitch into the scan can create the same loop to one side.
     const fallback=look.chassis&&!covered?wantTilt:tilt
+    // Boxed in against a wall the low view fails every frame. Take the clear
+    // elevation nearest to the last one, or the lens hops between fixed steps.
+    if(warm&&look.chassis){
+      const from=this.pitch
+      for(const step of nearby)if(from+step>=.105&&from+step<=1.29&&attempt(yaw,from+step,Math.max(reach,far))){this.safe=true;return}
+    }
     for(const offset of angles)for(const e of [fallback,.22,.5,.73,.96,1.29]){
       if(attempt(yaw+offset,e,Math.max(reach,far))){this.safe=true;return}
     }
