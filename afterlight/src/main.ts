@@ -229,6 +229,7 @@ class Game {
     this.session=session
     this.hero=hero
     this.player.strideVault=vaultMode==='stride'
+    if(!lab){this.player.lift=4.6;this.player.crouch=.1}
     const motion=profile.motion
     if(isLocomotionMode(motion))hero.setLocomotion(motion)
     this.fitPerson()

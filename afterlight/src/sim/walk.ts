@@ -29,6 +29,11 @@ export class Walker {
   x:number;z:number;y=0;yaw=Math.PI/2; speed=0; ground=0
   action:PersonAction='idle';phase=0
   private vx=0;private vz=0;private vy=0
+  /** Upward speed of a jump, and seconds spent bending the knees before one from a stand. */
+  lift=5.7;crouch=0
+  private bend=0
+  /** How far down into the crouch, 0 to 1. */
+  get coil(){return this.crouch&&this.bend>0?1-this.bend/this.crouch:0}
   readonly travel=new GroundTravel()
   private movingInput=false
   private grace=0;private buffered=0
@@ -70,7 +75,7 @@ export class Walker {
   place(x:number,z:number,y=0){
     this.travel.reset()
     this.lowerGround=undefined
-    this.x=x;this.z=z;this.ground=this.y=y;this.movingInput=this.jumping=false
+    this.x=x;this.z=z;this.ground=this.y=y;this.bend=0;this.movingInput=this.jumping=false
     this.grace=this.buffered=0
     this.vx=this.vy=this.vz=this.speed=this.phase=0;this.vault=undefined;this.action='idle'
   }
@@ -166,8 +171,13 @@ export class Walker {
         const landing=plan?{x:this.x+Math.sin(heading)*rail.dist,y:floor,z:this.z+Math.cos(heading)*rail.dist,seconds:plan.duration}:undefined
         this.vault={...rail,age:0,angle:heading,plan,landing}
       }
-      else this.vy=5.7
+      else if(this.crouch&&grounded&&this.speed<1.2)this.bend||=this.crouch
+      else this.vy=this.lift
       this.grace=this.buffered=0
+    }
+    else if(this.bend>0){
+      if(this.vault||!grounded)this.bend=0
+      else if((this.bend-=dt)<=0){this.bend=0;this.vy=this.lift}
     }
     if(this.vault){
       const v=this.vault
@@ -272,6 +282,6 @@ export class Walker {
     const runThreshold=this.action==='run'?2.85:3
     const reversing=this.travel.anchor?.event?.kind==='reverse'||direct&&this.movingInput&&this.speed>.001&&Math.hypot(this.vx,this.vz)<.1
     this.action=this.y>this.ground+.01?'jump':this.speed>runThreshold?'run':this.speed>.1||reversing?'walk':'idle'
-    this.phase=this.action==='jump'?clamp((5.7-this.vy)/11.4,0,1):0
+    this.phase=this.action==='jump'?clamp((this.lift-this.vy)/(2*this.lift),0,1):0
   }
 }

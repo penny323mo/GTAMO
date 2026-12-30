@@ -236,6 +236,11 @@ export class StreetPlay{
       }
     }
     this.heroPace=0
+    // A blow that was read: the arms are beaten aside and the feet go back with them.
+    if(e.stopped){
+      const s=e.stopped,d=Math.hypot(s.x,s.z)||1;e.stopped=undefined
+      this.knocked={x:s.x/d,z:s.z/d,left:.32};this.jolt=Math.max(this.jolt,.34);this.halt=3
+    }
     const blow=this.knocked
     if(blow){
       const step=blow.left*(1-Math.exp(-dt*6.5))
@@ -735,7 +740,7 @@ export class StreetPlay{
     // in the hands, the solved pose stands in.
     if(this.hero.fight&&!this.action.carry&&!this.action.throwing&&pose?.action!=='talk'){
       const input={pose,pace:this.heroPace,alert:alert||!pose&&this.guardUp>0&&this.player.speed<.4,downSeconds:this.encounters.heroDownTicks/60,
-        leap:this.player.action==='jump'?{phase:this.player.phase,speed:this.player.speed}:undefined,moving:this.player.speed>.4}
+        leap:this.player.action==='jump'?{phase:this.player.phase,speed:this.player.speed}:this.player.coil>0?{phase:this.player.coil-1,speed:0}:undefined,moving:this.player.speed>.4}
       if(this.hero.fight(dt,input)){this.overlay.apply(dt,undefined,undefined,false);this.hero.fight(0,input);return}
     }
     this.overlay.apply(dt,pose,this.action.carry,alert)

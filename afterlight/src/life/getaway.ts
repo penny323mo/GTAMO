@@ -23,6 +23,9 @@ export class Getaway{
   private gap=30
   /** Seconds of being followed. A long pursuit wears any driver down. */
   private hunted=0
+  /** Seconds the pursuer has been standing still. */
+  private waiting=0
+  private readonly stood={x:Infinity,z:0}
   /** Where the car last got away from, and for how long it has only shuffled about since. */
   private pen={x:Infinity,z:Infinity,time:0}
   constructor(world:World){
@@ -89,17 +92,21 @@ export class Getaway{
     this.gap=Math.hypot(c.x-me.x,c.z-me.z)
     const d=Math.min(1,this.world.damage(c))
     if(d>this.worn){this.nerve-=Math.max(.16,(d-this.worn)*1.4);this.worn=d}
-    if(me.driving&&this.gap<17)this.nerve-=dt/42
-    if(me.driving&&this.gap<150&&(this.hunted+=dt)>65)this.nerve-=dt/85
+    this.waiting+=dt
+    if(me.driving&&Math.hypot(me.x-this.stood.x,me.z-this.stood.z)>5){this.stood.x=me.x;this.stood.z=me.z;this.waiting=0}
+    // Someone who has given up following frightens nobody.
+    const after=me.driving&&this.waiting<6
+    if(after&&this.gap<17)this.nerve-=dt/42
+    if(after&&this.gap<150&&(this.hunted+=dt)>65)this.nerve-=dt/85
     // Boxed in for good, whether by the player or by the street.
-    if(c.stalled>5)this.nerve-=dt/3
+    if(c.stalled>5&&(after||this.gap<45))this.nerve-=dt/3
     if(this.nerve<=0){this.nerve=0;c.parkedUp=true;return}
     if(Math.hypot(c.x-this.pen.x,c.z-this.pen.z)>14)this.pen={x:c.x,z:c.z,time:0}
     else this.pen.time+=dt
     if(this.pen.time>4.5&&this.gap>30&&!this.world.clear(me,c)&&this.reroute(sim,me))return
     // In plain view it has simply run into a jam, and that is the end of it.
-    if(this.pen.time>9)this.nerve-=dt/3
-    this.adrift=this.gap>lostAt?this.adrift+dt:0
+    if(this.pen.time>9&&(after||this.gap<45))this.nerve-=dt/3
+    this.adrift=this.gap>lostAt||!after&&this.waiting>20&&this.gap>60?this.adrift+dt:0
     this.pick-=dt
     const at=this.orders.at
     if(this.pick<=0&&(Math.hypot(at.x-c.x,at.z-c.z)<48||c.stalled>2)){
@@ -110,6 +117,6 @@ export class Getaway{
   }
   clear(){
     if(this.car)this.world.traffic?.leave(this.car)
-    this.car=undefined;this.nerve=1;this.adrift=this.worn=this.pick=0;this.pen.x=Infinity;this.gap=30;this.hunted=0
+    this.car=undefined;this.nerve=1;this.adrift=this.worn=this.pick=0;this.pen.x=Infinity;this.gap=30;this.hunted=this.waiting=0
   }
 }

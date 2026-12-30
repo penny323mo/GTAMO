@@ -13,7 +13,7 @@ export const failures:Record<Failure,readonly [title:string,why:string]>={
   late:['遲到','最後一班船已經開走。']
 }
 /** Seconds to bring the parcel to the pier once the pursuit is over. */
-export const lastBoat=200
+export const lastBoat=110
 const forecourt={x:-473,z:-272,yaw:.835},depot={x:-567,z:47.4,yaw:1.57}
 export const stages:readonly Stage[]=[
   {id:'meet',goal:'meet',task:'搵阿澄傾偈',at:{x:-462.2,z:-267.2},from:forecourt,car:true,lines:[

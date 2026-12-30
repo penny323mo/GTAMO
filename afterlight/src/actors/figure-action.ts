@@ -14,7 +14,8 @@ export type ActionInput={
   /** Length of a knockdown in this simulation, seconds. */
   downSeconds?:number
   variant?:number
-  /** Off the ground: share of the flight done, and the speed over it. */
+  /** Off the ground: share of the flight done, and the speed over it.
+   * From -1 to 0 the knees are still bending for it. */
   leap?:{phase:number;speed:number}
   moving?:boolean
   /** An opponent telegraphs; the player's own blow leaves at once. */
@@ -77,6 +78,10 @@ export class FigureAction{
   /** How far a blow has thrown the arms out of the guard. */
   private readonly loose=new Give()
   private readonly arms:number[]
+  private readonly legs:number[]
+  /** The low point of the crouch before the recorded jump, and how much of it is folded into the flight. */
+  private readonly deepest:number
+  private tuck=0
   private readonly spine:number[]
   private readonly curl:{bone:Bone;turn:Quaternion;rest:Quaternion}[]
   constructor(set:MotionSet,part:Part){
@@ -85,6 +90,11 @@ export class FigureAction{
     this.rotation=blank();this.from=blank()
     this.spine=['Spine','Spine1','Spine2','Neck','Head'].map(n=>set.bones.indexOf(n))
     this.arms=['LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand'].map(n=>set.bones.indexOf(n))
+    this.legs=['LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot'].map(n=>set.bones.indexOf(n))
+    const jump=set.clips.get('leap') as ActionClip|undefined;let low=0
+    if(jump?.air)for(let i=1,size=3+set.body*4;i/(jump.frames-1)*jump.seconds<jump.air[0];i++)
+      if(set.data[jump.at+i*size+1]<set.data[jump.at+low*size+1])low=i
+    this.deepest=jump?low/(jump.frames-1)*jump.seconds:0
     this.curl=part.bones.slice(set.body).map(bone=>{
       const side=bone.name.startsWith('Left')?-1:1,thumb=bone.name.includes('Thumb')
       const turn=thumb?new Quaternion().setFromAxisAngle(new Vector3(.3,-.7*side,0).normalize(),.5):new Quaternion().setFromAxisAngle(z,side*1.35)
@@ -104,7 +114,9 @@ export class FigureAction{
       const id=input.leap.speed>1.6?'leap_run':'leap'
       const use=this.clip==='leap'||this.clip==='leap_run'?this.clip:id,c=this.get(use),[a,b]=c.air!
       this.last=undefined
-      return {id:use,at:a+(b-a)*input.leap.phase,fade:.08}
+      const t=input.leap.phase
+      this.tuck=t>0?Math.sqrt(Math.sin(Math.PI*Math.min(1,t*1.08))):0
+      return {id:use,at:t<0?Math.max(0,this.deepest-.05+(a-this.deepest)*(1+t)*.5):a+(b-a)*t,fade:.08}
     }
     if(this.landing>0&&!p)return {id:'leap',at:Math.min(this.get('leap').seconds,this.at+dt),fade:.08}
     const fresh=p&&(p.action!==this.last?.action||p.phase<this.last.phase-1e-6)
@@ -204,8 +216,15 @@ export class FigureAction{
     }
     this.pitch.step(dt,11,.5);this.twist.step(dt,11,.55);this.back.step(dt,8,.7);this.loose.step(dt,9,.95)
     this.fling()
+    if(input.leap&&this.tuck>0)this.fold()
     this.write()
     return this.weight
+  }
+  /** Knees come up under the body at the top of a jump, as deep as they bent for the take-off. */
+  private fold(){
+    const {data,body}=this.set,c=this.get('leap'),at=c.at+Math.round(this.deepest/c.seconds*(c.frames-1))*(3+body*4)+3
+    for(const [i,j] of this.legs.entries())if(j>=0)
+      this.rotation[j].slerp(q.set(data[at+j*4],data[at+j*4+1],data[at+j*4+2],data[at+j*4+3]).normalize(),this.tuck*(i<3?1:.72))
   }
   /** The arms go where a falling man's went, and come back to the guard. */
   private fling(){

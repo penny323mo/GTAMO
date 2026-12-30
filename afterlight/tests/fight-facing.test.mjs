@@ -107,3 +107,9 @@ test('opponents step out from between the camera and the player',t=>{
  for(let i=0;i<900;i++){f.tick();if(i>240&&hidden())late++}
  assert.ok(late<130,`in the way for ${late} of 660 frames`)
 })
+test('the ringleader outlasts any one of his men by far and answers a long combination',t=>{
+ const man=bout(t,['KeyF','KeyF','KeyG']),chief=bout(t,['KeyF','KeyF','KeyG'],{tough:true}),mash=bout(t,['KeyF'],{tough:true})
+ assert.ok(chief.ticks>man.ticks*2.2,`${chief.ticks} against ${man.ticks}`);assert.ok(chief.ticks>600,'down after '+chief.ticks/60)
+ assert.ok(chief.parries>=2);assert.ok(chief.taken>man.taken);assert.ok(mash.falls||mash.ticks>chief.ticks||mash.taken>chief.taken)
+ t.diagnostic(JSON.stringify({man,chief,mash}))
+})

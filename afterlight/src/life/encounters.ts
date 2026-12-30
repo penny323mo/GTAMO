@@ -274,7 +274,7 @@ class Encounters{
   private hurt(p:Player,n:Person,damage:number,kind:HitKind,point?:Vec3){
     const old=this.others.get(n.id)
     if(old?.hp===0)return
-    if(n.tough&&this.allRound)damage=Math.round(damage*.62)
+    if(n.tough&&this.allRound){damage=Math.round(damage*.34);this.taken++}
     const hp=Math.max(0,(old?.hp??health)-damage)
     const state:ResidentState={who:n,hp,hostile:hp>0&&distance(p,n)<=4.8,hurt:0,stun:damage>=22?24:17,
       quiet:0,yaw:bearing(n,p),apart:0,wait:0,
@@ -455,21 +455,30 @@ class Encounters{
       // A late hit gets the same first contact pose. A windup cue by
       // itself must never trigger the follow-through on a miss.
       if(m.contact)m.contact.impactPhase=this.playerPose.phase
-      if((m.name==='strike'||m.name==='kick')&&this.parried(n,m.name))return
+      if((m.name==='strike'||m.name==='kick')&&this.parried(p,n,m.name))return
       if(m.name==='strike'||m.name==='kick'||m.name==='counter')this.hurt(p,n,moves[m.name][4],m.name)
     }else if(m.age===moves[m.name][0]+moves[m.name][1]-1)this.say('距離唔啱，今次打空咗。')
   }
+  /** Blows the ringleader has taken without an answer. */
+  private taken=0
   private habit:{kind?:'strike'|'kick';run:number;left:number}={run:0,left:0}
   /** An opponent who has seen the same blow several times running stops the next one
    * and answers it. A change of attack, or catching them mid-swing, gets through. */
-  private parried(n:Person,kind:'strike'|'kick'){
+  /** The way the hero is thrown back by a blow that was read, once. */
+  stopped?:{x:number;z:number}
+  private parried(p:Player,n:Person,kind:'strike'|'kick'){
     if(!this.allRound)return false
     const h=this.habit,q=this.others.get(n.id)
     h.run=h.kind===kind&&h.left>0?h.run+1:1;h.kind=kind;h.left=150
-    if(!q?.hostile||q.hp===0||h.run<=(n.tough?2:3)||q.reply&&q.reply.age>=17)return false
-    q.parry=20;q.hurt=q.stun;q.reply=undefined;q.wait=n.tough?6:11
+    // He does not stand still for a whole combination.
+    const shrug=!!n.tough&&this.taken>=3
+    if(!q?.hostile||q.hp===0||!shrug&&h.run<=(n.tough?2:3)||q.reply&&q.reply.age>=17)return false
+    if(n.tough)this.taken=0
+    q.parry=20;q.hurt=q.stun;q.reply=undefined;q.wait=n.tough?4:6
+    this.stopped={x:p.x-n.x,z:p.z-n.z}
     this.last=undefined;this.buffered=undefined;this.impactFrame=true
-    this.say(kind==='strike'?'佢睇穿咗你嘅拳，踢腿破佢！':'佢避到你嘅腳，轉用出拳！',50)
+    if(shrug&&h.run<=2)this.say('佢頂住咗！小心反擊！',50)
+    else this.say(kind==='strike'?'佢睇穿咗你嘅拳，踢腿破佢！':'佢避到你嘅腳，轉用出拳！',50)
     return true
   }
   /** Thrown from a motorcycle: down on the road, hurt but never finished by the fall alone. */
@@ -504,7 +513,7 @@ class Encounters{
         else q.reply=advance(q.reply)
         // The second of a pair leaves as the first comes back.
         if(q.reply?.more&&q.reply.age>=36){q.reply=start('reply',bearing(n,p));q.reply.age=9;q.reply.offbeat=true}
-        if(!q.reply)q.wait=n.tough?22:39
+        if(!q.reply)q.wait=n.tough?15:39
       }else if(q.wait>0)q.wait--
       else if(d<=moves.reply[3]&&(!this.beat||crowd<2)){
         const m=q.reply=start('reply',bearing(n,p));this.beat=this.spacing

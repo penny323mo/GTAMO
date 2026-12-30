@@ -313,3 +313,9 @@ test('a driver who keeps the getaway car in sight without ever reaching it still
     assert.ok(t>60&&t<165,'after '+t);run.clear()
   }
 })
+test('parking up does not win the chase: the robber gets away instead',()=>{
+  const sim=grid(),me={x:120,y:0,z:118,yaw:0,speed:0,driving:true}
+  const run=new Getaway({traffic:sim,open:()=>true,clear:()=>false,damage:()=>0,ram(){}});assert.ok(run.start(me))
+  let t=0;for(;t<150&&!run.stopped&&!run.lost;t+=1/60){sim.step(1/60,{...me,x:-999,z:-999});run.step(1/60,me)}
+  assert.ok(!run.stopped,'gave up by itself after '+t);assert.ok(run.lost)
+})
