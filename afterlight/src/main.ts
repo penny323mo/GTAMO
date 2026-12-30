@@ -1,3 +1,4 @@
+import {stand} from './actors/stand.ts'
 import './ui/style.css'
 import './ui/portrait.css'
 import './ui/creator.css'
@@ -678,7 +679,7 @@ class Game {
   private poseWalker=()=>{
     if(this.drive)return
     const p=this.player,root=this.hero.root
-    root.position.set(p.x,p.y,p.z);root.rotation.y=this.exiting?p.yaw:this.play?.groundYaw??p.yaw
+    root.position.set(p.x,p.y,p.z);stand(root,this.exiting?p.yaw:this.play?.groundYaw??p.yaw)
     this.hero.pose({time:this.age,speed:p.speed,action:p.action,groundTravel:p.travel,
       vaultSeconds:vaultMotion?p.vaultLanding?.seconds:undefined,
       vaultSupport:footVault?p.vaultSupport:undefined,
