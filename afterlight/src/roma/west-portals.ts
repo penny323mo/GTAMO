@@ -80,6 +80,7 @@ export function hood(s:Site,f:Edge,x:number,h:number,r:number,depth:number,ivory
     if(i%2)s.near.body.trim(f,u,h-.182,reach-.78,.26,.081,.25,0xffe1ae,3)
     if(i!==0&&i!==n-1)s.near.body.trim(f,u,h-.197,reach-.51,.057,.104,reach-.49,0x99774d)
   }
+  s.overhang(f,x,r,t=>.92+(depth-.82)*Math.sqrt(Math.max(0,1-t*t)),h-.3,h+1.24)
   for(const k of [0,n]){
     const u=x+(k?1:-1)*r
     s.mid.body.trim(f,u,h+.45,.84,.17,1.16,1,side)

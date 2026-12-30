@@ -35,16 +35,25 @@ export class Police{
       plan:(a,b)=>world.traffic?.plan(a,b),open:world.open,clear:world.clear,damage:world.damage,ram:world.ram}
   }
   /** Seconds out of sight before the search is called off. */
-  get patience(){return 7+4*this.stars}
+  get patience(){return (7+4*this.stars)*(1-.2*this.mercy)}
+  /** 0 to 2. Each failed escape shortens the search, and the second sends one car fewer. */
+  mercy=0
+  private get units(){return Math.max(1,this.stars-(this.mercy>1?1:0))}
+  /** An officer who has just been hit loses hold of the player. */
+  shaken(){this.grip=0;this.reel=1.6}
+  private reel=0
+  /** Where a car last made headway, and for how long it has not. */
+  private pin={x:Infinity,z:Infinity,time:0}
   get seen(){return this.orders.seen}
   report(offence:Offence,at:Suspect){
     this.points+=heat[offence]
     if(this.points>=1){this.points-=1;this.want(this.stars+1,at)}
   }
-  want(stars:number,at:Suspect){
+  /** `grace` is how long before the first car sets out. */
+  want(stars:number,at:Suspect,grace=1.2){
     const before=this.stars
     this.stars=Math.min(3,Math.max(this.stars,stars))
-    if(!before&&this.stars){this.dispatch=1.2;this.tip=14}
+    if(!before&&this.stars){this.dispatch=grace;this.tip=12.8+grace}
     this.hidden=0;Object.assign(this.orders.at,this.copy(at))
   }
   private copy(p:Suspect){return {x:p.x,y:p.y,z:p.z,yaw:p.yaw,speed:p.speed,driving:p.driving}}
@@ -77,7 +86,7 @@ export class Police{
     if(this.hidden>this.patience){this.stars=0;this.calls=0;this.points=0;this.grip=0;return}
     this.dispatch-=dt
     const live=this.cars.filter(c=>!c.wrecked)
-    if(this.dispatch<=0&&live.length<this.stars&&(seen||this.hidden<this.patience*.7)){this.dispatch=this.send(sim,me,view)?3:.7}
+    if(this.dispatch<=0&&live.length<this.units&&(seen||this.hidden<this.patience*.7)){this.dispatch=this.send(sim,me,view)?3:.7}
     for(const c of live)if(!c.parkedUp){
       const d=Math.hypot(c.x-me.x,c.z-me.z)
       // A unit left far behind, or wedged out of sight, hands over to another.
@@ -132,9 +141,13 @@ export class Police{
     }
   }
   private arrest(dt:number,me:Suspect){
+    // Boxed in and rocking to and fro is as good as stopped.
+    if(!me.driving||Math.hypot(me.x-this.pin.x,me.z-this.pin.z)>3.5)this.pin={x:me.x,z:me.z,time:0}
+    else this.pin.time+=dt
+    this.reel=Math.max(0,this.reel-dt)
     const held=me.driving?
-      Math.abs(me.speed)<1.1&&this.cars.some(c=>!c.gone&&Math.hypot(c.x-me.x,c.z-me.z)<7.5):
-      this.officers.some(o=>!o.who.beaten&&Math.hypot(o.who.x-me.x,o.who.z-me.z)<1.5)
+      (Math.abs(me.speed)<1.1||this.pin.time>4)&&this.cars.some(c=>!c.gone&&Math.hypot(c.x-me.x,c.z-me.z)<7.5):
+      !this.reel&&this.officers.some(o=>!o.who.beaten&&Math.hypot(o.who.x-me.x,o.who.z-me.z)<1.5)
     this.grip=held?Math.min(1,this.grip+dt/(me.driving?4.6:me.speed>2?6:1.9)):Math.max(0,this.grip-dt*.8)
     if(this.grip>=1)this.busted=true
   }
@@ -159,6 +172,6 @@ export class Police{
     const sim=this.world.traffic
     if(sim){for(const c of [...this.cars])this.dismiss(sim,c)}
     this.cars.length=this.officers.length=0
-    this.stars=this.points=this.grip=this.hidden=this.calls=0;this.busted=false
+    this.stars=this.points=this.grip=this.hidden=this.calls=this.reel=0;this.pin.x=Infinity;this.busted=false
   }
 }

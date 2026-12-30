@@ -278,6 +278,17 @@ export class StreetPlay{
   // Only keep facing that same live opponent after the action finishes.
   // A move or deliberate camera turn releases the stance. Never use it
   // to redirect a buffered input, a miss or an attack at an unrelated NPC.
+  private coverYaw?:number
+  private frame=1/60
+  /** Hold the guard towards whoever is about to strike, wherever the camera looks.
+   * The arms take time to come round, so blows from two sides can still get through. */
+  private cover(){
+    const {command,encounters:e,player:p}=this
+    const foe=e.allRound&&e.hud.hostiles&&command.guard&&!command.punch&&!command.kick&&!command.dodge?e.threatTo(p):undefined
+    if(!foe)return this.coverYaw=undefined
+    const from=this.coverYaw??p.yaw,want=Math.atan2(foe.x-p.x,foe.z-p.z)
+    return this.coverYaw=wrap(from+approach(0,wrap(want-from),7.5*this.frame))
+  }
   private guardLine(keys:Keys,command:EncounterInput){
     const lock=this.threat
     if(!lock)return
@@ -430,7 +441,7 @@ export class StreetPlay{
       if(this.command.attackYaw!==undefined&&!this.encounters.hud.locked)
         p.braceStrike(this.command.attackYaw)
       const bearing=this.guardLine(keys,this.command)
-      this.command.yaw=this.command.attackYaw??bearing??this.facing(keys.yaw,this.command)
+      this.command.yaw=this.command.attackYaw??this.cover()??bearing??this.facing(keys.yaw,this.command)
     }
   }
   /** One press carries on until the player sits at the wheel: the car brakes,
@@ -492,6 +503,7 @@ export class StreetPlay{
   }
   get locked(){return !!this.life.pulling||this.action.busy||this.command.attackYaw!==undefined||this.encounters.hud.locked}
   advance(dt:number,drive?:Motor,people:readonly Resident[]=this.life.traffic?.people??[]){
+    this.frame=Math.min(.05,dt)
     if(!drive&&this.life.pulling){
       const car=this.life.stepPull(dt,this.player,this.physics)
       if(car){

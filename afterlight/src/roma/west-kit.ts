@@ -142,6 +142,17 @@ export class Site extends Group{
       this.walls.push({x,z,width:f.l+.05,depth:.44,yaw:f.yaw,height})
     }
   }
+  /** Stone or metal that leans out over the pavement. Nothing at street level touches it,
+   * but a raised camera must not end up inside. `reach` gives its depth at -1 to 1 across. */
+  overhang(f:Edge,x:number,half:number,reach:(t:number)=>number,base:number,top:number){
+    const n=6
+    for(let i=0;i<n;i++){
+      const a=i/n*2-1,b=(i+1)/n*2-1,depth=Math.max(reach(a),reach((a+b)/2),reach(b))
+      if(depth<.3)continue
+      const [cx,cz]=locate(f,x+half*(a+b)/2,depth/2)
+      this.walls.push({x:cx,z:cz,width:half*2/n+.02,depth,yaw:f.yaw,base,height:top-base})
+    }
+  }
   compile(maps:WestSurfaces){
     this.stone.map=maps.stone;this.pane.map=maps.glass
     this.stone.bumpMap=maps.packed;this.stone.bumpScale=.0047;this.stone.roughnessMap=maps.packed

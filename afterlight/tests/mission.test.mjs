@@ -154,3 +154,25 @@ test('a brawler walks round an obstacle, closes in and starts the fight',()=>{
   for(let k=0;k<240;k++)e.step(1/60,player,[who])
   assert.ok(e.hud.hp<100&&(100-e.hud.hp)%9===0)
 })
+test('a car boxed in by police and rocking to and fro is arrested, not left in a stalemate',()=>{
+  const sim=grid(),me=suspect({driving:true}),police=force(sim)
+  police.want(1,me)
+  let t=0
+  for(;t<150&&!police.busted;t+=1/30){
+    // Never quite stopped, never getting anywhere.
+    me.speed=1.6*Math.sin(t*2.2);me.z=124+.7*Math.cos(t*2.2)
+    police.step(1/30,me,0)
+    const c=police.cars[0];if(c&&!c.gone){c.x=124;c.z=124;c.speed=0}
+  }
+  assert.ok(police.busted,'still in a stalemate after '+Math.round(t)+' s')
+})
+test('a pursuit restarted from its checkpoint gives a head start, and gets easier each time',()=>{
+  const sim=grid(),me=suspect({driving:true}),police=force(sim)
+  police.want(2,me,9)
+  for(let t=0;t<8.5;t+=1/30)police.step(1/30,me,0)
+  assert.equal(police.cars.length,0,'the police were already on their way')
+  const first=police.patience
+  police.mercy=2;assert.ok(police.patience<first*.7)
+  for(let t=0;t<30;t+=1/30){me.speed=9;police.step(1/30,me,0)}
+  assert.ok(police.cars.length<=1)
+})

@@ -190,6 +190,18 @@ class Encounters{
   /** Residents standing up to the player, with room to take a step. */
   *rivals(){for(const q of this.others.values())if(q.hostile&&q.hurt>=q.stun&&!q.reply)yield q.who}
   /** Everyone fighting the player, whatever they are doing this instant. */
+  /** Whoever will land the next blow, or failing that the nearest opponent. */
+  threatTo(p:{x:number;z:number},reach=2.6){
+    let best:Person|undefined,score=Infinity
+    for(const q of this.others.values()){
+      const gap=Math.hypot(q.who.x-p.x,q.who.z-p.z)
+      if(!q.hostile||gap>reach||gap<.08)continue
+      const stage=q.reply&&!q.reply.landed?sample(q.reply).stage:undefined
+      const s=gap+(stage==='active'?-20:stage&&stage!=='recovery'?-10-.05*q.reply!.age:0)
+      if(s<score){score=s;best=q.who}
+    }
+    return best
+  }
   *foes(){for(const q of this.others.values())if(q.hostile)yield q.who}
   /** Someone with a grudge starts the fight. Injuries carry over. */
   provoke(p:Player,n:Person){

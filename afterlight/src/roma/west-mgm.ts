@@ -76,6 +76,7 @@ function harbour(s:Site,f:Edge,h:number){
     s.far.body.face(f,c-6.01,c+6.01,0,h,0,stone)
     s.mid.glass.face(f,c-4.84,c+4.84,.34,5.03,.037,0x3d4644,[8,9])
     flutes(s,f,x,sign,h-.79)
+    s.overhang(f,c,6.01,t=>.75+2.97*Math.cos(Math.PI*.5*t),4.92,h-.79)
     shaft(b,f,x+sign*(r-.39),-.23,.804,0,16.75,0xe9d9b8,16)
     shaft(s.near.body,f,x+sign*(r-.39),-.23,.873,0,.84,0x443f39,16)
   }
@@ -112,6 +113,7 @@ function praceta(s:Site,f:Edge,h:number){
     s.mid.body.quad(p(k,h-.52,.026),p(k+1,h-.52,.026),p(k+1,h,.071),p(k,h,.071),0x73563c)
   }
   for(let j=-1;j<=1;j++)vestibule(s,f,x+j*10.5,10.3,5.52,depth)
+  s.overhang(f,x,r,t=>.55+3.04*Math.cos(Math.PI*.5*t),5.52,h)
   hood(s,f,x,5.28,19.66,7.91,true)
 }
 

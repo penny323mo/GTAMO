@@ -24,6 +24,8 @@ export type Stagehand={
   earn(amount:number):void
 }
 const rivals=[{x:-554,z:47,yaw:-1.2,variant:2},{x:-551.5,z:48.6,yaw:-1.5,variant:4},{x:-555,z:49.6,yaw:-.9,variant:7}]
+/** On the pavement side of the car waiting at the depot. */
+const getaway={x:-565,z:56.4,yaw:Math.PI}
 const spare={meet:{x:-459.9,z:-263.2,yaw:2.47},depot:{x:-565,z:54.3,yaw:1.57},pier:{x:-180,z:144,yaw:1.57}}
 
 /** Puts the mission and the police on the street, and the player's deeds on
@@ -97,6 +99,7 @@ export class Story{
       if(hit.down){foe.beaten=true;foe.errand='leave';if(this.mission.stage.id==='boss')this.drop(foe)}
     }else if(officer){
       if(hit.down)officer.who.beaten=true
+      this.police.shaken()
       this.offend('officer')
     }else if(hit.down)this.offend('assault')
   }
@@ -258,12 +261,14 @@ export class Story{
     if(!this.rest)m.retry()
     const {from}=m.stage
     this.game.hold(false)
-    this.go(from)
-    if(wanted)this.police.want(2,{...from,y:0,speed:0,driving:false})
+    // Beside the driver's door, with time to get in and pull away.
+    this.go(wanted?getaway:from)
+    this.police.mercy=wanted?Math.min(2,this.police.mercy+1):0
+    if(wanted)this.police.want(2,{...getaway,y:0,speed:0,driving:false},9)
     if(!this.rest&&m.index>1)this.provide(m.stage.goal==='deliver'?spare.pier:m.stage.goal==='reach'?spare.meet:spare.depot)
   }
   restart(){
-    this.rest=false;this.mission.restart();this.wear=0
+    this.police.mercy=0;this.rest=false;this.mission.restart();this.wear=0
     if(this.friend){this.game.life.traffic?.take(this.friend);this.friend=undefined}
     this.sweep();this.game.hold(false);this.go(this.mission.stage.from)
   }
