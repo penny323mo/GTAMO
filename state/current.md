@@ -1,4 +1,6 @@
-# GTAmo · 核心玩法修復進行中
+# GTAmo 開發已停止，交接版本 307e6c63
+
+2026-12-30 澳門時間 08:45 收到停止開發指示。遊戲停在源碼 4332a56、編譯站 080b2b1。Pages 部署成功，Mac WebKit 經固定入口可免登入到羅馬街。交接標籤 `checkpoint-20261230-307e6c63`。詳見 [交接說明](../docs/HANDOFF.md)。以下是先前工作紀錄，所有未完成工作留待接手團隊決定，未有產品驗收。
 
 2026-12-30 00:43 UTC。源碼基準 bb07676，GitHub Pages 封裝 307e6c63ba78bb82bc18，澳門 08:42。固定入口 https://penny323mo.github.io/GTAMO-play/game/ 。只用 Pages。Mac WebKit 以 d779bdfa 啟動、離線再開、連線更新及主畫面重開已核對。保留公開源碼同編譯站分離。
 
