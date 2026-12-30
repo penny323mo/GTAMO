@@ -9,6 +9,9 @@ export type Offence='theft'|'assault'|'knockdown'|'officer'
 export const heat:Record<Offence,number>={theft:.55,assault:.55,knockdown:1,officer:1}
 export type World=Pick<Orders,'open'|'clear'|'damage'|'ram'>&{traffic:Traffic|undefined;floor(x:number,z:number):number}
 type Officer={who:Actor;car:Patrol}
+/** Nearest a unit has come to somebody standing still, and seconds without
+ * getting any nearer. */
+type Effort={best:number;wait:number}
 
 /** Wanted level, the cars sent after the player, and the arrest. */
 export class Police{
@@ -46,6 +49,15 @@ export class Police{
   custody=false
   /** Where a car last made headway, and for how long it has not. */
   private pin={x:Infinity,z:Infinity,time:0}
+  /** Where the player stood when every way to them had failed. */
+  private lost?:Position
+  private readonly efforts=new WeakMap<object,Effort>()
+  private effort(dt:number,unit:Position,me:Suspect){
+    const d=Math.hypot(unit.x-me.x,unit.z-me.z),e=this.efforts.get(unit)??{best:d,wait:0}
+    this.efforts.set(unit,e)
+    if(d<e.best-1.5||d>e.best+12||d<3){e.best=d;e.wait=0}else e.wait+=dt
+  }
+  private waited(unit:object){return this.efforts.get(unit)?.wait??0}
   get seen(){return this.orders.seen}
   /** Most stars this moment allows. Nobody comes while a staged fight is on,
    * and one patient unit at most before the pursuit the story asks for. */
@@ -75,7 +87,13 @@ export class Police{
     this.points=Math.max(0,this.points-dt*.012);this.fresh=Math.max(0,this.fresh-dt)
     if(this.stars>this.ceiling&&!this.busted){this.stars=this.ceiling;if(!this.stars)this.calls=this.points=this.grip=0}
     if(!this.stars){this.disperse(sim,me);return}
-    const eyes=[...this.cars.filter(c=>!c.gone).map(c=>({p:c,range:62})),...this.officers.filter(o=>!o.who.beaten).map(o=>({p:o.who,range:32}))]
+    for(const c of this.cars)if(!c.gone)this.effort(dt,c,me)
+    for(const o of this.officers)this.effort(dt,o.who,me)
+    // Nobody found a way across: they give this spot up until the player
+    // moves on. Otherwise both sides look at each other over a hedge for ever.
+    if(this.cars.some(c=>!c.gone&&this.waited(c)>16)||this.officers.some(o=>!o.who.beaten&&this.waited(o.who)>14))this.lost={x:me.x,z:me.z}
+    if(this.lost&&Math.hypot(this.lost.x-me.x,this.lost.z-me.z)>12)this.lost=undefined
+    const eyes=this.lost?[]:[...this.cars.filter(c=>!c.gone).map(c=>({p:c,range:62})),...this.officers.filter(o=>!o.who.beaten).map(o=>({p:o.who,range:32}))]
     const seen=eyes.some(({p,range})=>Math.hypot(p.x-me.x,p.z-me.z)<range&&this.world.clear(p,me))
     // The first moments after the call, the position is known from the caller.
     this.orders.seen=seen
@@ -137,7 +155,9 @@ export class Police{
   private onFoot(sim:Traffic,me:Suspect){
     for(const c of this.cars){
       // They also get out for a car that has been stopped, before it is over.
-      if(c.gone||me.driving&&!this.closing||this.officers.length>=3||c.parkedUp||Math.abs(c.speed)>.6||!this.orders.seen||Math.hypot(c.x-me.x,c.z-me.z)>17)continue
+      // A car that can get no nearer lets its officer out where it is.
+      const blocked=this.waited(c)>4,reach=blocked?45:17
+      if(c.gone||me.driving&&!this.closing&&!(blocked&&this.pin.time>3)||this.officers.length>=3||c.parkedUp||Math.abs(c.speed)>.6||!this.orders.seen||Math.hypot(c.x-me.x,c.z-me.z)>reach)continue
       const s=Math.sin(c.yaw),k=Math.cos(c.yaw),y=this.world.floor(c.x,c.z)
       const door=[-1,1].map(g=>({x:c.x+k*g*1.55+s*.3,z:c.z-s*g*1.55+k*.3})).find(p=>this.world.open(p.x,y,p.z))
       if(!door)continue
@@ -148,7 +168,7 @@ export class Police{
     for(const o of [...this.officers]){
       const {who,car}=o,d=Math.hypot(who.x-me.x,who.z-me.z)
       if(who.beaten){if(d>55)this.dropOfficer(sim,o);continue}
-      if((!me.driving||this.closing)&&(this.orders.seen||this.custody)&&d<45){who.errand='hunt';continue}
+      if((!me.driving||this.closing||this.pin.time>2)&&(this.orders.seen||this.custody)&&d<45){who.errand='hunt';continue}
       // Back to the car, and after them again.
       who.errand='go';who.goal=car;who.haste=4.7
       if(Math.hypot(who.x-car.x,who.z-car.z)<2.4||d>75){this.dropOfficer(sim,o);car.parkedUp=false;car.stalled=0}
@@ -161,7 +181,7 @@ export class Police{
     else this.pin.time+=dt
     this.reel=Math.max(0,this.reel-dt)
     const held=me.driving?
-      (Math.abs(me.speed)<1.1||this.pin.time>4)&&this.cars.some(c=>!c.wrecked&&Math.hypot(c.x-me.x,c.z-me.z)<7.5):
+      (Math.abs(me.speed)<1.1||this.pin.time>4)&&(this.cars.some(c=>!c.wrecked&&Math.hypot(c.x-me.x,c.z-me.z)<7.5)||this.officers.some(o=>!o.who.beaten&&Math.hypot(o.who.x-me.x,o.who.z-me.z)<2.6)):
       !this.reel&&this.officers.some(o=>!o.who.beaten&&Math.hypot(o.who.x-me.x,o.who.z-me.z)<1.5)
     this.grip=held?Math.min(1,this.grip+(this.ceiling<3?.45:1)*dt/(me.driving?6.2:me.speed>2?6:1.9)):Math.max(0,this.grip-dt*(me.driving?1.2:.8))
     if(this.grip>=1)this.busted=true
@@ -186,7 +206,7 @@ export class Police{
   clear(){
     const sim=this.world.traffic
     if(sim){for(const c of [...this.cars])this.dismiss(sim,c)}
-    this.cars.length=this.officers.length=0
+    this.cars.length=this.officers.length=0;this.lost=undefined
     this.fresh=this.stars=this.points=this.grip=this.hidden=this.calls=this.reel=0;this.pin.x=Infinity;this.busted=this.custody=false
   }
 }

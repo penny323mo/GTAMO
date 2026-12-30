@@ -729,7 +729,7 @@ class Game {
     if(Math.abs(camera.fov-fov)>.0001){camera.fov=fov;camera.updateProjectionMatrix()}
     if(driving){
       this.chase.reset();this.framing.reset()
-      this.carCamera.closes=!lab
+      this.carCamera.closes=this.carCamera.level=!lab
       this.carCamera.chased=!!this.story?.police.stars
       this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed,this.life?.traffic?.cars,ctrl.orbit,
         !!this.play&&!this.boarding?.locked&&ctrl.down('BrakeReverse')&&

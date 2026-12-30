@@ -20,6 +20,8 @@ body[data-focus=street] #touch .attack{right:calc(var(--r) + 77px);bottom:calc(v
 body[data-focus=street] #touch .kick{right:calc(var(--r) + 75px);bottom:calc(var(--b) + 132px);width:48px;height:48px}
 body[data-focus=street] #touch .pull{right:calc(var(--r) + 71px);bottom:calc(var(--b) + 131px);width:56px;height:56px;color:#ffe9c7;border-color:#ffb965;background:#5d3720df}
 body[data-focus=street] #play[data-combat=on] #touch .pull{right:calc(var(--r) + 137px);bottom:calc(var(--b) + 75px)}
+body[data-focus=street] #play[data-custody=yes] #touch{visibility:hidden;pointer-events:none}
+body[data-focus=street] #play[data-custody=yes] #touch *{visibility:hidden}
 body[data-focus=street] #play[data-taking=yes] #touch :is(.use,.run,.jump){visibility:hidden}
 body[data-focus=street] #touch .hail{right:calc(var(--r) + 9px);bottom:calc(var(--b) + 152px);width:48px;height:48px}
 body[data-focus=street] #touch :is(.guard,.evade){right:auto;left:calc(var(--l) + 6px);bottom:calc(var(--b) + 145px);width:48px;height:48px}

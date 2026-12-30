@@ -54,3 +54,17 @@ test('backed against a low wall the lens stays on the car side of it and looks a
   assert.ok(step<.3,'one frame moved '+step);assert.ok(v.z-camera.position.z>5.5,'back to the open road view')
  }
 })
+test('a car wedged across the bumper does not send the lens overhead',()=>{
+ const steepest=level=>{
+  const camera=new PerspectiveCamera(59,844/390,.055,6200),focus=new Vector3(),boom=new MotorCamera();boom.chased=true;boom.level=level
+  let most=0
+  for(let i=0;i<240;i++){
+   const z=i*.12,v={x:0,y:.1,z,yaw:0,speed:7.2,width:1.8,length:4.72,kind:'car'}
+   boom.follow(camera,focus,v,[],[],1/60,[{x:-1.1,y:.1,z:z-4.3,yaw:.5,speed:7.2,kind:'car'}])
+   if(i>60)most=Math.max(most,Math.atan2(camera.position.y-focus.y,Math.hypot(camera.position.x-focus.x,camera.position.z-focus.z)))
+  }
+  return most*180/Math.PI
+ }
+ const before=steepest(false),now=steepest(true)
+ assert.ok(before>38,'the case still bites: '+before);assert.ok(now<24,now+' degrees')
+})

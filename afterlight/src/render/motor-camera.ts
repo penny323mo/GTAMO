@@ -20,17 +20,18 @@ type Passing=Pick<Car,'x'|'y'|'z'|'kind'|'yaw'|'speed'>
 // Trace the horizontal boom through each nearby traffic footprint. Extend
 // only the leading edge, so the lift starts before the vehicle reaches us
 // and can relax as soon as its rear clears. No meshes or per-frame index.
-function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:number,tilt:number,screen:boolean){
+function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:number,tilt:number,screen:boolean,level=false){
   const nominal=tilt,sx=Math.sin(yaw),sz=Math.cos(yaw),limit=(reach+11)**2,endStop=reach*Math.cos(tilt)
   const tail=(Math.abs(Math.cos(yaw-v.yaw))*v.length+Math.abs(Math.sin(yaw-v.yaw))*v.width)/2
   // The camera moves on an arc of fixed radius. Extend the ray from
   // the near bumper (.5 m above the road) over the roof to that arc.
+  let most=.89
   function clearRoof(enter:number,top:number,weight=1){
     const rise=top-.5
     if(rise<=0)return
     const span=Math.max(.01,enter-tail)
     const angle=Math.atan2(rise,span)-Math.asin(clamp((tail*rise+(aim-.5)*span)/(reach*Math.hypot(span,rise)),0,1))
-    tilt=Math.max(tilt,nominal+weight*(Math.min(.89,angle)-nominal))
+    tilt=Math.max(tilt,nominal+weight*(Math.min(most,angle)-nominal))
   }
   for(const c of cars){
     const dx=v.x-c.x,dz=v.z-c.z
@@ -52,6 +53,7 @@ function trafficPitch(cars:readonly Passing[],v:Car,yaw:number,reach:number,aim:
       enter=Math.max(enter,Math.min(u,r));end=Math.min(end,Math.max(u,r))
     }
     if(end<=enter||end<=tail)continue
+    if(level)most=Math.max(nominal,Math.min(.89,nominal+(c.kind==='bus'?.34:.13)))
     // A rider sits well behind the front tyre. Above 1.37 m the rider
     // spans a radius of .33 m, versus 1.02 m for the bike below it.
     // Keep the swept footprint for cross traffic. Only project the two
@@ -217,6 +219,9 @@ export class MotorCamera{
   safe=false
   /** Cars are on the bumper for good: once raised, stay up rather than nod with every gap. */
   chased=false
+  /** The road ahead matters more than the last inch of our own bumper. A car
+   * close behind raises the eye a little, and never to a view from above. */
+  level=false
   private calm=0
   /** Room left between the boom and the shortest one that still frames the car. */
   private slack=Infinity
@@ -451,7 +456,7 @@ export class MotorCamera{
     // steering and the original static-solid camera authoritative. If a
     // canopy caps the arc, hold the last clear angle instead of snapping.
     if(traffic?.length||this.lift){
-      const target=Math.max(0,Math.min(cap,trafficPitch(traffic??[],v,yaw,reach,aim,tilt,screen))-tilt)*(1-covered)
+      const target=Math.max(0,Math.min(cap,trafficPitch(traffic??[],v,yaw,reach,aim,tilt,screen,this.level))-tilt)*(1-covered)
       const smooth=(target-this.lift)*(1-Math.exp(-dt*11))
       this.calm=target<this.lift-.02?this.calm+dt:0
       const ease=!this.chased?.74:this.calm<3.2?0:.14

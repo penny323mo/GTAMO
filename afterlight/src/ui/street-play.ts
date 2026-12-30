@@ -59,6 +59,8 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
   hp.hidden=!!drive||(!s.hostiles&&s.hp>=s.maxHp)
   if(!hp.hidden)hp.querySelector('meter')!.value=s.hp
   play.dataset.taking=s.takeover?'yes':'no'
+  // With the hands up there is nothing left to press.
+  play.dataset.custody=s.custody?'yes':'no'
   touch('pull').hidden=!s.canPull
   const other=s.held?'放低':s.hail?'取消':s.canHail&&s.action!=='hail'?'截車':''
   touch('hail').hidden=!!drive||!other

@@ -250,3 +250,20 @@ test('a ringleader mixes pairs and heavy kicks: a guard only halves the kick, a 
   const slip=bout((p,n)=>({guard:!(p?.heavy),dodge:!!p?.heavy&&n>27}))
   assert.equal(slip.losses.length,0,slip.losses.join())
 })
+test('officers come to the side of a stopped car, never into its bodywork',()=>{
+  const sim=grid(),p=force(sim),me=suspect({driving:true,kind:'car',width:1.8,length:4.72});let inside=0,close=99
+  p.want(2,me)
+  run(sim,p,me,40,()=>{for(const {who} of p.officers){
+    const dx=who.x-me.x,dz=who.z-me.z;close=Math.min(close,Math.hypot(dx,dz))
+    if(Math.abs(dx)<.9&&Math.abs(dz)<2.36)inside++
+  }return p.busted})
+  assert.ok(p.busted);assert.equal(inside,0);if(p.officers.length)assert.ok(close<2.6,'came to '+close)
+})
+test('a chase that nobody can finish ends instead of standing still for ever',()=>{
+  // A fence all round: they can see the player and never get to him.
+  const me=suspect({x:120,z:138}),open=(x,_y,z)=>Math.abs(Math.hypot(x-me.x,z-me.z)-12)>1
+  const sim=grid(),p=force(sim,{open});p.want(1,me)
+  let out=false
+  const t=run(sim,p,me,150,()=>{out||=p.officers.length>0;return !p.stars||p.busted})
+  assert.ok(out,'an officer gets out even though the car stopped short');assert.ok(t<110,'still going after '+t);assert.equal(p.busted,false)
+})

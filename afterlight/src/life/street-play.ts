@@ -680,7 +680,7 @@ export class StreetPlay{
       (!!h.hostiles||!!h.dialogue||!!this.encounters.playerPose||!!this.encounters.nearest(p,this.people))
     const item=f.action==='pick'?this.action.nearest(p):this.props.held
     const motion=doorMotion==='exiting'?'落車中':doorMotion==='boarding'?'入座中':''
-    return {doorMotion,canPull:!motion&&canPull,takeover,action:motion?'none':f.action,prompt:motion||f.prompt,
+    return {doorMotion,custody:this.surrendered!==undefined,canPull:!motion&&canPull,takeover,action:motion?'none':f.action,prompt:motion||f.prompt,
       near:motion?null:f.near??null,object:item?.label??'',held:this.props.held?.id??null,
       items:this.props.items.length,thrown:this.thrown,pose:this.action.throwing?'throw':this.encounters.playerPose?.action??null,
       aiming:this.selected?.id??null,fight:!motion&&fight,canHail:!motion&&canHail,hail:request??null,depot:this.fleet?.depot?.seed??null,curb:this.fleet?.curb?.model.target.seed??null,...h}

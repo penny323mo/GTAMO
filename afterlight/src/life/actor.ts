@@ -44,9 +44,12 @@ export class Actor extends Resident{
   }
   override advance(dt:number,_time:number,player:RoadUser,cars:TrafficCar[],others:Resident[],parked:readonly ParkedVehicle[]){
     const toPlayer=Math.hypot(player.x-this.x,player.z-this.z)
+    // The player's own car is as solid as any other.
+    if(player.driving)parked=[...parked,{x:player.x,y:player.y,z:player.z,yaw:player.yaw,width:player.width,length:player.length,kind:player.kind??'car'}]
     let goal:Position|undefined,stop=.4,pace=1.35
     if(this.errand==='hunt'){
-      goal=player;stop=player.driving?2.2:this.near
+      goal=player;stop=this.near
+      if(player.driving)goal=this.beside(player),stop=.25
       // Come round to one's own side of the player, not through a friend.
       if(this.flank!==undefined&&!player.driving&&toPlayer<7){
         goal={x:player.x+Math.sin(this.flank)*this.near,z:player.z+Math.cos(this.flank)*this.near};stop=.12
@@ -84,6 +87,13 @@ export class Actor extends Resident{
     this.speed=Math.hypot(this.x-x,this.z-z)/dt
     this.action=this.speed<.06?'idle':this.speed>2.4?'run':'walk'
     this.yaw=wrap(this.yaw+clamp(wrap(face-this.yaw),-7*dt,7*dt))
+  }
+  /** Next to the rear door on the nearer side, clear of the one that opens. */
+  private beside(v:RoadUser):Position{
+    const s=Math.sin(v.yaw),c=Math.cos(v.yaw),out=v.kind==='bus'?1.95:v.kind==='bike'?.95:1.6
+    const spots=[-1,1].map(g=>({x:v.x+c*g*out-s*.9,z:v.z-s*g*out-c*.9}))
+    const open=spots.filter(p=>this.room(p.x,this.y,p.z)),far=(p:Position)=>Math.hypot(p.x-this.x,p.z-this.z)
+    return (open.length?open:spots).sort((a,b)=>far(a)-far(b))[0]
   }
   /** A way round standing vehicles and walls when feeling along them has
    * failed: the shortest path over a half-metre grid, or to the nearest
