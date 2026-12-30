@@ -26,7 +26,7 @@ export type Stagehand={
 const rivals=[{x:-554,z:47,yaw:-1.2,variant:2,figure:'dark-shirt'},{x:-551.5,z:48.6,yaw:-1.5,variant:4,figure:'cap'},{x:-555,z:49.6,yaw:-.9,variant:7,figure:'black-tee'}]
 /** On the pavement side of the car waiting at the depot. */
 const getaway={x:-565,z:56.4,yaw:Math.PI}
-const spare={meet:{x:-459.9,z:-263.2,yaw:2.47},depot:{x:-565,z:54.3,yaw:1.57},pier:{x:-180,z:144,yaw:1.57}}
+const spare={meet:{x:-459.9,z:-263.2,yaw:2.47},depot:{x:-565,z:54.3,yaw:1.57},pier:{x:-146.4,z:44,yaw:0}}
 
 /** Puts the mission and the police on the street, and the player's deeds on
  * record. Nothing here moves the player except a retry they asked for. */
@@ -379,6 +379,8 @@ export class Story{
     return s.at&&{x:s.at.x,y:(walkFloor(s.at.x,s.at.z)??0)+2.6,z:s.at.z}
   }
   get chart():Point|undefined{const t=this.target;return t&&[t.x,t.z]}
+  /** A fixed place to drive to, for the guidance on the map. */
+  get destination(){const g=this.mission.stage.goal;return !this.rest&&this.mission.status==='running'&&(g==='reach'||g==='deliver')?this.chart:undefined}
   get pursuers(){return this.police.cars.filter(c=>!c.wrecked)}
   draw(dt:number,camera:Camera,age:number){
     this.view.tick(dt)

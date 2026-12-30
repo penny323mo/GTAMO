@@ -68,6 +68,7 @@ import {BrakeRoom} from './sim/brake-room.ts'
 import {Motor,type VehicleKind} from './sim/motor.ts'
 import {Controls,el} from './ui/input.ts'
 import {radar} from './ui/radar.ts'
+import {Guide} from './ui/way.ts'
 import {StreetRadar} from './ui/street-radar.ts'
 import {Pedals} from './ui/pedals.ts'
 import {serviceBay} from './life/garage.ts'
@@ -138,6 +139,7 @@ retry.onclick=()=>{
 class Game {
   view:Display
   session?:StreetSession
+  private way=new Guide()
   private mini=lab?undefined:new StreetRadar(el<HTMLCanvasElement>('radar'))
   private pedals=new Pedals(steering==='lane')
   private braking=false
@@ -351,7 +353,7 @@ class Game {
         this.stream.stage(stageOutside(v,this.kernel,this.materials,this.waterfront,next=>this.enterDistrict(v,next)))
       }else try{this.enterDistrict(v)}catch(e){fail(e)}
     }
-    this.stream.onPath=p=>{this.route=p??[]}
+    this.stream.onPath=p=>{this.route=p??[];this.way.route=this.route}
     el('engine').textContent=view.backend
     el('menu').onclick=()=>this.pause(true)
     el('resume').onclick=()=>this.pause(false)
@@ -646,6 +648,10 @@ class Game {
       this.chase.update(this.view.camera,this.focus,this.player,look,this.hero.root.scale.y,this.zone!.obstacles,dt,performance.now()-ctrl.lastLook<550)
     }
     this.story?.step(dt,this.input.yaw)
+    if(this.story){
+      const ask=this.way.step(dt,this.drive,this.story.destination)
+      if(ask)this.stream.direct(...ask)
+    }
     this.life?.step(dt,this.player,this.drive,{x,z},this.exiting?fleet?.exitArea:fleet?.entryArea)
     if(this.play&&this.drive){
       const model=this.play.fleet?.curb?.model??this.cars.find(c=>c.motor===this.drive)?.model
@@ -806,7 +812,7 @@ class Game {
     if(this.mini){
       const bearing=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
       this.mini.draw(this.zone!.data.district,a,a.yaw,bearing,!!driving,performance.now(),
-        this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.pursuers)
+        this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.pursuers,this.way.route)
     }
     if(this.play)updateContact(this.play,camera)
     this.story?.draw(elapsed,camera,this.age)

@@ -33,7 +33,7 @@ export const stages:readonly Stage[]=[
     ['阿朗','到手。有人報咗警，大佬架車仲插住匙，攞佢走！']]},
   {id:'heat',goal:'lose',task:'甩開警察',from:depot,car:true,lines:[
     ['阿朗','甩咗。趕去文化中心碼頭。']]},
-  {id:'pier',goal:'deliver',task:'開船前送到澳門文化中心',at:{x:197,z:76},reach:9,from:{x:-185,z:145,yaw:3.14},car:true,lines:[
+  {id:'pier',goal:'deliver',task:'開船前送到澳門文化中心',at:{x:146.5,z:92},reach:8,from:{x:-143.4,z:43.6,yaw:-1.2},car:true,lines:[
     ['船務員','啱啱趕到。份文件交畀我得喇。'],
     ['阿澄','阿朗，多謝晒。人工過咗數畀你。']]}
 ]

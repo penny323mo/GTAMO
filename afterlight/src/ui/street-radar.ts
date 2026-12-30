@@ -1,6 +1,7 @@
 import {romaRadar} from './street-radar-roma.ts'
 import {AtlasPlane} from '../world/atlas.ts'
 import {isGardenPath,isLawn} from '../world/ground-cover.ts'
+import {ahead} from './way.ts'
 import type {District,Point,Position,Road} from '../world/types.ts'
 import {bridge,apron} from '../roma/coast-survey.ts'
 import {lake,basin} from '../roma/plaza-profile.ts'
@@ -138,11 +139,12 @@ export class StreetRadar {
   private last=-Infinity
   private disposed=false
   private hunted=false
+  private way?:readonly Point[]
   constructor(canvas:HTMLCanvasElement){
     this.canvas=canvas
     this.base=canvas.ownerDocument.createElement('canvas')
   }
-  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:readonly Position[]){
+  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:readonly Position[],way?:readonly Point[]){
     if(this.disposed)return
     const {canvas,base}=this
     const css=Math.min(canvas.clientWidth,canvas.clientHeight)
@@ -152,7 +154,7 @@ export class StreetRadar {
     const resize=size!==this.size||canvas.width!==size||canvas.height!==size
     const rebuild=resize||this.district!==d||drive!==this.drive
     if(chase?.length&&!rebuild&&nowMs>=this.last&&nowMs-this.last<66)return
-    if(!chase?.length&&!this.hunted&&!rebuild&&this.sx===service?.[0]&&this.sz===service?.[1]&&nowMs>=this.last){
+    if(!chase?.length&&!this.hunted&&!rebuild&&this.sx===service?.[0]&&this.sz===service?.[1]&&this.way===way&&nowMs>=this.last){
       if(nowMs-this.last<50)return
       if(this.x===p.x&&this.z===p.z&&this.heading===heading&&this.look===lookYaw)return
     }
@@ -178,6 +180,17 @@ export class StreetRadar {
     g.beginPath();g.arc(r,r,r,0,tau);g.clip()
     g.drawImage(base,x-r,y-r,size,size,0,0,size,size)
     g.translate(r,r);g.scale(r/48,r/48)
+    if(way&&way.length>1){
+      // The way to go, along streets that may be driven in that direction.
+      g.beginPath()
+      ahead(way,p).line.forEach((q,i)=>{
+        const [u,v]=this.plane.screen(q),a=(u-x)*48/r,b=(v-y)*48/r
+        if(i)g.lineTo(a,b);else g.moveTo(a,b)
+      })
+      g.lineJoin='round';g.lineCap='round'
+      g.lineWidth=6;g.strokeStyle='#3a2508';g.stroke()
+      g.lineWidth=3.8;g.strokeStyle='#ffb13d';g.stroke()
+    }
     let mark:Point|undefined
     if(service){
       const [u,v]=this.plane.screen(service)
@@ -193,6 +206,7 @@ export class StreetRadar {
     g.restore()
     this.district=d;this.drive=drive;this.last=nowMs
     this.x=p.x;this.z=p.z;this.heading=heading;this.look=lookYaw
+    this.way=way
     this.sx=service?.[0];this.sz=service?.[1]
   }
   dispose(){
