@@ -5,9 +5,9 @@ import {lawnTile} from '../roma/plaza-stone.ts'
 import type {Display} from './engine.ts'
 
 interface Finish {color:Texture;normal:Texture;arm:Texture}
-export type Surfaces={grass?:Texture;/** City pavements. */pavers?:Finish;road:Finish;slab:Finish;walk:Finish;dispose:()=>void}
+export type Surfaces={grass?:Texture;/** City pavements. */pavers?:Finish;road:Finish;slab:Finish;/** Plain concrete, only for a view without the city's own pavers. */walk?:Finish;dispose:()=>void}
 
-export async function loadSurfaces(view:Display,signal?:AbortSignal):Promise<Surfaces>{
+export async function loadSurfaces(view:Display,signal?:AbortSignal,concrete=true):Promise<Surfaces>{
   signal?.throwIfAborted()
   const loader=new KTX2Loader().setWorkerLimit(2)
   loader.detectSupport(view.renderer)
@@ -39,7 +39,7 @@ export async function loadSurfaces(view:Display,signal?:AbortSignal):Promise<Sur
     signal.addEventListener('abort',stop,{once:true})
   })
   try{
-    const ready=Promise.all([material('asphalt_03'),material('brushed_concrete_04'),material('concrete_pavement')])
+    const ready=Promise.all([material('asphalt_03'),material('brushed_concrete_04'),concrete?material('concrete_pavement'):undefined])
     const [road,slab,walk]=await (cancelled?Promise.race([ready,cancelled]):ready)
     signal?.throwIfAborted()
     const grass=lawnTile()

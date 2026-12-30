@@ -63,7 +63,7 @@ export class Avenue extends Group {
     this.dressing=new Streetscape({...view,district:{...view.district,stops:[]}})
     this.asphalt=asphaltMaterial(materials.road)
     this.sidewalk=pavementMaterial(materials.pavers??materials.slab)
-    this.walk=pavementMaterial(materials.pavers??materials.walk)
+    this.walk=pavementMaterial(materials.pavers??materials.walk!)
     if(materials.pavers){
       this.granite=new MeshStandardMaterial({color:0xaea99f,roughness:.93,metalness:0,side:DoubleSide,normalMap:materials.slab.normal})
       this.granite.name='Granite border'

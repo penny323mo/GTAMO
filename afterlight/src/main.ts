@@ -956,7 +956,7 @@ async function boot(){
       opening.wait('roads',fetch('./ribbon.wasm',{signal:assets.signal}).then(r=>r.arrayBuffer()).then(makeKernel)),
       opening.wait('surface',rendering.then(v=>{
         assets.signal.throwIfAborted()
-        return loadSurfaces(v,assets.signal)
+        return loadSurfaces(v,assets.signal,false)
       })).then(assets.keep),
       opening.wait('save',Promise.resolve(save?.load())),
       rendering.then(v=>prepareTreeSight(v.renderer,!lab)),

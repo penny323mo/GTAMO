@@ -191,6 +191,39 @@ function lobby(k:Work){
 }
 
 
+// The two returns to the side streets. No photograph of them has been found,
+// so they repeat the avenue's own materials and carry no name or advert.
+function returns(k:Work){
+  const {body,ribs,glass,glow,fine}=k
+  const bays=[8.6,12.5,16.5,20.9,25.3,29.7,34.2]
+  for(const east of [false,true]){
+    const at=(out:number)=>east?W-.24+out:.24-out
+    const slab=(f:Form,o:number,b:number,h:number,d:number,w:number,c:number)=>
+      box(f,Math.min(at(0),at(o)),Math.max(at(0),at(o)),b,h,d,w,c)
+    const sheet=(f:Form,o:number,b:number,h:number,d:number,w:number,c:number,gain=1)=>
+      f.quad(p(at(o),b,d),p(at(o),b,w),p(at(o),h,w),p(at(o),h,d),c,gain)
+    slab(body,.1,.02,.62,8.33,34.5,granite)
+    slab(ribs,.13,.62,.7,8.33,34.5,honed)
+    slab(body,.09,5.6,6.5,8.33,34.5,bronze)
+    slab(ribs,.13,6.5,6.62,8.33,34.5,gold)
+    slab(ribs,.13,5.52,5.6,8.33,34.5,gold)
+    for(const [i,d] of bays.entries()){
+      slab(body,.15,.02,6.9,d-.28,d+.28,honed)
+      slab(ribs,.17,6.02,6.3,d-.32,d+.32,gold)
+      const next=bays[i+1]
+      if(next===undefined)break
+      const a=d+.42,b=next-.42
+      // A shallow lit display behind each window, dimmer towards the floor.
+      sheet(body,.012,.72,5.5,a,b,0x3a3029)
+      for(let j=0;j<5;j++)sheet(glass,.03,.86+j*.9,.86+(j+1)*.9,a+.1,b-.1,0x7a6a55,.7+.14*j)
+      slab(ribs,.075,.72,.86,a,b,edge);slab(ribs,.075,5.36,5.5,a,b,edge);slab(ribs,.075,3.42,3.52,a,b,edge)
+      for(let j=0;j<=3;j++){const u=a+(b-a-.1)*j/3;slab(ribs,.08,.86,5.36,u,u+.1,edge)}
+      sheet(glow,.05,5.2,5.3,a+.12,b-.12,warm)
+      slab(fine,.2,5.75,5.95,(a+b)/2-.6,(a+b)/2+.6,0x3f3932)
+    }
+  }
+}
+
 // Letter strokes are local geometry. A continuous band of daylight blue
 // lettering stays legible against the pale gold as the finer louvres fade.
 const strokes:Record<string,string[]>={
@@ -283,7 +316,7 @@ export function createPresidentHotel(buildings:readonly Building[]){
   if(records.length&&records.every(matches)){
     claimed.add(id)
     const k={body:new Form(),glass:new Form(),glow:new Form(),ribs:new Form(),lobby:new Form(),fine:new Form(),colliders}
-    portico(k);lobby(k);tower(k)
+    portico(k);lobby(k);returns(k);tower(k)
     const add=(f:Form,name:string,roughness:number,metalness:number,cast=true)=>{
       const m=new Mesh(f.geometry(),new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness,metalness}))
       m.name='總統酒店 · '+name;m.castShadow=cast;m.receiveShadow=true
