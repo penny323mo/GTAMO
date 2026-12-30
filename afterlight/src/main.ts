@@ -57,6 +57,7 @@ import {EncounterFraming} from './render/encounter-framing.ts'
 import {ChaseCamera} from './render/chase.ts'
 import {prepareTreeSight} from './render/tree-sight.ts'
 import {Physics,type Obstacle} from './sim/physics.ts'
+import {Story} from './life/story.ts'
 import {FootClearance} from './actors/foot-clearance.ts'
 import {Walker} from './sim/walk.ts'
 import {BrakeRoom} from './sim/brake-room.ts'
@@ -81,6 +82,8 @@ const vaultMode=profile.vault
 const footVault=vaultMode==='step'||vaultMode==='stride'
 const vaultMotion=footVault||vaultMode==='leap'
 const lab=params.get('mode')==='lab'
+// Replays and older comparisons run on a street without the job.
+const plain=params.get('story')==='off'
 document.body.dataset.focus=lab?'lab':'street'
 const repairPoint:Point=[serviceBay.x,serviceBay.z]
 const dt=1/60,spawn:Point=lab?[24,-5.65]:[24,-10.56]
@@ -157,6 +160,7 @@ class Game {
   private readonly trees:Awaited<ReturnType<typeof prepareTreeSight>>
   life?:StreetLife
   play?:StreetPlay
+  story?:Story
   private hudHands?:StreetPlay['handMode']
   lastPose=0
   sky:Sky
@@ -293,6 +297,15 @@ class Game {
           model.root.updateMatrix()
         }
       }
+    }
+    if(this.play&&!plain){
+      const game=this
+      this.story=new Story({player:this.player,physics:this.physics,life:this.life,play:this.play,scene:view.scene,
+        get drive(){return game.drive},travel:w=>this.travel(w),earn:n=>this.session?.earn(n),
+        hold:value=>{
+          this.input.reset();this.input.active=!value
+          this.paused=value;this.accumulator=0;this.last=performance.now();this.play?.silence(value||this.muted)
+        }})
     }
     view.scene.add(this.hero.root)
     if(this.friend){
@@ -469,7 +482,7 @@ class Game {
     else this.view.backdrop.invalidate()
   }
   pause(value:boolean){
-    if(this.inspection||this.pendingWalk||this.guide?.active)return
+    if(this.inspection||this.pendingWalk||this.guide?.active||this.story?.view.deciding)return
     if(value)this.view.backdrop.invalidate()
     if(value&&!this.paused){
       this.play?.cancelActions();this.framing.reset();this.session?.cancel()
@@ -614,6 +627,7 @@ class Game {
         this.framing.update(dt,this.player,ctrl,this.play?.cameraOpponent,this.view.camera.aspect)
       this.chase.update(this.view.camera,this.focus,this.player,look,this.hero.root.scale.y,this.zone!.obstacles,dt,performance.now()-ctrl.lastLook<550)
     }
+    this.story?.step(dt,this.input.yaw)
     this.life?.step(dt,this.player,this.drive,{x,z},this.exiting?fleet?.exitArea:fleet?.entryArea)
     if(this.play&&this.drive){
       const model=this.play.fleet?.curb?.model??this.cars.find(c=>c.motor===this.drive)?.model
@@ -764,9 +778,10 @@ class Game {
     if(this.mini){
       const bearing=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
       this.mini.draw(this.zone!.data.district,a,a.yaw,bearing,!!driving,performance.now(),
-        driving?.kind==='car'&&this.session?repairPoint:undefined)
+        this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.pursuers)
     }
     if(this.play)updateContact(this.play,camera)
+    this.story?.draw(elapsed,camera,this.age)
     // Refresh the touch targets on the first frame of a handover.
     if(this.frames%4===1||this.play?.handMode!==this.hudHands)this.hud()
     else if(driving&&this.play)driveReadout(driving.speed)
@@ -863,7 +878,7 @@ class Game {
     document.removeEventListener('visibilitychange',this.visibility)
     this.mini?.dispose();this.serviceMarker?.dispose()
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
-    this.guide?.dispose();this.inspection?.();this.play?.dispose();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
+    this.story?.dispose();this.guide?.dispose();this.inspection?.();this.play?.dispose();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
     for(const c of this.cars)c.model.dispose()
     this.zone?.dispose();this.trees.dispose();this.waterfront?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
   }

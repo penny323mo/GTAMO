@@ -56,6 +56,7 @@ export class Garage{
     }
   }
   get cash(){return this.wallet.cash}
+  earn(amount:number){this.wallet.cash=Math.max(0,Math.min(1_000_000,this.wallet.cash+Math.round(amount)))}
   get towPaid(){return this.reserved?.id==='curb:'+ownerSeed}
   private key(v:Motor,seed?:number){
     if(seed!==undefined)return 'curb:'+seed

@@ -3,7 +3,7 @@
 更新於 2026-12-30。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)
-- 主頁：<https://penny323mo.github.io/GTAMO/>，封裝 `be25ef80ba44f07f4c83`。由本庫 `gh-pages` 分支提供。GTAMO-play 已停用，只留轉址及凍結版。
+- 主頁：<https://penny323mo.github.io/GTAMO/>，封裝 `51113d750d51d12a3ea8`。由本庫 `gh-pages` 分支提供。GTAMO-play 已停用，只留轉址及凍結版。
 - 版本保護核對（2026-12-30）：13 個舊工作樹及其提交仍在，交接標籤沒有移動，凍結版可以開啟。工作樹內未提交的內容未逐檔比對。
 - 正式版 `/game/` 及凍結版 `307e6c63ba78bb82bc18` 沒有改動。
 - 階段：P0。下一項是減輕畫面負擔。
@@ -16,7 +16,8 @@
 - 撞車：雙方有動量，車身會凹，有碎片及蒸氣，單車及途人會被撞低。街上人車加倍（手機較少）。星際旁公園地面窿已補。
 - 友誼大馬路：39 個地盤已由通用外牆換成專門模型（來源是 Owner 的 Touge Run）。
 - 城市日大馬路：雅詩閣、天鑽、美高梅金獅及大電視、城市日前地巴士總站已由 `afterlight/tools/frontage/nape.py` 產生。未做：壹號廣場核對、澳門金融中心、總統酒店側面黑牆。
-- 主要缺口：每格約 154 萬三角形，司機被擋會無限等待，上落車動作生硬，沒有任務及警察。
+- 任務一「末班船」：接任務、駕駛、打鬥、警察追捕、交件、結算及重試，見[規格](../docs/rebuild/MISSION_1.md)。下一步：鏡頭穿牆、任務加長、途人恐慌。
+- 主要缺口：每格約 154 萬三角形，司機被擋會無限等待，上落車動作生硬，任務長度未到十分鐘。
 - 品質 39／100：第一輪獨立評審（2026-12-30，加入聲音及撞車之前）再次給出同一分數，見[摘要](../docs/rebuild/REVIEW_1.md)。完成度約 45% 為接手審查數字。實體 iPhone 為 UNVERIFIED。
 
 ---

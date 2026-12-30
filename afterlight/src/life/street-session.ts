@@ -53,6 +53,11 @@ export class StreetSession{
     this.progress.stop=stop
     this.save()
   }
+  /** Wages and fines. The balance never falls below nothing. */
+  earn(amount:number){
+    if(this.garage.towPaid&&amount<0)return
+    this.garage.earn(amount);this.progress.cash=this.garage.cash;this.save()
+  }
   cancel(){this.order=undefined}
   tick(dt:number,v?:Motor,seed?:number){
     if(!v?.seated){this.cancel();return}

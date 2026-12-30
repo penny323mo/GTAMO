@@ -17,7 +17,7 @@ export type EncounterOptions={
   /** Ticks on the ground, for a resident and for the player. */
   downTicks?:number;heroDownTicks?:number;
   /** Turn a neutral blow to someone beside or behind when nobody is ahead. */
-  allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
+  replyDamage?:number;allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
 // An actual health transition. The HUD persists a single target, and
 // impactFrame also includes successful blocks. Neither is a damage event.
@@ -91,10 +91,12 @@ class Encounters{
   private readonly extendedRise:boolean
   private readonly stepIn:number
   readonly allRound:boolean
+  private readonly replyDamage:number
   readonly downTicks:number
   readonly heroDownTicks:number
   private readonly damage?:EncounterOptions['onDamage']
-  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false}:EncounterOptions){
+  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false,replyDamage=moves.reply[4]}:EncounterOptions){
+    this.replyDamage=replyDamage
     this.allRound=allRound
     this.stepIn=stepIn;this.downTicks=downTicks;this.heroDownTicks=heroDownTicks
     this.extendedRise=!!extendedRise
@@ -187,6 +189,13 @@ class Encounters{
   }
   /** Residents standing up to the player, with room to take a step. */
   *rivals(){for(const q of this.others.values())if(q.hostile&&q.hurt>=q.stun&&!q.reply)yield q.who}
+  /** Someone with a grudge starts the fight. Injuries carry over. */
+  provoke(p:Player,n:Person){
+    const old=this.others.get(n.id)
+    if(old?.hostile||old?.hp===0||old&&old.hurt<old.stun||this.move?.name==='down'||!available(n)||!this.clear(n,p))return false
+    this.others.set(n.id,{who:n,hp:old?.hp??health,hostile:true,hurt:99,stun:17,quiet:0,yaw:bearing(n,p),apart:0,wait:14+n.id%5*9})
+    return true
+  }
   private validTarget(p:Player,n:Person,name:MoveName,yaw:number,extra=0){
     if(!available(n)||this.others.get(n.id)?.hp===0)return false
     const d=distance(p,n)
@@ -472,7 +481,7 @@ class Encounters{
     this.last=undefined;this.buffered=undefined
     this.grace=25
     const before=this.hud.hp
-    this.hud.hp=Math.max(0,before-moves.reply[4])
+    this.hud.hp=Math.max(0,before-this.replyDamage)
     this.wound(p,n,before-this.hud.hp,'reply',!this.hud.hp)
     if(this.hud.hp===0){
       for(const other of this.others.values())if(other.hostile)this.release(other)

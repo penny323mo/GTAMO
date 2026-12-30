@@ -1,0 +1,164 @@
+import type {Position} from '../world/types.ts'
+import {Actor} from './actor.ts'
+import {Patrol,type Orders} from './patrol.ts'
+import type {Traffic} from './traffic.ts'
+
+export type Suspect=Position&{y:number;yaw:number;speed:number;driving:boolean}
+export type Offence='theft'|'assault'|'knockdown'|'officer'
+/** Heat for each offence seen on the street. A full point is a star. */
+export const heat:Record<Offence,number>={theft:.55,assault:.55,knockdown:1,officer:1}
+type World=Pick<Orders,'open'|'clear'|'damage'|'ram'>&{traffic:Traffic|undefined;floor(x:number,z:number):number}
+type Officer={who:Actor;car:Patrol}
+
+/** Wanted level, the cars sent after the player, and the arrest. */
+export class Police{
+  stars=0
+  /** 0 to 1 while an officer has the player within reach. */
+  grip=0
+  /** Seconds since anyone last saw the player. */
+  hidden=0
+  busted=false
+  readonly cars:Patrol[]=[]
+  readonly officers:Officer[]=[]
+  private points=0
+  private calls=0
+  private dispatch=0
+  private next=1
+  /** Seconds for which the first caller still describes the way taken. */
+  private tip=0
+  private readonly world:World
+  private readonly orders:Orders
+  constructor(world:World){
+    this.world=world
+    const police=this
+    this.orders={at:{x:0,y:0,z:0,yaw:0,speed:0,driving:false},seen:false,get stars(){return police.stars},
+      plan:(a,b)=>world.traffic?.plan(a,b),open:world.open,clear:world.clear,damage:world.damage,ram:world.ram}
+  }
+  /** Seconds out of sight before the search is called off. */
+  get patience(){return 7+4*this.stars}
+  get seen(){return this.orders.seen}
+  report(offence:Offence,at:Suspect){
+    this.points+=heat[offence]
+    if(this.points>=1){this.points-=1;this.want(this.stars+1,at)}
+  }
+  want(stars:number,at:Suspect){
+    const before=this.stars
+    this.stars=Math.min(3,Math.max(this.stars,stars))
+    if(!before&&this.stars){this.dispatch=1.2;this.tip=14}
+    this.hidden=0;Object.assign(this.orders.at,this.copy(at))
+  }
+  private copy(p:Suspect){return {x:p.x,y:p.y,z:p.z,yaw:p.yaw,speed:p.speed,driving:p.driving}}
+  /** `view` is the camera heading: nobody arrives in front of it up close. */
+  step(dt:number,me:Suspect,view:number){
+    const sim=this.world.traffic
+    if(!sim)return
+    this.points=Math.max(0,this.points-dt*.012)
+    if(!this.stars){this.disperse(sim,me);return}
+    const eyes=[...this.cars.filter(c=>!c.gone).map(c=>({p:c,range:62})),...this.officers.filter(o=>!o.who.beaten).map(o=>({p:o.who,range:32}))]
+    const seen=eyes.some(({p,range})=>Math.hypot(p.x-me.x,p.z-me.z)<range&&this.world.clear(p,me))
+    // The first moments after the call, the position is known from the caller.
+    this.orders.seen=seen
+    this.tip-=dt
+    if(seen){this.hidden=this.tip=0;Object.assign(this.orders.at,this.copy(me))}
+    else if(this.tip>0){this.hidden=0;Object.assign(this.orders.at,this.copy(me))}
+    else{
+      const waiting=!this.cars.some(c=>!c.gone&&Math.hypot(c.x-me.x,c.z-me.z)<170)
+      if(!waiting||this.calls>0)this.hidden+=dt
+      this.orders.at.speed=0
+      if(waiting&&this.hidden<4)Object.assign(this.orders.at,this.copy(me))
+      const at=this.orders.at,near=this.cars.find(c=>!c.gone&&Math.hypot(c.x-at.x,c.z-at.z)<13)
+      if(near){
+        // Nobody there. Try another corner in the direction of the escape.
+        const list=[...sim.corners(me,30,95)]
+        const p=list[(this.next++*7919)%Math.max(1,list.length)]
+        if(p)Object.assign(at,{x:p.x,z:p.z,driving:false})
+      }
+    }
+    if(this.hidden>this.patience){this.stars=0;this.calls=0;this.points=0;this.grip=0;return}
+    this.dispatch-=dt
+    const live=this.cars.filter(c=>!c.wrecked)
+    if(this.dispatch<=0&&live.length<this.stars&&(seen||this.hidden<this.patience*.7)){this.dispatch=this.send(sim,me,view)?3:.7}
+    for(const c of live)if(!c.parkedUp){
+      const d=Math.hypot(c.x-me.x,c.z-me.z)
+      // A unit left far behind, or wedged out of sight, hands over to another.
+      if(d>185||(c.stalled>7||c.stalled>4&&d>45)&&!this.inView(c,me,view)){this.dismiss(sim,c);this.dispatch=Math.min(this.dispatch,2)}
+    }
+    this.onFoot(sim,me)
+    this.arrest(dt,me)
+  }
+  private inView(p:Position&{y:number},me:Suspect,view:number){
+    const dx=p.x-me.x,dz=p.z-me.z
+    return dx*Math.sin(view)+dz*Math.cos(view)>-2&&this.world.clear(me,p)
+  }
+  private send(sim:Traffic,me:Suspect,view:number){
+    const ahead=me.driving&&me.speed>5?me.yaw:view
+    const list=[...sim.corners(me,78,135)].map(p=>{
+      const d=Math.hypot(p.x-me.x,p.z-me.z),front=((p.x-me.x)*Math.sin(ahead)+(p.z-me.z)*Math.cos(ahead))/d
+      const visible=front>.2&&this.world.clear(me,{...p,y:me.y})
+      return {p,score:d+(visible?500:0)+(this.next*37+Math.round(p.x*3)&31)}
+    }).sort((a,b)=>a.score-b.score)
+    for(const {p,score} of list.slice(0,12)){
+      if(score>450||sim.cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<9))continue
+      const lane=sim.plan(p,me)
+      if(!lane||lane.metres<30||lane.metres>420)continue
+      const car=new Patrol(30_000_000_000+this.next++,lane,this.orders)
+      this.cars.push(car);sim.enter(car);this.calls++
+      return true
+    }
+    return false
+  }
+  private dismiss(sim:Traffic,car:Patrol){
+    sim.leave(car);this.cars.splice(this.cars.indexOf(car),1)
+    for(const o of this.officers.filter(o=>o.car===car))this.dropOfficer(sim,o)
+  }
+  private dropOfficer(sim:Traffic,o:Officer){sim.take(o.who);this.officers.splice(this.officers.indexOf(o),1)}
+  private onFoot(sim:Traffic,me:Suspect){
+    for(const c of this.cars){
+      if(c.gone||me.driving||Math.abs(c.speed)>.6||!this.orders.seen||Math.hypot(c.x-me.x,c.z-me.z)>17)continue
+      const s=Math.sin(c.yaw),k=Math.cos(c.yaw),y=this.world.floor(c.x,c.z)
+      const door=[-1,1].map(g=>({x:c.x+k*g*1.55+s*.3,z:c.z-s*g*1.55+k*.3})).find(p=>this.world.open(p.x,y,p.z))
+      if(!door)continue
+      const who=new Actor(31_000_000_000+this.next++,0,{...door,yaw:c.yaw,y},this.world.open)
+      who.figure='police-male-05';who.errand='hunt';who.near=.95;who.haste=4.7
+      c.parkedUp=true;this.officers.push({who,car:c});sim.actors.push(who)
+    }
+    for(const o of [...this.officers]){
+      const {who,car}=o,d=Math.hypot(who.x-me.x,who.z-me.z)
+      if(who.beaten){if(d>55)this.dropOfficer(sim,o);continue}
+      if(!me.driving&&this.orders.seen&&d<45){who.errand='hunt';continue}
+      // Back to the car, and after them again.
+      who.errand='go';who.goal=car;who.haste=4.7
+      if(Math.hypot(who.x-car.x,who.z-car.z)<2.4||d>75){this.dropOfficer(sim,o);car.parkedUp=false;car.stalled=0}
+    }
+  }
+  private arrest(dt:number,me:Suspect){
+    const held=me.driving?
+      Math.abs(me.speed)<1.1&&this.cars.some(c=>!c.gone&&Math.hypot(c.x-me.x,c.z-me.z)<7.5):
+      this.officers.some(o=>!o.who.beaten&&Math.hypot(o.who.x-me.x,o.who.z-me.z)<1.5)
+    this.grip=held?Math.min(1,this.grip+dt/(me.driving?4.6:me.speed>2?6:1.9)):Math.max(0,this.grip-dt*.8)
+    if(this.grip>=1)this.busted=true
+  }
+  /** The search is over: cars drive off and vanish out of sight. */
+  private disperse(sim:Traffic,me:Suspect){
+    if(!this.cars.length&&!this.officers.length)return
+    this.orders.seen=false
+    for(const o of [...this.officers]){
+      o.who.errand=o.who.beaten?'leave':'go';o.who.goal=o.car
+      if(Math.hypot(o.who.x-o.car.x,o.who.z-o.car.z)<2.4||Math.hypot(o.who.x-me.x,o.who.z-me.z)>60){this.dropOfficer(sim,o);o.car.parkedUp=false}
+    }
+    for(const c of [...this.cars]){
+      c.siren=false
+      if(Math.hypot(c.x-me.x,c.z-me.z)>70)this.dismiss(sim,c)
+    }
+    const far=[...sim.corners(me,95,160)]
+    if(far.length&&Math.hypot(this.orders.at.x-me.x,this.orders.at.z-me.z)<90)
+      Object.assign(this.orders.at,far[this.next++*31%far.length],{speed:0,driving:false})
+  }
+  /** Everyone off the street at once, for a restart. */
+  clear(){
+    const sim=this.world.traffic
+    if(sim){for(const c of [...this.cars])this.dismiss(sim,c)}
+    this.cars.length=this.officers.length=0
+    this.stars=this.points=this.grip=this.hidden=this.calls=0;this.busted=false
+  }
+}

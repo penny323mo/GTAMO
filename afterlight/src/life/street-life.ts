@@ -12,6 +12,9 @@ import {DriverEscape} from './driver-escape.ts'
 import {FormerDrivers} from './former-drivers.ts'
 import {collide,hurt,type Crash} from './crash.ts'
 import {Wreckage} from './wreckage.ts'
+import {Patrol} from './patrol.ts'
+import type {Offence} from './police.ts'
+import {createPatrolCar,type PatrolCar} from '../actors/patrol-car.ts'
 import {doorRoute,gripPoint,gap,pullSpace} from './door-route.ts'
 import {pedestrianFloor} from './pedestrian-floor.ts'
 import type {ContactPools} from '../render/ground-light.ts'
@@ -399,6 +402,7 @@ export class StreetLife {
     if(entry){entry.overlay?.dispose?.();this.walkers.delete(n.id)}
     sim.take(n)
     for(const o of sim.people)if(Math.hypot(o.x-n.x,o.z-n.z)<14)o.alarm(drive,7)
+    this.onOffence?.('knockdown')
     drive.speed*=.955
     if(drive.ride)drive.ride.u*=.955
     this.crashes.push({x:n.x,y:n.y+.8,z:n.z,nx:-s,nz:-k,closing:Math.abs(v),kind:'bike',carId:-1,vx:0,vz:0})
@@ -449,8 +453,26 @@ export class StreetLife {
     this.claim(c,model,physics,motor)
     return {id,motor,model}
   }
+  /** A parked car for the player to take, outside the traffic. */
+  provide(kind:'car'|'bike',at:Position&{y?:number;yaw:number},physics:Physics){
+    const motor=new Motor(physics,kind,at.x,at.z,at.yaw),model=createVehicle(kind,0x8c2f36)
+    motor.y=at.y??0
+    this.parked.push(motor);this.scene.add(model.root)
+    Object.assign(model.root.userData,{role:'player-vehicle',id:'lent'})
+    model.root.position.set(at.x,motor.y,at.z);model.root.rotation.y=at.yaw
+    return {motor,model}
+  }
+  damageTo(id:number){return this.bodyDamage.get(id)??0}
+  /** A vehicle drove into the player, who may have been standing still. */
+  strike(drive:Driver,car:TrafficCar,nx:number,nz:number){return this.crash(drive,car,nx,nz)}
+  onOffence?:(kind:Offence)=>void
   private night=0
   private makeCar(c:TrafficCar){
+    if(c instanceof Patrol){
+      const model=createPatrolCar()
+      Object.assign(model.root.userData,{role:'traffic-vehicle',id:c.id})
+      return model
+    }
     const palette=paint[c.kind]
     const model=createVehicle(c.kind,palette[c.id%palette.length])
     Object.assign(model.root.userData,{role:'traffic-vehicle',id:c.id})
@@ -544,7 +566,7 @@ export class StreetLife {
     let entry=this.cars.get(c.id)
     if(!entry){
       const model=this.makeCar(c)
-      const person=createPerson({variant:(c.id%8+3)%8,lod:near?'high':'low'})
+      const person=createPerson({variant:(c.id%8+3)%8,lod:near?'high':'low',figure:c instanceof Patrol?'police-male-05':undefined})
       Object.assign(person.root.userData,{role:'driver',id:c.id,variant:(c.id%8+3)%8})
       model.seat.add(person.root)
       entry={model,person,near,last:-Infinity,steer:0}
@@ -567,7 +589,7 @@ export class StreetLife {
     }
     const high=held||d2<(entry?.high?17*17:13*13)
     if(!entry) {
-      const person=createPerson({variant:p.variant,lod:high?'high':'low'})
+      const person=createPerson({variant:p.variant,lod:high?'high':'low',figure:p.figure})
       Object.assign(person.root.userData,{role:'resident',id:p.id,variant:p.variant})
       entry={person,variant:p.variant,high,last:-Infinity,action:''}
       this.walkers.set(p.id,entry)
@@ -631,6 +653,7 @@ export class StreetLife {
     const near=d2<(entry?.near?24*24:19*19)
     entry=this.driverModel(c,near)
     const {model,person}=entry
+    if(c instanceof Patrol){person.root.visible=!c.parkedUp;(model as PatrolCar).beacon(time,c.siren&&!c.wrecked,night)}
     const lens=bike&&near?rearScreen(camera):undefined
     if(entry.sight&&entry.sight.screen!==lens){entry.sight.release();entry.sight=undefined}
     if(entry.near!==near){

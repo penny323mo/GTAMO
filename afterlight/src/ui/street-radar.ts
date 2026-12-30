@@ -137,11 +137,12 @@ export class StreetRadar {
   private sz?:number
   private last=-Infinity
   private disposed=false
+  private hunted=false
   constructor(canvas:HTMLCanvasElement){
     this.canvas=canvas
     this.base=canvas.ownerDocument.createElement('canvas')
   }
-  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point){
+  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:readonly Position[]){
     if(this.disposed)return
     const {canvas,base}=this
     const css=Math.min(canvas.clientWidth,canvas.clientHeight)
@@ -150,7 +151,8 @@ export class StreetRadar {
     const size=Math.min(432,2*Math.ceil(css*dpr/2))
     const resize=size!==this.size||canvas.width!==size||canvas.height!==size
     const rebuild=resize||this.district!==d||drive!==this.drive
-    if(!rebuild&&this.sx===service?.[0]&&this.sz===service?.[1]&&nowMs>=this.last){
+    if(chase?.length&&!rebuild&&nowMs>=this.last&&nowMs-this.last<66)return
+    if(!chase?.length&&!this.hunted&&!rebuild&&this.sx===service?.[0]&&this.sz===service?.[1]&&nowMs>=this.last){
       if(nowMs-this.last<50)return
       if(this.x===p.x&&this.z===p.z&&this.heading===heading&&this.look===lookYaw)return
     }
@@ -182,6 +184,12 @@ export class StreetRadar {
       mark=[(u-x)*48/r,(v-y)*48/r]
     }
     markers(g,heading,lookYaw,mark)
+    this.hunted=!!chase?.length
+    for(const c of chase??[]){
+      const [u,v]=this.plane.screen([c.x,c.z]),dx=(u-x)*48/r,dy=(v-y)*48/r,k=Math.min(1,41/Math.hypot(dx,dy))
+      g.beginPath();g.arc(dx*k,dy*k,4.6,0,tau);g.fillStyle=nowMs%500<250?'#ff4b3e':'#4d8dff';g.fill()
+      g.lineWidth=1.4;g.strokeStyle='#fff';g.stroke()
+    }
     g.restore()
     this.district=d;this.drive=drive;this.last=nowMs
     this.x=p.x;this.z=p.z;this.heading=heading;this.look=lookYaw

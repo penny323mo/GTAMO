@@ -1,0 +1,271 @@
+import {AdditiveBlending,BoxGeometry,CylinderGeometry,DoubleSide,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,type Camera,type Object3D} from 'three'
+import type {Motor} from '../sim/motor.ts'
+import type {Physics} from '../sim/physics.ts'
+import type {Walker} from '../sim/walk.ts'
+import {walkFloor,type Walk} from '../world/walks.ts'
+import type {Point,Position} from '../world/types.ts'
+import {MissionView} from '../ui/mission.ts'
+import {Actor} from './actor.ts'
+import type {DamageImpact} from './encounters.ts'
+import {Mission,failures,lastBoat} from './mission.ts'
+import {Police,type Offence,type Suspect} from './police.ts'
+import type {Ride} from './player-fleet.ts'
+import type {StreetLife} from './street-life.ts'
+import type {StreetPlay} from './street-play.ts'
+
+/** What the story may ask of the game around it. */
+export type Stagehand={
+  player:Walker;physics:Physics;life:StreetLife;play:StreetPlay;scene:Object3D
+  readonly drive:Motor|undefined
+  travel(to:Walk):void
+  /** Freeze the street behind the result, or let it run again. */
+  hold(value:boolean):void
+  earn(amount:number):void
+}
+const rivals=[{x:-560,z:49,yaw:-1.2,variant:2},{x:-557,z:50.6,yaw:-1.5,variant:4},{x:-561,z:51.8,yaw:-.9,variant:7}]
+const spare={meet:{x:-459.9,z:-263.2,yaw:2.47},depot:{x:-574,z:51,yaw:1.57},pier:{x:-180,z:144,yaw:1.57}}
+
+/** Puts the mission and the police on the street, and the player's deeds on
+ * record. Nothing here moves the player except a retry they asked for. */
+export class Story{
+  readonly mission=new Mission()
+  readonly police:Police
+  readonly view=new MissionView()
+  private readonly game:Stagehand
+  private friend?:Actor
+  private readonly gang:Actor[]=[]
+  private readonly props=new Group()
+  private readonly beam:Mesh
+  private readonly bag=new Group()
+  private bagAt?:Position&{y:number}
+  private car?:Ride
+  private met=false
+  private fell=false
+  private wear=0
+  private worn=0
+  private staged=-1
+  private settled=0
+  constructor(game:Stagehand){
+    this.game=game
+    const {physics,life}=game
+    this.police=new Police({
+      get traffic(){return life.traffic},
+      floor:(x,z)=>walkFloor(x,z)??0,
+      open:(x,y,z)=>physics.isClear(x,y,z,.22),
+      clear:(a,b)=>{
+        const p={x:a.x,y:a.y+1.35,z:a.z},q={x:b.x,y:b.y+1.35,z:b.z}
+        return physics.sight(p,q)>=Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)-.6
+      },
+      damage:car=>life.damageTo(car.id),
+      ram:(car,nx,nz)=>{const d=game.drive;if(d)life.strike(d,car,nx,nz)}
+    })
+    this.beam=new Mesh(new CylinderGeometry(1.6,1.6,9,28,1,true),
+      new MeshBasicMaterial({color:0xffb24a,transparent:true,opacity:.2,blending:AdditiveBlending,depthWrite:false,side:DoubleSide}))
+    this.beam.position.y=4.5
+    const case_=new Mesh(new BoxGeometry(.4,.29,.09),new MeshStandardMaterial({color:0x6b4327,roughness:.55}))
+    const handle=new Mesh(new BoxGeometry(.13,.05,.03),new MeshStandardMaterial({color:0x2b2018,roughness:.6}))
+    case_.rotation.x=Math.PI/2;case_.position.y=.05;handle.position.set(0,.05,-.17);case_.castShadow=true
+    this.bag.add(case_,handle);this.bag.visible=false
+    this.props.add(this.beam,this.bag);game.scene.add(this.props)
+    game.play.onBlow=hit=>this.blow(hit)
+    game.play.speak=id=>{
+      if(id!==this.friend?.id||this.mission.stage.goal!=='meet')return false
+      this.met=true;return true
+    }
+    life.onOffence=kind=>this.offend(kind)
+  }
+  private get me():Suspect{
+    const a=this.game.drive??this.game.player
+    return {x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!this.game.drive}
+  }
+  private offend(kind:Offence){
+    this.police.report(kind,this.me)
+    if(this.mission.status==='running')this.mission.crimes++
+  }
+  private blow(hit:DamageImpact){
+    if(hit.toHero){
+      if(this.mission.status==='running')this.mission.blows++
+      if(hit.down)this.fell=true
+      return
+    }
+    const foe=this.gang.find(g=>g.id===hit.id),officer=this.police.officers.find(o=>o.who.id===hit.id)
+    if(foe){
+      for(const g of this.gang)if(!g.beaten)g.errand='hunt'
+      if(hit.down){foe.beaten=true;foe.errand='leave';this.drop(foe)}
+    }else if(officer){
+      if(hit.down)officer.who.beaten=true
+      this.offend('officer')
+    }else if(hit.down)this.offend('assault')
+  }
+  /** The parcel flies out of the last man's hands, away from the blow. */
+  private drop(foe:Actor){
+    const p=this.game.player,yaw=Math.atan2(foe.x-p.x,foe.z-p.z)
+    for(const [turn,far] of [[0,2.6],[.8,2.6],[-.8,2.6],[1.6,2.4],[-1.6,2.4],[0,.9]]){
+      const x=foe.x+Math.sin(yaw+turn)*far,z=foe.z+Math.cos(yaw+turn)*far
+      if(this.room(x,foe.y,z)&&this.room((x+foe.x)/2,foe.y,(z+foe.z)/2)){this.bagAt={x,y:foe.y,z};return}
+    }
+    this.bagAt={x:foe.x,y:foe.y,z:foe.z}
+  }
+  /** Place people and things for the current stage, once each. */
+  private set(){
+    const {mission,game}=this,sim=game.life.traffic
+    if(!sim||this.staged===mission.index)return
+    const goal=mission.stage.goal
+    if(goal==='meet'||goal==='ride'){
+      if(!this.friend){
+        this.friend=new Actor(32_000_000_001,3,{x:mission.stage.at?.x??-462.2,z:mission.stage.at?.z??-267.2,yaw:-1.2},this.room)
+        sim.actors.push(this.friend)
+      }
+      this.provide(spare.meet)
+    }
+    if((goal==='reach'||goal==='fight')&&!this.gang.length)for(const [i,r] of rivals.entries()){
+      const who=new Actor(32_000_000_010+i,r.variant,r,this.room)
+      this.gang.push(who);sim.actors.push(who)
+    }
+    this.staged=mission.index
+  }
+  private readonly room=(x:number,y:number,z:number)=>this.game.physics.isClear(x,y,z,.24)
+  /** The borrowed car. A retry brings the same one back, repaired. */
+  private provide(at:Position&{yaw:number}){
+    if(!this.car){this.car=this.game.life.provide('car',at,this.game.physics);this.game.play.fleet?.parkTransferred(this.car);return}
+    const m=this.car.motor
+    if(m.seated)return
+    Object.assign(m,{x:at.x,z:at.z,yaw:at.yaw,speed:0,steer:0,damage:0,limping:false,impact:0,door:0});m.ride=undefined
+  }
+  step(dt:number,view:number){
+    const {game,mission,police}=this,me=this.me
+    this.set()
+    this.settled+=dt
+    const goal=mission.stage.goal
+    if(goal==='fight'){
+      for(const g of this.gang)if(!g.beaten&&Math.hypot(g.x-me.x,g.z-me.z)<(me.driving?9:22))g.errand='hunt'
+      this.pressOn(this.gang)
+    }
+    police.step(dt,me,view)
+    // Officers grab first. They only trade blows with someone who hit them.
+    if(game.drive){
+      const d=game.drive.damage
+      if(d>this.worn&&mission.status==='running')this.wear+=d-this.worn
+      this.worn=d;mission.damage=Math.min(1,this.wear)
+    }else this.worn=0
+    const bagNear=!!this.bagAt&&!me.driving&&Math.hypot(this.bagAt.x-me.x,this.bagAt.z-me.z)<1.2
+    const done=mission.step(dt,{...me,met:this.met,rivals:this.gang.filter(g=>!g.beaten).length,bag:bagNear,
+      stars:police.stars,busted:police.busted,beaten:this.fell})
+    if(done){
+      // Words meant for the stage just finished would come too late.
+      this.view.hush()
+      if(done.lines)this.view.say(done.lines)
+      if(done.goal==='pickup'){this.bagAt=undefined;police.want(2,me)}
+      if(done.goal==='meet'&&this.friend)this.friend.post.yaw=-.4
+    }
+    if(mission.status==='passed'&&!this.view.speaking||mission.status==='failed')this.finish()
+    else if(police.busted)this.caught()
+    this.fell=false
+    this.tidy(me)
+  }
+  private pressOn(list:readonly Actor[]){
+    const {player,play}=this.game
+    if(this.game.drive)return
+    const range=(g:Actor)=>Math.hypot(g.x-player.x,g.z-player.z)
+    const near=list.filter(g=>!g.beaten&&g.errand==='hunt').sort((a,b)=>range(a)-range(b)),first=near[0]
+    if(!first)return
+    const base=Math.atan2(first.x-player.x,first.z-player.z)
+    // Two at a time trade blows. The third circles until there is room.
+    for(const [i,g] of near.entries()){
+      const side=Math.sign(Math.sin(Math.atan2(g.x-player.x,g.z-player.z)-base))||(i%2?1:-1)
+      g.near=i?1.75+.6*(i-1):1.25;g.flank=i?base+side*(1.05+.5*(i-1)):undefined
+      if(i<2&&range(g)<2.6)play.encounters.provoke(player,g)
+    }
+  }
+  private tidy(me:Suspect){
+    const sim=this.game.life.traffic
+    if(!sim)return
+    for(const g of [...this.gang])if(g.beaten&&Math.hypot(g.x-me.x,g.z-me.z)>60){sim.take(g);this.gang.splice(this.gang.indexOf(g),1)}
+    if(this.friend&&this.mission.index>2&&Math.hypot(this.friend.x-me.x,this.friend.z-me.z)>80){sim.take(this.friend);this.friend=undefined}
+  }
+  private ended=false
+  private finish(){
+    if(this.ended)return
+    this.ended=true
+    const o=this.mission.outcome
+    this.game.hold(true);this.view.hush()
+    if(o.passed){
+      this.game.earn(o.pay)
+      this.view.end({title:'任務完成',text:'末班船趕到。',outcome:o,choices:[{label:'繼續遊玩',run:()=>{this.rest=true;this.game.hold(false)}},{label:'重玩任務',run:()=>this.restart()}]})
+      return
+    }
+    const [title,why]=failures[o.failure!]
+    this.view.end({title,text:why,outcome:o,choices:[{label:'由檢查點再試',run:()=>this.retry()},{label:'由頭再嚟',run:()=>this.restart()}]})
+  }
+  /** Arrested on one's own account, outside the job. */
+  private caught(){
+    if(this.ended)return
+    this.ended=true;this.game.hold(true);this.view.hush()
+    this.view.end({title:'被捕',text:'罰款 MOP 100，即時放人。',choices:[{label:'繼續',run:()=>{this.game.earn(-100);this.retry()}}]})
+  }
+  private rest=false
+  private sweep(){
+    const sim=this.game.life.traffic
+    this.police.clear()
+    if(sim)for(const g of this.gang)sim.take(g)
+    this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.staged=-1;this.ended=false;this.worn=0
+    this.game.play.encounters.reset()
+  }
+  retry(){
+    // The parcel lay beside the last man down: that fight is part of the stage.
+    if(this.mission.stage.goal==='pickup')this.mission.index--
+    this.sweep()
+    // The pursuit starts again with the parcel already in hand.
+    const m=this.mission,wanted=m.stage.goal==='lose'
+    if(!this.rest)m.retry()
+    const {from}=m.stage
+    this.game.hold(false)
+    this.go(from)
+    if(wanted)this.police.want(2,{...from,y:0,speed:0,driving:false})
+    if(!this.rest&&m.index>1)this.provide(m.stage.goal==='deliver'?spare.pier:m.stage.goal==='reach'?spare.meet:spare.depot)
+  }
+  restart(){
+    this.rest=false;this.mission.restart();this.wear=0
+    if(this.friend){this.game.life.traffic?.take(this.friend);this.friend=undefined}
+    this.sweep();this.game.hold(false);this.go(this.mission.stage.from)
+  }
+  private go(at:Position&{yaw:number}){
+    this.game.travel({id:'checkpoint',region:'酒店區',zh:'檢查點',pt:'Ponto de retorno',point:[at.x,at.z],yaw:at.yaw,pitch:-.05})
+  }
+  /** Where the current task leads, for the marker and the small map. */
+  get target():(Position&{y:number})|undefined{
+    if(this.rest||this.mission.status==='passed')return
+    const s=this.mission.stage
+    if(s.goal==='ride')return this.car&&{x:this.car.motor.x,y:this.car.motor.y+1.9,z:this.car.motor.z}
+    if(s.goal==='pickup')return this.bagAt&&{...this.bagAt,y:this.bagAt.y+.7}
+    if(s.goal==='meet'&&this.friend)return {x:this.friend.x,y:this.friend.y+2.15,z:this.friend.z}
+    if(s.goal==='fight'){
+      const foe=this.gang.find(g=>!g.beaten)
+      return foe&&{x:foe.x,y:foe.y+2.1,z:foe.z}
+    }
+    return s.at&&{x:s.at.x,y:(walkFloor(s.at.x,s.at.z)??0)+2.6,z:s.at.z}
+  }
+  get chart():Point|undefined{const t=this.target;return t&&[t.x,t.z]}
+  get pursuers(){return this.police.cars.filter(c=>!c.wrecked)}
+  draw(dt:number,camera:Camera,age:number){
+    this.view.tick(dt)
+    const {mission,police}=this,t=this.target,me=this.me,metres=t?Math.hypot(t.x-me.x,t.z-me.z):undefined
+    const task=this.rest||mission.status==='passed'?'':mission.stage.goal==='deliver'&&police.stars?'先甩開警察，再去碼頭':mission.stage.task
+    this.view.show(task||police.stars?{task,metres:mission.stage.goal==='lose'?undefined:metres,stars:police.stars,lost:!police.seen,grip:police.grip,
+      left:mission.status==='running'&&mission.stage.goal==='deliver'?mission.left:undefined}:undefined)
+    this.view.point(t,camera,metres)
+    const place=mission.stage.at&&(mission.stage.goal==='reach'||mission.stage.goal==='deliver')&&t
+    this.beam.visible=!!place
+    if(place){
+      this.beam.position.set(t.x,(walkFloor(t.x,t.z)??0)+4.5,t.z)
+      ;(this.beam.material as MeshBasicMaterial).opacity=.15+.06*Math.sin(age*2.4)
+    }
+    this.bag.visible=!!this.bagAt&&this.gang.every(g=>g.beaten)
+    if(this.bagAt)this.bag.position.set(this.bagAt.x,(walkFloor(this.bagAt.x,this.bagAt.z)??0)+.02,this.bagAt.z)
+  }
+  dispose(){
+    this.police.clear();this.view.dispose();this.props.removeFromParent()
+    this.props.traverse(o=>{if(o instanceof Mesh){o.geometry.dispose();(o.material as MeshBasicMaterial).dispose()}})
+  }
+}
+export {lastBoat}

@@ -86,7 +86,7 @@ export class StreetPlay{
     const recorded=!!hero.fight
     if(recorded){this.sound=new StreetSound();this.city=new CitySound(this.sound);life.driversFlee=true;life.momentum=physics;life.crowd=onPhone()?{cars:14,people:40,crossing:6}:{cars:18,people:60,crossing:8}}
     this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise:extendedRise&&!recorded,
-      ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true}:{}})
+      ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true,replyDamage:9}:{}})
     this.encounters.paceOf=id=>this.paces.get(id)
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,
@@ -104,6 +104,7 @@ export class StreetPlay{
   /** Whoever was hit leaves once free to go. Someone going down clears the
    * pavement around them; an ordinary blow only moves the nearest onlookers. */
   private scatter(hit:DamageImpact){
+    this.onBlow?.(hit)
     const heavy=hit.kind==='kick'||hit.kind==='counter',at=hit.point??hit
     this.sound?.play(hit.kind==='throw'?'thud':heavy?'heavy':'punch',heavy||hit.down?1:.8,this.player,this.view,at)
     // The body meets the pavement most of a second after the blow.
@@ -121,6 +122,9 @@ export class StreetPlay{
         n.alarm(this.player,hit.down?6:3.5)
     }
   }
+  /** Told of every blow, and asked first about whoever is spoken to. */
+  onBlow?:(hit:DamageImpact)=>void
+  speak?:(id:number)=>boolean
   private readonly sound?:StreetSound
   private readonly city?:CitySound
   hear(dt:number,heard:Omit<Heard,'cars'>){this.city?.update(dt,{...heard,cars:this.life.traffic?.cars??[]})}
@@ -387,7 +391,11 @@ export class StreetPlay{
           keys.reset();keys.yaw=motor.yaw;keys.pitch=.18
           return motor
         }
-        case 'talk':this.command.talk=true;break
+        case 'talk':{
+          const who=this.encounters.nearest(p,this.people)
+          if(!who||!this.speak?.(who.id))this.command.talk=true
+          break
+        }
         case 'jack':
           if(choice.car&&this.life.jack(choice.car,p,this.physics))
             this.jacking={car:choice.car,pulled:false,direct:choice.car.kind==='bike'}
@@ -439,6 +447,7 @@ export class StreetPlay{
     if(!near){this.chaseCar=true;return}
     const ride=life.takeHail(p,this.physics)
     this.jacking=undefined
+    if(ride)life.onOffence?.('theft')
     return ride&&this.fleet.accept(ride)
   }
   // Input runs before Walker.step. Don't turn the walker and then pivot
@@ -469,6 +478,7 @@ export class StreetPlay{
       if(car){
         this.fleet!.parkTransferred(car)
         this.pull.reset()
+        this.life.onOffence?.('theft')
         if(this.jacking)this.jacking.pulled=true
         else this.message('司機已離開，行近車門可以搶車。')
       }else if(!this.life.pulling){

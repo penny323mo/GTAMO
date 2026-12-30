@@ -80,7 +80,7 @@ export function approaching(p:Walker,physics:Sight,sim:Traffic,parked:readonly P
   if(!grounded(p))return
   let best:TrafficCar|undefined,near=25*25
   for(const c of sim.cars){
-    if(c.kind==='bus'||Math.abs(c.y-p.y)>1.16)continue
+    if(c.free||c.kind==='bus'||Math.abs(c.y-p.y)>1.16)continue
     const d=(p.x-c.x)**2+(p.z-c.z)**2
     if(d>=near)continue
     if(c.speed<=.4?d>11.5**2||!waitingAtBar(c):!gap(p,c))continue
@@ -97,7 +97,7 @@ export function jackable(p:Walker,physics:Sight,sim:Traffic,parked:readonly Park
   if(!grounded(p))return
   let best:{car:TrafficCar;gap:number}|undefined
   for(const c of sim.cars){
-    if(c.kind==='bus'||Math.abs(c.y-p.y)>1.16)continue
+    if(c.free||c.kind==='bus'||Math.abs(c.y-p.y)>1.16)continue
     const dx=p.x-c.x,dz=p.z-c.z
     if(dx*dx+dz*dz>jackReach**2)continue
     const u=Math.sin(c.yaw),w=Math.cos(c.yaw),{half,side}=vehicleFootprint(c)

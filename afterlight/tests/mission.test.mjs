@@ -1,0 +1,121 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Mission,stages,lastBoat,failures} from '../src/life/mission.ts'
+import {Police} from '../src/life/police.ts'
+import {Patrol} from '../src/life/patrol.ts'
+import {Actor} from '../src/life/actor.ts'
+import {Traffic} from '../src/life/traffic.ts'
+import {createEncounters} from '../src/life/encounters.ts'
+
+const calm={x:0,z:0,driving:false,met:false,rivals:3,bag:false,stars:0,busted:false,beaten:false}
+/** The facts that complete each kind of stage. */
+const deeds={meet:{met:true},ride:{driving:true},fight:{rivals:0},pickup:{bag:true}}
+function finish(m){
+  const s=m.stage
+  if(s.goal==='lose'){m.step(1,{...calm,stars:2});return m.step(1,calm)}
+  return m.step(1,{...calm,...s.at,...deeds[s.goal]})
+}
+test('the mission runs from the first word to a paid result',()=>{
+  const m=new Mission(),order=[]
+  assert.equal(m.step(1,calm),undefined)
+  assert.equal(m.seconds,0,'the clock waits for the job to be taken')
+  while(m.status!=='passed'){const s=finish(m);assert.ok(s,'stage '+m.stage.id);order.push(s.id)}
+  assert.deepEqual(order,stages.map(s=>s.id))
+  assert.ok(m.outcome.passed&&m.outcome.pay>=200&&m.outcome.grade==='S')
+})
+test('arrest, a knockout and the clock each fail it, and a retry keeps the stage',()=>{
+  for(const [fact,why] of [['busted','busted'],['beaten','beaten']]){
+    const m=new Mission();finish(m);finish(m)
+    m.step(1,{...calm,[fact]:true})
+    assert.equal(m.status,'failed');assert.equal(m.failure,why);assert.ok(failures[why])
+    const at=m.index;m.retry()
+    assert.equal(m.index,at);assert.equal(m.status,'running');assert.equal(m.outcome.pay,0)
+  }
+  const m=new Mission();while(m.stage.goal!=='deliver')finish(m)
+  for(let i=0;i<=lastBoat;i++)m.step(1,calm)
+  assert.equal(m.failure,'late')
+  m.retry();assert.equal(m.left,lastBoat)
+})
+test('nobody hands over the parcel with the police behind, or from the car',()=>{
+  const m=new Mission();while(m.stage.goal!=='deliver')finish(m)
+  const at={...calm,...m.stage.at}
+  assert.equal(m.step(1,{...at,stars:1}),undefined)
+  assert.equal(m.step(1,{...at,driving:true}),undefined)
+  assert.ok(m.step(1,at))
+})
+test('losing the police needs a pursuit first',()=>{
+  const m=new Mission();while(m.stage.goal!=='lose')finish(m)
+  assert.equal(m.step(1,calm),undefined)
+})
+
+const n=(i,j)=>1+i*10+j,roads=[]
+for(let j=0;j<5;j++)for(const across of [true,false])roads.push({id:1000+j*2+(across?0:1),zh:'',pt:'',kind:'residential',width:9,lanes:2,
+  points:[0,1,2,3,4].map(i=>across?[i*60,j*60]:[j*60,i*60]),nodes:[0,1,2,3,4].map(i=>across?n(i,j):n(j,i)),oneway:across&&j===2,bridge:false,tunnel:false,layer:0,access:'',maxspeed:50})
+const district={id:'grid',roads,paths:[],buildings:[],land:[],water:[],parks:[],crossings:[],signals:[],lights:[],lines:[],labels:[],restrictions:[]}
+const grid=()=>new Traffic(district,[],new Map(),[],{x:120,z:120},{cars:0,people:0,crossing:0})
+const suspect=o=>({x:120,y:0,z:124,yaw:0,speed:0,driving:false,...o})
+function force(sim,over={}){
+  return new Police({traffic:sim,open:()=>true,clear:()=>true,damage:()=>0,ram:()=>{},floor:()=>0,...over})
+}
+const run=(sim,p,me,seconds,each)=>{for(let i=0;i<seconds*60;i++){const s=typeof me==='function'?me(i/60):me;p.step(1/60,s,0);sim.step(1/60,s);if(each?.(i/60))return i/60}}
+
+test('a siren may use a one-way street either way',()=>{
+  const sim=grid(),lane=sim.plan({x:240,z:120},{x:0,z:120})
+  assert.ok(lane);assert.ok(lane.metres<420)
+})
+test('offences add up to stars and a patrol car arrives and arrests a waiting suspect',()=>{
+  const sim=grid(),p=force(sim),me=suspect()
+  p.report('assault',me);assert.equal(p.stars,0)
+  p.report('assault',me);assert.equal(p.stars,1)
+  const start=run(sim,p,me,20,()=>p.cars.length)
+  assert.ok(start<6);assert.ok(Math.hypot(p.cars[0].x-me.x,p.cars[0].z-me.z)>60,'arrives from a distance')
+  const caught=run(sim,p,me,60,()=>p.busted)
+  assert.ok(caught>3,'takes time to reach the suspect');assert.equal(p.officers.length,1)
+  p.clear();assert.equal(sim.guests.length+sim.actors.length+sim.cars.length+p.stars,0)
+})
+test('patrol cars never pass through a wall or the suspect on foot',()=>{
+  // A long wall across the middle with the streets as its only gaps.
+  const solid=(x,z)=>Math.abs(z-90)<1.5&&[0,60,120,180,240].every(s=>Math.abs(x-s)>5)
+  const sim=grid(),p=force(sim,{open:(x,_y,z)=>!solid(x,z)}),me=suspect({x:150,z:122})
+  p.want(3,me)
+  run(sim,p,me,40,()=>{
+    for(const c of p.cars){
+      assert.ok(!solid(c.x,c.z),'inside a wall at '+c.x+','+c.z)
+      const dx=me.x-c.x,dz=me.z-c.z,s=Math.sin(c.yaw),k=Math.cos(c.yaw)
+      assert.ok(Math.abs(dx*s+dz*k)>2.2||Math.abs(dx*k-dz*s)>.9,'over the suspect')
+    }
+    return p.busted
+  })
+  assert.ok(p.busted)
+})
+test('out of sight long enough, the search ends and the street empties',()=>{
+  const sim=grid();let hidden=false
+  const p=force(sim,{clear:()=>!hidden}),me=suspect({driving:true,speed:12})
+  p.want(2,me);run(sim,p,me,12,()=>p.seen)
+  hidden=true;run(sim,p,me,p.patience+20)
+  assert.equal(p.stars,0)
+  const away=suspect({x:900,z:900});run(sim,p,away,1)
+  assert.equal(p.cars.length,0);assert.equal(sim.guests.length,0)
+})
+test('traffic keeps guests and actors through a district update, and nobody jacks a patrol car',()=>{
+  const sim=grid(),lane=sim.plan({x:0,z:0},{x:120,z:120})
+  const car=new Patrol(9e10,lane,{at:suspect(),seen:false,stars:1,plan:()=>undefined,open:()=>true,clear:()=>false,ram(){},damage:()=>0})
+  const who=new Actor(9e10+1,2,{x:120,z:120,yaw:0},()=>true)
+  sim.enter(car);sim.actors.push(who)
+  sim.updateDistrict(district,new Map(),[],{x:125,z:120})
+  assert.ok(sim.cars.includes(car));assert.equal(sim.cars.filter(c=>c===car).length,1)
+  assert.ok(sim.people.includes(who));assert.equal(car.free,true)
+  sim.take(who);sim.leave(car)
+  assert.ok(!sim.cars.includes(car)&&!sim.actors.includes(who))
+})
+test('a brawler walks round an obstacle, closes in and starts the fight',()=>{
+  const open=(x,_y,z)=>!(Math.abs(z-3)<.5&&Math.abs(x)<2),who=new Actor(7,2,{x:0,z:6,yaw:Math.PI},open)
+  const player={x:0,y:0,z:0,yaw:0,speed:0,driving:false}
+  who.errand='hunt'
+  let i=0;for(;i<900&&Math.hypot(who.x,who.z)>1.31;i++){who.advance(1/60,0,player,[],[],[]);assert.ok(open(who.x,0,who.z))}
+  assert.ok(i<600)
+  const e=createEncounters({physics:{sight:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)},replyDamage:9})
+  assert.ok(e.provoke(player,who));assert.ok(!e.provoke(player,who),'only once')
+  for(let k=0;k<240;k++)e.step(1/60,player,[who])
+  assert.ok(e.hud.hp<100&&(100-e.hud.hp)%9===0)
+})

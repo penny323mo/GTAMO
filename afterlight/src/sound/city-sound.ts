@@ -8,13 +8,13 @@ type Mover=Vec3&{kind:Kind;speed:number}
 export type Heard={ear:Vec3;yaw:number;
   gait?:{phase:number;weight:readonly number[]};afoot:boolean
   drive?:Mover&{impact:number;damage:number;ride?:{gripUse:number}}
-  cars:readonly (Mover&{id:number;stoppedFor:unknown})[]
+  cars:readonly (Mover&{id:number;stoppedFor:unknown;siren?:boolean;wrecked?:boolean})[]
   door?:'open'|'shut'}
 
 // Start and length of each recording in city-sounds.mp3, in seconds.
 const run=[0,.3,.6,.9,1.2,1.5],walk=[1.8,2.1,2.4,2.7,3,3.3]
 const cues={open:[3.6,1],shut:[4.6,1],tap:[5.6,.58],horn:[6.2,1.7],squeal:[8,1.9],
-  crash:[9.9,1.8],bump:[11.7,1.4],knock:[13.1,.7]} as const
+  siren:[35.8,8],crash:[9.9,1.8],bump:[11.7,1.4],knock:[13.1,.7]} as const
 type Cue=keyof typeof cues
 const AIR=[13.9,21.8] as const
 
@@ -131,6 +131,25 @@ export class CitySound{
       this.air(c,out,bank);this.bank=bank
     }catch{/* The street stays playable without sound. */}
   }
+  private wail?:{gain:GainNode;pan:StereoPannerNode}
+  /** One siren for the nearest pursuing car; two at once turn to noise. */
+  private sirens(h:Heard){
+    const {context:c,out}=this.street.live!,t=c.currentTime
+    let best:Heard['cars'][number]|undefined,d=150
+    for(const car of h.cars)if(car.siren&&!car.wrecked){
+      const r=Math.hypot(car.x-h.ear.x,car.z-h.ear.z)
+      if(r<d){d=r;best=car}
+    }
+    if(!best){this.wail?.gain.gain.setTargetAtTime(0,t,.5);return}
+    if(!this.wail){
+      const s=c.createBufferSource(),gain=c.createGain(),pan=c.createStereoPanner(),[from,long]=cues.siren
+      s.buffer=this.bank!;s.loop=true;s.loopStart=from+.05;s.loopEnd=from+long-.1;gain.gain.value=0
+      s.connect(gain).connect(pan).connect(out);s.start(0,from+.05);this.wail={gain,pan}
+    }
+    const dx=best.x-h.ear.x,dz=best.z-h.ear.z
+    this.wail.gain.gain.setTargetAtTime(.42/(1+(d/26)**2),t,.12)
+    this.wail.pan.pan.setTargetAtTime(clamp((-dx*Math.cos(h.yaw)+dz*Math.sin(h.yaw))/12,-.7,.7),t,.12)
+  }
   /** The distant street, folded over itself so that its loop has no seam. */
   private air(c:AudioContext,out:AudioNode,bank:AudioBuffer){
     const r=bank.sampleRate,from=Math.round(AIR[0]*r),fold=Math.round(2*r),n=Math.round(AIR[1]*r)-fold
@@ -165,7 +184,7 @@ export class CitySound{
     if(!live)return
     if(!this.bank){void this.load(live.context,live.out);return}
     if(dt<=0)return
-    this.steps(h);this.vehicle(dt,h);this.traffic(dt,h)
+    this.steps(h);this.vehicle(dt,h);this.traffic(dt,h);this.sirens(h)
     if(h.door)this.cue(h.door,.75,h)
   }
   private steps({gait,afoot,ear,yaw}:Heard){

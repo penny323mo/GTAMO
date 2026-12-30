@@ -236,14 +236,14 @@ const gaits=new Set(['idle','walk','run'])
 /** Dress residents from now on. Nobody is drawn with the old generated body
  * unless the download failed. */
 export function dressResidents(l:Library){
-  stage.dress=({root,body,joints,variant})=>{
+  stage.dress=({root,body,joints,variant,figure})=>{
     let worn:ResidentFigure|undefined,ended=false,speed=0,action='idle',fight:ActionInput|undefined
     const names=Object.values(joints),shot=names.map(b=>b.quaternion.clone()),hips=new Vector3()
     const settle=()=>{for(let i=0;i<names.length;i++)shot[i].copy(names[i].quaternion);hips.copy(joints.pelvis.position)}
     // A response, a door or a fall writes over the settled stride.
     const touched=()=>hips.distanceToSquared(joints.pelvis.position)>1e-5||names.some((b,i)=>Math.abs(b.quaternion.dot(shot[i]))<.9999)
     body.layers.disableAll()
-    l.load(residentFigure(variant)).then(t=>{
+    l.load(playable.find(id=>id===figure)??residentFigure(variant)).then(t=>{
       if(!ended)worn=new ResidentFigure(t,l.motions!,body,joints,variant)
     }).catch(()=>{if(!ended)body.layers.set(0)})
     const leave=enrol({root,draw:(time,level)=>worn?.update(time,speed,gaits.has(action)&&!touched(),root.rotation.y,level,fight,l.actions)})

@@ -11,12 +11,12 @@ import { cuts,facadeZ,groundHeight,roadEdge } from '../roma/road-profile.ts'
 import { contains } from '../world/index.ts'
 import {laneOffset} from '../world/lane-position.ts'
 import { drivable, leftLane, StreetNetwork } from '../world/network.ts'
-import { continueRoute, routeAhead } from './traffic-route.ts'
+import { continueRoute, routeAhead, throughRoad } from './traffic-route.ts'
 import type { Elevations } from '../world/street.ts'
 import { clamp, mix, projectToSegment, type District, type Edge, type Marker, type Position, type Road } from '../world/types.ts'
 
 type Kind = 'car' | 'bike' | 'bus'
-interface Pose { x:number; y:number; z:number; yaw:number; speed:number }
+export interface Pose { x:number; y:number; z:number; yaw:number; speed:number }
 export type VehicleFit={width?:number;length?:number}
 export type ParkedVehicle=Omit<Pose,'speed'> & VehicleFit & {kind:Kind;seated?:boolean}
 export interface RoadUser extends Pose,VehicleFit { driving:boolean; kind?:Kind; exitArea?:ExitSpace }
@@ -41,7 +41,7 @@ interface Sample {
 }
 
 /** Arc length refers to the tyre path. Original OSM centreline length stays separate. */
-class Lane {
+export class Lane {
   readonly samples:Sample[]=[]
   readonly controls:Control[]=[]
   box?:{bar:number;first:number;exit:number}
@@ -151,6 +151,7 @@ class Lane {
     return lo
   }
   place(car:TrafficCar) {
+    if(car.free)return
     const i=this.index(car.offset), a=this.samples[i], b=this.samples[i+1]
     const t=clamp((car.offset-a.s)/Math.max(b.s-a.s,.00001),0,1)
     car.x=mix(a.x,b.x,t);car.z=mix(a.z,b.z,t);car.y=mix(a.y,b.y,t)
@@ -267,6 +268,8 @@ export class TrafficCar implements Pose {
   limit=0;roadId=0;from=0;to=0;boardings=0
   pickup?:{at:number;rate:number}
   stoppedFor:Halt|null=null
+  /** Steers for itself, off the lanes: a patrol car in pursuit. */
+  free=false
   /** Set while a collision has this vehicle off its line. */
   knock?:Knock
   stopId:number|null=null
@@ -582,7 +585,7 @@ const roma=170528195
 // The live street is a moving neighbourhood around the player.
 const capacity=9,arriving=118,leaving=118,reach=205
 type Activity='walk'|'browse'|'avoid'|'wait'|'cross'|'queue'|'board'
-type WalkPlan={
+export type WalkPlan={
   id:number; kind:'walk'|'cross'|'platform'; x:number; z:number
   ux:number; uz:number; length:number; min:number; max:number; score:number
   crossingId?:number; stopId?:number; signal?:TrafficSignal; roma?:boolean
@@ -859,6 +862,8 @@ function vehicleAcross(parked:readonly ParkedVehicle[],player:RoadUser,x:number,
 }
 
 export class Resident implements Pose {
+  /** A figure outside the ordinary street cast, such as an officer. */
+  figure?:'police-male-05'
   id:number;variant:number;plan:WalkPlan;crossingId?:number
   x=0;y=0;z=0;yaw=0;speed=0
   action:'walk'|'idle'|'run'='idle'
@@ -1298,7 +1303,7 @@ export class Traffic {
     this.focus=focus?{x:focus.x,z:focus.z}:centre(district,this.focus)
     this.district=district;this.altitude=altitude
     this.graph=new StreetNetwork({roads:district.roads,restrictions:district.restrictions??[]})
-    const known=new Map(this.cars.map(c=>[c.slot,c]))
+    const known=new Map(this.cars.filter(c=>!c.free).map(c=>[c.slot,c]))
     this.cars.length=0;this.signals.length=0;this.stops.length=0
     const serviceLane=this.service[0]?.lane
     this.onRoute=!!serviceLane && district.roads.some(r=>this.routeWays.has(r.id)) &&
@@ -1386,6 +1391,7 @@ export class Traffic {
     if(!streaming&&this.room.cars>capacity)this.fill()
     // Replace drivers left behind by a stream with traffic from outside view.
     if(streaming)while(this.cars.length<this.room.cars&&this.arrive());
+    this.cars.push(...this.guests)
     this.reconcile()
     this.populate(district,fixtures,altitude,cidade)
   }
@@ -1540,6 +1546,7 @@ export class Traffic {
       if(walker.visible)this.people.push(walker)
     }
     if(this.room.people>20)this.gather(previous.size===0)
+    this.people.push(...this.actors.filter(p=>p.visible))
   }
   /** Whether a body of this shape can stand here, asked of the buildings. */
   openAt?:(x:number,y:number,z:number)=>boolean
@@ -1577,9 +1584,44 @@ export class Traffic {
     if(!n.fallen&&n.age>22){n.yaw=clamp(n.yaw,-1.2,1.2);const d=Math.hypot(n.x,n.z);if(d>4.5){n.x*=4.5/d;n.z*=4.5/d}}
     return true
   }
+  /** Vehicles and people with a part of their own to play. They are drawn,
+   * heard, struck and spoken to like any other, but choose their own way. */
+  readonly guests:TrafficCar[]=[]
+  readonly actors:Resident[]=[]
+  enter(car:TrafficCar){if(!this.guests.includes(car)){this.guests.push(car);this.cars.push(car)}}
+  leave(car:TrafficCar){
+    for(const list of [this.guests,this.cars]){const i=list.indexOf(car);if(i>=0)list.splice(i,1)}
+  }
+  private openRoads?:{of:District;graph:StreetNetwork}
+  /** A route over any street in either direction, for a driver whose siren
+   * excuses the signs. Undefined where the loaded streets do not connect. */
+  plan(from:Position&{yaw?:number},to:Position){
+    const d=this.district
+    if(!d)return
+    if(this.openRoads?.of!==d){
+      const roads=d.roads.filter(throughRoad).map(r=>r.oneway?{...r,oneway:false}:r)
+      this.openRoads={of:d,graph:new StreetNetwork({roads,restrictions:[]})}
+    }
+    const {graph}=this.openRoads,ahead=from.yaw===undefined?0:7
+    const a=graph.nearestNode([from.x+ahead*Math.sin(from.yaw??0),from.z+ahead*Math.cos(from.yaw??0)]),b=graph.nearestNode([to.x,to.z])
+    if(a===undefined||b===undefined||a===b)return
+    const length=(e:Edge[])=>e.reduce((n,e)=>n+e.length,0)
+    let edges=graph.route(a,b)
+    // With the flow of traffic where that costs little.
+    const legal=edges&&this.graph?.route(a,b)
+    if(edges&&legal?.length&&length(legal)<length(edges)*1.6+50)edges=legal
+    return edges?.length?new Lane(edges,this.altitude,false):undefined
+  }
+  /** Mapped street points in a ring around a place, on about the same level. */
+  *corners(at:Position&{y:number},near:number,far:number):Generator<Position>{
+    for(const r of this.district?.roads??[])if(throughRoad(r)&&!r.tunnel&&r.width>=5)for(let i=0;i<r.points.length;i++){
+      const [x,z]=r.points[i],d=Math.hypot(x-at.x,z-at.z)
+      if(d>near&&d<far&&Math.abs((this.altitude.get(r.nodes[i])??0)-at.y)<2.5)yield {x,z}
+    }
+  }
   /** Hand a resident over to whatever has just knocked them down. */
   take(person:Resident){
-    for(const list of [this.residents,this.people]){const i=list.indexOf(person);if(i>=0)list.splice(i,1)}
+    for(const list of [this.residents,this.people,this.actors]){const i=list.indexOf(person);if(i>=0)list.splice(i,1)}
   }
   private anchor(car:TrafficCar){
     const n=car.knock!,{x,z,yaw}=car,lane=car.lane
@@ -1635,7 +1677,8 @@ export class Traffic {
   private reconcile(){
     const lamps=new Map(this.signals.map(s=>[s.id,s]))
     // Every driver on an approach must read the same physical lamp.
-    for(const lane of new Set(this.cars.map(c=>c.lane)))for(const control of lane.controls){
+    const bound=this.cars.filter(c=>!c.free)
+    for(const lane of new Set(bound.map(c=>c.lane)))for(const control of lane.controls){
       const shared=lamps.get(control.signal.id)
       if(shared)control.signal=shared
       else lamps.set(control.signal.id,control.signal)
@@ -1644,7 +1687,7 @@ export class Traffic {
     this.signals.push(...lamps.values())
     for(const s of this.signals)setPhase(s,this.time)
     const passing=new Set(this.junctions.map(j=>j.passing?.car))
-    this.junctions=intersections(this.cars)
+    this.junctions=intersections(bound)
     for(const j of this.junctions){
       const held=j.approaches.filter(a=>passing.has(a.car)&&Math.abs(approachGap(a))<dimensions[a.car.kind].half+4.3)
       if(held.length===1)j.passing=held[0]
@@ -1710,6 +1753,7 @@ export class Traffic {
   private circulate(){
     let changed=false
     for(const car of [...this.cars]){
+      if(car.free)continue
       if(!car.lane.loop&&car.lane.metres-car.offset<routeAhead*.4)changed=this.extend(car)||changed
       if(car.kind==='bus'||car.lane.loop||car.pickup||Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<leaving)continue
       const stuck=car.speed<.1&&car.stoppedFor==='end'
@@ -1801,6 +1845,7 @@ export class Traffic {
   setParked(vehicles:readonly ParkedVehicle[]) {
     this.parked=vehicles
     for(const car of this.cars){
+      if(car.free)continue
       car.lane.place(car)
       car.parkClearance(vehicles,car.distance===0?1:.02)
     }
@@ -1829,10 +1874,15 @@ export class Traffic {
         }else person.advance(dt/n,this.time,player,this.cars,this.residents,this.parked)
         if(person.visible)this.people.push(person)
       }
+      for(const person of this.actors){
+        if(person.visible&&this.encounters?.holds(person.id)){person.speed=0;person.action='idle'}
+        else person.advance(dt/n,this.time,player,this.cars,this.actors,this.parked)
+        if(person.visible)this.people.push(person)
+      }
       for(const car of this.cars)car.junctionGap=Infinity
       arbitrate(this.junctions)
       for(const car of [...this.cars]){
-        if(car.knock&&this.reel(car,dt/n))continue
+        if(car.knock&&!car.free&&this.reel(car,dt/n))continue
         car.advance(dt/n,player,this.people,this.cars,this.parked)
       }
     }
