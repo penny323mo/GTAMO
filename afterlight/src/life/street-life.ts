@@ -341,16 +341,22 @@ export class StreetLife {
     return {motor,model:e.model}
   }
   driversFlee=false
+  private readonly lens={x:0,y:0,z:0}
+  /** From the lens, over nothing but solid buildings in between. */
+  private readonly inSight=(x:number,z:number)=>{
+    const to={x,y:this.lens.y,z},far=Math.hypot(x-this.lens.x,z-this.lens.z)
+    return !this.bodies?.sight||this.bodies.sight(this.lens,{...to,y:1.5})>=far-1.2
+  }
   /** Vehicles exchange momentum, crumple and throw whoever is unprotected. */
-  set momentum(world:Pick<Physics,'isClear'>|undefined){
+  set momentum(world:Pick<Physics,'isClear'>&Partial<Pick<Physics,'sight'>>|undefined){
     this.bodies=world
     if(world&&!this.wreckage){this.wreckage=new Wreckage();this.root.add(this.wreckage.root)}
-    if(this.traffic)this.traffic.openAt=this.open
+    if(this.traffic){this.traffic.openAt=this.open;this.traffic.inSight=this.inSight}
   }
   readonly crashes:Crash[]=[]
   wreckage?:Wreckage
   private drawn=0
-  private bodies?:Pick<Physics,'isClear'>
+  private bodies?:Pick<Physics,'isClear'>&Partial<Pick<Physics,'sight'>>
   private readonly open=(x:number,y:number,z:number)=>this.bodies!.isClear(x,y,z,.22)
   private readonly crash=(drive:Driver,car:TrafficCar,nx:number,nz:number)=>{
     const fell=!!car.knock?.fallen
@@ -498,7 +504,7 @@ export class StreetLife {
     this.cancelHail()
     if(!this.traffic){
       this.traffic=new Traffic(v.district,this.circuit,v.altitude,obstacles,v,this.crowd)
-      if(this.bodies)this.traffic.openAt=this.open
+      if(this.bodies){this.traffic.openAt=this.open;this.traffic.inSight=this.inSight}
       this.traffic.encounters=this.heldBy
       this.traffic.setParked(this.parked)
     }else this.traffic.updateDistrict(v.district,v.altitude,obstacles,v)
@@ -725,6 +731,7 @@ export class StreetLife {
     this.frustum.setFromProjectionMatrix(this.clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),
       camera.coordinateSystem,camera.reversedDepth)
     const m=camera.matrixWorld.elements
+    this.lens.x=m[12];this.lens.y=m[13];this.lens.z=m[14]
     const range=(p:Walker)=>(p.x-m[12])**2+(p.y-m[13])**2+(p.z-m[14])**2
     this.furniture.draw(this.frustum,m,night,stats)
     for(const p of sim.people)this.person(p,range(p),time,pools)

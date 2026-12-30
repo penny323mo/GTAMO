@@ -861,6 +861,10 @@ function vehicleAcross(parked:readonly ParkedVehicle[],player:RoadUser,x:number,
   return false
 }
 
+const nearest=(r:WalkPlan,p:Position)=>{
+  const t=clamp((p.x-r.x)*r.ux+(p.z-r.z)*r.uz,0,r.length)
+  return Math.hypot(r.x+r.ux*t-p.x,r.z+r.uz*t-p.z)
+}
 export class Resident implements Pose {
   /** A figure outside the ordinary street cast, such as an officer. */
   figure?:string
@@ -874,6 +878,18 @@ export class Resident implements Pose {
   private drift=0
   private pause=0
   private pace:number
+  /** The part of the pavement this person keeps to, across its width. */
+  private home=0
+  /** Sets how long this person lingers at the end of the way. */
+  private habit:number
+  /** Walk abreast of a friend. False where the pavement is too narrow. */
+  join(friend:Resident){
+    const r=this.plan,gap=.95,at=friend.home+gap<=r.max?friend.home+gap:friend.home-gap
+    if(friend.plan!==r||at<r.min||at>r.max)return false
+    this.home=this.drift=at;this.direction=friend.direction;this.pace=friend.pace;this.progress=friend.progress;this.habit=friend.habit
+    this.place();this.yaw=friend.yaw
+    return true
+  }
   private wait=0
   private fear=0
   /** Leave the scene on the ordinary footway route, quickly. The clock only
@@ -908,12 +924,12 @@ export class Resident implements Pose {
   /** A companion on the same footway has an identity and a place of its own. */
   constructor(plan:WalkPlan,id=plan.id,at?:number) {
     this.plan=plan;this.id=id;this.variant=hash(id,29)%8
-    this.crossingId=plan.crossingId
+    this.crossingId=plan.crossingId;this.habit=id
     this.pace=plan.kind==='cross'?1.74:1.08+(hash(id,8)%67)/100
     if(plan.kind==='walk'){
       this.direction=hash(id,5)%2?1:-1
       this.progress=plan.length*(at??.30+(hash(id,7)%41)/100)
-      if(at!==undefined)this.drift=mix(plan.min,plan.max,(hash(id,11)%100)/100)
+      if(at!==undefined)this.home=this.drift=mix(plan.min,plan.max,(hash(id,11)%100)/100)
     }else if(plan.kind==='platform')this.activity='queue'
     else this.activity='wait'
     this.place()
@@ -1068,7 +1084,7 @@ export class Resident implements Pose {
     if(this.give)this.give-=clamp(this.give,-.7*dt,.7*dt)
     const pace=this.fear>0?2.75+(this.id%7)*.13:this.pace
     const r=this.plan, dir=this.direction
-    let aim=0, free=Infinity
+    let aim=this.home, free=Infinity
     const avoid=(other:Position & {y:number},width:number,bodyHalf=0)=>{
       if(Math.abs(this.y-other.y)>1.67)return
       const dx=other.x-this.x,dz=other.z-this.z
@@ -1097,13 +1113,13 @@ export class Resident implements Pose {
     for(const car of parked)if(!car.seated)avoidCar(car)
     for(const other of neighbours)if(other!==this && other.visible)avoid(other,.72)
     this.drift+=clamp(aim-this.drift,-1.46*dt,1.46*dt)
-    this.activity=aim!==0 || free<.1?'avoid':'walk'
+    this.activity=aim!==this.home || free<.1?'avoid':'walk'
     this.progress=clamp(this.progress+dir*Math.min(free,pace*dt),0,r.length)
     this.place()
     this.wait=free<.03?this.wait+dt:0
     if(this.progress===0 || this.progress===r.length || this.wait>1.36) {
       this.direction*=-1;this.wait=this.fear=0
-      this.pause=.97+(this.id%32)/10
+      this.pause=.97+(this.habit%32)/10
       this.activity='browse'
     }
   }
@@ -1683,6 +1699,9 @@ export class Traffic {
   }
   private footways:WalkPlan[]=[]
   private gathered=0
+  /** Whether the player could see somebody at this spot. Known only where the
+   * buildings are: without it, new arrivals simply keep their distance. */
+  inSight?:(x:number,z:number)=>boolean
   /** Keep the pavements around the player peopled. Those left far behind come
    * back round a corner; nobody appears close by or straight ahead. */
   private gather(fresh=false,ahead=0){
@@ -1691,10 +1710,10 @@ export class Traffic {
     for(const p of this.residents)count.set(p.plan.id,(count.get(p.plan.id)??0)+1)
     const spare=()=>{
       if(this.residents.length<this.room.people)return true
-      let worst=-1,gap=88
+      let worst=-1,gap=this.inSight?64:88
       for(const [i,p] of this.residents.entries()){
         if(p.plan.kind!=='walk'||p.alarmed||this.encounters?.holds(p.id))continue
-        const d=far(p);if(d>gap){gap=d;worst=i}
+        const d=far(p);if(d>gap&&(d>88||!this.inSight!(p.x,p.z))){gap=d;worst=i}
       }
       if(worst<0)return false
       const [gone]=this.residents.splice(worst,1)
@@ -1702,19 +1721,27 @@ export class Traffic {
       return true
     }
     let left=fresh?this.room.people:3
-    const near=this.footways.map(plan=>({plan,d:Math.hypot(plan.x+plan.ux*plan.length/2-this.focus.x,plan.z+plan.uz*plan.length/2-this.focus.z)}))
-      .filter(n=>n.d<72).sort((a,b)=>(count.get(a.plan.id)??0)*30+a.d-(count.get(b.plan.id)??0)*30-b.d)
+    const reach=this.inSight?56:72
+    const near=this.footways.map(plan=>({plan,d:this.inSight?nearest(plan,this.focus):Math.hypot(plan.x+plan.ux*plan.length/2-this.focus.x,plan.z+plan.uz*plan.length/2-this.focus.z)}))
+      .filter(n=>n.d<reach).sort((a,b)=>(count.get(a.plan.id)??0)*30+a.d-(count.get(b.plan.id)??0)*30-b.d)
     for(let ring=0;ring<6&&left>0;ring++)for(const {plan} of near){
       if(left<=0)return
-      if((count.get(plan.id)??0)>ring||ring>=clamp(Math.round(plan.length/6),1,6))continue
+      if((count.get(plan.id)??0)>ring||ring>=clamp(Math.round(plan.length/(this.inSight?4:6)),1,6))continue
       const id=hash(plan.id,700+ ++this.gathered),at=.04+.92*(hash(id,3)%100)/100
       const x=plan.x+plan.ux*plan.length*at,z=plan.z+plan.uz*plan.length*at,d=far({x,z})
       const front=(x-this.focus.x)*Math.sin(ahead)+(z-this.focus.z)*Math.cos(ahead)
-      if(d<(fresh?3:front<-.35*d?20:46)||this.residents.some(p=>p.id===id||Math.hypot(p.x-x,p.z-z)<1.7))continue
+      const hidden=!fresh&&d>18&&d<46&&!!this.inSight&&!this.inSight(x,z)
+      if(d<(fresh?3:front<-.35*d||hidden?18+(this.inSight?0:2):46)||this.residents.some(p=>p.id===id||Math.hypot(p.x-x,p.z-z)<1.7))continue
       if(!spare())return
       const walker=new Resident(plan,id,at)
       this.residents.push(walker);this.people.push(walker)
       count.set(plan.id,(count.get(plan.id)??0)+1);left--
+      if(this.inSight&&hash(id,19)%10<4&&spare()){
+        const friend=new Resident(plan,hash(plan.id,700+ ++this.gathered),at)
+        if(friend.join(walker)&&!this.residents.some(p=>p.id===friend.id||p!==walker&&Math.hypot(p.x-friend.x,p.z-friend.z)<1.2)){
+          this.residents.push(friend);this.people.push(friend);count.set(plan.id,count.get(plan.id)!+1);left--
+        }
+      }
     }
   }
 

@@ -1,0 +1,35 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Resident,Traffic} from '../src/life/traffic.ts'
+
+const plan=o=>({id:9,kind:'walk',x:0,z:0,ux:0,uz:1,length:60,min:-1.2,max:1.2,score:0,...o})
+const away={x:500,y:0,z:500,yaw:0,speed:0,driving:false}
+test('friends keep abreast the whole way, turn round together and leave a gap between them',()=>{
+ const way=plan(),a=new Resident(way,1001,.5),b=new Resident(way,2002,.1)
+ assert.ok(b.join(a))
+ for(let i=0;i<60*90;i++){
+  for(const p of [a,b])p.advance(1/60,i/60,away,[],[a,b],[])
+  assert.ok(Math.abs(a.z-b.z)<.35,'out of step by '+Math.abs(a.z-b.z)+' at '+i/60)
+  assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>.7)
+ }
+ const lane=plan({min:-.3,max:.3})
+ assert.equal(new Resident(lane,3,.2).join(new Resident(lane,4,.2)),false,'no room for two')
+})
+const n=(i,j)=>i*5+j+1,roads=[]
+for(let j=0;j<5;j++)for(const across of [true,false])roads.push({id:100+j*2+(across?0:1),kind:'residential',zh:'',pt:'',width:9,widthSource:'mapped',lanes:2,
+ points:[0,1,2,3,4].map(i=>across?[i*60,j*60]:[j*60,i*60]),nodes:[0,1,2,3,4].map(i=>across?n(i,j):n(j,i)),oneway:false,bridge:false,tunnel:false,layer:0,access:'',maxspeed:50})
+const district={id:'grid',roads,paths:[],buildings:[],land:[],water:[],parks:[],crossings:[],signals:[],lights:[],lines:[],labels:[],restrictions:[]}
+test('the pavements around the player fill up, and nobody appears where the player is looking',()=>{
+ const t=new Traffic(district,[],new Map(),[],{x:120,z:120},{cars:0,people:56,crossing:0})
+ const me={x:120,y:0,z:124,yaw:0,speed:1.4,driving:false}
+ // A block of flats hides everything west of the player.
+ t.inSight=x=>x>112
+ const near=()=>t.people.filter(p=>Math.hypot(p.x-me.x,p.z-me.z)<56).length
+ let known=new Set(t.people.map(p=>p.id)),sudden=0
+ for(let i=0;i<60*40;i++){
+  me.z=124+i/60*1.1
+  t.step(1/60,me)
+  for(const p of t.people)if(!known.has(p.id)){known.add(p.id);const d=Math.hypot(p.x-me.x,p.z-me.z);if(p.x>112&&p.z>me.z&&d<40)sudden++}
+ }
+ assert.ok(near()>=14,near()+' people nearby');assert.equal(sudden,0)
+})
