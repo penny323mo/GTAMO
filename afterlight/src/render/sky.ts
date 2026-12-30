@@ -33,6 +33,8 @@ export class Sky {
   private light=new HarbourLight()
   private center=new Vector3(Infinity,Infinity,Infinity)
   private closest:Vector3[]=[]
+  /** Light a built up city throws back on its own streets after dark. */
+  glow=0
   private candidates:Vector3[]=[]
   private finish?:Finish
   constructor(scene:Scene,finish?:Finish){
@@ -92,14 +94,14 @@ export class Sky {
     this.dome.position.copy(camera)
     this.skyVeil.material.color.copy(light.layer)
     this.skyVeil.material.opacity=.905-.42*night
-    this.sky.intensity=(1.49-night*.88)*(1+.12*rain)*(1+((this.finish?.fill??1)-1)*(1-night))
+    this.sky.intensity=(1.49-night*(.88-this.glow))*(1+.12*rain)*(1+((this.finish?.fill??1)-1)*(1-night))
     this.sky.color.setHex(this.finish?.fill===undefined||this.finish.fill===1?0xc5daff:0xe3e4ea).lerp(tintNight,night)
     this.sky.groundColor.setHex(0x9c9089).lerp(groundNight,night)
     light.aim(this.key,focus)
     this.finish?.aim(light.direction,focus,night)
     this.key.color.copy(light.sun)
     this.key.intensity=(4.26-3.61*night)*(1-.79*rain)
-    this.scene.environmentIntensity=(.39-.18*night)*(1+((this.finish?.fill??1)-1)*(1-night))
+    this.scene.environmentIntensity=(.39-(.18-.2*this.glow)*night)*(1+((this.finish?.fill??1)-1)*(1-night))
     this.lamps.visible=night>0
     this.luminous.opacity=night*.87
     if(this.center.distanceToSquared(focus)>9){

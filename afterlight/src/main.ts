@@ -230,11 +230,12 @@ class Game {
     const motion=profile.motion
     if(isLocomotionMode(motion))hero.setLocomotion(motion)
     this.fitPerson()
-    this.pools=new ContactPools(view.scene)
+    this.pools=new ContactPools(view.scene,!lab)
     // Read-only handle for the replay and render census tools.
     if(this.debug)Object.assign(globalThis,{gtamoView:view,gtamoGame:this,gtamoMotor:Motor})
     this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
     this.sky=new Sky(view.scene,view.finish)
+    if(!lab)this.sky.glow=.42
     // The street opens with the plain hotel; the finished one takes its place.
     if(!lab)void loadStar().then(m=>{if(this.gone)m.dispose();else this.star=m},e=>console.warn('StarWorld model',e))
     if(!lab)void loadBuses().then(m=>{if(this.gone){m.dispose();return}this.buses=m;this.view.scene.add(m);this.view.finish?.refresh()},e=>console.warn('Bus model',e))

@@ -1,4 +1,4 @@
-import {BufferAttribute,BufferGeometry,Color,DataTexture,StaticDrawUsage,InstancedMesh,
+import {BufferAttribute,BufferGeometry,Color,DataTexture,StaticDrawUsage,InstancedBufferAttribute,InstancedMesh,
   InterleavedBuffer,InterleavedBufferAttribute,LinearFilter,Matrix4,Mesh,MeshBasicMaterial,
   CustomBlending,NormalBlending,OneFactor,OneMinusDstColorFactor,OneMinusSrcAlphaFactor,PlaneGeometry,Vector3,type Object3D} from 'three'
 import type {ShopAnchor} from '../city/shop-signs.ts'
@@ -11,6 +11,7 @@ import {markLevel,Receiver,touchesRoma} from './ground-receiver.ts'
 
 type Pose={x:number;y:number;z:number;yaw:number}
 type Body=Pose&{kind:VehicleKind;seated?:boolean}
+const beams=[[10,8.5,19,1.1],[23,15,32,.85]] as const
 const small=new Color(),at=new Vector3()
 function pool(bright:boolean){
   const n=96,data=new Uint8Array(n*n*4)
@@ -141,7 +142,17 @@ export class ContactPools {
   private readonly lit:boolean[]=[]
   private dark=0
   private wet=0
-  constructor(scene:Object3D){scene.add(this.contact,this.spill)}
+  /** Lamps that carry: headlamps reach down the road and street lamps meet. */
+  private readonly far:boolean
+  constructor(scene:Object3D,far=false){
+    this.far=far
+    if(far){
+      // Three more pools for each car in a busy street.
+      const old=this.spill
+      old.instanceMatrix=new InstancedBufferAttribute(new Float32Array(360*16),16);old.instanceMatrix.setUsage(StaticDrawUsage)
+    }
+    scene.add(this.contact,this.spill)
+  }
   // Daylight skips the tinted lamp draws. Leaving the kerb also switches
   // shadows from clipped ground to an instanced plane. Use the existing
   // scissored arrival passes for the actual materials, maps and shader flags.
@@ -167,7 +178,7 @@ export class ContactPools {
     this.parked.length=this.lit.length=0
     this.contact.count=this.spill.count=0
     this.contact.material.opacity=.77
-    this.spill.material.opacity=(.17+.24*wet)*night
+    this.spill.material.opacity=((this.far?.3:.17)+.24*wet)*night
   }
   private mark(p:Pool,x:number,y:number,z:number,w:number,l:number,yaw:number,color?:number,intensity=1,slope=0){
     if(p.count>=p.instanceMatrix.count)return
@@ -237,7 +248,10 @@ export class ContactPools {
       }
       if(lights&&this.dark>.1){
         const r=axle>0?l/2+1.55:-l/2-.36
-        this.mark(this.spill,x+r*s,y,z+r*c,w*1.8,axle>0?6.2:2.2,a,axle>0?0xffe1ab:0xff3420,axle>0?1.05:.68)
+        this.mark(this.spill,x+r*s,y,z+r*c,w*1.8,axle>0?6.2:2.2,a,axle>0?0xffe1ab:0xff3420,axle>0?1.05:this.far?.4:.68)
+        // Dipped beams: bright close in, widening and fading over thirty metres.
+        if(this.far&&axle>0&&p.kind!=='bike')for(const [d,wide,long,k] of beams)this.mark(this.spill,x+(l/2+d)*s,y,z+(l/2+d)*c,wide,long,a,0xffecc8,k)
+        else if(this.far&&axle>0)this.mark(this.spill,x+9*s,y,z+9*c,3.4,15,a,0xffecc8,.8)
       }
     }
   }
@@ -258,7 +272,7 @@ export class ContactPools {
         const {level,yaw,slope}=lamp.deck
         this.mark(this.spill,lamp.x,level,lamp.z,10.1,18.5,yaw,0xffc887,.67,slope)
         if(this.wet>.02)this.mark(this.spill,lamp.x,level,lamp.z,1.58,24,yaw,0xffdeab,.51*this.wet,slope)
-      }else if(close(lamp,70))this.mark(this.spill,lamp.x,0,lamp.z,7.4,8.3,0,0xffba70,.49)
+      }else if(close(lamp,this.far?95:70))this.far?this.mark(this.spill,lamp.x,0,lamp.z,17,17,0,0xffc27c,.62):this.mark(this.spill,lamp.x,0,lamp.z,7.4,8.3,0,0xffba70,.49)
     }
     for(const shop of shops){
       if(!close(shop,70))continue
