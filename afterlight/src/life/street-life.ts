@@ -353,6 +353,7 @@ export class StreetLife {
     const fell=!!car.knock?.fallen
     const c=collide(drive,car,nx,nz);c.carId=car.id
     const damage=hurt(drive,c)
+    if('shock'in drive)drive.shock=Math.max(drive.shock as number,c.closing)
     if(c.closing>1.4)this.crashes.push(c)
     const entry=this.cars.get(car.id)
     if(c.closing>2.3){

@@ -714,6 +714,7 @@ class Game {
       m.root.position.set(v.x,v.y,v.z);m.root.rotation.y=v.yaw
       m.pose({ride:v.ride,distance:v.distance,steer:v.steer,door:v.door,damage:v.damage,lights:night>.32})
       if(this.play)this.support.apply(v,m.root)
+      if(v.toppled){m.root.rotation.z+=v.toppled*1.3;m.root.position.y+=.28}
     }
     const yaw=ctrl.yaw
     // The resize path owns the base lens. Do not accumulate additions or

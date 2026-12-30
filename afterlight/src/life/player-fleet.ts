@@ -164,7 +164,8 @@ export class StreetFleet{
     }
     if(this.curb?.motor===motor){
       this.beforePark?.(motor,this.curb.model)
-      if(!this.parked.park(motor))throw Error('未能保留車輛位置')
+      const lying=motor.toppled?{pitch:0,roll:motor.toppled*1.3,y:motor.y+.28}:undefined
+      if(!this.parked.park(motor,lying))throw Error('未能保留車輛位置')
       this.onParking?.(this.curb.model.target.seed,motor)
       this.curb=undefined
       this.refresh()

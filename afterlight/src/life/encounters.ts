@@ -458,6 +458,16 @@ class Encounters{
     this.say(kind==='strike'?'佢睇穿咗你嘅拳，踢腿破佢！':'佢避到你嘅腳，轉用出拳！',50)
     return true
   }
+  /** Thrown from a motorcycle: down on the road, hurt but never finished by the fall alone. */
+  spill(p:Player,damage:number){
+    this.cancel()
+    this.hud.hp=Math.max(12,Math.round(this.hud.hp-damage));this.quiet=0
+    this.move=start('down',p.yaw);this.move.extra=this.heroDownTicks-114
+    // Already off balance on leaving the saddle.
+    this.move.age=16
+    this.playerPose=sample(this.move)
+    this.say('炒車！',90)
+  }
   private release(q:ResidentState){
     q.hostile=false;q.reply=undefined;q.hurt=Math.max(q.hurt,q.stun);q.quiet=0
   }
@@ -611,7 +621,7 @@ class Encounters{
       const downed=this.move.name==='down'
       this.move=advance(this.move)
       if(!this.move)this.focus=undefined
-      if(downed&&!this.move){hud.hp=40;this.grace=80}
+      if(downed&&!this.move){if(!hud.hp)hud.hp=40;this.grace=80}
     }
     for(const [id,q] of this.others){
       if(!people.includes(q.who)||!available(q.who)){

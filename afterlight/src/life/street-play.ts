@@ -162,6 +162,20 @@ export class StreetPlay{
   private readonly pushed=new Map<Resident|DriverEscape,{x:number;z:number;left:number}>()
   private swung=''
   private readonly paces=new Map<number,number>()
+  private readonly skid={x:0,z:0}
+  /** A hard blow throws a rider off. A car's body and belt hold its driver. */
+  private unseat(drive:Motor){
+    const blow=drive.shock
+    drive.shock=0
+    if(!this.hero.fight||drive.kind!=='bike'||blow<6.5||!this.fleet)return false
+    const p=this.player,s=Math.sin(drive.yaw),k=Math.cos(drive.yaw),speed=drive.speed
+    drive.speed=0;drive.toppled=drive.steer>0?1:-1
+    if(!this.fleet.exit(drive)){drive.speed=speed;drive.toppled=0;return false}
+    this.skid.x=s*Math.min(7,blow*.55);this.skid.z=k*Math.min(7,blow*.55)
+    this.encounters.spill(p,Math.min(60,(blow-4)*4))
+    this.jolt=1
+    return true
+  }
   /** Both sides of a fight move their feet: the attacker steps into range, a
    * struck body gives ground and a rival closes in again. */
   private footwork(dt:number){
@@ -377,6 +391,7 @@ export class StreetPlay{
     this.selected=undefined;this.life.aimedAt=undefined
     if(disembarking)return drive
     if(drive){
+      if(this.unseat(drive)){keys.reset();return}
       if(!use)return drive
       if(!this.fleet?.exit(drive)){
         this.message('停定架車，留返少少位落車。')
@@ -541,6 +556,11 @@ export class StreetPlay{
     if(!drive){
       this.encounters.step(dt,this.player,this.people,this.command)
       if(this.hero.fight){this.footwork(dt);this.square(dt)}
+      const v=this.skid,slide=Math.hypot(v.x,v.z)
+      if(slide>.15){
+        this.player.lunge(v.x*dt,v.z*dt)
+        const keep=Math.max(0,1-7.5*dt/slide);v.x*=keep;v.z*=keep
+      }else v.x=v.z=0
       // DuelTurns already rotates the drawn fighter. Hand the turn back to
       // the walking root over at most 20 ticks for a half-turn. Feeding the
       // faster punch pivot into stride as well would make the pelvis resist

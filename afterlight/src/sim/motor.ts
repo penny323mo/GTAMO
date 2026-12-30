@@ -39,6 +39,10 @@ export class Motor {
   x:number;y=0;z:number;yaw:number;kind:VehicleKind
   speed=0;steer=0;distance=0;damage=0;seated=false;door=0;impact=0;limping=false
   wear=brittle
+  /** Speed lost in the hardest blow since it was last read. It can unseat a rider. */
+  shock=0
+  /** Which way a motorcycle lies on its side, or 0 on its wheels. */
+  toppled:-1|0|1=0
   ride?:AxleBody
   private scene:Physics
   private spec:Chassis
@@ -63,7 +67,7 @@ export class Motor {
   }
   enter(person:Walker){
     if(!this.canEnter(person))return false
-    this.seated=true;this.door=1
+    this.seated=true;this.door=1;this.shock=this.toppled=0
     return true
   }
   exit(person:Walker,ground?:(point:Position)=>number|undefined){
@@ -137,7 +141,7 @@ export class Motor {
     if(!actual.turnBlocked)this.yaw=wrap(this.yaw+turn*Math.min(1,moved/(Math.abs(step)||1)))
     this.distance+=moved*Math.sign(step)
     if(lost>.05){
-      applyImpact(this,lost)
+      applyImpact(this,lost);this.shock=Math.max(this.shock,lost)
       this.speed=approach(this.speed,0,lost)
     }
   }
