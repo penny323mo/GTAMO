@@ -18,9 +18,11 @@ export type EncounterOptions={
   downTicks?:number;heroDownTicks?:number;
   /** Turn a neutral blow to someone beside or behind when nobody is ahead. */
   /** Rivals mix jabs, quick pairs and heavy kicks. */
-  styles?:boolean;spacing?:number;replyDamage?:number;allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
+  /** Beaten people wait on the ground for the fight to end. */stayDown?:boolean;styles?:boolean;spacing?:number;replyDamage?:number;allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
 // An actual health transition. The HUD persists a single target, and
+/** Flat on the back with the hands down, before the recording stirs again. */
+const lying=46
 // impactFrame also includes successful blocks. Neither is a damage event.
 export type DamageImpact={
  id:number;kind:HitKind|'reply';amount:number;down:boolean;toHero:boolean;offhand:boolean;bodyHook:boolean
@@ -102,11 +104,13 @@ class Encounters{
   private readonly spacing:number
   private readonly styles:boolean
   private beat=0
+  private readonly stayDown:boolean
+  private fighting(){for(const q of this.others.values())if(q.hostile&&q.hp>0)return true;return false}
   readonly downTicks:number
   readonly heroDownTicks:number
   private readonly damage?:EncounterOptions['onDamage']
-  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false,spacing=0,styles=false,replyDamage=moves.reply[4]}:EncounterOptions){
-    this.spacing=spacing;this.styles=styles
+  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false,spacing=0,styles=false,stayDown=false,replyDamage=moves.reply[4]}:EncounterOptions){
+    this.spacing=spacing;this.styles=styles;this.stayDown=stayDown
     this.replyDamage=replyDamage
     this.allRound=allRound
     this.stepIn=stepIn;this.downTicks=downTicks;this.heroDownTicks=heroDownTicks
@@ -201,6 +205,7 @@ class Encounters{
   /** Residents standing up to the player, with room to take a step. */
   *rivals(){for(const q of this.others.values())if(q.hostile&&q.hurt>=q.stun&&!q.reply)yield q.who}
   /** Everyone fighting the player, whatever they are doing this instant. */
+  *opponents(){for(const q of this.others.values())if(q.hostile&&q.hp>0)yield q.who}
   /** Whoever will land the next blow, or failing that the nearest opponent. */
   threatTo(p:{x:number;z:number},reach=2.6){
     let best:Person|undefined,score=Infinity
@@ -661,6 +666,8 @@ class Encounters{
       }
       q.hurt++
       if(q.hostile)continue
+      // Whoever is beaten stays on the ground until the fight is over.
+      if(q.hp===0&&this.stayDown&&q.hurt>=lying&&q.hurt<lying+2&&this.fighting())q.hurt=lying
       if(q.hp===0&&q.hurt>=this.downTicks)q.hp=30
       if(++q.quiet>180&&q.quiet%6===0&&q.hp>0&&++q.hp>=health)this.others.delete(id)
     }

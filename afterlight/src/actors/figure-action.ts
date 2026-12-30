@@ -68,6 +68,9 @@ export class FigureAction{
   private readonly pitch=new Give()
   private readonly twist=new Give()
   private readonly back=new Give()
+  /** How far a blow has thrown the arms out of the guard. */
+  private readonly loose=new Give()
+  private readonly arms:number[]
   private readonly spine:number[]
   private readonly curl:{bone:Bone;turn:Quaternion;rest:Quaternion}[]
   constructor(set:MotionSet,part:Part){
@@ -75,13 +78,14 @@ export class FigureAction{
     const blank=()=>Array.from({length:set.body},()=>new Quaternion())
     this.rotation=blank();this.from=blank()
     this.spine=['Spine','Spine1','Spine2','Neck','Head'].map(n=>set.bones.indexOf(n))
+    this.arms=['LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand'].map(n=>set.bones.indexOf(n))
     this.curl=part.bones.slice(set.body).map(bone=>{
       const side=bone.name.startsWith('Left')?-1:1,thumb=bone.name.includes('Thumb')
       const turn=thumb?new Quaternion().setFromAxisAngle(new Vector3(.3,-.7*side,0).normalize(),.5):new Quaternion().setFromAxisAngle(z,side*1.35)
       return {bone,turn,rest:bone.quaternion.clone()}
     })
   }
-  reset(){this.weight=this.fade=this.lunge=this.side=0;this.clip='';this.last=undefined;for(const g of [this.pitch,this.twist,this.back])g.value=g.speed=0}
+  reset(){this.weight=this.fade=this.lunge=this.side=0;this.clip='';this.last=undefined;for(const g of [this.pitch,this.twist,this.back,this.loose])g.value=g.speed=0}
   private get(id:string){
     const c=this.set.clips.get(id) as ActionClip|undefined
     if(!c)throw Error('Missing action '+id)
@@ -91,7 +95,7 @@ export class FigureAction{
   private choose(input:ActionInput,dt:number):{id:string;at:number;fade:number}{
     const p=input.pose,v=input.variant??0
     const fresh=p&&(p.action!==this.last?.action||p.phase<this.last.phase-1e-6)
-    if(p?.action==='hit'&&fresh)this.struck(p)
+    if(p?.action==='hit'&&fresh)this.struck(p,!!input.foe)
     if(fresh){this.clock=0;this.rounds++}
     else this.clock+=dt
     this.last=p
@@ -127,6 +131,11 @@ export class FigureAction{
     }
     if(p?.action==='guard'&&(!input.foe||p.parry))return {id:'block',at:Math.min(.68,.28+this.clock*2.4)+.03*Math.sin(this.clock*2.3),fade:.12}
     const pace=input.pace??0
+    if(pace<-1&&this.set.clips.has('stagger')){
+      const c=this.get('stagger'),natural=Math.abs(c.travel*this.part.hip/stature)/c.seconds
+      if(this.clip!=='stagger')this.at=.1
+      return {id:'stagger',at:(this.at+dt*clamp(-pace/natural,.8,1.9))%c.seconds,fade:.08}
+    }
     if(Math.abs(pace)>.12){
       const id=pace>0?'advance':'retreat',c=this.get(id),natural=Math.abs(c.travel*this.part.hip/stature)/c.seconds
       if(this.clip!==id)this.at=0
@@ -135,20 +144,21 @@ export class FigureAction{
     const c=this.get('guard')
     return {id:'guard',at:this.clip==='guard'?(this.at+dt)%c.seconds:(v*.83)%c.seconds,fade:p?.action==='hit'?.1:.24}
   }
-  private struck(p:EncounterPose){
+  private struck(p:EncounterPose,foe:boolean){
     const force=clamp((p.blow?.damage??14)/22,.55,1.3),turn=p.recoil??(this.rounds%2?1:-1)
     // A blow to the belt folds the body over it; one to the head snaps it back.
     const low=p.bodyHook||(p.blow?.damage??0)===22
-    this.pitch.speed+=(low?9.5:-10.5)*force
-    this.twist.speed+=turn*(low?4:9.5)*force
-    this.back.speed-=(low?3.1:1.5)*force
+    this.pitch.speed+=(low?13:-15)*force
+    this.twist.speed+=turn*(low?5:14)*force
+    this.back.speed-=(low?3.4:2)*force
+    this.loose.speed+=(foe?21:9)*force
   }
   private read(c:ActionClip,at:number){
     const {data,body}=this.set,size=3+body*4,k=clamp(at/c.seconds)*(c.frames-1)
     const a=Math.min(c.frames-1,Math.floor(k)),b=Math.min(c.frames-1,a+1),t=k-a,A=c.at+a*size,B=c.at+b*size
     const h=(n:number)=>mix(data[A+n],data[B+n],t)/10000
     this.hips.set(h(0),h(1),h(2))
-    if(c.id==='advance'||c.id==='retreat')this.hips.z-=data[c.at+2]/10000+c.travel/(this.part.hip/stature)*k/(c.frames-1)
+    if(c.id==='advance'||c.id==='retreat'||c.id==='stagger')this.hips.z-=data[c.at+2]/10000+c.travel/(this.part.hip/stature)*k/(c.frames-1)
     for(let j=0;j<body;j++){
       const i=A+3+j*4,n=B+3+j*4
       const s=data[i]*data[n]+data[i+1]*data[n+1]+data[i+2]*data[n+2]+data[i+3]*data[n+3]<0?-1:1
@@ -176,9 +186,17 @@ export class FigureAction{
       for(let i=0;i<this.rotation.length;i++)this.rotation[i].slerp(this.from[i],w)
       this.hips.lerp(this.fromHips,w)
     }
-    this.pitch.step(dt,15,.5);this.twist.step(dt,14,.55);this.back.step(dt,10,.7)
+    this.pitch.step(dt,11,.5);this.twist.step(dt,11,.55);this.back.step(dt,8,.7);this.loose.step(dt,9,.95)
+    this.fling()
     this.write()
     return this.weight
+  }
+  /** The arms go where a falling man's went, and come back to the guard. */
+  private fling(){
+    const w=clamp(this.loose.value)
+    if(w<.01||this.clip==='fallback'||this.clip.startsWith('rise'))return
+    const {data,body}=this.set,c=this.get('fallback'),at=c.at+Math.round(.3/c.seconds*(c.frames-1))*(3+body*4)+3
+    for(const j of this.arms)if(j>=0)this.rotation[j].slerp(q.set(data[at+j*4],data[at+j*4+1],data[at+j*4+2],data[at+j*4+3]).normalize(),w*.8)
   }
   private write(){
     const {bones,into,out,hip}=this.part,w=smooth(this.weight),k=hip/stature

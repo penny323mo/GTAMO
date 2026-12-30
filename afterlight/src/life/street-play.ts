@@ -95,7 +95,7 @@ export class StreetPlay{
       return this.sight.sight({...a,y},{...b,y})>=Math.hypot(b.x-a.x,b.z-a.z)-.004?d:r
     }}
     this.encounters=createEncounters({physics:over,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise:extendedRise&&!recorded,
-      ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true,replyDamage:9,spacing:76,styles:true}:{}})
+      ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true,replyDamage:9,spacing:76,styles:true,stayDown:true}:{}})
     this.encounters.paceOf=id=>this.paces.get(id)
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,
@@ -118,11 +118,15 @@ export class StreetPlay{
     this.sound?.play(hit.kind==='throw'?'thud':heavy?'heavy':'punch',heavy||hit.down?1:.8,this.player,this.view,at)
     // The body meets the pavement most of a second after the blow.
     if(hit.down)this.sound?.play('fall',.9,this.player,this.view,at,.72)
+    if(this.hero.fight&&hit.kind!=='throw'){
+      this.halt=hit.down?6:heavy?5:3
+      this.jolt=Math.max(this.jolt,hit.down||heavy?.5:hit.toHero?.42:.28)
+    }
     // A thrown can or bottle startles; people carry on along their route.
     if(hit.kind==='throw'&&!hit.down)return
     if(!hit.toHero&&hit.kind!=='throw'){
       const n=this.people.find(n=>n.id===hit.id)
-      if(n)this.pushed.set(n,{x:hit.dx,z:hit.dz,left:hit.down?.3:hit.kind==='kick'?.75:hit.kind==='counter'?.5:hit.bodyHook?.22:hit.offhand?.3:.16})
+      if(n)this.pushed.set(n,{x:hit.dx,z:hit.dz,left:this.hero.fight?hit.down?.4:hit.kind==='kick'?1.15:hit.kind==='counter'?.85:hit.bodyHook?.32:hit.offhand?.46:.28:hit.down?.3:hit.kind==='kick'?.75:hit.kind==='counter'?.5:hit.bodyHook?.22:hit.offhand?.3:.16})
     }
     const range=hit.down?11:5
     for(const n of this.life.traffic?.people??[]){
@@ -133,6 +137,9 @@ export class StreetPlay{
       else if(this.onBlow&&n.id%2&&Math.hypot(n.x-this.player.x,n.z-this.player.z)<24)n.watch(this.player,4+n.id%5)
     }
   }
+  private halt=0
+  /** Ticks to stand still for the blow just landed. Asked once. */
+  stop(){const n=this.halt;this.halt=0;return n}
   /** Told of every blow, and asked first about whoever is spoken to. */
   onBlow?:(hit:DamageImpact)=>void
   speak?:(id:number)=>boolean
@@ -222,9 +229,9 @@ export class StreetPlay{
       }
     }
     for(const [n,push] of this.pushed){
-      const step=push.left*(1-Math.exp(-dt*11))
+      const step=push.left*(1-Math.exp(-dt*(this.hero.fight?7:11)))
       push.left-=step
-      this.give(n,push.x*step,push.z*step)
+      if(this.give(n,push.x*step,push.z*step)&&this.hero.fight)this.paces.set(n.id,-step/dt)
       if(push.left<.004||!n.visible)this.pushed.delete(n)
     }
     let place=0
@@ -234,11 +241,28 @@ export class StreetPlay{
       const dx=p.x-n.x,dz=p.z-n.z,gap=Math.hypot(dx,dz)
       // One at a time gets close; the others wait a stride further out.
       this.aside(n,-dx,-dz,gap,dt)
-      const want=place++?1.9:1.12,error=gap-want
+      if(this.hero.fight)this.fanOut(n,-dx,-dz,gap,dt)
+      const want=(this.hero.fight?[1.12,1.34]:[1.12])[place++]??1.9,error=gap-want
       if(Math.abs(error)<.09||gap<.1)continue
       const pace=Math.sign(error)*Math.min(error>0?1.5:1,Math.abs(error)*4),step=pace*dt
       if(this.give(n,dx/gap*step,dz/gap*step))this.paces.set(n.id,pace)
     }
+  }
+  /** Rivals come from different sides instead of standing in one another. */
+  private fanOut(n:Resident,dx:number,dz:number,gap:number,dt:number){
+    if(gap<.3||gap>3.4)return
+    const p=this.player,at=Math.atan2(dx,dz)
+    let near=1.35,turn=0
+    for(const q of this.encounters.opponents()){
+      const d=Math.hypot(q.x-n.x,q.z-n.z)
+      if(q===n||d>=near)continue
+      near=d
+      const off=wrap(at-Math.atan2(q.x-p.x,q.z-p.z))
+      turn=Math.abs(off)<.03?(n.id<q.id?-1:1):Math.sign(off)
+    }
+    if(!turn)return
+    const by=turn*1.5*dt/gap
+    if(this.give(n,(Math.sin(at+by)-Math.sin(at))*gap,(Math.cos(at+by)-Math.cos(at))*gap))this.paces.set(n.id,.9)
   }
   /** Someone between the lens and the hero hides the whole fight: step round to the side. */
   private aside(n:Resident,dx:number,dz:number,gap:number,dt:number){

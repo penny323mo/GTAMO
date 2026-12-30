@@ -190,6 +190,18 @@
    "mirror": true
   },
   {
+   "id": "stagger",
+   "use": "中招急退",
+   "file": "accad/all/Male2_E6_QuickRetreat.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    74,
+    134
+   ],
+   "aim": 3,
+   "mirror": true
+  },
+  {
    "id": "fallback",
    "use": "向後跌倒",
    "file": "cmu/90_18.bvh",

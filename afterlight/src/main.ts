@@ -871,8 +871,12 @@ class Game {
     el('context').hidden=!prompt
     el('context').textContent=(matchMedia('(pointer:coarse)').matches?'按互動鍵　':'E　')+prompt
   }
+  /** Ticks for which the picture stands still on a landed blow. */
+  private held=0
   private advanceFrame=()=>{
+    if(this.held>0){this.held--;return false}
     this.step()
+    if(!this.drive)this.held=this.play?.stop()??0
     return !this.drive&&(this.play?.encounters.impactFrame===true||this.life?.holdLatch(dt)===true)
   }
   loop=(now:number)=>{

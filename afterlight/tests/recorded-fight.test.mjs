@@ -65,3 +65,26 @@ test('somebody knocked down keeps a shoe on the ground until the hips have dropp
  }
  assert.ok(sat);assert.ok(slid<.12,`shoe slid ${slid.toFixed(2)} m`);assert.ok(high<.17,`both shoes ${high.toFixed(2)} m up`)
 })
+test('whoever is beaten stays down until the fight is over, then gets up and leaves',()=>{
+ const run=(stayDown,other)=>{
+  const e=make({allRound:true,downTicks:226,stayDown}),p=player(),a=person(0,1,1),b=person(-1.5,0,2),all=other?[a,b]:[a]
+  if(other)assert.ok(e.provoke(p,b))
+  for(let i=0;i<400&&!e.hud.impact?.down;i++){e.hud.hp=100;e.step(dt,p,all,i%34?{yaw:0}:{kick:true,yaw:0})}
+  assert.equal(e.poses.get(1)?.action,'down')
+  let up=0
+  for(let i=1;i<=400&&!up;i++){e.hud.hp=100;if(other)e.provoke(p,b);e.step(dt,p,all,{yaw:Math.PI});if(e.poses.get(1)?.action!=='down')up=i}
+  return up
+ }
+ assert.ok(run(false,true)>0,'old rule: gets up mid-fight')
+ assert.equal(run(true,true),0,'still down while the other fights on')
+ assert.ok(run(true,false)>0,'gets up once it is over')
+})
+test('the fight view shows the person being hit beside the hero, not behind their back',async()=>{
+ const {EncounterFraming}=await import('../src/render/encounter-framing.ts')
+ for(const a of [-1.2,-.3,0,.4,1.4]){
+  const f=new EncounterFraming();f.steady=true
+  const p={x:0,y:0,z:0},look={yaw:0,pitch:.1},other={x:Math.sin(a),y:0,z:Math.cos(a)};let yaw=0
+  for(let i=0;i<150;i++)yaw=f.update(dt,p,look,other,844/390).yaw
+  assert.ok(Math.abs(Math.sin(yaw-a))>.5,'at '+a+' only '+Math.sin(yaw-a))
+ }
+})

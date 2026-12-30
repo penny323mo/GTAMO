@@ -18,6 +18,9 @@ function step(error:number,rate:number,response:number,dt:number){
   return clamp(-Math.expm1(-response*dt)*error,-limit,limit)
 }
 
+/** The least angle off the line between two fighters. Any nearer to it and
+ * the hero's own back hides the person being hit. */
+const beside=.66
 function viewAngle(distance:number,aspect:number,side:number){
   // Horizontal half-FOV slope, using the conservative envelope of the three
   // renderer lenses across toolbar/fold changes. Include the 39 cm shoulder
@@ -99,11 +102,11 @@ export class EncounterFraming{
         if(this.steady){
           const off=wrap(look.yaw+this.yaw-bearing)
           this.side=Math.abs(off)<.12?this.side:off<0?-1:1
-          wanted=bearing+this.side*clamp(Math.abs(off),.3,Math.max(.3,viewAngle(distance,aspect,this.side)-.1))
+          wanted=bearing+this.side*clamp(Math.abs(off),beside,Math.max(beside,viewAngle(distance,aspect,this.side)-.1))
         }
         this.profile=wanted
         const tilt=.117+clamp((player.y-other.y)*.17,-.054,.084)
-        this.yaw+=step(wrap(wanted-look.yaw-this.yaw),this.steady?1.5:5.48,this.steady?5:12,dt)
+        this.yaw+=step(wrap(wanted-look.yaw-this.yaw),this.steady?2.1:5.48,this.steady?5:12,dt)
         this.pitch+=step(tilt-look.pitch-this.pitch,2.66,11,dt)
       }else if(!this.grace){
         this.side=0
