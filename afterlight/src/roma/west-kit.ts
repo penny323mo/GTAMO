@@ -117,6 +117,8 @@ export class Site extends Group{
   private z:number
   private reach:number
   private last=-1
+  /** A finished model stands here instead. The walls stay. */
+  replaced=false
   private finishes:MeshStandardMaterial[]=[]
   constructor(id:string,x:number,z:number,reach:number){
     super()
@@ -165,6 +167,7 @@ export class Site extends Group{
     this.visible=gap<1690
     this.mid.visible=gap<392
     this.near.visible=gap<114
+    if(this.replaced){this.far.visible=this.mid.visible=this.near.visible=false;return}
     if(!this.visible)return
     const n=Math.round(clamp(night)*127),w=Math.round(clamp(wet)*127)
     // Both street and skyline use the scene's per-pixel atmospheric depth.

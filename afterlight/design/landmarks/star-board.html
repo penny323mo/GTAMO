@@ -1,0 +1,8 @@
+<style>@font-face{font-family:K;src:url(../../fonts/lxgwwenkaitc-LXGWWenKaiTC-Bold.ttf)}@font-face{font-family:P;src:url(../../fonts/philosopher-Philosopher-Bold.ttf)}
+body{margin:0;width:1024px;height:540px;background:radial-gradient(circle at 74% 46%,#c98b35 0,#8a3a20 26%,#4b1319 58%,#230a12 100%);position:relative;overflow:hidden;color:#f7dfa6;font-family:K}
+svg{position:absolute;inset:0}h1{position:absolute;left:52px;top:88px;font-size:104px;margin:0;line-height:1.12;text-shadow:0 3px 14px #0008}
+h2{position:absolute;left:58px;top:352px;font:54px P;margin:0;letter-spacing:2px;color:#fff3d2}p{position:absolute;left:60px;top:432px;font-size:36px;margin:0;color:#e7b966}</style>
+<svg viewBox="0 0 1024 540" id=s></svg><h1>星級滋味<br>盡在星際</h1><h2>StarWorld Hotel</h2><p>澳門 · 友誼大馬路</p>
+<script>let g='';for(let i=0;i<48;i++){const a=i*Math.PI/24,r=i%6==0?250:i%3==0?178:i%2?92:128,w=i%6==0?.05:.022;const p=(q,t)=>`${758+q*Math.cos(t)},${250+q*Math.sin(t)}`;g+=`<polygon points="${p(24,a-w*5)} ${p(r,a)} ${p(24,a+w*5)}" fill="#ffd98a" opacity="${i%6==0?.95:.5}"/>`}
+for(let i=0;i<70;i++){const x=(i*151)%1024,y=(i*89)%540;g+=`<circle cx=${x} cy=${y} r=${1+i%3} fill="#ffdf9b" opacity=${.15+.1*(i%5)} />`}
+let sk='M0 540';let x=0,i=0;while(x<1024){const w=26+(i*37)%44,h=30+(i*53)%84;sk+=`V${540-h}h${w}`;x+=w;i++}g+=`<path d="${sk}V540Z" fill="#1a070d" opacity=.75 />`;s.innerHTML=g</script>

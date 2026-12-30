@@ -32,6 +32,7 @@ credit+='\n'+await readFile('design/hero/motion-credits.txt','utf8')
 credit+='\n--- Microsoft Rocketbox Avatar Library · MIT License ---\n'+await readFile('design/people/rocketbox-mit.txt','utf8')
 credit+='\n'+await readFile('design/people/action-credits.txt','utf8')
 credit+='\n'+await readFile('design/sound/credits.txt','utf8')
+credit+='\n'+await readFile('design/landmarks/credits.txt','utf8')
 credit+='\n--- Basis Universal transcoder, Binomial LLC ---\nhttps://github.com/BinomialLLC/basis_universal\n'
 credit+=await readFile('design/basis-apache-2.0.txt','utf8')
 credit+='\n--- GTAmo UI TC · Modified subset of Noto Sans TC · SIL OFL 1.1 ---\n'

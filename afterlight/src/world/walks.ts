@@ -41,6 +41,8 @@ function onFoot(id:string,point:Point,look:Point,pitch:number){
   return {walk,end}
 }
 const arrivals=[
+  // On the garden paving, where the whole hotel front is in view.
+  onFoot('star',[-473,-272],[-441,-243],-.3),
   onFoot('art',[127.4,67.05],[177,115],-.175),
   onFoot('mgm',[-464,419],[-554,221],-.177)
 ]

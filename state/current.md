@@ -3,7 +3,7 @@
 更新於 2026-12-30。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)
-- 主頁：<https://penny323mo.github.io/GTAMO/>，封裝 `4077c9f59eaa16edd904`。由本庫 `gh-pages` 分支提供。GTAMO-play 已停用，只留轉址及凍結版。
+- 主頁：<https://penny323mo.github.io/GTAMO/>，封裝 `215c472db930f69719a2`。由本庫 `gh-pages` 分支提供。GTAMO-play 已停用，只留轉址及凍結版。
 - 版本保護核對（2026-12-30）：13 個舊工作樹及其提交仍在，交接標籤沒有移動，凍結版可以開啟。工作樹內未提交的內容未逐檔比對。
 - 正式版 `/game/` 及凍結版 `307e6c63ba78bb82bc18` 沒有改動。
 - 階段：P0。下一項是減輕畫面負擔。
@@ -12,6 +12,7 @@
 - 已改善：車流永久停死、每格重複上載、拍波跑上身、一鍵搶私家車。
 - 聲音：腳步、引擎、輪胎、撞車、車門、響按及街道環境已接入，選單可關。已在遊戲輸出錄得訊號，未經真機試聽。
 - 搶車後，司機起身會走開。
+- 星際酒店：由 Blender 腳本重做，外形及招牌按 2026 年 CC0 實景相量度，開局改為正面望向酒店。車道圍欄、旅遊巴及大堂內部未做。
 - 撞車：雙方有動量，車身會凹，有碎片及蒸氣，單車及途人會被撞低。街上人車加倍（手機較少）。星際旁公園地面窿已補。
 - 主要缺口：每格約 154 萬三角形，司機被擋會無限等待，上落車動作生硬，沒有任務及警察。
 - 品質 39／100：第一輪獨立評審（2026-12-30，加入聲音及撞車之前）再次給出同一分數，見[摘要](../docs/rebuild/REVIEW_1.md)。完成度約 45% 為接手審查數字。實體 iPhone 為 UNVERIFIED。

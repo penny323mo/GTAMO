@@ -45,6 +45,7 @@ import {Sky,nightFactor} from './render/sky.ts'
 import {makeGuide} from './ui/guide.ts'
 import {placeAt} from './roma/south-layout.ts'
 import {entryPoint,findWalk,walkAt,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
+import {loadStar,type StarModel} from './roma/star-model.ts'
 import {Waterfront,Zone,stageOutside} from './render/zone.ts'
 import {coversView} from './world/district.ts'
 import {StreetDrive,driveFloor} from './sim/street-drive.ts'
@@ -162,6 +163,8 @@ class Game {
   materials:Surfaces
   kernel:RoadKernel
   zone?:Zone
+  star?:StarModel
+  private gone=false
   waterfront?:Waterfront
   private parking?:ReadonlySet<Obstacle>
   focus=new Vector3()
@@ -216,6 +219,8 @@ class Game {
     if(this.debug)Object.assign(globalThis,{gtamoView:view,gtamoGame:this,gtamoMotor:Motor})
     this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
     this.sky=new Sky(view.scene)
+    // The street opens with the plain hotel; the finished one takes its place.
+    if(!lab)void loadStar().then(m=>{if(this.gone)m.dispose();else this.star=m},e=>console.warn('StarWorld model',e))
     // Compare the same street and skeleton using an explicit source. Fault
     // injection is restricted to a diagnostic session and reports invalid.
     const strike=profile.strike
@@ -716,6 +721,7 @@ class Game {
     this.play?.blood.draw(elapsed,projectile)
     this.pools.street(this.zone!.street,this.zone!.block.shops,this.zone!.block.colliders,this.focus)
     this.pools.end()
+    if(this.star)this.waterfront?.west.adopt(this.star)
     this.zone!.update(camera.position,night,this.wet)
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
     if(!this.prepared&&!lab){
@@ -840,6 +846,7 @@ class Game {
     this.request=requestAnimationFrame(this.loop)
   }
   dispose(){
+    this.gone=true;this.star?.dispose()
     document.removeEventListener('visibilitychange',this.visibility)
     this.mini?.dispose();this.serviceMarker?.dispose()
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()

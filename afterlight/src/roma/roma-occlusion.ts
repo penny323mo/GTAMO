@@ -37,6 +37,12 @@ const identity=new Matrix4()
 function panels(star:Group){
   const strips:Span[]=[],box=new Box3()
   const live:((f?:Frustum)=>boolean)[]=[]
+  // The finished model is a closed solid. Its west planes are cover while it stands.
+  const covers=star.userData.covers as Vector3[][]|undefined
+  if(covers){
+    for(const v of covers){for(const c of v)box.expandByPoint(c);strips.push({bottom:edge(v[0],v[1]),top:edge(v[3],v[2])})}
+    return {star,box,strips,covers,live:[()=>!!star.parent?.getObjectByName('star:model')?.visible]}
+  }
   for(const key of ['silhouette:stone','elevation:stone','silhouette:glass']){
     const m=star.getObjectByName('west:star:'+key)
     if(!(m instanceof Mesh)||!opaque(m))return
@@ -59,7 +65,7 @@ function panels(star:Group){
     }
   }
   if(!strips.length)return
-  return {star,box,strips,live}
+  return {star,box,strips,covers,live}
 }
 
 // Project a conservative box, including the space between individual
@@ -152,7 +158,7 @@ export function romaOcclusion(owner:Group,parts:Group[]){
       const west=owner.parent.children.find(o=>o.name==='west:district')
       const star=west?.children.find(o=>o.name==='west:star')
       if(!(star instanceof Group)||!star.visible||!west?.visible)return
-      if(cache?.star!==star)cache=panels(star)
+      if(cache?.star!==star||cache.covers!==star.userData.covers)cache=panels(star)
       if(!cache||pos.x>=cache.box.min.x-4||!cache.live.every(live=>live()))return
       eye.copy(pos)
       for(const s of cache.strips){project(s.bottom,eye);project(s.top,eye)}

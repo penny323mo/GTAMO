@@ -12,7 +12,7 @@ import {districts,freshProgress,resumeAt,chooseJourney} from '../src/ui/journey.
 
 const map=JSON.parse(gunzipSync(readFileSync(new URL('../public/macao.json.gz',import.meta.url))))
 const index=new CityIndex(map),levels=gradedRoads(map.roads)
-for(const [id,point] of [['art',[132.66,70.657]],['mgm',[-460.334,381.08]]]){
+for(const [id,point] of [['art',[132.66,70.657]],['mgm',[-460.334,381.08]],['star',[-479.15,-287.5]]]){
   test(id+' guide and shared URL keep their original coordinates',()=>{
     assert.deepEqual(entryPoint(id).point,point)
     assert.deepEqual(findWalk(id).point,point)
@@ -108,7 +108,7 @@ test('all other guide entries use the original view and shared-only stops cannot
   for(const w of districts.flatMap(g=>g.stops)){
     const resume=resumeAt({status:'loaded',revision:3,progress:freshProgress(w)},false)
     assert.equal(entryPoint(w.id),w)
-    if(w.id!=='art'&&w.id!=='mgm')assert.equal(resume,w)
+    if(!['art','mgm','star'].includes(w.id))assert.equal(resume,w)
   }
   for(const stop of ['zone-b','presidente','sun-yat-sen','__proto__','constructor','art,mgm'])
     assert.equal(resumeAt({status:'loaded',revision:2,progress:{stop,cash:300,damage:0}},true),undefined)
