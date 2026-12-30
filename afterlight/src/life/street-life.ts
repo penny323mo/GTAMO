@@ -407,6 +407,8 @@ export class StreetLife {
     this.displaced.add(e)
     return true
   }
+  /** Every vehicle on the street, whoever's it is. */
+  *vehicles(){yield* this.parked;yield* this.traffic?.cars??[]}
   private leaning={who:undefined as unknown,ticks:0,at:0}
   /** Somebody against the bumper of a slow car steps out of the way. Whoever
    * cannot must not pin it to the spot for ever: let it ease past. */

@@ -1,3 +1,4 @@
+import {insideVehicle} from './bodywork.ts'
 import {enduring} from '../sim/wear.ts'
 import type {Object3D} from 'three'
 import {StreetSound} from '../sound/street-sound.ts'
@@ -249,6 +250,14 @@ export class StreetPlay{
       if(this.give(n,push.x*step,push.z*step)&&this.hero.fight)this.paces.set(n.id,-step/dt)
       if(push.left<.004||!n.visible)this.pushed.delete(n)
     }
+    // Whoever has ended up in the bodywork all the same comes out of it again.
+    if(this.hero.fight)for(const n of new Set([...e.foes(),...this.life.traffic?.actors??[]])){
+      if(Math.hypot(n.x-p.x,n.z-p.z)>25)continue
+      const out=insideVehicle(n,this.life.vehicles(),.05)
+      if(!out)continue
+      const step=Math.min(out.depth+.02,2.6*dt),q=n as {x:number;z:number}
+      q.x+=out.x*step;q.z+=out.z*step
+    }
     let place=0
     for(const who of e.rivals()){
       const n=this.people.find(o=>o===who)
@@ -312,6 +321,10 @@ export class StreetPlay{
     const far=Math.hypot(dx,dz)
     if(far<1e-6)return false
     const x=n.x+dx,z=n.z+dz
+    if(this.hero.fight){
+      const now=insideVehicle(n,this.life.vehicles()),then=insideVehicle({x,y:n.y,z},this.life.vehicles())
+      if(then&&then.depth>(now?.depth??0))return false
+    }
     if(!this.physics.isClear(x+dx/far*.12,n.y,z+dz/far*.12,.26)||
        this.people.some(o=>o!==n&&o.visible&&Math.hypot(o.x-x,o.z-z)<.5&&Math.hypot(o.x-n.x,o.z-n.z)>Math.hypot(o.x-x,o.z-z)))return false
     if('shove'in n)n.shove(dx,dz)
