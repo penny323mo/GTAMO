@@ -25,6 +25,11 @@ export class Actor extends Resident{
   private readonly room:Room
   private side=1
   private held=0
+  /** Nearest approach to the goal so far, and seconds without bettering it. */
+  private best=Infinity
+  private idle=0
+  private route:Position[]=[]
+  private routed:Position={x:0,z:0}
   /** Seconds left of going round on the side chosen. */
   private detour=0
   constructor(id:number,variant:number,at:Position&{yaw:number;y?:number},room:Room){
@@ -59,7 +64,18 @@ export class Actor extends Resident{
       const dx=goal.x-x,dz=goal.z-z,far=Math.hypot(dx,dz)
       face=Math.atan2(dx,dz)
       if(this.errand==='hunt'&&far<1.2)face=Math.atan2(player.x-x,player.z-z)
-      if(far>stop){
+      if(Math.hypot(goal.x-this.routed.x,goal.z-this.routed.z)>2){this.routed={x:goal.x,z:goal.z};this.best=Infinity;this.idle=0;this.route.length=0}
+      if(far<this.best-.25){this.best=far;this.idle=0}else if(far>stop)this.idle+=dt
+      if(this.idle>1.1&&far>stop){this.route=this.search(goal,stop,cars,parked);this.idle=this.route.length?-3:-1;this.best=far}
+      if(this.route.length&&far>stop){
+        let left=pace*dt
+        while(left>0&&this.route.length){
+          const p=this.route[0],ex=p.x-x,ez=p.z-z,d=Math.hypot(p.x-this.x,p.z-this.z)
+          if(d<=left){this.x=p.x;this.z=p.z;left-=d;this.route.shift()}
+          else{this.x+=(p.x-this.x)/d*left;this.z+=(p.z-this.z)/d*left;left=0}
+          face=Math.atan2(ex,ez)
+        }
+      }else if(far>stop){
         const step=Math.min(far-stop,pace*dt),way=this.way(face,cars,others,parked)
         if(way!==undefined){this.x+=Math.sin(way)*step;this.z+=Math.cos(way)*step;face=way;this.held=0}
         else if((this.held+=dt)>.8){this.side=-this.side;this.held=0}
@@ -68,6 +84,50 @@ export class Actor extends Resident{
     this.speed=Math.hypot(this.x-x,this.z-z)/dt
     this.action=this.speed<.06?'idle':this.speed>2.4?'run':'walk'
     this.yaw=wrap(this.yaw+clamp(wrap(face-this.yaw),-7*dt,7*dt))
+  }
+  /** A way round standing vehicles and walls when feeling along them has
+   * failed: the shortest path over a half-metre grid, or to the nearest
+   * point that can be reached. */
+  private search(goal:Position,stop:number,cars:readonly TrafficCar[],parked:readonly ParkedVehicle[]){
+    const cell=.45,reach=31,wide=2*reach+1,ox=this.x,oz=this.z
+    const boxes=[...cars,...parked].filter(v=>Math.hypot(v.x-ox,v.z-oz)<20).map(v=>{
+      const half=v.kind==='bus'?4.9:v.kind==='bike'?1.1:2.36,side=v.kind==='bus'?1.4:v.kind==='bike'?.5:1.1
+      return {v,s:Math.sin(v.yaw),c:Math.cos(v.yaw),half,side}
+    })
+    const within=(b:typeof boxes[0],x:number,z:number,ease=0)=>{
+      const dx=x-b.v.x,dz=z-b.v.z
+      return Math.abs(dx*b.s+dz*b.c)<b.half-ease&&Math.abs(dx*b.c-dz*b.s)<b.side-ease
+    }
+    // Someone already brushing a car may leave it, though not walk through.
+    const touching=boxes.filter(b=>within(b,ox,oz))
+    const solid=(x:number,z:number)=>!this.room(x,this.y,z)||boxes.some(b=>within(b,x,z,touching.includes(b)?.22:0))
+    const start=reach*wide+reach,cost=new Map<number,number>([[start,0]]),from=new Map<number,number>(),shut=new Set<number>()
+    const at=(k:number)=>({x:ox+(k%wide-reach)*cell,z:oz+(Math.floor(k/wide)-reach)*cell})
+    const guess=(k:number)=>{const p=at(k);return Math.hypot(p.x-goal.x,p.z-goal.z)}
+    const open=new Map<number,number>([[start,guess(start)]])
+    let end=start,near=guess(start)
+    for(let n=0;n<1500&&open.size;n++){
+      let k=-1,low=Infinity
+      for(const [id,f] of open)if(f<low){low=f;k=id}
+      open.delete(k);shut.add(k)
+      const d=guess(k)
+      if(d<near-.01){near=d;end=k}
+      if(d<Math.max(stop*.9,cell))break
+      const cx=k%wide,cz=Math.floor(k/wide)
+      for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+        if(!i&&!j||cx+i<0||cx+i>=wide||cz+j<0||cz+j>=wide)continue
+        const m=k+i+j*wide
+        if(shut.has(m))continue
+        const c=cost.get(k)!+Math.hypot(i,j)*cell
+        if(c>=(cost.get(m)??Infinity))continue
+        const p=at(m),q=at(k)
+        if(solid(p.x,p.z)||i&&j&&(solid(p.x,q.z)||solid(q.x,p.z))){if(!cost.has(m))shut.add(m);continue}
+        cost.set(m,c);from.set(m,k);open.set(m,c+guess(m))
+      }
+    }
+    const path:Position[]=[]
+    for(let k:number|undefined=end;k!==undefined&&k!==start;k=from.get(k))path.unshift(at(k))
+    return path
   }
   /** The clear heading nearest to the wanted one, trying one side first. */
   private way(yaw:number,cars:TrafficCar[],others:Resident[],parked:readonly ParkedVehicle[]){

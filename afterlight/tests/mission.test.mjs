@@ -176,3 +176,18 @@ test('a pursuit restarted from its checkpoint gives a head start, and gets easie
   for(let t=0;t<30;t+=1/30){me.speed=9;police.step(1/30,me,0)}
   assert.ok(police.cars.length<=1)
 })
+test('an officer hemmed in between two cars still finds a way round to the player',()=>{
+  // The arrangement found in the game: one car behind, one across the front.
+  const cars=[{x:-557.6,z:55,yaw:1.57,kind:'car'},{x:-557.1,z:56.9,yaw:1.57,kind:'car'},{x:-565,z:54.3,yaw:1.57,kind:'car'},{x:-561.2,z:57.4,yaw:1.2,kind:'car'}]
+  const inside=(p,ease)=>cars.some(c=>{const dx=p.x-c.x,dz=p.z-c.z,s=Math.sin(c.yaw),k=Math.cos(c.yaw);return Math.abs(dx*s+dz*k)<2.24-ease&&Math.abs(dx*k-dz*s)<.91-ease})
+  for(const at of [{x:-557.4,z:55.95},{x:-562.3,z:54.4},{x:-560,z:53.6}]){
+    const who=new Actor(5,0,{...at,yaw:0},()=>true),me={x:-565,y:0,z:56.4,yaw:0,speed:0,driving:false}
+    who.errand='hunt';who.near=.95;who.haste=4.7
+    let t=0,step=0
+    for(;t<14&&Math.hypot(who.x-me.x,who.z-me.z)>1.4;t+=1/60){
+      const x=who.x,z=who.z;who.advance(1/60,t,me,cars,[who],[]);step=Math.max(step,Math.hypot(who.x-x,who.z-z))
+      assert.ok(!inside(who,.25),'walked through a car')
+    }
+    assert.ok(t<14,'never got there from '+at.x);assert.ok(step<.1)
+  }
+})

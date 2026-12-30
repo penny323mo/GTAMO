@@ -166,6 +166,7 @@ export class Story{
     }
     if(goal==='stop')this.runner.step(dt,me)
     police.step(dt,me,view)
+    if(police.busted&&!this.ended&&this.taken(dt,me))return
     // Officers grab first. They only trade blows with someone who hit them.
     if(game.drive){
       const d=game.drive.damage
@@ -237,6 +238,15 @@ export class Story{
     const [title,why]=failures[o.failure!]
     this.view.end({title,text:why,outcome:o,choices:[{label:'由檢查點再試',run:()=>this.retry()},{label:'由頭再嚟',run:()=>this.restart()}]})
   }
+  private arrested=0
+  /** Given up: out of the car, hands in the air, officers around. Then the result. */
+  private taken(dt:number,me:Suspect){
+    const {play}=this.game
+    if(play.surrendered===undefined){play.cancelActions();play.surrendered=0;this.police.custody=true;this.arrested=0;this.view.hush()}
+    this.arrested+=dt
+    const held=this.police.officers.some(o=>!o.who.beaten&&Math.hypot(o.who.x-me.x,o.who.z-me.z)<1.7)
+    return this.arrested<(held&&play.surrendered>1.5?2.6:5)
+  }
   /** Arrested on one's own account, outside the job. */
   private caught(){
     if(this.ended)return
@@ -251,6 +261,7 @@ export class Story{
     this.runner.clear()
     if(sim)for(const g of this.gang)sim.take(g)
     this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.staged=-1;this.ended=false;this.worn=0
+    this.game.play.surrendered=undefined
     this.game.play.encounters.reset()
   }
   retry(){

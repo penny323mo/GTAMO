@@ -15,6 +15,7 @@ import type {Physics} from '../sim/physics.ts'
 import {stickHeading,type Controls} from '../ui/input.ts'
 import {walkFloor} from '../world/walks.ts'
 import {createEncounters,type DamageImpact,type EncounterInput} from './encounters.ts'
+import {raiseHands} from '../actors/surrender.ts'
 import type {StreetFleet} from './player-fleet.ts'
 import type {StreetLife} from './street-life.ts'
 import type {Resident,TrafficCar} from './traffic.ts'
@@ -390,6 +391,13 @@ export class StreetPlay{
     this.strolling=Math.hypot(keys.forward,keys.right)>=.09
     this.selected=undefined;this.life.aimedAt=undefined
     if(disembarking)return drive
+    if(this.surrendered!==undefined){
+      keys.reset()
+      if(!drive)return
+      // Out of the car with the hands up, or stay put where no door opens.
+      drive.speed=0;if(drive.ride){drive.ride.u=drive.ride.v=drive.ride.r=0}
+      return this.fleet?.exit(drive)?undefined:drive
+    }
     if(drive){
       if(this.unseat(drive)){keys.reset();return}
       if(!use)return drive
@@ -530,9 +538,12 @@ export class StreetPlay{
     const {punch,kick,guard,dodge}=this.command
     return !!(punch||kick||guard||dodge||this.locked||this.props.held)
   }
-  get locked(){return !!this.life.pulling||this.action.busy||this.command.attackYaw!==undefined||this.encounters.hud.locked}
+  /** Seconds since the player gave up, or undefined while free. */
+  surrendered?:number
+  get locked(){return this.surrendered!==undefined||!!this.life.pulling||this.action.busy||this.command.attackYaw!==undefined||this.encounters.hud.locked}
   advance(dt:number,drive?:Motor,people:readonly Resident[]=this.life.traffic?.people??[]){
     this.frame=Math.min(.05,dt)
+    if(this.surrendered!==undefined&&!drive)this.surrendered+=dt
     if(!drive&&this.life.pulling){
       const car=this.life.stepPull(dt,this.player,this.physics)
       if(car){
@@ -591,6 +602,12 @@ export class StreetPlay{
       return
     }
     this.pull.reset()
+    if(this.surrendered!==undefined){
+      root.rotation.y=this.player.yaw
+      const w=Math.min(1,Math.max(0,this.surrendered-.1)/.55)
+      raiseHands(root,w*w*(3-2*w),this.surrendered)
+      return
+    }
     const pose=this.encounters.playerPose
     root.rotation.y=this.action.yaw??this.encounters.turns.hero??pose?.yaw??this.player.yaw
     // Carry the fists between blows only on the same live engagement.
