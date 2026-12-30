@@ -300,3 +300,16 @@ for(const visible of [false,true])test('a getaway car shut in '+(visible?'before
   if(visible)assert.ok(run.stopped)
   else{assert.notEqual(run.car,first);assert.ok(Math.hypot(run.car.x-me.x,run.car.z-me.z)>=28);assert.equal(sim.guests.length,1)}
 })
+test('a driver who keeps the getaway car in sight without ever reaching it still ends the chase in good time, and it starts ahead of the bonnet',()=>{
+  for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+    const sim=grid(),me={x:120,y:0,z:118,yaw,speed:0,driving:true}
+    const run=new Getaway({traffic:sim,open:()=>true,clear:()=>false,damage:()=>0,ram(){}})
+    assert.ok(run.start(me));assert.ok((run.car.x-me.x)*Math.sin(yaw)+(run.car.z-me.z)*Math.cos(yaw)>-8,'behind for '+yaw)
+    let t=0
+    for(;t<200&&!run.stopped;t+=1/60){
+      const c=run.car;me.x=c.x+70;me.z=c.z
+      sim.step(1/60,{...me,x:-999,z:-999});run.step(1/60,me)
+    }
+    assert.ok(t>60&&t<165,'after '+t);run.clear()
+  }
+})

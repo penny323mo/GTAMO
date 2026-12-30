@@ -21,6 +21,8 @@ export class Getaway{
   private pick=0
   private turn=1
   private gap=30
+  /** Seconds of being followed. A long pursuit wears any driver down. */
+  private hunted=0
   /** Where the car last got away from, and for how long it has only shuffled about since. */
   private pen={x:Infinity,z:Infinity,time:0}
   constructor(world:World){
@@ -88,6 +90,7 @@ export class Getaway{
     const d=Math.min(1,this.world.damage(c))
     if(d>this.worn){this.nerve-=Math.max(.16,(d-this.worn)*1.4);this.worn=d}
     if(me.driving&&this.gap<17)this.nerve-=dt/42
+    if(me.driving&&this.gap<150&&(this.hunted+=dt)>65)this.nerve-=dt/85
     // Boxed in for good, whether by the player or by the street.
     if(c.stalled>5)this.nerve-=dt/3
     if(this.nerve<=0){this.nerve=0;c.parkedUp=true;return}
@@ -107,6 +110,6 @@ export class Getaway{
   }
   clear(){
     if(this.car)this.world.traffic?.leave(this.car)
-    this.car=undefined;this.nerve=1;this.adrift=this.worn=this.pick=0;this.pen.x=Infinity;this.gap=30
+    this.car=undefined;this.nerve=1;this.adrift=this.worn=this.pick=0;this.pen.x=Infinity;this.gap=30;this.hunted=0
   }
 }
