@@ -1,3 +1,4 @@
+import { fit, type CarStyle } from './car-styles.ts'
 import { BufferGeometry, Color, Float32BufferAttribute, Uint16BufferAttribute } from 'three'
 import { rubber, signs, stop, trim, type Assembly } from './chassis.ts'
 import { Surface, type Point } from './mesh.ts'
@@ -11,11 +12,14 @@ const curve = (n: number, sample: (u: number) => Point) => Array.from({ length: 
 export class SaloonGlass extends Surface {
   private readonly panes: { joint: number, nx: number, ny: number, sample: Sample }[] = []
 
+  constructor(style?: CarStyle) { super(); this.style = style }
+  private readonly style?: CarStyle
+
   side(s: number, joint: number, z0: number, z1: number, top0: number, top1: number) {
     this.panes.push({ joint, nx: 6, ny: 4, sample: (u, t) => {
       const q = s < 0 ? u : 1 - u
-      return [s * (.837 - .157*t + arc(t)*(.01 + .007*arc(q))),
-        .952 + .404*t, mix(mix(z0, z1, q), mix(top0, top1, q), t)]
+      return fit(this.style, [s * (.837 - .157*t + arc(t)*(.01 + .007*arc(q))),
+        .952 + .404*t, mix(mix(z0, z1, q), mix(top0, top1, q), t)])
     } })
   }
 
@@ -26,8 +30,9 @@ export class SaloonGlass extends Surface {
       const width = rear ? mix(.819,.672,t) : mix(.825,.675,t)
       const y = rear ? mix(.99,1.369,t) : mix(.944,1.367,t)
       const z = rear ? mix(1.148,.739,t) : mix(.971,.477,t)
-      return [s*(2*u-1)*width, y + .016*crown + .005*arc(t) + lift,
-        s*(z + crown*(.056 + .023*arc(t)) + .009*arc(t) + lift)]
+      // The crown is added after the fit so a steeper tailgate keeps the same curve.
+      const [px,py,pz] = fit(this.style, [s*(2*u-1)*width, y, s*z])
+      return [px, py + .016*crown + .005*arc(t) + lift, pz + s*(crown*(.056 + .023*arc(t)) + .009*arc(t) + lift)]
     }
     this.panes.push({ joint: 0, nx: 12, ny: 6, sample: point })
     g.bind(0)

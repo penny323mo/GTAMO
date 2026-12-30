@@ -14,6 +14,7 @@ import {collide,hurt,type Crash} from './crash.ts'
 import {Wreckage} from './wreckage.ts'
 import {Patrol} from './patrol.ts'
 import type {Offence} from './police.ts'
+import type {CarStyle} from '../actors/car-styles.ts'
 import {createPatrolCar,type PatrolCar} from '../actors/patrol-car.ts'
 import {doorRoute,gripPoint,gap,pullSpace} from './door-route.ts'
 import {pedestrianFloor} from './pedestrian-floor.ts'
@@ -50,6 +51,10 @@ const paint={
   bike:[0xf3ca72,0x245c7f,0xbe493b,0x95b3a4],
   bus:[0x287e78]
 }
+/** What drives past on a Macau street: many white, silver and black cars, tall hatchbacks, people carriers and black taxis. */
+const localCars:readonly (readonly [number,CarStyle])[]=[
+  [0xe9ebea,'hatch'],[0x15181c,'taxi'],[0x1b1f25,'mpv'],[0xc0c8c4,'saloon'],[0x973e31,'hatch'],[0xe6e4de,'mpv'],[0x15181c,'taxi'],[0x304b69,'saloon'],[0x6d7479,'hatch'],
+]
 function shadows(person:Person,enabled:boolean) {
   person.root.children[0].castShadow=enabled
   const helmet=person.root.getObjectByName('helmet')
@@ -466,6 +471,8 @@ export class StreetLife {
   /** A vehicle drove into the player, who may have been standing still. */
   strike(drive:Driver,car:TrafficCar,nx:number,nz:number){return this.crash(drive,car,nx,nz)}
   onOffence?:(kind:Offence)=>void
+  /** Mixed local bodies, taxis and paint. The laboratory pages keep the plain saloon. */
+  localCars=false
   private night=0
   private makeCar(c:TrafficCar){
     if(c instanceof Patrol&&c.livery==='police'){
@@ -473,8 +480,8 @@ export class StreetLife {
       Object.assign(model.root.userData,{role:'traffic-vehicle',id:c.id})
       return model
     }
-    const palette=paint[c.kind]
-    const model=createVehicle(c.kind,palette[c.id%palette.length])
+    const palette=paint[c.kind],[colour,style]=c.kind==='car'&&this.localCars?localCars[c.id%localCars.length]:[palette[c.id%palette.length],'saloon' as const]
+    const model=createVehicle(c.kind,colour,style)
     Object.assign(model.root.userData,{role:'traffic-vehicle',id:c.id})
     return model
   }

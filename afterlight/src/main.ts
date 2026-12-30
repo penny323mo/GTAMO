@@ -264,6 +264,7 @@ class Game {
     exchange.response=response==='brace'||response==='load'||response==='disabled'?response:'prior'
     exchange.floorObstacles=()=>this.zone?.obstacles??[]
     this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor),exchange)
+    this.life.localCars=!lab
     if(!lab){
       this.life.support=this.support
       this.play=new StreetPlay(this.physics,this.player,this.life,hero,view.scene,(x,z,y)=>{

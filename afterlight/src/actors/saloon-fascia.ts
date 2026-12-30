@@ -1,5 +1,6 @@
 import { alloy, amber, chrome, lens, rubber, shell, signs, stop, trim, type Assembly } from './chassis.ts'
 import type { Point, Surface } from './mesh.ts'
+import { lettering, registration } from './car-styles.ts'
 
 // Signed width is in car space. Depth grows outwards on either end of the car.
 // Separate rows can carry both the shoulder curvature and the height of a lens.
@@ -19,40 +20,17 @@ function panel(g: Surface, colour: number, end: number, side: number, path: Sect
   band(g, colour, end, side > 0 ? path : path.map(([x,y,d,h]): Section => [-x,y,d,h]).reverse(), thickness)
 }
 
-/** A fictional fleet mark. Hand-cut route glyphs, no local plate syntax. */
-function plate(g: Surface, end: number, paint: number) {
+/** White on black, as on every private car in Macau. The registration itself is invented. */
+function plate(g: Surface, end: number, a: Assembly) {
   const front = end > 0
   const y = front ? .405 : .616, z = front ? 2.282 : 2.184
   shell(g, trim, [0,y,end*(z-.024)], [.532,.161,.043], .017)
-  shell(g, 0x0d1921, [0,y,end*(z-.006)], [.495,.134,.012], .006)
-  const stroke = (x: number, a: number, b: number, c: number, d: number, colour = 0xe6eee2) => {
-    const dx = c-a, dy = d-b, k = .0067 / Math.hypot(dx,dy)
-    const p = (u: number, v: number, s: number): Point => [end*(x+u-s*dy*k),y+v+s*dx*k,end*(z+.003)]
-    g.quad(colour,p(a,b,-1),p(c,d,-1),p(c,d,1),p(a,b,1))
-  }
-  // One route word per paint variant. No numbers, local identifiers, or licence prefix.
-  const motifs = ['TIDE','MIST','DUSK','DAWN','EAST']
-  const route = motifs[((paint ^ paint >>> 8 ^ paint >>> 19) >>> 0) % motifs.length]
-  const glyph: Record<string, string> = {
-    T:'02 17', I:'02 17 68', D:'601586', E:'2068 34', M:'60428', S:'203586',
-    U:'0682', K:'06 23 38', A:'618 35', W:'06482', N:'6082'
-  }
-  for (const s of signs) {
-    stroke(-.191, -.031,0,0,s*.043,0x67d6c1)
-    stroke(-.191, 0,s*.043,.031,0,0x67d6c1)
-  }
-  const grid = (i: string) => [(Number(i)%3-1)*.029, (1-Math.floor(Number(i)/3))*.041]
-  for (let i = 0; i < route.length; i++) {
-    for (const path of glyph[route[i]].split(' ')) {
-      for (let j = 1; j < path.length; j++) {
-        const [a,b] = grid(path[j-1]), [c,d] = grid(path[j])
-        stroke(-.102+i*.095,a,b,c,d)
-      }
-    }
-  }
+  shell(g, 0x0b0d10, [0,y,end*(z-.006)], [.495,.134,.012], .006)
+  lettering(g, registration(a.paint, a.style ?? 'saloon'), 0xf0f1ec, [0,y,end*(z+.003)], end, .0555, .074, .0052)
 }
 
-function back({body:g,lamps,paint}: Assembly) {
+function back(a: Assembly) {
+  const {body:g,lamps,paint} = a
   g.bind(0)
   lamps.bind(0)
   const shellPath: Section[] = [[.207,.802,2.166,.012],[.333,.782,2.167,.046],[.5,.776,2.169,.071],
@@ -84,10 +62,11 @@ function back({body:g,lamps,paint}: Assembly) {
   }
   band(g,trim,-1,[[-.795,.331,2.11,.024],[-.69,.318,2.155,.068],[-.436,.316,2.168,.07],[0,.309,2.174,.081],[.436,.316,2.168,.07],[.69,.318,2.155,.068],[.795,.331,2.11,.024]],.088)
   band(g,alloy,-1,[[-.422,.329,2.173,.005],[-.347,.307,2.177,.01],[0,.303,2.183,.011],[.347,.307,2.177,.01],[.422,.329,2.173,.005]],.012)
-  plate(g,-1,paint)
+  plate(g,-1,a)
 }
 
-function front({body:g,lamps,paint}: Assembly) {
+function front(a: Assembly) {
+  const {body:g,lamps,paint} = a
   g.bind(2)
   lamps.bind(2)
   band(g,rubber,1,[[-.817,.385,2.124,.008],[-.741,.376,2.188,.065],[-.68,.373,2.204,.083],[-.47,.378,2.23,.101],[0,.372,2.258,.105],[.47,.378,2.23,.101],[.68,.373,2.204,.083],[.741,.376,2.188,.065],[.817,.385,2.124,.008]],.1)
@@ -97,7 +76,7 @@ function front({body:g,lamps,paint}: Assembly) {
     const y = .559+j*.04, x = .345+j*.021
     band(g, j === 3 ? chrome : alloy, 1, [[-x,y+.016,2.218,.005],[0,y,2.226,.006],[x,y+.016,2.218,.005]],.017)
   }
-  plate(g,1,paint)
+  plate(g,1,a)
   for (const s of signs) {
     panel(g,trim,1,s,[[.372,.661,2.199,.031],[.485,.641,2.209,.064],[.661,.652,2.21,.077],[.747,.672,2.184,.065],[.809,.693,2.125,.044],[.857,.717,1.979,.007]],.053)
     panel(lamps,lens,1,s,[[.398,.667,2.208,.008],[.49,.685,2.219,.013],[.667,.703,2.218,.012],[.748,.711,2.192,.011],[.814,.724,2.119,.009],[.853,.723,2.009,.007]],.012)

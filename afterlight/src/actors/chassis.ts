@@ -1,3 +1,4 @@
+import type { CarStyle } from './car-styles.ts'
 import { Bone, Group } from 'three'
 import type { AxleBody } from '../sim/axle-dynamics.ts'
 import { mounts } from './mounts.ts'
@@ -57,7 +58,7 @@ export function chassis(kind: VehicleKind) {
   return { root, door, nose, bones, wheels, d, steering, steeringIndex, seat }
 }
 export type Chassis = ReturnType<typeof chassis>
-export type Assembly = { body: Surface, lamps: Surface, windows: Surface, rig: Chassis, paint: number }
+export type Assembly = { body: Surface, lamps: Surface, windows: Surface, rig: Chassis, paint: number, style?: CarStyle }
 
 /** A shaped, chamfered section with genuine depth, used on the trim and interior. */
 export function shell(g: Surface, colour: number, [x,y,z]: Point, [width,height,length]: Point, radius: number) {

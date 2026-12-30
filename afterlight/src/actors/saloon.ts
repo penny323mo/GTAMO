@@ -2,6 +2,7 @@ import { SaloonGlass } from './saloon-glass.ts'
 import { fascia } from './saloon-fascia.ts'
 import { archStations, chrome, rail, rubber, shell, signs, trim, type Assembly } from './chassis.ts'
 import type { Point } from './mesh.ts'
+import { fit, lettering } from './car-styles.ts'
 
 function wings(a: Assembly, front: boolean) {
   const { body:g, paint, rig } = a
@@ -44,7 +45,8 @@ function wings(a: Assembly, front: boolean) {
 
 function cabin(a: Assembly) {
   const { body:g, paint, rig } = a
-  const windows = new SaloonGlass()
+  const at = (x: number, y: number, z: number) => fit(a.style,[x,y,z]), tall = a.style === 'hatch' || a.style === 'mpv'
+  const windows = new SaloonGlass(a.style)
   a.windows = windows
   shell(g, trim, [0,.267,0], [1.743,.184,2.023], .043)
   shell(g, rubber, [0,.358,0], [1.657,.072,1.991], .023)
@@ -69,11 +71,11 @@ function cabin(a: Assembly) {
       g.ribbon(paint, [[s*.897,.854,z0],[s*.904,.835,(z0+z1)/2],[s*.901,.826,z1]], [s,0,0], .012,.007)
       g.ribbon(trim, [[s*.892,.354,z0],[s*.901,.367,z0+.18],[s*.908,.422,z1-.16],[s*.908,.429,z1]], [s,0,0], .004,.003)
       if (front) g.ribbon(trim, [[s*.902,.392,z1-.042],[s*.914,.649,z1-.02],[s*.895,.857,z1-.012],[s*.848,.944,z1-.01]], [s,0,0], .006,.004)
-      const pane: Point[] = [[s*.837,.952,z0],[s*.837,.952,z1],[s*.68,1.356,top1],[s*.68,1.356,top0]]
+      const pane: Point[] = [at(s*.837,.952,z0),at(s*.837,.952,z1),at(s*.68,1.356,top1),at(s*.68,1.356,top0)]
       windows.side(s,joint,z0,z1,top0,top1)
       rail(g, trim, [pane[0],pane[3],pane[2],pane[1]], .024)
       if (front) {
-        g.bind(0).tube(paint, [s*.824,.919,z1+.012], [s*.66,1.367,top1-.017], .037,.033)
+        g.bind(0).tube(paint, [s*.824,.919,z1+.012], at(s*.66,1.367,top1-.017), .037,.033)
         g.bind(joint)
         // The exposed door card, grab handle and armrest travel with the hinged leaf.
         shell(g, trim, [s*.789,.637,.439], [.052,.467,.957], .022)
@@ -86,7 +88,7 @@ function cabin(a: Assembly) {
       } else {
         const pillar = [[.831,.934,-.936,-1.14],[.76,1.146,-.824,-.952],[.668,1.357,-.684,-.793]]
           .map(([x,y,near,far]): Point[] => [
-            [s*x-.034,y,near],[s*x+.034,y,near],[s*x+.034,y,far],[s*x-.034,y,far]
+            at(s*x-.034,y,near),at(s*x+.034,y,near),at(s*x+.034,y,far),at(s*x-.034,y,far)
           ])
         g.sweep(paint, pillar)
       }
@@ -95,7 +97,7 @@ function cabin(a: Assembly) {
       g.tube(chrome, [s*.925,.801,end], [s*.925,.801,end+.156], .014)
     }
     g.bind(0)
-    g.tube(trim, [s*.831,.944,-.089], [s*.679,1.382,-.09], .036)
+    g.tube(trim, [s*.831,.944,-.089], at(s*.679,1.382,-.09), .036)
     // Seats have cushions, head restraints and angled back supports.
     for (const z of [-.552,.144]) {
       const x = s*.409
@@ -107,11 +109,14 @@ function cabin(a: Assembly) {
   }
   const roof: Point[][] = [[-.822,1.35,.635],[-.733,1.403,.694],[-.406,1.459,.714],[.203,1.452,.702],[.47,1.4,.686],[.531,1.366,.655]]
     .map(([z,h,w]) => [[-w+.039,h-.074,z],[w-.039,h-.074,z],[w,h-.046,z],[w-.024,h-.024,z],
-      [w-.11,h-.009,z],[0,h,z],[-w+.11,h-.009,z],[-w+.024,h-.024,z],[-w,h-.046,z]])
-  g.sweep(paint,roof)
+      [w-.11,h-.009,z],[0,h,z],[-w+.11,h-.009,z],[-w+.024,h-.024,z],[-w,h-.046,z]].map(([x,y,k]) => at(x,y,k)))
+  // A dark load bay under the longer side glass.
+  if (tall) shell(g, rubber, [0,1.0,-1.42], [1.6,.04,.98], .015)
+  g.sweep(a.style === 'taxi' ? 0xf1ead6 : paint,roof)
+  if (a.style === 'taxi') roofSign(a)
   for (const s of signs) {
     windows.screen(s,a)
-    g.tube(paint,[s*.819,.942,-1.167],[s*.664,1.381,-.726],.04)
+    g.tube(paint,at(s*.819,.942,-1.167),at(s*.664,1.381,-.726),.04)
   }
   shell(g, trim, [0,.807,.762], [1.59,.237,.332], .085)
   shell(g, trim, [0,.501,.071], [.193,.275,.807], .052)
@@ -123,6 +128,14 @@ function cabin(a: Assembly) {
   g.bind(rig.steeringIndex)
   rail(g, rubber, wheel, .017)
   g.tube(trim,[-.55,.922,.48],[-.27,.922,.48],.021)
+}
+
+/** A lit box across the roof, read from both ends. */
+function roofSign({ body:g, lamps }: Assembly) {
+  shell(g, trim, [0,1.462,-.02], [.62,.04,.2], .012)
+  lamps.bind(0)
+  shell(lamps, 0xd9c98f, [0,1.54,-.02], [.58,.13,.15], .02)
+  for (const end of signs) lettering(lamps, 'TAXI', 0x14100a, [0,1.54,-.02+end*.079], end, .112, .078, .0085)
 }
 
 export function saloon(a: Assembly) {

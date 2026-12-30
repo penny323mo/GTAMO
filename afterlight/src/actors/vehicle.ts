@@ -7,9 +7,10 @@ import { motorcycle } from './motorcycle.ts'
 import { transit } from './transit.ts'
 import { saloon } from './saloon.ts'
 import { dent } from './dent.ts'
+import type { CarStyle } from './car-styles.ts'
 
-function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number) {
-  const parts: Assembly = { body: new Surface(), windows: new Surface(), lamps: new Surface(), rig, paint }
+function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number, style: CarStyle) {
+  const parts: Assembly = { body: new Surface(), windows: new Surface(), lamps: new Surface(), rig, paint, style }
   wheelGeometry(parts)
   if (kind === 'car') saloon(parts)
   if (kind === 'bike') motorcycle(parts)
@@ -26,13 +27,13 @@ function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number) {
 }
 const stock = new Map<string, ReturnType<typeof buildVehicle>>()
 
-export function createVehicle(kind: VehicleKind, color?: number) {
+export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle = 'saloon') {
   const root = new Group()
   root.name = kind
   const paint = color ?? designs[kind].colour
   const rig = chassis(kind)
-  const key = kind + '-' + paint.toString(16)
-  const model = stock.get(key) ?? buildVehicle(kind, rig, paint)
+  const key = kind + '-' + style + '-' + paint.toString(16)
+  const model = stock.get(key) ?? buildVehicle(kind, rig, paint, style)
   stock.set(key, model)
   model.users++
   const body = new SkinnedMesh(model.body, model.finish)
