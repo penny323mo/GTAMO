@@ -33,8 +33,13 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
     }else gait.reset()
     fade.apply(walking?'gait':action==='drive'?'drive':'act',cut?0:dt,cut||action==='drive')
     last=state.time
+    // His hair would come through the roof: settle lower and further back.
+    const low=action==='drive'&&state.vehicle==='car'?1:0
+    sunk=low?Math.min(1,sunk+(cut?1:dt*3)):0
+    if(sunk){const hips=figure.bones[0].position;hips.y-=.05*sunk;hips.z-=.05*sunk}
     root.updateMatrixWorld(true)
   }
+  let sunk=0
   /** Recorded fighting over the settled pose. False until it has loaded. */
   function fight(dt:number,input:ActionInput){
     if(!action){

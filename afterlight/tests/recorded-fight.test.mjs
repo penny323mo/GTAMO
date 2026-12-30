@@ -88,3 +88,23 @@ test('the fight view shows the person being hit beside the hero, not behind thei
   assert.ok(Math.abs(Math.sin(yaw-a))>.5,'at '+a+' only '+Math.sin(yaw-a))
  }
 })
+test('a recorded leap has no height of its own, and a standing landing is absorbed before the gait returns',async()=>{
+ const {FigureAction}=await import('../src/actors/figure-action.ts'),{buildFigure}=await import('../src/actors/figures.ts')
+ const {unpack}=await import('../src/actors/figure-pack.ts'),{BufferGeometry,MeshStandardMaterial,Sphere,Vector3}=await import('three')
+ const open=async n=>{const b=await readFile('public/assets/'+n);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
+ const {meta}=unpack(await open('person-male-10.bin')),shape=new BufferGeometry();shape.boundingSphere=new Sphere()
+ const f=buildFigure({id:'male-10',sex:'m',bones:meta.bones,height:meta.height,levels:[shape,shape,shape],material:new MeshStandardMaterial()})
+ const set=readMotions(await open('people-action.bin')),a=new FigureAction(set,f),v=new Vector3()
+ const y=n=>f.bones[f.rest.findIndex(b=>b[0]===n)].getWorldPosition(v).y
+ for(const speed of [0,4]){
+  a.reset()
+  for(let i=0;i<=43;i++){
+   a.apply(dt,{leap:{phase:i/43,speed}});f.root.updateMatrixWorld(true)
+   if(i<8)continue
+   assert.ok(y('Hips')>.72&&y('Hips')<1.2,speed+' hips at '+y('Hips'))
+   if(!speed)for(const s of ['Left','Right'])assert.ok(y(s+'Hand')<y(s+'Arm')-.15,'arms held out level')
+  }
+  let low=9,n=0;for(;n<90&&a.weight>0;n++){a.apply(dt,{moving:speed>0});f.root.updateMatrixWorld(true);if(a.weight>.9)low=Math.min(low,y('Hips'))}
+  assert.ok(speed?n<14:n>20&&n<45,speed+' took '+n+' ticks')
+ }
+})

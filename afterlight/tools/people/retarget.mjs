@@ -130,6 +130,15 @@ export function bake(dir,entry){
       for(const v of [f.hips,...f.ankle])v.applyQuaternion(q).add(shift)
     })
   }
+  if(entry.air){
+    // The simulation carries the body through the air. Keep the shape of the
+    // jump and take out its height, and for a running one its travel too.
+    const at=k=>(k-from)/fps*rate,[a,b]=entry.air.map(at),P=t=>frames[Math.max(0,Math.min(n,Math.round(t)))].hips,ya=P(a).y,yb=P(b).y
+    frames.forEach((f,i)=>{
+      const u=(i-a)/(b-a),up=u>0&&u<1?f.hips.y-(ya+(yb-ya)*u):0,z=entry.spot?f.hips.z:0
+      for(const v of [f.hips,...f.ankle]){v.y-=up;v.z-=z}
+    })
+  }
   if(entry.plant){
     // The performer's rug is pulled: both shoes shoot forward. Somebody who
     // was struck stays on his feet for a moment. Keep one shoe where it is,
@@ -176,7 +185,7 @@ export function bake(dir,entry){
     const f=frames[Math.round(hit*rate)],side=entry.mirror?mirrorName(entry.blow.split(/(?=Hand|Foot)/)[0]):entry.blow.split(/(?=Hand|Foot)/)[0]
     reach=skeletonPlaces(f.turn,f.hips)[slot.get(side+(entry.blow.endsWith('Foot')?'Foot':'Hand'))].multiplyScalar(1/scaleUp).toArray().map(v=>+v.toFixed(3))
   }
-  return {meta:{id:entry.id,frames:n+1,seconds,travel:frames[n].hips.z-frames[0].hips.z,...hit===undefined?{}:{hit},...reach?{reach}:{}},data}
+  return {meta:{id:entry.id,frames:n+1,seconds,travel:frames[n].hips.z-frames[0].hips.z,...hit===undefined?{}:{hit},...entry.air?{air:entry.air.map(k=>(k-from)/fps)}:{},...reach?{reach}:{}},data}
 }
 /** Where a wrist or shoe reaches furthest from the hips. */
 export function peak(dir,file,part){

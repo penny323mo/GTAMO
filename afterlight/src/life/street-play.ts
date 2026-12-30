@@ -679,7 +679,8 @@ export class StreetPlay{
     // The recording draws the fight. Until it has loaded, or with something
     // in the hands, the solved pose stands in.
     if(this.hero.fight&&!this.action.carry&&!this.action.throwing&&pose?.action!=='talk'){
-      const input={pose,alert:alert||!pose&&this.guardUp>0&&this.player.speed<.4,downSeconds:this.encounters.heroDownTicks/60}
+      const input={pose,alert:alert||!pose&&this.guardUp>0&&this.player.speed<.4,downSeconds:this.encounters.heroDownTicks/60,
+        leap:this.player.action==='jump'?{phase:this.player.phase,speed:this.player.speed}:undefined,moving:this.player.speed>.4}
       if(this.hero.fight(dt,input)){this.overlay.apply(dt,undefined,undefined,false);this.hero.fight(0,input);return}
     }
     this.overlay.apply(dt,pose,this.action.carry,alert)

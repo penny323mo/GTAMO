@@ -4,7 +4,7 @@ import type {Clip,MotionSet} from './figure-gait.ts'
 
 /** Whole-body recorded fighting. The encounter rules own what happens and on
  * which tick; this only finds the recorded moment that shows it. */
-export type ActionClip=Clip&{hit?:number;reach?:[number,number,number]}
+export type ActionClip=Clip&{hit?:number;reach?:[number,number,number];air?:[number,number]}
 export type ActionInput={
   pose?:EncounterPose
   /** Fists stay up between blows. */
@@ -14,6 +14,9 @@ export type ActionInput={
   /** Length of a knockdown in this simulation, seconds. */
   downSeconds?:number
   variant?:number
+  /** Off the ground: share of the flight done, and the speed over it. */
+  leap?:{phase:number;speed:number}
+  moving?:boolean
   /** An opponent telegraphs; the player's own blow leaves at once. */
   foe?:boolean
 }
@@ -63,6 +66,9 @@ export class FigureAction{
   private lunge=0
   private side=0
   private clock=0
+  /** Seconds of a standing landing still to be absorbed. */
+  private landing=0
+  private flown=0
   private rounds=0
   private last?:EncounterPose
   private readonly pitch=new Give()
@@ -85,7 +91,7 @@ export class FigureAction{
       return {bone,turn,rest:bone.quaternion.clone()}
     })
   }
-  reset(){this.weight=this.fade=this.lunge=this.side=0;this.clip='';this.last=undefined;for(const g of [this.pitch,this.twist,this.back,this.loose])g.value=g.speed=0}
+  reset(){this.landing=0;this.weight=this.fade=this.lunge=this.side=0;this.clip='';this.last=undefined;for(const g of [this.pitch,this.twist,this.back,this.loose])g.value=g.speed=0}
   private get(id:string){
     const c=this.set.clips.get(id) as ActionClip|undefined
     if(!c)throw Error('Missing action '+id)
@@ -94,6 +100,13 @@ export class FigureAction{
   /** Pick the clip and the second within it. */
   private choose(input:ActionInput,dt:number):{id:string;at:number;fade:number}{
     const p=input.pose,v=input.variant??0
+    if(input.leap&&!p){
+      const id=input.leap.speed>1.6?'leap_run':'leap'
+      const use=this.clip==='leap'||this.clip==='leap_run'?this.clip:id,c=this.get(use),[a,b]=c.air!
+      this.last=undefined
+      return {id:use,at:a+(b-a)*input.leap.phase,fade:.08}
+    }
+    if(this.landing>0&&!p)return {id:'leap',at:Math.min(this.get('leap').seconds,this.at+dt),fade:.08}
     const fresh=p&&(p.action!==this.last?.action||p.phase<this.last.phase-1e-6)
     if(p?.action==='hit'&&fresh)this.struck(p,!!input.foe)
     if(fresh){this.clock=0;this.rounds++}
@@ -167,8 +180,10 @@ export class FigureAction{
   }
   /** Draw over a figure already posed by its gait. Returns the share shown. */
   apply(dt:number,input:ActionInput){
-    const wanted=!!(input.pose&&input.pose.action!=='talk')||!!input.alert
-    const rate=wanted?input.pose?.action==='down'||input.pose?.action==='hit'?16:13:5.5
+    if(input.leap){this.flown=input.leap.speed;this.landing=.36}
+    else if(this.landing>0)this.landing=this.clip==='leap'&&this.flown<.6&&!input.pose&&!input.moving?this.landing-dt:0
+    const wanted=!!(input.pose&&input.pose.action!=='talk')||!!input.alert||!!input.leap||this.landing>0
+    const rate=wanted?input.leap?18:input.pose?.action==='down'||input.pose?.action==='hit'?16:13:5.5
     this.weight=clamp(this.weight+(wanted?1:-1)*dt*rate)
     if(!this.weight&&!wanted){this.clip='';this.last=undefined;this.lunge=this.side=0;return 0}
     const next=wanted?this.choose(input,dt):{id:this.clip||'guard',at:this.at,fade:.2}
@@ -214,7 +229,7 @@ export class FigureAction{
       }
       bones[i].quaternion.slerp(q,w)
     }
-    const down=this.clip==='fallback'||this.clip.startsWith('rise')
+    const down=this.clip==='fallback'||this.clip.startsWith('rise')||this.clip.startsWith('leap')
     for(const c of this.curl)c.bone.quaternion.copy(c.rest).slerp(c.turn,down?w*.35:w)
   }
   private readonly place=new Vector3()

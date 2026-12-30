@@ -236,6 +236,37 @@
    ],
    "look": "lie",
    "settle": "fallback"
+  },
+  {
+   "id": "leap",
+   "use": "原地起跳",
+   "file": "cmu/16_01.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    90,
+    240
+   ],
+   "look": "Hips",
+   "air": [
+    121,
+    182
+   ]
+  },
+  {
+   "id": "leap_run",
+   "use": "跑動跳躍",
+   "file": "accad/all/Male2_C19_RunToJumpToWalk.bvh",
+   "licence": "CC-BY-3.0",
+   "cut": [
+    10,
+    42
+   ],
+   "look": "Hips",
+   "air": [
+    12,
+    33
+   ],
+   "spot": true
   }
  ]
 }
