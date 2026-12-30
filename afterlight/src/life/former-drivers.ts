@@ -78,7 +78,7 @@ export class FormerDrivers{
       return false
     }
     s.unseen=0
-    const high=!!response||d2<(s.high?17*17:13*13)
+    const high=!!response||!!e.thrown||d2<(s.high?17*17:13*13)
     if(s.high!==high){
       e.person.setLod(high?'high':'low')
       s.high=high;s.last=-Infinity
@@ -86,7 +86,7 @@ export class FormerDrivers{
     if(!root.parent)this.root.add(root)
     root.children[0].castShadow=d2<19*19
     const interval=high?0:d2<35*35?1/24:1/12
-    const action=response?.action??e.action
+    const action=response?.action??(e.thrown?'down':e.action)
     if(time<s.last||time-s.last>=interval-.0001||action!==s.action||root.position.y!==e.y){
       e.draw(time,response)
       s.last=time;s.action=action

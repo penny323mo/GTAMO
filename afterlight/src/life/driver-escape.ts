@@ -42,6 +42,8 @@ export class DriverEscape{
   /** Run for safety around whatever is in the way, rather than back off in
    * one line and wait there. */
   flees=false
+  /** Flung by a vehicle: airborne first, then on the ground, then up again. */
+  thrown?:{vx:number;vz:number;lift:number;rise:number;age:number;span:number}
   private overlay?:ReturnType<typeof createNpcEncounterPose>
   private lastPose=-Infinity
   x:number;y:number;z:number;yaw:number
@@ -75,6 +77,7 @@ export class DriverEscape{
   }
   update(dt:number,cars:readonly ParkedVehicle[],people:readonly Pedestrian[],player?:Pedestrian|ParkedVehicle){
     if(!Number.isFinite(dt)||dt<=0||this.settled)return
+    if(this.thrown){this.tumble(Math.min(dt,.1));return}
     if(this.flees){this.flee(Math.min(dt,.1),cars,people,player);return}
     // Turn outwards from the rear quarter. At most 8 cm per capsule check,
     // including on a stalled frame. Look a little ahead to prevent creeping
@@ -101,6 +104,18 @@ export class DriverEscape{
       if(step>=remaining){this.speed=0;this.distance=limit;return}
       this.speed=speed;left-=tick
     }
+  }
+  private tumble(dt:number){
+    const t=this.thrown!
+    t.age+=dt
+    if(t.lift>0||t.rise>0){t.lift=Math.max(0,t.lift+t.rise*dt);t.rise-=9.8*dt}
+    const speed=Math.hypot(t.vx,t.vz),keep=Math.max(0,1-(t.lift>0?.4:7.5/Math.max(.1,speed))*dt)
+    t.vx*=keep;t.vz*=keep
+    const x=this.x+t.vx*dt,z=this.z+t.vz*dt,y=this.floor(x,z,this.y)
+    if(y!==undefined&&Number.isFinite(y)&&Math.abs(y-this.y)<.35&&this.world.isClear(x,y,z,.28)){this.x=x;this.y=y;this.z=z}
+    else t.vx=t.vz=0
+    this.speed=0
+    if(t.age>=t.span)this.thrown=undefined
   }
   private flee(dt:number,cars:readonly ParkedVehicle[],people:readonly Pedestrian[],player?:Pedestrian|ParkedVehicle){
     const from=player??this.car,away=Math.atan2(this.x-from.x,this.z-from.z)
@@ -145,6 +160,13 @@ export class DriverEscape{
   get action(){return this.speed>2.6?'run':this.speed>0?'walk':'idle'}
   draw(time:number,pose?:EncounterPose){
     this.follow()
+    const t=this.thrown
+    if(t){
+      const phase=Math.min(1,t.age/t.span)
+      pose={action:'down',stage:phase<.6?'active':'recovery',phase,stagePhase:phase<.6?phase/.6:(phase-.6)/.4,windupEnd:0,activeEnd:.6,yaw:this.yaw}
+      this.person.root.position.y=this.y+t.lift
+      this.downSeconds=t.span
+    }
     if(pose)this.person.root.rotation.y=pose.yaw
     this.person.pose({action:pose?'idle':this.action,speed:pose?0:this.speed,time,ground:this.ground})
     this.person.act(pose&&{pose,foe:true,variant:this.id%7,downSeconds:this.downSeconds})

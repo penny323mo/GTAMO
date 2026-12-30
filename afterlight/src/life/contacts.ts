@@ -96,7 +96,8 @@ function sweep(a:Body,from:Position,b:Body,car?:TrafficCar):Hit|undefined {
   return {t:Math.max(0,enter-.008/Math.max(.008,Math.hypot(dx,dz))),nx,nz,body:b,car}
 }
 
-export function contacts(sim:Traffic,parked:readonly ParkedVehicle[],walker:Walker,drive:Driver|undefined,from:Position,former:readonly Walker[]=[],swept?:ReadonlySet<ParkedVehicle>){
+export function contacts(sim:Traffic,parked:readonly ParkedVehicle[],walker:Walker,drive:Driver|undefined,from:Position,former:readonly Walker[]=[],swept?:ReadonlySet<ParkedVehicle>,crash?:(drive:Driver,car:TrafficCar,nx:number,nz:number)=>number,
+  runOver?:(drive:Driver,person:Walker)=>boolean){
   const a=drive??walker
   if(Math.abs(a.x-from.x)+Math.abs(a.z-from.z)<.000001)return
   let hit:Hit|undefined
@@ -114,10 +115,13 @@ export function contacts(sim:Traffic,parked:readonly ParkedVehicle[],walker:Walk
     if(next && (!hit || next.t<hit.t))hit=next
   }
   for(const p of former){
+    if(drive&&(p as {thrown?:unknown}).thrown)continue
     const next=sweep(a,from,p)
     if(next && (!hit || next.t<hit.t))hit=next
   }
   if(!hit)return
+  // A body is flung aside. It never stops a car.
+  if(drive&&!hit.body.kind&&runOver?.(drive,hit.body as Walker))return
   const moved=Math.hypot(a.x-from.x,a.z-from.z)
   a.x=from.x+(a.x-from.x)*hit.t
   a.z=from.z+(a.z-from.z)*hit.t
@@ -128,6 +132,10 @@ export function contacts(sim:Traffic,parked:readonly ParkedVehicle[],walker:Walk
     const impact=(p:Body)=>(Math.sin(p.yaw)*hit!.nx+Math.cos(p.yaw)*hit!.nz)*(p.speed??0)
     const lost=Math.max(0,impact(b)-impact(drive))
     const ride=drive.ride
+    if(crash&&hit.car){
+      ride?.sprung?.traffic(ride,hit.t,0,drive.yaw,hit.nx,hit.nz,hit.car.kind)
+      return {damage:crash(drive,hit.car,hit.nx,hit.nz),car:hit.car}
+    }
     if(ride?.exchange&&hit.car){
       drive.speed=ride.exchange.traffic(ride,drive,hit.car,hit.t,hit.nx,hit.nz)
       return {damage:applyImpact(drive,lost),car:hit.car}

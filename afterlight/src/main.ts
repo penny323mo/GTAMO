@@ -611,6 +611,7 @@ class Game {
       const model=this.play.fleet?.curb?.model??this.cars.find(c=>c.motor===this.drive)?.model
       this.bodyTilt=this.support.update(this.drive,scene,dt,model?.root)
     }
+    this.play?.wreck(dt,this.drive,this.drive&&this.cars.find(c=>c.motor===this.drive)?.model)
     this.play?.advance(dt,this.drive)
     if(grab?.progress===1){
       const ride=this.cars.at(-1)
@@ -694,6 +695,14 @@ class Game {
       if(this.carCamera.safe)this.boarding?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
     }else if(!this.chase.safe){
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
+    }
+    const jolt=this.play?.jolt??0
+    if(jolt>.02){
+      // A blow is felt for a third of a second, then the view is still again.
+      const k=jolt*jolt*.16,t=this.age*61
+      camera.position.x+=Math.sin(t)*k;camera.position.y+=Math.sin(t*1.37+1)*k;camera.rotateZ(Math.sin(t*.83)*k*.12)
+      camera.updateMatrixWorld()
+      this.play!.jolt=jolt*Math.exp(-Math.min(.1,elapsed)*7)
     }
     if(this.chase.safe)this.exiting?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
     this.pools.begin(night,this.wet)

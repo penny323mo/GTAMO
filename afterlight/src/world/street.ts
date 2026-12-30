@@ -46,6 +46,13 @@ export function closedServiceTunnel(r:Road,alt?:Elevations){
     r.nodes.length===2&&r.points.length===2&&(!alt||(alt.get(r.nodes[0])===0&&alt.get(r.nodes[1])===0))
 }
 
+// A service tunnel nobody may enter passes under other ground. Its ramp must
+// not pull a walker down through the park above it.
+export function sealedTunnel(r:Road,alt?:Elevations){
+  return closedServiceTunnel(r,alt)||r.tunnel&&!r.bridge&&r.layer<0&&r.kind==='service'&&r.access==='no'&&
+    !['yes','designated','permissive'].includes(r.foot??'')
+}
+
 export function roadAt(d:Pick<District,'roads'>,x:number,z:number){
   let nearest:{road:Road;distance:number;index:number;t:number;heading:number}|undefined
   for(const road of d.roads){
@@ -63,7 +70,7 @@ export type Ground={kind:'road'|'land'|'sea';y:number;road?:Road}
 export function surface(d:Pick<District,'roads'|'water'|'land'>,alt:Elevations,x:number,z:number,y:number):Ground{
   let ground:Ground|undefined,score=Infinity
   for(const road of d.roads){
-    if(closedServiceTunnel(road,alt))continue
+    if(sealedTunnel(road,alt))continue
     const half=road.width/2
     for(let i=1;i<road.points.length;i++){
       const a=road.points[i-1],b=road.points[i]

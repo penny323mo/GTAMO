@@ -8,6 +8,7 @@ import {createDoorPull} from '../actors/door-pull.ts'
 import {createEncounterPose} from '../actors/encounter-pose.ts'
 import {assistedThrow,withTrafficSight} from './throwable-aim.ts'
 import {createThrowableAction} from './throwable-action.ts'
+import type {createVehicle} from '../actors/index.ts'
 import type {Motor} from '../sim/motor.ts'
 import {approach,wrap,type Walker} from '../sim/walk.ts'
 import type {Physics} from '../sim/physics.ts'
@@ -32,6 +33,9 @@ type Actor=Parameters<typeof createEncounterPose>[0]&{fight?:(dt:number,input:Ac
 
 /** One physical object per action. Re-evaluate distance and line of sight
  * when the key arrives, even if the last HUD sample is a few frames old. */
+// A phone has perhaps a third of a desktop's script budget.
+const onPhone=()=>typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches
+
 export class StreetPlay{
   readonly blood:BloodSpray
   readonly props:ReturnType<typeof createThrowables>
@@ -80,7 +84,7 @@ export class StreetPlay{
     const take=life.exchange
     const extendedRise=take?.floorRise==='extended'&&take.floorTake===true&&take.floorSupport!==false&&take.floorData===undefined
     const recorded=!!hero.fight
-    if(recorded){this.sound=new StreetSound();this.city=new CitySound(this.sound);life.driversFlee=true}
+    if(recorded){this.sound=new StreetSound();this.city=new CitySound(this.sound);life.driversFlee=true;life.momentum=physics;life.crowd=onPhone()?{cars:14,people:40,crossing:6}:{cars:18,people:60,crossing:8}}
     this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise:extendedRise&&!recorded,
       ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true}:{}})
     this.encounters.paceOf=id=>this.paces.get(id)
@@ -120,6 +124,33 @@ export class StreetPlay{
   private readonly sound?:StreetSound
   private readonly city?:CitySound
   hear(dt:number,heard:Omit<Heard,'cars'>){this.city?.update(dt,{...heard,cars:this.life.traffic?.cars??[]})}
+  /** Strength of the latest blow to the player's vehicle, for the camera. */
+  jolt=0
+  private hitBefore=0
+  private worn=0
+  /** Mark the player's own vehicle where it was struck, and let it steam. */
+  wreck(dt:number,drive:Motor|undefined,model?:Partial<Pick<ReturnType<typeof createVehicle>,'crush'>>){
+    const life=this.life,rose=!!drive&&drive.impact>this.hitBefore+.1,lost=drive?drive.damage-this.worn:0
+    let struck=false
+    for(const c of life.crashes){
+      this.jolt=Math.max(this.jolt,Math.min(1,c.closing/16)*(c.carId<0?.35:1))
+      if(c.carId<0){this.sound?.play('heavy',1,drive??this.player,this.view,c);continue}
+      struck=true
+      if(drive&&c.closing>2.3)life.bruise(model,drive,c,1)
+    }
+    life.crashes.length=0
+    if(drive&&rose&&!struck&&lost>0){
+      const v=Math.sqrt(lost/.004)+2.3,p=drive.ride?.sprung?.pulse
+      const along=p?.along??-Math.sign(drive.speed||1),side=p?.side??0,half=drive.length/2
+      this.jolt=Math.max(this.jolt,Math.min(1,v/16))
+      model?.crush?.(-side*drive.width*.47,.62,-along*half*.97,side,along,Math.min(.42,.035+(v-2)*.028))
+      const s=Math.sin(drive.yaw),c=Math.cos(drive.yaw)
+      life.wreckage?.burst({x:drive.x-along*half*s,y:drive.y+.55,z:drive.z-along*half*c,nx:along*s,nz:along*c,closing:v,kind:'car',carId:-2,vx:0,vz:0},drive.y)
+    }
+    if(drive&&drive.damage>.6&&drive.kind==='car')
+      life.wreckage?.smoke(dt,drive.x+Math.sin(drive.yaw)*1.75,drive.y+.92,drive.z+Math.cos(drive.yaw)*1.75,(drive.damage-.5)*1.6)
+    this.hitBefore=drive?.impact??0;this.worn=drive?.damage??0
+  }
   silence(value:boolean){this.sound?.silence(value)}
   private guardUp=0
   private readonly pushed=new Map<Resident|DriverEscape,{x:number;z:number;left:number}>()

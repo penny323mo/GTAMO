@@ -2,7 +2,7 @@ import {onSunJunction,sunJunction} from '../roma/sun-yat-sen.ts'
 import {sunRefugePaths} from '../roma/sun-refuge.ts'
 import {isGardenPath,isLawn} from '../world/ground-cover.ts'
 import {contains} from '../world/index.ts'
-import {closedServiceTunnel,type Elevations} from '../world/street.ts'
+import {sealedTunnel,type Elevations} from '../world/street.ts'
 import type {District,Point,Position,Road} from '../world/types.ts'
 import {walkFloor} from '../world/walks.ts'
 
@@ -56,7 +56,7 @@ export function pedestrianFloor({district:d,altitude,x,z}:Position&{district:Dis
   // A footway on another storey has no surface in Avenue's ground batch.
   // In particular a tunnel with missing node elevations is not a step up.
   for(const r of sunRefugePaths(d,altitude))if(r.layer===0)strip(r,-.014)
-  for(const r of d.roads)if(!closedServiceTunnel(r,altitude))strip(r,isGardenPath(r.id)?-.012:-.008)
+  for(const r of d.roads)if(!sealedTunnel(r,altitude))strip(r,isGardenPath(r.id)?-.012:-.008)
   for(const park of d.parks)if(isLawn(park.id))add(park.points,-.019)
   const sample=(x:number,z:number)=>{
     let level=junction&&onSunJunction(x,z)?-.009:-.024

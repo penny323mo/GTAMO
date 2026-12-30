@@ -1,3 +1,4 @@
+import {displace,recoverable,rejoin,slide,type Knock} from './crash.ts'
 import type {ExitSpace} from './exit-space.ts'
 import {cidadeApproach,cidadeDriver,cidadeGap,cidadeLeg,cidadeLimits,cidadeNext,cidadeNode,cidadePickup,
   cidadeRange,cidadeRoute,cidadeWalk,type CidadeLimits} from './cidade-flow.ts'
@@ -158,6 +159,7 @@ class Lane {
     car.from=a.edge.from;car.to=a.edge.to
     car.steer=clamp(Math.atan(dimensions[car.kind].axle*mix(a.bend,b.bend,t)),-.63,.63)
     car.limit=Math.min(a.limit,b.limit,dimensions[car.kind].cruise)
+    if(car.knock)displace(car)
   }
 }
 
@@ -265,6 +267,8 @@ export class TrafficCar implements Pose {
   limit=0;roadId=0;from=0;to=0;boardings=0
   pickup?:{at:number;rate:number}
   stoppedFor:Halt|null=null
+  /** Set while a collision has this vehicle off its line. */
+  knock?:Knock
   stopId:number|null=null
   private next=0
   private dwell=0
@@ -567,6 +571,7 @@ export class TrafficCar implements Pose {
       this.offset-=this.lane.metres
       this.lap++
     }
+    if(this.knock)rejoin(this,moved)
     this.lane.place(this)
     this.replaceOffscreen(dt,player,fleet)
     this.parkClearance(parked,dt)
@@ -887,13 +892,15 @@ export class Resident implements Pose {
   }
   get alarmed(){return this.fear>0}
   get browseRemaining(){return this.activity==='browse'?Math.max(0,this.pause):0}
-  constructor(plan:WalkPlan) {
-    this.plan=plan;this.id=plan.id;this.variant=hash(plan.id,29)%8
+  /** A companion on the same footway has an identity and a place of its own. */
+  constructor(plan:WalkPlan,id=plan.id,at?:number) {
+    this.plan=plan;this.id=id;this.variant=hash(id,29)%8
     this.crossingId=plan.crossingId
-    this.pace=plan.kind==='cross'?1.74:1.08+(hash(plan.id,8)%67)/100
+    this.pace=plan.kind==='cross'?1.74:1.08+(hash(id,8)%67)/100
     if(plan.kind==='walk'){
-      this.direction=hash(plan.id,5)%2?1:-1
-      this.progress=plan.length*(.30+(hash(plan.id,7)%41)/100)
+      this.direction=hash(id,5)%2?1:-1
+      this.progress=plan.length*(at??.30+(hash(id,7)%41)/100)
+      if(at!==undefined)this.drift=mix(plan.min,plan.max,(hash(id,11)%100)/100)
     }else if(plan.kind==='platform')this.activity='queue'
     else this.activity='wait'
     this.place()
@@ -1231,10 +1238,13 @@ function grant(j:Junction) {
   }
 }
 
+export type Crowd={cars:number;people:number;crossing:number}
 export interface Encounters {holds(id:number):boolean}
 
 export class Traffic {
   encounters?:Encounters
+  /** How many the streets hold at once. The first figures are the old ones. */
+  readonly room:Crowd
   readonly cars:TrafficCar[]=[]
   readonly circuitLength:number
   readonly signals:TrafficSignal[]=[]
@@ -1260,7 +1270,8 @@ export class Traffic {
   /** Changes when drivers bring new signals into the live street. */
   revision=0
 
-  constructor(district:District,circuit:Edge[],altitude:Elevations,fixtures:readonly StreetObstacle[]=[],focus?:Position) {
+  constructor(district:District,circuit:Edge[],altitude:Elevations,fixtures:readonly StreetObstacle[]=[],focus?:Position,room:Crowd={cars:capacity,people:20,crossing:3}) {
+    this.room=room
     const edges=circuit.filter(e=>e.length>.001 && drivable(e.road) &&
       e.road.nodes.some((node,i)=>node===e.from && (e.road.nodes[i+1]===e.to ||
         (!e.road.oneway && e.road.nodes[i-1]===e.to))))
@@ -1314,7 +1325,7 @@ export class Traffic {
       if(under.has(car.roadId)&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<reach)travelling.push(car)
     }
     travelling.sort((a,b)=>Math.hypot(a.x-this.focus.x,a.z-this.focus.z)-Math.hypot(b.x-this.focus.x,b.z-this.focus.z))
-    for(const car of travelling.slice(0,capacity-this.cars.length)){
+    for(const car of travelling.slice(0,this.room.cars-this.cars.length)){
       this.prepare(car.lane)
       this.cars.push(car)
     }
@@ -1345,7 +1356,7 @@ export class Traffic {
         if(car.lane.samples[0].edge.road!==car.lane.samples.at(-1)!.edge.road)known.delete(car.slot)
         continue
       }
-      if(this.cars.length<capacity&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<132)attach(car)
+      if(this.cars.length<this.room.cars&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<132)attach(car)
     }
     // A mapped cul-de-sac cannot carry through traffic. It is used only when
     // the area has no other street.
@@ -1355,7 +1366,7 @@ export class Traffic {
     const all=localWays(district,this.focus,new Set()).filter(c=>this.leadsOn(c))
     this.sources=all.length?all:ways
     for(const c of candidates) {
-      if(this.cars.length>=capacity)break
+      if(this.cars.length>=this.room.cars)break
       if(this.transferred.has(c.id))continue
       let car=known.get(c.id)
       if(car&&this.cars.includes(car))continue
@@ -1372,8 +1383,9 @@ export class Traffic {
       }
       attach(car)
     }
+    if(!streaming&&this.room.cars>capacity)this.fill()
     // Replace drivers left behind by a stream with traffic from outside view.
-    if(streaming)while(this.cars.length<capacity&&this.arrive());
+    if(streaming)while(this.cars.length<this.room.cars&&this.arrive());
     this.reconcile()
     this.populate(district,fixtures,altitude,cidade)
   }
@@ -1408,13 +1420,13 @@ export class Traffic {
     for(const car of prior)this.cars.push(car)
     let count=prior.length
     for(const car of known.values()){
-      if(count>=2||this.cars.length>=capacity)break
+      if(count>=2||this.cars.length>=this.room.cars)break
       if(car.lane.box||car.lane.loop||!current.some(e=>e.road.id===car.roadId)||
          Math.hypot(car.x-this.focus.x,car.z-this.focus.z)>132)continue
       if(lane.adopt(car)){this.cars.push(car);count++}
     }
     for(const [j,id] of slots.entries()){
-      if(count>=2||this.cars.length>=capacity)break
+      if(count>=2||this.cars.length>=this.room.cars)break
       if(this.transferred.has(id)||known.has(id))continue
       const car=new TrafficCar(id,j?'bike':'car',lane,line-(j?124:30))
       if(streaming&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<115)continue
@@ -1439,7 +1451,7 @@ export class Traffic {
         const car=known.get(id)
         if(!car||!car.lane.cidade&&!car.lane.cidadeTail)continue
         known.delete(id)
-        if(this.cars.length>=capacity||Math.hypot(car.x-this.focus.x,car.z-this.focus.z)>=132)continue
+        if(this.cars.length>=this.room.cars||Math.hypot(car.x-this.focus.x,car.z-this.focus.z)>=132)continue
         let lane=tails.get(car.roadId)
         if(!lane){
           const end=cidadeLeg(d,alt,car.roadId,excluded)
@@ -1470,7 +1482,7 @@ export class Traffic {
     configureLane(lane,d,false)
     for(const e of edges)excluded.add(e.road.id)
     for(const [i,id] of slots.entries()){
-      if(this.cars.length>=capacity||this.transferred.has(id))continue
+      if(this.cars.length>=this.room.cars||this.transferred.has(id))continue
       let car=known.get(id)
       if(car&&car.lane!==lane&&!lane.adopt(car))car=undefined
       if(!car){
@@ -1505,9 +1517,18 @@ export class Traffic {
       this.residents.push(p);this.people.push(p)
       if(p.plan.kind==='cross')crossing++
     }
+    this.footways=choices.filter(c=>c.kind==='walk')
+    // Companions stay where they are when the map tile around them changes.
+    const byId=new Map(this.footways.map(c=>[c.id,c]))
+    for(const p of previous.values())if(p.id!==p.plan.id&&!this.residents.includes(p)){
+      const plan=byId.get(p.plan.id)
+      if(!plan||plan.x!==p.plan.x||plan.z!==p.plan.z||plan.length!==p.plan.length)continue
+      p.plan=plan;this.residents.push(p)
+      if(p.visible)this.people.push(p)
+    }
     for(const plan of choices) {
-      if(this.residents.length>=20)break
-      if(plan.kind==='cross' && crossing>=3)continue
+      if(this.residents.length>=(this.room.people>20?this.room.people>>1:this.room.people))break
+      if(plan.kind==='cross' && crossing>=this.room.crossing)continue
       const prior=previous.get(plan.id)
       if(prior?.visible&&this.encounters?.holds(prior.id))continue
       const retained=prior && prior.plan.x===plan.x && prior.plan.z===plan.z && prior.plan.length===plan.length
@@ -1517,6 +1538,96 @@ export class Traffic {
       walker.plan=plan
       this.residents.push(walker)
       if(walker.visible)this.people.push(walker)
+    }
+    if(this.room.people>20)this.gather(previous.size===0)
+  }
+  /** Whether a body of this shape can stand here, asked of the buildings. */
+  openAt?:(x:number,y:number,z:number)=>boolean
+  /** A struck vehicle slides, waits for its driver, then drives on. One that
+   * cannot is taken away once the player has gone, so no street stays shut. */
+  private reel(car:TrafficCar,dt:number){
+    const body=vehicleFootprint(car)
+    const free=(x:number,z:number,yaw:number)=>{
+      const s=Math.sin(yaw),c=Math.cos(yaw)
+      if(this.openAt)for(const f of [-1,1])for(const g of [-1,1])
+        if(!this.openAt(x+c*g*body.side+s*f*body.half,car.y,z-s*g*body.side+c*f*body.half))return false
+      for(const o of this.cars){
+        if(o===car)continue
+        const d=Math.hypot(o.x-x,o.z-z)
+        if(d>4||d>=Math.hypot(o.x-car.x,o.z-car.z))continue
+        const size=vehicleFootprint(o),dx=o.x-x,dz=o.z-z
+        if(Math.abs(dx*c-dz*s)<body.side+size.side&&Math.abs(dx*s+dz*c)<body.half+size.half)return false
+      }
+      return true
+    }
+    car.speed=0;car.stoppedFor='vehicle'
+    const n=car.knock!,rolling=!!(n.vx||n.vz||n.spin)
+    const waiting=slide(car,dt,free)
+    // At rest it belongs to the nearest stretch of its lane again.
+    if(rolling&&!(n.vx||n.vz||n.spin))this.anchor(car)
+    if(waiting)return true
+    if(recoverable(car.knock!))return false
+    const far=Math.hypot(car.x-this.focus.x,car.z-this.focus.z)
+    if(far>70&&n.age>8||far>38&&n.age>45){
+      this.cars.splice(this.cars.indexOf(car),1)
+      this.reconcile()
+      return true
+    }
+    // Still in sight after a while: a car straightens up and gets going.
+    if(!n.fallen&&n.age>22){n.yaw=clamp(n.yaw,-1.2,1.2);const d=Math.hypot(n.x,n.z);if(d>4.5){n.x*=4.5/d;n.z*=4.5/d}}
+    return true
+  }
+  /** Hand a resident over to whatever has just knocked them down. */
+  take(person:Resident){
+    for(const list of [this.residents,this.people]){const i=list.indexOf(person);if(i>=0)list.splice(i,1)}
+  }
+  private anchor(car:TrafficCar){
+    const n=car.knock!,{x,z,yaw}=car,lane=car.lane
+    let best=car.offset,gap=Infinity
+    for(const s of lane.samples){
+      const d=(s.x-x)**2+(s.z-z)**2
+      if(Math.abs(s.s-car.offset)<45&&d<gap&&s.s<lane.metres-4){gap=d;best=s.s}
+    }
+    if(!Number.isFinite(gap))return
+    car.offset=best;n.x=n.z=n.yaw=0
+    car.knock=undefined;lane.place(car);car.knock=n
+    n.x=x-car.x;n.z=z-car.z;n.yaw=wrap(yaw-car.yaw)
+    car.x=x;car.z=z;car.yaw=yaw
+  }
+  private footways:WalkPlan[]=[]
+  private gathered=0
+  /** Keep the pavements around the player peopled. Those left far behind come
+   * back round a corner; nobody appears close by or straight ahead. */
+  private gather(fresh=false,ahead=0){
+    const far=(p:Position)=>Math.hypot(p.x-this.focus.x,p.z-this.focus.z)
+    const count=new Map<number,number>()
+    for(const p of this.residents)count.set(p.plan.id,(count.get(p.plan.id)??0)+1)
+    const spare=()=>{
+      if(this.residents.length<this.room.people)return true
+      let worst=-1,gap=88
+      for(const [i,p] of this.residents.entries()){
+        if(p.plan.kind!=='walk'||p.alarmed||this.encounters?.holds(p.id))continue
+        const d=far(p);if(d>gap){gap=d;worst=i}
+      }
+      if(worst<0)return false
+      const [gone]=this.residents.splice(worst,1)
+      if(this.people.includes(gone))this.people.splice(this.people.indexOf(gone),1)
+      return true
+    }
+    let left=fresh?this.room.people:3
+    const near=this.footways.map(plan=>({plan,d:Math.hypot(plan.x+plan.ux*plan.length/2-this.focus.x,plan.z+plan.uz*plan.length/2-this.focus.z)}))
+      .filter(n=>n.d<72).sort((a,b)=>(count.get(a.plan.id)??0)*30+a.d-(count.get(b.plan.id)??0)*30-b.d)
+    for(let ring=0;ring<6&&left>0;ring++)for(const {plan} of near){
+      if(left<=0)return
+      if((count.get(plan.id)??0)>ring||ring>=clamp(Math.round(plan.length/6),1,6))continue
+      const id=hash(plan.id,700+ ++this.gathered),at=.04+.92*(hash(id,3)%100)/100
+      const x=plan.x+plan.ux*plan.length*at,z=plan.z+plan.uz*plan.length*at,d=far({x,z})
+      const front=(x-this.focus.x)*Math.sin(ahead)+(z-this.focus.z)*Math.cos(ahead)
+      if(d<(fresh?3:front<-.35*d?20:46)||this.residents.some(p=>p.id===id||Math.hypot(p.x-x,p.z-z)<1.7))continue
+      if(!spare())return
+      const walker=new Resident(plan,id,at)
+      this.residents.push(walker);this.people.push(walker)
+      count.set(plan.id,(count.get(plan.id)??0)+1);left--
     }
   }
 
@@ -1607,8 +1718,32 @@ export class Traffic {
       this.cars.splice(this.cars.indexOf(car),1)
       changed=true
     }
-    if(this.cars.length<capacity)changed=this.arrive()||changed
+    if(this.cars.length<this.room.cars)changed=this.arrive()||changed
     if(changed)this.reconcile()
+  }
+  /** Spread further drivers over the nearby streets of a fresh district. */
+  private fill(){
+    for(const wanted of [0,1,2])for(const c of this.sources){
+      if(this.cars.length>=this.room.cars)return
+      if(this.transferred.has(c.id))continue
+      const lane=localLane(c.road,c.back,this.altitude)
+      if(lane.loop||lane.metres<30)continue
+      for(let k=0;k<4;k++){
+        const s=8+hash(c.id,wanted*11+k)%Math.floor(lane.metres-18),p=lane.samples[lane.index(s)]
+        if(Math.hypot(p.x-this.focus.x,p.z-this.focus.z)>arriving||
+           Math.hypot(p.x-this.focus.x,p.z-this.focus.z)<9||
+           this.cars.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<13))continue
+        const id=20_000_000_000+hash(c.id,1000+wanted)
+        if(this.cars.some(v=>v.id===id||v.slot===id))break
+        const car=new TrafficCar(id,c.road.width<4.5||id%5<2?'bike':'car',lane,s)
+        lane.journey=true
+        this.prepare(lane)
+        this.extend(car,true)
+        if(!car.canContinue&&car.lane.box&&car.offset>car.lane.box.bar-20)break
+        this.cars.push(car)
+        break
+      }
+    }
   }
   private arrive(){
     const list=this.sources
@@ -1675,7 +1810,7 @@ export class Traffic {
     if(!Number.isFinite(dt) || dt<=0)return
     this.focus.x=player.x;this.focus.z=player.z
     this.review-=dt
-    if(this.review<=0){this.review=.5;this.circulate()}
+    if(this.review<=0){this.review=.5;this.circulate();if(this.room.people>20)this.gather(false,player.yaw)}
     const n=Math.ceil(dt*30)
     for(let i=0;i<n;i++) {
       this.time+=dt/n
@@ -1696,7 +1831,10 @@ export class Traffic {
       }
       for(const car of this.cars)car.junctionGap=Infinity
       arbitrate(this.junctions)
-      for(const car of this.cars)car.advance(dt/n,player,this.people,this.cars,this.parked)
+      for(const car of [...this.cars]){
+        if(car.knock&&this.reel(car,dt/n))continue
+        car.advance(dt/n,player,this.people,this.cars,this.parked)
+      }
     }
   }
 }

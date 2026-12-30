@@ -1,4 +1,4 @@
-import { DoubleSide, Group, MeshBasicMaterial, MeshStandardMaterial, Skeleton, SkinnedMesh, Sphere, Vector3 } from 'three'
+import { type BufferGeometry, DoubleSide, Group, MeshBasicMaterial, MeshStandardMaterial, Skeleton, SkinnedMesh, Sphere, Vector3 } from 'three'
 import { chassis, designs, wheelGeometry, type Assembly, type Chassis, type VehicleKind, type VehicleState } from './chassis.ts'
 import type { CrushPulse } from '../sim/sprung-mass.ts'
 import { steerControl } from './mounts.ts'
@@ -6,6 +6,7 @@ import { Surface } from './mesh.ts'
 import { motorcycle } from './motorcycle.ts'
 import { transit } from './transit.ts'
 import { saloon } from './saloon.ts'
+import { dent } from './dent.ts'
 
 function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number) {
   const parts: Assembly = { body: new Surface(), windows: new Surface(), lamps: new Surface(), rig, paint }
@@ -51,11 +52,16 @@ export function createVehicle(kind: VehicleKind, color?: number) {
   const clip = new Sphere(new Vector3(0, rig.d.radius * 2, 0), kind === 'bus' ? 5.95 : kind === 'bike' ? 1.57 : 2.95)
   for (const skin of [body, glazing, lamps]) skin.boundingSphere = clip.clone()
   let disposed = false
+  const owned = new Set<BufferGeometry>()
   let previous = 0, depth = 0, twist = 0
   let strike: { pulse: CrushPulse, from: number, turn: number, end: number, bias: number } | undefined
   return {
     root,
     seat: rig.seat,
+    /** A blow in the vehicle's own axes: point, inward direction and depth in metres. */
+    crush(x: number, y: number, z: number, dx: number, dz: number, depth: number) {
+      if (!disposed) dent([body, glazing, lamps], owned, x, y, z, dx, dz, depth)
+    },
     pose(state: VehicleState) {
       if (disposed) return
       const spin = state.distance / rig.d.radius % (Math.PI * 2)
@@ -100,6 +106,7 @@ export function createVehicle(kind: VehicleKind, color?: number) {
       root.removeFromParent()
       skeleton.dispose()
       lamps.material.dispose()
+      for (const g of owned) g.dispose()
       if (--model.users) return
       stock.delete(key)
       model.body.dispose()
