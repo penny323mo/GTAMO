@@ -88,6 +88,8 @@ export class ChaseCamera {
   private lastX=0
   private lastZ=0
   private lastYaw=0
+  /** The view was turned for the player, not by them: this is no drag. */
+  carry(turn:number){this.lastYaw+=turn}
   private lastPitch=0
   private eye={x:0,y:0,z:0}
   private shoulder={x:0,y:0,z:0}

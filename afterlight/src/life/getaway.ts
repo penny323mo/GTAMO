@@ -21,6 +21,8 @@ export class Getaway{
   private pick=0
   private turn=1
   private gap=30
+  /** Where the car last got away from, and for how long it has only shuffled about since. */
+  private pen={x:Infinity,z:Infinity,time:0}
   constructor(world:World){
     this.world=world
     const run=this
@@ -51,6 +53,23 @@ export class Getaway{
     }
     return false
   }
+  /** Shut in between parked cars where nobody can see: carry on from the next corner. */
+  private reroute(sim:Traffic,me:Suspect){
+    const old=this.car!
+    for(const p of [...sim.corners(old,12,70)].sort((a,b)=>Math.hypot(a.x-old.x,a.z-old.z)-Math.hypot(b.x-old.x,b.z-old.z)).slice(0,8)){
+      const d=Math.hypot(p.x-me.x,p.z-me.z)
+      if(d<28||d>120||this.world.clear(me,{...p,y:me.y})||sim.cars.some(c=>c!==old&&Math.hypot(c.x-p.x,c.z-p.z)<9))continue
+      const goal=this.away(sim,{...p,y:me.y},me),lane=goal&&sim.plan(p,goal)
+      if(!goal||!lane||lane.metres<60)continue
+      Object.assign(this.orders.at,goal)
+      sim.leave(old)
+      this.car=new Patrol(33_000_000_001+this.turn,lane,this.orders)
+      this.car.livery='plain';this.car.siren=false;this.worn=0
+      sim.enter(this.car);this.pen.time=0
+      return true
+    }
+    return false
+  }
   private away(sim:Traffic,from:Position&{y:number;yaw?:number},me:Position){
     const mine=Math.hypot(from.x-me.x,from.z-me.z)
     const list=[...sim.corners(from,95,175)].map((p,i)=>({p,score:Math.hypot(p.x-me.x,p.z-me.z)-mine+(i*7919+this.turn*31)%60})).sort((a,b)=>b.score-a.score)
@@ -70,6 +89,11 @@ export class Getaway{
     // Boxed in for good, whether by the player or by the street.
     if(c.stalled>5)this.nerve-=dt/3
     if(this.nerve<=0){this.nerve=0;c.parkedUp=true;return}
+    if(Math.hypot(c.x-this.pen.x,c.z-this.pen.z)>14)this.pen={x:c.x,z:c.z,time:0}
+    else this.pen.time+=dt
+    if(this.pen.time>4.5&&this.gap>30&&!this.world.clear(me,c)&&this.reroute(sim,me))return
+    // In plain view it has simply run into a jam, and that is the end of it.
+    if(this.pen.time>9)this.nerve-=dt/3
     this.adrift=this.gap>lostAt?this.adrift+dt:0
     this.pick-=dt
     const at=this.orders.at
@@ -81,6 +105,6 @@ export class Getaway{
   }
   clear(){
     if(this.car)this.world.traffic?.leave(this.car)
-    this.car=undefined;this.nerve=1;this.adrift=this.worn=this.pick=0;this.gap=30
+    this.car=undefined;this.nerve=1;this.adrift=this.worn=this.pick=0;this.pen.x=Infinity;this.gap=30
   }
 }

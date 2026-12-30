@@ -286,3 +286,17 @@ test('a pursuit is not over before the police have seen the suspect once',()=>{
   for(let t=0;t<45;t+=1/30)police.step(1/30,me,0)
   assert.equal(police.stars,0,'yet it cannot last for ever')
 })
+
+for(const visible of [false,true])test('a getaway car shut in '+(visible?'before the player gives up':'out of sight carries on from another corner'),()=>{
+  const sim=grid(),me=suspect({x:120,z:118,driving:true})
+  const run=new Getaway({traffic:sim,open:()=>true,clear:()=>visible,damage:()=>0,ram(){}})
+  assert.ok(run.start(me))
+  const first=run.car,at={x:first.x,z:first.z};me.x=at.x+(at.x>120?-40:40);me.z=at.z
+  for(let t=0;t<16&&run.car===first&&!run.stopped;t+=1/60){
+    // It shuffles to and fro without ever standing still.
+    first.x=at.x+3*Math.sin(t);first.z=at.z;first.speed=3*Math.cos(t);if(run.nerve<=.02)first.speed=0
+    run.step(1/60,me)
+  }
+  if(visible)assert.ok(run.stopped)
+  else{assert.notEqual(run.car,first);assert.ok(Math.hypot(run.car.x-me.x,run.car.z-me.z)>=28);assert.equal(sim.guests.length,1)}
+})

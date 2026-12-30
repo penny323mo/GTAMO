@@ -637,6 +637,8 @@ class Game {
       // Let the existing collision-aware boom swing round with the player.
       // Look input remains untouched for boarding, cancellation or a manual drag.
       const assisted=performance.now()-ctrl.lastLook>720
+      if(!lab&&!g&&!this.boarding&&!this.play?.locked&&!this.play?.cameraOpponent&&!this.play?.props.held)
+        this.chase.carry(ctrl.follow(dt,Math.hypot(this.player.x-x,this.player.z-z)/dt,performance.now()-ctrl.lastLook))
       const look=assisted&&g?doorLook(this.player,g.car,g.phase==='pull'?g.progress:-1,g.elapsed,ctrl):
         assisted&&this.boarding?this.boarding.look:
         (this.framing.steady=!lab,this.framing.update(dt,this.player,ctrl,this.play?.cameraOpponent,this.view.camera.aspect))

@@ -29,6 +29,17 @@ export class Controls {
     if(this.driving||Math.hypot(this.forward,this.right)<.09)this.stickView=undefined
     else this.stickView??=this.lookId===-1||this.firstDrag?(this.visibleYaw??this.yaw):this.yaw
   }
+  /** Swing the view gently towards where the stick is taking the hero, so that a
+   * turn needs one thumb. Running at the lens stays as it is. The held
+   * direction turns with the view and always means what the screen shows. */
+  follow(dt:number,speed:number,since:number){
+    const push=Math.hypot(this.forward,this.right)
+    if(this.driving||this.lookId!==-1||since<900||push<.3||speed<.6)return 0
+    const ease=Math.min(1,(since-900)/500),turn=-this.right/push*Math.min(1,speed/4.5)*.85*ease*dt
+    this.yaw+=turn
+    if(this.stickView!==undefined)this.stickView+=turn
+    return turn
+  }
   get driving(){return this.inCar}
   set driving(next:boolean){
     if(next===this.inCar)return
