@@ -30,7 +30,7 @@ export const stages:readonly Stage[]=[
     ['阿朗','停低喇。落車，攞返個袋！']]},
   {id:'boss',goal:'fight',task:'打低大佬',from:depot,car:true},
   {id:'bag',goal:'pickup',task:'執返公文袋',from:depot,car:true,lines:[
-    ['阿朗','到手。有人報咗警，要走喇。']]},
+    ['阿朗','到手。有人報咗警，大佬架車仲插住匙，攞佢走！']]},
   {id:'heat',goal:'lose',task:'甩開警察',from:depot,car:true,lines:[
     ['阿朗','甩咗。趕去文化中心碼頭。']]},
   {id:'pier',goal:'deliver',task:'開船前送到澳門文化中心',at:{x:197,z:76},reach:9,from:{x:-185,z:145,yaw:3.14},car:true,lines:[

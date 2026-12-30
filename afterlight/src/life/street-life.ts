@@ -465,8 +465,8 @@ export class StreetLife {
     return {id,motor,model}
   }
   /** A parked car for the player to take, outside the traffic. */
-  provide(kind:'car'|'bike',at:Position&{y?:number;yaw:number},physics:Physics){
-    const motor=new Motor(physics,kind,at.x,at.z,at.yaw),model=createVehicle(kind,0x8c2f36)
+  provide(kind:'car'|'bike',at:Position&{y?:number;yaw:number},physics:Physics,like?:TrafficCar){
+    const motor=new Motor(physics,kind,at.x,at.z,at.yaw),model=like?this.makeCar(like):createVehicle(kind,0x8c2f36)
     motor.y=at.y??0
     this.parked.push(motor);this.scene.add(model.root)
     Object.assign(model.root.userData,{role:'player-vehicle',id:'lent'})

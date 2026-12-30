@@ -147,11 +147,25 @@ export class Story{
     if(this.friend&&!sim.actors.includes(this.friend)){this.friend=undefined;if(this.mission.index<2)this.staged=-1}
   }
   private readonly room=(x:number,y:number,z:number)=>this.game.physics.isClear(x,y,z,.24)
+  /** The ringleader's own car, left standing with the keys in it. By then the
+   * courier's is often a wreck, and there are police to outrun. */
+  private loot?:Ride
+  private leave(at:Position&{yaw:number;y:number}){
+    const {life,play,physics}=this.game
+    if(this.loot?.motor.seated)return
+    if(!this.loot){
+      const like=this.runner.car
+      if(!like)return
+      this.runner.clear();this.loot=life.provide('car',at,physics,like);play.fleet?.parkTransferred(this.loot)
+    }else this.runner.clear()
+    this.park(this.loot.motor,at);this.loot.motor.damage=.2
+  }
   /** The borrowed car. A retry brings the same one back, repaired. */
   private provide(at:Position&{yaw:number}){
     if(!this.car){this.car=this.game.life.provide('car',at,this.game.physics);this.game.play.fleet?.parkTransferred(this.car);return}
-    const m=this.car.motor
-    if(m.seated)return
+    if(!this.car.motor.seated)this.park(this.car.motor,at)
+  }
+  private park(m:Ride['motor'],at:Position&{yaw:number}){
     Object.assign(m,{x:at.x,z:at.z,yaw:at.yaw,speed:0,steer:0,damage:0,limping:false,impact:0,door:0});m.ride=undefined
   }
   step(dt:number,view:number){
@@ -187,6 +201,7 @@ export class Story{
       this.view.hush()
       if(done.lines)this.view.say(done.lines)
       if(done.goal==='stop')this.halted()
+      if(done.id==='boss'&&this.arena&&this.runner.car){const c=this.runner.car;this.leave({x:c.x,y:c.y,z:c.z,yaw:c.yaw})}
       if(done.goal==='pickup'){this.bagAt=undefined;police.ceiling=3;police.want(2,me)}
       if(done.goal==='meet'&&this.friend)this.friend.post.yaw=-.4
     }
@@ -296,8 +311,11 @@ export class Story{
     this.game.play.encounters.reset()
   }
   retry(){
+    const {mercy}=this.police
     // The parcel lay beside the last man down: that fight is part of the stage.
     // So does the car the last man was driving, which has to be caught again.
+    // A failed escape begins again where the parcel was picked up.
+    const chased=!this.rest&&this.mission.stage.goal==='lose'&&this.loot?this.arena:undefined
     const arena=!this.rest&&this.mission.index>=stages.findIndex(s=>s.id==='boss')&&this.mission.stage.goal!=='lose'&&this.mission.stage.goal!=='deliver'?this.arena:undefined
     if(this.mission.stage.goal==='pickup')this.mission.index--
     if(this.mission.stage.id==='boss'&&!arena)this.mission.index--
@@ -310,6 +328,12 @@ export class Story{
     // Beside the driver's door, with time to get in and pull away.
     this.lull=m.stage.goal==='fight'?2.5:0
     if(arena){this.face(arena);return}
+    if(chased){
+      this.face(chased);this.waiting=false
+      this.police.mercy=Math.min(2,mercy+1);this.police.ceiling=3
+      this.police.want(2,{...chased,speed:0,driving:false},9)
+      return
+    }
     this.go(wanted||m.stage.goal==='stop'?getaway:from)
     this.police.mercy=wanted?Math.min(2,this.police.mercy+1):0
     this.police.ceiling=3
@@ -321,8 +345,9 @@ export class Story{
     const s=Math.sin(a.yaw),k=Math.cos(a.yaw)
     this.police.mercy=0;this.waiting=true
     const at=[[-6,0],[6,0],[0,-9],[0,9],[-4,-5],[4,-5]].map(([g,f])=>({x:a.x+k*g+s*f,z:a.z-s*g+k*f})).find(p=>this.room(p.x,a.y,p.z))??{x:a.x-s*9,z:a.z-k*9}
-    this.provide(a)
     this.go({...at,yaw:Math.atan2(a.x-at.x,a.z-at.z)})
+    // Only once the player is out of it can the car be put back.
+    if(this.loot&&!this.loot.motor.seated)this.park(this.loot.motor,a);else this.provide(a)
   }
   restart(){
     this.arena=undefined
