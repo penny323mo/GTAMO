@@ -51,7 +51,7 @@ for(const hz of [30,60,120])for(const h of [1.55,1.7856690735,1.98]){
   const old=trial('J',hz,h,5.321737825),now=trial('K',hz,h,5.321737825)
   t.diagnostic(JSON.stringify({hz,h,old,now}))
   assert.deepEqual(now.path,old.path)
-  assert.deepEqual(now.clips,['CMUSprint1','CMUSprint2'])
+  assert.deepEqual(now.clips,['CMUSprintR1','CMUSprintR2'])
   assert.ok(now.steps<old.steps*.93)
   assert.ok(now.flight>.35&&now.flight<.64&&now.dual===0)
   assert.ok(now.min>=-.003&&now.load>.1&&now.drift<.001)

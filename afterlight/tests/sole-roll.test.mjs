@@ -84,7 +84,7 @@ for(const speed of [2.2,5.4])for(const hz of [30,60,120]){
   const n=sample('N',speed,hz),q=sample('Q',speed,hz)
   const walk=speed===2.2
   t.diagnostic(JSON.stringify({n,q},(_,x)=>typeof x==='number'?+x.toFixed(5):x))
-  assert.deepEqual(q.clips,walk?['CMUBrisk1','CMUBrisk2']:['CMUSprint1','CMUSprint2'])
+  assert.deepEqual(q.clips,walk?['CMUBrisk1','CMUBrisk2']:['CMUSprintR1','CMUSprintR2'])
   assert.equal(q.loaded,n.loaded)
   assert.ok(q.held>hz,'no continuous support')
   assert.ok(q.error<n.error*.65,'excess ankle correction')

@@ -59,10 +59,18 @@ function measure(mode,speed,hz){
 }
 for(const hz of [30,60,120])for(const speed of [2.2,5.4]){
  test('R changes the full-body stride on long.glb, '+speed+' m/s at '+hz+' Hz',t=>{
-  const old=measure('N',speed,hz),now=measure('R',speed,hz),walk=speed===2.2
+  const walk=speed===2.2,now=measure('R',speed,hz)
+  // The basketball sprint left the game. These are its recorded figures.
+  const old=walk?measure('N',speed,hz):{stepsPerMinute:201.9,shoulder:54.79,handSpeed:{30:9.85,60:11.59,120:12.7}[hz],
+   opposition:.548,clips:['CMUSprint1','CMUSprint2']}
   t.diagnostic(JSON.stringify({old,now},(_,v)=>typeof v==='number'?+v.toFixed(5):v))
   const key=walk?'CMUBrisk':'CMUSprint'
   assert.deepEqual(old.clips,[key+'1',key+'2'])
+  if(!walk){
+   const game=measure('N',speed,hz)
+   assert.deepEqual(game.clips,now.clips)
+   assert.ok(game.opposition<-.7&&game.alternation<-.8&&game.shoulder<40,'the game must sprint like a runner, not a dribbling player')
+  }
   assert.deepEqual(now.clips,[key+'R1',key+'R2'])
   assert.ok(now.knees>.09&&now.low>-.002&&now.gap<.002&&now.slip<.004)
   assert.ok(now.alternation<-.8&&now.opposition<-.25)

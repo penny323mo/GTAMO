@@ -86,6 +86,8 @@ for(const hz of [30,60,120])for(const [cut,rear] of [[74,false],[86,false],[90,f
   t.diagnostic(JSON.stringify({hz,cut,rear,guard,lead,elbow,hit}))
   // Include the root's half-turn in the rear attack displacement.
   if(rear)assert.ok(guard<.30&&lead<.41&&elbow<.36,JSON.stringify({guard,lead,elbow}))
-  else assert.ok(guard<.22&&lead<.24&&elbow<.21,JSON.stringify({guard,lead,elbow}))
+  // A runner's bent arm starts a little farther from the guard than the
+  // ball carrier's did. That first tick grows from .200 to .238 m at 120 Hz.
+  else assert.ok(guard<(jump?.22:.25)&&lead<.24&&elbow<.21,JSON.stringify({guard,lead,elbow}))
  })
 }

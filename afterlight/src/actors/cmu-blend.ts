@@ -19,7 +19,10 @@ export function gait(racing:boolean,variant:boolean):Gait{return variant?alterna
 // These are contact-space coordinates. Match a real walking step before
 // mixing it with the loaded foot of the jog and then the faster run.
 const tracks=[['CMUWalk1','CMUJog1','CMURun1'],['CMUWalk2','CMUJog2','CMURun2']] as const
-const fastRun=['CMUSprint1','CMUSprint2'] as const
+// CMUSprint1/2 come from a basketball session. In 78_06 the player is
+// dribbling, so every second stride pushed one hand at the ground. R1/R2
+// keep their timing and legs, with the upper body of a runner (104_37/48).
+const fastRun=['CMUSprintR1','CMUSprintR2'] as const
 const brisk=['CMUBrisk1','CMUBrisk2'] as const
 const ease=(x:number)=>{const f=Math.max(0,Math.min(x,1));return f*f*(3-2*f)}
 export const jog=.72
