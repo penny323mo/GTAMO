@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Resident,Traffic} from '../src/life/traffic.ts'
+import {hides} from '../src/life/street-life.ts'
 
 const plan=o=>({id:9,kind:'walk',x:0,z:0,ux:0,uz:1,length:60,min:-1.2,max:1.2,score:0,...o})
 const away={x:500,y:0,z:500,yaw:0,speed:0,driving:false}
@@ -46,4 +47,12 @@ test('a wide street in a busy town carries more than a car at a time, and none p
   if(i>1200){n++;near+=t.cars.filter(c=>Math.abs(c.z-120)<8&&Math.abs(c.x-120)<70).length}
  }
  assert.ok(near/n>=.4,'only '+near/n)
+})
+test('only a bystander close to the lens and across the hero is taken out of the picture',()=>{
+ const lens={x:0,z:0},hero={x:0,z:3.6},at=(x,z)=>hides(lens,hero,{x,z})
+ assert.ok(at(0,1.6));assert.ok(at(.45,1.4));assert.ok(at(.3,.4))
+ assert.ok(!at(0,2.9),'a friend at the hero\'s shoulder stays')
+ assert.ok(!at(1.3,1.6),'so does whoever walks past at the side')
+ assert.ok(!at(0,5));assert.ok(!hides(lens,undefined,{x:0,z:1}))
+ assert.ok(hides(lens,hero,{x:.5,z:.8},.12)&&!hides(lens,hero,{x:.55,z:.5}),'eases back in a little later')
 })

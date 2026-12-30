@@ -108,3 +108,18 @@ test('a recorded leap has no height of its own, and a standing landing is absorb
   assert.ok(speed?n<14:n>20&&n<45,speed+' took '+n+' ticks')
  }
 })
+test('a heavy kick keeps the hero off balance for longer than a fist',()=>{
+ const e=make({stepIn:.95,allRound:true,replyDamage:9,spacing:76,styles:true}),me=player(),foe=person(0,1.1,3)
+ e.provoke(me,foe)
+ const spells=[];let run=0,before=100,loss=0
+ for(let i=0;i<60*40&&spells.length<6;i++){
+  e.hud.hp=Math.max(e.hud.hp,60);before=e.hud.hp
+  e.step(dt,me,[foe])
+  if(e.hud.hp<before-5)loss=before-e.hud.hp
+  if(e.playerPose?.action==='hit')run++
+  else if(run){spells.push([loss,run]);run=0}
+ }
+ const fist=spells.filter(s=>s[0]===9).map(s=>s[1]),boot=spells.filter(s=>s[0]===16).map(s=>s[1])
+ assert.ok(fist.length&&boot.length,JSON.stringify(spells))
+ assert.ok(Math.min(...boot)>=Math.max(...fist)+9,JSON.stringify(spells))
+})

@@ -65,6 +65,17 @@ function shadows(person:Person,enabled:boolean) {
 const range2=(p:Position,camera:Camera)=>(p.x-camera.matrixWorld.elements[12])**2+(p.z-camera.matrixWorld.elements[14])**2
 
 /** Traffic owns movement. This attachment owns its models but never the player's parked fleet. */
+/** Whether a bystander stands right in front of the lens, over the hero. Only
+ * close to the lens: further out a passing figure hides little and belongs there. */
+export function hides(lens:{x:number;z:number},hero:{x:number;z:number}|undefined,p:{x:number;z:number},ease=0){
+  if(!hero)return false
+  const dx=hero.x-lens.x,dz=hero.z-lens.z,far=Math.hypot(dx,dz)
+  if(far<1||far>9)return false
+  const along=((p.x-lens.x)*dx+(p.z-lens.z)*dz)/far,side=Math.abs((p.x-lens.x)*dz-(p.z-lens.z)*dx)/far
+  // The nearer to the lens, the more of the picture a shoulder takes up.
+  return along>-.3&&along<Math.min(2.3,far-.55)+ease&&side<.42+.3*Math.max(0,along)/2.3+ease
+}
+
 export class StreetLife {
   readonly root=new Group()
   readonly stats={people:0,vehicles:0,drivers:0,nearPeople:0,signals:0,stops:0,contacts:0,impacts:0}
@@ -342,6 +353,7 @@ export class StreetLife {
   }
   driversFlee=false
   private readonly lens={x:0,y:0,z:0}
+  private hero?:{x:number;z:number}
   /** From the lens, over nothing but solid buildings in between. */
   private readonly inSight=(x:number,z:number)=>{
     const to={x,y:this.lens.y,z},far=Math.hypot(x-this.lens.x,z-this.lens.z)
@@ -515,6 +527,7 @@ export class StreetLife {
     const sim=this.traffic
     if(this.disposed || !sim || dt<=0 || !Number.isFinite(dt))return
     this.driving=!!drive
+    this.hero=drive?undefined:player
     if(drive)this.cancelHail()
     const a=drive??player
     const revision=sim.revision
@@ -637,7 +650,7 @@ export class StreetLife {
     root.userData.activity=p.activity
     root.userData.reach=this.reach?.id===p.id?this.reach:undefined
     // Someone against the lens would fill the whole picture with cloth.
-    root.visible=!this.bodies||!!held||d2>(root.visible?.95:1.25)**2
+    root.visible=!this.bodies||!!held||d2>(root.visible?.95:1.25)**2&&!(d2<9&&!response&&hides(this.lens,this.hero,p,root.visible?0:.12))
     root.children[0].castShadow=d2<19*19
     const interval=high?0:d2<35*35?1/24:1/12
     const browsing=p.activity==='browse'&&p.action==='idle'&&!held&&!response

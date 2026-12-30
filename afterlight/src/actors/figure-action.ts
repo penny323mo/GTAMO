@@ -158,13 +158,14 @@ export class FigureAction{
     return {id:'guard',at:this.clip==='guard'?(this.at+dt)%c.seconds:(v*.83)%c.seconds,fade:p?.action==='hit'?.1:.24}
   }
   private struck(p:EncounterPose,foe:boolean){
-    const force=clamp((p.blow?.damage??14)/22,.55,1.3),turn=p.recoil??(this.rounds%2?1:-1)
+    // Blows to the hero are counted smaller, for the balance of the fight only.
+    const force=foe?clamp((p.blow?.damage??14)/22,.55,1.3):clamp((p.blow?.damage??9)/11,.75,1.5),turn=p.recoil??(this.rounds%2?1:-1)
     // A blow to the belt folds the body over it; one to the head snaps it back.
     const low=p.bodyHook||(p.blow?.damage??0)===22
     this.pitch.speed+=(low?13:-15)*force
     this.twist.speed+=turn*(low?5:14)*force
     this.back.speed-=(low?3.4:2)*force
-    this.loose.speed+=(foe?21:9)*force
+    this.loose.speed+=(foe?21:16)*force
   }
   private read(c:ActionClip,at:number){
     const {data,body}=this.set,size=3+body*4,k=clamp(at/c.seconds)*(c.frames-1)

@@ -568,6 +568,7 @@ class Encounters{
       return
     }
     this.move=start('hit',p.yaw)
+    if(this.styles&&this.others.get(n.id)?.reply?.heavy)this.move.extra=11
     this.move.blow={damage:before-this.hud.hp,gap:d,yaw:bearing(p,n)}
     this.playerPose=sample(this.move)
     this.say(this.others.get(n.id)?.reply?.heavy?'中咗重腳！見佢起腳就閃避。':'中咗一拳，退開啲！')

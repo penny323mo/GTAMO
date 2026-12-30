@@ -126,8 +126,10 @@ export class StreetPlay{
     if(hit.kind==='throw'&&!hit.down)return
     if(!hit.toHero&&hit.kind!=='throw'){
       const n=this.people.find(n=>n.id===hit.id)
-      if(n)this.pushed.set(n,{x:hit.dx,z:hit.dz,left:this.hero.fight?hit.down?.4:hit.kind==='kick'?1.15:hit.kind==='counter'?.85:hit.bodyHook?.32:hit.offhand?.46:.28:hit.down?.3:hit.kind==='kick'?.75:hit.kind==='counter'?.5:hit.bodyHook?.22:hit.offhand?.3:.16})
+      if(n)this.pushed.set(n,{x:hit.dx,z:hit.dz,left:this.hero.fight?hit.down?.5:hit.kind==='kick'?'shove'in n?1.65:1.15:hit.kind==='counter'?1.1:hit.bodyHook?.45:hit.offhand?.6:.36:hit.down?.3:hit.kind==='kick'?.75:hit.kind==='counter'?.5:hit.bodyHook?.22:hit.offhand?.3:.16})
     }
+    // The hero gives ground as well: half a step for a fist, a stumble for a boot.
+    if(hit.toHero&&this.hero.fight&&!hit.down)this.knocked={x:hit.dx,z:hit.dz,left:hit.amount>12?1.35:.42}
     const range=hit.down?11:5
     for(const n of this.life.traffic?.people??[]){
       if(!hit.toHero&&n.id===hit.id)n.alarm(this.player,9)
@@ -175,6 +177,9 @@ export class StreetPlay{
   }
   silence(value:boolean){this.sound?.silence(value)}
   private guardUp=0
+  private knocked?:{x:number;z:number;left:number}
+  /** Pace of the hero along the way they face while being driven back. */
+  private heroPace=0
   private readonly pushed=new Map<Resident|DriverEscape,{x:number;z:number;left:number}>()
   private swung=''
   private readonly paces=new Map<number,number>()
@@ -227,6 +232,15 @@ export class StreetPlay{
         const step=Math.min(left,(aim.kick?4.2:6.6)*dt)
         p.lunge(dx/gap*step,dz/gap*step)
       }
+    }
+    this.heroPace=0
+    const blow=this.knocked
+    if(blow){
+      const step=blow.left*(1-Math.exp(-dt*6.5))
+      blow.left-=step
+      p.lunge(blow.x*step,blow.z*step)
+      this.heroPace=(blow.x*Math.sin(p.yaw)+blow.z*Math.cos(p.yaw))*step/dt
+      if(blow.left<.02||pose?.action==='down')this.knocked=undefined
     }
     for(const [n,push] of this.pushed){
       const step=push.left*(1-Math.exp(-dt*(this.hero.fight?7:11)))
@@ -693,7 +707,7 @@ export class StreetPlay{
     // The recording draws the fight. Until it has loaded, or with something
     // in the hands, the solved pose stands in.
     if(this.hero.fight&&!this.action.carry&&!this.action.throwing&&pose?.action!=='talk'){
-      const input={pose,alert:alert||!pose&&this.guardUp>0&&this.player.speed<.4,downSeconds:this.encounters.heroDownTicks/60,
+      const input={pose,pace:this.heroPace,alert:alert||!pose&&this.guardUp>0&&this.player.speed<.4,downSeconds:this.encounters.heroDownTicks/60,
         leap:this.player.action==='jump'?{phase:this.player.phase,speed:this.player.speed}:undefined,moving:this.player.speed>.4}
       if(this.hero.fight(dt,input)){this.overlay.apply(dt,undefined,undefined,false);this.hero.fight(0,input);return}
     }
@@ -706,7 +720,7 @@ export class StreetPlay{
   }
   /** A modal clears unfinished commands but keeps the player's vehicle and health. */
   cancelActions(){
-    this.jacking=undefined;this.passed=undefined;this.threat=undefined;this.command={};this.selected=undefined;this.life.aimedAt=undefined;this.life.cancelHail();this.encounters.cancel()
+    this.jacking=undefined;this.knocked=undefined;this.heroPace=0;this.passed=undefined;this.threat=undefined;this.command={};this.selected=undefined;this.life.aimedAt=undefined;this.life.cancelHail();this.encounters.cancel()
     this.action.cancel();this.overlay.reset();this.pull.reset()
   }
   state(drive?:Motor,doorMotion?:'boarding'|'exiting'){
