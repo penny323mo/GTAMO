@@ -767,6 +767,7 @@ class Game {
     if(this.star){if(!this.star.parent)this.view.finish?.refresh();this.waterfront?.west.adopt(this.star)}
     this.zone!.update(camera.position,night,this.wet)
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
+    if(!lab&&this.view.ranges)this.view.ranges.solids=this.zone!.obstacles
     const finish=this.view.finish
     if(!this.prepared&&!lab&&finish&&this.warming!=='done'){
       if(!this.warming){

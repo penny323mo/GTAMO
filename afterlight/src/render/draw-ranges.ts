@@ -1,5 +1,8 @@
 import {Matrix4,Mesh,MeshStandardMaterial,type BufferAttribute,type BufferGeometry,type Camera,type InstancedMesh,type Material,type Object3D} from 'three'
 
+import {Cover,wallsOf} from './cover.ts'
+import type {Obstacle} from '../sim/physics.ts'
+
 // Street furniture, windows and railings are merged into meshes that span
 // a whole block. Three keeps or drops each mesh as a unit, so one visible
 // corner submitted everything. Here each mesh remembers the bounds of its
@@ -13,7 +16,7 @@ type Params={vertexCount:number;firstVertex:number;instanceCount:number;firstIns
 type Pass=Record<'setPipeline'|'setBindGroup'|'setIndexBuffer'|'setVertexBuffer'|'setStencilReference'|'setBlendConstant'|'drawIndexed'|'draw',(...a:any[])=>void>
 type RenderObject={object:Object3D;material:Material;geometry:BufferGeometry;camera:Camera;context?:{height?:number};getIndex():BufferAttribute|null;getIndirect():unknown}
 type Kept={epoch:number;chunks:Chunks;limit:number;sum:number;runs:number[];world:Matrix4}
-type Eye={epoch:number;clip:Matrix4;world:Matrix4;stamp:Matrix4;lens:Matrix4;height:number;ortho:boolean;kept:WeakMap<Object3D,Kept>}
+type Eye={epoch:number;clip:Matrix4;world:Matrix4;stamp:Matrix4;lens:Matrix4;height:number;ortho:boolean;cover?:Cover;origin?:number[];solids?:unknown;kept:WeakMap<Object3D,Kept>}
 type Info={update(object:Object3D,count:number,instances:number):void}
 type Backend={isWebGPUBackend?:boolean;_draw?:(...a:any[])=>void}
 
@@ -83,7 +86,7 @@ const pad=drift+.03
 /** Pixels per metre at unit depth, the clip-space depth row, and the size
  * in pixels below which a row leaves no usable mark. */
 export type Detail={scale:number;w:Float64Array;long:number;thick:number}
-export function visibleRuns(c:Chunks,planes:Float64Array,limit:number,out:number[],detail?:Detail){
+export function visibleRuns(c:Chunks,planes:Float64Array,limit:number,out:number[],detail?:Detail,hidden?:(box:Float32Array,k:number)=>boolean){
   out.length=0
   const {box,size}=c
   let end=-1
@@ -106,6 +109,7 @@ export function visibleRuns(c:Chunks,planes:Float64Array,limit:number,out:number
         if(c.long[i]*px<detail.long||c.thick[i]*px<detail.thick)continue
       }
     }
+    if(hidden?.(box,k))continue
     const to=Math.min(limit,from+size)
     // Neighbours share one call. A short gap costs less than another call.
     if(end>=0&&from-end<=size*2){out[out.length-1]=to}
@@ -153,18 +157,34 @@ export function installDrawRanges(renderer:object){
   // The hook is private to the pinned Three version. Without it, or on the
   // WebGL backend, everything is submitted as before.
   if(!backend?.isWebGPUBackend||typeof draw!=='function')return
-  const control={enabled:true,view:{long:.9,thick:.2},shadow:{long:2,thick:1}}
+  const control={enabled:true,
+    /** Solids of the district. Whatever they hide is not submitted. */
+    solids:undefined as readonly Obstacle[]|undefined,occlusion:true,view:{long:.9,thick:.2},shadow:{long:2,thick:1}}
   const detail:Detail={scale:0,w:new Float64Array(4),long:0,thick:0}
   const cache=new WeakMap<Object3D,Chunks>(),planes=new Float64Array(24),clip=new Matrix4(),pass=new Runs(),quiet:Info={update(){}}
   const eyes=new WeakMap<Camera,Eye>()
+  let known:readonly Obstacle[]|undefined,walls:ReturnType<typeof wallsOf>=[]
+  const rest=new Matrix4(),moved=new Float32Array(6)
+  function hider(cover:Cover,world:Matrix4){
+    if(world.equals(rest))return (box:Float32Array,k:number)=>cover.hides(box,k)
+    const m=world.elements
+    return (box:Float32Array,k:number)=>{
+      for(let r=0;r<3;r++){
+        let mid=m[12+r],half=0
+        for(let c=0;c<3;c++){mid+=m[c*4+r]*(box[k+c]+box[k+3+c])/2;half+=Math.abs(m[c*4+r])*(box[k+3+c]-box[k+c])/2}
+        moved[r]=mid-half;moved[r+3]=mid+half
+      }
+      return cover.hides(moved)
+    }
+  }
   function look(camera:Camera,height:number){
     let e=eyes.get(camera)
     const m=camera.matrixWorld.elements,p=camera.projectionMatrix.elements
     if(e){
-      if(e.stamp.equals(camera.matrixWorld)&&e.lens.equals(camera.projectionMatrix)&&e.height===height)return e
+      if(e.solids===(e.ortho||!control.occlusion?undefined:control.solids)&&e.stamp.equals(camera.matrixWorld)&&e.lens.equals(camera.projectionMatrix)&&e.height===height)return e
       const r=e.world.elements,q=e.lens.elements
       const ahead=m[8]*r[8]+m[9]*r[9]+m[10]*r[10],above=m[4]*r[4]+m[5]*r[5]+m[6]*r[6]
-      const near=Math.hypot(m[12]-r[12],m[13]-r[13],m[14]-r[14])<drift&&Math.min(ahead,above)>Math.cos(turn)&&e.height===height
+      const near=e.solids===(e.ortho||!control.occlusion?undefined:control.solids)&&Math.hypot(m[12]-r[12],m[13]-r[13],m[14]-r[14])<drift&&Math.min(ahead,above)>Math.cos(turn)&&e.height===height
       if(near&&(e.ortho?q.every((v,i)=>v===p[i]):Math.abs(p[0]/q[0]-1)<.03&&Math.abs(p[5]/q[5]-1)<.03)){e.stamp.copy(camera.matrixWorld);return e}
     }else{
       e={epoch:0,clip:new Matrix4(),world:new Matrix4(),stamp:new Matrix4(),lens:new Matrix4(),height:0,ortho:!!(camera as {isOrthographicCamera?:boolean}).isOrthographicCamera,kept:new WeakMap()}
@@ -179,6 +199,16 @@ export function installDrawRanges(renderer:object){
       clip.elements[i]=.97/Math.tan(Math.min(1.5,half))
     }
     e.clip.multiplyMatrices(clip,camera.matrixWorldInverse)
+    if(!e.ortho&&control.occlusion&&control.solids){
+      if(control.solids!==known){known=control.solids;walls=wallsOf(known)}
+      const w=camera.matrixWorld.elements
+      // Turning on the spot keeps the same cover.
+      const o=e.origin
+      if(!e.cover||!o||e.solids!==known||Math.hypot(w[12]-o[0],w[13]-o[1],w[14]-o[2])>.4){
+        (e.cover??=new Cover(drift+.4)).build(walls,w[12],w[13],w[14]);e.origin=[w[12],w[13],w[14]]
+      }
+      e.solids=known
+    }else e.solids=undefined
     return e
   }
   function select(o:RenderObject,mesh:Mesh,inst:InstancedMesh|undefined,params:Params,c:Chunks):Kept{
@@ -194,14 +224,16 @@ export function installDrawRanges(renderer:object){
     // localPlanes leaves clip * world in the shared matrix.
     localPlanes(planes,e.clip,mesh.matrixWorld)
     for(let j=0;j<4;j++)detail.w[j]=matrix.elements[j*4+3]
-    visibleRuns(c,planes,limit,k.runs,detail)
+    visibleRuns(c,planes,limit,k.runs,limit*(inst?params.vertexCount/3:1)<least?undefined:detail,e.solids?hider(e.cover!,mesh.matrixWorld):undefined)
     k.sum=0
     for(let i=0;i<k.runs.length;i+=2)k.sum+=k.runs[i+1]-k.runs[i]
     return k
   }
   backend._draw=function(o:RenderObject,info:Info,data:unknown,pipeline:unknown,bindings:unknown,buffers:unknown,params:Params,encoder:Pass,sets:unknown,slot?:number){
     const mesh=o.object as Mesh,inst=(mesh as InstancedMesh).isInstancedMesh?mesh as InstancedMesh:undefined
-    if(!control.enabled||params.vertexCount/3*params.instanceCount<least||(o.camera as {isArrayCamera?:boolean}).isArrayCamera||!covered(o)||o.getIndirect())
+    // Small meshes are only worth a test against the buildings.
+    const small=params.vertexCount/3*params.instanceCount<least
+    if(!control.enabled||small&&(!control.solids||!control.occlusion||(o.camera as {isOrthographicCamera?:boolean}).isOrthographicCamera)||(o.camera as {isArrayCamera?:boolean}).isArrayCamera||!covered(o)||o.getIndirect())
       return draw.call(this,o,info,data,pipeline,bindings,buffers,params,encoder,sets,slot)
     const g=o.geometry,p=g.attributes.position as BufferAttribute,index=g.index
     let c=cache.get(mesh)
