@@ -375,8 +375,11 @@ export class StreetLife {
     this.driving=!!drive
     if(drive)this.cancelHail()
     const a=drive??player
+    const revision=sim.revision
     sim.step(dt,{x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!drive,
       kind:drive?.kind,width:drive?.width,length:drive?.length,exitArea})
+    // Traffic brings its own approaches into view between map updates.
+    if(sim.revision!==revision)this.furniture.update(sim)
     if(this.request&&!this.grab&&!this.request.advance(dt,player,sim))this.cancelHail()
     if(this.formerDrivers.length)this.displaced.step(dt,a)
     if(this.formerDrivers.some(e=>!e.settled)){

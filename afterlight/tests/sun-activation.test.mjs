@@ -18,7 +18,7 @@ const index=new CityIndex(city),alt=gradedRoads(city.roads)
 const circuit=new StreetNetwork(city).routeThrough(testCircuit)
 const view=(x,z)=>selectView(index,alt,{id:1,x,z})
 const corridor=[488299000,708078919,708079739,562893034,753794122]
-const walks=[[-240.5,-322.5,251,488299000],[-706,-624,300,753794122]]
+const walks=[[-240.5,-322.5,251,488299000],[-706,-624,300,138279929]]
 const range=(car,p)=>Math.hypot(car.x-p.x,car.z-p.z)
 const point=car=>[car.x,car.y,car.z,car.yaw,car.speed]
 const approach=(from,to,z)=>{

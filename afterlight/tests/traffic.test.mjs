@@ -308,18 +308,18 @@ test('through traffic remains alive on a long directed road without an in-view U
   const d={...empty(),roads:[way(46,[[-226,0],[0,0],[226,0]],{foot:'no'})]}
   const t=new Traffic(d,[],new Map(),[],{x:0,z:0})
   const focus={...player,x:0,z:-8}
-  let before=old(t.cars[0]),passes=0,newArrivals=0
+  let last=new Map(t.cars.map(c=>[c.id,old(c)])),passes=0,newArrivals=0
   for(let j=0;j<30*100;j++) {
     t.step(dt,focus)
-    const car=t.cars[0]
-    if(car.id!==before.id) {
-      assert.ok(gap(car,focus)>96 && gap(before,focus)>96)
-      newArrivals++
-    }else{
+    const now=new Map(t.cars.map(c=>[c.id,old(c)]))
+    for(const [id,p] of last)if(!now.has(id))assert.ok(gap(p,focus)>96,'left in view')
+    for(const [id,car] of now){
+      const before=last.get(id)
+      if(!before){assert.ok(gap(car,focus)>96,'arrived in view');newArrivals++;continue}
       if(before.x<0 && car.x>=0)passes++
       assert.ok(car.x>=before.x && gap(car,before)<.4)
     }
-    before=old(car)
+    last=now
   }
   assert.ok(newArrivals>0 && passes>=2,'background traffic stopped after the first car')
 })

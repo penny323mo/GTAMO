@@ -97,7 +97,11 @@ for(const [id,end,x,z,yaw] of [[488299629,31.9,-710.476,347.428,-1.2],[488299630
     const advance=d=>({x:x+Math.sin(yaw)*d,z:z+Math.cos(yaw)*d})
     const hit=contacts(sim,[],hero,{...hero,...advance(.35),yaw,speed:15},advance(-.35))
     assert.ok(!hit,'collision with '+hit?.car?.id+' stopped for '+hit?.car?.stoppedFor)
-    assert.equal(driver.roadId,ways[ways.indexOf(id)+1])
+    // Surrounding traffic may hold the driver up briefly, never at the old end.
+    const aside={...hero,x:hero.x+30,z:hero.z-60,speed:0}
+    for(let i=0;i<20*60&&driver.roadId===id;i++)sim.step(1/60,aside)
+    assert.notEqual(driver.roadId,id)
+    assert.notEqual(driver.stoppedFor,'end')
     assert.ok(driver.speed>5)
   })
 }
@@ -146,9 +150,8 @@ test('a newly unavailable continuation overrides a cached lane before the driver
     const sim=start(v),driver=sim.cars.find(c=>c.roadId===from)
     assert.ok(route(driver).includes(to))
     sim.updateDistrict({...d,...invalid},v.altitude,[],v)
-    const replacement=sim.cars.find(c=>c.slot===driver.slot)
-    assert.ok(replacement)
-    assert.ok(!route(replacement).includes(to))
+    assert.ok(sim.cars.length>=8)
+    for(const c of sim.cars){const r=route(c);assert.ok(!r.includes(from)||r[r.indexOf(from)+1]!==to)}
     budget(sim)
   }
 })

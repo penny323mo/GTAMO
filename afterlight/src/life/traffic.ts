@@ -9,7 +9,8 @@ import { furnishingPlan } from '../roma/furnish-layout.ts'
 import { cuts,facadeZ,groundHeight,roadEdge } from '../roma/road-profile.ts'
 import { contains } from '../world/index.ts'
 import {laneOffset} from '../world/lane-position.ts'
-import { drivable, leftLane } from '../world/network.ts'
+import { drivable, leftLane, StreetNetwork } from '../world/network.ts'
+import { continueRoute, routeAhead } from './traffic-route.ts'
 import type { Elevations } from '../world/street.ts'
 import { clamp, mix, projectToSegment, type District, type Edge, type Marker, type Position, type Road } from '../world/types.ts'
 
@@ -51,7 +52,11 @@ class Lane {
   readonly metres:number
   readonly centre:number
   readonly loop:boolean
+  readonly edges:readonly Edge[]
+  /** Part of a journey across several mapped ways. */
+  journey=false
   constructor(edges:Edge[],alt:Elevations,loop:boolean) {
+    this.edges=edges
     this.loop=loop
     this.centre=edges.reduce((n,e)=>n+e.length,0)
     const count=Math.max(2,Math.ceil(this.centre/.67)), delta=this.centre/count
@@ -103,12 +108,12 @@ class Lane {
   }
   /** Preserve a local vehicle's identity, pose, odometer and velocity
    * when its single-way route becomes part of a longer valid path. */
-  adopt(car:TrafficCar){
+  adopt(car:TrafficCar,seams=false){
     const anchor=car.pathAnchor()
     let error=.45,offset=-1
     for(let i=1;i<this.samples.length;i++){
       const a=this.samples[i-1],b=this.samples[i]
-      if(a.edge.road.id!==car.roadId||Math.abs(a.y-car.y)>.1||Math.abs(wrap(a.yaw-anchor.yaw))>.12)continue
+      if(!seams&&a.edge.road.id!==car.roadId||Math.abs(a.y-car.y)>.1||Math.abs(wrap(a.yaw-anchor.yaw))>.12)continue
       const p=projectToSegment(anchor.x,anchor.z,[a.x,a.z],[b.x,b.z])
       if(p.distance<error){error=p.distance;offset=mix(a.s,b.s,p.t)}
     }
@@ -252,7 +257,7 @@ function configureLane(lane:Lane,d:District,service:boolean,assigned?:TrafficSig
 
 export class TrafficCar implements Pose {
   id:number
-  readonly slot:number
+  slot:number
   kind:Kind
   lane:Lane
   offset:number
@@ -276,6 +281,9 @@ export class TrafficCar implements Pose {
   private arrivals=0
   private retry=0
   private parkedGap=Infinity
+  /** The driver this one is standing behind or giving way to. */
+  blocker?:TrafficCar
+  private turn?:TrafficCar
   private shift=0
   private pathYaw=0
   /** Match the unshifted tyre path when a district re-samples its route.
@@ -353,6 +361,13 @@ export class TrafficCar implements Pose {
     this.offset=at;this.distance=0;this.shift=0;this.stoppedFor=null
     this.lane.place(this)
   }
+  /** Special junction paths keep their own limits until the body is clear. */
+  get canContinue(){
+    const lane=this.lane,{half}=dimensions[this.kind]
+    return !lane.loop&&!this.pickup&&this.kind!=='bus'&&
+      (!lane.box||this.offset-half>lane.box.exit)&&
+      (!lane.cidade||cidadeGap(lane.cidade,this.offset,dimensions[this.kind])===Infinity)
+  }
   private ahead(at:number) {
     const gap=at-this.offset
     return this.lane.loop?modulo(gap,this.lane.metres):gap
@@ -381,6 +396,14 @@ export class TrafficCar implements Pose {
     if(dx*dx+dz*dz>900 || Math.abs(other.y-this.y)>3.2)return
     const a=dimensions[this.kind],b=dimensions[other.kind]
     const bx=Math.sin(other.yaw),bz=Math.cos(other.yaw)
+    // Two courteous drivers can stop for each other at a merge. The one whose
+    // path really clears the other body goes, inside the usual comfort margin.
+    // It keeps that turn until it is through, or it would stop again at once.
+    if(this.turn===other&&(other.speed>.5||dx*dx+dz*dz>400))this.turn=undefined
+    if(this.speed<.05&&other.speed<.05&&other.blocker===this&&other.turn!==this)this.turn=other
+    const settled=this.turn===other
+    if(settled&&dx*Math.sin(this.yaw)+dz*Math.cos(this.yaw)<0)return
+    const margin=settled?.05:.22,buffer=settled?.12:1.08
     const end=Math.min(this.offset+4+this.speed*this.speed/6.15,this.offset+this.clear+1.2)
     const samples=this.lane.samples
     const first=this.lane.index(this.offset)+1
@@ -395,11 +418,13 @@ export class TrafficCar implements Pose {
       if(x*x+z*z>sum*sum || Math.abs(other.y-p.y)>1.67)continue
       const ax=Math.sin(p.yaw),az=Math.cos(p.yaw)
       const cos=Math.abs(ax*bx+az*bz),sin=Math.abs(ax*bz-az*bx)
-      if(Math.abs(x*ax+z*az)>a.half+cos*b.half+sin*b.side+.22 ||
-         Math.abs(x*az-z*ax)>a.side+cos*b.side+sin*b.half+.22 ||
-         Math.abs(x*bx+z*bz)>b.half+cos*a.half+sin*a.side+.22 ||
-         Math.abs(x*bz-z*bx)>b.side+cos*a.side+sin*a.half+.22)continue
-      this.stop(at-this.offset-1.08,'vehicle')
+      if(Math.abs(x*ax+z*az)>a.half+cos*b.half+sin*b.side+margin ||
+         Math.abs(x*az-z*ax)>a.side+cos*b.side+sin*b.half+margin ||
+         Math.abs(x*bx+z*bz)>b.half+cos*a.half+sin*a.side+margin ||
+         Math.abs(x*bz-z*bx)>b.side+cos*a.side+sin*a.half+margin)continue
+      const gap=at-this.offset-buffer
+      if(gap<this.clear)this.blocker=other
+      this.stop(gap,'vehicle')
       return
     }
   }
@@ -432,6 +457,16 @@ export class TrafficCar implements Pose {
        parked.some(c=>!c.seated&&occupied(c,vehicleFootprint(c))))this.stop(gap,'junction')
   }
 
+  /** Queue before a crossing, not across it, when there is no room beyond. */
+  private keepZebraClear(half:number){
+    if(this.clear===Infinity||!this.lane.crosswalks.size)return
+    const rest=this.clear
+    for(const s of this.lane.crosswalks.values()){
+      const gap=this.ahead(s),before=gap-half-1.72
+      if(before>=-.06&&Math.abs(gap-rest)<half+1.6)this.stop(before,this.reason!)
+    }
+  }
+
   advance(dt:number,player:RoadUser,people:Resident[],fleet:TrafficCar[],parked:readonly ParkedVehicle[]) {
     // A parked pickup still blocks all other road users. Its own steering and
     // reason to stop must stay latched as the player walks around the bonnet.
@@ -442,7 +477,7 @@ export class TrafficCar implements Pose {
       if(!this.dwell){this.stopId=null;this.stoppedFor=null}
       return
     }
-    this.clear=Infinity;this.reason=null
+    this.clear=Infinity;this.reason=null;this.blocker=undefined
     const body=dimensions[this.kind]
     const arrival=this.kind==='bus'?this.lane.stops[this.next]:undefined
     if(arrival)this.stop(this.ahead(arrival.at),'stop')
@@ -490,6 +525,7 @@ export class TrafficCar implements Pose {
         if(gap>=-.06)this.stop(gap,'pedestrian')
       }
     }
+    this.keepZebraClear(body.half)
     const pickup=this.kind==='bus'?undefined:this.pickup
     const remaining=pickup?Math.max(0,pickup.at-this.distance):Infinity
     if(pickup)this.stop(remaining,'hail')
@@ -537,6 +573,8 @@ export class TrafficCar implements Pose {
 }
 
 const roma=170528195
+// The live street is a moving neighbourhood around the player.
+const capacity=9,arriving=118,leaving=118,reach=205
 type Activity='walk'|'browse'|'avoid'|'wait'|'cross'|'queue'|'board'
 type WalkPlan={
   id:number; kind:'walk'|'cross'|'platform'; x:number; z:number
@@ -1032,13 +1070,18 @@ function localWays(d:District,focus:Position,excluded:Set<number>) {
   return choices
 }
 
-function localLane(r:Road,back:boolean,alt:Elevations) {
+function directed(r:Road,back:boolean) {
   const edges:Edge[]=[]
   for(let j=1;j<r.points.length;j++) {
     const i=back?r.points.length-j:j-1, k=back?i-1:i+1
     const a=r.points[i],b=r.points[k],length=Math.hypot(b[0]-a[0],b[1]-a[1])
     if(length>.001)edges.push({from:r.nodes[i],to:r.nodes[k],road:r,a,b,length})
   }
+  return edges
+}
+
+function localLane(r:Road,back:boolean,alt:Elevations) {
+  const edges=directed(r,back)
   return new Lane(edges,alt,edges[0].from===edges.at(-1)!.to)
 }
 
@@ -1055,8 +1098,28 @@ function centre(d:District,preferred?:Position) {
   return {x:xs.sort((a,b)=>a-b)[m]??0,z:zs.sort((a,b)=>a-b)[m]??0}
 }
 
-type Approach={car:TrafficCar;at:number;roadId:number}
+type Approach={car:TrafficCar;at:number;crosses:Set<Lane>}
 type Junction={approaches:Approach[];passing?:Approach}
+
+/** Whether bodies following two lanes would meet around a shared node. Way
+ * numbers cannot tell: a turn and a straight run may leave on one street. */
+function meet(a:Lane,s:number,b:Lane,t:number){
+  const near=(lane:Lane,at:number)=>{
+    const list:Sample[]=[]
+    for(let d=-9;d<=9;d+=1.5){
+      const s=lane.loop?modulo(at+d,lane.metres):at+d
+      if(s>=0&&s<=lane.metres)list.push(lane.samples[lane.index(s)])
+    }
+    return list
+  }
+  const p=near(a,s),q=near(b,t)
+  // Drivers arriving on the same line simply follow one another.
+  if(Math.hypot(p[0].x-q[0].x,p[0].z-q[0].z)<1.6&&Math.cos(p[0].yaw-q[0].yaw)>.9)return false
+  // Oncoming drivers on one narrow street pass each other along its length.
+  const apart=(i:Sample,j:Sample)=>Math.hypot(i.x-j.x,i.z-j.z)
+  if(apart(p[0],q.at(-1)!)<4.5&&apart(p.at(-1)!,q[0])<4.5)return false
+  return p.some(i=>q.some(j=>(i.x-j.x)**2+(i.z-j.z)**2<2.3**2))
+}
 
 function intersections(cars:TrafficCar[]) {
   const shared=new Map<number,Approach[]>()
@@ -1066,26 +1129,32 @@ function intersections(cars:TrafficCar[]) {
     list.push(car);lanes.set(car.lane,list)
   }
   for(const [lane,fleet] of lanes) {
-    const candidates=new Map<number,{at:number;roadId:number;d:number}>()
+    const candidates=new Map<number,{at:number;d:number}>()
     for(const sample of lane.samples) {
       if(!lane.loop && (sample.s<6 || lane.metres-sample.s<6))continue
       for(const first of [true,false]) {
         const e=sample.edge, n=first?e.from:e.to
         const [x,z]=first?e.a:e.b,d=(x-sample.x)**2+(z-sample.z)**2
         if(d>22 || d>=(candidates.get(n)?.d??Infinity))continue
-        candidates.set(n,{at:sample.s,roadId:e.road.id,d})
+        candidates.set(n,{at:sample.s,d})
       }
     }
     for(const [node,p] of candidates) {
       if(lane.controls.some(c=>c.signal.markerId===node))continue
       const list=shared.get(node)??[]
-      for(const car of fleet)list.push({car,at:p.at,roadId:p.roadId})
+      const crosses=new Set<Lane>()
+      for(const car of fleet)list.push({car,at:p.at,crosses})
       shared.set(node,list)
     }
   }
   const junctions:Junction[]=[]
   for(const approaches of shared.values()){
-    if(approaches.some(a=>a.roadId!==approaches[0].roadId))junctions.push({approaches})
+    let conflict=false
+    for(const a of approaches)for(const b of approaches){
+      if(a.car.lane===b.car.lane||a.crosses.has(b.car.lane)||!meet(a.car.lane,a.at,b.car.lane,b.at))continue
+      a.crosses.add(b.car.lane);b.crosses.add(a.car.lane);conflict=true
+    }
+    if(conflict)junctions.push({approaches})
   }
   return junctions
 }
@@ -1095,24 +1164,42 @@ function approachGap(a:Approach){
   return car.lane.loop?modulo(gap+length/2,length)-length/2:gap
 }
 
+/** Already told to wait at another node in this step. Holding a second node
+ * meanwhile would let neighbouring junctions wait for each other forever. */
+const held=(car:TrafficCar)=>car.junctionGap<.3&&car.speed<.1
+
+/** Drivers already inside a junction decide first. */
+function arbitrate(junctions:Junction[]){
+  const entered=(j:Junction)=>j.passing!==undefined&&approachGap(j.passing)<=dimensions[j.passing.car.kind].half
+  const waiting:Junction[]=[]
+  for(const j of junctions)if(entered(j))grant(j);else waiting.push(j)
+  for(const j of waiting)grant(j)
+}
+
 /** Reserve shared OSM nodes. A visual crossing at a different layer has no shared node. */
 function grant(j:Junction) {
   if(j.passing) {
     const gap=approachGap(j.passing),p=j.passing.car
-    if(gap< -dimensions[p.kind].half-4.1 || (gap>dimensions[p.kind].half+4.3 && p.speed<.1 && p.stoppedFor))j.passing=undefined
+    if(gap< -dimensions[p.kind].half-4.1 || (gap>dimensions[p.kind].half+4.3 && p.speed<.1 && p.stoppedFor)||
+       (gap>dimensions[p.kind].half&&held(p)))j.passing=undefined
+  }
+  // The waiting driver's own bumper is in the way: let that one clear first.
+  if(j.passing&&j.passing.car.speed<.05){
+    const {car}=j.passing,other=j.approaches.find(a=>a.car===car.blocker)
+    if(other&&other.car.speed<.05&&other.car.stoppedFor==='junction'&&other.crosses.has(car.lane))j.passing=other
   }
   if(!j.passing) {
     let quickest=Infinity
     for(const a of j.approaches){
       const car=a.car, half=dimensions[car.kind].half, gap=approachGap(a)
-      if(gap< -half-4 || gap>half+21 || (gap>half+4.3 && car.speed<.1 && car.stoppedFor && car.stoppedFor!=='junction'))continue
+      if(gap< -half-4 || gap>half+21 || (gap>half+4.3 && car.speed<.1 && car.stoppedFor && car.stoppedFor!=='junction')||held(car))continue
       const eta=(gap-half-4.1)/Math.max(1,car.speed)
       if(eta<quickest){quickest=eta;j.passing=a}
     }
   }
   if(!j.passing)return
   for(const a of j.approaches){
-    if(a.roadId===j.passing.roadId)continue
+    if(!j.passing.crosses.has(a.car.lane))continue
     const gap=approachGap(a)-dimensions[a.car.kind].half-4.16
     if(gap>=-.05)a.car.junctionGap=Math.min(a.car.junctionGap,Math.max(0,gap))
   }
@@ -1136,6 +1223,16 @@ export class Traffic {
   private transferred=new Set<number>()
   private onRoute=false
   private focus:Position={x:0,z:0}
+  private district?:District
+  private altitude:Elevations=new Map()
+  private graph?:StreetNetwork
+  private sources:ReturnType<typeof localWays>=[]
+  private arrivals=0
+  private review=0
+  private sun?:ReturnType<typeof sunApproach>
+  private sunLight?:TrafficSignal
+  /** Changes when drivers bring new signals into the live street. */
+  revision=0
 
   constructor(district:District,circuit:Edge[],altitude:Elevations,fixtures:readonly StreetObstacle[]=[],focus?:Position) {
     const edges=circuit.filter(e=>e.length>.001 && drivable(e.road) &&
@@ -1162,6 +1259,8 @@ export class Traffic {
   updateDistrict(district:District,altitude:Elevations,fixtures:readonly StreetObstacle[]=[],focus?:Position) {
     const streaming=this.cars.length>0&&!!focus&&Math.hypot(focus.x-this.focus.x,focus.z-this.focus.z)<132
     this.focus=focus?{x:focus.x,z:focus.z}:centre(district,this.focus)
+    this.district=district;this.altitude=altitude
+    this.graph=new StreetNetwork({roads:district.roads,restrictions:district.restrictions??[]})
     const known=new Map(this.cars.map(c=>[c.slot,c]))
     this.cars.length=0;this.signals.length=0;this.stops.length=0
     const serviceLane=this.service[0]?.lane
@@ -1172,6 +1271,26 @@ export class Traffic {
       this.cars.push(...this.service)
       this.signals.push(...serviceLane.controls.map(c=>c.signal))
       this.stops.push(...serviceLane.stops)
+    }
+    // Drivers already under way belong to where they are now, not to the way
+    // on which they first appeared.
+    this.sun=sunApproach(district,altitude)
+    if(this.sun){
+      const {markerId,x,z,yaw}=this.sun
+      this.sunLight={id:hash(markerId,708078919),markerId,x,z,y:0,yaw,
+        roadId:708078919,source:'osm',state:'red',walk:false,crossingId:8676744419,phase:26}
+    }
+    const under=new Set(district.roads.map(r=>r.id))
+    const travelling:TrafficCar[]=[]
+    for(const car of known.values()){
+      if(!car.lane.journey)continue
+      known.delete(car.slot)
+      if(under.has(car.roadId)&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<reach)travelling.push(car)
+    }
+    travelling.sort((a,b)=>Math.hypot(a.x-this.focus.x,a.z-this.focus.z)-Math.hypot(b.x-this.focus.x,b.z-this.focus.z))
+    for(const car of travelling.slice(0,capacity-this.cars.length)){
+      this.prepare(car.lane)
+      this.cars.push(car)
     }
     const excluded=new Set(this.onRoute?this.routeWays:[])
     this.westbound(district,altitude,known,excluded,streaming)
@@ -1189,7 +1308,7 @@ export class Traffic {
         configureLane(car.lane,district,false)
         this.signals.push(...car.lane.controls.map(control=>control.signal))
       }
-      this.cars.push(car)
+      this.join(car)
     }
     // Once a driver crosses a boundary, the originating way can fall out
     // of the candidate set. Keep nearby drivers by current position first.
@@ -1200,11 +1319,17 @@ export class Traffic {
         if(car.lane.samples[0].edge.road!==car.lane.samples.at(-1)!.edge.road)known.delete(car.slot)
         continue
       }
-      if(this.cars.length<9&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<132)attach(car)
+      if(this.cars.length<capacity&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<132)attach(car)
     }
-    const candidates=localWays(district,this.focus,excluded)
+    // A mapped cul-de-sac cannot carry through traffic. It is used only when
+    // the area has no other street.
+    const ways=localWays(district,this.focus,excluded),through=ways.filter(c=>this.leadsOn(c))
+    const candidates=through.length>3?ways.filter(c=>known.has(c.id)||through.includes(c)):ways
+    // Arrivals may use every street, including those with their own convoy.
+    const all=localWays(district,this.focus,new Set()).filter(c=>this.leadsOn(c))
+    this.sources=all.length?all:ways
     for(const c of candidates) {
-      if(this.cars.length>=9)break
+      if(this.cars.length>=capacity)break
       if(this.transferred.has(c.id))continue
       let car=known.get(c.id)
       if(car&&this.cars.includes(car))continue
@@ -1216,17 +1341,19 @@ export class Traffic {
         car=new TrafficCar(c.id,kind,lane,offset)
         const through=west.get(c.road.id)
         if(through?.adopt(car)&&streaming&&!through.admit(car,this.focus,this.cars))continue
+        if(streaming&&!lane.admit(car,this.focus,this.cars))continue
         if(this.cars.some(other=>Math.hypot(other.x-car!.x,other.z-car!.z)<7))continue
       }
       attach(car)
     }
-    for(const signal of this.signals)setPhase(signal,this.time)
-    this.junctions=intersections(this.cars)
+    // Replace drivers left behind by a stream with traffic from outside view.
+    if(streaming)while(this.cars.length<capacity&&this.arrive());
+    this.reconcile()
     this.populate(district,fixtures,altitude,cidade)
   }
 
   private westbound(d:District,alt:Elevations,known:Map<number,TrafficCar>,excluded:Set<number>,streaming:boolean){
-    const approach=sunApproach(d,alt)
+    const approach=this.sun
     const slots=[7,17].map(seed=>10_000_000_000+hash(708078919,seed))
     const prior=[...known.values()].filter(c=>c.lane.box)
     const previous=prior[0]?.lane
@@ -1243,41 +1370,30 @@ export class Traffic {
       }
     }
     if(!approach)return
-    const {markerId,x,z,yaw,stop}=approach
-    const signal:TrafficSignal={id:hash(markerId,708078919),markerId,x,z,y:0,yaw,
-      roadId:708078919,source:'osm',state:'red',walk:false,crossingId:8676744419,phase:26}
+    const signal=this.sunLight!
     this.signals.push(signal)
     if(!current||current.some(e=>excluded.has(e.road.id)))return
     for(const e of current)excluded.add(e.road.id)
     const lane=previous??new Lane(current,alt,false)
     configureLane(lane,d,false,signal)
-    // Intersect the smoothed tyre path with the rendered bar. Reserve
-    // space ahead of the leading bumper on the upstream side.
-    const along=(p:Sample)=>(p.x-stop.x)*stop.ux+(p.z-stop.z)*stop.uz
-    const i=lane.samples.findIndex(p=>p.edge.road.id===signal.roadId&&along(p)>=0)
-    if(i<1)return
-    const a=lane.samples[i-1],b=lane.samples[i]
-    const line=mix(a.s,b.s,-along(a)/(along(b)-along(a)))
-    this.signals.push(...lane.controls.map(c=>c.signal))
-    const margin=stop.depth/2+.56
-    lane.controls.push({at:line,signal,margin})
-    const last=lane.samples.findLastIndex(p=>contains(p.x,p.z,sunBox))
-    if(last>=0)lane.box={bar:line-margin,first:lane.index(line)+1,exit:lane.samples[last+1].s}
+    const line=this.holdAtSun(lane)
+    if(line===undefined)return
+    this.signals.push(...lane.controls.map(c=>c.signal).filter(s=>s!==signal))
     for(const car of prior)this.cars.push(car)
     let count=prior.length
     for(const car of known.values()){
-      if(count>=2||this.cars.length>=9)break
+      if(count>=2||this.cars.length>=capacity)break
       if(car.lane.box||car.lane.loop||!current.some(e=>e.road.id===car.roadId)||
          Math.hypot(car.x-this.focus.x,car.z-this.focus.z)>132)continue
       if(lane.adopt(car)){this.cars.push(car);count++}
     }
     for(const [j,id] of slots.entries()){
-      if(count>=2||this.cars.length>=9)break
+      if(count>=2||this.cars.length>=capacity)break
       if(this.transferred.has(id)||known.has(id))continue
       const car=new TrafficCar(id,j?'bike':'car',lane,line-(j?124:30))
       if(streaming&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<115)continue
       if(this.cars.some(c=>Math.hypot(c.x-car.x,c.z-car.z)<7))continue
-      this.cars.push(car)
+      this.join(car)
       count++
     }
   }
@@ -1297,7 +1413,7 @@ export class Traffic {
         const car=known.get(id)
         if(!car||!car.lane.cidade&&!car.lane.cidadeTail)continue
         known.delete(id)
-        if(this.cars.length>=9||Math.hypot(car.x-this.focus.x,car.z-this.focus.z)>=132)continue
+        if(this.cars.length>=capacity||Math.hypot(car.x-this.focus.x,car.z-this.focus.z)>=132)continue
         let lane=tails.get(car.roadId)
         if(!lane){
           const end=cidadeLeg(d,alt,car.roadId,excluded)
@@ -1328,7 +1444,7 @@ export class Traffic {
     configureLane(lane,d,false)
     for(const e of edges)excluded.add(e.road.id)
     for(const [i,id] of slots.entries()){
-      if(this.cars.length>=9||this.transferred.has(id))continue
+      if(this.cars.length>=capacity||this.transferred.has(id))continue
       let car=known.get(id)
       if(car&&car.lane!==lane&&!lane.adopt(car))car=undefined
       if(!car){
@@ -1337,7 +1453,7 @@ export class Traffic {
         if(!cidadePickup(lane.cidade,car.offset,dimensions[car.kind])||
            this.cars.some(other=>Math.hypot(other.x-car!.x,other.z-car!.z)<7))continue
       }
-      this.cars.push(car)
+      this.join(car)
     }
     this.signals.push(...lane.controls.map(c=>c.signal))
     return true
@@ -1378,6 +1494,131 @@ export class Traffic {
     }
   }
 
+  /** Lanes come and go with their drivers. Keep one lamp per approach. */
+  private reconcile(){
+    const lamps=new Map(this.signals.map(s=>[s.id,s]))
+    // Every driver on an approach must read the same physical lamp.
+    for(const lane of new Set(this.cars.map(c=>c.lane)))for(const control of lane.controls){
+      const shared=lamps.get(control.signal.id)
+      if(shared)control.signal=shared
+      else lamps.set(control.signal.id,control.signal)
+    }
+    this.signals.length=0
+    this.signals.push(...lamps.values())
+    for(const s of this.signals)setPhase(s,this.time)
+    const passing=new Set(this.junctions.map(j=>j.passing?.car))
+    this.junctions=intersections(this.cars)
+    for(const j of this.junctions){
+      const held=j.approaches.filter(a=>passing.has(a.car)&&Math.abs(approachGap(a))<dimensions[a.car.kind].half+4.3)
+      if(held.length===1)j.passing=held[0]
+    }
+    this.revision++
+  }
+  /** A driver keeps its identity after leaving the way where it started.
+   * Whoever starts there next is somebody else. */
+  private join(car:TrafficCar){
+    while(this.cars.some(c=>c!==car&&c.id===car.id))car.id=20_000_000_000+hash(car.slot,++this.arrivals)
+    this.cars.push(car)
+  }
+  private outside=(p:readonly [number,number])=>Math.hypot(p[0]-this.focus.x,p[1]-this.focus.z)>170
+  private leadsOn(c:{road:Road;back:boolean}){
+    const edges=directed(c.road,c.back),last=edges.at(-1)
+    if(!last||edges[0].from===last.to)return true
+    // Beyond the streamed window the onward streets are simply not loaded yet.
+    if(Math.hypot(last.b[0]-this.focus.x,last.b[1]-this.focus.z)>reach)return true
+    return continueRoute(this.graph!,edges,1,60,this.district!.restrictions,this.outside).added>=30
+  }
+  /** Intersect the smoothed tyre path with the rendered bar. Reserve
+   * space ahead of the leading bumper on the upstream side. */
+  private holdAtSun(lane:Lane){
+    const signal=this.sunLight,stop=this.sun?.stop
+    if(!signal||!stop)return
+    const along=(p:Sample)=>(p.x-stop.x)*stop.ux+(p.z-stop.z)*stop.uz
+    const i=lane.samples.findIndex(p=>p.edge.road.id===signal.roadId&&along(p)>=0)
+    if(i<1||lane.samples[i-1].edge.road.id!==signal.roadId)return
+    const a=lane.samples[i-1],b=lane.samples[i]
+    const line=mix(a.s,b.s,-along(a)/(along(b)-along(a)))
+    const margin=stop.depth/2+.56
+    lane.controls.push({at:line,signal,margin})
+    const last=lane.samples.findLastIndex(p=>contains(p.x,p.z,sunBox))
+    if(last>=0&&last+1<lane.samples.length)lane.box={bar:line-margin,first:lane.index(line)+1,exit:lane.samples[last+1].s}
+    return line
+  }
+  /** Junction rules follow the street, so any driver on it obeys them. */
+  private prepare(lane:Lane){
+    configureLane(lane,this.district!,false,this.sun&&this.sunLight)
+    lane.box=undefined
+    this.holdAtSun(lane)
+    lane.cidade=lane.edges.some(e=>e.road.id===cidadeApproach)?cidadeLimits(lane.samples):undefined
+  }
+  /** Give a driver the next streets before braking for the end of this one. */
+  private extend(car:TrafficCar,fresh=false){
+    const lane=car.lane
+    if(!this.graph||!this.district||!fresh&&(!car.canContinue||lane.metres-car.offset>routeAhead*.5))return false
+    const at=lane.samples[lane.index(car.offset)].edge
+    let first=lane.edges.indexOf(at),behind=0
+    while(first>0&&behind<32)behind+=lane.edges[--first].length
+    const next=continueRoute(this.graph,lane.edges.slice(first),car.id,routeAhead,this.district.restrictions,this.outside)
+    if(next.added<12)return false
+    const path=new Lane(next.edges,this.altitude,false)
+    path.journey=true
+    this.prepare(path)
+    // The nearest segment may straddle the node where the street changes.
+    if(!path.adopt(car,true))return false
+    if(!lane.journey)car.slot=20_000_000_000+hash(car.id,++this.arrivals)
+    return true
+  }
+  /** Retire drivers only after they leave the neighbourhood, and let others
+   * drive in from outside the near field. Nobody vanishes or appears in view. */
+  private circulate(){
+    let changed=false
+    for(const car of [...this.cars]){
+      if(!car.lane.loop&&car.lane.metres-car.offset<routeAhead*.4)changed=this.extend(car)||changed
+      if(car.kind==='bus'||car.lane.loop||car.pickup||Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<leaving)continue
+      const stuck=car.speed<.1&&car.stoppedFor==='end'
+      const away=(car.x-this.focus.x)*Math.sin(car.yaw)+(car.z-this.focus.z)*Math.cos(car.yaw)>0
+      if(!stuck&&!(away&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)>reach))continue
+      this.cars.splice(this.cars.indexOf(car),1)
+      changed=true
+    }
+    if(this.cars.length<capacity)changed=this.arrive()||changed
+    if(changed)this.reconcile()
+  }
+  private arrive(){
+    const list=this.sources
+    if(!list.length||!this.district||!this.graph)return false
+    let spare:TrafficCar|undefined,best=Infinity
+    for(let k=0;k<14;k++){
+      const seed=hash(++this.arrivals,97),c=list[seed%list.length]
+      if(this.transferred.has(c.id)||k<10&&this.cars.some(v=>v.roadId===c.road.id))continue
+      const lane=localLane(c.road,c.back,this.altitude)
+      if(lane.loop)continue
+      for(let s=8;s<lane.metres-10;s+=7){
+        const p=lane.samples[lane.index(s)],dx=p.x-this.focus.x,dz=p.z-this.focus.z,d=Math.hypot(dx,dz)
+        // Inbound traffic only: the new driver is heading for this street.
+        if(d<arriving||d>reach-6||dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw)>-.35*d)continue
+        if(this.cars.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<18))break
+        const id=20_000_000_000+hash(c.id,this.arrivals)
+        if(this.cars.some(v=>v.id===id||v.slot===id))break
+        const car=new TrafficCar(id,c.road.width<4.5||seed%3===0?'bike':'car',lane,s)
+        lane.journey=true
+        this.prepare(lane)
+        this.extend(car,true)
+        if(!car.canContinue&&car.lane.box&&car.offset>car.lane.box.bar-20)break
+        // Prefer drivers whose journey passes where the player can see it.
+        let near=Infinity
+        for(const q of car.lane.samples)near=Math.min(near,Math.hypot(q.x-this.focus.x,q.z-this.focus.z))
+        if(near<best){best=near;spare=car}
+        break
+      }
+      if(best<50)break
+    }
+    if(!spare)return false
+    spare.speed=spare.limit*.8
+    this.cars.push(spare)
+    return true
+  }
+
   /** A handed-over car no longer participates in either live or offscreen
    * service. Retire its original lane slot, including recycled arrival IDs. */
   release(car:TrafficCar){
@@ -1407,6 +1648,8 @@ export class Traffic {
   step(dt:number,player:RoadUser) {
     if(!Number.isFinite(dt) || dt<=0)return
     this.focus.x=player.x;this.focus.z=player.z
+    this.review-=dt
+    if(this.review<=0){this.review=.5;this.circulate()}
     const n=Math.ceil(dt*30)
     for(let i=0;i<n;i++) {
       this.time+=dt/n
@@ -1426,7 +1669,7 @@ export class Traffic {
         if(person.visible)this.people.push(person)
       }
       for(const car of this.cars)car.junctionGap=Infinity
-      for(const junction of this.junctions)grant(junction)
+      arbitrate(this.junctions)
       for(const car of this.cars)car.advance(dt/n,player,this.people,this.cars,this.parked)
     }
   }

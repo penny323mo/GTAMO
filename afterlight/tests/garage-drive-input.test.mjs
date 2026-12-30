@@ -86,6 +86,7 @@ async function replay({view,obstacles,fixtures,circuit},{delay=0,cadence=6,lag=0
       }
     }
     const read=()=>({age:frames*dt,heading:m.yaw,speed:m.speed,x:m.x,z:m.z,drive:m.kind,
+      clear:!life.traffic.cars.some(c=>c.z>-4&&c.z<.4&&c.x>m.x-34&&c.x<m.x+11),
       streetPlay:{curb:fleet.curb.model.target.seed}})
     function tick(){
       const prior={x:m.x,z:m.z}

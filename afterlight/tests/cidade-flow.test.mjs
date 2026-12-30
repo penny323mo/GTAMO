@@ -256,22 +256,13 @@ for(const kind of ['car','bike'])test('follow the same '+kind+' through all loca
    assert.ok(driver.z>-12)
    cleared=true
   }
-  if(driver.speed===0&&driver.stoppedFor==='end')break
-  if(driver.speed===0&&driver.stoppedFor==='vehicle'&&driver.roadId===893983710){
-   // The second driver must queue until the leader is out of view. Let the
-   // normal off-screen system clear it, without moving any car by hand.
-   const leader=sim.cars.find(c=>c.lane===driver.lane&&c.offset>driver.offset)
-   assert.ok(leader&&leader.stoppedFor==='end')
-   const id=leader.id,own=driver.id
-   for(let k=0;k<100&&leader.id===id;k++)sim.step(1/30,{...pos,z:145})
-   assert.notEqual(leader.id,id)
-   assert.equal(driver.id,own)
-  }
+  // The street goes on. A driver may queue for others, but never on paint.
+  if(cleared&&driver.speed===0)for(const [node,s] of driver.lane.crosswalks)
+   assert.ok(Math.abs(s-driver.offset)>vehicleFootprint(driver).half+1.2,'stopped on zebra '+node)
+  if(cleared&&driver.roadId!==208241185)break
  }
  assert.ok(refreshes>=2&&cleared)
- assert.equal(driver.roadId,893983710)
- assert.ok(driver.z>12)
- assert.equal(driver.stoppedFor,'end')
+ assert.notEqual(driver.stoppedFor,'end','a mapped street end must not strand the driver')
 })
 
 test('the crossing stays live for successive off-screen arrivals at 30 and 60 Hz',t=>{
@@ -284,17 +275,21 @@ test('the crossing stays live for successive off-screen arrivals at 30 and 60 Hz
    sim.step(dt,hero)
    if(prior==='cross'&&p.activity==='wait')trips++
    if(i%Math.round(17/dt)===0)sim.updateDistrict(v.district,v.altitude,[],v)
-   for(const c of pair){
-    assert.ok(sim.cars.includes(c))
-    const k=last.get(c.slot)
-    if(k&&k.id!==c.id){
-      assert.ok(Math.hypot(c.x-hero.x,c.z-hero.z)>=114.5)
-      assert.ok(Math.hypot(k.x-hero.x,k.z-hero.z)>=114.5)
+   // Drivers travel on and others replace them, always outside the view.
+   const live=new Map(sim.cars.map(c=>[c.id,c]))
+   for(const [id,k] of last)if(!live.has(id)){
+    assert.ok(Math.hypot(k.x-hero.x,k.z-hero.z)>=114.5)
+    last.delete(id)
+   }
+   for(const c of sim.cars){
+    const k=last.get(c.id)
+    if(!k&&i)assert.ok(Math.hypot(c.x-hero.x,c.z-hero.z)>=100)
+    if(c.lane.cidade){
+     if(k&&k.d<=2.15&&across(c)>2.15&&Math.abs(along(c))<9)passages++
+     if(p.activity==='cross'&&Math.abs(along(c))<12)assert.ok(room(c)>.40,'lost the line on a later traversal')
     }
-    if(k&&k.id===c.id&&k.d<=2.15&&across(c)>2.15)passages++
-    if(p.activity==='cross')assert.ok(room(c)>.40,'lost the line on a later traversal')
     ids.add(c.id)
-    last.set(c.slot,{id:c.id,x:c.x,z:c.z,d:across(c)})
+    last.set(c.id,{x:c.x,z:c.z,d:across(c)})
    }
    if(i%30===0)budget(sim)
   }
@@ -304,43 +299,37 @@ test('the crossing stays live for successive off-screen arrivals at 30 and 60 Hz
  }
 })
 
-test('the short downstream extension clears the next mapped zebra before either driver queues',t=>{
- const sim=make(t),pair=cars(sim)
- assert.equal(pair.length,2)
- const q=at(-439,-65)
+test('nobody waits across the next mapped zebra downstream',t=>{
+ const sim=make(t),q=at(-439,-65)
  sim.updateDistrict(q.district,q.altitude,[],q)
  const downstream=q.district.crossings.find(m=>m.id===4116150445)
  assert.ok(downstream)
  const observer={...hero,x:-438,z:-26}
- for(let i=0;i<85*30;i++){
+ let passed=0;const before=new Map()
+ for(let i=0;i<240*30;i++){
   sim.step(1/30,observer)
-  for(const c of pair)if(c.speed===0)assert.ok(Math.abs(c.z-downstream.p[1])>vehicleFootprint(c).half+1.37,'on downstream zebra')
+  for(const c of sim.cars){
+   const s=c.lane.crosswalks.get(4116150445)
+   if(s===undefined)continue
+   const d=c.offset-s
+   if(c.speed===0)assert.ok(Math.abs(d)>vehicleFootprint(c).half+1.2,'on downstream zebra')
+   if(before.get(c.id)<0&&d>=0)passed++
+   before.set(c.id,d)
+  }
  }
- for(const c of pair){
-  assert.equal(c.roadId,893983710)
-  assert.equal(c.speed,0)
-  assert.ok(c.z>downstream.p[1]+vehicleFootprint(c).half+1.37)
- }
- assert.ok(pair.some(c=>c.stoppedFor==='end'))
- assert.ok(pair.some(c=>c.stoppedFor==='vehicle'))
+ assert.ok(passed>=2,'traffic passes the zebra')
 })
 
-test('a newly forbidden downstream continuation ends the queue before the zebra, never on it',t=>{
- const sim=make(t),pair=cars(sim),q=at(-439,-65)
+test('a newly forbidden downstream continuation is never driven again',t=>{
+ const sim=make(t),q=at(-439,-65)
  sim.updateDistrict(q.district,q.altitude,[],q)
- assert.ok(pair.every(c=>c.lane.samples.at(-1).edge.road.id===893983710))
  const rule={id:8,rule:'no_straight_on',except:'',members:[['from','w',208241185],['via','n',1942400757],['to','w',893983710]]}
- sim.updateDistrict({...q.district,restrictions:[rule]},q.altitude,[],q)
- for(const c of pair){
-  assert.ok(sim.cars.includes(c))
-  assert.equal(c.lane.samples.at(-1).edge.road.id,208241185)
- }
+ sim.updateDistrict({...q.district,restrictions:[...q.district.restrictions,rule]},q.altitude,[],q)
  const observer={...hero,x:-438,z:-26}
- for(let i=0;i<85*30;i++)sim.step(1/30,observer)
- for(const c of pair){
-  assert.equal(c.roadId,208241185)
-  assert.equal(c.speed,0)
-  assert.ok(c.z+vehicleFootprint(c).half< -8.51-1.37)
+ const banned=c=>c.lane.edges.some((e,i)=>e.road.id===208241185&&c.lane.edges[i+1]?.road.id===893983710)
+ for(let i=0;i<120*30;i++){
+  assert.ok(!sim.cars.some(banned),'uses the forbidden turn')
+  sim.step(1/30,observer)
  }
 })
 

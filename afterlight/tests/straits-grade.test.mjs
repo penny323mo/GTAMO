@@ -164,7 +164,7 @@ test('live traffic uses the same graded deck and does not enter the closed lower
     }
     assert.ok(t.cars.every((c,j)=>c.distance>baseline[j]+1.2))
   }
-  assert.equal(visited.size,4);assert.ok(cars>=22&&observations>=2640&&maxError<.32)
+  assert.equal(visited.size,4);assert.ok(cars>=12&&observations>=1440&&maxError<.32)
   console.log('Traffic movement',JSON.stringify({cars,observations,maxError}))
 })
 

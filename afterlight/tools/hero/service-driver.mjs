@@ -5,7 +5,7 @@ export function serviceDriver(){
   // departs and avoid merging alongside the next simulated lane arrivals.
   const gaps=[[0,13],[13.6,17.2],[28.6,32.8],[57,64.6],[94.1,113.6],[126,135.5],[173,190.4]]
   const wrap=q=>Math.atan2(Math.sin(q),Math.cos(q))
-  let previous,go,turning=false,braking=false,last
+  let previous,go,away=false,turning=false,braking=false,last
   return d=>{
     const {age,heading,speed,x,z}=d
     if(![age,heading,speed,x,z].every(Number.isFinite)||d.drive!==undefined&&d.drive!=='car'||
@@ -15,6 +15,9 @@ export function serviceDriver(){
       go=gaps.find(([a,b])=>age>=a&&age<b)?.[1]??age
     }
     if(age<go)return new Set(['Space'])
+    // Look before pulling out, when the caller can report the near lane.
+    if(!away&&d.clear===false)return new Set(['Space'])
+    away=true
     if(previous&&age===previous.age)return new Set(last)
     if(previous&&age<previous.age)throw Error('Driving clock changed')
     const dt=Math.max(1/60,Math.min(.22,age-(previous?.age??age-.1)))

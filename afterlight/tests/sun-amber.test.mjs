@@ -27,15 +27,22 @@ function gap(car){
 }
 
 test('do not change a safe amber stop into a last-moment dash for the line',()=>{
-  const sim=trial(),previous=new Map(),brake=new Set(),stops=new Set(),passed=new Set()
+  // Meet the drivers near the junction at every phase of the light.
+  const stops=new Set(),passed=new Set()
   let amber=0,green=0,close=0
-  for(let tick=0;tick<720*30;tick++){
+  for(let k=0;k<30;k++){
+  const sim=trial(),previous=new Map(),brake=new Set(),standing=new Map()
+  sim.time=k*1.7
+  for(let tick=0;tick<70*30;tick++){
     sim.step(1/30,hero)
     const {state}=sim.signals.find(marker)
     for(const car of sim.cars){
-      if(contains(car.x,car.z,box))assert.ok(car.speed>.1,'stalled in the box')
+      // Easing off behind a leader who is pulling away is not a stall.
+      const rest=contains(car.x,car.z,box)&&car.speed<=.1?(standing.get(car.id)??0)+1/30:0
+      standing.set(car.id,rest)
+      assert.ok(rest<1.5,'stalled in the box')
       if(car.roadId!==708078919)continue
-      const {id,speed}=car,current=gap(car),prev=previous.get(id)
+      const {speed}=car,id=k+'/'+car.id,current=gap(car),prev=previous.get(id)
       if(state==='green')brake.delete(id)
       if(state==='amber'&&prev?.state==='green'&&prev.gap>0){
         if(prev.gap>prev.speed**2/6.7+.9)brake.add(id)
@@ -54,6 +61,7 @@ test('do not change a safe amber stop into a last-moment dash for the line',()=>
       }
       previous.set(id,{gap:current,state,speed})
     }
+  }
   }
   assert.ok(stops.size>=5&&green>=10&&close>0&&amber>0)
   assert.ok([...stops].filter(id=>passed.has(id)).length>=5,'queue must clear across repeated cycles')
