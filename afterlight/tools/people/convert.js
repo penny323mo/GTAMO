@@ -29,16 +29,36 @@ async function canvas(name,end){
 }
 // Body fills the top 2/3, head and hair cards share the bottom third.
 const cell={body:[0,0,1,2/3],head:[0,2/3,.5,1/3],opacity:[.5,2/3,.5,1/3]}
-window.convert=async name=>{
+async function load(name){
   const root=await fbx.loadAsync('/av/'+name+'__'+name+'.fbx');let mesh;root.traverse(n=>{if(n.isSkinnedMesh)mesh=n})
+  return {root,mesh}
+}
+/** Every pixel of a sheet as [r,g,b,a] rows, and back. */
+const pixels=c=>c.getContext('2d').getImageData(0,0,c.width,c.height)
+/** Mean colour of the face, taken where the sheet is plainly skin. */
+function complexion({c}){
+  const d=pixels(c).data,sum=[0,0,0];let n=0
+  for(let i=0;i<d.length;i+=64)if(skin(d[i],d[i+1],d[i+2])){for(let k=0;k<3;k++)sum[k]+=d[i+k];n++}
+  return sum.map(v=>v/Math.max(1,n))
+}
+const skin=(r,g,b)=>r>95&&r>g*1.08&&g>b*1.02&&r-b>28&&r-b<130&&g>r*.55
+/** name is the clothed body. With `head`, face and hair come from another
+ * person of the same skeleton; bare arms and legs take that person's colour. */
+window.convert=async(name,{head='',grey=0,cloth}={})=>{
+  const {root,mesh}=await load(name),face=head?await load(head):undefined
   const k=skeletonOf(root),g=mesh.geometry;g.applyMatrix4(mesh.matrixWorld)
-  const map=mesh.skeleton.bones.map(b=>{for(let c=b;c;c=c.parent){const i=slot.get(c.name);if(i!==undefined)return i}return 0})
-  const {position:P,normal:N,uv:U,skinIndex:J,skinWeight:W}=g.attributes
-  const out={position:[],normal:[],uv:[],joint:[],weight:[],index:[]},seen=new Map(),mats=[mesh.material].flat()
+  const slots=mesh=>mesh.skeleton.bones.map(b=>{for(let c=b;c;c=c.parent){const i=slot.get(c.name);if(i!==undefined)return i}return 0})
+  const out={position:[],normal:[],uv:[],joint:[],weight:[],index:[]},seen=new Map(),neck=slot.get('Bip01_Neck')
+  const parts=[{mesh,g,shift:new T.Vector3(),keep:head?['body']:['body','head','opacity']}]
+  if(face){const f=skeletonOf(face.root),fg=face.mesh.geometry;fg.applyMatrix4(face.mesh.matrixWorld)
+    parts.push({mesh:face.mesh,g:fg,shift:k.at[neck].clone().sub(f.at[neck]),keep:['head','opacity']})}
   const ground=k.at[slot.get('Bip01_L_Toe0')]
-  for(const r of g.groups){const role=/head/i.test(mats[r.materialIndex].name)?'head':/opacity/i.test(mats[r.materialIndex].name)?'opacity':'body',c=cell[role]
+  for(const {mesh,g,shift,keep} of parts){
+  const {position:P,normal:N,uv:U,skinIndex:J,skinWeight:W}=g.attributes,mats=[mesh.material].flat(),map=slots(mesh)
+  for(const r of g.groups.length?g.groups:[{start:0,count:(g.index??P).count,materialIndex:0}]){const role=/head/i.test(mats[r.materialIndex].name)?'head':/opacity/i.test(mats[r.materialIndex].name)?'opacity':'body',c=cell[role]
+    if(!keep.includes(role))continue
     for(let q=r.start;q<r.start+r.count;q++){const i=g.index?g.index.getX(q):q
-      const p=[P.getX(i)/100,P.getY(i)/100,P.getZ(i)/100],n=[N.getX(i),N.getY(i),N.getZ(i)]
+      const p=[P.getX(i)/100+shift.x,P.getY(i)/100+shift.y,P.getZ(i)/100+shift.z],n=[N.getX(i),N.getY(i),N.getZ(i)]
       const u=[c[0]+Math.min(1,Math.max(0,U.getX(i)))*c[2],c[1]+(1-Math.min(1,Math.max(0,U.getY(i))))*c[3]]
       const key=[...p,...n.map(v=>v/50),...u].map(v=>Math.round(v*2e4)).join();let v=seen.get(key)
       if(v===undefined){v=out.position.length/3;seen.set(key,v)
@@ -46,10 +66,28 @@ window.convert=async name=>{
         const top=[...acc].sort((a,b)=>b[1]-a[1]).slice(0,4),sum=top.reduce((a,b)=>a+b[1],0),w=top.map(t=>Math.round(t[1]/sum*255));w[0]+=255-w.reduce((a,b)=>a+b,0)
         for(let a=0;a<4;a++){out.joint.push(top[a]?.[0]??0);out.weight.push(w[a]??0)}
         out.position.push(...p);out.normal.push(...n.map(x=>Math.round(x*127)));out.uv.push(...u)}
-      out.index.push(v)}}
+      out.index.push(v)}}}
+  const colour=async(t,role)=>{
+    const gain=[1,1,1]
+    if(role==='body'&&head){const a=complexion(await canvas(name,'head_color')),b=complexion(await canvas(head,'head_color'));for(let i=0;i<3;i++)gain[i]=Math.min(1.35,Math.max(.6,b[i]/a[i]))}
+    if(role==='body'&&!head&&!cloth||role!=='body'&&!grey)return
+    const m=pixels(t.c),d=m.data
+    for(let i=0;i<d.length;i+=4){
+      const r=d[i],g=d[i+1],b=d[i+2],flesh=skin(r,g,b)
+      if(role==='body'){
+        if(flesh)for(let k=0;k<3;k++)d[i+k]*=gain[k]
+        else if(cloth&&Math.max(r,g,b)>38){const l=(r+g+b)/3;for(let k=0;k<3;k++)d[i+k]=d[i+k]*(1-cloth[3])+l*cloth[k]*cloth[3]}
+      }else if(!flesh){
+        // Hair is the dark, unsaturated part of the head sheet.
+        const l=Math.max(r,g,b);if(l<95){const v=grey*(1-l/140)*(.55+.45*Math.sin(i*.37)**2);d[i]=r+118*v;d[i+1]=g+118*v;d[i+2]=b+120*v}
+      }
+    }
+    t.c.getContext('2d').putImageData(m,0,0)
+  }
   const atlas=async kind=>{const wide=kind==='color'?1024:512,c=new OffscreenCanvas(wide,wide*1.5),d=c.getContext('2d');d.imageSmoothingQuality='high'
     d.fillStyle=kind==='color'?'#30281f':'#8080ff';d.fillRect(0,0,wide,wide*1.5)
-    for(const [role,[x,y,w,h]] of Object.entries(cell)){const t=await canvas(name,role+'_'+kind);if(!t)continue
+    for(const [role,[x,y,w,h]] of Object.entries(cell)){const from=head&&role!=='body'?head:name,t=await canvas(from,role+'_'+kind)??await canvas(from,role+'_'+kind+'_a');if(!t)continue
+      if(kind==='color')await colour(t,role)
       const X=x*wide,Y=y*wide*1.5,A=w*wide,B=h*wide*1.5
       if(role==='opacity')d.clearRect(X,Y,A,B)
       let src=t.c;while(src.width>A*2){const z=new OffscreenCanvas(src.width/2,src.height/2),e=z.getContext('2d');e.imageSmoothingQuality='high';e.drawImage(src,0,0,z.width,z.height);src=z}

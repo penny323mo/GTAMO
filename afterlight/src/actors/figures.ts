@@ -6,11 +6,22 @@ import {stage} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
 import {FigureGait,PoseFade,readMotions,type MotionSet} from './figure-gait.ts'
 
-export const playable=['male-10','male-08','male-11','male-01','business-male-06','female-05','female-08','female-02','business-female-04','police-male-05'] as const
+/** Everyone who can be drawn. Built by tools/people from tools/people/cast.json. */
+export const playable=['male-10','police-male-05','suit','clerk','dark-shirt','black-tee','uncle','cap','polo','grandpa','male-08',
+  'purple','brown-dress','pink-jacket','tee-jeans','auntie','sporty','office','cardigan','female-08'] as const
 export type FigureId=typeof playable[number]
-/** The street cast, by the resident's stored variant. */
-const residents:FigureId[]=['business-male-06','female-05','male-11','female-08','male-08','female-02','business-female-04','male-01']
-export const residentFigure=(variant:number)=>residents[Math.abs(Math.trunc(variant))%residents.length]
+/** The street cast by the resident's stored variant, which also settles
+ * whether it is a man or a woman. The person's own number picks the look. */
+const residents:FigureId[][]=[['suit','clerk'],['pink-jacket','cardigan'],['dark-shirt','cap'],['tee-jeans','purple'],
+  ['uncle','polo'],['auntie','brown-dress'],['office','sporty'],['grandpa','black-tee']]
+/** Visitors from further away: about one passer-by in twelve. */
+const visitors:FigureId[]=['male-08','female-08']
+const women=new Set([1,3,5,6])
+export const residentFigure=(variant:number,id=0):FigureId=>{
+  const v=Math.abs(Math.trunc(variant))%residents.length,n=Math.abs(Math.imul(Math.trunc(id)|0,0x9e3779b1)>>>12)
+  if(id&&n%12===5)return visitors[women.has(v)?1:0]
+  return residents[v][(n>>>4)%residents[v].length]
+}
 type BoneRow=[string,number,number,number,number,number,number,number,number]
 type Template={id:FigureId;sex:'m'|'f';bones:BoneRow[];height:number;levels:BufferGeometry[];material:MeshStandardMaterial}
 
@@ -52,7 +63,7 @@ class Library{
     map.colorSpace=SRGBColorSpace;normalMap.colorSpace=NoColorSpace
     map.anisotropy=normalMap.anisotropy=4
     this.textures.push(map,normalMap)
-    const {meta,arrays}=unpack<{bones:BoneRow[];height:number}>(data)
+    const {meta,arrays}=unpack<{bones:BoneRow[];height:number;sex?:'m'|'f'}>(data)
     const shared=new BufferGeometry()
     shared.setAttribute('position',new BufferAttribute(arrays.position,3))
     const normal=new Float32Array(arrays.normal.length)
@@ -73,7 +84,7 @@ class Library{
     // Hair cards share the sheet; their alpha is cut, never blended or sorted.
     const material=new MeshStandardMaterial({map,normalMap,roughness:.8,metalness:0,alphaTest:.42,side:DoubleSide})
     material.name='StreetCloth'
-    const made={id,sex:id.includes('female')?'f' as const:'m' as const,bones:meta.bones,height:meta.height,levels,material}
+    const made={id,sex:meta.sex??(id.includes('female')?'f' as const:'m' as const),bones:meta.bones,height:meta.height,levels,material}
     if(this.disposed)throw Error('Figures were released')
     this.ready.set(id,made)
     return made
@@ -236,14 +247,14 @@ const gaits=new Set(['idle','walk','run'])
 /** Dress residents from now on. Nobody is drawn with the old generated body
  * unless the download failed. */
 export function dressResidents(l:Library){
-  stage.dress=({root,body,joints,variant,figure})=>{
+  stage.dress=({root,body,joints,variant,figure,seed})=>{
     let worn:ResidentFigure|undefined,ended=false,speed=0,action='idle',fight:ActionInput|undefined
     const names=Object.values(joints),shot=names.map(b=>b.quaternion.clone()),hips=new Vector3()
     const settle=()=>{for(let i=0;i<names.length;i++)shot[i].copy(names[i].quaternion);hips.copy(joints.pelvis.position)}
     // A response, a door or a fall writes over the settled stride.
     const touched=()=>hips.distanceToSquared(joints.pelvis.position)>1e-5||names.some((b,i)=>Math.abs(b.quaternion.dot(shot[i]))<.9999)
     body.layers.disableAll()
-    l.load(playable.find(id=>id===figure)??residentFigure(variant)).then(t=>{
+    l.load(playable.find(id=>id===figure)??residentFigure(variant,seed)).then(t=>{
       if(!ended)worn=new ResidentFigure(t,l.motions!,body,joints,variant)
     }).catch(()=>{if(!ended)body.layers.set(0)})
     const leave=enrol({root,draw:(time,level)=>worn?.update(time,speed,gaits.has(action)&&!touched(),root.rotation.y,level,fight,l.actions)})

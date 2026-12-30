@@ -400,7 +400,7 @@ export class StreetLife {
     const sim=this.traffic,n=sim?.people.find(p=>p===person)
     if(!sim||!n||Math.abs(v)<3||this.heldBy?.holds(n.id))return false
     const entry=this.walkers.get(n.id),side=Math.sign((n.x-drive.x)*k-(n.z-drive.z)*s)||1
-    const body=entry?.person??createPerson({variant:n.variant,lod:'high'})
+    const body=entry?.person??createPerson({variant:n.variant,seed:n.id,lod:'high'})
     if(!this.fling(body,n,s*v*.78+k*side*1.6,k*v*.78-s*side*1.6,1.6+Math.min(3,Math.abs(v)*.16))){
       if(!entry)body.dispose()
       return false
@@ -576,7 +576,7 @@ export class StreetLife {
     let entry=this.cars.get(c.id)
     if(!entry){
       const model=this.makeCar(c)
-      const person=createPerson({variant:(c.id%8+3)%8,lod:near?'high':'low',figure:c instanceof Patrol&&c.livery==='police'?'police-male-05':undefined})
+      const person=createPerson({variant:(c.id%8+3)%8,lod:near?'high':'low',figure:c instanceof Patrol&&c.livery==='police'?'police-male-05':undefined,seed:c.id})
       Object.assign(person.root.userData,{role:'driver',id:c.id,variant:(c.id%8+3)%8})
       model.seat.add(person.root)
       entry={model,person,near,last:-Infinity,steer:0}
@@ -599,7 +599,7 @@ export class StreetLife {
     }
     const high=held||d2<(entry?.high?17*17:13*13)
     if(!entry) {
-      const person=createPerson({variant:p.variant,lod:high?'high':'low',figure:p.figure})
+      const person=createPerson({variant:p.variant,lod:high?'high':'low',figure:p.figure,seed:p.id})
       Object.assign(person.root.userData,{role:'resident',id:p.id,variant:p.variant})
       entry={person,variant:p.variant,high,last:-Infinity,action:''}
       this.walkers.set(p.id,entry)

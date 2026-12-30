@@ -23,7 +23,7 @@ export type Stagehand={
   hold(value:boolean):void
   earn(amount:number):void
 }
-const rivals=[{x:-554,z:47,yaw:-1.2,variant:2},{x:-551.5,z:48.6,yaw:-1.5,variant:4},{x:-555,z:49.6,yaw:-.9,variant:7}]
+const rivals=[{x:-554,z:47,yaw:-1.2,variant:2,figure:'dark-shirt'},{x:-551.5,z:48.6,yaw:-1.5,variant:4,figure:'cap'},{x:-555,z:49.6,yaw:-.9,variant:7,figure:'black-tee'}]
 /** On the pavement side of the car waiting at the depot. */
 const getaway={x:-565,z:56.4,yaw:Math.PI}
 const spare={meet:{x:-459.9,z:-263.2,yaw:2.47},depot:{x:-565,z:54.3,yaw:1.57},pier:{x:-180,z:144,yaw:1.57}}
@@ -126,6 +126,7 @@ export class Story{
     }
     if((goal==='reach'||mission.stage.id==='brawl')&&!this.gang.length)for(const [i,r] of rivals.entries()){
       const who=new Actor(32_000_000_010+i,r.variant,r,this.room)
+      who.figure=r.figure
       this.gang.push(who);sim.actors.push(who)
     }
     // Nowhere to pull out from yet: try again on the next frame.
@@ -200,7 +201,7 @@ export class Story{
     for(const g of this.gang)sim.take(g)
     this.gang.length=0
     const who=new Actor(32_000_000_020,0,{...at,yaw:c.yaw,y},this.room)
-    who.errand='hunt';who.tough=true;this.gang.push(who);sim.actors.push(who)
+    who.errand='hunt';who.tough=true;who.figure='suit';this.gang.push(who);sim.actors.push(who)
   }
   private pressOn(list:readonly Actor[]){
     const {player,play}=this.game

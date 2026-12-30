@@ -1,0 +1,20 @@
+{
+ "male-10":{"body": "Male_Adult_10"},
+ "police-male-05":{"body": "Police_Male_05"},
+ "suit":{"body": "Business_Male_02"},
+ "clerk":{"body": "Business_Male_06", "head": "Male_Adult_09"},
+ "dark-shirt":{"body": "Male_Adult_11", "head": "Business_Male_02"},
+ "black-tee":{"body": "Male_Adult_09"},
+ "uncle":{"body": "Male_Adult_08", "head": "Business_Male_02", "grey": 0.8},
+ "cap":{"body": "Male_Adult_17"},
+ "polo":{"body": "Male_Adult_01", "head": "Male_Adult_10"},
+ "grandpa":{"body": "Male_Adult_03", "head": "Male_Adult_09", "grey": 1},
+ "purple":{"body": "Female_Adult_03"},
+ "brown-dress":{"body": "Female_Adult_11"},
+ "pink-jacket":{"body": "Female_Adult_05", "head": "Female_Adult_11"},
+ "tee-jeans":{"body": "Female_Adult_08", "head": "Female_Adult_03"},
+ "auntie":{"body": "Female_Adult_02", "head": "Sports_Female_02", "grey": 0.6},
+ "sporty":{"body": "Sports_Female_02"},
+ "office":{"body": "Business_Female_04", "head": "Female_Adult_11"},
+ "cardigan":{"body": "Female_Adult_14", "head": "Female_Adult_03", "grey": 0.35}
+}

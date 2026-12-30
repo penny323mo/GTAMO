@@ -1,5 +1,7 @@
 /** Convert Microsoft Rocketbox avatars and clips (MIT) to the game's format.
  *   node tools/people/bake.mjs <source> <basisu> <chromium-helper.mjs>
+   PEOPLE limits the run to some of the ids in cast.json; CLIPS_ONLY and
+ *   NO_CLIPS leave out the figures or the walking clips.
  * <source>/av holds <Name>__<file>, <source>/an holds <kind>__<clip>.fbx. */
 import {execFileSync} from 'node:child_process'
 import fs from 'node:fs'
@@ -9,19 +11,19 @@ import {pack} from './pack.mjs'
 const [source,basisu,helper]=process.argv.slice(2).map(p=>path.resolve(p))
 const {page}=await import(helper)
 const out=path.resolve('public/assets'),work=path.join(source,'work');fs.mkdirSync(work,{recursive:true})
-const names=(process.env.PEOPLE?.split(',')??[...new Set(fs.readdirSync(source+'/av').map(f=>f.split('__')[0]))])
+const cast=JSON.parse(fs.readFileSync(new URL('./cast.json',import.meta.url),'utf8')),names=process.env.PEOPLE?.split(',')??Object.keys(cast)
 const {p}=await page(fs.readFileSync(new URL('./convert.js',import.meta.url),'utf8'))
 await p.waitForFunction('window.ready',{timeout:20000})
 const typed={f:Float32Array,b:Uint8Array,i:Int16Array,u:Uint16Array}
 await MeshoptSimplifier.ready
 if(!process.env.CLIPS_ONLY)await Promise.all([0,1,2].map(async lane=>{for(let n=lane;n<names.length;n+=3){
-  const name=names[n],id=name.toLowerCase().replace(/_adult|_male|_female/g,m=>m==='_adult'?'':m).replace(/_/g,'-')
-  const r=await p.evaluate(name=>convert(name),name)
+  const id=names[n],{body,...look}=cast[id]
+  const r=await p.evaluate(a=>convert(...a),[body,look])
   const position=Float32Array.from(r.position),index=Uint32Array.from(r.index)
   // Shared vertices: only the submitted triangles change with distance.
   const far=(target,error)=>Uint16Array.from(MeshoptSimplifier.simplify(index,position,3,Math.floor(target/3)*3,error)[0])
   const mid=far(index.length*.38,.012),low=far(index.length*.13,.04)
-  fs.writeFileSync(path.join(out,'person-'+id+'.bin'),pack({name:id,bones:r.bones,height:r.height},{
+  fs.writeFileSync(path.join(out,'person-'+id+'.bin'),pack({name:id,sex:/Female/.test(body)?'f':'m',bones:r.bones,height:r.height},{
     position,normal:Int8Array.from(r.normal),uv:Float32Array.from(r.uv),
     joint:Uint8Array.from(r.joint),weight:Uint8Array.from(r.weight),index:Uint16Array.from(index),mid,low}))
   for(const kind of ['color','normal']){
@@ -32,6 +34,7 @@ if(!process.env.CLIPS_ONLY)await Promise.all([0,1,2].map(async lane=>{for(let n=
   const size=f=>(fs.statSync(path.join(out,'person-'+id+f)).size/1024|0)+'K'
   console.log(id,position.length/3+'v',index.length/3,mid.length/3,low.length/3,'tris',size('.bin'),size('-color.ktx2'),size('-normal.ktx2'))
 }}))
+if(process.env.NO_CLIPS)process.exit(0)
 const loops=['walk_neutral','walk_neutral_01','walk_neutral_02','run_neutral','run_fast_01'],stills=['idle_neutral_01','idle_breathe_01','idle_look_around_01']
 const once=['walk_start','walk_stop','run_start','run_stop','walk_to_run','run_to_walk']
 const files=fs.readdirSync(source+'/an'),meta=[],data=[]

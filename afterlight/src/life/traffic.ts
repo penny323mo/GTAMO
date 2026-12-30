@@ -863,7 +863,7 @@ function vehicleAcross(parked:readonly ParkedVehicle[],player:RoadUser,x:number,
 
 export class Resident implements Pose {
   /** A figure outside the ordinary street cast, such as an officer. */
-  figure?:'police-male-05'
+  figure?:string
   id:number;variant:number;plan:WalkPlan;crossingId?:number
   x=0;y=0;z=0;yaw=0;speed=0
   action:'walk'|'idle'|'run'='idle'

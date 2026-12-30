@@ -13,7 +13,7 @@ export type PersonState = MotionInput & {
   vaultSeconds?:number
   vaultSupport?:Readonly<{top:number;rise:number;descend:number;distance:number}>
   action?: PersonAction, vehicle?: VehicleKind, steer?: number, ready?: boolean }
-export type PersonOptions = { figure?: string, hero?: boolean, variant?: number, lod?: 'high' | 'low' }
+export type PersonOptions = { figure?: string, seed?: number, hero?: boolean, variant?: number, lod?: 'high' | 'low' }
 
 const sides = [-1, 1] as const
 const sideName = (s: number) => s > 0 ? '.L' : '.R'
@@ -539,7 +539,7 @@ export function createPerson(options: PersonOptions = {}) {
   // Use the full clip envelope, independent of whichever pose was rendered first.
   body.boundingSphere = new Sphere(new Vector3(0, .95, .08), 1.24)
   if (!hero) body.scale.set(cast[variant][6], cast[variant][5], cast[variant][6])
-  const outfit = hero ? undefined : stage.dress?.({root,body,joints:rig.joints,variant,figure:options.figure})
+  const outfit = hero ? undefined : stage.dress?.({root,body,joints:rig.joints,variant,figure:options.figure,seed:options.seed})
   let helmet: Mesh | undefined
   let gear: ReturnType<typeof acquire> | undefined
   let disposed = false
