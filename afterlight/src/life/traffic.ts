@@ -1923,6 +1923,7 @@ export class Traffic {
       }
       for(const person of this.actors){
         if(person.visible&&this.encounters?.holds(person.id)){person.speed=0;person.action='idle'}
+        else if(this.openAt&&person.dodge(dt/n,threats,this.openAt)){}
         else person.advance(dt/n,this.time,player,this.cars,this.actors,this.parked)
         if(person.visible)this.people.push(person)
       }

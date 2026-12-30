@@ -1,6 +1,8 @@
+import {freeGroup,Props} from './geometry.ts'
 import {Group, type Vector3} from 'three'
 import type {Surfaces} from './materials.ts'
 import {createRomaSection,romaWay} from '../roma/section.ts'
+import {kerbParking,paintKerbBays} from '../roma/kerbside.ts'
 import {coversView,type Scenery} from '../world/district.ts'
 import {createBank} from './south-bank.ts'
 import {createPromenadeDistrict,promenadeIds} from '../roma/promenade-district.ts'
@@ -123,6 +125,7 @@ export class Waterfront extends Group{
     return this.resident?.batch.street===street
   }
   private released=false
+  private readonly bays=new Group()
   constructor(data:Scenery,kernel:RoadKernel,materials:Surfaces,claimedProps?:ReadonlySet<string>,frontages?:FrontagePack){
     super()
     // Keep the four lake islands and the Taipa landfall outside the 220 m
@@ -132,7 +135,8 @@ export class Waterfront extends Group{
     this.yards=createSouthYards(data,materials)
     this.gates=createReclaimedGates(data)
     this.lakeYards=createLakeYards(data,materials)
-    this.roma=createRomaSection(data.buildings,materials,true,claimedProps,[...this.yards.curb,...this.lakeYards.curb])
+    this.roma=createRomaSection(data.buildings,materials,true,claimedProps,[...this.yards.curb,...this.lakeYards.curb,...kerbParking()])
+    const bays=new Props();this.bays.name='kerbside bays';paintKerbBays((x,z,w,d,yaw)=>bays.stripe(x,.0035,z,w,d,0xe4e3da,yaw));bays.emit(this.bays);this.add(this.bays)
     this.east=createEastDistrict(data.buildings)
     this.west=createWestDistrict(data.buildings)
     this.seaview=createSeaview(data.buildings)
@@ -250,7 +254,7 @@ export class Waterfront extends Group{
       this.resident=undefined
     }
     this.reclaimed.dispose();this.yards.dispose();this.gates.dispose()
-    this.roma.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose();this.straits.dispose()
+    freeGroup(this.bays);this.roma.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose();this.straits.dispose()
     this.fronts.dispose();this.west.dispose();this.seaview.dispose();this.tower.dispose();this.science.dispose();this.verge.dispose();this.venue.dispose();this.lisboa.dispose();this.covers.dispose();this.offices.dispose();this.amaral.dispose();this.amaralPortals.dispose();this.yoho.dispose();this.guia.dispose();this.boc.dispose();this.station.dispose();this.hotel.dispose();this.oneCentral.dispose();this.oneCentralDeck.dispose();this.homes.dispose();this.pavilions.dispose();this.lakeYards.dispose();this.forum.dispose();this.president.dispose();this.amizadeFuel.dispose();this.lakeview.dispose();this.ep6.dispose();this.artsShelters.dispose();this.westParcel.dispose();this.kuong.dispose();this.clube.dispose();this.orient.dispose();this.court.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
     this.removeFromParent();this.clear()
   }

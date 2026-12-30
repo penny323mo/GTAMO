@@ -8,7 +8,7 @@ import {MissionView} from '../ui/mission.ts'
 import {Actor} from './actor.ts'
 import {Getaway} from './getaway.ts'
 import type {DamageImpact} from './encounters.ts'
-import {Mission,failures,lastBoat} from './mission.ts'
+import {Mission,failures,lastBoat,stages} from './mission.ts'
 import {Police,type Offence,type Suspect,type World} from './police.ts'
 import type {Ride} from './player-fleet.ts'
 import type {StreetLife} from './street-life.ts'
@@ -161,11 +161,15 @@ export class Story{
     this.set()
     this.settled+=dt
     const goal=mission.stage.goal
-    if(goal==='fight'){
+    this.lull=Math.max(0,this.lull-dt)
+    // Nobody steps out in front of a car that is still moving.
+    if(this.waiting&&(!me.driving||Math.abs(me.speed)<1.5))this.boss()
+    if(goal==='fight'&&!this.lull){
       for(const g of this.gang)if(!g.beaten&&Math.hypot(g.x-me.x,g.z-me.z)<(me.driving?9:22))g.errand='hunt'
       this.pressOn(this.gang)
     }
     if(goal==='stop')this.runner.step(dt,me)
+    police.ceiling=this.rest||mission.status==='offered'||mission.index>=stages.findIndex(s=>s.goal==='lose')?3:goal==='fight'?0:1
     police.step(dt,me,view)
     if(police.busted&&!this.ended&&this.taken(dt,me))return
     // Officers grab first. They only trade blows with someone who hit them.
@@ -175,15 +179,15 @@ export class Story{
       this.worn=d;mission.damage=Math.min(1,this.wear)
     }else this.worn=0
     const bagNear=!!this.bagAt&&!me.driving&&Math.hypot(this.bagAt.x-me.x,this.bagAt.z-me.z)<1.2
-    const done=mission.step(dt,{...me,met:this.met,rivals:this.gang.filter(g=>!g.beaten).length,bag:bagNear,
+    const done=mission.step(dt,{...me,met:this.met,rivals:this.gang.filter(g=>!g.beaten).length+(this.waiting?1:0),bag:bagNear,
       stars:police.stars,busted:police.busted,beaten:this.fell,
       stopped:this.runner.stopped,lost:this.runner.lost})
     if(done){
       // Words meant for the stage just finished would come too late.
       this.view.hush()
       if(done.lines)this.view.say(done.lines)
-      if(done.goal==='stop')this.boss()
-      if(done.goal==='pickup'){this.bagAt=undefined;police.want(2,me)}
+      if(done.goal==='stop')this.halted()
+      if(done.goal==='pickup'){this.bagAt=undefined;police.ceiling=3;police.want(2,me)}
       if(done.goal==='meet'&&this.friend)this.friend.post.yaw=-.4
     }
     if(mission.status==='passed'&&!this.view.speaking||mission.status==='failed')this.finish()
@@ -191,12 +195,24 @@ export class Story{
     this.fell=false
     this.tidy(me)
   }
-  /** The ringleader climbs out of the stopped car and stands his ground. */
+  /** Where the getaway car came to rest. A retry of what follows starts here. */
+  private arena?:Position&{yaw:number;y:number}
+  private waiting=false
+  private lull=0
+  private halted(){
+    const c=this.runner.car
+    if(c)this.arena={x:c.x,z:c.z,yaw:c.yaw,y:walkFloor(c.x,c.z)??c.y}
+    this.waiting=!!c
+  }
+  /** The ringleader climbs out of the stopped car and stands his ground, clear
+   * of the bodywork and on the side away from the player's car. */
   private boss(){
-    const c=this.runner.car,sim=this.game.life.traffic
+    const c=this.arena,sim=this.game.life.traffic
     if(!c||!sim)return
-    const s=Math.sin(c.yaw),k=Math.cos(c.yaw),y=walkFloor(c.x,c.z)??c.y
-    const spots=[[1.6,.2],[-1.6,.2],[1.6,-1.8],[-1.6,-1.8],[0,3.3],[0,-3.3]].map(([g,f])=>({x:c.x+k*g+s*f,z:c.z-s*g+k*f}))
+    this.waiting=false
+    const s=Math.sin(c.yaw),k=Math.cos(c.yaw),y=c.y,drive=this.game.drive
+    const spots=[[2.5,.4],[-2.5,.4],[2.5,-2],[-2.5,-2],[0,4],[0,-4],[1.6,.2],[-1.6,.2]].map(([g,f])=>({x:c.x+k*g+s*f,z:c.z-s*g+k*f}))
+    if(drive)spots.splice(0,2,...spots.slice(0,2).sort((a,b)=>Math.hypot(b.x-drive.x,b.z-drive.z)-Math.hypot(a.x-drive.x,a.z-drive.z)))
     const at=spots.find(p=>this.room(p.x,y,p.z))??spots[0]
     for(const g of this.gang)sim.take(g)
     this.gang.length=0
@@ -206,6 +222,7 @@ export class Story{
   private pressOn(list:readonly Actor[]){
     const {player,play}=this.game
     if(this.game.drive)return
+    const reach=(g:Actor)=>{const a={x:player.x,y:player.y+1.55,z:player.z},b={x:g.x,y:g.y+1.55,z:g.z};return this.game.physics.sight(a,b)>=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)-.01}
     const range=(g:Actor)=>Math.hypot(g.x-player.x,g.z-player.z)
     const near=list.filter(g=>!g.beaten&&g.errand==='hunt').sort((a,b)=>range(a)-range(b)),first=near[0]
     if(!first)return
@@ -214,6 +231,8 @@ export class Story{
     for(const [i,g] of near.entries()){
       const side=Math.sign(Math.sin(Math.atan2(g.x-player.x,g.z-player.z)-base))||(i%2?1:-1)
       g.near=i?1.75+.6*(i-1):1.25;g.flank=i?base+side*(1.05+.5*(i-1)):undefined
+      // Something tall between them: come round it instead of standing there.
+      if(range(g)<2.6&&!reach(g)){g.flank=Math.atan2(g.x-player.x,g.z-player.z)+(i%2?-1.2:1.2);continue}
       if(i<2&&range(g)<2.6)play.encounters.provoke(player,g)
     }
   }
@@ -261,15 +280,16 @@ export class Story{
     this.police.clear()
     this.runner.clear()
     if(sim)for(const g of this.gang)sim.take(g)
-    this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.staged=-1;this.ended=false;this.worn=0
+    this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.waiting=false;this.staged=-1;this.ended=false;this.worn=0
     this.game.play.surrendered=undefined
     this.game.play.encounters.reset()
   }
   retry(){
     // The parcel lay beside the last man down: that fight is part of the stage.
     // So does the car the last man was driving, which has to be caught again.
+    const arena=!this.rest&&this.mission.index>=stages.findIndex(s=>s.id==='boss')&&this.mission.stage.goal!=='lose'&&this.mission.stage.goal!=='deliver'?this.arena:undefined
     if(this.mission.stage.goal==='pickup')this.mission.index--
-    if(this.mission.stage.id==='boss')this.mission.index--
+    if(this.mission.stage.id==='boss'&&!arena)this.mission.index--
     this.sweep()
     // The pursuit starts again with the parcel already in hand.
     const m=this.mission,wanted=m.stage.goal==='lose'
@@ -277,12 +297,24 @@ export class Story{
     const {from}=m.stage
     this.game.hold(false)
     // Beside the driver's door, with time to get in and pull away.
+    this.lull=m.stage.goal==='fight'?2.5:0
+    if(arena){this.face(arena);return}
     this.go(wanted||m.stage.goal==='stop'?getaway:from)
     this.police.mercy=wanted?Math.min(2,this.police.mercy+1):0
+    this.police.ceiling=3
     if(wanted)this.police.want(2,{...getaway,y:0,speed:0,driving:false},9)
     if(!this.rest&&m.index>1)this.provide(m.stage.goal==='deliver'?spare.pier:m.stage.goal==='reach'?spare.meet:spare.depot)
   }
+  /** Straight back to the ringleader, a few steps from him, car at hand. */
+  private face(a:Position&{yaw:number;y:number}){
+    const s=Math.sin(a.yaw),k=Math.cos(a.yaw)
+    this.police.mercy=0;this.waiting=true
+    const at=[[-6,0],[6,0],[0,-9],[0,9],[-4,-5],[4,-5]].map(([g,f])=>({x:a.x+k*g+s*f,z:a.z-s*g+k*f})).find(p=>this.room(p.x,a.y,p.z))??{x:a.x-s*9,z:a.z-k*9}
+    this.provide(a)
+    this.go({...at,yaw:Math.atan2(a.x-at.x,a.z-at.z)})
+  }
   restart(){
+    this.arena=undefined
     this.police.mercy=0;this.rest=false;this.mission.restart();this.wear=0
     if(this.friend){this.game.life.traffic?.take(this.friend);this.friend=undefined}
     this.sweep();this.game.hold(false);this.go(this.mission.stage.from)

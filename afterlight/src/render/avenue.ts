@@ -1,3 +1,4 @@
+import {kerbWays} from '../roma/kerbside.ts'
 import {createWestRefuge,inWestMedian} from '../roma/roma-west-refuge.ts'
 import {alamedaWay,alamedaMin,alamedaMax} from '../roma/alameda-profile.ts'
 import {mappedWest,westEnd,eastEnd} from '../roma/roma-west-profile.ts'
@@ -53,10 +54,11 @@ export class Avenue extends Group {
   private presidente?:ReturnType<typeof presidenteStop>
   private francisco?:ReturnType<typeof createFrancisco>
   private hasWestRefuge=false
+  private reserved?:number
   private fullStreet:boolean
   constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false,islets:Feature[]=[],romaWest=false){
     super()
-    this.view=view;this.fullStreet=fullStreet
+    this.view=view;this.fullStreet=fullStreet;this.reserved=replacedWay
     this.dressing=new Streetscape({...view,district:{...view.district,stops:[]}})
     this.asphalt=asphaltMaterial(materials.road)
     this.sidewalk=pavementMaterial(materials.slab)
@@ -221,7 +223,7 @@ export class Avenue extends Group {
             }
             const span=to-from,centre=(from+to)/2
             if(span<=.4)continue
-            place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
+            if(s<0||this.reserved===undefined||!kerbWays.has(r.id))place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
             const side=s*(edge+kerb.half)
             place(centre,side,span,kerb.height,kerb.half*2,0xb0ada5,kerb.centre)
             if(!r.bridge&&!y0&&!y1)this.steps.add(...at(centre,side),u,v,span)

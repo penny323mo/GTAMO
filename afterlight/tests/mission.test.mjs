@@ -191,3 +191,14 @@ test('an officer hemmed in between two cars still finds a way round to the playe
     assert.ok(t<14,'never got there from '+at.x);assert.ok(step<.1)
   }
 })
+test('no patrol breaks into a staged fight, and before the pursuit one patient car is the most',()=>{
+  const police=force(grid()),me=suspect()
+  police.ceiling=0
+  for(let i=0;i<6;i++)police.report('officer',me)
+  police.want(3,me);assert.equal(police.stars,0)
+  police.ceiling=1;for(let i=0;i<4;i++)police.report('knockdown',me)
+  assert.equal(police.stars,1)
+  // A fight that starts while someone is being looked for calls the search off.
+  police.ceiling=0;police.step(1/30,me,0);assert.equal(police.stars,0);assert.equal(police.busted,false)
+  police.ceiling=3;police.want(2,me);assert.equal(police.stars,2)
+})

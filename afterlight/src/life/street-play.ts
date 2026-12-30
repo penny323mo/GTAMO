@@ -86,7 +86,15 @@ export class StreetPlay{
     const extendedRise=take?.floorRise==='extended'&&take.floorTake===true&&take.floorSupport!==false&&take.floorData===undefined
     const recorded=!!hero.fight
     if(recorded){this.sound=new StreetSound();this.city=new CitySound(this.sound);life.driversFlee=true;life.momentum=physics;life.crowd=onPhone()?{cars:14,people:40,crossing:6}:{cars:18,people:60,crossing:8}}
-    this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise:extendedRise&&!recorded,
+    // At arm's length two people can hit each other across the corner of a
+    // bonnet or a low roof. Only something taller than that parts them.
+    const over:Pick<Physics,'sight'>={sight:(a,b)=>{
+      const r=this.sight.sight(a,b),d=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)
+      if(r>=d-.004||d>1.45||!recorded)return r
+      const y=this.player.y+1.55
+      return this.sight.sight({...a,y},{...b,y})>=Math.hypot(b.x-a.x,b.z-a.z)-.004?d:r
+    }}
+    this.encounters=createEncounters({physics:over,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise:extendedRise&&!recorded,
       ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true,replyDamage:9}:{}})
     this.encounters.paceOf=id=>this.paces.get(id)
     life.encounters=this.encounters

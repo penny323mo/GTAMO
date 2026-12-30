@@ -47,14 +47,18 @@ export class Police{
   /** Where a car last made headway, and for how long it has not. */
   private pin={x:Infinity,z:Infinity,time:0}
   get seen(){return this.orders.seen}
+  /** Most stars this moment allows. Nobody comes while a staged fight is on,
+   * and one patient unit at most before the pursuit the story asks for. */
+  ceiling=3
   report(offence:Offence,at:Suspect){
+    if(!this.ceiling)return
     this.points+=heat[offence]
     if(this.points>=1){this.points-=1;this.want(this.stars+1,at)}
   }
   /** `grace` is how long before the first car sets out. */
   want(stars:number,at:Suspect,grace=1.2){
     const before=this.stars
-    this.stars=Math.min(3,Math.max(this.stars,stars))
+    this.stars=Math.min(this.ceiling,Math.max(this.stars,stars))
     if(!before&&this.stars){this.dispatch=grace;this.tip=12.8+grace}
     this.hidden=0;Object.assign(this.orders.at,this.copy(at))
   }
@@ -64,6 +68,7 @@ export class Police{
     const sim=this.world.traffic
     if(!sim)return
     this.points=Math.max(0,this.points-dt*.012)
+    if(this.stars>this.ceiling&&!this.busted){this.stars=this.ceiling;if(!this.stars)this.calls=this.points=this.grip=0}
     if(!this.stars){this.disperse(sim,me);return}
     const eyes=[...this.cars.filter(c=>!c.gone).map(c=>({p:c,range:62})),...this.officers.filter(o=>!o.who.beaten).map(o=>({p:o.who,range:32}))]
     const seen=eyes.some(({p,range})=>Math.hypot(p.x-me.x,p.z-me.z)<range&&this.world.clear(p,me))
@@ -153,7 +158,7 @@ export class Police{
     const held=me.driving?
       (Math.abs(me.speed)<1.1||this.pin.time>4)&&this.cars.some(c=>!c.wrecked&&Math.hypot(c.x-me.x,c.z-me.z)<7.5):
       !this.reel&&this.officers.some(o=>!o.who.beaten&&Math.hypot(o.who.x-me.x,o.who.z-me.z)<1.5)
-    this.grip=held?Math.min(1,this.grip+dt/(me.driving?6.2:me.speed>2?6:1.9)):Math.max(0,this.grip-dt*(me.driving?1.2:.8))
+    this.grip=held?Math.min(1,this.grip+(this.ceiling<3?.45:1)*dt/(me.driving?6.2:me.speed>2?6:1.9)):Math.max(0,this.grip-dt*(me.driving?1.2:.8))
     if(this.grip>=1)this.busted=true
   }
   /** The search is over: cars drive off and vanish out of sight. */
