@@ -303,15 +303,29 @@ export class StreetPlay{
     else{n.x=x;n.z=z}
     return true
   }
+  /** The vehicle the story is waiting for the player to take. */
+  errand?:Motor
+  /** Catch one's breath away from a fight, also behind the wheel. */
+  mend(dt:number){
+    const h=this.encounters.hud
+    if(h.hostiles||h.hp<=0||h.hp>=h.maxHp){this.rested=0;return}
+    this.rested+=dt*6
+    const whole=Math.floor(this.rested)
+    this.rested-=whole;h.hp=Math.min(h.maxHp,h.hp+whole)
+  }
+  private rested=0
   private focus(drive?:Motor):Focus{
     const p=this.player,life=this.life,h=this.encounters.hud
     if(drive)return drive.stoppedForExit?{action:'exit',prompt:'落車'}:{action:'none',prompt:''}
     if(this.life.pulling||this.action.throwing||h.locked||p.action==='jump'||p.action==='vault')return {action:'none',prompt:''}
     const held=this.props.held
     if(held)return {action:'throw',prompt:'掟出',near:held.id}
+    const door=this.fleet?.nearest()
+    // Told to take this very car: neither small talk nor litter comes first.
+    if(door?.kind==='car'&&door.ride.motor===this.errand&&!h.hostiles)return {action:'board',prompt:'上車',near:'parked',door}
     if(h.dialogue)return {action:'talk',prompt:'繼續',near:'resident-'+h.targetId}
     if(life.canTake(p,this.physics))return {action:'take',prompt:'上車',near:'ride-'+life.hailing!.id}
-    const door=this.fleet?.nearest(),item=this.action.nearest(p),person=this.encounters.nearest(p,this.people)
+    const item=this.action.nearest(p),person=this.encounters.nearest(p,this.people)
     if(door?.kind==='car'&&door.ride.model.root.userData.unoccupied&&door.distance<1.1)
       return {action:'board',prompt:'搶車',near:'vacant-'+door.ride.model.root.userData.id,door}
     const gap=item?Math.hypot(item.position.x-p.x,item.position.z-p.z):Infinity

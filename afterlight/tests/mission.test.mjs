@@ -267,3 +267,22 @@ test('a chase that nobody can finish ends instead of standing still for ever',()
   const t=run(sim,p,me,150,()=>{out||=p.officers.length>0;return !p.stars||p.busted})
   assert.ok(out,'an officer gets out even though the car stopped short');assert.ok(t<110,'still going after '+t);assert.equal(p.busted,false)
 })
+
+test('a police car that keeps station behind a moving suspect never loses them',()=>{
+  const sim=grid(),me=suspect({driving:true,speed:9}),police=force(sim)
+  police.want(1,me)
+  for(let t=0;t<70;t+=1/30){
+    me.x=120+40*Math.sin(t/5);me.z=120+40*Math.cos(t/5)
+    police.step(1/30,me,0)
+    const c=police.cars[0];if(c&&!c.gone){c.x=120+40*Math.sin(t/5-.17);c.z=120+40*Math.cos(t/5-.17);c.speed=8}
+    if(t>3)assert.equal(police.stars,1,'gave up after '+t.toFixed(0)+' s with a car on the bumper')
+  }
+})
+test('a pursuit is not over before the police have seen the suspect once',()=>{
+  const sim=grid(),me=suspect({driving:true,speed:9}),police=force(sim,{clear:()=>false})
+  police.want(2,me)
+  for(let t=0;t<40;t+=1/30)police.step(1/30,me,0)
+  assert.equal(police.stars,2)
+  for(let t=0;t<45;t+=1/30)police.step(1/30,me,0)
+  assert.equal(police.stars,0,'yet it cannot last for ever')
+})

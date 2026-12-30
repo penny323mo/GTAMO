@@ -183,6 +183,9 @@ export class Story{
       this.pressOn(this.gang)
     }
     if(goal==='stop')this.runner.step(dt,me)
+    if(game.drive)game.play.mend(dt)
+    const ride=goal==='meet'||goal==='fight'||goal==='pickup'||this.rest?undefined:this.loot??this.car
+    game.play.errand=mission.status==='running'?ride?.motor:undefined
     police.ceiling=this.rest||mission.status==='offered'||mission.index>=stages.findIndex(s=>s.goal==='lose')?3:goal==='fight'?0:1
     police.step(dt,me,view)
     if(police.busted&&!this.ended&&this.taken(dt,me))return

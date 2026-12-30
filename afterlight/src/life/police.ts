@@ -11,7 +11,7 @@ export type World=Pick<Orders,'open'|'clear'|'damage'|'ram'>&{traffic:Traffic|un
 type Officer={who:Actor;car:Patrol}
 /** Nearest a unit has come to somebody standing still, and seconds without
  * getting any nearer. */
-type Effort={best:number;wait:number}
+type Effort=Position&{best:number;wait:number}
 
 /** Wanted level, the cars sent after the player, and the arrest. */
 export class Police{
@@ -29,6 +29,10 @@ export class Police{
   private next=1
   /** Seconds for which the first caller still describes the way taken. */
   private tip=0
+  /** Whether any unit has set eyes on the player since the first call, and how
+   * long passers-by have gone on ringing in meanwhile. */
+  private met=false
+  private calling=0
   private readonly world:World
   private readonly orders:Orders
   constructor(world:World){
@@ -53,9 +57,12 @@ export class Police{
   private lost?:Position
   private readonly efforts=new WeakMap<object,Effort>()
   private effort(dt:number,unit:Position,me:Suspect){
-    const d=Math.hypot(unit.x-me.x,unit.z-me.z),e=this.efforts.get(unit)??{best:d,wait:0}
+    const d=Math.hypot(unit.x-me.x,unit.z-me.z),e=this.efforts.get(unit)??{best:d,wait:0,x:me.x,z:me.z}
     this.efforts.set(unit,e)
-    if(d<e.best-1.5||d>e.best+12||d<3){e.best=d;e.wait=0}else e.wait+=dt
+    // Holding station behind somebody who keeps moving is a pursuit, not a dead end.
+    const moved=Math.hypot(e.x-me.x,e.z-me.z)>9
+    if(moved){e.x=me.x;e.z=me.z}
+    if(moved||d<e.best-1.5||d>e.best+12||d<3){e.best=d;e.wait=0}else e.wait+=dt
   }
   private waited(unit:object){return this.efforts.get(unit)?.wait??0}
   get seen(){return this.orders.seen}
@@ -76,7 +83,7 @@ export class Police{
     const before=this.stars
     this.stars=Math.min(this.ceiling,Math.max(this.stars,stars))
     if(this.stars>before)this.fresh=9
-    if(!before&&this.stars){this.dispatch=grace;this.tip=12.8+grace}
+    if(!before&&this.stars){this.dispatch=grace;this.tip=12.8+grace;this.met=false;this.calling=0}
     this.hidden=0;Object.assign(this.orders.at,this.copy(at))
   }
   private copy(p:Suspect){return {x:p.x,y:p.y,z:p.z,yaw:p.yaw,speed:p.speed,driving:p.driving}}
@@ -98,13 +105,17 @@ export class Police{
     // The first moments after the call, the position is known from the caller.
     this.orders.seen=seen
     this.tip-=dt
-    if(seen){this.hidden=this.tip=0;Object.assign(this.orders.at,this.copy(me))}
-    else if(this.tip>0){this.hidden=0;Object.assign(this.orders.at,this.copy(me))}
+    if(!this.met)this.calling+=dt
+    if(seen){this.met=true;this.hidden=this.tip=0;Object.assign(this.orders.at,this.copy(me))}
+    else if(this.tip>0||!this.met&&this.calling<48-14*this.mercy){
+      // Nobody loses a pursuit that has not caught up with them yet.
+      this.hidden=0;Object.assign(this.orders.at,this.copy(me))}
     else{
       const waiting=!this.cars.some(c=>!c.gone&&Math.hypot(c.x-me.x,c.z-me.z)<170)
       if(!waiting||this.calls>0)this.hidden+=dt
       this.orders.at.speed=0
-      if(waiting&&this.hidden<4)Object.assign(this.orders.at,this.copy(me))
+      // They saw which way the car turned off.
+      if(this.hidden<(waiting?4:1.8))Object.assign(this.orders.at,this.copy(me))
       const at=this.orders.at,near=this.cars.find(c=>!c.gone&&Math.hypot(c.x-at.x,c.z-at.z)<13)
       if(near){
         // Nobody there. Try another corner in the direction of the escape.
