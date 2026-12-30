@@ -7,7 +7,7 @@ export type Suspect=Position&{y:number;yaw:number;speed:number;driving:boolean}
 export type Offence='theft'|'assault'|'knockdown'|'officer'
 /** Heat for each offence seen on the street. A full point is a star. */
 export const heat:Record<Offence,number>={theft:.55,assault:.55,knockdown:1,officer:1}
-type World=Pick<Orders,'open'|'clear'|'damage'|'ram'>&{traffic:Traffic|undefined;floor(x:number,z:number):number}
+export type World=Pick<Orders,'open'|'clear'|'damage'|'ram'>&{traffic:Traffic|undefined;floor(x:number,z:number):number}
 type Officer={who:Actor;car:Patrol}
 
 /** Wanted level, the cars sent after the player, and the arrest. */

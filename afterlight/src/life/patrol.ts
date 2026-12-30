@@ -16,6 +16,7 @@ export type Orders={
 const axle=2.654,half=2.25,side=.94
 export class Patrol extends TrafficCar{
   siren=true
+  livery:'police'|'plain'='police'
   /** Nobody at the wheel: the officer is out on foot. */
   parkedUp=false
   wrecked=false

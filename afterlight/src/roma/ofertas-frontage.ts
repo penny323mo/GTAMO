@@ -108,6 +108,7 @@ function returns(b:Batch,d:Batch,front:Edge){
    b.panel(end,end.l*.5,20.25,1.83,end.l+.87,.54,.21,0xadb3b3,'alloy')
    for(const s of [1.91,23.97]){
      b.panel(end,s,2.22,.012,3.34,4.4,.114,glass,'window')
+     b.wall(end,s,.012,3.34,.3,4.5)
      for(let i=0;i<4;i++)d.panel(end,s-1.44+i*.96,2.23,.114,.055,4.41,.128,shadow,'alloy')
    }
  }

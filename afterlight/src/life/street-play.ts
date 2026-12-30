@@ -120,6 +120,8 @@ export class StreetPlay{
       if(!hit.toHero&&n.id===hit.id)n.alarm(this.player,9)
       else if(Math.hypot(n.x-this.player.x,n.z-this.player.z)<range&&Math.abs(n.y-this.player.y)<1.7)
         n.alarm(this.player,hit.down?6:3.5)
+      // Further off, half of them stop to see what is going on.
+      else if(this.onBlow&&n.id%2&&Math.hypot(n.x-this.player.x,n.z-this.player.z)<24)n.watch(this.player,4+n.id%5)
     }
   }
   /** Told of every blow, and asked first about whoever is spoken to. */

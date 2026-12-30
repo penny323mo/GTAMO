@@ -1,29 +1,34 @@
 import type {Position} from '../world/types.ts'
 
 export type Line=readonly [who:string,text:string]
-export type Goal='meet'|'ride'|'reach'|'fight'|'pickup'|'lose'|'deliver'
+export type Goal='meet'|'ride'|'reach'|'fight'|'stop'|'pickup'|'lose'|'deliver'
 export type Stage={id:string;goal:Goal;task:string;at?:Position;reach?:number;lines?:readonly Line[]
   /** Where a retry puts the player, and whether a car waits there. */
   from:Position&{yaw:number};car?:boolean}
-export type Failure='busted'|'beaten'|'late'
+export type Failure='busted'|'beaten'|'late'|'lost'
 export const failures:Record<Failure,readonly [title:string,why:string]>={
-  busted:['被捕','警員制服咗你，公文袋充公。'],
+  busted:['被捕','警員制服咗你，單嘢搞唔成。'],
   beaten:['倒下','你畀人打低咗。'],
+  lost:['跟甩','架賊車走甩咗，公文袋冇晒影。'],
   late:['遲到','最後一班船已經開走。']
 }
 /** Seconds to bring the parcel to the pier once the pursuit is over. */
 export const lastBoat=200
-const forecourt={x:-473,z:-272,yaw:.835},depot={x:-575,z:48,yaw:1.57}
+const forecourt={x:-473,z:-272,yaw:.835},depot={x:-567,z:47.4,yaw:1.57}
 export const stages:readonly Stage[]=[
   {id:'meet',goal:'meet',task:'搵阿澄傾偈',at:{x:-462.2,z:-267.2},from:forecourt,car:true,lines:[
     ['阿澄','阿朗！你嚟得啱。我個公文袋喺巴士總站畀人搶咗。'],
     ['阿澄','三個後生仔，仲喺日大馬路嗰邊蒲頭。入面份文件今晚要上船。'],
     ['阿朗','架車借我，我去攞返。']]},
   {id:'ride',goal:'ride',task:'上阿澄架車，或者自己搵一架',from:forecourt,car:true},
-  {id:'depot',goal:'reach',task:'駕車去城市日前地巴士總站',at:{x:-558,z:50},reach:27,from:forecourt,car:true,lines:[
+  {id:'depot',goal:'reach',task:'駕車去城市日前地巴士總站',at:{x:-553,z:47.5},reach:27,from:forecourt,car:true,lines:[
     ['阿朗','就係佢哋。落車同佢哋講清楚。']]},
-  {id:'brawl',goal:'fight',task:'打低三個搶匪',at:{x:-558,z:50},from:depot,car:true,lines:[
-    ['搶匪','喂！你想點呀？']]},
+  {id:'brawl',goal:'fight',task:'打低三個搶匪',at:{x:-553,z:47.5},from:depot,car:true,lines:[
+    ['搶匪','個袋喺大佬度……佢揸緊車走！'],
+    ['阿朗','走唔甩嘅。']]},
+  {id:'chase',goal:'stop',task:'上車追停架賊車',from:depot,car:true,lines:[
+    ['阿朗','停低喇。落車，攞返個袋！']]},
+  {id:'boss',goal:'fight',task:'打低大佬',from:depot,car:true},
   {id:'bag',goal:'pickup',task:'執返公文袋',from:depot,car:true,lines:[
     ['阿朗','到手。有人報咗警，要走喇。']]},
   {id:'heat',goal:'lose',task:'甩開警察',from:depot,car:true,lines:[
@@ -33,7 +38,9 @@ export const stages:readonly Stage[]=[
     ['阿澄','阿朗，多謝晒。人工過咗數畀你。']]}
 ]
 /** Everything the story needs to know about the street this instant. */
-export type Facts=Position&{driving:boolean;met:boolean;rivals:number;bag:boolean;stars:number;busted:boolean;beaten:boolean}
+export type Facts=Position&{driving:boolean;met:boolean;rivals:number;bag:boolean;stars:number;busted:boolean;beaten:boolean
+  /** The car being chased: pulled over, or out of reach. */
+  stopped?:boolean;lost?:boolean}
 export type Outcome={passed:boolean;failure?:Failure;seconds:number;blows:number;damage:number;crimes:number;pay:number;grade:'S'|'A'|'B'|'C'}
 
 /** The courier's evening: one stage at a time, from the first word to the
@@ -57,7 +64,7 @@ export class Mission{
     if(this.status==='running'){
       this.seconds+=dt
       if(this.stage.goal==='deliver')this.left=Math.max(0,this.left-dt)
-      const failure=f.busted?'busted':f.beaten?'beaten':this.left<=0?'late':undefined
+      const failure=f.busted?'busted':f.beaten?'beaten':this.stage.goal==='stop'&&f.lost?'lost':this.left<=0?'late':undefined
       if(failure){this.status='failed';this.failure=failure;return}
     }
     if(!this.done(f))return
@@ -75,6 +82,7 @@ export class Mission{
       case 'ride':return f.driving
       case 'reach':return near
       case 'fight':return f.rivals===0
+      case 'stop':return !!f.stopped
       case 'pickup':return f.bag
       case 'lose':return this.chased&&f.stars===0
       // Nobody hands over a parcel with a patrol car at the kerb.
@@ -93,7 +101,7 @@ export class Mission{
   get outcome():Outcome{
     const passed=this.status==='passed'
     const cost=this.blows*20+Math.round(this.damage*300)+this.crimes*60+this.retries*100
-    const score=100-this.blows*3-this.damage*25-this.crimes*6-this.retries*15-Math.max(0,this.seconds-540)/12
+    const score=100-this.blows*3-this.damage*25-this.crimes*6-this.retries*15-Math.max(0,this.seconds-660)/12
     return {passed,failure:this.failure,seconds:Math.round(this.seconds),blows:this.blows,damage:this.damage,crimes:this.crimes,
       pay:passed?Math.max(200,1200-cost):0,grade:score>=88?'S':score>=70?'A':score>=45?'B':'C'}
   }

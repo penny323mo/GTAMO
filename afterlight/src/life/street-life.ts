@@ -468,7 +468,7 @@ export class StreetLife {
   onOffence?:(kind:Offence)=>void
   private night=0
   private makeCar(c:TrafficCar){
-    if(c instanceof Patrol){
+    if(c instanceof Patrol&&c.livery==='police'){
       const model=createPatrolCar()
       Object.assign(model.root.userData,{role:'traffic-vehicle',id:c.id})
       return model
@@ -566,7 +566,7 @@ export class StreetLife {
     let entry=this.cars.get(c.id)
     if(!entry){
       const model=this.makeCar(c)
-      const person=createPerson({variant:(c.id%8+3)%8,lod:near?'high':'low',figure:c instanceof Patrol?'police-male-05':undefined})
+      const person=createPerson({variant:(c.id%8+3)%8,lod:near?'high':'low',figure:c instanceof Patrol&&c.livery==='police'?'police-male-05':undefined})
       Object.assign(person.root.userData,{role:'driver',id:c.id,variant:(c.id%8+3)%8})
       model.seat.add(person.root)
       entry={model,person,near,last:-Infinity,steer:0}
@@ -653,7 +653,7 @@ export class StreetLife {
     const near=d2<(entry?.near?24*24:19*19)
     entry=this.driverModel(c,near)
     const {model,person}=entry
-    if(c instanceof Patrol){person.root.visible=!c.parkedUp;(model as PatrolCar).beacon(time,c.siren&&!c.wrecked,night)}
+    if(c instanceof Patrol){person.root.visible=!c.parkedUp;if(c.livery==='police')(model as PatrolCar).beacon(time,c.siren&&!c.wrecked,night)}
     const lens=bike&&near?rearScreen(camera):undefined
     if(entry.sight&&entry.sight.screen!==lens){entry.sight.release();entry.sight=undefined}
     if(entry.near!==near){

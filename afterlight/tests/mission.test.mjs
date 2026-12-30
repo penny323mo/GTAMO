@@ -4,12 +4,13 @@ import {Mission,stages,lastBoat,failures} from '../src/life/mission.ts'
 import {Police} from '../src/life/police.ts'
 import {Patrol} from '../src/life/patrol.ts'
 import {Actor} from '../src/life/actor.ts'
-import {Traffic} from '../src/life/traffic.ts'
+import {Getaway} from '../src/life/getaway.ts'
+import {Traffic,Resident} from '../src/life/traffic.ts'
 import {createEncounters} from '../src/life/encounters.ts'
 
 const calm={x:0,z:0,driving:false,met:false,rivals:3,bag:false,stars:0,busted:false,beaten:false}
 /** The facts that complete each kind of stage. */
-const deeds={meet:{met:true},ride:{driving:true},fight:{rivals:0},pickup:{bag:true}}
+const deeds={meet:{met:true},ride:{driving:true},fight:{rivals:0},stop:{stopped:true},pickup:{bag:true}}
 function finish(m){
   const s=m.stage
   if(s.goal==='lose'){m.step(1,{...calm,stars:2});return m.step(1,calm)}
@@ -42,6 +43,12 @@ test('nobody hands over the parcel with the police behind, or from the car',()=>
   assert.equal(m.step(1,{...at,stars:1}),undefined)
   assert.equal(m.step(1,{...at,driving:true}),undefined)
   assert.ok(m.step(1,at))
+})
+test('the ringleader can get away, and only while being chased',()=>{
+  const m=new Mission()
+  m.step(1,{...calm,lost:true});assert.equal(m.status,'offered')
+  while(m.stage.goal!=='stop')finish(m)
+  m.step(1,{...calm,lost:true});assert.equal(m.failure,'lost')
 })
 test('losing the police needs a pursuit first',()=>{
   const m=new Mission();while(m.stage.goal!=='lose')finish(m)
@@ -87,6 +94,34 @@ test('patrol cars never pass through a wall or the suspect on foot',()=>{
     return p.busted
   })
   assert.ok(p.busted)
+})
+test('the getaway car keeps to open ground, tires with a car behind it and stops',()=>{
+  const sim=grid(),me={x:120,y:0,z:118,yaw:0,speed:0,driving:true}
+  const run=new Getaway({traffic:sim,open:(x,_y,z)=>x>-15&&x<255&&z>-15&&z<255,clear:()=>false,damage:()=>0,ram(){}})
+  assert.ok(run.start(me));const from={x:run.car.x,z:run.car.z}
+  let far=0,t=0
+  for(;t<120&&!run.stopped;t+=1/60){
+    const c=run.car,d=Math.hypot(c.x-me.x,c.z-me.z)
+    // A steady driver ten metres behind.
+    if(d>10){me.x+=(c.x-me.x)/d*Math.min(d-10,14/60);me.z+=(c.z-me.z)/d*Math.min(d-10,14/60)}
+    sim.step(1/60,{...me,x:-999,z:-999});run.step(1/60,me);far=Math.max(far,Math.hypot(c.x-from.x,c.z-from.z))
+  }
+  assert.ok(run.stopped,'gives up');assert.ok(t>25&&t<80,'after '+t);assert.ok(far>60,'went only '+far)
+  run.clear();assert.equal(sim.guests.length,0)
+})
+test('a ringleader left alone gets out of reach',()=>{
+  const sim=grid(),run=new Getaway({traffic:sim,open:()=>true,clear:()=>false,damage:()=>0,ram(){}})
+  const me=suspect();assert.ok(run.start(me))
+  const away=suspect({x:900,z:900})
+  for(let i=0;i<600;i++){sim.step(1/60,away);run.step(1/60,away)}
+  assert.ok(run.lost)
+})
+test('onlookers stop, turn to the fight and later walk on',()=>{
+  const plan={id:9,kind:'walk',x:0,z:0,ux:0,uz:1,length:60,min:-1,max:1,score:0},p=new Resident(plan,9,.5)
+  const alone=suspect({x:500,z:500}),go=n=>{for(let i=0;i<n*60;i++)p.advance(1/60,0,alone,[],[p],[])}
+  const z=p.z,at={x:p.x+10,z:p.z};p.watch(at,3);go(1.5)
+  assert.equal(p.z,z);assert.ok(Math.abs(p.yaw-Math.PI/2)<.05);go(4);assert.ok(Math.abs(p.z-z)>1)
+  p.watch(at,9);p.alarm(at,3);go(.5);assert.ok(p.speed>2,'fear comes first')
 })
 test('out of sight long enough, the search ends and the street empties',()=>{
   const sim=grid();let hidden=false

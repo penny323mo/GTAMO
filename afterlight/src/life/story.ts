@@ -6,9 +6,10 @@ import {walkFloor,type Walk} from '../world/walks.ts'
 import type {Point,Position} from '../world/types.ts'
 import {MissionView} from '../ui/mission.ts'
 import {Actor} from './actor.ts'
+import {Getaway} from './getaway.ts'
 import type {DamageImpact} from './encounters.ts'
 import {Mission,failures,lastBoat} from './mission.ts'
-import {Police,type Offence,type Suspect} from './police.ts'
+import {Police,type Offence,type Suspect,type World} from './police.ts'
 import type {Ride} from './player-fleet.ts'
 import type {StreetLife} from './street-life.ts'
 import type {StreetPlay} from './street-play.ts'
@@ -22,14 +23,15 @@ export type Stagehand={
   hold(value:boolean):void
   earn(amount:number):void
 }
-const rivals=[{x:-560,z:49,yaw:-1.2,variant:2},{x:-557,z:50.6,yaw:-1.5,variant:4},{x:-561,z:51.8,yaw:-.9,variant:7}]
-const spare={meet:{x:-459.9,z:-263.2,yaw:2.47},depot:{x:-574,z:51,yaw:1.57},pier:{x:-180,z:144,yaw:1.57}}
+const rivals=[{x:-554,z:47,yaw:-1.2,variant:2},{x:-551.5,z:48.6,yaw:-1.5,variant:4},{x:-555,z:49.6,yaw:-.9,variant:7}]
+const spare={meet:{x:-459.9,z:-263.2,yaw:2.47},depot:{x:-565,z:54.3,yaw:1.57},pier:{x:-180,z:144,yaw:1.57}}
 
 /** Puts the mission and the police on the street, and the player's deeds on
  * record. Nothing here moves the player except a retry they asked for. */
 export class Story{
   readonly mission=new Mission()
   readonly police:Police
+  readonly runner:Getaway
   readonly view=new MissionView()
   private readonly game:Stagehand
   private friend?:Actor
@@ -48,7 +50,7 @@ export class Story{
   constructor(game:Stagehand){
     this.game=game
     const {physics,life}=game
-    this.police=new Police({
+    const street:World={
       get traffic(){return life.traffic},
       floor:(x,z)=>walkFloor(x,z)??0,
       open:(x,y,z)=>physics.isClear(x,y,z,.22),
@@ -58,7 +60,8 @@ export class Story{
       },
       damage:car=>life.damageTo(car.id),
       ram:(car,nx,nz)=>{const d=game.drive;if(d)life.strike(d,car,nx,nz)}
-    })
+    }
+    this.police=new Police(street);this.runner=new Getaway(street)
     this.beam=new Mesh(new CylinderGeometry(1.6,1.6,9,28,1,true),
       new MeshBasicMaterial({color:0xffb24a,transparent:true,opacity:.2,blending:AdditiveBlending,depthWrite:false,side:DoubleSide}))
     this.beam.position.y=4.5
@@ -91,7 +94,7 @@ export class Story{
     const foe=this.gang.find(g=>g.id===hit.id),officer=this.police.officers.find(o=>o.who.id===hit.id)
     if(foe){
       for(const g of this.gang)if(!g.beaten)g.errand='hunt'
-      if(hit.down){foe.beaten=true;foe.errand='leave';this.drop(foe)}
+      if(hit.down){foe.beaten=true;foe.errand='leave';if(this.mission.stage.id==='boss')this.drop(foe)}
     }else if(officer){
       if(hit.down)officer.who.beaten=true
       this.offend('officer')
@@ -118,11 +121,25 @@ export class Story{
       }
       this.provide(spare.meet)
     }
-    if((goal==='reach'||goal==='fight')&&!this.gang.length)for(const [i,r] of rivals.entries()){
+    if((goal==='reach'||mission.stage.id==='brawl')&&!this.gang.length)for(const [i,r] of rivals.entries()){
       const who=new Actor(32_000_000_010+i,r.variant,r,this.room)
       this.gang.push(who);sim.actors.push(who)
     }
+    // Nowhere to pull out from yet: try again on the next frame.
+    if(goal==='stop'&&!this.runner.start(this.me))return
     this.staged=mission.index
+  }
+  /** Whoever a car has run over is no longer among the actors. For the gang
+   * that settles it; a friend is needed again, back at the kerb. */
+  private missing(){
+    const sim=this.game.life.traffic
+    if(!sim)return
+    for(const g of this.gang)if(!g.beaten&&!sim.actors.includes(g)){
+      g.beaten=true
+      if(this.mission.stage.id==='boss')this.drop(g)
+    }
+    for(const o of this.police.officers)if(!sim.actors.includes(o.who))o.who.beaten=true
+    if(this.friend&&!sim.actors.includes(this.friend)){this.friend=undefined;if(this.mission.index<2)this.staged=-1}
   }
   private readonly room=(x:number,y:number,z:number)=>this.game.physics.isClear(x,y,z,.24)
   /** The borrowed car. A retry brings the same one back, repaired. */
@@ -134,6 +151,7 @@ export class Story{
   }
   step(dt:number,view:number){
     const {game,mission,police}=this,me=this.me
+    this.missing()
     this.set()
     this.settled+=dt
     const goal=mission.stage.goal
@@ -141,6 +159,7 @@ export class Story{
       for(const g of this.gang)if(!g.beaten&&Math.hypot(g.x-me.x,g.z-me.z)<(me.driving?9:22))g.errand='hunt'
       this.pressOn(this.gang)
     }
+    if(goal==='stop')this.runner.step(dt,me)
     police.step(dt,me,view)
     // Officers grab first. They only trade blows with someone who hit them.
     if(game.drive){
@@ -150,11 +169,13 @@ export class Story{
     }else this.worn=0
     const bagNear=!!this.bagAt&&!me.driving&&Math.hypot(this.bagAt.x-me.x,this.bagAt.z-me.z)<1.2
     const done=mission.step(dt,{...me,met:this.met,rivals:this.gang.filter(g=>!g.beaten).length,bag:bagNear,
-      stars:police.stars,busted:police.busted,beaten:this.fell})
+      stars:police.stars,busted:police.busted,beaten:this.fell,
+      stopped:this.runner.stopped,lost:this.runner.lost})
     if(done){
       // Words meant for the stage just finished would come too late.
       this.view.hush()
       if(done.lines)this.view.say(done.lines)
+      if(done.goal==='stop')this.boss()
       if(done.goal==='pickup'){this.bagAt=undefined;police.want(2,me)}
       if(done.goal==='meet'&&this.friend)this.friend.post.yaw=-.4
     }
@@ -162,6 +183,18 @@ export class Story{
     else if(police.busted)this.caught()
     this.fell=false
     this.tidy(me)
+  }
+  /** The ringleader climbs out of the stopped car and stands his ground. */
+  private boss(){
+    const c=this.runner.car,sim=this.game.life.traffic
+    if(!c||!sim)return
+    const s=Math.sin(c.yaw),k=Math.cos(c.yaw),y=walkFloor(c.x,c.z)??c.y
+    const spots=[[1.6,.2],[-1.6,.2],[1.6,-1.8],[-1.6,-1.8],[0,3.3],[0,-3.3]].map(([g,f])=>({x:c.x+k*g+s*f,z:c.z-s*g+k*f}))
+    const at=spots.find(p=>this.room(p.x,y,p.z))??spots[0]
+    for(const g of this.gang)sim.take(g)
+    this.gang.length=0
+    const who=new Actor(32_000_000_020,0,{...at,yaw:c.yaw,y},this.room)
+    who.errand='hunt';this.gang.push(who);sim.actors.push(who)
   }
   private pressOn(list:readonly Actor[]){
     const {player,play}=this.game
@@ -181,6 +214,8 @@ export class Story{
     const sim=this.game.life.traffic
     if(!sim)return
     for(const g of [...this.gang])if(g.beaten&&Math.hypot(g.x-me.x,g.z-me.z)>60){sim.take(g);this.gang.splice(this.gang.indexOf(g),1)}
+    const old=this.runner.car
+    if(old&&this.mission.stage.goal!=='stop'&&Math.hypot(old.x-me.x,old.z-me.z)>75)this.runner.clear()
     if(this.friend&&this.mission.index>2&&Math.hypot(this.friend.x-me.x,this.friend.z-me.z)>80){sim.take(this.friend);this.friend=undefined}
   }
   private ended=false
@@ -207,13 +242,16 @@ export class Story{
   private sweep(){
     const sim=this.game.life.traffic
     this.police.clear()
+    this.runner.clear()
     if(sim)for(const g of this.gang)sim.take(g)
     this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.staged=-1;this.ended=false;this.worn=0
     this.game.play.encounters.reset()
   }
   retry(){
     // The parcel lay beside the last man down: that fight is part of the stage.
+    // So does the car the last man was driving, which has to be caught again.
     if(this.mission.stage.goal==='pickup')this.mission.index--
+    if(this.mission.stage.id==='boss')this.mission.index--
     this.sweep()
     // The pursuit starts again with the parcel already in hand.
     const m=this.mission,wanted=m.stage.goal==='lose'
@@ -237,6 +275,7 @@ export class Story{
     if(this.rest||this.mission.status==='passed')return
     const s=this.mission.stage
     if(s.goal==='ride')return this.car&&{x:this.car.motor.x,y:this.car.motor.y+1.9,z:this.car.motor.z}
+    if(s.goal==='stop')return this.runner.car&&{x:this.runner.car.x,y:this.runner.car.y+2.3,z:this.runner.car.z}
     if(s.goal==='pickup')return this.bagAt&&{...this.bagAt,y:this.bagAt.y+.7}
     if(s.goal==='meet'&&this.friend)return {x:this.friend.x,y:this.friend.y+2.15,z:this.friend.z}
     if(s.goal==='fight'){
@@ -264,7 +303,7 @@ export class Story{
     if(this.bagAt)this.bag.position.set(this.bagAt.x,(walkFloor(this.bagAt.x,this.bagAt.z)??0)+.02,this.bagAt.z)
   }
   dispose(){
-    this.police.clear();this.view.dispose();this.props.removeFromParent()
+    this.police.clear();this.runner.clear();this.view.dispose();this.props.removeFromParent()
     this.props.traverse(o=>{if(o instanceof Mesh){o.geometry.dispose();(o.material as MeshBasicMaterial).dispose()}})
   }
 }

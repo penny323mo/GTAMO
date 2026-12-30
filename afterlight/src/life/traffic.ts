@@ -895,6 +895,14 @@ export class Resident implements Pose {
     this.give=clamp(this.give+side-(drift-this.drift),-1.3,1.3);this.drift=drift
     this.place()
   }
+  private gaze?:Position
+  private gazing=0
+  /** Stop and look at what is happening over there. */
+  watch(at:Position,seconds:number){
+    if(this.plan.kind!=='walk'||this.fear>0)return
+    this.gaze={x:at.x,z:at.z};this.gazing=Math.max(this.gazing,seconds)
+  }
+  get watching(){return this.gazing>0&&this.fear<=0}
   get alarmed(){return this.fear>0}
   get browseRemaining(){return this.activity==='browse'?Math.max(0,this.pause):0}
   /** A companion on the same footway has an identity and a place of its own. */
@@ -1074,11 +1082,12 @@ export class Resident implements Pose {
     const x=this.x,z=this.z,wasVisible=this.visible
     if(this.plan.kind==='platform')this.platform(dt,cars,player,parked)
     else if(this.plan.kind==='cross')this.cross(dt,cars,player,time,parked)
-    else this.walk(dt,player,neighbours,parked)
+    else if(this.gazing>0&&this.fear<=0)this.gazing-=dt
+    else{this.gazing=0;this.walk(dt,player,neighbours,parked)}
     const dx=this.x-x,dz=this.z-z
     this.speed=wasVisible?Math.hypot(dx,dz)/dt:0
     this.action=this.speed<.06?'idle':this.speed>2.2?'run':'walk'
-    const target=this.speed>.06?Math.atan2(dx,dz):Math.atan2(this.plan.ux*this.direction,this.plan.uz*this.direction)
+    const target=this.speed>.06?Math.atan2(dx,dz):this.watching&&this.gaze?Math.atan2(this.gaze.x-this.x,this.gaze.z-this.z):Math.atan2(this.plan.ux*this.direction,this.plan.uz*this.direction)
     this.yaw=wrap(this.yaw+clamp(wrap(target-this.yaw),-5.4*dt,5.4*dt))
   }
 }

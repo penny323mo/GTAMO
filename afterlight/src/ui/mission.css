@@ -39,7 +39,7 @@
   #verdict p{margin:3px 0 10px}
 }
 @media(max-width:539.98px) and (orientation:portrait){
-  #quest{left:var(--l);right:var(--r);transform:none;max-width:none;top:calc(var(--t) + var(--pin-extra,0px) + var(--chart) + 76px)}
+  #quest{left:var(--l);right:var(--r);transform:none;max-width:none;top:calc(var(--t) + var(--pin-extra,0px) + var(--chart) + 122px)}
   #quest p{font-size:14px}
   #speech{bottom:calc(var(--b) + 268px);max-width:calc(100vw - var(--l) - var(--r));width:max-content}
 }
