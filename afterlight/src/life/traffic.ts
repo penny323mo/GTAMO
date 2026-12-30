@@ -1,3 +1,4 @@
+import {separation} from '../sim/parking-impact.ts'
 import {displace,recoverable,rejoin,slide,type Knock} from './crash.ts'
 import type {ExitSpace} from './exit-space.ts'
 import {cidadeApproach,cidadeDriver,cidadeGap,cidadeLeg,cidadeLimits,cidadeNext,cidadeNode,cidadePickup,
@@ -273,6 +274,10 @@ export class TrafficCar implements Pose {
   /** Set while a collision has this vehicle off its line. */
   knock?:Knock
   stopId:number|null=null
+  /** Metres still to back away for somebody shut in, then seconds to wait. */
+  retreat=0
+  hold=0
+  pressed=0
   private next=0
   private dwell=0
   private clear=Infinity
@@ -346,6 +351,23 @@ export class TrafficCar implements Pose {
     this.x+=uz*this.shift;this.z-=ux*this.shift
     const spare=Math.max(0,Math.min(boundLeft-this.shift,this.shift-boundRight)-.072)
     this.yaw=wrap(this.yaw+clamp(Math.atan(slope),-spare/body.half,spare/body.half))
+  }
+  /** Whether this driver could back away just now. */
+  get canBack(){const k=this.knock;return !this.free&&(!k||!k.hard&&!k.fallen&&!k.vx&&!k.vz&&!k.spin&&Math.hypot(k.x,k.z)<1.5&&Math.abs(k.yaw)<.25)&&!this.pickup&&!this.dwell&&this.kind!=='bus'&&this.speed<.1&&this.offset>dimensions[this.kind].half+7}
+  /** Back along the lane. False where that would touch somebody. */
+  back(dt:number,parked:readonly ParkedVehicle[],free:(pose:TrafficCar)=>boolean){
+    const by=Math.min(this.retreat,1.8*dt),pose:TrafficCar=Object.assign(Object.create(TrafficCar.prototype),this)
+    if(this.knock)pose.knock={...this.knock}
+    pose.offset-=by;if(pose.knock)rejoin(pose,by)
+    this.lane.place(pose);pose.parkClearance(parked,dt)
+    this.stoppedFor='player'
+    if(!free(pose)){this.speed=0;return false}
+    this.offset-=by;this.distance-=by;this.retreat=Math.max(0,this.retreat-by)
+    if(this.knock)rejoin(this,by)
+    this.lane.place(this);this.parkClearance(parked,dt)
+    this.speed=this.retreat?-1.8:0
+    if(!this.retreat)this.hold=3.5
+    return true
   }
   private replaceOffscreen(dt:number,player:RoadUser,fleet:TrafficCar[]) {
     if(this.lane.loop || this.stoppedFor!=='end' || this.speed>0)return
@@ -2024,6 +2046,45 @@ export class Traffic {
     }
   }
 
+  /** Which way the player is pressing: ahead 1, astern -1. */
+  nudge=0
+  /** A driver standing against the player's car gives it room when the player
+   * leans on the pedal, and asks whoever is behind to do likewise. */
+  private giveWay(car:TrafficCar,dt:number,player:RoadUser,parked:readonly ParkedVehicle[]){
+    if(car.hold>0){car.hold-=dt;car.speed=0;return true}
+    if(!car.retreat){
+      const s=Math.sin(player.yaw)*this.nudge,c=Math.cos(player.yaw)*this.nudge,dx=car.x-player.x,dz=car.z-player.z
+      const mine=vehicleFootprint(player),its=vehicleFootprint(car),along=dx*s+dz*c,turn=car.yaw-player.yaw
+      const cos=Math.abs(Math.cos(turn)),sin=Math.abs(Math.sin(turn))
+      const shut=this.nudge!==0&&player.driving&&Math.abs(player.speed)<.9&&car.canBack&&Math.abs(car.y-player.y)<1.67&&along>0&&
+        along<mine.half+its.half*cos+its.side*sin+1.7&&Math.abs(dx*c-dz*s)<mine.side+its.side*cos+its.half*sin+.1&&
+        Math.sin(car.yaw)*dx+Math.cos(car.yaw)*dz<-1
+      car.pressed=shut?car.pressed+dt:0
+      if(car.pressed<.7)return false
+      car.pressed=0;car.retreat=5
+    }
+    const touches=(pose:TrafficCar,o:TrafficCar|ParkedVehicle,room:number)=>{
+      if(Math.abs(o.y-pose.y)>1.67||Math.hypot(o.x-pose.x,o.z-pose.z)>=Math.hypot(o.x-car.x,o.z-car.z))return false
+      const a=vehicleFootprint(pose),b=vehicleFootprint(o)
+      return separation({x:pose.x,z:pose.z,yaw:pose.yaw,width:a.side*2,depth:a.half*2},{x:o.x,z:o.z,yaw:o.yaw,width:b.side*2,depth:b.half*2})<room
+    }
+    const free=(pose:TrafficCar)=>{
+      for(const o of this.cars)if(o!==car&&touches(pose,o,.45)){
+        if(o.canBack&&!o.retreat&&!o.hold)o.retreat=car.retreat+.3
+        return false
+      }
+      if(parked.some(o=>!o.seated&&touches(pose,o,.2)))return false
+      const body=vehicleFootprint(pose),s=Math.sin(pose.yaw),c=Math.cos(pose.yaw)
+      return !this.people.some(p=>{
+        const dx=p.x-pose.x,dz=p.z-pose.z,v=dx*s+dz*c
+        return Math.abs(p.y-pose.y)<1.67&&v<0&&v>-body.half-1&&Math.abs(dx*c-dz*s)<body.side+.35
+      })
+    }
+    // Shut in at both ends: give up after a while and carry on as usual.
+    if(!car.back(dt,parked,free)&&(car.pressed+=dt)>4){car.pressed=car.retreat=0}
+    return true
+  }
+
   step(dt:number,player:RoadUser) {
     if(!Number.isFinite(dt) || dt<=0)return
     this.focus.x=player.x;this.focus.z=player.z
@@ -2059,6 +2120,7 @@ export class Traffic {
       arbitrate(this.junctions)
       const around=this.around()
       for(const car of [...this.cars]){
+        if(this.openAt&&(!car.knock||car.canBack||car.retreat>0||car.hold>0)&&this.giveWay(car,dt/n,player,around))continue
         if(car.knock&&!car.free&&this.reel(car,dt/n))continue
         car.advance(dt/n,player,this.people,this.cars,around)
       }

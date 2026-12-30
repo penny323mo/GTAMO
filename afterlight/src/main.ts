@@ -611,6 +611,7 @@ class Game {
       this.dynamics==='touring'&&this.drive.kind==='car'):
       {forward:ctrl.forward,right:ctrl.right,brake:ctrl.down('Space')}
     this.braking=!!cmd.brake
+    if(this.life?.traffic)this.life.traffic.nudge=this.drive&&!cmd.brake?Math.sign(cmd.forward??0):0
     if(this.roadDriver)this.roadDriver.wet=this.wet
     for(const {motor} of this.cars){
       if(!lab)motor.wear=enduring
