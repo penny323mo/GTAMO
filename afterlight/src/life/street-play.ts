@@ -79,7 +79,7 @@ export class StreetPlay{
     const take=life.exchange
     const extendedRise=take?.floorRise==='extended'&&take.floorTake===true&&take.floorSupport!==false&&take.floorData===undefined
     const recorded=!!hero.fight
-    if(recorded)this.sound=new StreetSound()
+    if(recorded){this.sound=new StreetSound();life.driversFlee=true}
     this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise:extendedRise&&!recorded,
       ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true}:{}})
     this.encounters.paceOf=id=>this.paces.get(id)

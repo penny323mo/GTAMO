@@ -10,7 +10,7 @@ import {vehicleFootprint,type ParkedVehicle} from './traffic.ts'
 type Person=ReturnType<typeof createPerson>
 type Pedestrian=Vec3&{visible?:boolean}
 type Ground=(x:number,z:number,y:number)=>number|undefined
-const end=driverLocal(1),limit=9.6,radius=.38
+const end=driverLocal(1),limit=9.6,fleeing=70,radius=.38
 
 /** Last frame of the driver's exit in street coordinates, +Z ahead. */
 export function driverExitPoint(car:Vec3&{yaw:number}){
@@ -39,6 +39,9 @@ export class DriverEscape{
   // Frustum loss hides a target without ending its physical lifetime.
   onCamera=true
   downSeconds=170/60
+  /** Run for safety around whatever is in the way, rather than back off in
+   * one line and wait there. */
+  flees=false
   private overlay?:ReturnType<typeof createNpcEncounterPose>
   private lastPose=-Infinity
   x:number;y:number;z:number;yaw:number
@@ -71,7 +74,8 @@ export class DriverEscape{
     return y!==undefined&&Math.abs(y-this.y)<=.14?y:this.y
   }
   update(dt:number,cars:readonly ParkedVehicle[],people:readonly Pedestrian[],player?:Pedestrian|ParkedVehicle){
-    if(!Number.isFinite(dt)||dt<=0||this.distance>=limit)return
+    if(!Number.isFinite(dt)||dt<=0||this.settled)return
+    if(this.flees){this.flee(Math.min(dt,.1),cars,people,player);return}
     // Turn outwards from the rear quarter. At most 8 cm per capsule check,
     // including on a stalled frame. Look a little ahead to prevent creeping
     // into a blocker on repeated attempts to accelerate from rest.
@@ -98,7 +102,46 @@ export class DriverEscape{
       this.speed=speed;left-=tick
     }
   }
-  get settled(){return this.distance>=limit}
+  private flee(dt:number,cars:readonly ParkedVehicle[],people:readonly Pedestrian[],player?:Pedestrian|ParkedVehicle){
+    const from=player??this.car,away=Math.atan2(this.x-from.x,this.z-from.z)
+    const near2=(x:number,z:number,r:number,q:Pedestrian)=>q.visible!==false&&Math.abs(q.y-this.y)<1.86&&(q.x-x)**2+(q.z-z)**2<r*r
+    const others=cars.filter(c=>c!==this.car&&Math.hypot(c.x-this.x,c.z-this.z)<14)
+    const crowd=people.filter(q=>q!==this&&Math.hypot(q.x-this.x,q.z-this.z)<4)
+    const free=(x:number,z:number)=>{
+      const y=this.floor(x,z,this.y)
+      if(y===undefined||!Number.isFinite(y)||Math.abs(y-this.y)>.14)return
+      if(!this.world.isClear(x,y,z,.3)||carBlocks(this.car,x,y,z)||others.some(c=>carBlocks(c,x,y,z))||
+        crowd.some(q=>near2(x,z,.62,q))||player&&('kind'in player?carBlocks(player,x,y,z):near2(x,z,.62,player)))return
+      return y
+    }
+    let best:number|undefined,score=-Infinity
+    for(let i=0;i<24;i++){
+      const yaw=i*Math.PI/12,sx=Math.sin(yaw),sz=Math.cos(yaw)
+      let reach=0,y=0
+      for(const d of [.12,.5,1,1.7,2.6,3.8]){
+        const h=free(this.x+sx*d,this.z+sz*d)
+        if(h===undefined)break
+        reach=d;y=h
+      }
+      if(!reach)continue
+      // Room ahead first, then away from the threat, then a steady line and
+      // the pavement in preference to the carriageway.
+      const value=Math.min(reach,2.6)*1.1+reach*.2+Math.cos(yaw-away)*1.5+Math.cos(yaw-this.yaw)*1.3+(y>.05?.8:0)
+      if(value>score){score=value;best=yaw}
+    }
+    if(best===undefined){this.speed=0;return}
+    const turn=Math.atan2(Math.sin(best-this.yaw),Math.cos(best-this.yaw))
+    this.yaw+=Math.max(-7.5*dt,Math.min(7.5*dt,turn))
+    const pace=(this.distance>fleeing-8?1.5:4.3)*(Math.abs(turn)>.9?.35:1)
+    this.speed+=Math.max(-9*dt,Math.min(6.4*dt,pace-this.speed))
+    const step=this.speed*dt
+    // Turn on the spot while the present heading leads into something.
+    const x=this.x+Math.sin(this.yaw)*step,z=this.z+Math.cos(this.yaw)*step,y=free(x,z)
+    if(y===undefined){this.speed=Math.min(this.speed,.6);return}
+    this.x=x;this.y=y;this.z=z;this.distance+=step
+    if(this.settled)this.speed=0
+  }
+  get settled(){return this.distance>=(this.flees?fleeing:limit)}
   get action(){return this.speed>2.6?'run':this.speed>0?'walk':'idle'}
   draw(time:number,pose?:EncounterPose){
     this.follow()

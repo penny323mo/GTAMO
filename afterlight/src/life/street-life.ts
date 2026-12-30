@@ -320,9 +320,12 @@ export class StreetLife {
     const motor=this.claim(c,e.model,physics)
     motor.door=1
     e.model.root.userData.unoccupied=true
-    this.displaced.add(new DriverEscape(motor,e.person,physics,this.driverFloor,this.exchange))
+    const driver=new DriverEscape(motor,e.person,physics,this.driverFloor,this.exchange)
+    driver.flees=this.driversFlee
+    this.displaced.add(driver)
     return {motor,model:e.model}
   }
+  driversFlee=false
   cancelHail(){
     this.abandonPull()
     this.request?.cancel()
