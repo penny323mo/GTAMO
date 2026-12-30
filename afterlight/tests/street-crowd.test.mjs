@@ -33,3 +33,17 @@ test('the pavements around the player fill up, and nobody appears where the play
  }
  assert.ok(near()>=14,near()+' people nearby');assert.equal(sudden,0)
 })
+test('a wide street in a busy town carries more than a car at a time, and none pop up in view',()=>{
+ const wide=roads.map(r=>r.id===104?{...r,width:14,lanes:4,kind:'primary'}:r)
+ const t=new Traffic({...district,roads:wide},[],new Map(),[],{x:120,z:120},{cars:14,people:56,crossing:0})
+ // Only the street itself can be seen along; blocks hide the rest.
+ const seen=(x,z)=>Math.abs(z-120)<8||Math.abs(x-120)<8
+ t.inSight=seen
+ const me={x:120,y:0,z:126,yaw:0,speed:0,driving:false},known=new Set(t.cars.map(c=>c.id));let near=0,n=0
+ for(let i=0;i<60*120;i++){
+  t.step(1/60,me)
+  for(const c of t.cars)if(!known.has(c.id)){known.add(c.id);assert.ok(Math.hypot(c.x-me.x,c.z-me.z)>=58);assert.ok(!seen(c.x,c.z)||Math.hypot(c.x-me.x,c.z-me.z)>=118,'appeared in view')}
+  if(i>1200){n++;near+=t.cars.filter(c=>Math.abs(c.z-120)<8&&Math.abs(c.x-120)<70).length}
+ }
+ assert.ok(near/n>=.4,'only '+near/n)
+})

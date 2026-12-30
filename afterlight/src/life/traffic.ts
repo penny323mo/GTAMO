@@ -1331,6 +1331,8 @@ export class Traffic {
   private altitude:Elevations=new Map()
   private graph?:StreetNetwork
   private sources:ReturnType<typeof localWays>=[]
+  /** The same streets, wide ones as many times over as they carry traffic. */
+  private flows:ReturnType<typeof localWays>=[]
   private arrivals=0
   private review=0
   private sun?:ReturnType<typeof sunApproach>
@@ -1433,6 +1435,7 @@ export class Traffic {
     // Arrivals may use every street, including those with their own convoy.
     const all=localWays(district,this.focus,new Set()).filter(c=>this.leadsOn(c))
     this.sources=all.length?all:ways
+    this.flows=this.sources.flatMap(c=>Array(c.road.kind==='service'?1:Math.max(2,Math.round(c.road.width/(c.road.oneway?1.7:3.4)))).fill(c))
     for(const c of candidates) {
       if(this.cars.length>=this.room.cars)break
       if(this.transferred.has(c.id))continue
@@ -1831,10 +1834,12 @@ export class Traffic {
     for(const car of [...this.cars]){
       if(car.free)continue
       if(!car.lane.loop&&car.lane.metres-car.offset<routeAhead*.4)changed=this.extend(car)||changed
-      if(car.kind==='bus'||car.lane.loop||car.pickup||Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<leaving)continue
+      if(car.kind==='bus'||car.lane.loop||car.pickup||Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<(this.crowded&&this.inSight?86:leaving))continue
       const stuck=car.speed<.1&&car.stoppedFor==='end'
       const away=(car.x-this.focus.x)*Math.sin(car.yaw)+(car.z-this.focus.z)*Math.cos(car.yaw)>0
-      if(!stuck&&!(away&&Math.hypot(car.x-this.focus.x,car.z-this.focus.z)>reach))continue
+      // Past the next corner and driving off, it is of no more use to a busy street.
+      const gone=this.crowded&&this.inSight?!this.inSight(car.x,car.z):Math.hypot(car.x-this.focus.x,car.z-this.focus.z)>reach
+      if(!stuck&&!(away&&gone))continue
       this.cars.splice(this.cars.indexOf(car),1)
       changed=true
     }
@@ -1865,19 +1870,22 @@ export class Traffic {
       }
     }
   }
+  private get crowded(){return this.room.people>20}
   private arrive(){
-    const list=this.sources
+    const list=this.crowded?this.flows:this.sources
     if(!list.length||!this.district||!this.graph)return false
     let spare:TrafficCar|undefined,best=Infinity
     for(let k=0;k<14;k++){
       const seed=hash(++this.arrivals,97),c=list[seed%list.length]
-      if(this.transferred.has(c.id)||k<10&&this.cars.some(v=>v.roadId===c.road.id))continue
+      if(this.transferred.has(c.id)||k<10&&this.cars.filter(v=>v.roadId===c.road.id).length>=(this.crowded?Math.max(1,c.road.lanes):1))continue
       const lane=localLane(c.road,c.back,this.altitude)
       if(lane.loop)continue
       for(let s=8;s<lane.metres-10;s+=7){
         const p=lane.samples[lane.index(s)],dx=p.x-this.focus.x,dz=p.z-this.focus.z,d=Math.hypot(dx,dz)
         // Inbound traffic only: the new driver is heading for this street.
-        if(d<arriving||d>reach-6||dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw)>-.35*d)continue
+        // Round a corner is as good as far away.
+        const hidden=this.crowded&&!!this.inSight&&d>58&&!this.inSight(p.x,p.z)
+        if(d<arriving&&!hidden||d>reach-6||dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw)>-.35*d)continue
         if(this.cars.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<18))break
         const id=20_000_000_000+hash(c.id,this.arrivals)
         if(this.cars.some(v=>v.id===id||v.slot===id))break
@@ -1892,7 +1900,7 @@ export class Traffic {
         if(near<best){best=near;spare=car}
         break
       }
-      if(best<50)break
+      if(best<(this.crowded?16:50))break
     }
     if(!spare)return false
     spare.speed=spare.limit*.8
