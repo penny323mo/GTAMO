@@ -29977,6 +29977,409 @@
       "confidence": "LIMITED",
       "fullRating": "UNVERIFIED",
       "reason": "B02 and B07 improved for both observers, B06 unobservable and no consensus on acceleration. Do not promote this into an overall score."
+    },
+    {
+      "reviewId": "r42",
+      "evaluated": "2026-12-29T12:53:12.054Z",
+      "previous": 2,
+      "current": 2,
+      "delta": 0,
+      "weight": 5,
+      "items": [
+        {
+          "id": "C06",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        },
+        {
+          "id": "C05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r42/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Both reviewers still saw an abrupt get-up with insufficient weight. No new score."
+    },
+    {
+      "reviewId": "r43",
+      "evaluated": "2026-12-29T12:53:12.014Z",
+      "previous": 6.8,
+      "current": 6.8,
+      "delta": 0,
+      "weight": 14,
+      "items": [
+        {
+          "id": "A03",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "A05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A06",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A07",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "A09",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r43/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Longer full-body C2 playback yielded no consensus. One observer preferred the old trunk weight and the new foot separation."
+    },
+    {
+      "reviewId": "r44",
+      "evaluated": "2026-12-29T13:09:38.165Z",
+      "previous": 6.6,
+      "current": 5.6,
+      "delta": -1,
+      "weight": 14,
+      "items": [
+        {
+          "id": "A03",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.2,
+          "delta": -0.6
+        },
+        {
+          "id": "A05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A06",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A07",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A09",
+          "weight": 2,
+          "previous": 1.2,
+          "current": 0.8,
+          "delta": -0.4
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r44/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "V was no more legible for one reviewer. The other found the longer stop and extra step worse. Retain N."
+    },
+    {
+      "reviewId": "r45",
+      "evaluated": "2026-12-29T13:09:38.219Z",
+      "previous": 2,
+      "current": 2,
+      "delta": 0,
+      "weight": 5,
+      "items": [
+        {
+          "id": "C06",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        },
+        {
+          "id": "C05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r45/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "No visible difference in the final recovery or hit weight in either review. Reject the 170-tick retiming."
+    },
+    {
+      "reviewId": "r46",
+      "evaluated": "2026-12-29T14:41:47.835Z",
+      "previous": 2,
+      "current": 2,
+      "delta": 0,
+      "weight": 5,
+      "items": [
+        {
+          "id": "C06",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0,
+          "withheld": true
+        },
+        {
+          "id": "C05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r46/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "One reviewer saw a braced rise with some foot float. The second saw only a change of duration. No change to C06 under the agreement rule. No perceptible C05 gain."
+    },
+    {
+      "reviewId": "r47",
+      "evaluated": "2026-12-29T14:53:06.031Z",
+      "previous": 5.6,
+      "current": 6.2,
+      "delta": 0.6,
+      "weight": 14,
+      "items": [
+        {
+          "id": "A03",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.8,
+          "delta": 0.6
+        },
+        {
+          "id": "A05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A06",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A07",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "withheld": true
+        },
+        {
+          "id": "A09",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r47/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Both independent reviewers found the sprint release easier to read. Neither saw a reliable shift of body mass. Foot, coordination and idle gains did not reach joint agreement."
+    },
+    {
+      "reviewId": "r48",
+      "evaluated": "2026-12-29T19:44:02.768Z",
+      "previous": 6.8,
+      "current": 6.8,
+      "delta": 0,
+      "weight": 14,
+      "items": [
+        {
+          "id": "A03",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "A05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A06",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0,
+          "withheld": true
+        },
+        {
+          "id": "A07",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "A09",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r48/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "One independent reviewer saw no reliable change. The other preferred the new foot contact but found less torso weight. Keep the stronger ankle bound without promoting a subjective quality gain."
+    },
+    {
+      "reviewId": "r50",
+      "evaluated": "2026-12-29T19:48:15.381Z",
+      "previous": 3.2,
+      "current": 3.2,
+      "delta": 0,
+      "weight": 11,
+      "items": [
+        {
+          "id": "B03",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "B04",
+          "weight": 3,
+          "previous": 0,
+          "current": 0,
+          "delta": 0,
+          "status": "UNVERIFIED"
+        },
+        {
+          "id": "B07",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        },
+        {
+          "id": "B09",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r50/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "The 8 px correction is smaller under matched input, but neither reviewer could see a handling quality difference in this mostly straight route. Grip is not verified."
+    },
+    {
+      "reviewId": "r51",
+      "evaluated": "2026-12-29T19:52:40.467Z",
+      "previous": 2.6,
+      "current": 2.6,
+      "delta": 0,
+      "weight": 5,
+      "items": [
+        {
+          "id": "C05",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.8,
+          "delta": 0
+        },
+        {
+          "id": "C06",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r51/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "The same material point at the heel moves less before lift. No joint agreement on a visible quality improvement to impacts or transitions."
+    },
+    {
+      "reviewId": "r52",
+      "evaluated": "2026-12-29T19:58:47.093Z",
+      "previous": 6.2,
+      "current": 5.6,
+      "delta": -0.6,
+      "weight": 14,
+      "items": [
+        {
+          "id": "A03",
+          "weight": 3,
+          "previous": 1.8,
+          "current": 1.2,
+          "delta": -0.6
+        },
+        {
+          "id": "A05",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A06",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A07",
+          "weight": 3,
+          "previous": 1.2,
+          "current": 1.2,
+          "delta": 0
+        },
+        {
+          "id": "A09",
+          "weight": 2,
+          "previous": 0.8,
+          "current": 0.8,
+          "delta": 0
+        }
+      ],
+      "evidence": "evidence/gameplay-quality/r52/probe.json",
+      "confidence": "LIMITED",
+      "fullRating": "UNVERIFIED",
+      "reason": "Independent opinions on upper body coordination conflict. One reviewer preferred the previous extra step, and both still see skate. Keep the current walking and running profile in the published game."
     }
   ]
 }

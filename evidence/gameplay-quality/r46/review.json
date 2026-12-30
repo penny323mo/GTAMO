@@ -1,0 +1,106 @@
+{
+  "focal60rise": {
+    "labels": {
+      "L": {
+        "trial": "standNow57",
+        "sha": "8391e6ddaffcd715e45b3745bf3ba0d3296fc626f4366fa5d10893984b306e7a",
+        "build": "22c6cb335129518b58d6"
+      },
+      "V": {
+        "trial": "standFlow60",
+        "sha": "5cb3765983c9c3e1c41d1f62f40b8c787f5f5d68ae834ccff13a2ffc57efe14e",
+        "build": "5ae21d49cd73ed8ecbb2"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 38.44,
+        "rate": 1,
+        "total": 961,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 38.48,
+        "rate": 1,
+        "total": 962,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "focal61",
+      "labels": [
+        "L",
+        "V"
+      ],
+      "rows": {
+        "C06": [
+          2,
+          3,
+          "16–19 秒倒地相近；約 19.2–19.6 秒，L 由坐姿急跳直立，V 多了撐起、失衡到站穩的過渡。"
+        ],
+        "C05": [
+          2,
+          2,
+          "約 8 秒及 16.4 秒的受擊方向可讀，但兩版後仰、倒地都偏突然，重量感相近。"
+        ]
+      },
+      "defects": [
+        "V 起身時腳部有短暫滑移、懸浮感。",
+        "兩版站起後直接回到閒置姿態，缺少戒備恢復。"
+      ],
+      "preference": "V，僅 C06 有窄幅改善；C05 無可確認增益。",
+      "player_notice": "玩家在第二名對手於捲閘前約 19.2–19.6 秒起身時會看到 V 的過渡；同一段亦會看到腳部滑移。兩次命中的觀感未見明顯差別。"
+    }
+  },
+  "rain60rise": {
+    "labels": {
+      "D": {
+        "trial": "standFlow60",
+        "sha": "5cb3765983c9c3e1c41d1f62f40b8c787f5f5d68ae834ccff13a2ffc57efe14e",
+        "build": "5ae21d49cd73ed8ecbb2"
+      },
+      "A": {
+        "trial": "standNow57",
+        "sha": "8391e6ddaffcd715e45b3745bf3ba0d3296fc626f4366fa5d10893984b306e7a",
+        "build": "22c6cb335129518b58d6"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 38.48,
+        "rate": 1,
+        "total": 962,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 38.44,
+        "rate": 1,
+        "total": 961,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "rain61",
+      "labels": [
+        "D",
+        "A"
+      ],
+      "rows": {
+        "C06": [
+          3,
+          3,
+          "16–18.75s：兩邊均被踢後滑跌、躺地、坐起再站立；A 約早 0.25 秒站直，但動作仍偏僵硬。"
+        ],
+        "C05": [
+          2,
+          2,
+          "4.5–8.25s 及 13.25–16.5s：打擊方向可讀；拳擊缺乏重心轉移，踢倒後滑行感明顯。未見清晰質量差距。"
+        ]
+      }
+    }
+  }
+}

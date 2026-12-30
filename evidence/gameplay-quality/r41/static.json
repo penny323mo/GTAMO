@@ -1,0 +1,86 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "video": {
+    "trial": "post57",
+    "build": "d779bdfa70ffa572aea4",
+    "started": "2026-12-29T12:45:44.911Z",
+    "script": "ffd349fd56c000cbf1d0f50c068bb9fe02e24bd323cab42b1905b70f6758d4f8",
+    "video": "afterlight/output/gameplay-quality/round-41/crash.mp4",
+    "sha256": "942cf503293ba5225c0bdc484e0a7126d77fb9bceb2374500bc5872b12c62093",
+    "seconds": 59.28,
+    "inputs": 129,
+    "backend": [
+      "WebGL2"
+    ],
+    "frameSamples": 3333,
+    "observedFps": 60.01,
+    "ms": {
+      "median": 16.7,
+      "p95": 18.1,
+      "p99": 18.7,
+      "max": 28.9
+    },
+    "action": "crash"
+  },
+  "played": [
+    {
+      "file": "post57/crash.mp4",
+      "seconds": 59.28,
+      "rate": 1,
+      "total": 1482,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "pages": {
+    "build": "d779bdfa70ffa572aea4",
+    "version": "0.2.0",
+    "root": "https://penny323mo.github.io/GTAMO-play/game/",
+    "eng": "webkit",
+    "device": false,
+    "redirects": [
+      "/GTAMO-play/game/",
+      "/GTAMO-play/game/play/d779bdfa70ffa572aea4/",
+      "/GTAMO-play/game/",
+      "/GTAMO-play/game/"
+    ],
+    "errors": [],
+    "http": [],
+    "checked": 65,
+    "bookmark": "https://penny323mo.github.io/GTAMO-play/game/",
+    "resolvedBase": "https://penny323mo.github.io/GTAMO-play/game/play/d779bdfa70ffa572aea4/",
+    "release": "v0.2.0 · d779bdfa",
+    "stamp": "更新 2026/12/29 20:36",
+    "street": "羅馬街Rua de Roma",
+    "passed": true
+  },
+  "sourceCommit": "bb076762eef29e46dda6ff599f32ae4e2e34c2c0",
+  "pagesCommit": "5f37aa0483b2f58a2d7fd1604411102cb65a7cab",
+  "scenario": "Drive the released Pages bytes on a local host. Real street start, B1 bay, no action injection. Move through the clear lane to the fixed column with real controls. The first outbound segment uses a keyboard and the rest includes touchscreen gestures. No edits to position, camera, clock, damage or NPC traffic.",
+  "command": "ENGINE=chromium BACKEND=webgl RECORD=1 RUNOUT=1 YIELD_UNTIL=38 POST_IMPACT=1 node tools/hero/street-controls.mjs dist OUTPUT crash",
+  "firstContact": {
+    "age": 51.83333333333167,
+    "frame": 3111,
+    "priorKmh": 69.3983,
+    "x": 139.785511771218,
+    "z": 1.0598738785113264,
+    "damage": 1,
+    "trafficHits": 0
+  },
+  "stopSeconds": 0.4,
+  "brake": 52.38333333333164,
+  "reverse": {
+    "age": 54.199999999998205,
+    "gear": "R",
+    "speed": -2.1905152997861537
+  },
+  "distance": 2.2279,
+  "neutral": "N",
+  "drive": {
+    "age": 55.49999999999813,
+    "gear": "D",
+    "speed": 2.728831100367657,
+    "distance": 1.0134
+  },
+  "limits": "Specific full-loss street recovery with the original assertions. Earlier glancing and traffic runs still failed the total-loss precondition. No owner or physical device acceptance. No new score."
+}

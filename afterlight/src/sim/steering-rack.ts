@@ -38,13 +38,17 @@ function capacity(b:AxleBody,shaft:Shaft,mu:number,front:boolean){
  * for the front tyre slip that supplies the missing turning moment. Only
  * the road wheel angle changes. The ordinary tyre forces still accelerate
  * and turn the car, subject to the existing friction circles and sweeps. */
-export function rackSteering(b:AxleBody,max:number,cmd:DriverInput,h:number,mu:number,shaft:Shaft){
+export function rackSteering(b:AxleBody,max:number,cmd:DriverInput,h:number,mu:number,shaft:Shaft,precision=false){
   const right=cmd.right??0
   const {u,base,steer}=b
   const mechanical=stickSteering('car',base,max,u,steer,right,h)
   if(u<1.6||shaft.handbrake||b.sprung?.lever)return mechanical
   const level=clamp((Math.abs(right)-.06)/.94,0,1)
-  if(!level&&(!steer||b.normalImpulse||b.contact?.diagnostics.phase!=='free'))return mechanical
+  // A rack can land on exactly zero between two fixed steps while the
+  // chassis still carries yaw. Keep the free-running correction available.
+  const free=!b.normalImpulse&&b.contact?.diagnostics.phase==='free'
+  const assist=precision&&free&&u>7&&!shaft.braking&&!b.exchange?.recovering
+  if(!level&&(!free||!steer&&(!assist||Math.abs(b.r)<.018)))return mechanical
   // The low-speed solver relaxes slip towards rolling geometry. Preserve
   // mechanical lock and digital parking manoeuvres in this range.
   const road=clamp((u-3.6)/2.5,0,1)
@@ -69,9 +73,23 @@ export function rackSteering(b:AxleBody,max:number,cmd:DriverInput,h:number,mu:n
   }
   goal=clamp(goal,-limit,limit)
   const unwinding=steer*goal<0||Math.abs(goal)<Math.abs(steer)
-  const response=1-Math.exp(-h/(unwinding?.018+.004*road:.067-.033*road))
+  // Grip limits the lock we can use. It need not slow the return of a
+  // loaded rack to centre. Spend the extra travel on the old turn only.
+  const unload=assist&&unwinding&&steer*b.r>0&&rate>0?
+    clamp((u-7)/1.5,0,1)*clamp((Math.abs(b.r)/rate-.26)/.36,0,1)*
+    clamp(1+right*Math.sign(b.r)/.65,0,1):0
+  const response=1-Math.exp(-h/(unwinding?.018+.004*road-.009*unload:.067-.033*road))
   const target=Math.abs(goal-steer)<.001?goal:steer+(goal-steer)*response
   const speed=unwinding?Math.max(limit,Math.abs(steer))/.078:limit*3.2+Math.abs(steer)*5.6
-  const next=approach(steer,target,speed*h)
+  // Ease into the faster return while the front tyres are still
+  // providing a large lateral force. Do not accelerate into the next bend.
+  let bonus=0
+  if(unload){
+    const slip=(steer-Math.atan2(b.v+b.r*b.front,u))*Math.sign(steer)
+    const loaded=clamp(slip*axleTyres[0].stiffness/Math.max(1,front),0,1)
+    bonus=unload*(1-.5*loaded)*Math.max(0,Math.min(speed*.6,max/.078-speed))
+  }
+  const clear=bonus?Math.min(h,Math.abs(steer)/(speed+bonus)):0
+  const next=approach(steer,target,speed*h+bonus*clear)
   return mechanical+blend*(next-mechanical)
 }

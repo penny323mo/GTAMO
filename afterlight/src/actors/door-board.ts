@@ -79,11 +79,11 @@ export class DoorBoard{
   // Keep the old collision index (including the parked car) and the
   // outstanding drag for the brief approach. Do not steer with this camera.
   continueSwipe(chase:ChaseCamera,camera:PerspectiveCamera,focus:Vector3,p:Walker&{ground:number},
-    look:{yaw:number;pitch:number},scale:number,items:readonly Obstacle[]){
+    look:{yaw:number;pitch:number;dragOrigin?:number;visibleYaw?:number},scale:number,items:readonly Obstacle[]){
     if(!this.bay||!this.motion||!chase.safe)return false
     const lens=camera.clone(),at=focus.clone()
     const anchor={x:p.x,y:p.y,z:p.z,ground:p.ground,yaw:p.yaw}
-    const error=()=>Math.abs(angle(Math.atan2(at.x-lens.position.x,at.z-lens.position.z)-look.yaw))
+    const error=()=>Math.abs(chase.pendingTurn(look,Math.atan2(at.x-lens.position.x,at.z-lens.position.z)))
     if(error()<.012)return false
     this.view=null
     this.swipe=(dt:number)=>{

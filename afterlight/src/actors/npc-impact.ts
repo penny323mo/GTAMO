@@ -96,7 +96,41 @@ export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
     return h!=null&&Number.isFinite(h)?(h-pos.y)/frame.scale.y:0
   }
 
+  const pulse=new Quaternion()
+  // Preserve a new recoil relative to the ongoing lift, before floor
+  // and wall constraints. The hip and legs keep the loaded stance.
+  // The head turns immediately. Split spine and chest rotation over
+  // the two poses so the rising and recoiling arcs do not add a snap.
+  function flinch(bone:Bone,target:Quaternion){
+    const item=saved.find(item=>item.bone===bone)!
+    // A side hit can turn the spine almost half a radian over the
+    // rise. Limit its additive part smoothly to .18 rad per joint.
+    const share=bone===head?1:.5/Math.hypot(1,item.base.angleTo(item.written)/.36)
+    q.copy(item.base).slerp(item.written,share)
+    target.multiply(pulse.copy(item.base).invert().multiply(q))
+  }
+  function drawFloor(t:number,u:number,long:boolean,ground?:GroundSample,hit=false){
+    if(!floorTake.sample)return
+    // A thrown object can interrupt the last loaded step. Retain the
+    // pre-impact base when the new flinch has already written the joints.
+    if(!applied){
+      for(const item of saved)item.base.copy(item.bone.quaternion)
+      start.copy(hip.position)
+    }
+    if(!floorTake.sample(t,u,floor,ground,long,hit&&applied?flinch:undefined))return
+    const angle=floorTake.angle(t,u)
+    fallen.center.set(-.36*Math.sin(angle),.79,-.36*Math.cos(angle)).add(floorTake.offset)
+    frame.boundingSphere=fallen
+    last.copy(hip.position)
+    for(const item of saved)item.written.copy(item.bone.quaternion)
+    applied=true
+  }
   function apply(dt:number,p?:EncounterPose,carry?:EncounterCarry,ground?:GroundSample){
+    const result=render(dt,p,carry,ground)
+    if(!carry&&p?.riseTick!==undefined)drawFloor(1,clamp((p.riseTick-110)/90),true,ground,p.action==='hit')
+    return result
+  }
+  function render(dt:number,p?:EncounterPose,carry?:EncounterCarry,ground?:GroundSample){
     restore();response?.restore()
     const rebound=takeRebound(frame)
     if(carry||p?.action!=='hit'||p.recoil!==undefined||p.phase<lastHit)prop=undefined
@@ -104,7 +138,7 @@ export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
     lastHit=p?.action==='hit'?p.phase:-1
     const prior=previous
     previous=carry?undefined:p
-    if(previous?.action!=='down'){entering=false;floorTake.reset?.()}
+    if(previous?.action!=='down'){entering=false;if(previous?.riseTick===undefined)floorTake.reset?.()}
     if(carry||!p||p.action!=='hit'&&p.action!=='down'){
       recoilTime=-1
       const value=normal.apply(dt,p,carry)
@@ -150,18 +184,7 @@ export function createNpcEncounterPose(actor:Body,options?:NpcImpactOptions){
     const u=cover?clamp((recoilTime-contactTicks)/(contactTicks/p.activeEnd-contactTicks)):
       p.stage==='recovery'?clamp(p.stagePhase):0
     response?.apply(dt,p,t,u)
-    if(down&&floorTake.sample){
-      for(const item of saved)item.base.copy(item.bone.quaternion)
-      start.copy(hip.position)
-      if(!floorTake.sample(t,u,floor,ground))return
-      const angle=floorTake.angle(t,u)
-      fallen.center.set(-.36*Math.sin(angle),.79,-.36*Math.cos(angle)).add(floorTake.offset)
-      frame.boundingSphere=fallen
-      last.copy(hip.position)
-      for(const item of saved)item.written.copy(item.bone.quaternion)
-      applied=true
-      return
-    }
+    if(down&&floorTake.sample)return drawFloor(t,u,p.activeEnd===110/200,ground)
     // Keep the actual contact pose while the normal layer releases its
     // guard. Blending toward its moving arms here drops both wrists to
     // the waist only to lift them back to the chest as the fall takes over.

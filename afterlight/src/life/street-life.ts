@@ -33,7 +33,7 @@ import { Traffic,vehicleFootprint,type Encounters,type ParkedVehicle,type Street
 type View=Position & {district:District;altitude:Elevations}
 type Person=ReturnType<typeof createPerson>
 type Vehicle=ReturnType<typeof createVehicle>
-type Reactions=Encounters&{turns?:DuelTurns;npcPose?:(id:number)=>EncounterPose|undefined;hud?:{targetId?:number;locked?:boolean}}
+type Reactions=Encounters&{turns?:DuelTurns;npcDrawPose?:(who:Resident)=>EncounterPose|undefined;npcPose?:(id:number)=>EncounterPose|undefined;hud?:{targetId?:number;locked?:boolean}}
 type WalkerModel={
   person:Person;variant:number;high:boolean;last:number;action:string
   stumble?:number;facing?:number;speed?:number;crossing?:boolean;held?:boolean
@@ -477,8 +477,9 @@ export class StreetLife {
     const ground=this.floor?.(p),height=ground?.(p.x,p.z)??p.y
     // Re-solve the feet at a material seam even on a throttled distant rig.
     const changed=height!==root.position.y
-    const response=this.heldBy?.npcPose?.(p.id),hit=response?.action==='hit'
-    const facing=this.heldBy?.turns?.other(p)??response?.yaw??p.yaw,poseTime=time+p.id%223*.042
+    const game=this.heldBy,response=game?.npcDrawPose?game.npcDrawPose(p):game?.npcPose?.(p.id)
+    const hit=response?.action==='hit',poseTime=time+p.id%223*.042
+    const facing=game?.turns?.other(p)??response?.yaw??p.yaw
     // A 120 Hz display can present a single 60 Hz tick twice. Solving
     // again would replace the measured stride displacement with zero.
     const crossing=p.crossingId!==undefined

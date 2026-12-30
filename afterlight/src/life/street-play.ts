@@ -56,7 +56,9 @@ export class StreetPlay{
     this.sight=withTrafficSight(street,()=>this.fleet?.roadVehicles)
     const actor=(id:number)=>life.residentModel(id)
     this.blood=new BloodSpray(scene,hero,actor,this.sight,walkFloor,surfaceMarks?new ClothContact(scene,actor,finish):undefined,surfaceMarks?'surface':'bone')
-    this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:this.blood.emit})
+    const take=life.exchange
+    const extendedRise=take?.floorRise==='extended'&&take.floorTake===true&&take.floorSupport!==false&&take.floorData===undefined
+    this.encounters=createEncounters({physics:this.sight,kickScale:()=>hero.root.scale.y,onDamage:this.blood.emit,extendedRise})
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,
       impactSkin:id=>{

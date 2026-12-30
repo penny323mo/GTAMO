@@ -7,6 +7,7 @@ import type {PersonState} from './person.ts'
 import type {Joint,Leg} from './humanoid.ts'
 import type {PivotMotion} from './pivot-motion.ts'
 import type {PlayerCapture} from './player-capture.ts'
+import type {StrideStop} from '../sim/stride-stop.ts'
 
 type Side='L'|'R'
 type Put=(j:Joint,q:Quaternion)=>void
@@ -289,7 +290,12 @@ class Contact {
   gatherError=0
   brakeGather=false
   private loweringBrake=false
-  private get guided(){return this.brakeGather||this.loweringBrake}
+  private catchOrigin=new Vector3()
+  private catchEvent?:StrideStop
+  private departed=0
+  private toeOff=false
+  private catching=false
+  private get guided(){return this.brakeGather||this.loweringBrake||this.catching}
   resetGather(){
     this.gatherUntil=-Infinity
     this.loweringBrake=this.brakeGather=false
@@ -297,7 +303,7 @@ class Contact {
   lastPatch?:Marker
   touch=0
   leave=0
-  plan(m:Motion,recorded:boolean,walking:boolean,racing:Gait,rolling:boolean){
+  plan(m:Motion,recorded:boolean,walking:boolean,racing:Gait,rolling:boolean,bracing:boolean){
     const a=this.leg,s=a.side,body=m.yaw
     this.transverse.set(a.s*Math.cos(m.yawOffset),0,-a.s*Math.sin(m.yawOffset))
     this.releasedAcross=false;this.settle=0
@@ -346,11 +352,39 @@ class Contact {
         prior.applyAxisAngle(up,-frameYaw(m)).sub(now)
         span=Math.hypot(p.x+prior.x-this.base.x,p.z+prior.z-this.base.z)
       }
-      this.releasedAcross=lateral<.021/m.scale.x||span>.52
+      // At the end of a hard stop the knee flexes enough to carry
+      // a trailing shoe beyond the ordinary running stride. Release it
+      // only when the actual chain can no longer reach its tread.
+      const planted=bracing&&span>.52&&p.distanceTo(this.base)<a.thighLength+a.shinLength-.00025
+      this.releasedAcross=lateral<.021/m.scale.x||span>.52&&!planted
       if(this.releasedAcross||!m.standing&&m.runMix>.10&&m.time-this.acquired>.10&&(error>.30||Math.abs(wrap(body-this.startYaw))>1.12)){
         this.load=this.catchStep=false;this.blocked=!idle;this.lastBreak=m.time
       }
     }
+  }
+  // The recording carries the swing heel well past the in-game stop.
+  // Preserve the take's bend plane and sole rotation. Only redirect the
+  // unloaded shoe, from its last world position to the new support patch.
+  private swingToCatch(m:Motion,state:PersonState,event:StrideStop){
+    if(this.catchEvent!==event){
+      this.catchEvent=event
+      this.catchOrigin.copy(this.previous)
+      this.departed=Math.max(0,event.age-m.elapsed)
+      // A planted toe leaves from rest. Only carry the approach velocity
+      // of a foot that was already swinging at the instant of release.
+      this.toeOff=m[this.leg.side].previousLift*m.scale.y<.008
+    }
+    const from=local(this.projected,this.catchOrigin,m)
+    const t=event.approach(this.departed), weight=smooth(t)+(this.toeOff?0:.75)*t*(1-t)**2
+    const ahead=temp.set(Math.sin(m.yawOffset),0,Math.cos(m.yawOffset))
+    const goal=this.hip.dot(ahead)+(.115+Math.min(.35,m.speed*m.speed/60))/m.scale.z
+    const forward=blend(from.dot(ahead),goal,weight)
+    this.ankle.addScaledVector(ahead,forward-this.ankle.dot(ahead))
+    const y=from.y
+    const patch=this.support(m,state)
+    this.ankle.y=blend(Math.max(y,this.floor),this.floor,smooth(t))+.034*Math.sin(Math.PI*t)**2/m.scale.y
+    this.catching=true
+    return patch
   }
   brakeLanding(m:Motion){
     if(this.held&&this.wasLoaded)return
@@ -484,6 +518,12 @@ class Contact {
       this.recoveryUntil=m.time+.1
       this.footSpeed=clip==='CMUStartRun'||clip==='CMUStopRun'?12:clip==='CMUPivot'?4.6:6.3
     }
+    if(player.brakeCarry||m.standing&&player.brakeRecovery){
+      // A take change can put the free ankle several shoe lengths away.
+      // Recover the arc before allowing a normal sprint swing.
+      this.recoveryUntil=m.time+.05
+      this.footSpeed=m.moving?blend(3,12,1-player.brakeCarry):3
+    }
     if(player.anchor?.pivotSprint){
       // The inside foot must reach the running heel strike before the
       // centre passes it. A walking recovery cap is slower than this swing.
@@ -521,7 +561,7 @@ class Contact {
       this.acquired=m.time
       this.startYaw=m.yaw
     }
-    const lowering=this.loweringBrake&&player.finishingBrake&&this.load
+    const lowering=this.loweringBrake&&(player.finishingBrake||player.brakeCarry)&&this.load
     if(!lowering&&this.load&&(!wasLoaded||swivel)){
       const across=temp.set(1,0,0).applyQuaternion(this.foot)
       this.entry=Math.atan2(-across.z,across.x)+frameYaw(m)
@@ -590,7 +630,7 @@ class Contact {
     const sprintRelease=player.racing&&m.running&&run>.72&&!this.load&&m.time>=m.pivotUntil&&
       (wasLoaded||m.time<this.released+this.duration)
     const bendRelease=player.contactGraph&&player.clip.startsWith('Curve')&&m.runMix<.05
-    if(player.loadedSteps&&m.elapsed&&(player.anchor?.kind==='reverse'||player.rolledSteps&&m.moving||sprintRelease||bendRelease||player.clip.startsWith('CMUSt')||m.time<this.recoveryUntil)){
+    if(player.loadedSteps&&m.elapsed&&(player.brakeRecovery||player.anchor?.kind==='reverse'||player.rolledSteps&&m.moving||sprintRelease||bendRelease||player.clip.startsWith('CMUSt')||player.clip==='CMUBrake143'||m.time<this.recoveryUntil)){
       // Release the heel under the actual leg instead of changing sole
       // angle by an entire key on the very first airborne sample.
       const rate=(rolling||player.anchor?.kind==='reverse'?18:player.pivot?.active||player.pivot?.settling?20:turningLaunch?Math.max(10,Math.abs(m.turnRate)):player.clip.endsWith('Run')||m.running?15:10)*m.elapsed
@@ -629,7 +669,7 @@ class Contact {
       // During a recorded cut the sole has already turned away from the
       // original flat heading. Add just the missing pitch about the current
       // tread. Restoring the entry yaw here moves the ankle around the toe.
-      patch=this.stepReach(m,state,patch,launch||bendRelease||player.rolledSteps,player.rolledSteps)
+      patch=this.stepReach(m,state,patch,launch||bendRelease||player.rolledSteps,player.rolledSteps||player.brakeRecovery)
     }else this.rocker=0
     if(this.brakeGather){
       if(wasLoaded)this.residual.copy(this.previous)
@@ -651,6 +691,9 @@ class Contact {
       this.released=gap>.075||m.standing?m.time-m.elapsed:-Infinity
       this.duration=m.standing?.107:clamp(gap/5,.055,.120)
     }
+    // A stop already warps the free ankle from its last grounded
+    // position. Do not also apply the previous stride's release offset.
+    if(this.catching&&player.clip==='CMUBrake143'&&this.load&&!wasLoaded)this.released=-Infinity
     const release=(m.time-this.released)/this.duration
     if(release<1){
       const w=1-smooth(release)
@@ -709,11 +752,15 @@ class Contact {
       }
     }
     if(lowering||this.brakeGather||projected||this.held||this.catchStep||clearance>0||state.clearance||release<1)patch=this.support(m,state)
+    const shoe=player.catchShoe(a.side)
+    this.catching=false
+    if(shoe&&!this.load)patch=this.swingToCatch(m,state,shoe)
+    else this.catchEvent=undefined
     this.lastPatch=patch
     if(this.brakeGather)this.ankle.y=this.floor+.034*Math.sin(Math.PI*(this.gatherUntil-m.time)/brakeGatherTime)**2/m.scale.y
     if(this.load)this.ankle.y=this.floor
     this.loweringBrake=false
-    if(player.finishingBrake&&this.load&&!wasLoaded){
+    if((player.finishingBrake||player.brakeCarry)&&this.load&&!wasLoaded){
       // Descend to the new patch at a bounded speed. Until then the
       // opposite shoe stays loaded and this one has no contact.
       const lower=(this.previous.y-m.root.y-1.28*m.elapsed)/m.scale.y
@@ -778,8 +825,19 @@ class Contact {
         const prior=(this.previous.y-m.root.y)/m.scale.y,span=this.footSpeed*.6*m.elapsed/m.scale.y
         this.ankle.y=Math.max(clear,clamp(this.ankle.y,prior-span,prior+span))
       }
+      // The other foot may still be airborne at release. Spend the
+      // remaining approach descending, not the last render tick alone.
+      const front=player.frontApproach(a.side)
+      if(front&&dt){
+        const left=Math.max(0,.05-front.age)
+        this.ankle.y=Math.min(this.ankle.y,this.floor+m[a.side].previousLift*left/(left+dt))
+      }
       if(this.ankle.y-this.raw.y>1e-6)this.reason='clearance'
     }
+    this.write(m,put,player)
+  }
+  write(m:Motion,put:Put,player:PlayerCapture){
+    const a=this.leg,f=m[a.side]
     // A free leg is copied literally. The support solve rotates the
     // captured bend plane onto the corrected ankle vector, retaining roll.
     const delta=this.ankle.distanceTo(this.raw)
@@ -1050,18 +1108,98 @@ export class AuthorGround {
       f.catchStep=f.blocked=f.locked=f.load=f.held=false
     }
   }
+  private readonly brakeOffset=new Vector3()
+  private readonly departing=new Vector3()
+  private readonly brakeEntry=new Vector3()
+  private readonly brakeCarry=new Vector3()
+  private registerBrake(m:Motion,state:PersonState,hip:Vector3,pelvis:Quaternion,put:Put,player:PlayerCapture){
+    const cue=player.directBrake!
+    const age=m.time-cue.start,enter=age-m.elapsed<.2-1e-6
+    const [first,second]=cue.mirror?this.feet:[this.feet[1],this.feet[0]]
+    if(enter){
+      this.departing.copy(first.previous)
+      this.brakeEntry.copy(this.brakeCarry).applyAxisAngle(up,-frameYaw(m)).divide(m.scale)
+      this.reachDrop=0
+    }
+    for(const f of this.feet){
+      f.source(hip,pelvis)
+      if(enter){
+        const edge=temp.set(1,0,0).applyQuaternion(f.priorFoot)
+        f.entry=Math.atan2(-edge.z,edge.x)
+      }
+      f.flat.setFromAxisAngle(up,f.entry-frameYaw(m))
+      // A rolling or airborne sole can still be pitched at transfer.
+      // Rotate through the remaining angle before advertising a flat lock.
+      turn.setFromAxisAngle(up,-frameYaw(m))
+      f.foot.copy(f.priorFoot).premultiply(turn).rotateTowards(f.flat,6*m.elapsed)
+      f.toes.copy(f.priorToe).premultiply(turn).rotateTowards(f.flat,6*m.elapsed)
+      f.lastPatch=f.support(m,state)
+      f.offset(f.contactPoint,f.lastPatch,f.foot,f.toes)
+    }
+    // Register the complete pose on the lead shoe. Re-anchor to the
+    // returning shoe at 127_20 frame 174. No joint is re-solved between
+    // the handoffs; the common translation belongs to the skin alone.
+    const landing=age>=.6-1e-6||age>.55&&first.gap<=second.gap
+    const anchor=landing?first:second
+    const shift=this.brakeOffset.copy(local(anchor.projected,anchor.previous,m)).sub(anchor.raw)
+    shift.y=-Math.min(first.gap,second.gap)
+    const handoff=smooth((age-.2+m.elapsed)/.128)
+    if(handoff<1){
+      shift.y=-second.gap
+      shift.lerp(this.brakeEntry,1-handoff)
+    }
+    this.brakeCarry.copy(shift).multiply(m.scale).applyAxisAngle(up,frameYaw(m))
+    hip.add(shift)
+    for(const f of this.feet){
+      f.base.add(shift);f.knee.add(shift);f.raw.add(shift);f.hip.copy(hip)
+      f.ankle.copy(f.raw)
+      if(f===second&&handoff<1){
+        f.ankle.copy(f.projected)
+        f.ankle.y=f.floor
+      }
+      if(f===first&&handoff<1){
+        // Carry the last physical contact through toe-off rather than
+        // jumping to a different stride width on the release tick.
+        f.ankle.lerp(local(f.projected,this.departing,m),1-handoff)
+        f.ankle.y=Math.max(f.floor+.025*Math.sin(Math.PI*handoff)/m.scale.y,f.ankle.y)
+      }
+      f.load=f.held=f===anchor&&Math.abs(f.ankle.y-f.floor)<.0001
+      f.locked=f.load&&f.foot.angleTo(f.flat)<1e-6&&f.toes.angleTo(f.flat)<1e-6
+      if(f.locked)this.lastSupport=m.time
+      f.write(m,put,player)
+    }
+  }
   apply(m:Motion,state:PersonState,hip:Vector3,pelvis:Quaternion,put:Put,player:PlayerCapture){
+    const cue=player.directBrake
+    if(cue){
+      const age=m.time-cue.start
+      if(age<.2-1e-6){
+        this.brakeOffset.set(0,smooth((age-.10)/.10)*.020,-cue.travel*.5/m.scale.z)
+        hip.add(this.brakeOffset)
+      }else if(player.influence===1)return this.registerBrake(m,state,hip,pelvis,put,player)
+      else hip.addScaledVector(this.brakeOffset,player.influence)
+      this.brakeCarry.copy(this.brakeOffset).multiply(m.scale).applyAxisAngle(up,frameYaw(m))
+      if(age>=.2-1e-6)this.brakeCarry.multiplyScalar(player.influence)
+    }else if(player.brakeCarry){
+      hip.addScaledVector(temp.copy(this.brakeCarry).applyAxisAngle(up,-frameYaw(m)).divide(m.scale),player.brakeCarry)
+    }
     let drop=0
     const adaptive=player.mode==='F'||player.measuredSteps,rolling=measuredRoll(player,m)
     if(player.contactGraph)this.supportBalance(m,player,hip,pelvis)
     if(player.mode==='T')this.transferLoad(m,player,hip)
     for(const f of this.feet){
       f.source(hip,pelvis)
-      f.plan(m,player.measuredSteps,player.loadedSteps,player.gait,rolling)
       const contact=player.support(f.leg.side)
+      f.plan(m,player.measuredSteps,player.loadedSteps,player.gait,rolling,player.clip==='CMUBrake143'&&!!contact)
       if(contact!==undefined&&!f.releasedAcross){
         f.load=contact;f.catchStep=false;f.blocked=false
         f.gatherError=0;f.gatherUntil=-Infinity
+        if(contact&&player.brakeRecovery&&player.clip==='CMUStartRun'&&m.time<m.pivotUntil){
+          // A backwards launch can pass the old support before the
+          // recorded toe-off. Do not pin the leg beyond its reach.
+          const prior=local(f.projected,f.previous,m)
+          if(Math.hypot(prior.x-f.base.x,prior.z-f.base.z)>.48)f.load=false
+        }
       }
     }
     const [left,right]=this.feet
@@ -1111,9 +1249,9 @@ export class AuthorGround {
       // in place, or leave the previous corner's wide stance at rest.
       const trailing=left.gatherError>right.gatherError?left:right
       const stable=!settling||m.time-player.pivot!.released>.126&&Math.abs(m.turnRate)<1
-      if(stable&&trailing.gatherError>.075&&(!player.finishingBrake&&!settling||left.wasLocked&&right.wasLocked)){
+      if(stable&&trailing.gatherError>.075&&(!player.finishingBrake&&!player.brakeCarry&&!settling||left.wasLocked&&right.wasLocked)){
         trailing.load=trailing.catchStep=false
-        trailing.brakeGather=player.finishingBrake||!!settling
+        trailing.brakeGather=player.finishingBrake||!!player.brakeCarry||!!settling
         trailing.gatherUntil=m.time+(trailing.brakeGather?brakeGatherTime:.107)
       }
     }
@@ -1194,13 +1332,25 @@ export class AuthorGround {
     if(player.mode==='F')this.followSupport(m,hip)
     for(const f of this.feet){
       if(player.support(f.leg.side)!==undefined){
-        if(player.clip==='CMUStopRun'||player.clip==='CMUStopWalk'||player.rollingBrake)f.brakeLanding(m)
+        if(player.clip==='CMUStopRun'||player.clip==='CMUStopWalk'||player.clip==='CMUBrake143'&&f.load||player.rollingBrake)f.brakeLanding(m)
       }else if(player.measuredSteps)f.fitLanding(m,rolling)
       if(player.pivot?.active)f.pivotLanding(m,player.pivot)
       if(player.contactGraph&&player.clip.startsWith('CMUBrisk'))this.unload(f,m)
       f.prepare(m,state,adaptive,player,rolling)
       if(f.load)this.lastSupport=m.time
       drop=Math.min(drop,f.attainable(m,adaptive))
+    }
+    // A directed guard can rotate the old contact across the hip while
+    // its partner is still lowering. Preserve the lower tread through
+    // that exchange, even when neither flat lock is valid any more.
+    const braced=player.clip==='CMUBrake143'&&player.progress>=.34
+    if((player.brakeRecovery&&m.standing||braced)&&!left.load&&!right.load){
+      const f=m.L.previousLift<m.R.previousLift?left:right
+      f.resetGather()
+      f.load=true;f.locked=f.held=false
+      f.ankle.y=f.floor
+      drop=Math.min(drop,f.attainable(m,adaptive))
+      this.lastSupport=m.time
     }
     // A double stance can lose both shoes in prepare when the leading
     // ankle crosses the hip. Retry only the reachable outside contact.

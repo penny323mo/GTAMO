@@ -1,7 +1,7 @@
 import type {Vec3} from '../sim/physics.ts'
 import {clamp} from '../world/types.ts'
 
-type Look=Readonly<{yaw:number;pitch:number;dragOrigin?:number}>
+type Look=Readonly<{yaw:number;pitch:number;dragOrigin?:number;visibleYaw?:number}>
 export type FramedLook=Look&{
   readonly returnTo?:Look
   readonly opponent?:Readonly<Vec3>
@@ -111,6 +111,7 @@ export class EncounterFraming{
     const yaw=look.yaw+this.yaw,pitch=look.pitch+this.pitch
     if(this.opponent)return {yaw,pitch,opponent:this.opponent,profile:this.profile,resolved:this.resolved}
     if(!this.yaw&&!this.pitch)return look
+    if(this.manual&&look.visibleYaw!==undefined)return {yaw,pitch,dragOrigin:look.dragOrigin,visibleYaw:look.visibleYaw}
     // Ease back to the free view without continually restarting the manual
     // orbit delay. A new player drag still cancels camera assistance at once.
     return !this.manual&&!this.grace&&!active?{yaw,pitch,returnTo:look}:{yaw,pitch}

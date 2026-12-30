@@ -93,9 +93,11 @@ export class StreetDrive {
   private readonly rack:boolean
   private readonly inertia:boolean
   private readonly touring:boolean
+  private readonly precision:boolean
   private readonly parkingAssist:boolean
-  constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'|'exchange'|'manifold'|'cage'|'rack'|'inertia'|'touring'){
+  constructor(support:VehicleSupport,mode?:'sprung'|'crush'|'compliant'|'articulated'|'exchange'|'manifold'|'cage'|'rack'|'inertia'|'touring',steering?:'precision'){
     this.touring=mode==='touring'
+    this.precision=this.touring&&steering==='precision'
     this.inertia=mode==='inertia'||this.touring
     this.rack=mode==='rack'||this.inertia
     // Keep the original force/contact comparison rigs independent of
@@ -137,7 +139,7 @@ export class StreetDrive {
     const request=shaft(b,cmd,dt,m.damage,m.limping,this.touring&&m.kind==='car')
     if((m.limping&&m.impact>0||this.exchange?.recovering)&&!cmd.forward)request.braking=true
     if(b.cage?.loading){request.torque=0;request.braking=true}
-    let steer=this.rack?rackSteering(b,max,cmd,dt,mu,request):
+    let steer=this.rack?rackSteering(b,max,cmd,dt,mu,request,this.precision):
       stickSteering('car',b.base,max,b.u,b.steer,cmd.right??0,dt)
     if(this.parkingAssist&&steer&&(b.u<0||b.u===0&&(cmd.forward??0)<0)){
       const lock=clearTurn?stickSteering('car',b.base,max,b.u,0,cmd.right??0,.28):steer

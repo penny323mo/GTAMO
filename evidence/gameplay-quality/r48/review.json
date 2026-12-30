@@ -1,0 +1,133 @@
+{
+  "wharf62": {
+    "labels": {
+      "H": {
+        "trial": "haltNew62",
+        "sha": "78a4a248a41dac783b4aeb56f3f958ec69c55a95dcf987cc636cdf5daec95fd2",
+        "build": "fe177c45065413a58051"
+      },
+      "X": {
+        "trial": "haltOld62",
+        "sha": "4e830a5d426bf61df29e420d34ebe31ca604ce4ab5bc9551039352aad0aa55fc",
+        "build": "fe177c45065413a58051"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 35.24,
+        "rate": 1,
+        "total": 881,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 35.44,
+        "rate": 1,
+        "total": 886,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "wharf62",
+      "labels": [
+        "H",
+        "X"
+      ],
+      "rows": {
+        "A03": [
+          3,
+          3,
+          "~5.5-8, 11-13, 16-18, 23.5-26s: starts, reversals and stops are readable, but run-to-idle cuts sharply. X repeatedly appears about one sampled frame later than H; without input timing this is a phase difference, not proven control latency or a gain."
+        ],
+        "A05": [
+          2,
+          2,
+          "~5.5-6.5 and 23.5-25s: reversals use a sudden low crouch, while the pelvis and torso show little progressive weight transfer. Running remains upright and light in both."
+        ],
+        "A06": [
+          3,
+          3,
+          "~11-12.5, 17-18 and 23.5-25s: shoes settle when idle, but pivot and stopping steps scuff or reorient without a convincing planted push. Camera motion prevents a firm slide-distance claim; no clear H/X difference."
+        ],
+        "A07": [
+          3,
+          3,
+          "~6-7, 11-12, 16-17 and 24-25s: arm and leg alternation makes running legible, but shoulders and arms snap across turn and idle transitions; torso and pelvis feel weakly coordinated in both."
+        ],
+        "A09": [
+          2,
+          2,
+          "~7.5-8, 12.5-13.5, 17.5-19 and 33-35s: recovery quickly becomes a near-static, symmetrical idle with little follow-through or breathing. Both read similarly stiff."
+        ]
+      },
+      "verdict": "Visual tie: both are playable but stiff and light, with no defensible gain or regression between H and X. Prioritize load transfer, planted pivot steps and recovery settling.",
+      "controlClarity": "Movement states are visually clear in both. Input-to-motion response was not observable from the videos alone.",
+      "comparisonLimit": "Viewed synchronized continuous sequences at 1x and adjacent close-ups. The recurring roughly 0.25s H/X phase offset was not treated as an animation or control improvement."
+    }
+  },
+  "lilac62": {
+    "labels": {
+      "K": {
+        "trial": "haltOld62",
+        "sha": "4e830a5d426bf61df29e420d34ebe31ca604ce4ab5bc9551039352aad0aa55fc",
+        "build": "fe177c45065413a58051"
+      },
+      "T": {
+        "trial": "haltNew62",
+        "sha": "78a4a248a41dac783b4aeb56f3f958ec69c55a95dcf987cc636cdf5daec95fd2",
+        "build": "fe177c45065413a58051"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 35.44,
+        "rate": 1,
+        "total": 886,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 35.24,
+        "rate": 1,
+        "total": 881,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "lilac62",
+      "labels": [
+        "K",
+        "T"
+      ],
+      "rows": {
+        "A03": [
+          3,
+          3,
+          "05.5-06.5, 11.75-12.75, 29.5-30.5: both starts/stops read. K loads deeply and needs a lateral recovery step; relative to K, T reaches a stable stop more cleanly. Input timing is unknown, so no latency claim."
+        ],
+        "A05": [
+          3,
+          2,
+          "09.75-10.5, 17.0-17.9, 29.5-30.5: K shows more torso/pelvis counter-rotation and braking weight, though the lean is sometimes excessive. Relative to K, T is upright and loses mass through the stop."
+        ],
+        "A06": [
+          2,
+          3,
+          "09.75-10.5, 29.5-30.5: K's crossed-foot pivot shuffles across the paving. T's feet hold more cleanly after the final step, a visible contact gain over K; neither has premium foot weight."
+        ],
+        "A07": [
+          3,
+          3,
+          "06.0-07.5, 21.5-23.2, 29.5-30.5: arms and legs broadly coordinate with travel. K's brake flares the arms; T's sprint cycle is more uniform and stiff."
+        ],
+        "A09": [
+          2,
+          2,
+          "12.5-14.0, 30.2-35.2: both recover into nearly motionless idle with little breathing or weight shift. T settles sooner on screen; K has an extra wobble/step. Neither idle looks alive."
+        ]
+      }
+    }
+  }
+}

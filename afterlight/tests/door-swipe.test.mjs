@@ -44,3 +44,39 @@ for(const [start,canopy] of [[.8012,false],[2.3346,false],[3.1167,false],[.8012,
  assert.ok(maxStep<9.1&&peakEase<4,'jump between consecutive views')
  assert.ok(Math.abs(wrap(last-m.yaw))<.002)
 })
+
+for(const sign of [-1,1])test('a full swipe just before boarding starts in the requested direction, only once '+sign,t=>{
+ const {rig}=actor(baseHeight)
+ t.after(()=>rig.dispose())
+ const m=vehicle(),seat=new Group()
+ seat.position.set(-.394,-.017,.488);seat.add(rig.root)
+ const check=(complete)=>{
+  const c=new PerspectiveCamera(59,951/585,.055,6200),focus=new Vector3(),chase=new ChaseCamera(),scene=[]
+  const heading=()=>Math.atan2(focus.x-c.position.x,focus.z-c.position.z)
+  chase.update(c,focus,road,{yaw:.8012,pitch:.087},1,scene,1/60,true)
+  const look={yaw:heading()+sign*2*Math.PI,pitch:.087,dragOrigin:1,visibleYaw:heading()}
+  if(complete)for(let i=0;i<60;i++){
+   chase.update(c,focus,road,look,1,scene,1/60,true)
+   look.visibleYaw=heading()
+  }
+  const board=new DoorBoard(m,true)
+  assert.ok(board.begin(m,rig,road,c,focus))
+  assert.equal(board.continueSwipe(chase,c,focus,road,look,1,scene),!complete)
+  if(complete)return
+  let last=heading(),turn=0,peak=0
+  for(let i=0;i<126;i++){
+   board.tick(1/60,road)
+   c.position.set(33.6128,6.1497,-10.9802);focus.set(m.x,1.5289,m.z)
+   board.camera(c,focus,scene,[])
+   const step=wrap(heading()-last)*deg
+   if(i<12)turn+=step
+   peak=Math.max(peak,Math.abs(step))
+   last=heading()
+  }
+  t.diagnostic(JSON.stringify({sign,turn,peak,last}))
+  assert.ok(turn*sign>45&&peak<9.1)
+  assert.ok(Math.abs(wrap(last-m.yaw))<.002)
+ }
+ check(false)
+ check(true)
+})

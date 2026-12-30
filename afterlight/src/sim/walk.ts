@@ -1,5 +1,6 @@
 import {vaultPlan,vaultAt} from './vault-arc.ts'
-import {GroundTravel} from './ground-travel.ts'
+import {StrideStop} from './stride-stop.ts'
+import {brakeExtent,GroundTravel} from './ground-travel.ts'
 import type {PersonAction} from '../actors/person.ts'
 import type {Physics} from './physics.ts'
 import {clamp} from '../world/types.ts'
@@ -13,6 +14,11 @@ export type WalkInput={
   pivot?:boolean
   /** Share the last posed stance with the next recorded sweep. */
   anchor?:boolean
+  /** Opt in to the measured sprint release on a clear, level strip. */
+  bodyTravel?:boolean
+  strideBrake?:boolean
+  bodyGround?:(x:number,z:number)=>number|null|undefined
+  bodyRoom?:(x:number,y:number,z:number)=>boolean
 }
 export const approach=(value:number,goal:number,max:number)=>value+clamp(goal-value,-max,max)
 export const wrap=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle))
@@ -99,6 +105,19 @@ export class Walker {
     const fraction=Math.min(1,amount/Math.max(.00001,Math.hypot(dx,dz)))
     this.vx+=dx*fraction;this.vz+=dz*fraction
   }
+  private brakeClear({bodyGround:ground,bodyRoom}:WalkInput){
+    if(!this.travel.canBodyBrake||this.speed<3.7||this.lowerGround!==undefined||
+       Math.abs(wrap(Math.atan2(this.vx,this.vz)-this.yaw))>.05)return false
+    // Admission only, never advance or reposition the collider here.
+    // A newly streamed wall is still caught by the regular sweep below.
+    for(let i=0;i<=4;i++){
+      const k=brakeExtent*i/(4*5.4),x=this.x+this.vx*k,z=this.z+this.vz*k
+      if(this.scene.isClear?.(x,this.y,z)===false||bodyRoom?.(x,this.y,z)===false)return false
+      if(ground&&![ground(x,z),ground(x-.5,z),ground(x+.5,z),ground(x,z-.5),ground(x,z+.5)]
+          .every(h=>h!=null&&Math.abs(h-this.y)<.003))return false
+    }
+    return true
+  }
   step(input:WalkInput,dt:number){
     const f=input.forward??0,r=input.right??0,a=input.yaw??0
     // Share one radial dead zone across translation, facing and vaults.
@@ -127,6 +146,10 @@ export class Walker {
     const launch=!this.vault&&(direct?this.buffered>0&&(grounded||this.grace>0):grounded&&input.jump)
     if(launch&&direct&&!this.movingInput){vx=this.pushX;vz=this.pushZ}
     const heading=vx||vz?Math.atan2(vx,vz):this.yaw
+    const canStop=input.strideBrake&&!input.bodyTravel&&!input.anchor&&capture&&grounded&&
+      !this.movingInput&&!launch&&!this.vault
+    const stopping=canStop?(this.travel.strideStop??(this.brakeClear(input)?new StrideStop(this.speed,this.yaw):undefined)):undefined
+    this.travel.strideStop=undefined
     if(launch){
       this.travel.reset()
       const rail=grounded&&this.scene.railAhead(this,heading,this.speed,this.strideVault)
@@ -175,7 +198,12 @@ export class Walker {
         // as far as a standing jump with the same stick displacement.
         if(dot>=0&&speed<2.2*Math.hypot(vx,vz)){this.vx=vx*2.2;this.vz=vz*2.2}
       }else if(grounded&&capture){
-        this.travel.solve(this.vx,this.vz,vx*target,vz*target,dt,input.pivot&&!input.run?this.yaw:undefined,input.anchor?this:undefined)
+        if(input.bodyTravel&&!input.anchor&&!this.movingInput&&(this.travel.bodyBraking||this.brakeClear(input))){
+          // Traffic may move into the strip after the release. Retire
+          // the measured request before it can add another step.
+          if(this.travel.bodyBraking&&input.bodyRoom?.(this.x,this.y,this.z)===false)this.travel.reset()
+          else this.travel.brakeBody(this.vx,this.vz,dt)
+        }else this.travel.solve(this.vx,this.vz,vx*target,vz*target,dt,input.pivot&&!input.run?this.yaw:undefined,input.anchor?this:undefined)
         this.vx=this.travel.x;this.vz=this.travel.z
       }else if(grounded){
         // Solve the two axes together. Idle is immediate in physics while
@@ -211,7 +239,8 @@ export class Walker {
     else if(this.vy>0&&move.y<this.vy*dt-.001||this.vy<0&&move.y>this.vy*dt+.001)this.vy=0
     if(this.lowerGround!==undefined||landedAboveRoad)this.resolveTop()
     this.speed=Math.hypot(move.x,move.z)/dt
-    const blocked=this.travel.anchor?.resolve(move,dt)
+    const clipped=(stopping||this.travel.bodyBraking)&&Math.hypot(move.x-this.vx*dt,move.z-this.vz*dt)>.01*dt
+    const blocked=this.travel.anchor?.resolve(move,dt)||this.travel.bodyBraking&&clipped
     if(capture&&grounded&&!launch&&(blocked||this.speed+.01<Math.hypot(this.vx,this.vz))){
       // Collision consumes the blocked part of the request. Never store it
       // across frames, including a release while leaning against a wall.
@@ -219,6 +248,12 @@ export class Walker {
       if(blocked&&!this.movingInput)this.vx=this.vz=0
       else{this.vx=move.x/dt;this.vz=move.z/dt}
     }
+    if(this.travel.bodyBraking&&this.travel.phase===1)this.vx=this.vz=0
+    // Keep only a continuous, unobstructed release. A rapid restart,
+    // surface change or loss of clearance owns its first tick in full.
+    if(stopping&&!blocked&&!clipped&&this.lowerGround===undefined&&
+       input.bodyRoom?.(this.x,this.y,this.z)!==false&&stopping.step(dt,this.speed))
+      this.travel.strideStop=stopping
     // Classify actual movement after collision, with a small gap on deceleration.
     const runThreshold=this.action==='run'?2.85:3
     const reversing=this.travel.anchor?.event?.kind==='reverse'||direct&&this.movingInput&&this.speed>.001&&Math.hypot(this.vx,this.vz)<.1

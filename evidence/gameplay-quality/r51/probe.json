@@ -1,0 +1,318 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "heelOld63",
+      "build": "d12dcb168e7bd02a469e",
+      "started": "2026-12-29T19:43:56.456Z",
+      "script": "2f43ffaa83f28ab92c638706a2b2f08827a192981fc9aaa8efe1bc565674f90d",
+      "video": "afterlight/output/gameplay-quality/round-51/before.mp4",
+      "sha256": "6786eb0d6f43a7c7f565642c6412c7cbc316558421c23990302a5d55bfd94410",
+      "seconds": 38.4,
+      "inputs": 194,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2107,
+      "observedFps": 60.04,
+      "ms": {
+        "median": 16.7,
+        "p95": 18,
+        "p99": 18.7,
+        "max": 25.4
+      },
+      "action": "replay"
+    },
+    {
+      "trial": "heelNew63",
+      "build": "d12dcb168e7bd02a469e",
+      "started": "2026-12-29T19:44:37.591Z",
+      "script": "2f43ffaa83f28ab92c638706a2b2f08827a192981fc9aaa8efe1bc565674f90d",
+      "video": "afterlight/output/gameplay-quality/round-51/after.mp4",
+      "sha256": "613be35f592ad42e3a1ca7955b432a029ebc56d91ea0a10a367d7b7ceb32f112",
+      "seconds": 38.52,
+      "inputs": 194,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2107,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.6,
+        "p95": 18.1,
+        "p99": 19,
+        "max": 25.4
+      },
+      "action": "replay"
+    }
+  ],
+  "played": [
+    {
+      "file": "heelOld63/replay.mp4",
+      "seconds": 38.4,
+      "rate": 1,
+      "total": 960,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "heelNew63/replay.mp4",
+      "seconds": 38.52,
+      "rate": 1,
+      "total": 963,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-51/impact.mp4",
+    "sha256": "c640e053a9b785ad1099bbe3dababe7837a7ae92f3c4e3e37069c639a7401f79",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 3
+    },
+    "windowOffsets": [
+      3,
+      2,
+      3,
+      3,
+      2,
+      3,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+    ]
+  },
+  "score": {
+    "reviewId": "r51",
+    "evaluated": "2026-12-29T19:52:40.467Z",
+    "previous": 2.6,
+    "current": 2.6,
+    "delta": 0,
+    "weight": 5,
+    "items": [
+      {
+        "id": "C05",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.8,
+        "delta": 0
+      },
+      {
+        "id": "C06",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r51/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "The same material point at the heel moves less before lift. No joint agreement on a visible quality improvement to impacts or transitions."
+  },
+  "command": "ENGINE=chromium BACKEND=webgl RECORD=1 REPLAY_SCREEN=1 RISE_VIEW=1 [FALL=brace] node tools/hero/street-controls.mjs dist OUTPUT replay",
+  "control": [
+    {
+      "id": "heelOld63",
+      "presses": 86,
+      "hits": [
+        [
+          1.917,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14,
+          0.000026547889187560007
+        ],
+        [
+          3,
+          "counter",
+          1,
+          1181122989,
+          16,
+          30,
+          0.000046138981086320024
+        ],
+        [
+          4.4,
+          "strike",
+          1,
+          1181122989,
+          2,
+          14,
+          0.000003152981632202154
+        ],
+        [
+          5.8,
+          "kick",
+          1,
+          1181122989,
+          0,
+          2,
+          0.000333769897051395
+        ],
+        [
+          11.283,
+          "kick",
+          1,
+          1414925908,
+          38,
+          22,
+          0.00011977286066395238
+        ],
+        [
+          12.717,
+          "kick",
+          1,
+          1414925908,
+          16,
+          22,
+          0.00041327335592566446
+        ],
+        [
+          14.15,
+          "kick",
+          1,
+          1414925908,
+          0,
+          16,
+          0.00022761864296125215
+        ]
+      ]
+    },
+    {
+      "id": "heelNew63",
+      "presses": 86,
+      "hits": [
+        [
+          1.917,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14,
+          0.000026547889187560007
+        ],
+        [
+          3,
+          "counter",
+          1,
+          1181122989,
+          16,
+          30,
+          0.000046138981086320024
+        ],
+        [
+          4.4,
+          "strike",
+          1,
+          1181122989,
+          2,
+          14,
+          0.000003152981632202154
+        ],
+        [
+          5.8,
+          "kick",
+          1,
+          1181122989,
+          0,
+          2,
+          0.000333769897051395
+        ],
+        [
+          11.283,
+          "kick",
+          1,
+          1414925908,
+          38,
+          22,
+          0.00011977286066395238
+        ],
+        [
+          12.717,
+          "kick",
+          1,
+          1414925908,
+          16,
+          22,
+          0.00041327335592566446
+        ],
+        [
+          14.15,
+          "kick",
+          1,
+          1414925908,
+          0,
+          16,
+          0.00022761864296125215
+        ]
+      ]
+    }
+  ],
+  "fixture": "tests/impact-heel.test.mjs. Same vertex in consecutive samples within 3 mm of pavement. Path sums the largest displacement in each sample. Values in metres. Fixed simulation 60 Hz with 30/60 Hz observations, both sides. Not body or capsule travel.",
+  "samples": [
+    {
+      "hz": 30,
+      "sign": 1,
+      "base": {
+        "path": 0.3705577863240076,
+        "peak": 0.11488120135076439,
+        "contacts": 9
+      },
+      "held": {
+        "path": 0.006682494201590174,
+        "peak": 0.0017650550324993946,
+        "contacts": 9
+      }
+    },
+    {
+      "hz": 30,
+      "sign": -1,
+      "base": {
+        "path": 0.3906632388633746,
+        "peak": 0.12140598833975054,
+        "contacts": 9
+      },
+      "held": {
+        "path": 0.00691565889653352,
+        "peak": 0.0014347542276345103,
+        "contacts": 9
+      }
+    },
+    {
+      "hz": 60,
+      "sign": 1,
+      "base": {
+        "path": 0.3981702957787666,
+        "peak": 0.0656931351189797,
+        "contacts": 19
+      },
+      "held": {
+        "path": 0.008126187147705194,
+        "peak": 0.0009205965869344065,
+        "contacts": 19
+      }
+    },
+    {
+      "hz": 60,
+      "sign": -1,
+      "base": {
+        "path": 0.4146087051572792,
+        "peak": 0.06981830007451414,
+        "contacts": 19
+      },
+      "held": {
+        "path": 0.008550504363925994,
+        "peak": 0.0013364186919365465,
+        "contacts": 19
+      }
+    }
+  ],
+  "remaining": "Knockdown still feels abrupt. The diagnostic long recovery may obscure an immediate second impact. Do not enable extended by default."
+}

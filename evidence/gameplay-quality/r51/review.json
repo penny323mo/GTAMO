@@ -1,0 +1,100 @@
+{
+  "vale63": {
+    "labels": {
+      "Z": {
+        "trial": "heelNew63",
+        "sha": "613be35f592ad42e3a1ca7955b432a029ebc56d91ea0a10a367d7b7ceb32f112",
+        "build": "d12dcb168e7bd02a469e"
+      },
+      "U": {
+        "trial": "heelOld63",
+        "sha": "6786eb0d6f43a7c7f565642c6412c7cbc316558421c23990302a5d55bfd94410",
+        "build": "d12dcb168e7bd02a469e"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 38.52,
+        "rate": 1,
+        "total": 963,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 38.4,
+        "rate": 1,
+        "total": 960,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "vale63",
+      "labels": [
+        "Z",
+        "U"
+      ],
+      "rows": {
+        "C05": [
+          3,
+          3,
+          "兩段約 16.5 秒踢擊接觸可辨，NPC 隨即後仰並有命中提示；但接觸至反應仍偏硬，未見可靠可見增益或退步。"
+        ],
+        "C06": [
+          2,
+          2,
+          "兩段約 16.8–17.3 秒由後仰急速倒成仰臥，失衡及落地過渡突兀；約 18.6–19.4 秒由坐起至站立，回復亦偏急。未見可靠可見增益或退步。"
+        ]
+      }
+    }
+  },
+  "mist63": {
+    "labels": {
+      "V": {
+        "trial": "heelOld63",
+        "sha": "6786eb0d6f43a7c7f565642c6412c7cbc316558421c23990302a5d55bfd94410",
+        "build": "d12dcb168e7bd02a469e"
+      },
+      "F": {
+        "trial": "heelNew63",
+        "sha": "613be35f592ad42e3a1ca7955b432a029ebc56d91ea0a10a367d7b7ceb32f112",
+        "build": "d12dcb168e7bd02a469e"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 38.4,
+        "rate": 1,
+        "total": 960,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 38.52,
+        "rate": 1,
+        "total": 963,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "mist64",
+      "labels": [
+        "V",
+        "F"
+      ],
+      "rows": {
+        "C05": [
+          3,
+          3,
+          "兩片 15.0–15.3 秒首腳同 16.4–16.8 秒擊倒腳，伸腿接觸、-22／倒地提示和對手後退可讀，屬可玩但姿態僵硬；F 約慢 0.2 秒，未見可信的衝擊質感增益。"
+        ],
+        "C06": [
+          2,
+          2,
+          "約 16.7–17.5 秒對手突然雙腳離地、坐姿滑向捲閘後仰落地；18.2–19.3 秒由平躺到蹲起站直，支撐及重心轉移不足。F 倒地／起身略遲於 V，兩者均可見但仍粗糙，無明確改善。"
+        ]
+      }
+    }
+  }
+}

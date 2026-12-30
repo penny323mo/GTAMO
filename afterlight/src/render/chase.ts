@@ -97,6 +97,8 @@ export class ChaseCamera {
   private descentSpeed=0
   private clearTime=0
   private drag=0
+  private dragOrigin?:number
+  private dragBasis=0
   private guided=false
   private closeOrbit=false
   private duelSide=0
@@ -105,9 +107,18 @@ export class ChaseCamera {
   private readonly ahead={x:0,y:0,z:0}
 
   reset(){
+    this.dragOrigin=undefined
     this.arm=this.drag=this.clearTime=this.angularSpeed=this.descentSpeed=0
     this.guided=this.closeOrbit=this.safe=this.landingLift=false
     this.duelSide=0
+  }
+
+  // Transfer the part of a touch sweep that has not reached the screen.
+  // An exact revolution can mean either zero left or a full turn pending.
+  pendingTurn(look:{yaw:number;dragOrigin?:number;visibleYaw?:number},shown:number){
+    if(!look.dragOrigin||look.visibleYaw===undefined)return angle(look.yaw-shown)
+    if(this.dragOrigin!==look.dragOrigin)return look.yaw-look.visibleYaw
+    return look.yaw+this.dragBasis-this.yaw-angle(shown-this.yaw)
   }
 
   private select(items:readonly Obstacle[],p:Target){
@@ -335,7 +346,20 @@ export class ChaseCamera {
     // can catch up with the finger without whipping a long boom sideways.
     const sweep=this.closeOrbit?Math.min(5.6,8.5/(this.arm*Math.cos(this.pitch)+.05)):0
     const turn=(this.closeOrbit?sweep:manual&&!look.returnTo?manualRate:opponent&&requested!==look.yaw?3.7:turnRate)*dt
-    const offset=angle(requested-this.yaw)
+    // Bind this gesture to the displayed heading once. A coalesced swipe
+    // can outrun the boom by more than half a turn. Taking the shortest
+    // arc would make the same touch go backwards on a faster display.
+    let offset=angle(requested-this.yaw)
+    if(warm&&!automatic&&!opponent&&!look.returnTo&&look.dragOrigin&&look.visibleYaw!==undefined){
+      if(manual&&this.dragOrigin!==look.dragOrigin){
+        this.dragOrigin=look.dragOrigin
+        this.dragBasis=Math.round((this.yaw-look.visibleYaw)/(2*Math.PI))*2*Math.PI
+      }
+      // A roof can leave more than half a turn pending when manual speed
+      // expires. Finish the signed arc at the normal collision-safe rate.
+      if(this.dragOrigin===look.dragOrigin)offset=requested+this.dragBasis-this.yaw
+      if(!manual&&Math.abs(offset)<=Math.PI)this.dragOrigin=undefined
+    }else this.dragOrigin=undefined
     // Velocity and acceleration limits are in radians per second and per
     // second squared. The tested sweep below still has the final say.
     const limit=Math.min(2.42,1.13+2.9*Math.abs(angle(this.yaw-look.yaw)))
@@ -418,7 +442,7 @@ export class ChaseCamera {
       last.set(eye.x,eye.y,eye.z)
       focus.set(goal.x,y,goal.z)
       if(goal.x!==x||goal.z!==z)focus.sub(last).setLength(arm).add(last)
-      if(controlled||this.closeOrbit)this.compose(focus,p,controlled?prior:undefined,requested,dt,
+      if(controlled||this.closeOrbit)this.compose(focus,p,controlled?prior:undefined,Math.abs(offset)>Math.PI?wanted:requested,dt,
         low,high,arm,elevation,tangent,camera,radius)
       if(opponent&&requested!==look.yaw)look.resolved?.(Math.atan2(focus.x-last.x,focus.z-last.z))
       camera.lookAt(focus);camera.updateMatrixWorld()

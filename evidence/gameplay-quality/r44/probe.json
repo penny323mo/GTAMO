@@ -1,0 +1,886 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "sprintStock59",
+      "build": "838fad0680dadbe6102b",
+      "started": "2026-12-29T13:01:45.063Z",
+      "script": "ffd349fd56c000cbf1d0f50c068bb9fe02e24bd323cab42b1905b70f6758d4f8",
+      "video": "afterlight/output/gameplay-quality/round-44/before.mp4",
+      "sha256": "e141499c677a7d996d4bbb91d23a25cfe5c4aa1ab95cf58317b2ce9d9f6bd04e",
+      "seconds": 35.2,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1922,
+      "observedFps": 60.04,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.2,
+        "p99": 18.7,
+        "max": 19.9
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 375,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 131,
+        "C5": 62,
+        "CMUSprint1": 300,
+        "CMUSprint2": 166,
+        "CMUStopRun": 319,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      }
+    },
+    {
+      "trial": "sprintPath59",
+      "build": "838fad0680dadbe6102b",
+      "started": "2026-12-29T13:01:06.114Z",
+      "script": "ffd349fd56c000cbf1d0f50c068bb9fe02e24bd323cab42b1905b70f6758d4f8",
+      "video": "afterlight/output/gameplay-quality/round-44/after.mp4",
+      "sha256": "30e0911be79246c7b1aec5e8ce8bfc6b7c1727378182f530b4f8f9393b3a978a",
+      "seconds": 35.28,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1921,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.2,
+        "p99": 17.7,
+        "max": 19.8
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 156,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 132,
+        "C5": 62,
+        "CMUSprint1": 298,
+        "CMUSprint2": 168,
+        "CMUStopRun": 523,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      }
+    }
+  ],
+  "played": [
+    {
+      "file": "sprintStock59/brake.mp4",
+      "seconds": 35.2,
+      "rate": 1,
+      "total": 880,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "sprintPath59/brake.mp4",
+      "seconds": 35.28,
+      "rate": 1,
+      "total": 882,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-44/brake.mp4",
+    "sha256": "43a6301c1f06f99ca48b8699974aa65047cb90a9ee7de5f707e12246f70bfd61",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 2
+    },
+    "windowOffsets": [
+      2,
+      4,
+      2,
+      4,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3,
+      1,
+      -6
+    ]
+  },
+  "score": {
+    "reviewId": "r44",
+    "evaluated": "2026-12-29T13:09:38.165Z",
+    "previous": 6.6,
+    "current": 5.6,
+    "delta": -1,
+    "weight": 14,
+    "items": [
+      {
+        "id": "A03",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.2,
+        "delta": -0.6
+      },
+      {
+        "id": "A05",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A06",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A07",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A09",
+        "weight": 2,
+        "previous": 1.2,
+        "current": 0.8,
+        "delta": -0.4
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r44/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "V was no more legible for one reviewer. The other found the longer stop and extra step worse. Retain N."
+  },
+  "command": "ENGINE=chromium BACKEND=webgl RECORD=1 MOTION=N or V node tools/hero/street-controls.mjs dist OUTPUT brake",
+  "clips": [
+    {
+      "id": "sprintStock59",
+      "runs": [
+        {
+          "frame": 139,
+          "start": 2.2833,
+          "mode": "N",
+          "admitted": false,
+          "n": 10,
+          "matched": 0,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0.7022,
+          "end": 2.4333,
+          "progress": 0.2447,
+          "metres": 0.373
+        },
+        {
+          "frame": 292,
+          "start": 4.8333,
+          "mode": "N",
+          "admitted": false,
+          "n": 10,
+          "matched": 0,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0.7022,
+          "end": 4.9833,
+          "progress": 0.2447,
+          "metres": 0.373
+        },
+        {
+          "frame": 456,
+          "start": 7.5667,
+          "mode": "N",
+          "admitted": false,
+          "n": 10,
+          "matched": 0,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0.7022,
+          "end": 7.7167,
+          "progress": 0.2447,
+          "metres": 0.373
+        },
+        {
+          "frame": 605,
+          "start": 10.05,
+          "mode": "N",
+          "admitted": false,
+          "n": 10,
+          "matched": 0,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0.7022,
+          "end": 10.2,
+          "progress": 0.2447,
+          "metres": 0.373
+        },
+        {
+          "frame": 889,
+          "start": 14.7833,
+          "mode": "N",
+          "admitted": false,
+          "n": 7,
+          "matched": 0,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0.4916,
+          "end": 14.8833,
+          "progress": 0.1713,
+          "metres": 0.337
+        },
+        {
+          "frame": 929,
+          "start": 15.45,
+          "mode": "N",
+          "admitted": false,
+          "n": 10,
+          "matched": 0,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0.7022,
+          "end": 15.6,
+          "progress": 0.2447,
+          "metres": 0.373
+        },
+        {
+          "frame": 1232,
+          "start": 20.5,
+          "mode": "N",
+          "admitted": false,
+          "n": 10,
+          "matched": 0,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0.7022,
+          "end": 20.65,
+          "progress": 0.2447,
+          "metres": 0.373
+        },
+        {
+          "frame": 1400,
+          "start": 23.3,
+          "mode": "N",
+          "admitted": false,
+          "n": 10,
+          "matched": 0,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0.7022,
+          "end": 23.45,
+          "progress": 0.2447,
+          "metres": 0.373
+        },
+        {
+          "frame": 1644,
+          "start": 27.3667,
+          "mode": "N",
+          "admitted": false,
+          "n": 10,
+          "matched": 0,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0.7022,
+          "end": 27.5167,
+          "progress": 0.2447,
+          "metres": 0.373
+        }
+      ]
+    },
+    {
+      "id": "sprintPath59",
+      "runs": [
+        {
+          "frame": 138,
+          "start": 2.2833,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 3.2,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 291,
+          "start": 4.8333,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 5.75,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 455,
+          "start": 7.5667,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 8.4833,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 604,
+          "start": 10.05,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 10.9667,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 888,
+          "start": 14.7833,
+          "mode": "V",
+          "admitted": true,
+          "n": 7,
+          "matched": 7,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 14.8833,
+          "progress": 0.125,
+          "metres": 0.2336
+        },
+        {
+          "frame": 928,
+          "start": 15.45,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 16.3667,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 1231,
+          "start": 20.5,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 21.4167,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 1399,
+          "start": 23.3,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 24.2167,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 1643,
+          "start": 27.3667,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 28.2833,
+          "progress": 1,
+          "metres": 0.7736
+        }
+      ]
+    },
+    {
+      "id": "sprintBound59",
+      "runs": [
+        {
+          "frame": 139,
+          "start": 2.3,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 3.2167,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 292,
+          "start": 4.85,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 5.7667,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 456,
+          "start": 7.5833,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 8.5,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 605,
+          "start": 10.0667,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 10.9833,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 889,
+          "start": 14.8,
+          "mode": "V",
+          "admitted": true,
+          "n": 7,
+          "matched": 7,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 14.9,
+          "progress": 0.125,
+          "metres": 0.2336
+        },
+        {
+          "frame": 929,
+          "start": 15.4667,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 16.3833,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 1232,
+          "start": 20.5167,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 21.4333,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 1400,
+          "start": 23.3167,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 24.2333,
+          "progress": 1,
+          "metres": 0.7736
+        },
+        {
+          "frame": 1644,
+          "start": 27.3833,
+          "mode": "V",
+          "admitted": true,
+          "n": 56,
+          "matched": 56,
+          "releaseSpeed": 5.3217,
+          "trackingError": 0,
+          "end": 28.3,
+          "progress": 1,
+          "metres": 0.7736
+        }
+      ]
+    }
+  ],
+  "level": [
+    {
+      "method": "V without flight detection",
+      "trials": 151,
+      "logHash": "cda5a1b326b684bf22c026d7eea814da1a05197209a835fbb2e9ddc3fd775ba7",
+      "hz": [
+        30,
+        60,
+        120
+      ],
+      "peakHead": 9.119505,
+      "largestReversePelvis": 0.762939,
+      "maxPhysicalDeviation": 1.106432,
+      "maximumLift": 0,
+      "lockedSlide": 0,
+      "firstShoeMarkerPeak": null
+    },
+    {
+      "method": "V flight support by relative depth",
+      "trials": 151,
+      "logHash": "5eb3a5b9d753106792d1ff55d3cc570d8856518540d5b0df03575a750f31ade3",
+      "hz": [
+        30,
+        60,
+        120
+      ],
+      "peakHead": 3.66254,
+      "largestReversePelvis": 0,
+      "maxPhysicalDeviation": 0.264023,
+      "maximumLift": 0,
+      "lockedSlide": 0,
+      "firstShoeMarkerPeak": 15.57806
+    },
+    {
+      "method": "timed 124th frame catch without flight detection",
+      "trials": 151,
+      "logHash": "732a96a4ec96cdb6c0983ba7e1f11c0ce7b95564f6a682024a404979ae5c1ec0",
+      "hz": [
+        30,
+        60,
+        120
+      ],
+      "peakHead": 3.484243,
+      "largestReversePelvis": 0,
+      "maxPhysicalDeviation": 0.210585,
+      "maximumLift": 0,
+      "lockedSlide": 0,
+      "firstShoeMarkerPeak": 15.57806
+    }
+  ],
+  "gating": [
+    {
+      "phase": "before",
+      "n": 45,
+      "failed": 30,
+      "sourceHash": "a92e399122cb443a62e748485b36e4e184e1e8fa52f0f8ec2a9c1e4ccac96eec",
+      "scenes60Hz": [
+        {
+          "key": "clear",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 56,
+          "mismatch": 0
+        },
+        {
+          "key": "slope",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "step",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "rendered",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 56,
+          "mismatch": 0
+        },
+        {
+          "key": "wall",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 0,
+          "mismatch": 56
+        },
+        {
+          "key": "ahead",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 9,
+          "mismatch": 47
+        },
+        {
+          "key": "close",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "fleet",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 0,
+          "mismatch": 56
+        },
+        {
+          "key": "traffic",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 0,
+          "mismatch": 56
+        },
+        {
+          "key": "curb",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 0,
+          "mismatch": 56
+        },
+        {
+          "key": "fleetAhead",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 7,
+          "mismatch": 49
+        },
+        {
+          "key": "late",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 3,
+          "mismatch": 53
+        },
+        {
+          "key": "B1",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 0,
+          "mismatch": 56
+        },
+        {
+          "key": "turn",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 0,
+          "mismatch": 56
+        },
+        {
+          "key": "lab",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 0,
+          "mismatch": 56
+        }
+      ]
+    },
+    {
+      "phase": "after",
+      "n": 45,
+      "failed": 0,
+      "sourceHash": "024738b631bac9eb2fbeb2ae497394ea9f864e1cf868ac820c0b6ca36c7e9b60",
+      "scenes60Hz": [
+        {
+          "key": "clear",
+          "d": 0.785,
+          "anyBody": 56,
+          "anyPose": 56,
+          "mismatch": 0
+        },
+        {
+          "key": "slope",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "step",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "rendered",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "wall",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "ahead",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "close",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "fleet",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "traffic",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "curb",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "fleetAhead",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "late",
+          "d": 0.1095,
+          "anyBody": 3,
+          "anyPose": 3,
+          "mismatch": 0
+        },
+        {
+          "key": "B1",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "turn",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        },
+        {
+          "key": "lab",
+          "d": 0.37847,
+          "anyBody": 0,
+          "anyPose": 0,
+          "mismatch": 0
+        }
+      ]
+    }
+  ],
+  "guarded": {
+    "video": {
+      "trial": "sprintBound59",
+      "build": "e7ff15512c475dc5dfe8",
+      "started": "2026-12-29T13:06:14.665Z",
+      "script": "ffd349fd56c000cbf1d0f50c068bb9fe02e24bd323cab42b1905b70f6758d4f8",
+      "video": "afterlight/output/gameplay-quality/round-44/guarded.mp4",
+      "sha256": "8aa9dc0c4a28f81a2c2a3ab8f1ce71998c86fde1533fd3d27b2c01847f6c0fa0",
+      "seconds": 35.12,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1922,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.2,
+        "p99": 18.7,
+        "max": 19.8
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 157,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 141,
+        "C5": 40,
+        "CMUSprint1": 298,
+        "CMUSprint2": 177,
+        "CMUStopRun": 523,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "CMUJog2": 5,
+        "B18": 55,
+        "C16": 26
+      }
+    },
+    "played": [
+      {
+        "file": "sprintBound59/brake.mp4",
+        "seconds": 35.12,
+        "rate": 1,
+        "total": 878,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "limits": "Post-review regression only. V now yields to car, kerb, pivot, late obstruction. C5 receives the loaded foot. No extra review credits."
+  },
+  "observed": "Eight continuous release passages and one quick relaunch. At 5.3217 m/s V physically travels 0.7736 m and matches the recorded time. N makes a shorter stop with intentionally independent clocks. Nominal V at 5.4 m/s is 0.785 m. Longer travel is not a quality win.",
+  "interruption": {
+    "trials": 338,
+    "earlyAirborneSamples": [
+      478,
+      0
+    ],
+    "earlySamples": 3679,
+    "first150msShoePeakMps": [
+      12.89,
+      14.2
+    ],
+    "first350msShoePeakMps": [
+      27.39,
+      15.2
+    ],
+    "limitation": "The early swing peak is worse. Jump or full reversals are outside this comparison."
+  },
+  "limits": "The 1x normal speed videos have different entry time. The paired video shifts intro only. Repeated timing and cursor measurements are not biological or device measurements.",
+  "decision": "Reject V for public default. Do not tune release by extending C2 again. Seek an independent architectural alternative and verify the recorded interval."
+}

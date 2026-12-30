@@ -1,5 +1,7 @@
 import {pivotFraction,pivotSeconds} from './pivot-arc.ts'
 import {AnchorMotion} from './anchor-motion.ts'
+import {brakePath} from './anchor-keys.ts'
+import type {StrideStop} from './stride-stop.ts'
 import {rootSpeed} from './pace-keys.ts'
 
 type Action=keyof typeof rootSpeed
@@ -8,6 +10,16 @@ const mix=(a:number,b:number,t:number)=>a+(b-a)*t
 const about=(clip?:Action)=>clip==='C16'||clip==='B15'
 const corner=(clip?:Action)=>clip==='B9'||clip==='B12'||clip==='C11'||clip==='C14'
 const stopping=(clip?:Action)=>clip==='B2'||clip==='C2'
+
+// CMU 127_20, frames 102–214, one projected millimetre key every four
+// frames. Difference the absolute path so even a partial final tick lands
+// on the last key. At 5.4 m/s the entire 785 mm belongs to the capsule.
+const brakeSeconds=(brakePath.length-1)*4/120
+export const brakeExtent=brakePath[brakePath.length-1]*.001
+function brakePosition(phase:number){
+ const at=phase*(brakePath.length-1),i=Math.min(brakePath.length-2,Math.floor(at))
+ return mix(brakePath[i],brakePath[i+1],at-i)*.001
+}
 
 // Keep the shape of the horizontal root travel. A small vertical bob must
 // never add forward speed, and the recorded last few centimetres of sway
@@ -27,6 +39,9 @@ function progress(id:Action,t:number){
  * to the new foot before accelerating out along the live stick direction. */
 export class GroundTravel {
  anchor?:AnchorMotion
+ strideStop?:StrideStop
+ bodyBraking=false
+ get canBodyBrake(){return this.target>3.7&&!this.clip&&!this.anchor}
  x=0
  z=0
  clip?:Action
@@ -48,6 +63,8 @@ export class GroundTravel {
 
  reset(){
    this.anchor?.cancel('reset')
+   this.strideStop=undefined
+   this.bodyBraking=false
    this.clip=undefined
    this.pivotX=this.pivotZ=0
    this.elapsed=this.phase=this.duration=this.target=this.blend=0
@@ -59,7 +76,20 @@ export class GroundTravel {
    this.duration=seconds
    this.startX=x;this.startZ=z
  }
+ brakeBody(x:number,z:number,dt:number){
+   if(!this.bodyBraking){
+     this.begin('C2',brakeSeconds,x,z)
+     this.bodyBraking=true
+     this.target=0
+   }else if(this.phase===1){this.reset();return}
+   const from=brakePosition(this.phase)
+   this.elapsed+=dt
+   this.phase=this.elapsed>=this.duration-1e-10?1:this.elapsed/this.duration
+   const speed=(brakePosition(this.phase)-from)/(dt*5.4)
+   this.x=this.startX*speed;this.z=this.startZ*speed
+ }
  solve(x:number,z:number,dx:number,dz:number,dt:number,pivotFrom?:number,origin?:{x:number;z:number;yaw:number}){
+   if(this.bodyBraking)this.reset()
    const v=Math.hypot(x,z),goal=Math.hypot(dx,dz)
    const wanted=goal>1e-5
    const ux=wanted?dx/goal:0,uz=wanted?dz/goal:0

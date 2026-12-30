@@ -1,0 +1,1390 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "laneRef63",
+      "build": "b1f5d918695162281188",
+      "started": "2026-12-29T19:42:10.488Z",
+      "script": "2f43ffaa83f28ab92c638706a2b2f08827a192981fc9aaa8efe1bc565674f90d",
+      "video": "afterlight/output/gameplay-quality/round-50/before.mp4",
+      "sha256": "90c6374584279cbb6d92b73705a09780d6f66b794fdcc33429ee48165bd47fd5",
+      "seconds": 45.96,
+      "inputs": 59,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2562,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.6,
+        "p99": 18.2,
+        "max": 25.1
+      },
+      "action": "coast"
+    },
+    {
+      "trial": "laneTouch63",
+      "build": "b1f5d918695162281188",
+      "started": "2026-12-29T19:42:59.699Z",
+      "script": "2f43ffaa83f28ab92c638706a2b2f08827a192981fc9aaa8efe1bc565674f90d",
+      "video": "afterlight/output/gameplay-quality/round-50/after.mp4",
+      "sha256": "f89f9943003d7f4deadd027ff00da492d1d96075457d938b4273fe9f0e8dcaf8",
+      "seconds": 46.4,
+      "inputs": 59,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2556,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.5,
+        "p99": 18.4,
+        "max": 26.1
+      },
+      "action": "coast"
+    }
+  ],
+  "played": [
+    {
+      "file": "laneRef63/coast.mp4",
+      "seconds": 45.96,
+      "rate": 1,
+      "total": 1149,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "laneTouch63/coast.mp4",
+      "seconds": 46.4,
+      "rate": 1,
+      "total": 1160,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-50/lane.mp4",
+    "sha256": "642ab4a248da90b985fb0fb6e4b110d1db64b9fcf590b4557552555165073633",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 16
+    },
+    "windowOffsets": [
+      16,
+      16,
+      16,
+      15,
+      15,
+      16,
+      15,
+      16,
+      16,
+      16,
+      16,
+      16
+    ]
+  },
+  "score": {
+    "reviewId": "r50",
+    "evaluated": "2026-12-29T19:48:15.381Z",
+    "previous": 3.2,
+    "current": 3.2,
+    "delta": 0,
+    "weight": 11,
+    "items": [
+      {
+        "id": "B03",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "B04",
+        "weight": 3,
+        "previous": 0,
+        "current": 0,
+        "delta": 0,
+        "status": "UNVERIFIED"
+      },
+      {
+        "id": "B07",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      },
+      {
+        "id": "B09",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r50/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "The 8 px correction is smaller under matched input, but neither reviewer could see a handling quality difference in this mostly straight route. Grip is not verified."
+  },
+  "command": "ENGINE=chromium BACKEND=webgl RECORD=1 LANE_TEST=1 STEERING=classic or lane node tools/hero/street-controls.mjs dist OUTPUT coast",
+  "data": [
+    {
+      "name": "laneRef63",
+      "policy": "classic",
+      "atSpeedKph": 40.4463,
+      "path": [
+        [
+          1795,
+          59.3905,
+          486
+        ],
+        [
+          1799,
+          60.5645,
+          486
+        ],
+        [
+          1803,
+          61.6913,
+          486
+        ],
+        [
+          1807,
+          62.9561,
+          486
+        ],
+        [
+          1811,
+          64.3384,
+          486
+        ],
+        [
+          1815,
+          65.8104,
+          486
+        ],
+        [
+          1819,
+          67.3421,
+          486
+        ],
+        [
+          1823,
+          68.15,
+          486
+        ],
+        [
+          1827,
+          68.7636,
+          486
+        ],
+        [
+          1831,
+          70.3212,
+          486
+        ],
+        [
+          1835,
+          72.159,
+          486
+        ],
+        [
+          1839,
+          74.149,
+          486
+        ],
+        [
+          1843,
+          76.245,
+          486
+        ],
+        [
+          1847,
+          78.445,
+          486
+        ],
+        [
+          1851,
+          80.7562,
+          486
+        ],
+        [
+          1855,
+          83.1904,
+          486
+        ],
+        [
+          1859,
+          85.7678,
+          486
+        ],
+        [
+          1863,
+          94,
+          486
+        ],
+        [
+          1879,
+          100.0563,
+          486
+        ],
+        [
+          1883,
+          100.4883,
+          486
+        ],
+        [
+          1907,
+          94,
+          486
+        ],
+        [
+          1915,
+          100.6563,
+          486
+        ],
+        [
+          1919,
+          101.0627,
+          486
+        ],
+        [
+          1928,
+          94,
+          486
+        ],
+        [
+          1938,
+          102,
+          486
+        ],
+        [
+          1962,
+          94,
+          486
+        ]
+      ],
+      "shots": [
+        {
+          "frame": 1962,
+          "headingChange": -0.7422,
+          "lateralMm": -30.5945,
+          "rack": -0.0124,
+          "speed": 38.7378
+        },
+        {
+          "frame": 1968,
+          "headingChange": -0.8747,
+          "lateralMm": -45.9504,
+          "rack": 0.0005,
+          "speed": 38.2521
+        },
+        {
+          "frame": 1986,
+          "headingChange": -0.9136,
+          "lateralMm": -87.8399,
+          "rack": 0,
+          "speed": 28.1037
+        }
+      ],
+      "stages": {
+        "graze": {
+          "frame": 1700,
+          "age": 28.299999999999674,
+          "x": 36.02690908319449,
+          "z": -5.189360331386296,
+          "speed": 3.266197453584755,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "coast": {
+          "frame": 1932,
+          "age": 32.166666666666124,
+          "x": 59.12598964578604,
+          "z": -1.8607756931003214,
+          "speed": 11.29865286444155,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "brake": {
+          "frame": 1968,
+          "age": 32.76666666666609,
+          "x": 65.72132220870947,
+          "z": -1.842808744027706,
+          "speed": 10.625572959789416,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "rest": {
+          "frame": 2036,
+          "age": 33.89999999999936,
+          "x": 71.62059298746419,
+          "z": -1.7747931168939877,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "reverse": {
+          "frame": 2055,
+          "age": 34.21666666666601,
+          "x": 71.6200377424185,
+          "z": -1.7747996900898206,
+          "speed": -0.018887213887091053,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "release": {
+          "frame": 2141,
+          "age": 35.64999999999926,
+          "x": 70.19605800561214,
+          "z": -1.791657288377336,
+          "speed": -2.060740423530636,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "settled": {
+          "frame": 2158,
+          "age": 35.93333333333258,
+          "x": 69.94573087739366,
+          "z": -1.794620753450089,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "restart": {
+          "frame": 2460,
+          "age": 40.966666666665624,
+          "x": 69.94573087739366,
+          "z": -1.794620753450089,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "end": {
+          "frame": 2544,
+          "age": 42.366666666665544,
+          "x": 75.34054857285184,
+          "z": -1.7307549075615034,
+          "speed": 7.217802092689363,
+          "gear": "D",
+          "direction": "forward"
+        }
+      }
+    },
+    {
+      "name": "laneTouch63",
+      "policy": "lane",
+      "atSpeedKph": 40.4502,
+      "path": [
+        [
+          1795,
+          59.3905,
+          486
+        ],
+        [
+          1799,
+          60.5645,
+          486
+        ],
+        [
+          1803,
+          61.6913,
+          486
+        ],
+        [
+          1807,
+          62.9561,
+          486
+        ],
+        [
+          1811,
+          64.3384,
+          486
+        ],
+        [
+          1815,
+          65.8104,
+          486
+        ],
+        [
+          1819,
+          67.3421,
+          486
+        ],
+        [
+          1823,
+          68.15,
+          486
+        ],
+        [
+          1827,
+          68.7636,
+          486
+        ],
+        [
+          1831,
+          70.3212,
+          486
+        ],
+        [
+          1835,
+          72.159,
+          486
+        ],
+        [
+          1839,
+          74.149,
+          486
+        ],
+        [
+          1843,
+          76.245,
+          486
+        ],
+        [
+          1847,
+          78.445,
+          486
+        ],
+        [
+          1851,
+          80.7562,
+          486
+        ],
+        [
+          1855,
+          83.1904,
+          486
+        ],
+        [
+          1859,
+          85.7678,
+          486
+        ],
+        [
+          1863,
+          94,
+          486
+        ],
+        [
+          1879,
+          100.0563,
+          486
+        ],
+        [
+          1883,
+          100.4883,
+          486
+        ],
+        [
+          1907,
+          94,
+          486
+        ],
+        [
+          1915,
+          100.6563,
+          486
+        ],
+        [
+          1919,
+          101.0627,
+          486
+        ],
+        [
+          1928,
+          94,
+          486
+        ],
+        [
+          1938,
+          102,
+          486
+        ],
+        [
+          1962,
+          94,
+          486
+        ]
+      ],
+      "shots": [
+        {
+          "frame": 1962,
+          "headingChange": -0.4045,
+          "lateralMm": -16.7358,
+          "rack": -0.0066,
+          "speed": 38.7442
+        },
+        {
+          "frame": 1968,
+          "headingChange": -0.4793,
+          "lateralMm": -25.18,
+          "rack": 0,
+          "speed": 38.2584
+        },
+        {
+          "frame": 1986,
+          "headingChange": -0.5054,
+          "lateralMm": -48.3282,
+          "rack": 0,
+          "speed": 28.11
+        }
+      ],
+      "stages": {
+        "graze": {
+          "frame": 1700,
+          "age": 28.31666666666634,
+          "x": 36.02690908319449,
+          "z": -5.189360331386296,
+          "speed": 3.266197453584755,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "coast": {
+          "frame": 1932,
+          "age": 32.18333333333279,
+          "x": 59.128337480194325,
+          "z": -1.7903435381588215,
+          "speed": 11.299735039378021,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "brake": {
+          "frame": 1968,
+          "age": 32.783333333332756,
+          "x": 65.7246137932608,
+          "z": -1.794589863078044,
+          "speed": 10.627342296285587,
+          "gear": "D",
+          "direction": "forward"
+        },
+        "rest": {
+          "frame": 2036,
+          "age": 33.916666666666025,
+          "x": 71.62617003144362,
+          "z": -1.7694642996477787,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "reverse": {
+          "frame": 2055,
+          "age": 34.23333333333267,
+          "x": 71.62561475297946,
+          "z": -1.7694667620841917,
+          "speed": -0.018887213887091053,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "release": {
+          "frame": 2141,
+          "age": 35.666666666665925,
+          "x": 70.20154924881456,
+          "z": -1.775781919051922,
+          "speed": -2.060740423530636,
+          "gear": "R",
+          "direction": "reverse"
+        },
+        "settled": {
+          "frame": 2158,
+          "age": 35.94999999999924,
+          "x": 69.9512070426,
+          "z": -1.776892085901152,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "restart": {
+          "frame": 2460,
+          "age": 40.98333333333229,
+          "x": 69.9512070426,
+          "z": -1.776892085901152,
+          "speed": 0,
+          "gear": "N",
+          "direction": "stopped"
+        },
+        "end": {
+          "frame": 2544,
+          "age": 42.38333333333221,
+          "x": 75.3463497169297,
+          "z": -1.7529668012276423,
+          "speed": 7.217802092689363,
+          "gear": "D",
+          "direction": "forward"
+        }
+      }
+    }
+  ],
+  "deck": {
+    "mode": "lane",
+    "patch": "364d60ba8d4f2bae366db43ce968f78a953475c3378936806a1969023a4ce7fa",
+    "tests": "1/4 before, 59/59 after including prior and independent controller candidates. TypeScript --noEmit clean.",
+    "conditions": "60 Hz Node. Curb car 6601, 39 px radius, 400 ms full throttle + 800 ms release. Dry/wet deck. Not an iPhone, browser or gameplay capture.",
+    "units": {
+      "speedEnd": "km/h",
+      "head": "deg at release",
+      "end": "deg after release",
+      "dist": "m lateral",
+      "postJerk": "m/s^3 peak following release",
+      "first": "deg/s first sample"
+    },
+    "table": [
+      {
+        "wet": 0,
+        "kmh": 10,
+        "px": 8,
+        "baseline": {
+          "head": 0.95814,
+          "end": 1.07324,
+          "dist": 0.10129,
+          "postJerk": 73.22082,
+          "first": 0.36506,
+          "speedEnd": 15.38134
+        },
+        "lane": {
+          "head": 0.95814,
+          "end": 1.07324,
+          "dist": 0.10129,
+          "postJerk": 73.22082,
+          "first": 0.36506,
+          "speedEnd": 15.38134
+        }
+      },
+      {
+        "wet": 0,
+        "kmh": 10,
+        "px": 16,
+        "baseline": {
+          "head": 2.94122,
+          "end": 3.34982,
+          "dist": 0.31472,
+          "postJerk": 190.66159,
+          "first": 1.09228,
+          "speedEnd": 15.35575
+        },
+        "lane": {
+          "head": 2.94122,
+          "end": 3.34982,
+          "dist": 0.31472,
+          "postJerk": 190.66159,
+          "first": 1.09228,
+          "speedEnd": 15.35575
+        }
+      },
+      {
+        "wet": 0,
+        "kmh": 10,
+        "px": 20,
+        "baseline": {
+          "head": 4.15555,
+          "end": 4.82102,
+          "dist": 0.45004,
+          "postJerk": 235.83334,
+          "first": 1.14621,
+          "speedEnd": 15.32359
+        },
+        "lane": {
+          "head": 4.15555,
+          "end": 4.82102,
+          "dist": 0.45004,
+          "postJerk": 235.83334,
+          "first": 1.14621,
+          "speedEnd": 15.32359
+        }
+      },
+      {
+        "wet": 0,
+        "kmh": 10,
+        "px": 39,
+        "baseline": {
+          "head": 9.29825,
+          "end": 13.08243,
+          "dist": 1.1293,
+          "postJerk": 333.73052,
+          "first": 1.26873,
+          "speedEnd": 14.77751
+        },
+        "lane": {
+          "head": 9.29825,
+          "end": 13.08243,
+          "dist": 1.1293,
+          "postJerk": 333.73052,
+          "first": 1.26873,
+          "speedEnd": 14.77751
+        }
+      },
+      {
+        "wet": 0,
+        "kmh": 30,
+        "px": 8,
+        "baseline": {
+          "head": 0.91205,
+          "end": 1.12225,
+          "dist": 0.16973,
+          "postJerk": 40.4978,
+          "first": 0.17728,
+          "speedEnd": 28.9742
+        },
+        "lane": {
+          "head": 0.54099,
+          "end": 0.66191,
+          "dist": 0.10039,
+          "postJerk": 22.94241,
+          "first": 0.10736,
+          "speedEnd": 28.97647
+        }
+      },
+      {
+        "wet": 0,
+        "kmh": 30,
+        "px": 16,
+        "baseline": {
+          "head": 2.7932,
+          "end": 3.40367,
+          "dist": 0.51563,
+          "postJerk": 138.43386,
+          "first": 0.56794,
+          "speedEnd": 28.9444
+        },
+        "lane": {
+          "head": 2.2713,
+          "end": 2.77508,
+          "dist": 0.42051,
+          "postJerk": 106.65003,
+          "first": 0.46174,
+          "speedEnd": 28.9561
+        }
+      },
+      {
+        "wet": 0,
+        "kmh": 30,
+        "px": 20,
+        "baseline": {
+          "head": 3.97103,
+          "end": 4.83477,
+          "dist": 0.73078,
+          "postJerk": 183.78773,
+          "first": 0.61075,
+          "speedEnd": 28.90745
+        },
+        "lane": {
+          "head": 3.60627,
+          "end": 4.37352,
+          "dist": 0.66222,
+          "postJerk": 182.29373,
+          "first": 0.61075,
+          "speedEnd": 28.92035
+        }
+      },
+      {
+        "wet": 0,
+        "kmh": 30,
+        "px": 39,
+        "baseline": {
+          "head": 9.4247,
+          "end": 13.23207,
+          "dist": 1.87298,
+          "postJerk": 148.07812,
+          "first": 0.61075,
+          "speedEnd": 28.38347
+        },
+        "lane": {
+          "head": 9.4247,
+          "end": 13.23207,
+          "dist": 1.87298,
+          "postJerk": 148.07812,
+          "first": 0.61075,
+          "speedEnd": 28.38347
+        }
+      },
+      {
+        "wet": 0,
+        "kmh": 50,
+        "px": 8,
+        "baseline": {
+          "head": 0.72867,
+          "end": 0.90871,
+          "dist": 0.20281,
+          "postJerk": 24.09048,
+          "first": 0.1482,
+          "speedEnd": 49.0559
+        },
+        "lane": {
+          "head": 0.41571,
+          "end": 0.53562,
+          "dist": 0.11846,
+          "postJerk": 13.66683,
+          "first": 0.08388,
+          "speedEnd": 49.05782
+        }
+      },
+      {
+        "wet": 0,
+        "kmh": 50,
+        "px": 16,
+        "baseline": {
+          "head": 2.18842,
+          "end": 2.68666,
+          "dist": 0.60145,
+          "postJerk": 73.60374,
+          "first": 0.31412,
+          "speedEnd": 49.03271
+        },
+        "lane": {
+          "head": 1.7852,
+          "end": 2.19364,
+          "dist": 0.49147,
+          "postJerk": 59.57993,
+          "first": 0.31412,
+          "speedEnd": 49.04161
+        }
+      },
+      {
+        "wet": 0,
+        "kmh": 50,
+        "px": 20,
+        "baseline": {
+          "head": 3.02785,
+          "end": 3.7745,
+          "dist": 0.83843,
+          "postJerk": 83.31305,
+          "first": 0.31412,
+          "speedEnd": 49.00703
+        },
+        "lane": {
+          "head": 2.76719,
+          "end": 3.42508,
+          "dist": 0.76331,
+          "postJerk": 83.729,
+          "first": 0.31412,
+          "speedEnd": 49.01615
+        }
+      },
+      {
+        "wet": 0,
+        "kmh": 50,
+        "px": 39,
+        "baseline": {
+          "head": 6.59817,
+          "end": 9.57029,
+          "dist": 1.99219,
+          "postJerk": 61.10479,
+          "first": 0.31412,
+          "speedEnd": 48.70583
+        },
+        "lane": {
+          "head": 6.59817,
+          "end": 9.57029,
+          "dist": 1.99219,
+          "postJerk": 61.10479,
+          "first": 0.31412,
+          "speedEnd": 48.70583
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 10,
+        "px": 8,
+        "baseline": {
+          "head": 0.88068,
+          "end": 0.96655,
+          "dist": 0.08832,
+          "postJerk": 55.44164,
+          "first": 0.36185,
+          "speedEnd": 14.50723
+        },
+        "lane": {
+          "head": 0.88068,
+          "end": 0.96655,
+          "dist": 0.08832,
+          "postJerk": 55.44164,
+          "first": 0.36185,
+          "speedEnd": 14.50723
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 10,
+        "px": 16,
+        "baseline": {
+          "head": 2.68664,
+          "end": 3.04281,
+          "dist": 0.27564,
+          "postJerk": 118.17983,
+          "first": 1.01191,
+          "speedEnd": 14.46717
+        },
+        "lane": {
+          "head": 2.68664,
+          "end": 3.04281,
+          "dist": 0.27564,
+          "postJerk": 118.17983,
+          "first": 1.01191,
+          "speedEnd": 14.46717
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 10,
+        "px": 20,
+        "baseline": {
+          "head": 3.75256,
+          "end": 4.39216,
+          "dist": 0.39303,
+          "postJerk": 131.66227,
+          "first": 1.05401,
+          "speedEnd": 14.39596
+        },
+        "lane": {
+          "head": 3.75256,
+          "end": 4.39216,
+          "dist": 0.39303,
+          "postJerk": 131.66227,
+          "first": 1.05401,
+          "speedEnd": 14.39596
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 10,
+        "px": 39,
+        "baseline": {
+          "head": 6.23261,
+          "end": 9.39592,
+          "dist": 0.75568,
+          "postJerk": 222.45895,
+          "first": 1.14588,
+          "speedEnd": 13.39398
+        },
+        "lane": {
+          "head": 6.23261,
+          "end": 9.39592,
+          "dist": 0.75568,
+          "postJerk": 222.45895,
+          "first": 1.14588,
+          "speedEnd": 13.39398
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 30,
+        "px": 8,
+        "baseline": {
+          "head": 0.56551,
+          "end": 0.67571,
+          "dist": 0.1037,
+          "postJerk": 20.1044,
+          "first": 0.13139,
+          "speedEnd": 28.97649
+        },
+        "lane": {
+          "head": 0.33401,
+          "end": 0.39952,
+          "dist": 0.06145,
+          "postJerk": 10.38898,
+          "first": 0.07935,
+          "speedEnd": 28.97725
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 30,
+        "px": 16,
+        "baseline": {
+          "head": 1.75152,
+          "end": 2.07118,
+          "dist": 0.31869,
+          "postJerk": 69.02252,
+          "first": 0.44007,
+          "speedEnd": 28.96622
+        },
+        "lane": {
+          "head": 1.42052,
+          "end": 1.68514,
+          "dist": 0.25921,
+          "postJerk": 53.07559,
+          "first": 0.35148,
+          "speedEnd": 28.97028
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 30,
+        "px": 20,
+        "baseline": {
+          "head": 2.49072,
+          "end": 2.93617,
+          "dist": 0.45111,
+          "postJerk": 104.46922,
+          "first": 0.45106,
+          "speedEnd": 28.95307
+        },
+        "lane": {
+          "head": 2.26615,
+          "end": 2.66173,
+          "dist": 0.4097,
+          "postJerk": 100.81144,
+          "first": 0.45106,
+          "speedEnd": 28.95757
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 30,
+        "px": 39,
+        "baseline": {
+          "head": 5.14427,
+          "end": 6.98006,
+          "dist": 1.01607,
+          "postJerk": 86.57279,
+          "first": 0.45106,
+          "speedEnd": 28.81044
+        },
+        "lane": {
+          "head": 5.14427,
+          "end": 6.98006,
+          "dist": 1.01607,
+          "postJerk": 86.57279,
+          "first": 0.45106,
+          "speedEnd": 28.81044
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 50,
+        "px": 8,
+        "baseline": {
+          "head": 0.36856,
+          "end": 0.47158,
+          "dist": 0.10466,
+          "postJerk": 11.67568,
+          "first": 0.07837,
+          "speedEnd": 49.05803
+        },
+        "lane": {
+          "head": 0.21425,
+          "end": 0.27922,
+          "dist": 0.06183,
+          "postJerk": 4.49302,
+          "first": 0.04435,
+          "speedEnd": 49.0585
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 50,
+        "px": 16,
+        "baseline": {
+          "head": 1.10429,
+          "end": 1.36726,
+          "dist": 0.30561,
+          "postJerk": 35.66534,
+          "first": 0.1668,
+          "speedEnd": 49.05219
+        },
+        "lane": {
+          "head": 0.89978,
+          "end": 1.11819,
+          "dist": 0.2499,
+          "postJerk": 28.85738,
+          "first": 0.1668,
+          "speedEnd": 49.05444
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 50,
+        "px": 20,
+        "baseline": {
+          "head": 1.52236,
+          "end": 1.901,
+          "dist": 0.42265,
+          "postJerk": 43.92152,
+          "first": 0.1668,
+          "speedEnd": 49.04588
+        },
+        "lane": {
+          "head": 1.39164,
+          "end": 1.73054,
+          "dist": 0.38549,
+          "postJerk": 44.13486,
+          "first": 0.1668,
+          "speedEnd": 49.04812
+        }
+      },
+      {
+        "wet": 1,
+        "kmh": 50,
+        "px": 39,
+        "baseline": {
+          "head": 3.2974,
+          "end": 4.6773,
+          "dist": 0.98764,
+          "postJerk": 32.5469,
+          "first": 0.1668,
+          "speedEnd": 48.97465
+        },
+        "lane": {
+          "head": 3.2974,
+          "end": 4.6773,
+          "dist": 0.98764,
+          "postJerk": 32.5469,
+          "first": 0.1668,
+          "speedEnd": 48.97465
+        }
+      }
+    ],
+    "pairs": 204,
+    "snap": {
+      "units": [
+        "kmh",
+        "wet",
+        "inputPx",
+        "crossTicks",
+        "extraAbsoluteFinalHeadingDeg",
+        "extraPostJerk"
+      ],
+      "worstResidual": [
+        50,
+        0,
+        16,
+        0,
+        0.12708,
+        0.40308000000000277
+      ],
+      "worstPostJerk": [
+        50,
+        0,
+        20,
+        0,
+        -0.20386000000000004,
+        0.699860000000001
+      ]
+    },
+    "accelerationFrom10kmh": [
+      {
+        "wet": 0,
+        "px": 8,
+        "first": 43,
+        "last": 94,
+        "maxDeltaPx": 0.060376,
+        "base": {
+          "endSpeed": 49.299782,
+          "headingAtEndGate": 5.202242,
+          "headingAtEnd": 11.252983,
+          "peakJerk": 0.223753,
+          "peakWheelRate": 0.913487
+        },
+        "lane": {
+          "endSpeed": 49.312714,
+          "headingAtEndGate": 4.554646,
+          "headingAtEnd": 7.986994,
+          "peakJerk": 0.169692,
+          "peakWheelRate": 1.43473
+        }
+      },
+      {
+        "wet": 0,
+        "px": 16,
+        "first": 43,
+        "last": 94,
+        "maxDeltaPx": 0.055322,
+        "base": {
+          "endSpeed": 49.136327,
+          "headingAtEndGate": 16.073813,
+          "headingAtEnd": 34.743386,
+          "peakJerk": 1.129077,
+          "peakWheelRate": 3.33764
+        },
+        "lane": {
+          "endSpeed": 49.20014,
+          "headingAtEndGate": 15.248245,
+          "headingAtEnd": 30.297851,
+          "peakJerk": 1.585826,
+          "peakWheelRate": 3.348951
+        }
+      },
+      {
+        "wet": 0,
+        "px": 20,
+        "first": 43,
+        "last": 94,
+        "maxDeltaPx": 0.03384,
+        "base": {
+          "endSpeed": 48.938769,
+          "headingAtEndGate": 22.982057,
+          "headingAtEnd": 49.809374,
+          "peakJerk": 1.134458,
+          "peakWheelRate": 4.223602
+        },
+        "lane": {
+          "endSpeed": 49.010286,
+          "headingAtEndGate": 22.394516,
+          "headingAtEnd": 46.575387,
+          "peakJerk": 1.192498,
+          "peakWheelRate": 4.23632
+        }
+      },
+      {
+        "wet": 0,
+        "px": 29,
+        "first": 43,
+        "last": 96,
+        "maxDeltaPx": 0,
+        "base": {
+          "endSpeed": 47.92278,
+          "headingAtEndGate": 43.148538,
+          "headingAtEnd": 92.479236,
+          "peakJerk": 2.424381,
+          "peakWheelRate": 8.465688
+        },
+        "lane": {
+          "endSpeed": 47.92278,
+          "headingAtEndGate": 43.148538,
+          "headingAtEnd": 92.479236,
+          "peakJerk": 2.424381,
+          "peakWheelRate": 8.465688
+        }
+      },
+      {
+        "wet": 0,
+        "px": 39,
+        "first": 45,
+        "last": 100,
+        "maxDeltaPx": 0,
+        "base": {
+          "endSpeed": 45.213764,
+          "headingAtEndGate": 69.514319,
+          "headingAtEnd": 145.911842,
+          "peakJerk": 4.474401,
+          "peakWheelRate": 11.652235
+        },
+        "lane": {
+          "endSpeed": 45.213764,
+          "headingAtEndGate": 69.514319,
+          "headingAtEnd": 145.911842,
+          "peakJerk": 4.474401,
+          "peakWheelRate": 11.652235
+        }
+      },
+      {
+        "wet": 1,
+        "px": 8,
+        "first": 47,
+        "last": 98,
+        "maxDeltaPx": 0.060381,
+        "base": {
+          "endSpeed": 48.646493,
+          "headingAtEndGate": 3.57139,
+          "headingAtEnd": 6.357595,
+          "peakJerk": 0.937902,
+          "peakWheelRate": 0.853451
+        },
+        "lane": {
+          "endSpeed": 48.649451,
+          "headingAtEndGate": 3.214794,
+          "headingAtEnd": 4.795768,
+          "peakJerk": 0.702429,
+          "peakWheelRate": 0.913833
+        }
+      },
+      {
+        "wet": 1,
+        "px": 16,
+        "first": 47,
+        "last": 98,
+        "maxDeltaPx": 0.055346,
+        "base": {
+          "endSpeed": 48.595453,
+          "headingAtEndGate": 11.035385,
+          "headingAtEnd": 19.61999,
+          "peakJerk": 2.949612,
+          "peakWheelRate": 3.409513
+        },
+        "lane": {
+          "endSpeed": 48.610026,
+          "headingAtEndGate": 10.554602,
+          "headingAtEnd": 17.479795,
+          "peakJerk": 2.379966,
+          "peakWheelRate": 2.874127
+        }
+      },
+      {
+        "wet": 1,
+        "px": 20,
+        "first": 48,
+        "last": 99,
+        "maxDeltaPx": 0.033914,
+        "base": {
+          "endSpeed": 48.524038,
+          "headingAtEndGate": 15.882601,
+          "headingAtEnd": 28.062945,
+          "peakJerk": 4.00622,
+          "peakWheelRate": 3.890295
+        },
+        "lane": {
+          "endSpeed": 48.540323,
+          "headingAtEndGate": 15.522989,
+          "headingAtEnd": 26.509967,
+          "peakJerk": 3.844476,
+          "peakWheelRate": 3.903875
+        }
+      },
+      {
+        "wet": 1,
+        "px": 29,
+        "first": 50,
+        "last": 101,
+        "maxDeltaPx": 0,
+        "base": {
+          "endSpeed": 48.03459,
+          "headingAtEndGate": 30.708488,
+          "headingAtEnd": 52.938418,
+          "peakJerk": 5.08377,
+          "peakWheelRate": 8.681001
+        },
+        "lane": {
+          "endSpeed": 48.03459,
+          "headingAtEndGate": 30.708488,
+          "headingAtEnd": 52.938418,
+          "peakJerk": 5.08377,
+          "peakWheelRate": 8.681001
+        }
+      },
+      {
+        "wet": 1,
+        "px": 39,
+        "first": 54,
+        "last": 106,
+        "maxDeltaPx": 0,
+        "base": {
+          "endSpeed": 46.881207,
+          "headingAtEndGate": 47.492969,
+          "headingAtEnd": 81.136931,
+          "peakJerk": 5.016899,
+          "peakWheelRate": 11.593213
+        },
+        "lane": {
+          "endSpeed": 46.881207,
+          "headingAtEndGate": 47.492969,
+          "headingAtEnd": 81.136931,
+          "peakJerk": 5.016899,
+          "peakWheelRate": 11.593213
+        }
+      }
+    ],
+    "hashes": {
+      "src/ui/pedals.ts": "34abc7724bbbd4dde231296a85cbec2449c3d0accf6c16c14b867a5501926bdf",
+      "tests/lane-steering.test.mjs": "9b67af284c9aba15de02258323238f174fe34cc98c3f934dc5e18c588db7bd34",
+      "touring-battery.json": "49ab08d8c7b01e6e4c0838adadb663837b64bf037f5211f876a67bcab8226e8a",
+      "lane-battery.json": "ba9857198693e657628f509a3a74d7d8e06193615f57b9ea3b86b4afc72a9dd9",
+      "acceleration.json": "881907caeeaf382a3ff43a36de7acaee8cc7bb670ccae63767708a1b37fc094c"
+    }
+  },
+  "speedControl": "Pad events match. Direction changes are measured relative to each own heading at the start of the final 400 ms correction. Small path variations on the preceding exit compound, so metres are not an isolated steering gain measurement.",
+  "tradeoff": "Moderate corrections at high speed have a slightly larger release jerk at 20px. Reject the separate precision unwind experiment as default: significant jerk increase at 30 and 50 km/h. Full steering authority, parking, pedals and keyboard retained.",
+  "decision": "Use the smaller central thumb response for touring at speed. No quality credit or claim of improvement in slide recovery, sharp cornering or vehicle entry."
+}

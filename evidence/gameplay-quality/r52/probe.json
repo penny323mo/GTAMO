@@ -1,0 +1,406 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "massOld64",
+      "build": "5c50ad0f88c3f8998f27",
+      "started": "2026-12-29T19:49:44.488Z",
+      "script": "2f43ffaa83f28ab92c638706a2b2f08827a192981fc9aaa8efe1bc565674f90d",
+      "video": "afterlight/output/gameplay-quality/round-52/before.mp4",
+      "sha256": "c45e872bd7ae98c4e03c5bcb2bb8e0af941552ce8fb5c1059be27d6faf644832",
+      "seconds": 35.28,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1922,
+      "observedFps": 60.04,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.3,
+        "p99": 17.8,
+        "max": 21.6
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 374,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 132,
+        "C5": 62,
+        "CMUSprint1": 299,
+        "CMUSprint2": 167,
+        "CMUStopRun": 319,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      }
+    },
+    {
+      "trial": "massNew64",
+      "build": "5c50ad0f88c3f8998f27",
+      "started": "2026-12-29T19:50:22.460Z",
+      "script": "2f43ffaa83f28ab92c638706a2b2f08827a192981fc9aaa8efe1bc565674f90d",
+      "video": "afterlight/output/gameplay-quality/round-52/after.mp4",
+      "sha256": "48e10e4905fec3eca02eec500c200d093a9cbd1ece755e593ef66eee14c86a11",
+      "seconds": 35.36,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1921,
+      "observedFps": 60.01,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.6,
+        "p99": 18,
+        "max": 20.4
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 430,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 131,
+        "C5": 62,
+        "CMUSprint1": 300,
+        "CMUSprint2": 166,
+        "CMUBrake143": 263,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      }
+    }
+  ],
+  "played": [
+    {
+      "file": "massOld64/brake.mp4",
+      "seconds": 35.28,
+      "rate": 1,
+      "total": 882,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "massNew64/brake.mp4",
+      "seconds": 35.36,
+      "rate": 1,
+      "total": 884,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-52/mass.mp4",
+    "sha256": "e52c1ce704f9bef95466540bfd19ab0577e05bd678767a614aee429f651d313c",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 2
+    },
+    "windowOffsets": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ]
+  },
+  "score": {
+    "reviewId": "r52",
+    "evaluated": "2026-12-29T19:58:47.093Z",
+    "previous": 6.2,
+    "current": 5.6,
+    "delta": -0.6,
+    "weight": 14,
+    "items": [
+      {
+        "id": "A03",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.2,
+        "delta": -0.6
+      },
+      {
+        "id": "A05",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A06",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A07",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A09",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r52/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "Independent opinions on upper body coordination conflict. One reviewer preferred the previous extra step, and both still see skate. Keep the current walking and running profile in the published game."
+  },
+  "command": "ENGINE=chromium BACKEND=webgl RECORD=1 [MOTION=N or X] node tools/hero/street-controls.mjs dist OUTPUT brake",
+  "triggered": [
+    {
+      "TevyIdle": 374,
+      "CMUStartWalk": 148,
+      "CMUBrisk1": 47,
+      "CMUBrisk2": 132,
+      "C5": 62,
+      "CMUSprint1": 299,
+      "CMUSprint2": 167,
+      "CMUStopRun": 319,
+      "CMUStartRun": 186,
+      "CMUStopWalk": 60,
+      "B18": 55,
+      "C16": 26
+    },
+    {
+      "TevyIdle": 430,
+      "CMUStartWalk": 148,
+      "CMUBrisk1": 47,
+      "CMUBrisk2": 131,
+      "C5": 62,
+      "CMUSprint1": 300,
+      "CMUSprint2": 166,
+      "CMUBrake143": 263,
+      "CMUStartRun": 186,
+      "CMUStopWalk": 60,
+      "B18": 55,
+      "C16": 26
+    }
+  ],
+  "fixture": [
+    {
+      "hz": 30,
+      "hold": 1.4,
+      "base": {
+        "mode": "N",
+        "depth": 0.20677056557403994,
+        "minAngle": -23.02454384977454,
+        "peak": 5.277996314424034,
+        "anklePeak": 12.899450775556957,
+        "visible": 0,
+        "distance": 0.3751768557130939,
+        "lowest": -2.6113848141176565e-9
+      },
+      "pass": {
+        "mode": "W",
+        "depth": 0.11185365199031572,
+        "minAngle": -6.1272218676894825,
+        "peak": 4.120421978980929,
+        "anklePeak": 9.048659112516063,
+        "visible": 17,
+        "distance": 0.3751768557130939,
+        "lowest": -2.34966310297402e-9
+      },
+      "load": {
+        "mode": "X",
+        "depth": 0.1681240442889338,
+        "minAngle": -18.36014975752563,
+        "peak": 3.817796070505294,
+        "anklePeak": 9.0430593796597,
+        "visible": 17,
+        "distance": 0.3751768557130939,
+        "lowest": -2.3496630890962322e-9
+      }
+    },
+    {
+      "hz": 30,
+      "hold": 1.6,
+      "base": {
+        "mode": "N",
+        "depth": 0.24005561451227841,
+        "minAngle": -22.709482602202126,
+        "peak": 5.121866562318624,
+        "anklePeak": 12.21562998846283,
+        "visible": 0,
+        "distance": 0.3751768557130948,
+        "lowest": -3.8182187966917525e-9
+      },
+      "pass": {
+        "mode": "W",
+        "depth": 0.14513870092855408,
+        "minAngle": -6.227450842838781,
+        "peak": 4.451036862134204,
+        "anklePeak": 8.298183286113815,
+        "visible": 17,
+        "distance": 0.3751768557130948,
+        "lowest": -2.6667212188469236e-9
+      },
+      "load": {
+        "mode": "X",
+        "depth": 0.20140909322717215,
+        "minAngle": -18.113832523409442,
+        "peak": 4.24083811174764,
+        "anklePeak": 8.292703304145636,
+        "visible": 17,
+        "distance": 0.3751768557130948,
+        "lowest": -2.6667214270137407e-9
+      }
+    },
+    {
+      "hz": 60,
+      "hold": 1.4,
+      "base": {
+        "mode": "N",
+        "depth": 0.20100045599390914,
+        "minAngle": -23.04206272899819,
+        "peak": 5.499303435117323,
+        "anklePeak": 13.994284547628691,
+        "visible": 0,
+        "distance": 0.3784694745621362,
+        "lowest": -3.58536537958809e-9
+      },
+      "pass": {
+        "mode": "W",
+        "depth": 0.10614729024759273,
+        "minAngle": -5.9536132623431275,
+        "peak": 4.878306084549885,
+        "anklePeak": 9.22681784034096,
+        "visible": 33,
+        "distance": 0.3784694745621362,
+        "lowest": -2.5607062303922845e-9
+      },
+      "load": {
+        "mode": "X",
+        "depth": 0.16313206303247096,
+        "minAngle": -18.452517558757247,
+        "peak": 4.677969231956427,
+        "anklePeak": 9.219401381115556,
+        "visible": 33,
+        "distance": 0.3784694745621362,
+        "lowest": -2.560706327536799e-9
+      }
+    },
+    {
+      "hz": 60,
+      "hold": 1.6,
+      "base": {
+        "mode": "N",
+        "depth": 0.2415725169064381,
+        "minAngle": -22.711387174471724,
+        "peak": 5.2177851313094745,
+        "anklePeak": 12.826641982685178,
+        "visible": 0,
+        "distance": 0.3784694745621344,
+        "lowest": -3.894563088691072e-9
+      },
+      "pass": {
+        "mode": "W",
+        "depth": 0.1467193511601217,
+        "minAngle": -6.063119001330646,
+        "peak": 5.056843608007526,
+        "anklePeak": 8.567838096777272,
+        "visible": 33,
+        "distance": 0.3784694745621344,
+        "lowest": -2.6236879474561547e-9
+      },
+      "load": {
+        "mode": "X",
+        "depth": 0.20370412394499993,
+        "minAngle": -18.188983936829338,
+        "peak": 4.897410926392867,
+        "anklePeak": 8.557776816025802,
+        "visible": 33,
+        "distance": 0.3784694745621344,
+        "lowest": -2.6236882527674865e-9
+      }
+    },
+    {
+      "hz": 120,
+      "hold": 1.4,
+      "base": {
+        "mode": "N",
+        "depth": 0.20128761259442296,
+        "minAngle": -23.05605436785975,
+        "peak": 5.677520737436767,
+        "anklePeak": 14.339221196167204,
+        "visible": 0,
+        "distance": 0.3762061761537394,
+        "lowest": -3.5853655044881805e-9
+      },
+      "pass": {
+        "mode": "W",
+        "depth": 0.11026590048435858,
+        "minAngle": -5.880578110806583,
+        "peak": 5.148155874310263,
+        "anklePeak": 10.84012280623793,
+        "visible": 67,
+        "distance": 0.3762061761537394,
+        "lowest": -2.7501070865021404e-9
+      },
+      "load": {
+        "mode": "X",
+        "depth": 0.16290060971708908,
+        "minAngle": -18.419255776176545,
+        "peak": 5.03428013175534,
+        "anklePeak": 9.194849339618976,
+        "visible": 67,
+        "distance": 0.3762061761537394,
+        "lowest": -2.750107197524443e-9
+      }
+    },
+    {
+      "hz": 120,
+      "hold": 1.6,
+      "base": {
+        "mode": "N",
+        "depth": 0.2426982808863689,
+        "minAngle": -22.732565565850095,
+        "peak": 5.448969112494494,
+        "anklePeak": 13.994284547628792,
+        "visible": 0,
+        "distance": 0.3762061761537385,
+        "lowest": -3.9012527652815265e-9
+      },
+      "pass": {
+        "mode": "W",
+        "depth": 0.1517338393369857,
+        "minAngle": -5.992083619568708,
+        "peak": 5.228218066599672,
+        "anklePeak": 9.20768265894294,
+        "visible": 67,
+        "distance": 0.3762061761537385,
+        "lowest": -2.6837560784809256e-9
+      },
+      "load": {
+        "mode": "X",
+        "depth": 0.2043685485697162,
+        "minAngle": -18.15678521680918,
+        "peak": 5.132667459731613,
+        "anklePeak": 8.690294147140696,
+        "visible": 67,
+        "distance": 0.3762061761537385,
+        "lowest": -2.6837559397030475e-9
+      }
+    }
+  ],
+  "decision": "Do not replace N. Investigate the visible timing and load path at touchdown separately. The recording predates the support correction, so there is no visual credit for that change here."
+}

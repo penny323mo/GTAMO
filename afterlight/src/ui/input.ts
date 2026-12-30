@@ -181,8 +181,16 @@ export class Controls {
     const release=(e:PointerEvent)=>{
       if(e.pointerId===this.lookId){
         this.lookId=-1
-        if(e.type==='pointercancel')this.orbit.reset()
-        else this.orbit.release()
+        if(e.type==='pointercancel'){
+          this.orbit.reset()
+          // Safari may take the touch away before the camera has caught
+          // up. End an interrupted sweep at the last submitted heading.
+          if(!this.driving&&!this.firstDrag&&this.visibleYaw!==undefined){
+            this.yaw=this.visibleYaw
+            this.dragOrigin++
+            this.lastLook=-Infinity
+          }
+        }else this.orbit.release()
       }
       if(e.pointerId===this.stickId){
         if(e.type==='pointerup')this.rememberApproach()

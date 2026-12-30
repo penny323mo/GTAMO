@@ -170,3 +170,26 @@ test('an occupied wall at the same corner never becomes a climbable car',t=>{
  rig.update(camera,focus,p,{yaw:1,pitch:.18},scale,[],dt)
  assert.ok(Math.abs(view(camera,focus)-1)<.001)
 })
+
+test('a high-sensitivity flick blocked by a roof keeps its direction after manual speed expires',t=>{
+ const items=[car,facade],physics=new Physics()
+ t.after(()=>physics.dispose())
+ physics.replace(items)
+ const rig=new ChaseCamera(),camera=new PerspectiveCamera(59,951/585,.055,6200),focus=new Vector3()
+ const p={x:startX,y:0,z:startZ,ground:0,speed:0,yaw:5.496644824}
+ const {scale}=proportions(baseLook)
+ rig.update(camera,focus,p,{yaw:117.97/rad,pitch:.18},scale,items,dt)
+ const wanted=650*1.35*.006,initial=view(camera,focus),old=camera.position.clone()
+ let last=initial,turn=0
+ for(let tick=1;tick<=120;tick++){
+   const look={yaw:initial+wanted,pitch:.18,dragOrigin:1,visibleYaw:last}
+   rig.update(camera,focus,p,look,scale,items,dt,tick<=33)
+   assert.ok(rig.safe)
+   assert.ok(physics.sight(old,camera.position)+.001>=old.distanceTo(camera.position))
+   const bearing=view(camera,focus),step=wrap(bearing-last)
+   turn+=step;last=bearing;old.copy(camera.position)
+   if(tick===33)assert.ok(wanted-turn>Math.PI,'exercise the half-turn backlog')
+   assert.ok(step>-.001&&step<=9.201*dt,'reversed or snapped at '+tick)
+ }
+ assert.ok(Math.abs(wanted-turn)<.001)
+})

@@ -1,0 +1,276 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "plateOld63",
+      "build": "fe177c45065413a58051",
+      "started": "2026-12-29T19:38:43.888Z",
+      "script": "594d29f20a21c135bd052df7989c5fa513e0dd5e95c709a37babc79f9f8bc32f",
+      "video": "afterlight/output/gameplay-quality/round-49/before.mp4",
+      "sha256": "3a21e9f390838186432c42c60778e202fc06e6798b9c213675f8b8aad68018f5",
+      "seconds": 42.52,
+      "inputs": 265,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2315,
+      "observedFps": 60.01,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.7,
+        "p99": 18.2,
+        "max": 29.1
+      },
+      "action": "parklook"
+    },
+    {
+      "trial": "plateNew63",
+      "build": "211b64f05fd6ba9dbc38",
+      "started": "2026-12-29T19:39:29.754Z",
+      "script": "594d29f20a21c135bd052df7989c5fa513e0dd5e95c709a37babc79f9f8bc32f",
+      "video": "afterlight/output/gameplay-quality/round-49/after.mp4",
+      "sha256": "1939d538d09da908a9cabe5935c2d19b06102450364c42f8a43750726e600e5b",
+      "seconds": 41.84,
+      "inputs": 265,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2312,
+      "observedFps": 60.01,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.5,
+        "p99": 18.1,
+        "max": 26
+      },
+      "action": "parklook"
+    }
+  ],
+  "played": [
+    {
+      "file": "plateOld63/parklook.mp4",
+      "seconds": 42.52,
+      "rate": 1,
+      "total": 1063,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "plateNew63/parklook.mp4",
+      "seconds": 41.84,
+      "rate": 1,
+      "total": 1046,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-49/view.mp4",
+    "sha256": "aebb18f6d5294ffb8c1b2e19c7258b576d099db5bd2d37a22d45817354470ad5",
+    "trimIntroFrames": {
+      "left": 16,
+      "right": 0
+    },
+    "windowOffsets": [
+      -17,
+      -16,
+      -16,
+      -16,
+      -16,
+      -16,
+      -16,
+      -16,
+      -16,
+      -16,
+      -16,
+      -16
+    ]
+  },
+  "command": "ENGINE=chromium BACKEND=webgl RECORD=1 GL_BYTES=1 node tools/hero/street-controls.mjs dist OUTPUT parklook",
+  "versions": [
+    {
+      "id": "plateOld63",
+      "color": {
+        "calls": 784,
+        "bytes": 232189440,
+        "max": 296160
+      },
+      "matrix": {
+        "calls": 82,
+        "bytes": 129520640,
+        "max": 1579520
+      },
+      "bytes": 361710080,
+      "gestures": [
+        [
+          460,
+          28,
+          0,
+          0
+        ],
+        [
+          -460,
+          28,
+          0,
+          0
+        ],
+        [
+          -460,
+          28,
+          0,
+          0
+        ],
+        [
+          460,
+          28,
+          0,
+          0
+        ],
+        [
+          460,
+          28,
+          0,
+          0
+        ],
+        [
+          -460,
+          28,
+          0,
+          0
+        ],
+        [
+          -460,
+          28,
+          0,
+          0
+        ],
+        [
+          460,
+          28,
+          0,
+          0
+        ],
+        [
+          460,
+          4,
+          96.6389,
+          0
+        ],
+        [
+          -460,
+          1,
+          149.351,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "plateNew63",
+      "color": {
+        "calls": 784,
+        "bytes": 11945640,
+        "max": 17004
+      },
+      "matrix": {
+        "calls": 82,
+        "bytes": 6798656,
+        "max": 90688
+      },
+      "bytes": 18744296,
+      "gestures": [
+        [
+          460,
+          28,
+          0,
+          0
+        ],
+        [
+          -460,
+          28,
+          0,
+          0
+        ],
+        [
+          -460,
+          28,
+          0,
+          0
+        ],
+        [
+          460,
+          28,
+          0,
+          0
+        ],
+        [
+          460,
+          28,
+          0,
+          0
+        ],
+        [
+          -460,
+          28,
+          0,
+          0
+        ],
+        [
+          -460,
+          28,
+          0,
+          0
+        ],
+        [
+          460,
+          28,
+          0,
+          0
+        ],
+        [
+          460,
+          4,
+          96.6389,
+          0
+        ],
+        [
+          -460,
+          1,
+          149.351,
+          0
+        ]
+      ]
+    }
+  ],
+  "reductionPercent": 94.8179,
+  "cpuReplay": {
+    "sample": "roadWarm50",
+    "method": "Node unrendered CPU replay, original 7837 positions and 382 parked placements, take 6601 on frame 443. Renderer traffic is an upper bound from active update ranges, no device test. No score or FPS claim.",
+    "equalRowsAndBoundsSha256": "88435c602b1d5260941cd69b4ae0fa16d80e33db6d5e6378d41cb78395ee87e7",
+    "checkedFrames": 7837,
+    "colorUpdates": 1555,
+    "matrixUpdates": 95,
+    "peakRows": 1395,
+    "capacityRows": 24680,
+    "oldRequestedBytes": 610583200,
+    "newRequestedBytes": 25539964,
+    "requestedReductionPct": 95.817,
+    "fourPairedPasses": {
+      "old": {
+        "allMs": 76.111,
+        "fadeOnly": 20.929,
+        "repack": 4.9705,
+        "p95": 0.0167
+      },
+      "new": {
+        "allMs": 74.7145,
+        "fadeOnly": 17.446,
+        "repack": 4.668,
+        "p95": 0.0142
+      }
+    },
+    "patchSha256": "15aab4fe5bef2b545a202e16103478cda1698907ddd3ff1460bb1f82b445f947"
+  },
+  "method": "Measure WebGL2.bufferSubData on float ARRAY_BUFFER views of 24,680 rows of instance RGB and matrices. Same car entry, exit, eight sustained and two rapid pans. The counters exclude initial allocation, driver traffic and other GPU writes. The CPU fixture checks the live rows and bounds.",
+  "decision": "Keep live-prefix writes. A single-tick swipe still turns much less at release than the requested angle. Do not score FPS or camera timing from transferred bytes.",
+  "quality": "UNVERIFIED"
+}

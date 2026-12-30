@@ -1,0 +1,120 @@
+{
+  "lime63": {
+    "labels": {
+      "Q": {
+        "trial": "laneTouch63",
+        "sha": "f89f9943003d7f4deadd027ff00da492d1d96075457d938b4273fe9f0e8dcaf8",
+        "build": "b1f5d918695162281188"
+      },
+      "A": {
+        "trial": "laneRef63",
+        "sha": "90c6374584279cbb6d92b73705a09780d6f66b794fdcc33429ee48165bd47fd5",
+        "build": "b1f5d918695162281188"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 46.4,
+        "rate": 1,
+        "total": 1160,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 45.96,
+        "rate": 1,
+        "total": 1149,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "lime63",
+      "labels": [
+        "Q",
+        "A"
+      ],
+      "rows": {
+        "B03": [
+          2,
+          2,
+          "Q ~31–36s / A ~30–35s: both pull from bay and travel straight past parked cars at roughly 14–40 km/h. Path is controlled but visually stiff; no substantial cornering or clear comparative improvement."
+        ],
+        "B04": [
+          0,
+          0,
+          "~31–36s: acceleration and braking are nearly straight. No meaningful lateral grip, slide, or recovery event is visible; Q/A difference unobservable."
+        ],
+        "B07": [
+          2,
+          2,
+          "A ~36–39s / Q ~37–40s: both change D to R, reverse briefly at low speed, then a scooter reaches the rear and both stop at 0 with a white impact mark. Both later pull forward; sustained unwedging is not shown. Nearly identical after phase offset."
+        ],
+        "B09": [
+          2,
+          2,
+          "A ~10–12s / Q ~11–12.5s: avatar reaches door, door opens, avatar leans into car, then rear camera takes over with door closed. Seating/driver continuity is obscured by the camera and glazing; functional but stiff, no clear Q/A difference."
+        ]
+      }
+    }
+  },
+  "linen63": {
+    "labels": {
+      "B": {
+        "trial": "laneRef63",
+        "sha": "90c6374584279cbb6d92b73705a09780d6f66b794fdcc33429ee48165bd47fd5",
+        "build": "b1f5d918695162281188"
+      },
+      "J": {
+        "trial": "laneTouch63",
+        "sha": "f89f9943003d7f4deadd027ff00da492d1d96075457d938b4273fe9f0e8dcaf8",
+        "build": "b1f5d918695162281188"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 45.96,
+        "rate": 1,
+        "total": 1149,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 46.4,
+        "rate": 1,
+        "total": 1160,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "linen63",
+      "labels": [
+        "B",
+        "J"
+      ],
+      "rows": {
+        "B03": [
+          3,
+          3,
+          "~30-35s: both leave the angled bay, clear adjacent cars and track straight at up to ~40 km/h. Steering is usable but visually stiff; B is slightly earlier, with no clear handling advantage."
+        ],
+        "B04": [
+          3,
+          3,
+          "~31-36s: both stay planted during the shallow exit and straight run, without visible sliding. Little lateral challenge is shown; the fast speed drop has scant body reaction in either version. No clear grip difference."
+        ],
+        "B07": [
+          3,
+          3,
+          "~37-44s: both briefly reverse at ~5-7 km/h, sit still with a motorcycle close behind, then return to D and move forward. The recovery works but pauses feel stiff; no meaningful advantage is visible."
+        ],
+        "B09": [
+          2,
+          2,
+          "~10-12s: both open the driver-side door, crouch into the car and switch abruptly to chase view as the door shuts. Seated driver continuity is hard to confirm through the dark glass; entry looks similarly rough in both."
+        ]
+      }
+    }
+  }
+}

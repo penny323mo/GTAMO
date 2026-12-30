@@ -1,0 +1,396 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "standNow57",
+      "build": "22c6cb335129518b58d6",
+      "started": "2026-12-29T12:43:28.296Z",
+      "script": "ad27ef2745df6286287595d960926a7c9d203253fff028554737ed500fa827c3",
+      "video": "afterlight/output/gameplay-quality/round-46/before.mp4",
+      "sha256": "8391e6ddaffcd715e45b3745bf3ba0d3296fc626f4366fa5d10893984b306e7a",
+      "seconds": 38.44,
+      "inputs": 194,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2105,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.8,
+        "p99": 18.8,
+        "max": 25.2
+      },
+      "action": "replay"
+    },
+    {
+      "trial": "standFlow60",
+      "build": "5ae21d49cd73ed8ecbb2",
+      "started": "2026-12-29T13:14:25.309Z",
+      "script": "2bf580542f1e0a4fdfdc6398660fd90c33d421a50e633e6efa8b9b192362e3cb",
+      "video": "afterlight/output/gameplay-quality/round-46/after.mp4",
+      "sha256": "5cb3765983c9c3e1c41d1f62f40b8c787f5f5d68ae834ccff13a2ffc57efe14e",
+      "seconds": 38.48,
+      "inputs": 194,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2106,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 18,
+        "p99": 18.7,
+        "max": 25
+      },
+      "action": "replay"
+    }
+  ],
+  "played": [
+    {
+      "file": "standNow57/replay.mp4",
+      "seconds": 38.44,
+      "rate": 1,
+      "total": 961,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "standFlow60/replay.mp4",
+      "seconds": 38.48,
+      "rate": 1,
+      "total": 962,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-46/rise.mp4",
+    "sha256": "613d554e18e9fdd2b21fd065b8750013bceef9c8cb31c36b22a03494551c3ef0",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 0
+    },
+    "windowOffsets": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "score": {
+    "reviewId": "r46",
+    "evaluated": "2026-12-29T14:41:47.835Z",
+    "previous": 2,
+    "current": 2,
+    "delta": 0,
+    "weight": 5,
+    "items": [
+      {
+        "id": "C06",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0,
+        "withheld": true
+      },
+      {
+        "id": "C05",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r46/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "One reviewer saw a braced rise with some foot float. The second saw only a change of duration. No change to C06 under the agreement rule. No perceptible C05 gain."
+  },
+  "motion": [
+    {
+      "trial": "standNow57",
+      "contacts": [
+        [
+          1.917,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14,
+          0.000010612980640471364
+        ],
+        [
+          3,
+          "counter",
+          1,
+          1181122989,
+          16,
+          30,
+          0.000046138981086320024
+        ],
+        [
+          4.4,
+          "strike",
+          1,
+          1181122989,
+          2,
+          14,
+          0.000003152981632202154
+        ],
+        [
+          5.8,
+          "kick",
+          1,
+          1181122989,
+          0,
+          2,
+          0.000333769897051395
+        ],
+        [
+          11.283,
+          "kick",
+          1,
+          1414925908,
+          38,
+          22,
+          0.00011977286066395238
+        ],
+        [
+          12.717,
+          "kick",
+          1,
+          1414925908,
+          16,
+          22,
+          0.00041327335592566446
+        ],
+        [
+          14.15,
+          "kick",
+          1,
+          1414925908,
+          0,
+          16,
+          0.00022761864296125215
+        ]
+      ],
+      "presses": 86,
+      "camera": {
+        "id": "standNow57",
+        "target": 1414925908,
+        "visible": 18,
+        "contactTime": [
+          1.917,
+          3,
+          4.4,
+          5.8,
+          11.283,
+          12.717,
+          14.15
+        ],
+        "commands": 86,
+        "touchDriftTicks": [
+          0,
+          2
+        ],
+        "manualRequested": -49.8473,
+        "manualDisplayedOrigin": -49.8473,
+        "danger": 0,
+        "start": 9.5527,
+        "end": 9.5101,
+        "arcPeakDegSec": 0.338,
+        "peakTilt": 9.5527,
+        "startSec": null,
+        "endSec": null,
+        "loweringSec": 0
+      },
+      "frames": [
+        [
+          16.000000000000373,
+          5.625
+        ],
+        [
+          16.20000000000036,
+          13.335
+        ],
+        [
+          16.40000000000035,
+          19.5
+        ],
+        [
+          16.60000000000034,
+          25.835
+        ],
+        [
+          16.800000000000328,
+          35.835
+        ],
+        [
+          17.000000000000316,
+          44.165
+        ],
+        [
+          17.200000000000305,
+          44.165
+        ],
+        [
+          17.400000000000293,
+          44.165
+        ],
+        [
+          17.600000000000282,
+          44.165
+        ]
+      ]
+    },
+    {
+      "trial": "standFlow60",
+      "contacts": [
+        [
+          1.917,
+          "strike",
+          1,
+          1181122989,
+          46,
+          14,
+          0.000010612980640471364
+        ],
+        [
+          3,
+          "counter",
+          1,
+          1181122989,
+          16,
+          30,
+          0.000046138981086320024
+        ],
+        [
+          4.4,
+          "strike",
+          1,
+          1181122989,
+          2,
+          14,
+          0.000003152981632202154
+        ],
+        [
+          5.8,
+          "kick",
+          1,
+          1181122989,
+          0,
+          2,
+          0.000333769897051395
+        ],
+        [
+          11.283,
+          "kick",
+          1,
+          1414925908,
+          38,
+          22,
+          0.00011977286066395238
+        ],
+        [
+          12.717,
+          "kick",
+          1,
+          1414925908,
+          16,
+          22,
+          0.00041327335592566446
+        ],
+        [
+          14.15,
+          "kick",
+          1,
+          1414925908,
+          0,
+          16,
+          0.00022761864296125215
+        ]
+      ],
+      "presses": 86,
+      "camera": {
+        "id": "standFlow60",
+        "target": 1414925908,
+        "visible": 18,
+        "contactTime": [
+          1.917,
+          3,
+          4.4,
+          5.8,
+          11.283,
+          12.717,
+          14.15
+        ],
+        "commands": 86,
+        "touchDriftTicks": [
+          0,
+          1
+        ],
+        "manualRequested": -49.8473,
+        "manualDisplayedOrigin": -49.8473,
+        "danger": 0,
+        "start": 9.5527,
+        "end": 9.5101,
+        "arcPeakDegSec": 0.338,
+        "peakTilt": 9.5527,
+        "startSec": null,
+        "endSec": null,
+        "loweringSec": 0
+      },
+      "frames": [
+        [
+          16.000000000000373,
+          5.635223793555912
+        ],
+        [
+          16.20000000000036,
+          14.798483743986004
+        ],
+        [
+          16.40000000000035,
+          21.126216070558684
+        ],
+        [
+          16.60000000000034,
+          26.904084800592315
+        ],
+        [
+          16.800000000000328,
+          30.701112068965514
+        ],
+        [
+          17.000000000000316,
+          33.47252586206898
+        ],
+        [
+          17.200000000000305,
+          36.25393965517241
+        ],
+        [
+          17.400000000000293,
+          40.835
+        ],
+        [
+          17.600000000000282,
+          44.165
+        ]
+      ]
+    }
+  ],
+  "command": "ENGINE=chromium BACKEND=webgl RECORD=1 REPLAY_SCREEN=1 RISE_VIEW=1 [RISE=extended] node tools/hero/street-controls.mjs dist OUTPUT replay",
+  "scope": "Only visible for a browsing resident with enough stationary time. Ordinary release, combat eligibility and targeting at tick 170. Extra pose tail to 200. Both independent reviewers restarted after an interruption. Their fresh view logs refer to the original randomized file labels.",
+  "failure": "A simultaneous talk or prop change at 170 can move the head by 0.377 m in one step. Quarantine this variant pending correction. Neither gain nor acceptance for a replay alone.",
+  "decision": "Do not default the timing stretch. Evaluate impact placement and support instead of stretching this animation again."
+}

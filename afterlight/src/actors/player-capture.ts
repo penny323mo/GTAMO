@@ -8,17 +8,19 @@ import {cornerTakes} from './corner-takes.ts'
 import {cmuTakes} from './cmu-takes.ts'
 import {gait,steps} from './cmu-blend.ts'
 import {strideTakes} from './stride-takes.ts'
+import {strideBrakeTake} from './stride-brake-take.ts'
+import type {StrideStop} from '../sim/stride-stop.ts'
 import {authorParents,authorTakes} from './author-takes.ts'
 import type {AnchorEvent} from '../sim/anchor-motion.ts'
 import type {Motion} from './locomotion.ts'
 import type {PersonState} from './person.ts'
 
-const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L','M','N','P','Q','R','S','T'] as const
+const locomotionModes=['A','B','C','D','E','F','G','H','I','J','K','L','M','N','P','Q','R','S','T','U','V','W','X'] as const
 export type LocomotionMode=typeof locomotionModes[number]
 export function isLocomotionMode(s:string|null):s is LocomotionMode{
  return locomotionModes.some(mode=>mode===s)
 }
-const takes={...movementTakes,...authorTakes,...cmuTakes,...strideTakes,...transferTakes,...cornerTakes,...pivotTakes}
+const takes={...movementTakes,...authorTakes,...cmuTakes,...strideTakes,...transferTakes,...cornerTakes,...pivotTakes,...strideBrakeTake}
 type Clip=keyof typeof takes
 type Key=typeof captureJoints[number]
 type Quats=Record<Key,Quaternion>
@@ -54,7 +56,7 @@ class Performance {
   this.position.set(source[a]+(source[b]-source[a])*f,source[a+1]+(source[b+1]-source[a+1])*f,
     source[a+2]+(source[b+2]-source[a+2])*f)
   if(mirror)this.position.x*=-1
-  const relative=key in authorTakes||key in cmuTakes||key in strideTakes||key in transferTakes||key in cornerTakes||key in pivotTakes
+  const relative=key in authorTakes||key in cmuTakes||key in strideTakes||key in transferTakes||key in cornerTakes||key in pivotTakes||key in strideBrakeTake
   // Neither native loop duplicates its first key. Distribute the remaining
   // offset equally over the adjacent two samples on each side of the seam.
   const seam=loop?.5*smooth(1-Math.min(frame,end-frame)/2):0
@@ -145,7 +147,8 @@ export class PlayerCapture {
  private readonly pivotTake=new PivotMotion()
  get pivot(){return this.mode==='P'||this.mode==='T'?this.pivotTake:undefined}
  get rolledSteps(){return this.mode==='Q'||this.mode==='S'}
- get weightedStops(){return this.mode==='T'||this.mode==='N'||this.mode==='P'||this.mode==='R'||this.rolledSteps}
+ get fullBrake(){return this.mode==='U'||this.mode==='V'}
+ get weightedStops(){return this.mode==='X'||this.mode==='W'||this.fullBrake||this.mode==='T'||this.mode==='N'||this.mode==='P'||this.mode==='R'||this.rolledSteps}
  get pivotSteps(){return this.mode==='M'||this.weightedStops}
  get startingPivot(){
   if(!this.pivotSteps||this.clip!=='CMUStartWalk')return false
@@ -166,7 +169,23 @@ export class PlayerCapture {
  // An explicit window authorizes the ground solver to release a shoe
  // even while input is zero. Outside the take, return control to stride.
  get sprintExit(){return this.anchor?.pivotSprint&&this.pivotTake.frame>=460}
+ frontApproach(side:'L'|'R'){
+  const stride=this.stride
+  if(stride&&side===(stride.mirror?'L':'R')&&!stride.stop.frontTouch)return stride.stop
+ }
+ catchShoe(side:'L'|'R'){
+  const stride=this.stride
+  if(stride&&side===(stride.mirror?'R':'L')&&!stride.stop.caught)return stride.stop
+ }
  support(side:'L'|'R'){
+  if(this.stride&&this.influence>.25){
+   const take=this.stride.stop
+   const leg=this.stride.mirror?(side==='L'?'R':'L'):side
+   // The captured right shoe lifts again during the original travel.
+   // At street stopping distance the body is already at rest. Keep
+   // rolling onto the forefoot instead of a 25 ms hop at handoff.
+   if(take.frontTouch)return take.support(leg)||leg==='R'&&(!take.caught||this.mode==='X')
+  }
   if(this.sprintExit)return
   if(this.pivot?.active)return this.pivot.support(side)
   if(this.swingBrake)return (side==='R')!==this.swingBrake.mirror
@@ -195,6 +214,15 @@ export class PlayerCapture {
   const at=Math.max(0,Math.min(stopToe.length-1,(frame-129)/5)),i=Math.min(stopToe.length-2,Math.floor(at))
   return (stopToe[i]+(stopToe[i+1]-stopToe[i])*(at-i))*.001
  }
+ directBrake?:{start:number;mirror:boolean;travel:number}
+ private stride?:{stop:StrideStop;mirror:boolean}
+ private resumeStride=false
+ private brakeHandoff=-Infinity
+ get brakeCarry(){
+  return this.fullBrake&&Number.isFinite(this.brakeHandoff)?1-smooth((this.lastTime-this.brakeHandoff)/.16):0
+ }
+ // The support can outlive the pose blend through the next launch.
+ get brakeRecovery(){return this.lastTime-this.brakeHandoff<transfers.C1.seconds}
  private swingBrake?:Lift
  get rollingBrake(){return !!this.swingBrake}
  private brakeRelease=-Infinity
@@ -228,6 +256,7 @@ export class PlayerCapture {
  private readonly outgoing=new Performance()
  private turnRun=false
  private readonly cue=new Performance()
+ private decelerate?:Performance
  private event?:Event
  private previous:'idle'|'walk'|'run'|undefined
  private yaw=0
@@ -254,6 +283,9 @@ export class PlayerCapture {
   }
  }
  reset(){
+  if(this.stride)this.clip='B3'
+  this.stride=undefined
+  this.directBrake=undefined;this.brakeHandoff=-Infinity;this.resumeStride=false
   this.anchor=undefined;this.anchorRelease=-Infinity
   this.pivotTake.reset()
   this.brakeRelease=-Infinity
@@ -457,10 +489,118 @@ export class PlayerCapture {
    this.cycle.angles[k].premultiply(temp.setFromAxisAngle(up,shift))
   }
  }
+ // U uses the original N sweep. V needs admission from the measured
+ // physical path. Only an already playing take can finish its tail at rest.
+ private performBrake(m:Motion,state:PersonState,owned:boolean){
+  const id=state.groundTravel?.clip,ground=state.ground
+  if(!m.elapsed)this.brakeHandoff=-Infinity
+  let cue=this.directBrake
+  const {first,last,take}=transfers.C2,seconds=(last-first)/120
+  if(this.mode==='V'&&!state.groundTravel?.bodyBraking){
+   if(!cue)return false
+   // A collision can end C2 at zero speed without a new input or
+   // clearance plane. Only a completed path may keep playing its exit.
+   if(this.lastTime-cue.start<seconds-1e-6)owned=false
+  }
+  if(!cue&&(id!=='C2'||this.lastSpeed<3.7||this.lift?.id==='C2'))return false
+  const {x,y,z}=m.root
+  if(!owned||!ground||state.clearance||m.time<m.pivotUntil||m.forward!==1||
+     (id?id!=='C2':m.moving)||Math.abs(m.turnRate)>.05||
+     ![ground(x,z),ground(x-.5,z),ground(x+.5,z),ground(x,z-.5),ground(x,z+.5)]
+       .every(h=>h!=null&&Math.abs(h-y)<.003)){
+   if(cue&&m.elapsed){
+    // The new clip owns the clock from its first sample. Only the
+    // outgoing pose and its registered displacement decay across it.
+    this.interrupted.copy(this.outgoing)
+    this.brakeHandoff=this.lastTime
+   }
+   this.directBrake=undefined
+   return false
+  }
+  if(!cue){
+   this.brakeHandoff=-Infinity
+   // Right is the first loaded leg of 127_20. If release falls in
+   // flight follow the lower shoe. Never reselect as the feet pass.
+   let mirror=m.L.planted!==m.R.planted?m.L.planted:m.L.previousLift<m.R.previousLift
+   // Mid-flight there is no stance foot. The first leg of the take
+   // departs and the second must catch the fall in front of the root.
+   // Picking the lower shoe here can pin the rear ankle a stride behind.
+   if(this.mode==='V'&&!m.L.planted&&!m.R.planted&&Math.min(m.L.previousLift,m.R.previousLift)>.08){
+    const lead=(m.L.previous.x-m.R.previous.x)*Math.sin(m.yaw)+(m.L.previous.z-m.R.previous.z)*Math.cos(m.yaw)
+    mirror=lead<0
+   }
+   cue=this.directBrake={start:this.lastTime,mirror,travel:0}
+   this.entry.copy(this.outgoing)
+   this.lift=undefined
+  }
+  cue.travel+=m.elapsed*m.speed
+  const age=m.time-cue.start
+  if(age>seconds+.2){
+   this.directBrake=undefined
+   return false
+  }
+  this.clip=take;this.progress=Math.min(1,age/seconds)
+  const enter=smooth(age/.16),exit=smooth((seconds+.2-age)/.2)
+  this.influence=enter*exit
+  this.cue.sample(take,this.progress,cue.mirror)
+  if(exit===1)this.cycle.copy(this.cue)
+  else this.cycle.mix(this.cue,exit)
+  if(enter<1)this.cycle.mix(this.entry,1-enter)
+  this.lastTime=m.time;this.lastSpeed=m.speed
+  return true
+ }
+ // A single collision-resolved event carries the load and regain of
+ // balance. Keep the lead shoe chosen at release through the catch.
+ private catchStride(m:Motion,stop:StrideStop){
+   if(this.stride?.stop!==stop){
+     // The support marker on a raised toe can trail the ankle by a
+     // shoe length. At toe-off that can select the opposite leg on a
+     // 30 Hz sample. Compare the actual ankle sockets in the body frame.
+     const dx=(m.L.ankle.x-m.R.ankle.x)*m.scale.x,dz=(m.L.ankle.z-m.R.ankle.z)*m.scale.z
+     const mirror=dx*Math.sin(m.yawOffset)+dz*Math.cos(m.yawOffset)>0
+     this.stride={stop,mirror}
+     this.lift=this.swingBrake=undefined
+     this.brakeRelease=this.anchorRelease=-Infinity
+     this.entry.copy(this.outgoing)
+   }
+   this.clip='CMUBrake143'
+   this.progress=stop.phase
+   const enter=smooth(stop.age/.116),exit=smooth((1-stop.phase)/.27)
+   this.influence=enter*exit
+   this.cue.sample(this.clip,stop.phase,this.stride.mirror)
+   if(this.mode==='X'){
+     // Keep the returning foot and knee plane of 143_02. Couple the
+     // deceleration of 127_20 to the same lead foot. Both takes have
+     // pelvis-relative leg links but opposite recorded support sides.
+     const load=this.decelerate??=new Performance()
+     load.sample('CMUStopRun',stop.age/transfers.C2.seconds,!this.stride.mirror)
+     const recovery=1-smooth((stop.age-.20)/.29)
+     const body=.74*recovery
+     this.cue.position.y+=body*(load.position.y-this.cue.position.y)
+     for(const joint of captureJoints){
+       if(joint.startsWith('thigh.')||joint.startsWith('knee.')||joint.startsWith('foot.')||joint.startsWith('toes.'))continue
+       this.cue.angles[joint].slerp(load.angles[joint],body)
+     }
+   }
+   if(exit===1)this.cycle.copy(this.cue)
+   else this.cycle.mix(this.cue,exit)
+   if(enter<1)this.cycle.mix(this.entry,1-enter)
+   this.lastTime=m.time;this.lastSpeed=m.speed
+ }
  private transfer(m:Motion,state:PersonState,idle:number){
   const request=state.groundTravel,id=request?.clip
   const owned=!!m.elapsed&&m.time-this.lastTime<.22&&m.time>this.lastTime&&
     !state.ready&&!state.reacting&&state.phase===undefined&&!!request
+  if((this.mode==='W'||this.mode==='X'||this.mode==='N')&&owned&&request.strideStop&&!state.clearance&&state.ground)
+   return this.catchStride(m,request.strideStop)
+  if(this.stride){
+   if(this.influence>.05&&m.elapsed){
+    this.interrupted.copy(this.outgoing)
+    this.anchorRelease=this.lastTime
+   }
+   this.stride=undefined
+  }
+  if(this.fullBrake&&this.performBrake(m,state,owned))return
   const anchor=this.mode==='T'&&owned?request.anchor?.event:undefined
   if(this.anchor&&this.anchor!==anchor){
    if(this.anchor.cancelled&&m.elapsed){
@@ -516,7 +656,7 @@ export class PlayerCapture {
    this.cycle.sample(this.clip,idle)
    return
   }
-  if(owned&&isImpulse(id)){
+  if(owned&&isImpulse(id)&&!this.resumeStride){
    if(!this.lift||this.lift.id!==id||request.phase<this.lift.phase)
     this.lift=this.startImpulse(id,m,request.phase)
    this.lift.phase=request.phase
@@ -596,6 +736,15 @@ export class PlayerCapture {
   }
  }
  private author(m:Motion,state:PersonState){
+  // C5 can interrupt a V stop with forward speed left. Keep the swept
+  // acceleration and return directly to the measured gait. Early releases
+  // retain the sprint phase. Once the stop has taken the load, resume
+  // just after heel strike on the receiving shoe.
+  this.resumeStride=this.mode==='V'&&state.groundTravel?.clip==='C5'&&!!m.elapsed&&
+   !state.ready&&!state.reacting&&state.phase===undefined&&(this.resumeStride||!!this.directBrake)
+  if(this.resumeStride&&this.directBrake&&this.influence>.9){
+   m.phase=(this.directBrake.mirror?.5:0)+.08
+  }
   // Align first support under the left shoe. Use the original sample
   // interval within a cycle. The controller determines travelled distance.
   const idle=state.time*30/151-Math.floor(state.time*30/151)
@@ -635,6 +784,7 @@ export class PlayerCapture {
   }
   if(this.mode==='H'||this.wholeSteps){
    this.transfer(m,state,idle)
+   if(this.brakeCarry)this.cycle.mix(this.interrupted,this.brakeCarry)
    if(this.pivot&&m.time-this.pivot.released<.122){
     const age=m.time-this.pivot.released
     if(age<=m.elapsed+.00001)this.pivotExit.copy(this.outgoing)

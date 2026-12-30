@@ -1,0 +1,326 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "sprintNow57",
+      "build": "a63d5d30283d3b007287",
+      "started": "2026-12-29T12:44:41.471Z",
+      "script": "ad27ef2745df6286287595d960926a7c9d203253fff028554737ed500fa827c3",
+      "video": "afterlight/output/gameplay-quality/round-43/before.mp4",
+      "sha256": "5d0747c84b7d9aa057bbd0b1c067fcf1fd5da45e31a8c1edce5756ae94f26902",
+      "seconds": 35.6,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1925,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.3,
+        "p99": 18.8,
+        "max": 19.9
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 377,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 131,
+        "C5": 62,
+        "CMUSprint1": 300,
+        "CMUSprint2": 166,
+        "CMUStopRun": 319,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      }
+    },
+    {
+      "trial": "sprintNew57",
+      "build": "a63d5d30283d3b007287",
+      "started": "2026-12-29T12:45:19.830Z",
+      "script": "ad27ef2745df6286287595d960926a7c9d203253fff028554737ed500fa827c3",
+      "video": "afterlight/output/gameplay-quality/round-43/after.mp4",
+      "sha256": "afb04ca2c4f8ca3a9f0f1f7b8c7b556ac4a6e7cf80f89ce9b73742a9210e5d17",
+      "seconds": 35.52,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1923,
+      "observedFps": 60.01,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.6,
+        "p99": 18,
+        "max": 19.9
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 157,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 132,
+        "C5": 62,
+        "CMUSprint1": 299,
+        "CMUSprint2": 167,
+        "CMUStopRun": 523,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      }
+    }
+  ],
+  "played": [
+    {
+      "file": "sprintNow57/brake.mp4",
+      "seconds": 35.6,
+      "rate": 1,
+      "total": 890,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "sprintNew57/brake.mp4",
+      "seconds": 35.52,
+      "rate": 1,
+      "total": 888,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-43/brake.mp4",
+    "sha256": "126dd8af868b1d1e6d944dd8d603cb2c6e8271c2a98d16f662b624861e2d3beb",
+    "trimIntroFrames": {
+      "left": 3,
+      "right": 0
+    },
+    "windowOffsets": [
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3
+    ]
+  },
+  "score": {
+    "reviewId": "r43",
+    "evaluated": "2026-12-29T12:53:12.014Z",
+    "previous": 6.8,
+    "current": 6.8,
+    "delta": 0,
+    "weight": 14,
+    "items": [
+      {
+        "id": "A03",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.8,
+        "delta": 0
+      },
+      {
+        "id": "A05",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A06",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A07",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.8,
+        "delta": 0
+      },
+      {
+        "id": "A09",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r43/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "Longer full-body C2 playback yielded no consensus. One observer preferred the old trunk weight and the new foot separation."
+  },
+  "events": [
+    {
+      "id": "sprintNow57",
+      "runs": [
+        {
+          "frame": 141,
+          "start": 2.3166666666666633,
+          "mode": "N",
+          "n": 40,
+          "end": 2.966666666666661,
+          "progress": 0.9789525208027375
+        },
+        {
+          "frame": 294,
+          "start": 4.866666666666655,
+          "mode": "N",
+          "n": 40,
+          "end": 5.516666666666652,
+          "progress": 0.9789525208027375
+        },
+        {
+          "frame": 458,
+          "start": 7.599999999999978,
+          "mode": "N",
+          "n": 40,
+          "end": 8.24999999999999,
+          "progress": 0.9789525208027571
+        },
+        {
+          "frame": 607,
+          "start": 10.083333333333414,
+          "mode": "N",
+          "n": 40,
+          "end": 10.733333333333446,
+          "progress": 0.9789525208027897
+        },
+        {
+          "frame": 891,
+          "start": 14.816666666666983,
+          "mode": "N",
+          "n": 7,
+          "end": 14.916666666666988,
+          "progress": 0.1713166911404882
+        },
+        {
+          "frame": 931,
+          "start": 15.483333333333682,
+          "mode": "N",
+          "n": 40,
+          "end": 16.1333333333337,
+          "progress": 0.9789525208027662
+        },
+        {
+          "frame": 1234,
+          "start": 20.53333333333345,
+          "mode": "N",
+          "n": 40,
+          "end": 21.18333333333341,
+          "progress": 0.9789525208026854
+        },
+        {
+          "frame": 1402,
+          "start": 23.33333333333329,
+          "mode": "N",
+          "n": 40,
+          "end": 23.983333333333253,
+          "progress": 0.9789525208026854
+        },
+        {
+          "frame": 1646,
+          "start": 27.399999999999725,
+          "mode": "N",
+          "n": 40,
+          "end": 28.049999999999688,
+          "progress": 0.9789525208026854
+        }
+      ]
+    },
+    {
+      "id": "sprintNew57",
+      "runs": [
+        {
+          "frame": 139,
+          "start": 2.2999999999999967,
+          "mode": "U",
+          "n": 68,
+          "end": 3.4166666666666594,
+          "progress": 1
+        },
+        {
+          "frame": 292,
+          "start": 4.849999999999988,
+          "mode": "U",
+          "n": 68,
+          "end": 5.966666666666651,
+          "progress": 1
+        },
+        {
+          "frame": 456,
+          "start": 7.583333333333312,
+          "mode": "U",
+          "n": 67,
+          "end": 8.683333333333344,
+          "progress": 1
+        },
+        {
+          "frame": 605,
+          "start": 10.066666666666746,
+          "mode": "U",
+          "n": 67,
+          "end": 11.166666666666801,
+          "progress": 1
+        },
+        {
+          "frame": 889,
+          "start": 14.800000000000315,
+          "mode": "U",
+          "n": 7,
+          "end": 14.90000000000032,
+          "progress": 0.12500000000000622
+        },
+        {
+          "frame": 929,
+          "start": 15.466666666667015,
+          "mode": "U",
+          "n": 63,
+          "end": 16.500000000000345,
+          "progress": 1
+        },
+        {
+          "frame": 1232,
+          "start": 20.516666666666783,
+          "mode": "U",
+          "n": 68,
+          "end": 21.633333333333386,
+          "progress": 1
+        },
+        {
+          "frame": 1400,
+          "start": 23.316666666666624,
+          "mode": "U",
+          "n": 68,
+          "end": 24.433333333333227,
+          "progress": 1
+        },
+        {
+          "frame": 1644,
+          "start": 27.38333333333306,
+          "mode": "U",
+          "n": 68,
+          "end": 28.499999999999662,
+          "progress": 1
+        }
+      ]
+    }
+  ],
+  "limits": "Paired routes same commands but shifted presentation and entry frames. No credit for longer playback, lock tests or file changes.",
+  "decision": "Keep N. Prototype has a large mid-brake interruption displacement and insufficient trunk follow-through. Compare actual swept travel and a continuity-preserving interruption."
+}

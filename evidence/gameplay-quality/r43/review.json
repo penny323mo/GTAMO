@@ -1,0 +1,131 @@
+{
+  "insight57stop": {
+    "labels": {
+      "Z": {
+        "trial": "sprintNow57",
+        "sha": "5d0747c84b7d9aa057bbd0b1c067fcf1fd5da45e31a8c1edce5756ae94f26902",
+        "build": "a63d5d30283d3b007287"
+      },
+      "Y": {
+        "trial": "sprintNew57",
+        "sha": "afb04ca2c4f8ca3a9f0f1f7b8c7b556ac4a6e7cf80f89ce9b73742a9210e5d17",
+        "build": "a63d5d30283d3b007287"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 35.6,
+        "rate": 1,
+        "total": 890,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 35.52,
+        "rate": 1,
+        "total": 888,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "insight57",
+      "labels": [
+        "Z",
+        "Y"
+      ],
+      "rows": {
+        "A03": [
+          3,
+          3,
+          "5.0–5.5、17.7–18.5 秒都見到跑停過渡；未見足夠證據分高低。"
+        ],
+        "A05": [
+          3,
+          2,
+          "17.7–18.2 秒 Z 軀幹先前傾再回正，較有制動重量感；Y 骨盆和軀幹較直。"
+        ],
+        "A06": [
+          2,
+          3,
+          "18.2 秒及 30.3 秒 Z 收步時雙腳交叉、接地姿勢擠迫；Y 步距較闊，支撐較清楚。未能單靠鏡頭移動確認滑移距離。"
+        ],
+        "A07": [
+          3,
+          3,
+          "跑動手腳大致協調，但兩邊轉向和收步仍僵硬；差距不明確。"
+        ],
+        "A09": [
+          3,
+          3,
+          "18.5–19.0 秒及 30.5 秒後兩邊均能回到穩定 idle，過渡略急。"
+        ]
+      }
+    }
+  },
+  "current57stop": {
+    "labels": {
+      "H": {
+        "trial": "sprintNew57",
+        "sha": "afb04ca2c4f8ca3a9f0f1f7b8c7b556ac4a6e7cf80f89ce9b73742a9210e5d17",
+        "build": "a63d5d30283d3b007287"
+      },
+      "P": {
+        "trial": "sprintNow57",
+        "sha": "5d0747c84b7d9aa057bbd0b1c067fcf1fd5da45e31a8c1edce5756ae94f26902",
+        "build": "a63d5d30283d3b007287"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 35.52,
+        "rate": 1,
+        "total": 888,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 35.6,
+        "rate": 1,
+        "total": 890,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "current57",
+      "labels": [
+        "H",
+        "P"
+      ],
+      "rows": {
+        "A03": [
+          3,
+          3,
+          "6–8、11–13、24–26秒：兩者起步、停步可辨；H煞停跨步較闊，P較緊，但時序略錯開，未足以分級。"
+        ],
+        "A05": [
+          2,
+          2,
+          "17.5–18秒：軀幹有短暫回擺，骨盆與重心轉移仍偏僵硬。"
+        ],
+        "A06": [
+          2,
+          2,
+          "7.25–8、29.5–30秒：停步後雙腳重新定位；影格不足以確證滑腳或可靠優劣。"
+        ],
+        "A07": [
+          3,
+          3,
+          "6.25–7.25、16–18秒：手腳節奏可讀，轉向銜接仍硬。"
+        ],
+        "A09": [
+          2,
+          2,
+          "7.5–8、12.75–13.25秒：恢復到站姿後近乎靜止，細微收勢不足。"
+        ]
+      },
+      "scope": "Headless 1x playback decoded with wall-clock samples and detailed frames. Native display unavailable on locked Mac."
+    }
+  }
+}

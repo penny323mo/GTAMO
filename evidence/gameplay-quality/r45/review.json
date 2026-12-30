@@ -1,0 +1,100 @@
+{
+  "court59rise": {
+    "labels": {
+      "B": {
+        "trial": "standNow57",
+        "sha": "8391e6ddaffcd715e45b3745bf3ba0d3296fc626f4366fa5d10893984b306e7a",
+        "build": "22c6cb335129518b58d6"
+      },
+      "A": {
+        "trial": "standWall59",
+        "sha": "4580c905f7ec4ac2227b1118b8862ec972463d97c6522362813ff690ef8734ae",
+        "build": "645d60cfdb0a8a7d6c8b"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 38.44,
+        "rate": 1,
+        "total": 961,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 38.52,
+        "rate": 1,
+        "total": 963,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "court59",
+      "labels": [
+        "B",
+        "A"
+      ],
+      "rows": {
+        "C06": [
+          2,
+          2,
+          "約 16–18.5 秒倒地、坐起、站立皆可見；最後由低姿態迅速彈成直立，缺少承重過程。B/A 無清晰差異。"
+        ],
+        "C05": [
+          2,
+          2,
+          "約 7–9、15–17 秒命中後對手大致向受力反方向倒退，方向可讀；後仰及落地偏彈射、重量不足，B/A 無清晰收益或退步。"
+        ]
+      }
+    }
+  },
+  "rater59rise": {
+    "labels": {
+      "H": {
+        "trial": "standWall59",
+        "sha": "4580c905f7ec4ac2227b1118b8862ec972463d97c6522362813ff690ef8734ae",
+        "build": "645d60cfdb0a8a7d6c8b"
+      },
+      "J": {
+        "trial": "standNow57",
+        "sha": "8391e6ddaffcd715e45b3745bf3ba0d3296fc626f4366fa5d10893984b306e7a",
+        "build": "22c6cb335129518b58d6"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 38.52,
+        "rate": 1,
+        "total": 963,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 38.44,
+        "rate": 1,
+        "total": 961,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "rater59",
+      "labels": [
+        "H",
+        "J"
+      ],
+      "rows": {
+        "C06": [
+          2,
+          2,
+          "16.6–17.9秒倒地，約18.1秒坐起、18.4秒蹲起、18.7秒站立。兩者分段可讀，但上升太快，手臂承重與骨盆轉移不足；J的姿勢差異不足加分。"
+        ],
+        "C05": [
+          2,
+          2,
+          "8.0–8.8及16.1–16.9秒受擊者沿打擊方向後仰倒下，方向可讀；落地過快、身體旋轉與重量感偏弱。J有較明顯抬腿畫面，但倒地效果無清晰改善。"
+        ]
+      }
+    }
+  }
+}

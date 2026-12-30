@@ -1,0 +1,282 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "sprintRef61",
+      "build": "be8a445359b578a01d61",
+      "started": "2026-12-29T14:42:26.188Z",
+      "script": "2bf580542f1e0a4fdfdc6398660fd90c33d421a50e633e6efa8b9b192362e3cb",
+      "video": "afterlight/output/gameplay-quality/round-47/before.mp4",
+      "sha256": "55196a35b077b9ffdb40fa48a0790f7981cfffcaa599dd6b1e786c789551f7c3",
+      "seconds": 35.36,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1922,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.6,
+        "p95": 18.2,
+        "p99": 18.8,
+        "max": 20.8
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 374,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 132,
+        "C5": 62,
+        "CMUSprint1": 299,
+        "CMUSprint2": 167,
+        "CMUStopRun": 319,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      }
+    },
+    {
+      "trial": "sprintWeight61",
+      "build": "be8a445359b578a01d61",
+      "started": "2026-12-29T14:41:47.545Z",
+      "script": "2bf580542f1e0a4fdfdc6398660fd90c33d421a50e633e6efa8b9b192362e3cb",
+      "video": "afterlight/output/gameplay-quality/round-47/after.mp4",
+      "sha256": "fece86de0935dce4ade0fb29d9289c8392ca87b70bb16b1c7c6f4db5522ad1e9",
+      "seconds": 35.4,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1922,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.5,
+        "p99": 18.2,
+        "max": 20.6
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 430,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 131,
+        "C5": 62,
+        "CMUSprint1": 300,
+        "CMUSprint2": 166,
+        "CMUBrake143": 263,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      }
+    }
+  ],
+  "played": [
+    {
+      "file": "sprintRef61/brake.mp4",
+      "seconds": 35.36,
+      "rate": 1,
+      "total": 884,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "sprintWeight61/brake.mp4",
+      "seconds": 35.4,
+      "rate": 1,
+      "total": 885,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-47/brake.mp4",
+    "sha256": "a6f4c6a7bc714781c78d22e5fc7128b24d9ce26669dd5455e31e0d707f0d4cda",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 0
+    },
+    "windowOffsets": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "score": {
+    "reviewId": "r47",
+    "evaluated": "2026-12-29T14:53:06.031Z",
+    "previous": 5.6,
+    "current": 6.2,
+    "delta": 0.6,
+    "weight": 14,
+    "items": [
+      {
+        "id": "A03",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.8,
+        "delta": 0.6
+      },
+      {
+        "id": "A05",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A06",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A07",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0,
+        "withheld": true
+      },
+      {
+        "id": "A09",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r47/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "Both independent reviewers found the sprint release easier to read. Neither saw a reliable shift of body mass. Foot, coordination and idle gains did not reach joint agreement."
+  },
+  "command": "ENGINE=chromium BACKEND=webgl RECORD=1 MOTION=N or W node tools/hero/street-controls.mjs dist OUTPUT brake",
+  "run": [
+    {
+      "frame": 138,
+      "start": 2.2833,
+      "release": 5.3217,
+      "samples": 33,
+      "origin": 137,
+      "maxWorldDifference": 0.0503,
+      "last": 0.9868,
+      "distance": 0.373
+    },
+    {
+      "frame": 291,
+      "start": 4.8333,
+      "release": 5.3217,
+      "samples": 33,
+      "origin": 290,
+      "maxWorldDifference": 0.1226,
+      "last": 0.9868,
+      "distance": 0.373
+    },
+    {
+      "frame": 455,
+      "start": 7.5667,
+      "release": 5.3217,
+      "samples": 33,
+      "origin": 454,
+      "maxWorldDifference": 0.0503,
+      "last": 0.9868,
+      "distance": 0.373
+    },
+    {
+      "frame": 604,
+      "start": 10.05,
+      "release": 5.3217,
+      "samples": 33,
+      "origin": 603,
+      "maxWorldDifference": 0.1226,
+      "last": 0.9868,
+      "distance": 0.373
+    },
+    {
+      "frame": 888,
+      "start": 14.7833,
+      "release": 5.3217,
+      "samples": 7,
+      "origin": 887,
+      "maxWorldDifference": 0.1226,
+      "last": 0.2806,
+      "distance": 0.337
+    },
+    {
+      "frame": 928,
+      "start": 15.45,
+      "release": 5.3217,
+      "samples": 33,
+      "origin": 927,
+      "maxWorldDifference": 0.1226,
+      "last": 0.9868,
+      "distance": 0.373
+    },
+    {
+      "frame": 1231,
+      "start": 20.5,
+      "release": 5.3217,
+      "samples": 33,
+      "origin": 1230,
+      "maxWorldDifference": 0.0503,
+      "last": 0.9868,
+      "distance": 0.373
+    },
+    {
+      "frame": 1399,
+      "start": 23.3,
+      "release": 5.3217,
+      "samples": 33,
+      "origin": 1398,
+      "maxWorldDifference": 0.1226,
+      "last": 0.9868,
+      "distance": 0.373
+    },
+    {
+      "frame": 1643,
+      "start": 27.3667,
+      "release": 5.3217,
+      "samples": 33,
+      "origin": 1642,
+      "maxWorldDifference": 0.1226,
+      "last": 0.9868,
+      "distance": 0.373
+    }
+  ],
+  "motion": [
+    {
+      "sample": "N-base",
+      "peakAnkleMm": 233.2381,
+      "peakKneeMm": 200.1591,
+      "peakHeadMm": 91.6551,
+      "minPelvisSec": 0.1
+    },
+    {
+      "sample": "W-W47",
+      "peakAnkleMm": 282.1637,
+      "peakKneeMm": 204.874,
+      "peakHeadMm": 81.3051,
+      "minPelvisSec": 0.2
+    }
+  ],
+  "source": "CMU 143_02, frames 58–134. Previously downloaded. Baked locally. No source BVH in the release.",
+  "observed": "Shorter finishing stance and cleaner recovery, including a mid-recovery restart. The walker still owns all displacement. No upgrade to general running or jump quality.",
+  "limits": "The avatar at 1.4 s release has higher foot peak speed than N. A projected shoe travels ahead and snaps back near contact. The isolated motion probe cannot stand in for the paired street video. Inspect other release phases before enabling this option.",
+  "decision": "Retain the recorded stop as a candidate. Replace the double-directed catch and test late release from a loaded trailing foot."
+}

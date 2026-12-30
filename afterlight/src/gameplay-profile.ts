@@ -25,3 +25,11 @@ export function streetProfile(params:URLSearchParams,preview:boolean,pages:boole
     vault:params.get('vault')??(pages?'step':null)
   }
 }
+
+// Fine steering only affects a moving touring car under touch input.
+// Keep an explicit comparison route for the initial rack and countersteer.
+export function streetSteering(params:URLSearchParams,pages:boolean){
+  const requested=params.get('steering')
+  return requested==='classic'||requested==='precision'||requested==='lane'
+    ?requested:pages?'lane':'classic'
+}

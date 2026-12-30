@@ -23,7 +23,7 @@ import {DoorBoard,doorLook,doorFrame} from './actors/door-board.ts'
 import {StreetFleet} from './life/player-fleet.ts'
 import {proportions} from './actors/appearance.ts'
 import {isLocomotionMode} from './actors/player-capture.ts'
-import {streetProfile} from './gameplay-profile.ts'
+import {streetProfile,streetSteering} from './gameplay-profile.ts'
 import {loadLead,type Lead} from './actors/lead.ts'
 import {portrait} from './render/portrait.ts'
 import {ContactPools} from './render/ground-light.ts'
@@ -52,6 +52,7 @@ import {prepareTreeSight} from './render/tree-sight.ts'
 import {Physics,type Obstacle} from './sim/physics.ts'
 import {FootClearance} from './actors/foot-clearance.ts'
 import {Walker} from './sim/walk.ts'
+import {BrakeRoom} from './sim/brake-room.ts'
 import {Motor,type VehicleKind} from './sim/motor.ts'
 import {Controls,el} from './ui/input.ts'
 import {radar} from './ui/radar.ts'
@@ -65,6 +66,10 @@ import {type Point} from './world/types.ts'
 const params=new URLSearchParams(location.search)
 const profile=streetProfile(params,import.meta.env.GTAMO_RECOVERY===true,import.meta.env.GTAMO_PAGES===true)
 const capturedPace=profile.pace==='recorded'
+// Keep the established gait. The new stop layer owns only an admitted
+// sprint release; a turn, obstacle, combat or grade stays on the base gait.
+const strideBrake=profile.motion==='W'||profile.motion==='X'||profile.motion==='N'&&params.get('stop')==='catch'
+const steering=streetSteering(params,import.meta.env.GTAMO_PAGES===true)
 const vaultMode=profile.vault
 const footVault=vaultMode==='step'||vaultMode==='stride'
 const vaultMotion=footVault||vaultMode==='leap'
@@ -120,12 +125,16 @@ class Game {
   view:Display
   session?:StreetSession
   private mini=lab?undefined:new StreetRadar(el<HTMLCanvasElement>('radar'))
-  private pedals=new Pedals()
+  private pedals=new Pedals(steering==='lane')
   private braking=false
   serviceMarker=lab?undefined:createServiceMarker(el('routeService'))
   input=new Controls(()=>{this.session?.cancel();if(!this.drive)this.player.stopOnSurfaceChange()})
   physics=new Physics()
   private footRoom=new FootClearance(this.physics)
+  private brakeRoom=(profile.motion==='V'||strideBrake)&&!lab?new BrakeRoom(this.physics):undefined
+  private clearBrake=(x:number,y:number,z:number)=>!!this.brakeRoom&&this.play?.encounters.directedYaw===undefined&&
+    this.brakeRoom.clear(x,y,z,this.player.yaw,this.hero.motion,this.zone!.street.footGround,
+      this.cars,this.life?.traffic?.cars,this.play?.fleet?.curb?.motor)
   hero:Lead
   inspection?:()=>void
   pools:ContactPools
@@ -155,7 +164,7 @@ class Game {
   private fovLift=0
   support=new VehicleSupport()
   private dynamics=profile.vehicle
-  roadDriver=this.dynamics==='touring'?new StreetDrive(this.support,'touring'):
+  roadDriver=this.dynamics==='touring'?new StreetDrive(this.support,'touring',steering==='precision'?'precision':undefined):
     this.dynamics==='inertia'?new StreetDrive(this.support,'inertia'):
     this.dynamics==='rack'?new StreetDrive(this.support,'rack'):
     this.dynamics==='cage'?new StreetDrive(this.support,'cage'):
@@ -201,7 +210,7 @@ class Game {
     // Compare the same street and skeleton using an explicit source. Fault
     // injection is restricted to a diagnostic session and reports invalid.
     const strike=profile.strike
-    let exchange:NpcImpactOptions={floorTake:true,strikeSource:strike==='cmu'?'cmu':'prior'}
+    let exchange:NpcImpactOptions={floorTake:true,floorBrace:true,strikeSource:strike==='cmu'?'cmu':'prior'}
     if(this.debug){
       const mode=params.get('combat')
       const floor=params.get('fall')??mode
@@ -213,6 +222,8 @@ class Game {
         floorTake:floor==='legacy'||floor==='disabled'?floor:true,
         floorData:floor==='invalid'?null:undefined,
         floorSupport:floor!=='unconstrained',
+        floorBrace:floor!=='prior',
+        floorRise:params.get('rise')==='extended'?'extended':undefined,
         onFloorStatus:status=>{if(this.floorStatus!=='invalid')this.floorStatus=status},
         mode:mode==='legacy'||mode==='disabled'?mode:'enabled',
         sequence:params.get('sequence')==='prior'?'prior':'recorded',
@@ -509,7 +520,7 @@ class Game {
       const prior=this.drive,service=ctrl.take('KeyR')
       if(this.boarding?.locked)ctrl.take('KeyE')
       const swipe=!prior&&ctrl.pressed.has('KeyE')&&performance.now()-ctrl.lastLook<550?
-        {yaw:ctrl.yaw,pitch:ctrl.pitch,items:this.zone!.obstacles}:undefined
+        {yaw:ctrl.yaw,pitch:ctrl.pitch,dragOrigin:ctrl.dragOrigin,visibleYaw:ctrl.visibleYaw,items:this.zone!.obstacles}:undefined
       const fleet=this.play.fleet,seat=this.hero.root.parent
       const door=seat?.userData.hingedSaloon&&seat.parent
       this.drive=this.play.input(ctrl,prior,!!this.exiting)
@@ -541,6 +552,8 @@ class Game {
       this.player.step({yaw:ctrl.motionYaw,forward:locked?0:ctrl.forward,right:locked?0:ctrl.right,
         run:ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
         pivot:profile.motion==='P',anchor:profile.motion==='T',
+        bodyTravel:!!this.brakeRoom&&profile.motion==='V',strideBrake:!!this.brakeRoom&&strideBrake,
+        bodyGround:this.brakeRoom?streetGround:undefined,bodyRoom:this.clearBrake,
         groundResponse:locked||this.play?.combatFootwork?'combat':capturedPace?'capture':'direct'},dt)
     }
     const cmd=this.boarding?.locked?{brake:true}:this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt,
@@ -713,7 +726,8 @@ class Game {
       const resident=id===undefined?undefined:this.life?.residentModel(id)
       const contact=resident&&id!==undefined?strikeProbe(this.hero,resident,this.play?.encounters.playerPose,
         this.play?.encounters.npcPose(id)):undefined
-      output.textContent=JSON.stringify({mode:'street',contact,locomotion:{mode,clip,progress,influence,plant,vault:this.hero.vaultTake(),pace:capturedPace?'recorded':'direct',rootTake:p.travel.clip,rootTime:p.travel.phase,
+      output.textContent=JSON.stringify({mode:'street',contact,locomotion:{mode,clip,progress,influence,plant,vault:this.hero.vaultTake(),pace:capturedPace?'recorded':'direct',rootTake:p.travel.clip,rootTime:p.travel.phase,bodyBraking:p.travel.bodyBraking||undefined,
+        stop:p.travel.strideStop&&{frame:p.travel.strideStop.frame,speed:p.travel.strideStop.speed,distance:p.travel.strideStop.distance},
         support:p.travel.anchor?.event&&{kind:p.travel.anchor.event.kind,age:p.travel.anchor.event.age,
           side:p.travel.anchor.event.entry,load:p.travel.anchor.event.load,travel:p.travel.anchor.event.distance,
           requested:[p.travel.anchor.event.requestX,p.travel.anchor.event.requestZ],
@@ -724,7 +738,7 @@ class Game {
         fieldOfView:camera.fov,orbit:driving?{yaw:ctrl.orbit.yaw,pitch:ctrl.orbit.pitch,active:ctrl.orbit.active}:undefined,
         camera:camera.position.toArray(),safeCamera:driving?this.carCamera.safe:this.chase.safe,target:this.focus.toArray(),backend:this.view.backend,
         service:this.session?.state(driving,this.curbSeed),life:this.life?.stats??null,streetPlay:this.play?.diagnostics(driving,this.doorMotion)??null,age:this.age,drive:driving?.kind??null,
-        dynamics:driving?.ride?{model:this.dynamics,body:this.bodyTilt,parkedImpact:this.roadDriver?.exchange?.last,contact:driving.ride.contact?{...driving.ride.contact.diagnostics}:undefined,u:driving.ride.u,v:driving.ride.v,yawRate:driving.ride.r,steer:driving.ride.steer,heights:[...driving.ride.heights]}:undefined,
+        dynamics:driving?.ride?{model:this.dynamics,steering:this.dynamics==='touring'?steering:undefined,body:this.bodyTilt,parkedImpact:this.roadDriver?.exchange?.last,contact:driving.ride.contact?{...driving.ride.contact.diagnostics}:undefined,u:driving.ride.u,v:driving.ride.v,yawRate:driving.ride.r,steer:driving.ride.steer,heights:[...driving.ride.heights]}:undefined,
         draws:'drawCalls' in stat?stat.drawCalls:stat.calls,triangles:stat.triangles,
         geo:renderer.info.memory.geometries,textures:renderer.info.memory.textures,clock:this.hour,wet:this.wet})
     }

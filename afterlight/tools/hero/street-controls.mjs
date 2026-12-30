@@ -9,6 +9,7 @@ import {host} from '../static.mjs'
 import {serviceDriver} from './service-driver.mjs'
 import {recording,closePage} from './street-video.mjs'
 import {enterGame} from './enter-game.mjs'
+import {countUploads} from './count-uploads.mjs'
 
 const [dist,out,action]=process.argv.slice(2),engine=process.env.ENGINE??'chromium'
 assert.ok(dist&&out&&['kick','strike','drive','crash','walk','camera','fight','road','coast','journey','endurance','transfer','chain','continuity','shuttle','brake','grounding','circuit','parklook','cast','bin','crate','interrupt','median','replay','rearcombo','jog','pivot','stopguard','landings','relaunch'].includes(action))
@@ -301,12 +302,17 @@ async function driving(){
   // length of the block. The original short approach remains reproducible.
   if(action==='crash'&&process.env.RUNOUT==='1'){
     const thumb=await roadThumbs(),power=new Set(['w'])
+    // On the longer route clear the line of parked vans and aim for the
+    // static post. Do not silently count a traffic or pedestrian contact.
+    const post=process.env.POST_IMPACT==='1',look=post?9:7
     let prev=report.straight,d=prev
     try{
-      while(d.x<102){
+      while(d.x<(post?127:102)){
         assert.ok(d.damage===0&&d.age-report.straight.age<10,'collision before the through lane')
         const rate=wrap(d.heading-prev.heading)/Math.max(1/60,d.age-prev.age)
-        await thumb.set(power,wrap(Math.atan2(7,-1.72-d.z)-d.heading)-rate*.12,7,d.speed)
+        const u=Math.max(0,Math.min(1,(d.x+look-85)/28))
+        const aim=post?-1.72+2.76*u*u*(3-2*u):-1.72
+        await thumb.set(power,wrap(Math.atan2(look,aim-d.z)-d.heading)-rate*.12,look,d.speed)
         prev=d
         d=await holdFor(d.age+.063)
       }
@@ -358,6 +364,10 @@ async function driving(){
   const retreat=(stop.x-finish.x)*Math.sin(stop.heading)+(stop.z-finish.z)*Math.cos(stop.heading)
   report.retreat=retreat
   assert.ok(report.crash.damage===1,'drive must cause a full loss')
+  if(process.env.POST_IMPACT==='1'){
+    assert.equal(finish.impacts,ready.impacts,'unexpected traffic contact')
+    assert.ok(Math.hypot(report.crash.x-139.79,report.crash.z-1.04)<.8,'missed the static post')
+  }
   assert.ok(back.speed<0&&back.gear==='R'&&retreat>.7,'no reverse travel after impact')
   assert.ok(finish.damage===1&&finish.gear==='N')
   if(action==='crash'){
@@ -853,6 +863,13 @@ const curbTape=[
  [1773,54.4888687],[1777,55.3619423],[1781,56.0664482],[1785,'lift'],
  [1787,56.8181610],[1789,57.8392334],[1791,'gas']
 ]
+const laneTape=[
+ [1795,59.3904915],[1799,60.5644684],[1803,61.6912994],[1807,62.9561119],[1811,64.3384094],
+ [1815,65.8103943],[1819,67.3420792],[1823,68.1500397],[1827,68.7636261],[1831,70.3212357],
+ [1835,72.1590347],[1839,74.1489639],[1843,76.244957],[1847,78.4449615],[1851,80.7562256],
+ [1855,83.1903687],[1859,85.7677612],[1863,94],[1879,100.0563431],[1883,100.4883499],
+ [1907,94],[1915,100.6562576],[1919,101.0626907],[1928,94]
+]
 async function coastTest(){
  assert.ok(cdp&&viewport.width===951&&viewport.height===585)
  const ready=await walkToBay()
@@ -872,17 +889,29 @@ async function coastTest(){
      else keys=op==='gas'?gas:off
      await hand.set(keys,0,1,0,x)
    }
-   let prev=await last()
-   for(let f=1795;f<coast-5;f+=4){
-     await at(f)
-     const d=await last(),s=project(d).s,target=routePoint(s+6.2)
-     const desired=Math.atan2(target.x-d.x,target.z-d.z)
-     const rate=wrap(d.heading-prev.heading)/Math.max(1/60,d.age-prev.age)
-     await hand.set(gas,wrap(desired-d.heading)-rate*.105,Math.max(1,Math.hypot(target.x-d.x,target.z-d.z)),d.speed)
-     prev=d
+   if(process.env.LANE_TEST==='1'){
+     // Replay the observed pad positions exactly, without the route
+     // follower compensating for differences in the rack or thumb curve.
+     for(const [atFrame,padX] of laneTape){
+       await at(atFrame);await hand.set(gas,0,1,0,padX)
+     }
+   }else{
+     let prev=await last()
+     for(let f=1795;f<coast-5;f+=4){
+       await at(f)
+       const d=await last(),s=project(d).s,target=routePoint(s+6.2)
+       const desired=Math.atan2(target.x-d.x,target.z-d.z)
+       const rate=wrap(d.heading-prev.heading)/Math.max(1/60,d.age-prev.age)
+       await hand.set(gas,wrap(desired-d.heading)-rate*.105,Math.max(1,Math.hypot(target.x-d.x,target.z-d.z)),d.speed)
+       prev=d
+     }
+     await at(coast-4);await hand.set(gas,0,1,0)
    }
-   await at(coast-4);await hand.set(gas,0,1,0)
    await at(coast);await hand.set(off,0,1,0)
+   if(process.env.LANE_TEST==='1'){
+     await at(coast+6);await hand.set(off,0,1,0,102)
+     await at(coast+30);await hand.set(off,0,1,0,94)
+   }
    await at(stop);await hand.set(brake,0,1,0)
    await at(lift);await hand.set(off,0,1,0)
    await at(restart);await hand.set(gas,0,1,0)
@@ -922,6 +951,16 @@ async function coastTest(){
  const pad=block.filter(e=>e.control==='pad')
  assert.ok(pad.every(e=>e.id===pad[0].id)&&pad.at(-1).type==='pointerup'&&pad.at(-1).frame===end)
  assert.ok(pad.filter(e=>e.type==='pointermove'&&e.frame>1791&&e.frame<coast).length>=10)
+ if(process.env.LANE_TEST==='1'){
+   const actual=pad.filter(e=>e.type==='pointermove'&&e.frame>1791)
+   const expected=[...laneTape,[coast+6,102],[coast+30,94]]
+   assert.equal(actual.length,expected.length)
+   for(const [i,[frame,x]] of expected.entries()){
+     assert.equal(actual[i].frame,frame)
+     assert.ok(Math.abs(actual[i].x-x)<.01&&actual[i].y===486)
+   }
+   assert.equal(start.dynamics.steering,process.env.STEERING??'lane')
+ }
  assert.equal(report.touchRoad.pressed,report.touchRoad.released)
  assert.ok(report.touchRoad.simultaneous>=10)
  assert.deepEqual(edges.map(e=>e.control+':'+e.type),['ShiftLeft:pointerup','BrakeReverse:pointerdown','BrakeReverse:pointerup','ShiftLeft:pointerdown','ShiftLeft:pointerup'])
@@ -1232,11 +1271,18 @@ async function parkingView(){
  await keep(.65)
  for(const px of [460,-460,-460,460])await pan(px)
  await pan(460,4);await pan(-460,1)
+ if(process.env.SIGNED_SWIPE==='1'){
+   await pan(620,1)
+   await pan(-620,4)
+ }
  await keep(1.25)
  const {frames,inputs}=await readTrace()
  for(const s of shots){
    const a=frames.filter(d=>d.frame>=s.from&&d.frame<=s.settled)
    s.unsafe=a.filter(f=>!f.safeCamera).length
+   // Compare signed on-screen angles to distinguish going around the
+   // wrong side from reaching the same final bearing the intended way.
+   s.sweep=a.slice(1).reduce((sum,f,i)=>sum+wrap(f.bearing-a[i].bearing)*degree,0)
    s.maxStep=Math.max(...a.slice(1).map((f,j)=>Math.hypot(...f.camera.map((q,i)=>q-a[j].camera[i]))))
    s.maxTurn=Math.max(...a.slice(1).map((f,j)=>Math.abs(wrap(f.bearing-a[j].bearing))*degree))
  }
@@ -1244,6 +1290,10 @@ async function parkingView(){
  assert.ok(frames.at(-1).age>=t0+30)
  assert.ok(shots.every(s=>!s.unsafe),'unsafe lens')
  assert.ok(shots.filter(s=>s.steps===28).every(s=>s.atRelease<8),'lost sustained corner drag')
+ for(const s of shots.filter(s=>Math.abs(s.pixels)===620)){
+   assert.ok(s.sweep*s.pixels>0,'reversed swipe '+JSON.stringify(s))
+   assert.ok(Math.abs(s.sweep-s.pixels*.006*degree)<8,'incomplete long drag '+JSON.stringify(s))
+ }
 }
 
 // Original touch sequence recorded at 951×585 during crossJab26. Each
@@ -1607,6 +1657,7 @@ async function continuity(){
 try{
   browser=engine==='chromium'?await chromium.launch({channel:'chromium'}):await webkit.launch()
   p=await browser.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1,...recording(out,viewport.width,viewport.height)})
+  if(process.env.GL_BYTES==='1')await p.addInitScript(countUploads)
   if(engine==='chromium')cdp=await p.context().newCDPSession(p)
   p.on('pageerror',e=>errors.push(e.message.slice(0,180)))
   p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname])})
@@ -1619,7 +1670,10 @@ try{
   if(process.env.STRIKE)query.set('strike',process.env.STRIKE)
   if(process.env.SEQUENCE)query.set('sequence',process.env.SEQUENCE)
   if(process.env.MOTION)query.set('motion',process.env.MOTION)
+  if(process.env.STOP==='classic')query.set('stop','classic')
+  if(['precision','lane','classic'].includes(process.env.STEERING))query.set('steering',process.env.STEERING)
   if(process.env.FALL)query.set('fall',process.env.FALL)
+  if(process.env.RISE==='planted'||process.env.RISE==='extended')query.set('rise',process.env.RISE)
   if(process.env.PACE)query.set('pace',process.env.PACE)
   if(process.env.VEHICLE)query.set('vehicle',process.env.VEHICLE)
   const response=await p.goto(local.url+'?'+query,{waitUntil:'domcontentloaded'})
@@ -1649,6 +1703,10 @@ try{
   else if(action==='stopguard')await stopGuard()
   else await rear()
   assert.deepEqual(errors,[])
+  if(process.env.GL_BYTES==='1'){
+    report.uploads=await p.evaluate(()=>globalThis.__uploadBins)
+    assert.ok(report.uploads&&Object.keys(report.uploads).length,'missing WebGL2 uploads')
+  }
   report.complete=true
 }finally{
   try{

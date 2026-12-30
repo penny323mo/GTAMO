@@ -4,9 +4,22 @@ import type {DriverInput} from '../sim/motor.ts'
 type Pad=Pick<Controls,'down'|'right'|'forward'>&Partial<Pick<Controls,'take'>>
 const reverseHold=.26
 
+// A horizontal gesture on the small street pad becomes full lock in
+// roughly 39 CSS px. Make lane corrections take less lateral space as
+// speed rises, without extending the neutral band or delaying a turn.
+function laneInput(right:number,speed:number){
+  const x=Math.abs(right)
+  if(x<=.06||x>=.74||speed<=6.4)return right
+  const v=Math.min(1,(speed-6.4)/2.4)
+  const t=(.74-x)/.68
+  return right-Math.sign(right)*(x-.06)*.625*t*t*v*v*(3-2*v)
+}
+
 /** The stick can drive on its own. While a pedal is held, the left thumb
  * steers independently. Do not inherit a vertical offset on pedal release. */
 export class Pedals{
+  private readonly laneAssist:boolean
+  constructor(laneAssist=false){this.laneAssist=laneAssist}
   private stick=false
   private steeringOnly=false
   private stopOnRelease=false
@@ -15,13 +28,14 @@ export class Pedals{
   private wait=0
   reset(){this.stick=this.steeringOnly=this.stopOnRelease=false;this.wait=this.stoppedTime=this.backingTime=0}
   command(pad:Pad,speed:number,dt:number,parking=false):DriverInput{
-    const right=pad.right,brake=pad.down('Space'),reverse=pad.down('Reverse')
+    const axisX=pad.right,brake=pad.down('Space'),reverse=pad.down('Reverse')
     const up=pad.down('KeyW','ArrowUp','ShiftLeft','ShiftRight'),down=pad.down('KeyS','ArrowDown')
     const forward=reverse||down?-1:up?1:0
     // A release uses the same centring rate as the turn that preceded it.
     const keys=pad.down('KeyA','ArrowLeft','KeyD','ArrowRight')
-    if(keys||right)this.stick=!keys
+    if(keys||axisX)this.stick=!keys
     const stick=this.stick
+    const right=this.laneAssist&&stick&&parking?laneInput(axisX,speed):axisX
     const stop={right,stick,forward:0,brake:true}
     if(pad.down('BrakeReverse')){
       this.steeringOnly=this.stopOnRelease=true

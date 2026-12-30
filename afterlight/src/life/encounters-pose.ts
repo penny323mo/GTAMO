@@ -2,6 +2,8 @@ export type EncounterAction='talk'|'strike'|'kick'|'guard'|'dodge'|'counter'|'hi
 export type EncounterStage='windup'|'active'|'recovery'
 export type StrikeContact={impactPhase?:number;counterAim?:{depth:number;level:number;x:number};gap:number;rise:number;engaged:boolean;yaw:number;variant?:number}
 export type EncounterPose={
+  // Drawing only. A new reaction can inherit the last loaded step.
+  riseTick?:number
   blow?:{damage:number;gap:number;yaw:number}
   action:EncounterAction;stage:EncounterStage;phase:number;stagePhase:number
   windupEnd:number;activeEnd:number;yaw:number;offhand?:boolean;bodyHook?:boolean;recoil?:1|-1;contact?:StrikeContact;obstacle?:number

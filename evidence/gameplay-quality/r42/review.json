@@ -1,0 +1,101 @@
+{
+  "insight57rise": {
+    "labels": {
+      "K": {
+        "trial": "standNew57",
+        "sha": "2025803d817e20fca061409fd331bcf04cd109eb95078d0767f9d5a4e8702ca7",
+        "build": "22c6cb335129518b58d6"
+      },
+      "G": {
+        "trial": "standNow57",
+        "sha": "8391e6ddaffcd715e45b3745bf3ba0d3296fc626f4366fa5d10893984b306e7a",
+        "build": "22c6cb335129518b58d6"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 38.44,
+        "rate": 1,
+        "total": 961,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 38.44,
+        "rate": 1,
+        "total": 961,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "insight57",
+      "labels": [
+        "K",
+        "G"
+      ],
+      "rows": {
+        "C06": [
+          2,
+          2,
+          "17.0–19.3 秒兩邊均見倒地、坐起、撐起；G 約 19.0 秒多保留一格低身撐地姿勢，但隨後同樣快速彈回企直，未足以加分。"
+        ],
+        "C05": [
+          2,
+          2,
+          "16.5–17.5 秒踢擊方向與向後跌退相符；兩邊目標離地向鐵閘平移，落地缺乏重量感，差異不明確。"
+        ]
+      }
+    }
+  },
+  "current57rise": {
+    "labels": {
+      "A": {
+        "trial": "standNow57",
+        "sha": "8391e6ddaffcd715e45b3745bf3ba0d3296fc626f4366fa5d10893984b306e7a",
+        "build": "22c6cb335129518b58d6"
+      },
+      "D": {
+        "trial": "standNew57",
+        "sha": "2025803d817e20fca061409fd331bcf04cd109eb95078d0767f9d5a4e8702ca7",
+        "build": "22c6cb335129518b58d6"
+      }
+    },
+    "playback": [
+      {
+        "seconds": 38.44,
+        "rate": 1,
+        "total": 961,
+        "dropped": 0,
+        "ended": true
+      },
+      {
+        "seconds": 38.44,
+        "rate": 1,
+        "total": 961,
+        "dropped": 0,
+        "ended": true
+      }
+    ],
+    "review": {
+      "reviewer": "current57",
+      "labels": [
+        "A",
+        "D"
+      ],
+      "rows": {
+        "C06": [
+          2,
+          2,
+          "16.25–17秒倒地；17.75–18.75秒由臥姿起身，兩者末段都突然站直。D略早抬身，未形成明確品質差距。"
+        ],
+        "C05": [
+          2,
+          2,
+          "8–8.75、16–17秒：受擊方向大致向後，但坐倒、仰臥及地面滑移顯得輕飄；兩者近乎相同。"
+        ]
+      },
+      "scope": "Headless 1x playback decoded with wall-clock samples and detailed frames. Native display unavailable on locked Mac."
+    }
+  }
+}

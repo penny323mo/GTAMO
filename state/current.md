@@ -1,5 +1,11 @@
 # GTAmo · 核心玩法修復進行中
 
+2026-12-30 00:43 UTC。源碼基準 bb07676，GitHub Pages 封裝 307e6c63ba78bb82bc18，澳門 08:42。固定入口 https://penny323mo.github.io/GTAMO-play/game/ 。只用 Pages。Mac WebKit 以 d779bdfa 啟動、離線再開、連線更新及主畫面重開已核對。保留公開源碼同編譯站分離。
+
+R49 至 R53。WebGL2 泊車牌局部更新，原路徑累積上傳 361,710,080 → 18,744,296 bytes。行車時減輕中間細幅觸控，40.45 km/h 持續 400 ms 嘅 8 px 微調，由轉 0.7422° 降至 0.4045°。保留大幅、低速、倒車同鍵盤控制。啟用安全角度內受擊腳跟支撐。行人繞鏡由實際顯示方向開始，620 px 快掃由反向 146.86° 至順向 213.14°，整圈後即刻上車及瀏覽器取消手勢有獨立回歸。接近車頂鏡頭仍升高。原始片喺本機 afterlight/output/gameplay-quality/round-53/，版本與讀數見 evidence/gameplay-quality/r53/probe.json。
+
+R52 分層急停兩個盲評分歧，6.2 → 5.6／14，繼續沿用 N。實驗 X 接地 246 組鬆掣採樣，格間滑動超過 35 mm 由 38 組降到 0，未作主觀加分。今輪高峰 4 名含主代理。slope64、creek64 獨立盲評，drag65 修正轉鏡，windproof67 查出上車吞手勢，主代理重現並修正。rhythm67、shock67、entry67 分開進行跑姿、受擊、駕駛視角實驗。保留先前有雙評嘅總基線 10.6／100，75 分未驗證。未有實體 iPhone 證據。
+
 2026-12-29 12:37 UTC。GitHub Pages 封裝 d779bdfa70ffa572aea4，澳門時間 20:36，固定入口 https://penny323mo.github.io/GTAMO-play/game/ 。兩個 GitHub repo 經讀回均為公開。分開管理源碼同編譯站，只用 GitHub Pages，不部署 Vercel。Mac WebKit 核實舊書籤及離線開啟後上網由 08f87b2c 換到 d779bdfa。人物保留 N，駕駛預設 touring。86 項針對性測試通過。R38 樹邊轉鏡 3.2→3.8/8，R39 駕駛 7.4→8.4/20，兩份獨立評審，唔可跨場景相加。R40 撞巴士後煞停及路面微斜已作針對性修正。全損、長時間連續遊玩、iPhone 真機同整體品質仍未驗收。下輪比較煞停全身動捕及對手起身，唔將未通過盲評嘅實驗設成預設。
 
 2026-12-29 11:28 UTC。以私人 main 0da824a 為基準，R01w、R02w、R03w、R06w 已整合。GitHub Pages 封裝 08f87b2c2a2746d88dde，主畫面澳門 19:26，固定入口 https://penny323mo.github.io/GTAMO-play/game/ 。只發布已編譯的 game/，保留舊版封裝及其他入口，不部署 Vercel。Mac WebKit 實測 d8854f5a 舊書籤、離線及重新連線更新。最終線上狀態須另讀回。

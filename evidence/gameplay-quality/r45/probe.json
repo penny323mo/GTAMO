@@ -1,0 +1,390 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "standNow57",
+      "build": "22c6cb335129518b58d6",
+      "started": "2026-12-29T12:43:28.296Z",
+      "script": "ad27ef2745df6286287595d960926a7c9d203253fff028554737ed500fa827c3",
+      "video": "afterlight/output/gameplay-quality/round-45/before.mp4",
+      "sha256": "8391e6ddaffcd715e45b3745bf3ba0d3296fc626f4366fa5d10893984b306e7a",
+      "seconds": 38.44,
+      "inputs": 194,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2105,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.8,
+        "p99": 18.8,
+        "max": 25.2
+      },
+      "action": "replay"
+    },
+    {
+      "trial": "standWall59",
+      "build": "645d60cfdb0a8a7d6c8b",
+      "started": "2026-12-29T13:02:59.001Z",
+      "script": "ffd349fd56c000cbf1d0f50c068bb9fe02e24bd323cab42b1905b70f6758d4f8",
+      "video": "afterlight/output/gameplay-quality/round-45/after.mp4",
+      "sha256": "4580c905f7ec4ac2227b1118b8862ec972463d97c6522362813ff690ef8734ae",
+      "seconds": 38.52,
+      "inputs": 194,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 2106,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.1,
+        "p99": 18.8,
+        "max": 24.9
+      },
+      "action": "replay"
+    }
+  ],
+  "played": [
+    {
+      "file": "standNow57/replay.mp4",
+      "seconds": 38.44,
+      "rate": 1,
+      "total": 961,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "standWall59/replay.mp4",
+      "seconds": 38.52,
+      "rate": 1,
+      "total": 963,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-45/rise.mp4",
+    "sha256": "253e57b144f6b171bddc468b07225691166d34998ca5e0239e21d835130e2267",
+    "trimIntroFrames": {
+      "left": 0,
+      "right": 2
+    },
+    "windowOffsets": [
+      2,
+      2,
+      3,
+      3,
+      2,
+      2,
+      3,
+      2,
+      2,
+      3,
+      2,
+      3
+    ]
+  },
+  "score": {
+    "reviewId": "r45",
+    "evaluated": "2026-12-29T13:09:38.219Z",
+    "previous": 2,
+    "current": 2,
+    "delta": 0,
+    "weight": 5,
+    "items": [
+      {
+        "id": "C06",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      },
+      {
+        "id": "C05",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r45/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "No visible difference in the final recovery or hit weight in either review. Reject the 170-tick retiming."
+  },
+  "command": "ENGINE=chromium BACKEND=webgl RECORD=1 REPLAY_SCREEN=1 RISE_VIEW=1 [RISE=planted] node tools/hero/street-controls.mjs dist OUTPUT replay",
+  "contacts": [
+    [
+      [
+        1.917,
+        "strike",
+        1,
+        1181122989,
+        46,
+        14,
+        0.000010612980640471364
+      ],
+      [
+        3,
+        "counter",
+        1,
+        1181122989,
+        16,
+        30,
+        0.000046138981086320024
+      ],
+      [
+        4.4,
+        "strike",
+        1,
+        1181122989,
+        2,
+        14,
+        0.000003152981632202154
+      ],
+      [
+        5.8,
+        "kick",
+        1,
+        1181122989,
+        0,
+        2,
+        0.000333769897051395
+      ],
+      [
+        11.283,
+        "kick",
+        1,
+        1414925908,
+        38,
+        22,
+        0.00011977286066395238
+      ],
+      [
+        12.717,
+        "kick",
+        1,
+        1414925908,
+        16,
+        22,
+        0.00041327335592566446
+      ],
+      [
+        14.15,
+        "kick",
+        1,
+        1414925908,
+        0,
+        16,
+        0.00022761864296125215
+      ]
+    ],
+    [
+      [
+        1.917,
+        "strike",
+        1,
+        1181122989,
+        46,
+        14,
+        0.000026547889187560007
+      ],
+      [
+        3,
+        "counter",
+        1,
+        1181122989,
+        16,
+        30,
+        0.000046138981086320024
+      ],
+      [
+        4.4,
+        "strike",
+        1,
+        1181122989,
+        2,
+        14,
+        0.000003152981632202154
+      ],
+      [
+        5.8,
+        "kick",
+        1,
+        1181122989,
+        0,
+        2,
+        0.000333769897051395
+      ],
+      [
+        11.283,
+        "kick",
+        1,
+        1414925908,
+        38,
+        22,
+        0.00011977286066395238
+      ],
+      [
+        12.717,
+        "kick",
+        1,
+        1414925908,
+        16,
+        22,
+        0.00041327335592566446
+      ],
+      [
+        14.15,
+        "kick",
+        1,
+        1414925908,
+        0,
+        16,
+        0.00022761864296125215
+      ]
+    ]
+  ],
+  "discrepancies": [
+    {
+      "event": 0,
+      "field": 6,
+      "before": 0.000010612980640471364,
+      "after": 0.000026547889187560007
+    }
+  ],
+  "metrics": [
+    {
+      "trial": "standNow57",
+      "cam": {
+        "id": "standNow57",
+        "target": 1414925908,
+        "visible": 18,
+        "contactTime": [
+          1.917,
+          3,
+          4.4,
+          5.8,
+          11.283,
+          12.717,
+          14.15
+        ],
+        "commands": 86,
+        "touchDriftTicks": [
+          0,
+          2
+        ],
+        "manualRequested": -49.8473,
+        "manualDisplayedOrigin": -49.8473,
+        "danger": 0,
+        "start": 9.5527,
+        "end": 9.5101,
+        "arcPeakDegSec": 0.338,
+        "peakTilt": 9.5527,
+        "startSec": null,
+        "endSec": null,
+        "loweringSec": 0
+      },
+      "groundFrames": [
+        [
+          16.20000000000036,
+          13.335
+        ],
+        [
+          16.40000000000035,
+          19.5
+        ],
+        [
+          16.60000000000034,
+          25.835
+        ],
+        [
+          16.800000000000328,
+          35.835
+        ]
+      ]
+    },
+    {
+      "trial": "standWall59",
+      "cam": {
+        "id": "standWall59",
+        "target": 1414925908,
+        "visible": 18,
+        "contactTime": [
+          1.917,
+          3,
+          4.4,
+          5.8,
+          11.283,
+          12.717,
+          14.15
+        ],
+        "commands": 86,
+        "touchDriftTicks": [
+          0,
+          1
+        ],
+        "manualRequested": -49.8473,
+        "manualDisplayedOrigin": -49.8473,
+        "danger": 0,
+        "start": 9.5527,
+        "end": 9.5101,
+        "arcPeakDegSec": 0.338,
+        "peakTilt": 9.5527,
+        "startSec": null,
+        "endSec": null,
+        "loweringSec": 0
+      },
+      "groundFrames": [
+        [
+          16.20000000000036,
+          15.043115234375001
+        ],
+        [
+          16.40000000000035,
+          21.52181069958847
+        ],
+        [
+          16.60000000000034,
+          31.148125
+        ],
+        [
+          16.800000000000328,
+          36.898250000000004
+        ]
+      ]
+    }
+  ],
+  "obstacles": {
+    "cases": 1440,
+    "prior": 449,
+    "planted": 421,
+    "plantedWall": 197,
+    "addedInPreviouslyClear": [
+      67,
+      0
+    ],
+    "heelsInBox": 63,
+    "minimumRecoveredMm": 7.26,
+    "maximumDragMm": 6.468,
+    "excessStepCases": 9,
+    "logs": [
+      {
+        "id": "final6",
+        "sha256": "8c11854c732da1ab295954e69addeea676c44e01cfb26ffd0cd372b0feb40996"
+      },
+      {
+        "id": "final0",
+        "sha256": "1f728306e9a6612430e4d9d735fa5fa149332e008de29fb1b11c56525e08b667"
+      },
+      {
+        "id": "load-final",
+        "sha256": "8c2fa2ae00d32ab62e9b62a6c41721e154eb29b2b8673feed0cba544f967d170"
+      }
+    ],
+    "limits": "Skinned vertex samples against one box at a time. Two residents, not continuous collision or a multi-object test."
+  },
+  "decision": "Keep prior. Both reviewers saw the same pop into standing. Compare a longer recovery that can be interrupted without extending gameplay immunity."
+}

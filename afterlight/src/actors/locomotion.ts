@@ -1,3 +1,4 @@
+import type {StrideStop} from '../sim/stride-stop.ts'
 import type {AnchorMotion} from '../sim/anchor-motion.ts'
 import {runningHips,runningShoe,runTarget} from './travel-run.ts'
 import {travelAt,type travelPlayer} from './travel.ts'
@@ -11,7 +12,7 @@ export type GroundSample=((x:number,z:number)=>number|undefined|null)&{
 }
 export type MotionInput={
   /** Controller-owned, collision-resolved timing. The pose never drives it. */
-  groundTravel?:Readonly<{clip?:string;phase:number;pivoting?:boolean;anchor?:AnchorMotion}>
+  groundTravel?:Readonly<{clip?:string;phase:number;pivoting?:boolean;anchor?:AnchorMotion;bodyBraking?:boolean;strideStop?:StrideStop}>
   time:number;speed:number;phase?:number
   /** Residents take shorter steps between kerbs than on an open pavement. */
   crossing?:boolean

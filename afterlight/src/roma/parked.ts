@@ -62,8 +62,17 @@ function finishes(){
 }
 
 type Bucket={mesh:InstancedMesh;paint:boolean}
-type Ride=CurbRecord & {solid:Obstacle;matrix:Matrix4;paint:Color;bars:Matrix4[];contact:Matrix4;
+type Ride=CurbRecord & {solid:Obstacle;matrix:Matrix4;paint:Color;bars:Float32Array;contact:Matrix4;
  levels:Bucket[][];tier:number;ink:number;support?:ParkSupport}
+
+// Store the final instance format once per vehicle pose, rather than
+// converting every visible glyph again when one plate enters the view.
+function plateRows(kind:VehicleKind,seed:number,matrix:Matrix4){
+ const bars=strokes(kind,seed,matrix)
+ const rows=new Float32Array(bars.length*16)
+ for(let i=0;i<bars.length;i++)bars[i].toArray(rows,i*16)
+ return rows
+}
 
 const lift=new Matrix4().makeTranslation(0,.011,0)
 function synchronized(p:CurbPose,d:Vec3,yaw:number){
@@ -147,7 +156,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    root.colliders.push(solid)
    const matrix=new Matrix4().makeRotationY(heading(p)).setPosition(x,y,z)
    const color=p.color??palette[hash(seed^0x279967)%palette.length],paint=new Color(color)
-   const bars=strokes(kind,seed,matrix)
+   const bars=plateRows(kind,seed,matrix)
    const contact=matrix.clone().scale(new Vector3(width*1.47,1,depth*1.18))
    contact.elements[13]=y+.011
    const v=variant(p)
@@ -165,15 +174,14 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
      r.support=undefined;last=undefined
      r.matrix.makeRotationY(heading(p)).setPosition(b.x,b.base??0,b.z)
      r.contact.copy(r.matrix).multiply(lift).scale(new Vector3(b.width*1.47,1,b.depth*1.18))
-     r.bars=strokes(p.kind,p.seed,r.matrix)
+     r.bars=plateRows(p.kind,p.seed,r.matrix)
      if(r.tier>=0){refresh();refreshInk(true)}
    }})
  }
  const contact=batch('contact',new PlaneGeometry(1,1).rotateX(-Math.PI/2),f.contact,rides.length).mesh
  contact.renderOrder=-2
- const marks=batch('marks',new PlaneGeometry(1,1),f.ink,rides.reduce((n,r)=>n+r.bars.length,0)).mesh
- const tint=new Color()
- marks.setColorAt(0,tint)
+ const marks=batch('marks',new PlaneGeometry(1,1),f.ink,rides.reduce((n,r)=>n+r.bars.length/16,0)).mesh
+ marks.setColorAt(0,new Color())
  marks.instanceColor!.setUsage(DynamicDrawUsage)
  let disposed=false
  const cameraAt=new Vector3()
@@ -244,7 +252,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    // Separate road-normal lift from world height. All LODs and the plate
    // strokes use the exact same rigid transform as the parked paint.
    r.contact.copy(r.matrix).multiply(lift).scale(new Vector3(width*1.47,1,depth*1.18))
-   r.bars=strokes(p.kind,p.seed,r.matrix)
+   r.bars=plateRows(p.kind,p.seed,r.matrix)
    active.dispose();active=undefined;selected=undefined;last=undefined
    root.update(cameraAt,sky,rain)
    return true
@@ -293,19 +301,27 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  // Keep the same glyph transforms over LOD changes. Ink contrast fades
  // separately, so a plate never goes blank when a bumper swaps detail.
  function refreshInk(moved:boolean){
+   const matrix=marks.instanceMatrix,color=marks.instanceColor!
    let index=0
    for(const r of rides)if(r.ink>0){
-     tint.setScalar(r.ink/32)
-     for(const m of r.bars){
-       if(moved)marks.setMatrixAt(index,m)
-       marks.setColorAt(index++,tint)
-     }
+     const end=index+r.bars.length/16
+     if(moved)matrix.array.set(r.bars,index*16)
+     color.array.fill(r.ink/32,index*3,end*3)
+     index=end
    }
    marks.count=index
    marks.visible=index>0
-   if(marks.visible){
-     marks.instanceColor!.needsUpdate=true
-     if(moved){marks.instanceMatrix.needsUpdate=true;marks.computeBoundingSphere()}
+   if(!marks.visible)return
+   // An offscreen mesh may still have unsubmitted writes. The complete
+   // live prefix supersedes them, including after a resize or camera cut.
+   color.clearUpdateRanges()
+   color.addUpdateRange(0,index*3)
+   color.needsUpdate=true
+   if(moved){
+     matrix.clearUpdateRanges()
+     matrix.addUpdateRange(0,index*16)
+     matrix.needsUpdate=true
+     marks.computeBoundingSphere()
    }
  }
  root.update=(camera,night,wet,nearCars=false)=>{

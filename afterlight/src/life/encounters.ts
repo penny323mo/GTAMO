@@ -8,10 +8,10 @@ import {advance,moves,pose,sample,start,type EncounterPose,type Motion,type Move
 export type {EncounterPose,EncounterAction,EncounterStage} from './encounters-pose.ts'
 
 type Player=Vec3&{yaw:number;speed?:number}
-type Person=Pick<Resident,'id'|'x'|'y'|'z'|'yaw'|'variant'|'visible'|'activity'>
+type Person=Pick<Resident,'id'|'x'|'y'|'z'|'yaw'|'variant'|'visible'|'activity'>&Partial<Pick<Resident,'browseRemaining'>>
 export type EncounterInput={talk?:boolean;punch?:boolean;kick?:boolean;dodge?:boolean;counter?:boolean;guard?:boolean;yaw?:number;attackYaw?:number;opening?:{who:Person;yaw:number};stance?:Person;follow?:{who:Person;yaw:number}}
 export type EncounterImpact=Vec3&{id:number;item:string;kind:'bin'|'crate'|'can';speed:number;impulse:number}
-export type EncounterOptions={physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
+export type EncounterOptions={extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
 // An actual health transition. The HUD persists a single target, and
 // impactFrame also includes successful blocks. Neither is a damage event.
@@ -27,6 +27,7 @@ export type EncounterHUD={
 }
 const button={talk:1,punch:2,kick:4,dodge:8,counter:16,guard:32}
 type ResidentState={
+  rise?:{view:EncounterPose;tick:number;rate:number}
   blow?:EncounterPose['blow']
   who:Person;hp:number;hostile:boolean;hurt:number;stun:number;quiet:number;yaw:number;apart:number;wait:number;reply?:Motion;recoil?:1|-1;bodyHook?:boolean
 }
@@ -81,8 +82,10 @@ class Encounters{
   private message=''
   private messageTicks=0
   private readonly kickScale:()=>number
+  private readonly extendedRise:boolean
   private readonly damage?:EncounterOptions['onDamage']
-  constructor({physics,notice,kickScale,onDamage}:EncounterOptions){
+  constructor({physics,notice,kickScale,onDamage,extendedRise}:EncounterOptions){
+    this.extendedRise=!!extendedRise
     this.damage=onDamage
     this.sight=physics;this.notice=notice;this.kickScale=kickScale??(()=>1)
   }
@@ -111,6 +114,13 @@ class Encounters{
     return best
   }
   npcPose(id:number){return this.poses.get(id)}
+  // Traffic, targeting and throw assistance still release on the original
+  // tick. Only a stationary model may finish the take after that release.
+  npcDrawPose(who:Person){
+    const q=this.others.get(who.id)
+    if(q&&q.who!==who)return
+    return q?.rise?.view??this.poses.get(who.id)
+  }
   get directedYaw(){return this.move?.directed?this.turns.hero:undefined}
   // Retain landed punches and stick-directed kick combinations only.
   // Never carry a missed swing, a recycled street slot or an old hit marker.
@@ -206,6 +216,11 @@ class Encounters{
       recoil:kind==='throw'?undefined:kind==='counter'||this.move?.offhand?-1:1}
     if(hp>0&&(kind==='kick'||kind==='counter'))state.blow={damage,gap:distance(n,p),yaw:state.yaw}
     this.impactFrame=true
+    // A half-second tail must still leave time for the longest planted
+    // route turn (five 140 ms steps). A walker or driver can leave at 170.
+    if(!hp&&this.extendedRise&&n.activity==='browse'&&(n.browseRemaining??0)>=1.2)
+      state.rise={view:pose('down',state.yaw,0,0,110,90),tick:0,rate:1}
+    if(hp&&kind==='throw'&&old?.rise&&old.who===n)state.rise=old.rise
     this.others.set(n.id,state)
     const chain=kind!=='throw'&&this.last?.who===n?this.last.chain+1:1
     const fists=kind==='strike'?(this.last?.who===n?this.last.fists+1:1):0
@@ -471,6 +486,23 @@ class Encounters{
         this.poses.set(q.who.id,reply)
         if(reply.stage==='windup')warning=true
       }else if(q.hostile)this.poses.set(q.who.id,pose('guard',q.yaw,q.hurt%60,0,60,0))
+      if(q.rise){
+        // Keep the visual clock independent of hurt, which resets on a
+        // projectile. A chat can end or turn into a punch mid-transfer.
+        const r=q.rise,n=q.who
+        r.tick=q.hp?r.tick+r.rate:q.hurt
+        if(r.tick>=200-1e-8||q.hp&&n.activity!=='browse')q.rise=undefined
+        else if(r.tick){
+          const action=q.hp?this.poses.get(n.id):undefined
+          // Land by the end of an incoming windup. With no windup,
+          // overlay the remaining step on the new action for up to 12 ticks.
+          if(this.focus===n&&this.move?.age===0&&
+             (this.move.name==='strike'||this.move.name==='kick'))
+            r.rate=Math.max(r.rate,(200-r.tick)/moves[this.move.name][0])
+          if(action)r.rate=Math.max(r.rate,(200-r.tick)/12)
+          r.view=action?{...action,riseTick:r.tick}:pose('down',r.view.yaw,r.tick,0,110,90)
+        }
+      }
       if(!q.hostile)continue
       const d=distance(q.who,p)
       hud.hostiles++
@@ -537,7 +569,14 @@ class Encounters{
     if(windup>0&&conversation!==undefined)this.turns.hero=conversation
     const stance=input.stance,opponent=stance&&this.others.get(stance.id)
     const resting=stance&&opponent?.hostile&&opponent.who===stance&&!this.move?bearing(p,stance):undefined
-    this.turns.step(p,this.playerPose,this.focus,this.poses,people,windup,resting)
+    // Preserve the model's heading through the last loaded step. The
+    // route then turns at its usual rate without extending holds().
+    let facing=this.poses
+    if(this.extendedRise)for(const q of this.others.values())if(q.rise&&q.hp>0){
+      if(facing===this.poses)facing=new Map(this.poses)
+      facing.set(q.who.id,q.rise.view)
+    }
+    this.turns.step(p,this.playerPose,this.focus,facing,people,windup,resting)
   }
   cancel(){
     this.impactFrame=false

@@ -1,0 +1,283 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "quality": "UNVERIFIED",
+  "build": "307e6c63ba78bb82bc18",
+  "command": "SIGNED_SWIPE=1 ENGINE=chromium BACKEND=webgl RECORD=1 node tools/hero/street-controls.mjs dist OUTPUT parklook",
+  "footage": [
+    {
+      "build": "d779bdfa70ffa572aea4",
+      "started": "2026-12-30T00:40:26.006Z",
+      "script": "985f1b8d6881d0d563ecb6de6b7d6ee8558066d852e7eb83ff4af3a17ff8f9ee",
+      "video": "afterlight/output/gameplay-quality/round-53/before.mp4",
+      "sha256": "e42ea72cc03ef90fcb8d1221e6a177e6e3bb13081f346b769891248abf4ec7fa",
+      "seconds": 43.8,
+      "inputs": 274,
+      "frames": 2426,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.7,
+        "p99": 18.6,
+        "max": 25.6
+      },
+      "sweeps": [
+        {
+          "from": 2234,
+          "to": 2239,
+          "settled": 2287,
+          "x": 33.457162618942235,
+          "z": -6.776725264734556,
+          "pixels": 620,
+          "steps": 1,
+          "target": 234.2221641165744,
+          "input": 234.2221641165744,
+          "start": 21.081864327908125,
+          "shown": 19.617638851462683,
+          "atRelease": 145.3954747348883,
+          "after": 1.3863320611317905e-13,
+          "unsafe": 0,
+          "sweep": -146.8597002113339,
+          "maxStep": 0.26857854083475147,
+          "maxTurn": 5.347606087888042
+        },
+        {
+          "from": 2287,
+          "to": 2298,
+          "settled": 2346,
+          "x": 33.457162618942235,
+          "z": -6.776725264734556,
+          "pixels": -620,
+          "steps": 4,
+          "target": -338.918135672092,
+          "input": -285.6330607249254,
+          "start": -125.77783588342575,
+          "shown": -159.27795467428675,
+          "atRelease": 179.64018099780523,
+          "after": 3.685545630634652e-14,
+          "unsafe": 0,
+          "sweep": -213.14029978866617,
+          "maxStep": 0.3658382126616883,
+          "maxTurn": 5.55000000000003
+        }
+      ],
+      "unsafeTotal": 0,
+      "passed": false
+    },
+    {
+      "build": "7edf788d19f0f1ba4f16",
+      "started": "2026-12-30T00:41:12.776Z",
+      "script": "985f1b8d6881d0d563ecb6de6b7d6ee8558066d852e7eb83ff4af3a17ff8f9ee",
+      "video": "afterlight/output/gameplay-quality/round-53/after.mp4",
+      "sha256": "04d3cca2be60fceda8aadfb59f3a12d2a8ab72420079a4de2a9284cea25f3925",
+      "seconds": 43.76,
+      "inputs": 274,
+      "frames": 2427,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.3,
+        "p99": 18.8,
+        "max": 26.6
+      },
+      "sweeps": [
+        {
+          "from": 2234,
+          "to": 2239,
+          "settled": 2287,
+          "x": 33.457162618942235,
+          "z": -6.776725264734556,
+          "pixels": 620,
+          "steps": 1,
+          "target": 234.2221641165744,
+          "input": 234.2221641165744,
+          "start": 21.081864327908125,
+          "shown": 29.867217186580728,
+          "atRelease": 155.64505307000636,
+          "after": 6.492229350048602e-14,
+          "unsafe": 0,
+          "sweep": 213.14029978866634,
+          "maxStep": 0.5787614094954362,
+          "maxTurn": 8.785352858672674
+        },
+        {
+          "from": 2287,
+          "to": 2298,
+          "settled": 2346,
+          "x": 33.457162618942235,
+          "z": -6.776725264734556,
+          "pixels": -620,
+          "steps": 4,
+          "target": -338.9181356720918,
+          "input": -285.63306072492526,
+          "start": -125.77783588342555,
+          "shown": -158.43479578321097,
+          "atRelease": 179.51666011111922,
+          "after": 1.4033418597069752e-14,
+          "unsafe": 0,
+          "sweep": -213.14029978866628,
+          "maxStep": 0.3658382126616892,
+          "maxTurn": 5.550000000000018
+        }
+      ],
+      "unsafeTotal": 0,
+      "passed": true
+    },
+    {
+      "build": "307e6c63ba78bb82bc18",
+      "started": "2026-12-30T00:42:37.569Z",
+      "script": "985f1b8d6881d0d563ecb6de6b7d6ee8558066d852e7eb83ff4af3a17ff8f9ee",
+      "video": "afterlight/output/gameplay-quality/round-53/release.mp4",
+      "sha256": "66fc3a0b956bb5de23321eef9bfe53867259ebca3b4af3aaed1a229b5a720a91",
+      "seconds": 43.8,
+      "inputs": 274,
+      "frames": 2425,
+      "observedFps": 60.02,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.1,
+        "p99": 18.7,
+        "max": 25.9
+      },
+      "sweeps": [
+        {
+          "from": 2233,
+          "to": 2238,
+          "settled": 2286,
+          "x": 33.457162618942235,
+          "z": -6.776725264734556,
+          "pixels": 620,
+          "steps": 1,
+          "target": 234.2221641165744,
+          "input": 234.2221641165744,
+          "start": 21.081864327908125,
+          "shown": 29.867217186580728,
+          "atRelease": 155.64505307000636,
+          "after": 6.492229350048602e-14,
+          "unsafe": 0,
+          "sweep": 213.1402997886663,
+          "maxStep": 0.5787614094954362,
+          "maxTurn": 8.785352858672674
+        },
+        {
+          "from": 2286,
+          "to": 2297,
+          "settled": 2345,
+          "x": 33.457162618942235,
+          "z": -6.776725264734556,
+          "pixels": -620,
+          "steps": 4,
+          "target": -338.9181356720918,
+          "input": -285.63306072492526,
+          "start": -125.77783588342555,
+          "shown": -158.43479578321097,
+          "atRelease": 179.51666011111922,
+          "after": 1.4033418597069752e-14,
+          "unsafe": 0,
+          "sweep": -213.14029978866628,
+          "maxStep": 0.3658382126616892,
+          "maxTurn": 5.550000000000018
+        }
+      ],
+      "unsafeTotal": 0,
+      "passed": true
+    }
+  ],
+  "played": [
+    {
+      "file": "panA67/parklook.mp4",
+      "seconds": 43.8,
+      "rate": 1,
+      "total": 1095,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "panB67/parklook.mp4",
+      "seconds": 43.76,
+      "rate": 1,
+      "total": 1094,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-53/camera.mp4",
+    "sha256": "bb24a9d0995cd2f4646c992b3accd0f5a9c69e814e269069866ffb8a3f64dbb5",
+    "trimIntroFrames": {
+      "left": 1,
+      "right": 0
+    },
+    "windowOffsets": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  "result": "At 39–41 s a single 620px drag on the road beside bay 6601 takes opposite sides around the player. Signed optical-axis travel from submitted frames. The old build failed the new signed direction assertion despite arriving at the expected final view. The release also includes full-turn boarding and interrupted-touch handling, separately reproduced in CPU tests.",
+  "followup": "The lens rises sharply near a parked roof. Protect visibility during a manual glance or exit. No claim about thermal performance or overall camera naturalness.",
+  "coast": {
+    "trial": "liveLane67",
+    "build": "7edf788d19f0f1ba4f16",
+    "started": "2026-12-30T00:39:32.741Z",
+    "script": "2f7cf8f58c8e34c06abfe6a497a142ee8eb8684c231798b95784dfb205d683b9",
+    "video": "afterlight/output/gameplay-quality/round-53/driving.mp4",
+    "sha256": "165deadc29b83b289d9dcd670b5bdf0604d2917e14006e6ccad914e9b21fb1d2",
+    "seconds": 46.08,
+    "inputs": 59,
+    "backend": [
+      "WebGL2"
+    ],
+    "frameSamples": 2556,
+    "observedFps": 60.03,
+    "ms": {
+      "median": 16.7,
+      "p95": 17.5,
+      "p99": 18.5,
+      "max": 29.9
+    },
+    "action": "coast"
+  },
+  "fixture": {
+    "mode": "X, comparison only",
+    "source": "afterlight/tests/brake-mass.test.mjs",
+    "rates": [
+      30,
+      60,
+      120
+    ],
+    "holds": "82 requested holds per rate, 1.20–1.875 s at 1/120 s. Some round to the same simulation tick.",
+    "constraint": "Maximum per-frame displacement of least moving common sole point within 3 mm of the pavement. This does not measure total skate or a quality rating.",
+    "ticks": [
+      {
+        "trial": "grid64",
+        "samples": 246,
+        "over35mm": 38,
+        "worstMm": 140.585,
+        "anklePeakMps": 10.9274
+      },
+      {
+        "trial": "grid65b",
+        "samples": 246,
+        "over35mm": 6,
+        "worstMm": 45.142,
+        "anklePeakMps": 10.9274
+      },
+      {
+        "trial": "grid67a",
+        "samples": 246,
+        "over35mm": 0,
+        "worstMm": 29.377,
+        "anklePeakMps": 10.9274
+      }
+    ]
+  }
+}

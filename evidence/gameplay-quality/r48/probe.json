@@ -1,0 +1,268 @@
+{
+  "environment": "Mac Chromium WebGL2 951x585 touch emulation. 1x capture at 25fps. Draw samples are neither scanout nor physical iPhone performance.",
+  "footage": [
+    {
+      "trial": "haltOld62",
+      "build": "fe177c45065413a58051",
+      "started": "2026-12-29T14:58:35.513Z",
+      "script": "94b688a5a3770caaf546f9025e2c2b40be72391f5985cec144f8f494ace4d8d5",
+      "video": "afterlight/output/gameplay-quality/round-48/before.mp4",
+      "sha256": "4e830a5d426bf61df29e420d34ebe31ca604ce4ab5bc9551039352aad0aa55fc",
+      "seconds": 35.44,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1923,
+      "observedFps": 60.04,
+      "ms": {
+        "median": 16.7,
+        "p95": 18.2,
+        "p99": 18.8,
+        "max": 21.8
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 376,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 131,
+        "C5": 62,
+        "CMUSprint1": 300,
+        "CMUSprint2": 166,
+        "CMUStopRun": 319,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      }
+    },
+    {
+      "trial": "haltNew62",
+      "build": "fe177c45065413a58051",
+      "started": "2026-12-29T14:59:14.252Z",
+      "script": "94b688a5a3770caaf546f9025e2c2b40be72391f5985cec144f8f494ace4d8d5",
+      "video": "afterlight/output/gameplay-quality/round-48/after.mp4",
+      "sha256": "78a4a248a41dac783b4aeb56f3f958ec69c55a95dcf987cc636cdf5daec95fd2",
+      "seconds": 35.24,
+      "inputs": 49,
+      "backend": [
+        "WebGL2"
+      ],
+      "frameSamples": 1922,
+      "observedFps": 60.03,
+      "ms": {
+        "median": 16.7,
+        "p95": 17.4,
+        "p99": 18,
+        "max": 19.8
+      },
+      "action": "brake",
+      "held": 11,
+      "clips": {
+        "TevyIdle": 430,
+        "CMUStartWalk": 148,
+        "CMUBrisk1": 47,
+        "CMUBrisk2": 132,
+        "C5": 62,
+        "CMUSprint1": 299,
+        "CMUSprint2": 167,
+        "CMUBrake143": 263,
+        "CMUStartRun": 186,
+        "CMUStopWalk": 60,
+        "B18": 55,
+        "C16": 26
+      }
+    }
+  ],
+  "played": [
+    {
+      "file": "haltOld62/brake.mp4",
+      "seconds": 35.44,
+      "rate": 1,
+      "total": 886,
+      "dropped": 0,
+      "ended": true
+    },
+    {
+      "file": "haltNew62/brake.mp4",
+      "seconds": 35.24,
+      "rate": 1,
+      "total": 881,
+      "dropped": 0,
+      "ended": true
+    }
+  ],
+  "comparison": {
+    "video": "afterlight/output/gameplay-quality/round-48/brake.mp4",
+    "sha256": "5380a99583e951530401156395ddc0a5a294123b63a982b9175905fa8a8d3a65",
+    "trimIntroFrames": {
+      "left": 5,
+      "right": 0
+    },
+    "windowOffsets": [
+      -6,
+      -5,
+      -6,
+      -5,
+      -6,
+      -5,
+      -6,
+      -6,
+      -5,
+      -5,
+      -5,
+      -5
+    ]
+  },
+  "score": {
+    "reviewId": "r48",
+    "evaluated": "2026-12-29T19:44:02.768Z",
+    "previous": 6.8,
+    "current": 6.8,
+    "delta": 0,
+    "weight": 14,
+    "items": [
+      {
+        "id": "A03",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.8,
+        "delta": 0
+      },
+      {
+        "id": "A05",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0
+      },
+      {
+        "id": "A06",
+        "weight": 3,
+        "previous": 1.2,
+        "current": 1.2,
+        "delta": 0,
+        "withheld": true
+      },
+      {
+        "id": "A07",
+        "weight": 3,
+        "previous": 1.8,
+        "current": 1.8,
+        "delta": 0
+      },
+      {
+        "id": "A09",
+        "weight": 2,
+        "previous": 0.8,
+        "current": 0.8,
+        "delta": 0
+      }
+    ],
+    "evidence": "evidence/gameplay-quality/r48/probe.json",
+    "confidence": "LIMITED",
+    "fullRating": "UNVERIFIED",
+    "reason": "One independent reviewer saw no reliable change. The other preferred the new foot contact but found less torso weight. Keep the stronger ankle bound without promoting a subjective quality gain."
+  },
+  "command": "ENGINE=chromium BACKEND=webgl RECORD=1 [STOP=classic] node tools/hero/street-controls.mjs dist OUTPUT brake",
+  "measured": [
+    {
+      "id": "haltOld62",
+      "runs": [],
+      "held": 11
+    },
+    {
+      "id": "haltNew62",
+      "runs": [
+        {
+          "frame": 139,
+          "age": 2.2833,
+          "n": 33,
+          "travel": 0.373,
+          "end": 0.9868
+        },
+        {
+          "frame": 292,
+          "age": 4.8333,
+          "n": 33,
+          "travel": 0.373,
+          "end": 0.9868
+        },
+        {
+          "frame": 456,
+          "age": 7.5667,
+          "n": 33,
+          "travel": 0.373,
+          "end": 0.9868
+        },
+        {
+          "frame": 605,
+          "age": 10.05,
+          "n": 33,
+          "travel": 0.373,
+          "end": 0.9868
+        },
+        {
+          "frame": 889,
+          "age": 14.7833,
+          "n": 7,
+          "travel": 0.337,
+          "end": 0.2806
+        },
+        {
+          "frame": 929,
+          "age": 15.45,
+          "n": 33,
+          "travel": 0.373,
+          "end": 0.9868
+        },
+        {
+          "frame": 1232,
+          "age": 20.5,
+          "n": 33,
+          "travel": 0.373,
+          "end": 0.9868
+        },
+        {
+          "frame": 1400,
+          "age": 23.3,
+          "n": 33,
+          "travel": 0.373,
+          "end": 0.9868
+        },
+        {
+          "frame": 1644,
+          "age": 27.3667,
+          "n": 33,
+          "travel": 0.373,
+          "end": 0.9868
+        }
+      ],
+      "held": 11
+    }
+  ],
+  "fixture": {
+    "source": "tests/stride-landing.test.mjs and tests/stride-stop.test.mjs. Final rig on level ground. Origins compared at matched 1.4 s and 60 Hz.",
+    "beforeAfter": [
+      {
+        "hold": 1.4,
+        "anklePeakMm": 282.1637,
+        "headPeakMm": 81.3051,
+        "kneePeakMm": 204.874
+      },
+      {
+        "hold": 1.4,
+        "anklePeakMm": 153.7803,
+        "headPeakMm": 81.3051,
+        "kneePeakMm": 145.2153
+      }
+    ],
+    "holdSweep": "82 release times from 1.20 to 1.875 s each at 30 / 60 / 120 Hz, including rounded duplicate ticks at the slower rates",
+    "count": 246,
+    "peakAnkleMps": 11.8611
+  },
+  "limits": "Nominal vs warped ankle measurements compare two versions of the new stop. The street pair compares classic to corrected. The held gestures have the same script but do not purport to be tick synchronized. No points from fixture results.",
+  "decision": "No consensus on an overall improvement. Investigate retaining the stronger crouch and body rotation of the previous clip through the support change. Keep this option out of the public default for now."
+}
