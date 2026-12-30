@@ -17,7 +17,8 @@ export type EncounterOptions={
   /** Ticks on the ground, for a resident and for the player. */
   downTicks?:number;heroDownTicks?:number;
   /** Turn a neutral blow to someone beside or behind when nobody is ahead. */
-  spacing?:number;replyDamage?:number;allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
+  /** Rivals mix jabs, quick pairs and heavy kicks. */
+  styles?:boolean;spacing?:number;replyDamage?:number;allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
 // An actual health transition. The HUD persists a single target, and
 // impactFrame also includes successful blocks. Neither is a damage event.
@@ -38,6 +39,8 @@ type ResidentState={
   who:Person;hp:number;hostile:boolean;hurt:number;stun:number;quiet:number;yaw:number;apart:number;wait:number;reply?:Motion;recoil?:1|-1;bodyHook?:boolean
   /** Ticks left with the arms up against a blow seen coming. */
   parry?:number
+  /** Attacks made so far, which picks the next kind. */
+  thrown?:number
 }
 const health=60
 const lines=[
@@ -97,12 +100,13 @@ class Encounters{
   /** Ticks between the starts of two rivals' blows: a group takes turns, so
    * each one can be read and answered. */
   private readonly spacing:number
+  private readonly styles:boolean
   private beat=0
   readonly downTicks:number
   readonly heroDownTicks:number
   private readonly damage?:EncounterOptions['onDamage']
-  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false,spacing=0,replyDamage=moves.reply[4]}:EncounterOptions){
-    this.spacing=spacing
+  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false,spacing=0,styles=false,replyDamage=moves.reply[4]}:EncounterOptions){
+    this.spacing=spacing;this.styles=styles
     this.replyDamage=replyDamage
     this.allRound=allRound
     this.stepIn=stepIn;this.downTicks=downTicks;this.heroDownTicks=heroDownTicks
@@ -491,10 +495,20 @@ class Encounters{
       if(q.parry)q.parry--
       if(q.hurt<q.stun)continue
       if(q.reply){
-        q.reply=advance(q.reply)
+        if(q.reply.hold&&q.reply.age>=9)q.reply.hold--
+        else q.reply=advance(q.reply)
+        // The second of a pair leaves as the first comes back.
+        if(q.reply?.more&&q.reply.age>=36){q.reply=start('reply',bearing(n,p));q.reply.age=9;q.reply.offbeat=true}
         if(!q.reply)q.wait=n.tough?22:39
       }else if(q.wait>0)q.wait--
-      else if(d<=moves.reply[3]&&(!this.beat||crowd<2)){q.reply=start('reply',bearing(n,p));this.beat=this.spacing}
+      else if(d<=moves.reply[3]&&(!this.beat||crowd<2)){
+        const m=q.reply=start('reply',bearing(n,p));this.beat=this.spacing
+        if(this.styles){
+          const list=n.tough?'jphpjh':['jjh','jp','jhj'][n.id%3],style=list[(q.thrown??0)%list.length]
+          q.thrown=(q.thrown??0)+1
+          if(style==='h'){m.heavy=true;m.hold=14}else if(style==='p')m.more=true
+        }
+      }
       const hit=q.reply
       if(!hit||hit.landed)continue
       if(!hit.contact){
@@ -523,6 +537,15 @@ class Encounters{
       if(face>=d*.52)this.counter={who:n,left:21}
       if(this.spacing)this.beat=Math.max(this.beat,this.spacing)
       this.grace=7
+      if(block&&this.others.get(n.id)?.reply?.heavy){
+        // Arms stop a fist. A shin goes half way through them.
+        this.counter=undefined;this.grace=25
+        const before=this.hud.hp
+        this.hud.hp=Math.max(1,before-Math.round(this.replyDamage*.8))
+        this.wound(p,n,before-this.hud.hp,'reply',false)
+        this.say('格擋食咗半腳，重腳要閃避！',50)
+        return
+      }
       this.say(block?'擋住咗！':'避開咗！',18)
       return
     }
@@ -530,7 +553,7 @@ class Encounters{
     this.last=undefined;this.buffered=undefined
     this.grace=25
     const before=this.hud.hp
-    this.hud.hp=Math.max(0,before-this.replyDamage)
+    this.hud.hp=Math.max(0,before-Math.round(this.replyDamage*(this.others.get(n.id)?.reply?.heavy?1.8:1)))
     this.wound(p,n,before-this.hud.hp,'reply',!this.hud.hp)
     if(this.hud.hp===0){
       for(const other of this.others.values())if(other.hostile)this.release(other)
@@ -542,11 +565,11 @@ class Encounters{
     this.move=start('hit',p.yaw)
     this.move.blow={damage:before-this.hud.hp,gap:d,yaw:bearing(p,n)}
     this.playerPose=sample(this.move)
-    this.say('中咗一拳，退開啲！')
+    this.say(this.others.get(n.id)?.reply?.heavy?'中咗重腳！見佢起腳就閃避。':'中咗一拳，退開啲！')
   }
   private display(p:Player,people:readonly Person[]){
     const hud=this.hud
-    let nearest=Infinity,warning=false
+    let nearest=Infinity,warning=false,kicking=false
     hud.hostiles=0
     if(this.focus&&(!people.includes(this.focus)||!available(this.focus)||
       !this.clear(p,this.focus,this.move?.name==='kick'?.87:1.17)))this.focus=undefined
@@ -569,7 +592,7 @@ class Encounters{
         const reply=sample(q.reply)
         setReplyPose(reply,q.reply)
         this.poses.set(q.who.id,reply)
-        if(reply.stage==='windup')warning=true
+        if(reply.stage==='windup'){warning=true;kicking||=!!q.reply.heavy}
       }else if(q.hostile){
         const up=pose('guard',q.yaw,q.hurt%60,0,60,0)
         if(q.parry)up.parry=true
@@ -605,7 +628,7 @@ class Encounters{
     hud.locked=!!this.move&&this.move.name!=='guard'
     if(this.counter&&!this.others.get(this.counter.who.id)?.hostile)this.counter=undefined
     hud.canCounter=!!this.counter
-    hud.hint=this.counter?'可以反擊，撳出拳！':this.chat?'繼續傾偈':warning?'對方準備出拳，格擋或閃避。':
+    hud.hint=this.counter?'可以反擊，撳出拳！':this.chat?'繼續傾偈':warning?kicking?'對方起重腳，閃避！':'對方準備出拳，格擋或閃避。':
       this.messageTicks?this.message:hud.hostiles?'拉開距離可以離開':
       this.nearest(p,people)?'同街坊傾偈':''
   }

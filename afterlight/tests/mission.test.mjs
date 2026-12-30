@@ -227,3 +227,26 @@ test('a pile-up earns one star at a time, but hurting an officer counts at once'
   for(let i=0;i<10*30;i++)p.step(1/30,me,0)
   p.report('knockdown',me);assert.equal(p.stars,3)
 })
+test('a ringleader mixes pairs and heavy kicks: a guard only halves the kick, a dodge beats it',()=>{
+  const sight=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),player={x:0,y:0,z:0,yaw:0,speed:0,driving:false}
+  const bout=input=>{
+    const e=createEncounters({physics:{sight},replyDamage:9,spacing:76,styles:true}),who=new Actor(9,2,{x:0,z:1.1,yaw:Math.PI},()=>true);who.tough=true
+    assert.ok(e.provoke(player,who))
+    const losses=[],waits=[];let hp=100,since=0,kinds=new Set()
+    for(let k=0;k<620;k++){
+      const pose=e.poses.get(who.id),act=pose?.stage==='windup'&&pose.action!=='guard'
+      since=act?since+1:0
+      e.step(1/60,player,[who],input(pose,since,e))
+      if(act&&pose.heavy)kinds.add('heavy');if(act&&pose.offbeat)kinds.add('pair')
+      if(e.hud.hp<hp){losses.push(hp-e.hud.hp);e.hud.hp=100}
+      hp=e.hud.hp
+    }
+    return {losses,kinds,e}
+  }
+  const open=bout(()=>({}))
+  assert.deepEqual([...open.kinds].sort(),['heavy','pair']);assert.ok(open.losses.includes(16)&&open.losses.includes(9),open.losses.join())
+  const held=bout(()=>({guard:true}))
+  assert.ok(held.losses.length>=1&&held.losses.every(v=>v===7),held.losses.join())
+  const slip=bout((p,n)=>({guard:!(p?.heavy),dodge:!!p?.heavy&&n>27}))
+  assert.equal(slip.losses.length,0,slip.losses.join())
+})

@@ -8,7 +8,7 @@ export type EncounterPose={
   /** Arms raised against a blow that was seen coming. */
   parry?:boolean
   action:EncounterAction;stage:EncounterStage;phase:number;stagePhase:number
-  windupEnd:number;activeEnd:number;yaw:number;offhand?:boolean;bodyHook?:boolean;recoil?:1|-1;contact?:StrikeContact;obstacle?:number
+  windupEnd:number;activeEnd:number;yaw:number;heavy?:boolean;offbeat?:boolean;offhand?:boolean;bodyHook?:boolean;recoil?:1|-1;contact?:StrikeContact;obstacle?:number
 }
 export function pose(action:EncounterAction,yaw:number,age:number,lead:number,active:number,recovery:number):EncounterPose{
   const end=lead+active,total=end+recovery,t=Math.min(total,Math.max(0,age))
@@ -29,7 +29,7 @@ export const moves={
   down:[0,70,44,0,0],
 } as const
 export type MoveName=keyof typeof moves
-export type Motion={extra?:number;blow?:EncounterPose['blow'];name:MoveName;age:number;yaw:number;landed:boolean;target?:number;directed?:boolean;offhand?:boolean;bodyHook?:boolean;contact?:StrikeContact}
+export type Motion={/** A committed kick: slower to come, harder to stop. */heavy?:boolean;/** Ticks still to wait with the leg loaded. */hold?:number;/** Another blow follows at once. */more?:boolean;offbeat?:boolean;extra?:number;blow?:EncounterPose['blow'];name:MoveName;age:number;yaw:number;landed:boolean;target?:number;directed?:boolean;offhand?:boolean;bodyHook?:boolean;contact?:StrikeContact}
 export function start(name:MoveName,yaw:number,target?:number):Motion{
   return {name,age:0,yaw,target,landed:false}
 }
@@ -43,6 +43,8 @@ export function sample(m:Motion){
   const result=pose(m.name==='reply'?'strike':m.name,m.yaw,m.age,lead,active,out+(m.extra??0))
   if(m.blow)result.blow=m.blow
   if(m.offhand)result.offhand=true
+  if(m.heavy)result.heavy=true
+  if(m.offbeat)result.offbeat=true
   if(m.bodyHook)result.bodyHook=true
   return result
 }

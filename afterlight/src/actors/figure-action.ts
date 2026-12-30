@@ -41,6 +41,8 @@ export function blowFor(p:EncounterPose,variant=0,foe=false){
   if(p.action==='counter')return 'uppercut'
   if(p.action==='kick')return p.offhand?'roundhouse':'frontkick'
   if(p.bodyHook)return 'bodyhook'
+  if(foe&&p.heavy)return 'roundhouse'
+  if(foe&&p.offbeat)return ['hook','cross2','cross2'][variant%3]
   if(foe)return ['cross2','jab','hook'][variant%3]
   return p.offhand?'cross':'jab'
 }
@@ -95,7 +97,7 @@ export class FigureAction{
     this.last=p
     if(p&&(p.action==='strike'||p.action==='kick'||p.action==='counter')){
       const id=blowFor(p,v,input.foe),c=this.get(id),hit=c.hit!,f=p.stagePhase
-      const kick=p.action==='kick'
+      const kick=p.action==='kick'||!!p.heavy
       let at
       if(p.stage==='windup'){
         const lead=Math.min(hit,kick?.36:.21)
