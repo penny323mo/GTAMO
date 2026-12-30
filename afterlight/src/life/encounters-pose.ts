@@ -5,6 +5,8 @@ export type EncounterPose={
   // Drawing only. A new reaction can inherit the last loaded step.
   riseTick?:number
   blow?:{damage:number;gap:number;yaw:number}
+  /** Arms raised against a blow that was seen coming. */
+  parry?:boolean
   action:EncounterAction;stage:EncounterStage;phase:number;stagePhase:number
   windupEnd:number;activeEnd:number;yaw:number;offhand?:boolean;bodyHook?:boolean;recoil?:1|-1;contact?:StrikeContact;obstacle?:number
 }

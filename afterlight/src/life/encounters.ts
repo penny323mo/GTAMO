@@ -8,7 +8,7 @@ import {advance,moves,pose,sample,start,type EncounterPose,type Motion,type Move
 export type {EncounterPose,EncounterAction,EncounterStage} from './encounters-pose.ts'
 
 type Player=Vec3&{yaw:number;speed?:number}
-type Person=Pick<Resident,'id'|'x'|'y'|'z'|'yaw'|'variant'|'visible'|'activity'>&Partial<Pick<Resident,'browseRemaining'>>
+type Person=Pick<Resident,'id'|'x'|'y'|'z'|'yaw'|'variant'|'visible'|'activity'>&Partial<Pick<Resident,'browseRemaining'>>&{tough?:boolean}
 export type EncounterInput={talk?:boolean;punch?:boolean;kick?:boolean;dodge?:boolean;counter?:boolean;guard?:boolean;yaw?:number;attackYaw?:number;opening?:{who:Person;yaw:number};stance?:Person;follow?:{who:Person;yaw:number}}
 export type EncounterImpact=Vec3&{id:number;item:string;kind:'bin'|'crate'|'can';speed:number;impulse:number}
 export type EncounterOptions={
@@ -36,6 +36,8 @@ type ResidentState={
   rise?:{view:EncounterPose;tick:number;rate:number}
   blow?:EncounterPose['blow']
   who:Person;hp:number;hostile:boolean;hurt:number;stun:number;quiet:number;yaw:number;apart:number;wait:number;reply?:Motion;recoil?:1|-1;bodyHook?:boolean
+  /** Ticks left with the arms up against a blow seen coming. */
+  parry?:number
 }
 const health=60
 const lines=[
@@ -258,6 +260,7 @@ class Encounters{
   private hurt(p:Player,n:Person,damage:number,kind:HitKind,point?:Vec3){
     const old=this.others.get(n.id)
     if(old?.hp===0)return
+    if(n.tough&&this.allRound)damage=Math.round(damage*.62)
     const hp=Math.max(0,(old?.hp??health)-damage)
     const state:ResidentState={who:n,hp,hostile:hp>0&&distance(p,n)<=4.8,hurt:0,stun:damage>=22?24:17,
       quiet:0,yaw:bearing(n,p),apart:0,wait:0,
@@ -438,8 +441,22 @@ class Encounters{
       // A late hit gets the same first contact pose. A windup cue by
       // itself must never trigger the follow-through on a miss.
       if(m.contact)m.contact.impactPhase=this.playerPose.phase
+      if((m.name==='strike'||m.name==='kick')&&this.parried(n,m.name))return
       if(m.name==='strike'||m.name==='kick'||m.name==='counter')this.hurt(p,n,moves[m.name][4],m.name)
     }else if(m.age===moves[m.name][0]+moves[m.name][1]-1)this.say('距離唔啱，今次打空咗。')
+  }
+  private habit:{kind?:'strike'|'kick';run:number;left:number}={run:0,left:0}
+  /** An opponent who has seen the same blow several times running stops the next one
+   * and answers it. A change of attack, or catching them mid-swing, gets through. */
+  private parried(n:Person,kind:'strike'|'kick'){
+    if(!this.allRound)return false
+    const h=this.habit,q=this.others.get(n.id)
+    h.run=h.kind===kind&&h.left>0?h.run+1:1;h.kind=kind;h.left=150
+    if(!q?.hostile||q.hp===0||h.run<=(n.tough?2:3)||q.reply&&q.reply.age>=17)return false
+    q.parry=20;q.hurt=q.stun;q.reply=undefined;q.wait=n.tough?6:11
+    this.last=undefined;this.buffered=undefined;this.impactFrame=true
+    this.say(kind==='strike'?'佢睇穿咗你嘅拳，踢腿破佢！':'佢避到你嘅腳，轉用出拳！',50)
+    return true
   }
   private release(q:ResidentState){
     q.hostile=false;q.reply=undefined;q.hurt=Math.max(q.hurt,q.stun);q.quiet=0
@@ -455,10 +472,11 @@ class Encounters{
         this.release(q)
         continue
       }
+      if(q.parry)q.parry--
       if(q.hurt<q.stun)continue
       if(q.reply){
         q.reply=advance(q.reply)
-        if(!q.reply)q.wait=39
+        if(!q.reply)q.wait=n.tough?22:39
       }else if(q.wait>0)q.wait--
       else if(d<=moves.reply[3])q.reply=start('reply',bearing(n,p))
       const hit=q.reply
@@ -535,7 +553,11 @@ class Encounters{
         setReplyPose(reply,q.reply)
         this.poses.set(q.who.id,reply)
         if(reply.stage==='windup')warning=true
-      }else if(q.hostile)this.poses.set(q.who.id,pose('guard',q.yaw,q.hurt%60,0,60,0))
+      }else if(q.hostile){
+        const up=pose('guard',q.yaw,q.hurt%60,0,60,0)
+        if(q.parry)up.parry=true
+        this.poses.set(q.who.id,up)
+      }
       if(q.rise){
         // Keep the visual clock independent of hurt, which resets on a
         // projectile. A chat can end or turn into a punch mid-transfer.
@@ -584,6 +606,7 @@ class Encounters{
     }
     if(this.messageTicks>0)this.messageTicks--
     if(this.grace>0)this.grace--
+    if(this.habit.left>0)this.habit.left--
     if(this.move){
       const downed=this.move.name==='down'
       this.move=advance(this.move)
@@ -638,6 +661,7 @@ class Encounters{
     // Keep held edges latched until release, including a press between two ticks.
     this.guardLatch=!!(this.pressed&button.guard)
     this.pendingAim=undefined
+    this.habit={run:0,left:0}
     this.grace=this.quiet=this.messageTicks=this.time=this.pending=0
     Object.assign(this.hud,{hint:'',dialogue:'',targetId:undefined,targetHp:undefined,
       hostiles:0,canCounter:false,locked:false})

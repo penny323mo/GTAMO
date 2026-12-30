@@ -123,7 +123,7 @@ export class FigureAction{
       const id=this.rounds%2?'dodge':'duck',c=this.get(id)
       return {id,at:Math.min(c.seconds,id==='duck'?.17+p.phase*.85:.3+p.phase*.95),fade:.08}
     }
-    if(p?.action==='guard'&&!input.foe)return {id:'block',at:Math.min(.68,.28+this.clock*2.4)+.03*Math.sin(this.clock*2.3),fade:.12}
+    if(p?.action==='guard'&&(!input.foe||p.parry))return {id:'block',at:Math.min(.68,.28+this.clock*2.4)+.03*Math.sin(this.clock*2.3),fade:.12}
     const pace=input.pace??0
     if(Math.abs(pace)>.12){
       const id=pace>0?'advance':'retreat',c=this.get(id),natural=Math.abs(c.travel*this.part.hip/stature)/c.seconds

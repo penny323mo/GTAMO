@@ -13,6 +13,8 @@ const plan=(id:number,x:number,z:number,yaw:number):WalkPlan=>
 export class Actor extends Resident{
   errand:Errand='wait'
   beaten=false
+  /** Reads attacks sooner, answers faster and takes more to bring down. */
+  tough=false
   readonly post:Position&{yaw:number}
   goal?:Position
   /** How close a hunter comes before the fight itself takes over. */

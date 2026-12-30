@@ -199,7 +199,7 @@ export class Story{
     for(const g of this.gang)sim.take(g)
     this.gang.length=0
     const who=new Actor(32_000_000_020,0,{...at,yaw:c.yaw,y},this.room)
-    who.errand='hunt';this.gang.push(who);sim.actors.push(who)
+    who.errand='hunt';who.tough=true;this.gang.push(who);sim.actors.push(who)
   }
   private pressOn(list:readonly Actor[]){
     const {player,play}=this.game

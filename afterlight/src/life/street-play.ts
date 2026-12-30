@@ -191,10 +191,24 @@ export class StreetPlay{
       if(!n||this.pushed.has(n)||!('shove'in n))continue
       const dx=p.x-n.x,dz=p.z-n.z,gap=Math.hypot(dx,dz)
       // One at a time gets close; the others wait a stride further out.
+      this.aside(n,-dx,-dz,gap,dt)
       const want=place++?1.9:1.12,error=gap-want
       if(Math.abs(error)<.09||gap<.1)continue
       const pace=Math.sign(error)*Math.min(error>0?1.5:1,Math.abs(error)*4),step=pace*dt
       if(this.give(n,dx/gap*step,dz/gap*step))this.paces.set(n.id,pace)
+    }
+  }
+  /** Someone between the lens and the hero hides the whole fight: step round to the side. */
+  private aside(n:Resident,dx:number,dz:number,gap:number,dt:number){
+    if(gap<.3||gap>3.4)return
+    const at=Math.atan2(dx,dz),off=wrap(at-this.view-Math.PI),open=.92
+    if(Math.abs(off)>=open)return
+    const first=Math.abs(off)<.12?(n.id%2?1:-1):Math.sign(off)
+    for(const side of [first,-first]){
+      const turn=side*Math.min(open-Math.abs(off),2.1*dt/gap)
+      if(!this.give(n,(Math.sin(at+turn)-Math.sin(at))*gap,(Math.cos(at+turn)-Math.cos(at))*gap))continue
+      this.paces.set(n.id,.9)
+      return
     }
   }
   private strolling=false
