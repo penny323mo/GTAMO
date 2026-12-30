@@ -69,6 +69,18 @@ export class Physics {
     }
     this.world.step()
   }
+  /** Take one fixed body off the street for good. */
+  remove(box:Obstacle){
+    for(const [handle,b] of this.solids)if(b===box){
+      const body=this.world.getCollider(handle)
+      this.solids.delete(handle)
+      const i=this.bodies.findIndex(q=>q.handle===handle);if(i>=0)this.bodies.splice(i,1)
+      if(body)this.world.removeCollider(body,false)
+      this.world.step()
+      return true
+    }
+    return false
+  }
   refreshParking(){
     let changed=false
     for(const slot of this.parking){

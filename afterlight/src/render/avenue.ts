@@ -1,3 +1,4 @@
+import type {Light} from '../city/street-placement.ts'
 import {kerbWays} from '../roma/kerbside.ts'
 import {createWestRefuge,inWestMedian} from '../roma/roma-west-refuge.ts'
 import {alamedaWay,alamedaMin,alamedaMax} from '../roma/alameda-profile.ts'
@@ -340,6 +341,12 @@ export class Avenue extends Group {
     this.walk.color.setRGB(.83,.87,.91).multiplyScalar(1-.3*wet)
     this.granite?.color.setRGB(.43,.405,.37).multiplyScalar(1-.3*wet)
     this.sea.update(performance.now()*.001,night,wet)
+  }
+  fell(box:Obstacle,light:Light,yaw:number){
+    const gone=this.dressing.fell(light,yaw)
+    for(const [list,item] of [[this.lamps,gone],[this.obstacles,box]] as const){
+      const i=(list as unknown[]).indexOf(item);if(i>=0)list.splice(i,1)
+    }
   }
   dispose(){this.dressing.dispose();freeGroup(this)}
 }

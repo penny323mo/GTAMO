@@ -45,6 +45,12 @@ export class Streetscape extends Group {
     this.update(this.view,0,0);
     this.plants.length=0;this.lights.length=0;this.guards.length=0;
   }
+  /** A lamp post goes over and its light goes out. */
+  fell(at:Light,yaw:number){
+    this.instances?.fell(at,yaw);
+    const i=this.lamps.findIndex(l=>Math.hypot(l.x-at.x,l.z-at.z)<1.6);
+    if(i>=0)return this.lamps.splice(i,1)[0];
+  }
   update(camera:{x:number;z:number;y?:number},night:number,wet:number){
     this.instances?.update(camera,night,wet);
   }

@@ -1,5 +1,5 @@
 import {captureInstances} from '../render/view-batches.ts';
-import {Color,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,type BufferGeometry} from 'three';
+import {Color,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Vector3,type BufferGeometry} from 'three';
 import type {Pose,StreetPlan} from './street-placement.ts';
 import {barkMap,foliageMap,streetTree} from './street-trees.ts';
 import {lantern,treeWell} from './street-hardware.ts';
@@ -24,7 +24,10 @@ function instance(form:BufferGeometry,finish:MeshStandardMaterial,capacity:numbe
   batch.instanceMatrix.setUsage(StaticDrawUsage);
   return batch;
 }
-type Entry={at:Pose;seed:number;angle:number;w:number;h:number;d:number;near?:boolean;variant:boolean};
+type Entry={at:Pose;seed:number;angle:number;w:number;h:number;d:number;near?:boolean;variant:boolean;
+  /** Heading it was knocked over in, and since when. */
+  down?:{yaw:number;since:number}};
+const tilt=new Matrix4(),axis=new Vector3();
 export class StreetInstances extends Group {
   private catalog=shared??=createCatalog();
   private trees:Entry[];
@@ -64,7 +67,11 @@ export class StreetInstances extends Group {
       const m=matrix.elements;
       m[0]*=t.w;m[2]*=t.w;m[5]=t.h;m[8]*=t.d;m[10]*=t.d;
     }
-    matrix.setPosition(t.at.x,0,t.at.z);
+    if(t.down){
+      const f=Math.min(1,(performance.now()-t.down.since)/520);
+      matrix.premultiply(tilt.makeRotationAxis(axis.set(Math.cos(t.down.yaw),0,-Math.sin(t.down.yaw)),1.53*f*f));
+    }
+    matrix.setPosition(t.at.x,t.down?.1:0,t.at.z);
     mesh.setMatrixAt(mesh.count,matrix);
     if(key.startsWith('leaves')){
       const tone=(t.seed>>>12)%13;
@@ -72,15 +79,23 @@ export class StreetInstances extends Group {
     }
     mesh.count++;
   }
+  private falling=0;
+  fell(at:Pose,yaw:number){
+    const t=this.poles.find(p=>p.at===at);
+    if(!t||t.down)return;
+    t.down={yaw,since:performance.now()};this.falling=t.down.since+650;
+  }
   update(camera:{x:number;z:number;y?:number},night:number,wet:number) {
     this.metal.roughness=.55-.267*wet;this.wood.roughness=.94-wet*.24;
     this.led.emissiveIntensity=.008+night*3.12;
     this.crown.roughness=.91-.31*wet;
     this.crown.emissiveIntensity=night*.099;
     const {x,z}=camera,y=camera.y??1.8;
-    if(Math.abs(this.lastX-x)+Math.abs(this.lastZ-z)+Math.abs(this.lastY-y)<1.7)return;
+    const moving=this.falling>0;
+    if(moving&&performance.now()>this.falling)this.falling=0;
+    if(!moving&&Math.abs(this.lastX-x)+Math.abs(this.lastZ-z)+Math.abs(this.lastY-y)<1.7)return;
     this.lastX=x;this.lastZ=z;this.lastY=y;
-    let changed=false;
+    let changed=moving;
     for(const list of [this.trees,this.poles])for(const t of list){
       const d2=(x-t.at.x)**2+(z-t.at.z)**2+Math.max(0,y-6)**2;
       const near=d2<(t.near?38*38:34*34);
@@ -94,7 +109,7 @@ export class StreetInstances extends Group {
       this.put(`trunk${suffix}`,t);
       this.put(`leaves${suffix}`,t);
     }
-    for(const t of this.poles){this.put(t.near?'lantern':'column',t);this.put('light',t);}
+    for(const t of this.poles){this.put(t.near?'lantern':'column',t);if(!t.down)this.put('light',t);}
     for(const mesh of this.batches.values()){
       mesh.visible=mesh.count>0;
       if(!mesh.visible)continue;

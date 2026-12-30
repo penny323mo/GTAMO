@@ -38,7 +38,9 @@ export class Getaway{
   start(me:Suspect){
     const sim=this.world.traffic
     if(!sim||this.car)return !!this.car
-    const list=[...sim.corners(me,32,95)].map(p=>({p,score:Math.hypot(p.x-me.x,p.z-me.z)+(this.world.clear(me,{...p,y:me.y})?45:0)})).sort((a,b)=>a.score-b.score)
+    const list=[...sim.corners(me,32,95)].map(p=>({p,score:Math.hypot(p.x-me.x,p.z-me.z)+(this.world.clear(me,{...p,y:me.y})?45:0)+
+      // Off ahead of the player's bonnet, not behind in a one way street.
+      (me.driving?50*(1-((p.x-me.x)*Math.sin(me.yaw)+(p.z-me.z)*Math.cos(me.yaw))/(Math.hypot(p.x-me.x,p.z-me.z)||1)):0)})).sort((a,b)=>a.score-b.score)
     for(const {p} of list.slice(0,10)){
       if(sim.cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<9))continue
       const goal=this.away(sim,{...p,y:me.y},me)

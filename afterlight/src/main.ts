@@ -1,3 +1,4 @@
+import {runDown} from './life/knock-over.ts'
 import {stand} from './actors/stand.ts'
 import './ui/style.css'
 import './ui/portrait.css'
@@ -616,10 +617,13 @@ class Game {
     if(this.life?.traffic)this.life.traffic.nudge=this.drive&&!cmd.brake?Math.sign(cmd.forward??0):0
     if(this.roadDriver)this.roadDriver.wet=this.wet
     for(const {motor} of this.cars){
-      if(!lab)motor.wear=enduring
+      if(!lab){motor.wear=enduring;if(motor===this.drive)this.topple(motor,dt)}
       motor.step(cmd,dt,scene,this.life?.clearTurn,this.roadDriver)
     }
-    if(this.play?.fleet?.curb)this.play.fleet.curb.motor.wear=enduring
+    if(this.play?.fleet?.curb){
+      const {motor}=this.play.fleet.curb
+      motor.wear=enduring;if(!lab&&motor===this.drive)this.topple(motor,dt)
+    }
     this.play?.fleet?.curb?.motor.step(cmd,dt,scene,this.life?.clearTurn,this.roadDriver)
     if(this.boarding&&!this.boarding.tick(dt,this.player))this.boarding=undefined
     const fleet=this.play?.fleet
@@ -675,6 +679,14 @@ class Game {
     }
     this.stream.focus(a.x,a.z)
     this.age+=dt;this.hour=(this.hour+dt/110)%24
+  }
+  private topple(m:Motor,dt:number){
+    const hit=runDown(m,this.physics,dt)
+    if(!hit)return
+    const {box,light,yaw}=hit,zone=this.zone!
+    zone.street.fell(box,light,yaw)
+    zone.obstacles=zone.obstacles.filter(o=>o!==box)
+    this.life?.crashes.push({x:box.x,y:m.y+.7,z:box.z,nx:-Math.sin(yaw),nz:-Math.cos(yaw),closing:Math.abs(m.speed),kind:'bike',carId:-1,vx:0,vz:0})
   }
   private poseWalker=()=>{
     if(this.drive)return

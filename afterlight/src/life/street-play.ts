@@ -1,3 +1,4 @@
+import {enduring} from '../sim/wear.ts'
 import type {Object3D} from 'three'
 import {StreetSound} from '../sound/street-sound.ts'
 import {CitySound,type Heard} from '../sound/city-sound.ts'
@@ -164,7 +165,7 @@ export class StreetPlay{
     }
     life.crashes.length=0
     if(drive&&rose&&!struck&&lost>0){
-      const v=Math.sqrt(lost/.004)+2.3,p=drive.ride?.sprung?.pulse
+      const v=2.3+(drive.wear===enduring?(lost/.0045)**(2/3):Math.sqrt(lost/.004)),p=drive.ride?.sprung?.pulse
       const along=p?.along??-Math.sign(drive.speed||1),side=p?.side??0,half=drive.length/2
       this.jolt=Math.max(this.jolt,Math.min(1,v/16))
       model?.crush?.(-side*drive.width*.47,.62,-along*half*.97,side,along,Math.min(.42,.035+(v-2)*.028))

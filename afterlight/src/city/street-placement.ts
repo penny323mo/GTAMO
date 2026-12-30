@@ -91,6 +91,9 @@ function blockedBy(site:StreetLocation,a:Area,radius:number) {
   return false;
 }
 
+/** Lamp posts by their solid. A car at speed brings one down. */
+export const posts=new WeakMap<Obstacle,Light>();
+
 export class StreetPlan {
   readonly obstacles:Obstacle[]=[];
   readonly lamps:{x:number;y:number;z:number}[]=[];
@@ -199,7 +202,8 @@ export class StreetPlan {
       this.occupied.push(site);
       this.poles.push(light);
       this.lamps.push({...sitePoint(light,0,1.36),y:5.914});
-      this.obstacles.push({x:light.x,z:light.z,yaw:light.yaw,width:.235,depth:.235,height:6.24});
+      const solid:Obstacle={x:light.x,z:light.z,yaw:light.yaw,width:.235,depth:.235,height:6.24};
+      this.obstacles.push(solid);posts.set(solid,light);
     }
     for(const tree of trees){
       const site={...tree,width:1.19,depth:1.18};
