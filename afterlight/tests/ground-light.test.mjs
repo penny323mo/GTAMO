@@ -45,3 +45,13 @@ test('body pivots and asymmetric model wheel mounts agree to one millimetre',()=
  }
  p.dispose()
 })
+test('the player\'s headlamps reach down the road while a queue of others does not wash it out',()=>{
+ const p=new ContactPools(new Group(),true),m=new Matrix4(),a=new Vector3(),reach=own=>{
+  p.own=own;p.begin(1,0);p.vehicle({kind:'car',x:0,z:0,y:0,yaw:0},true)
+  let far=0;for(let i=0;i<p.spill.count;i++){p.spill.getMatrixAt(i,m);far=Math.max(far,a.setFromMatrixPosition(m).z)}
+  const n=p.spill.count;p.end();return {far,n}
+ }
+ const mine=reach({x:0,z:0}),other=reach({x:30,z:0})
+ assert.ok(mine.far>20,'only '+mine.far);assert.ok(other.far<14&&other.n<mine.n)
+ p.dispose()
+})

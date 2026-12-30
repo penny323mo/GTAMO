@@ -407,11 +407,20 @@ export class StreetLife {
     this.displaced.add(e)
     return true
   }
+  private leaning={who:undefined as unknown,ticks:0,at:0}
+  /** Somebody against the bumper of a slow car steps out of the way. Whoever
+   * cannot must not pin it to the spot for ever: let it ease past. */
+  private creep(who:unknown,aside:()=>boolean){
+    const l=this.leaning,now=this.stats.contacts
+    if(l.who!==who||now-l.at>30){l.who=who;l.ticks=0}
+    l.at=now
+    return !aside()&&++l.ticks>60||l.ticks++>150
+  }
   private readonly runOver=(drive:Driver,person:Walker)=>{
     const s=Math.sin(drive.yaw),k=Math.cos(drive.yaw),v=drive.speed
     const old=this.formerDrivers.find(e=>e===person)
     if(old){
-      if(Math.abs(v)<3||this.heldBy?.holds(old.id))return false
+      if(Math.abs(v)<3||this.heldBy?.holds(old.id))return this.creep(old,()=>false)
       const w=Math.sign((old.x-drive.x)*k-(old.z-drive.z)*s)||1,vx=s*v*.78+k*w*1.6,vz=k*v*.78-s*w*1.6
       old.yaw=Math.atan2(-vx,-vz);old.flees=true;old.distance=0
       old.thrown={vx,vz,lift:.12,rise:1.6+Math.min(3,Math.abs(v)*.16),age:0,span:4.4}
@@ -419,7 +428,9 @@ export class StreetLife {
       return true
     }
     const sim=this.traffic,n=sim?.people.find(p=>p===person)
-    if(!sim||!n||Math.abs(v)<3||this.heldBy?.holds(n.id))return false
+    if(!sim||!n)return false
+    const held=this.heldBy?.holds(n.id)
+    if(Math.abs(v)<3||held)return this.creep(n,()=>!held&&n.makeRoom(drive,.035,this.open))
     const entry=this.walkers.get(n.id),side=Math.sign((n.x-drive.x)*k-(n.z-drive.z)*s)||1
     const body=entry?.person??createPerson({variant:n.variant,seed:n.id,lod:'high'})
     if(!this.fling(body,n,s*v*.78+k*side*1.6,k*v*.78-s*side*1.6,1.6+Math.min(3,Math.abs(v)*.16))){

@@ -763,7 +763,7 @@ class Game {
       this.play!.jolt=jolt*Math.exp(-Math.min(.1,elapsed)*7)
     }
     if(this.chase.safe)this.exiting?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
-    this.pools.begin(night,this.wet)
+    this.pools.own=lab?undefined:this.drive;this.pools.begin(night,this.wet)
     figureLibrary()?.dusk(night)
     if(!driving)this.pools.person(p,p.ground,this.hero.feet)
     for(const c of this.cars)this.pools.atBody(c.motor,night>.32)

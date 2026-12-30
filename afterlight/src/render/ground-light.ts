@@ -144,6 +144,8 @@ export class ContactPools {
   private wet=0
   /** Lamps that carry: headlamps reach down the road and street lamps meet. */
   private readonly far:boolean
+  /** The car the player drives. Its lamps carry; a queue of others would wash the road out. */
+  own?:Readonly<{x:number;z:number}>
   constructor(scene:Object3D,far=false){
     this.far=far
     if(far){
@@ -248,10 +250,13 @@ export class ContactPools {
       }
       if(lights&&this.dark>.1){
         const r=axle>0?l/2+1.55:-l/2-.36
-        this.mark(this.spill,x+r*s,y,z+r*c,w*1.8,axle>0?6.2:2.2,a,axle>0?0xffe1ab:0xff3420,axle>0?1.05:this.far?.4:.68)
+        this.mark(this.spill,x+r*s,y,z+r*c,w*1.8,axle>0?6.2:2.2,a,axle>0?0xffe1ab:0xff3420,axle>0?this.far?.6:1.05:this.far?.4:.68)
         // Dipped beams: bright close in, widening and fading over thirty metres.
-        if(this.far&&axle>0&&p.kind!=='bike')for(const [d,wide,long,k] of beams)this.mark(this.spill,x+(l/2+d)*s,y,z+(l/2+d)*c,wide,long,a,0xffecc8,k)
-        else if(this.far&&axle>0)this.mark(this.spill,x+9*s,y,z+9*c,3.4,15,a,0xffecc8,.8)
+        if(this.far&&axle>0){
+          const own=!!this.own&&Math.hypot(this.own.x-x,this.own.z-z)<1.6
+          if(p.kind==='bike')this.mark(this.spill,x+9*s,y,z+9*c,3.4,15,a,0xffecc8,own?.8:.2)
+          else for(const [d,wide,long,k] of own?beams:beams.slice(0,1))this.mark(this.spill,x+(l/2+d)*s,y,z+(l/2+d)*c,wide,long,a,0xffecc8,own?k:.22)
+        }
       }
     }
   }
@@ -272,7 +277,7 @@ export class ContactPools {
         const {level,yaw,slope}=lamp.deck
         this.mark(this.spill,lamp.x,level,lamp.z,10.1,18.5,yaw,0xffc887,.67,slope)
         if(this.wet>.02)this.mark(this.spill,lamp.x,level,lamp.z,1.58,24,yaw,0xffdeab,.51*this.wet,slope)
-      }else if(close(lamp,this.far?95:70))this.far?this.mark(this.spill,lamp.x,0,lamp.z,17,17,0,0xffc27c,.62):this.mark(this.spill,lamp.x,0,lamp.z,7.4,8.3,0,0xffba70,.49)
+      }else if(close(lamp,this.far?95:70))this.far?this.mark(this.spill,lamp.x,0,lamp.z,17,17,0,0xffc27c,.5):this.mark(this.spill,lamp.x,0,lamp.z,7.4,8.3,0,0xffba70,.49)
     }
     for(const shop of shops){
       if(!close(shop,70))continue

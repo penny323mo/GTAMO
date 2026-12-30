@@ -25,8 +25,8 @@ export type Stagehand={
 }
 const rivals=[{x:-554,z:47,yaw:-1.2,variant:2,figure:'dark-shirt'},{x:-551.5,z:48.6,yaw:-1.5,variant:4,figure:'cap'},{x:-555,z:49.6,yaw:-.9,variant:7,figure:'black-tee'}]
 /** On the pavement side of the car waiting at the depot. */
-const getaway={x:-565,z:56.4,yaw:Math.PI}
-const spare={meet:{x:-459.9,z:-263.2,yaw:2.47},depot:{x:-565,z:54.3,yaw:1.57},pier:{x:-146.4,z:44,yaw:0}}
+const getaway={x:-565,z:52.3,yaw:0}
+const spare={meet:{x:-459.9,z:-263.2,yaw:2.47},depot:{x:-565,z:54.3,yaw:-1.57},pier:{x:-146.4,z:44,yaw:0}}
 
 /** Puts the mission and the police on the street, and the player's deeds on
  * record. Nothing here moves the player except a retry they asked for. */

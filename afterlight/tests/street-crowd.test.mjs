@@ -113,3 +113,15 @@ test('traffic stops short of somebody fighting in the road, and is not held up f
  for(let i=0;i<60*30&&gap()>-6;i++)t.step(1/60,far)
  assert.ok(gap()<-6||!t.cars.includes(car),'still held up at '+gap())
 })
+test('somebody standing against a creeping car steps clear of it and does not walk straight back',()=>{
+ const t=new Traffic(district,[],new Map(),[],{x:120,z:120},{cars:0,people:56,crossing:0});t.openAt=()=>true
+ const far={x:120,y:0,z:500,yaw:0,speed:0,driving:false};t.step(1/60,far)
+ const p=t.residents.find(p=>p.visible&&p.plan.kind==='walk')
+ for(const yaw of [0,1.1,2.4,-2]){
+  const car={x:p.x-Math.cos(yaw)*1.1,y:p.y,z:p.z+Math.sin(yaw)*1.1,yaw,speed:-.1}
+  const side=()=>Math.abs((p.x-car.x)*Math.cos(yaw)-(p.z-car.z)*Math.sin(yaw)),before=side()
+  for(let i=0;i<20;i++)assert.ok(p.makeRoom(car,.035,()=>true))
+  assert.ok(side()>before+.6,'moved '+(side()-before))
+ }
+ assert.equal(p.makeRoom({x:p.x-1,y:p.y,z:p.z,yaw:0},.035,()=>false),false,'boxed in')
+})

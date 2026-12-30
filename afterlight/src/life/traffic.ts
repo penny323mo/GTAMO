@@ -1068,7 +1068,24 @@ export class Resident implements Pose {
     }
     this.noticed=0;this.hop=0
     const far=Math.hypot(this.leapt.x,this.leapt.z)
-    if(far){const keep=Math.max(0,1-1.1*dt/far);this.leapt.x*=keep;this.leapt.z*=keep}
+    // Not straight back under the bumper.
+    if(this.squeezed>0)this.squeezed-=dt
+    else if(far){const keep=Math.max(0,1-1.1*dt/far);this.leapt.x*=keep;this.leapt.z*=keep}
+    return false
+  }
+  private squeezed=0
+  /** A car is creeping against this person: one step clear of its side, or on
+   * ahead of it where there is a wall. False with nowhere to go. */
+  makeRoom(c:Pose,step:number,open:(x:number,y:number,z:number)=>boolean){
+    const s=Math.sin(c.yaw),k=Math.cos(c.yaw),dx=this.x-c.x,dz=this.z-c.z
+    const w=dx*k-dz*s>=0?1:-1,f=dx*s+dz*k>=0?1:-1
+    for(const [side,on] of [[w,0],[w*.7,f*.7],[0,f]] as const){
+      const mx=k*side+s*on,mz=-s*side+k*on
+      if(!open(this.x+mx*.4,this.y,this.z+mz*.4))continue
+      this.x+=mx*step;this.z+=mz*step;this.leapt.x+=mx*step;this.leapt.z+=mz*step
+      this.speed=1.8;this.action='walk';this.squeezed=3
+      return true
+    }
     return false
   }
   private canCross(cars:TrafficCar[],player:RoadUser,time:number){
