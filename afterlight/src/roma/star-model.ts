@@ -8,7 +8,7 @@ const west=(from:number,to:number,top:number):Cover=>{
   return [at(from,0),at(to,0),at(to,top),at(from,top)]
 }
 /** Interior light by day and by night, for each finish of the model. */
-const lamps:Record<string,[number,number]>={white:[.03,.85],blue:[.03,.9],veil:[0,.42],lobby:[.55,1.1],
+const lamps:Record<string,[number,number]>={white:[.02,6],blue:[.02,6],veil:[0,.75],slat:[0,2.6],lobby:[.55,1.1],
   board:[.42,.95],gold:[.06,.8],lamp:[.5,2.2]}
 const mirror:Record<string,number>={white:1.5,blue:1.9,veil:1.5,gold:1.7}
 

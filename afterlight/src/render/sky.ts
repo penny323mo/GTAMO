@@ -93,7 +93,7 @@ export class Sky {
     this.skyVeil.material.color.copy(light.layer)
     this.skyVeil.material.opacity=.905-.42*night
     this.sky.intensity=(1.49-night*.88)*(1+.12*rain)*(1+((this.finish?.fill??1)-1)*(1-night))
-    this.sky.color.setHex(0xc5daff).lerp(tintNight,night)
+    this.sky.color.setHex(this.finish?.fill===undefined||this.finish.fill===1?0xc5daff:0xe3e4ea).lerp(tintNight,night)
     this.sky.groundColor.setHex(0x9c9089).lerp(groundNight,night)
     light.aim(this.key,focus)
     this.finish?.aim(light.direction,focus,night)

@@ -8,29 +8,23 @@ export function carvalhoArm(r:Road){
     (r.id===183958886&&r.nodes.at(-1)===594810780))
 }
 
-// Only a mapped, shared junction with a ground-level connector can cut
-// an edge. Parallel lanes, crossing bridges and disconnected ways keep it.
-export function forkNeighbours(ground:Map<Road,Float32Array>){
-  const links=new Map<number,Road[]>()
-  for(const r of ground.keys())if(r.kind.endsWith('_link')||carvalhoArm(r))for(const node of r.nodes){
-    let list=links.get(node)
-    if(!list)links.set(node,list=[])
-    list.push(r)
+// Every street that meets this one at the same level opens the kerb,
+// yellow line and lane dashes where its asphalt crosses them. At a sharp
+// corner that is much further than a fixed distance from the shared point.
+export function meetingStreets(ground:Map<Road,Float32Array>){
+  const at=new Map<number,Road[]>()
+  for(const r of ground.keys())for(const node of new Set(r.nodes)){
+    const list=at.get(node)
+    if(list)list.push(r)
+    else at.set(node,[r])
   }
-  const neighbours=new Map<Road,Set<Float32Array>>()
-  function connect(r:Road,other:Road){
-    let strips=neighbours.get(r)
-    if(!strips)neighbours.set(r,strips=new Set())
-    strips.add(ground.get(other)!)
+  const meets=new Map<Road,Set<Float32Array>>()
+  for(const list of at.values())if(list.length>1)for(const r of list)for(const o of list)if(o!==r){
+    let strips=meets.get(r)
+    if(!strips)meets.set(r,strips=new Set())
+    strips.add(ground.get(o)!)
   }
-  for(const r of ground.keys())for(const node of r.nodes){
-    const list=links.get(node)
-    if(list)for(const link of list)if(link!==r){
-      connect(r,link)
-      connect(link,r)
-    }
-  }
-  return neighbours
+  return meets
 }
 
 // Express the adjacent asphalt in local metres along and across the edge.

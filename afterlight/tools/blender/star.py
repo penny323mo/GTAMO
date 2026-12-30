@@ -34,7 +34,10 @@ def slats():      # one 6 × 5.9 m course of perforated aluminium
     sheet = np.floor(x/128); v *= 1+.05*np.sin(sheet*2.4)
     v = np.where((x % 128 < 3) | (y % 256 < 3), v*.45, v)
     v *= .84+.2*(1-y/n)
-    return save('slat', rgb(v, .97, 1, 1.02))
+    # At night a lamp trough at the foot of every course washes the mesh above it.
+    wash = .34+.66*np.exp(-(1-y/n)*3.1); trough = (y > n*.965)
+    g = rgb(wash*(.55+.45*v/.6)*np.where(dots, .75, 1), .62, .215, .028); g[trough] = (1, .56, .17)
+    return save('slat', rgb(v, .97, 1, 1.02)), save('slat-glow', g)
 def tower(name, glass, band, line, share):   # 12 bays of 1.45 m × 4 storeys of 3.45 m
     h, w = 512, 1024; y, x = grid(h, w); fh, bw = h/4, w/12
     fy, fx = (y % fh)/fh, (x % bw)/bw; cell = rng.random((4, 12))[(y//fh).astype(int), np.minimum((x//bw).astype(int), 11)]
@@ -43,12 +46,12 @@ def tower(name, glass, band, line, share):   # 12 bays of 1.45 m × 4 storeys of
     blue = (fy > 1-share-.05) & ~spand; a[blue] = line
     a[(fx < .045) & ~spand] *= .5; a[(fx < .03) & spand] *= .82; a[fy > .975] *= .35
     g = np.zeros((h, w, 3)); lit = (cell > .8) & ~spand & ~blue & (fx > .05)
-    g[lit] = (rgb(.24+.5*(cell-.8), 1, .76, .48))[lit]; g[blue] = (.10, .22, 1.); g[spand] = np.array(band)*.13
+    g[lit] = (rgb(.13+.3*(cell-.8), 1, .76, .48))[lit]; g[blue] = (.02, .19, 1.); g[spand] = rgb(np.exp(-(1-fy)*9), .003, .022, .11)[spand]
     return save(name, a), save(name+'-glow', g)
 def veil():       # tall fritted glass of the north podium, 4 bays of 1.5 m × 5 m
     n = 512; y, x = grid(n, n); b = (x//128); v = .8+.12*np.sin(b*2.1)+.14*(noise(n, n, 6)-.5)-.22*y/n
     a = rgb(v, .50, .64, .60); a[(x % 128 < 4) | (y < 5)] = (.30, .34, .34)
-    return save('veil', a), save('veil-glow', rgb(.35+.45*(1-y/n), .62, .92, .74)*np.where((x % 128 < 4)[..., None], .3, 1))
+    return save('veil', a), save('veil-glow', rgb(.25+.6*(y/n)**2, .10, .58, 1)*np.where((x % 128 < 4)[..., None], .3, 1))
 def clad():       # red-brown south wall with dark ribbon windows, 6 × 5.9 m
     n = 256; y, x = grid(n, n); v = .9+.12*(noise(n, n, 8)-.5); a = rgb(v, .40, .165, .125)
     a[(x % 64 < 2) | (y % 43 < 1.5)] *= .62
@@ -67,9 +70,9 @@ def lobby():      # bronze screens and warm hall behind glass, 9.7 × 5.6 m
 
 wt = tower('white', (.30, .40, .46), (.80, .85, .86), (.10, .16, .62), .46)
 bl = tower('blue', (.115, .215, .335), (.50, .60, .70), (.10, .18, .70), .15)
-ve, lo = veil(), lobby(); art = bpy.data.images.load(os.path.join(work, 'board.png'))
+sl, ve, lo = slats(), veil(), lobby(); art = bpy.data.images.load(os.path.join(work, 'board.png'))
 M = dict(
-  slat=material('slat', metal=.35, rough=.46, tex=slats()),
+  slat=material('slat', metal=.35, rough=.46, tex=sl[0], glow=sl[1]),
   white=material('white', metal=.25, rough=.22, tex=wt[0], glow=wt[1]),
   blue=material('blue', metal=.55, rough=.10, tex=bl[0], glow=bl[1]),
   veil=material('veil', metal=.35, rough=.13, tex=ve[0], glow=ve[1]),

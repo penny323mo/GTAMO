@@ -22,7 +22,7 @@ import {openPlazaDrives} from '../roma/plaza-drives.ts'
 import {lawnTile} from '../roma/plaza-stone.ts'
 import {estuary} from './estuary.ts'
 import {surveyedMultiLane,isAmaralRing} from '../world/lane-position.ts'
-import {carvalhoArm,forkNeighbours,forkSpans} from './fork-edges.ts'
+import {carvalhoArm,meetingStreets,forkSpans} from './fork-edges.ts'
 import {Streetscape} from '../city/streetscape.ts'
 import {DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
 import type {View} from '../world/stream.ts'
@@ -120,10 +120,14 @@ export class Avenue extends Group {
     }
     paintFerreiraCrossings(streets,this.props,d,alt,replacedWay)
     const refuge=createCidadeRefuge(d,alt,flat,replacedWay)
-    if(refuge){this.add(refuge.mesh(this.walk));refuge.paint(this.props)}
+    if(refuge){
+      // Level with the land it would flicker; keep it between that and the road.
+      const island=refuge.mesh(this.walk);island.position.y=.007
+      this.add(island);refuge.paint(this.props)
+    }
     this.francisco=createFrancisco(d.roads,d.paths,alt,kernel,replacedWay)
     if(this.francisco){this.add(this.francisco.mesh);this.obstacles.push(...this.francisco.obstacles)}
-    const forks=forkNeighbours(flat)
+    const forks=meetingStreets(flat)
     const square=scienceSquare(d,flat,replacedWay)
     if(square){
       this.add(square.root);this.obstacles.push(...square.obstacles)
@@ -302,7 +306,7 @@ export class Avenue extends Group {
     this.asphalt.metalness=.01+wet*.08
     this.asphalt.color.setRGB(.53,.65,.78).multiplyScalar(1-.39*wet)
     this.sidewalk.roughness=this.walk.roughness=.98-.6*wet
-    this.sidewalk.color.setRGB(.883,.986,1.127).multiplyScalar(1-.3*wet)
+    this.sidewalk.color.setRGB(.96,.985,1.02).multiplyScalar(1-.3*wet)
     this.walk.color.setRGB(.83,.87,.91).multiplyScalar(1-.3*wet)
     this.sea.update(performance.now()*.001,night,wet)
   }
