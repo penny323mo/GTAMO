@@ -1,5 +1,6 @@
 import './mission.css'
 import {Vector3,type Camera} from 'three'
+import {markerPlace} from './marker-place.ts'
 import type {Line,Outcome} from '../life/mission.ts'
 
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z"/></svg>'
@@ -42,15 +43,14 @@ export class MissionView{
     ;(grip.firstChild as HTMLElement).style.transform='scaleX('+n.grip.toFixed(2)+')'
   }
   /** Keep the marker on the screen: at the edge when its place is out of view. */
-  point(target:{x:number;y:number;z:number}|undefined,camera:Camera,metres=0){
+  point(target:{x:number;y:number;z:number}|undefined,camera:Camera,metres=0,foe=false){
     this.goal.hidden=!target
     if(!target)return
     const p=this.at.set(target.x,target.y,target.z).applyMatrix4(camera.matrixWorldInverse),behind=p.z>-.1
     p.applyMatrix4(camera.projectionMatrix)
-    let x=p.x,y=p.y
-    if(behind){x=-x;y=-y}
-    const over=Math.max(Math.abs(x)/.86,Math.abs(y)/.62)
-    if(behind||over>1){const k=1/Math.max(over,.001);x*=k;y*=k;if(behind&&over<1){x=(x<0?-1:1)*.86;y=0}}
+    const place=markerPlace(p.x,p.y,behind,metres,foe)
+    if(!place){this.goal.hidden=true;return}
+    const {x,y}=place
     this.goal.style.transform='translate('+((x+1)*50).toFixed(2)+'vw,'+((1-y)*50).toFixed(2)+'vh) translate(-50%,-100%)'
     set(this.goal.children[1] as HTMLElement,metres>12?Math.round(metres)+' 米':'')
   }

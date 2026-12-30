@@ -74,5 +74,9 @@ const shared=[busTrial,sunTrial,...landmarks,...approaches]
 export const entryPoint=(id:string|null)=>findWalk(id)??shared.find(s=>s.id===id)
 const names=[...walks,...landmarks,...approaches]
 // Limit the extra HUD label to the first six metres, clear of the nearby road.
-export const walkAt=(x:number,z:number)=>names.find(({point:[u,v]})=>(u-x)**2+(v-z)**2<196)??
-  arrivals.find(({walk,end})=>projectToSegment(x,z,walk.point,end).distance<1.5)?.walk
+export const walkAt=(x:number,z:number)=>{
+  const near=names.find(({point:[u,v]})=>(u-x)**2+(v-z)**2<196)
+  const start=arrivals.find(({walk,end})=>projectToSegment(x,z,walk.point,end).distance<1.5)?.walk
+  // Where a journey starts keeps the name it was chosen by, not a neighbour's.
+  return start&&start.id!==near?.id?start:near
+}

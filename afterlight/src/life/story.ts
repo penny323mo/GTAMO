@@ -389,7 +389,7 @@ export class Story{
     const task=this.rest||mission.status==='passed'?'':mission.stage.goal==='deliver'&&police.stars?'先甩開警察，再去碼頭':mission.stage.task
     this.view.show(task||police.stars?{task,metres:mission.stage.goal==='lose'?undefined:metres,stars:police.stars,lost:!police.seen,grip:police.grip,
       left:mission.status==='running'&&mission.stage.goal==='deliver'?mission.left:undefined}:undefined)
-    this.view.point(t,camera,metres)
+    this.view.point(t,camera,metres,this.mission.stage.goal==='fight')
     const place=mission.stage.at&&(mission.stage.goal==='reach'||mission.stage.goal==='deliver')&&t
     this.beam.visible=!!place
     if(place){

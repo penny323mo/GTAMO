@@ -14,3 +14,8 @@ test('the car waiting at the bus station points the way its one way street runs'
  }
  assert.ok(best.gap<4);assert.ok(Math.cos(best.way-yaw)>.95,'faces the traffic')
 })
+test('a journey that starts at the StarWorld Hotel is labelled with that name',async()=>{
+ const {findWalk,journeyStart,walkAt}=await import('../src/world/walks.ts')
+ const [x,z]=journeyStart(findWalk('star')).point
+ assert.equal(walkAt(x,z).zh,'星際酒店')
+})
