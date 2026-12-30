@@ -5,7 +5,7 @@
 ## 固定版本
 
 - [線上入口](https://penny323mo.github.io/GTAMO-play/game/) 的主選單顯示 v0.2.0、307e6c63、更新 2026/12/30 08:42。後續復現請用[固定編譯版本](https://penny323mo.github.io/GTAMO-play/game/play/307e6c63ba78bb82bc18/)。
-- [遊戲原始碼 4332a56](https://github.com/penny323mo/GTAMO/commit/4332a5603f507fd9229138fd475a57b43075e220) 在 afterlight/。本次交接僅加入文件及停止狀態。Git 標籤為 `checkpoint-20261230-307e6c63`。
+- [遊戲原始碼 4332a56](https://github.com/penny323mo/GTAMO/commit/4332a5603f507fd9229138fd475a57b43075e220) 在 afterlight/。本次交接僅加入文件及停止狀態。初次收尾點為 `checkpoint-20261230-307e6c63`。Claude Code 最終交接標籤為 `gtamo-handover-20261230-307e6c63`。詳見 [完整報告](../HANDOVER.md) 及 [接手入口](../CLAUDE.md)。
 - [公開靜態站 080b2b1](https://github.com/penny323mo/GTAMO-play/commit/080b2b140d24123968255c475a25e4589d62540b) 只存放可發佈內容。兩庫各自使用 main。只更新 GitHub Pages。舊 README 和 STATUS 內其他入口及 Vercel 發佈紀錄只供追溯。
 - [Pages 部署紀錄](https://github.com/penny323mo/GTAMO-play/actions/runs/52648444986)。已讀回入口、版本清單、指定版本和 Service Worker。Mac WebKit 可免登入到羅馬街，65 項檔案核對一致。實體 iPhone 流暢度、發熱及長時間遊玩未驗收。
 
@@ -20,7 +20,7 @@ git diff 4332a56 HEAD -- afterlight
 cd afterlight
 npm ci
 npm run typecheck
-npm run dev
+GTAMO_PAGES_RELEASE=1 npm run dev
 ```
 
 本機開發模式與 Pages 的預設設定有差異。要核對正式操控，先用固定版本。需要重建時，在獨立副本的 afterlight 內執行 `GTAMO_PAGES_RELEASE=1 npm run build` 和 `node tools/check-release.mjs`。從專案根目錄執行 `node .github/afterlight/release.mjs verify` 可檢查封裝。建置會更新 release-time.json，請保留原有版本紀錄。

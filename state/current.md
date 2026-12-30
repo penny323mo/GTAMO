@@ -1,5 +1,15 @@
 # GTAmo 開發已停止，交接版本 307e6c63
 
+## 最終移交 Claude Code
+
+2026-12-30，開發凍結。最終標籤 `gtamo-handover-20261230-307e6c63`。首個收尾標籤保留。兩者之間只有交接文件差異。遊戲程式最後提交 `4332a5603f507fd9229138fd475a57b43075e220`。GTAMO-play 的 main 為 `080b2b140d24123968255c475a25e4589d62540b`。固定封裝 `307e6c63ba78bb82bc18`。 [Claude Code 入口](../CLAUDE.md)、[交接報告](../HANDOVER.md)、[問題清單](../KNOWN_ISSUES.md)、[歷程](../DEVELOPMENT_HISTORY.md)、[SDD](../CORE_GAMEPLAY_RECOVERY.md)。
+
+本機 Vite 加 Pages 設定，以及線上 GitHub Pages，均用 Mac WebKit 新開主選單並進入羅馬街。線上核對 65 項。兩庫均公開。本機與雲端對齊範圍為各庫 main 和源碼交接標籤。未啟用雲端存檔，未重新部署 Vercel。工程完成率未定。凍結版未有完整百分制重評。舊 R23 證據只覆蓋 25／100 權重。街景 0／200。實體 iPhone 未驗收。Owner 未接受核心體驗。
+
+原始本機檔案、實驗、失敗測試及未提交差異由 SSD 專案內 handover-local/20261230/ 保存，不隨公開 Git 發佈。錄影保留在 afterlight/output/gameplay-quality/。進度與待辦由接手團隊另案決定。以下原有日誌包括舊權限及已過時的部署說明，均只作追溯。
+
+## 歷史日誌
+
 2026-12-30 澳門時間 08:45 收到停止開發指示。遊戲停在源碼 4332a56、編譯站 080b2b1。Pages 部署成功，Mac WebKit 經固定入口可免登入到羅馬街。交接標籤 `checkpoint-20261230-307e6c63`。詳見 [交接說明](../docs/HANDOFF.md)。以下是先前工作紀錄，所有未完成工作留待接手團隊決定，未有產品驗收。
 
 2026-12-30 00:43 UTC。源碼基準 bb07676，GitHub Pages 封裝 307e6c63ba78bb82bc18，澳門 08:42。固定入口 https://penny323mo.github.io/GTAMO-play/game/ 。只用 Pages。Mac WebKit 以 d779bdfa 啟動、離線再開、連線更新及主畫面重開已核對。保留公開源碼同編譯站分離。

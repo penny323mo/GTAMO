@@ -1,5 +1,34 @@
 # GTAmo · 核心玩法修復規格
 
+## SDD 凍結附錄，2026-12-30
+
+Owner 已停止 GTAMO 開發，移交 Claude Code。當前規格狀態為 FROZEN，產品狀態為 NOT ACCEPTED。這段取代下文的自動開發、發佈和持續測試授權。下文原樣保留以便追溯。[原規格版本](https://github.com/penny323mo/GTAMO/blob/f485991440dd76ba28156222a3c21a99a782ca80/CORE_GAMEPLAY_RECOVERY.md) 可單獨比對。
+
+|變更|決策與當前驗收邊界|
+|---|---|
+|2026-12-26 原始規格|從人物和羅馬街建立原型。初期驗收資料缺口保留於 [Owner 範圍](afterlight/design/owner-scope.md)。|
+|2026-12-27 入口變更|直入街道改為主選單、儲存進度、起始地區及設定。倒車納入煞車踏板。|
+|2026-12-28 舊節點|ee6ca53 及 146cbb27 是歷史對照，Owner 重新否決核心品質。|
+|2026-12-29 核心收復規格|採用 [百分制 v2](docs/gameplay-quality-standard.md)。駕駛預設穩定跟車頭，手動拖曳才短暫側望。形式化分數、局部試驗與真機驗收分列。|
+|2026-12-30 凍結|源碼 4332a56，發佈站 080b2b1，最終標籤 gtamo-handover-20261230-307e6c63。兩庫公開，只發佈 GitHub Pages。|
+
+### 需求到結果
+
+路徑以 afterlight/ 為基準，影片放在本機 output/gameplay-quality/。證據連結從本頁出發。表內的實驗、局部修復及問題均不構成整體驗收。
+
+|需求|來源及實作|執行、影像及審核|決定|
+|---|---|---|---|
+|R01 人物|design/hero/player-capture.md，src/actors/player-capture.ts 及 author-ground.ts|tests/brake-mass.test.mjs，round-52/mass.mp4，[兩評](evidence/gameplay-quality/r52/review.json)|保留 N。X 未採用。K01、K02 開放。|
+|R02 車輛|design/combined-brake.md，src/sim/street-drive.ts，src/ui/pedals.ts|tests/lane-steering.test.mjs，round-50/lane.mp4，[對照](evidence/gameplay-quality/r50/probe.json)|只確認細修軚量測。K04、K05 開放。|
+|R03 戰鬥|design/hero/attack-direction.md，src/life/encounters.ts 及 src/actors/npc-floor-take.ts|tests/impact-heel.test.mjs，round-51/impact.mp4，[兩評](evidence/gameplay-quality/r51/review.json)|保留指定支撐，起身延長未採用。K07、K08 開放。|
+|R04 鏡頭|src/ui/input.ts，src/render/chase.ts，src/actors/door-board.ts|tests/chase-winding.test.mjs、door-swipe.test.mjs，round-53/camera.mp4，[視軸讀數](evidence/gameplay-quality/r53/probe.json)|指定反轉案例已修。K06 開放，未有完整雙評。|
+|R05 造型與環境|design/hero/creator.md，src/actors/figure-adapter.ts，src/roma|[素材與試驗](evidence/gameplay-quality/assets.json)，本機 survey/README.md|暫留創角。造型與實景未簽收。K09 開放。|
+|R06 流暢度|design/frame-pacing.md，src/roma/parked.ts，src/render/engine.ts|tests/parked-plate-upload.test.mjs，[R49](evidence/gameplay-quality/r49/probe.json)|只確認緩衝寫入量變化。K03、K10 開放。|
+
+原始碼的完整測例、技術選擇、判分和未採用理由一併歸檔，見 [歷史索引](DEVELOPMENT_HISTORY.md) 和 [已知問題](KNOWN_ISSUES.md)。沒有把缺少的真機、原始街景驗收或影片評審當成通過。
+
+## 先前生效的規格與決策
+
 Owner 已否決目前玩法。基準為私人 main ee6ca534、v0.2.0、封裝 146cbb27ed522846fb1e。以 2026-12-29 最新指令為準。舊動作、場景、創角存檔與公開站保持可用。所有候選先獨立預覽，未過動態審查不可覆蓋正式版。
 
 ## 驗收路線
