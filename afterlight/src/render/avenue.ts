@@ -23,7 +23,7 @@ import {openPlazaDrives} from '../roma/plaza-drives.ts'
 import {lawnTile} from '../roma/plaza-stone.ts'
 import {estuary} from './estuary.ts'
 import {surveyedMultiLane,isAmaralRing} from '../world/lane-position.ts'
-import {carvalhoArm,meetingStreets,forkSpans} from './fork-edges.ts'
+import {carvalhoArm,meetingStreets,streetsAround,streetJoints,roundJoint,forkSpans} from './fork-edges.ts'
 import {Streetscape} from '../city/streetscape.ts'
 import {DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
 import type {View} from '../world/stream.ts'
@@ -139,7 +139,11 @@ export class Avenue extends Group {
     }
     this.francisco=createFrancisco(d.roads,d.paths,alt,kernel,replacedWay)
     if(this.francisco){this.add(this.francisco.mesh);this.obstacles.push(...this.francisco.obstacles)}
-    const forks=meetingStreets(flat)
+    const forks=materials.pavers?streetsAround(flat):meetingStreets(flat)
+    if(materials.pavers)for(const {at,radius} of streetJoints([...flat.keys()].filter(r=>!isMarineRoad(r)))){
+      streets.polygon(roundJoint(at,radius),-.0125,2.05)
+      border.polygon(roundJoint(at,radius+.36),-.0177,1.2)
+    }
     const square=scienceSquare(d,flat,replacedWay)
     if(square){
       this.add(square.root);this.obstacles.push(...square.obstacles)
@@ -223,9 +227,12 @@ export class Avenue extends Group {
         const x=q[0]-p[0],z=q[1]-p[1],X=n[0]-q[0],Z=n[1]-q[1],turn=Math.atan2(x*Z-z*X,x*X+z*Z)
         return Math.abs(turn)>1.2?0:(edge+.07)*Math.tan(turn/2)
       }
-      const lo=Math.max(start,opening(r.nodes[i-1]),clear?.[0]??0)
-      const hi=Math.min(end,len-opening(r.nodes[i]),clear?.[1]??len)
-      if(!approach&&hi-lo>.4 && Math.abs(y1-y0)<.16){
+      // The clipped spans already stop at the real edge of every adjoining street.
+      // Cutting back at each shared node too broke the kerb on plain bends.
+      const whole=!!fork&&!!this.granite
+      const lo=Math.max(whole?0:start,opening(r.nodes[i-1]),clear?.[0]??0)
+      const hi=Math.min(whole?len:end,len-opening(r.nodes[i]),clear?.[1]??len)
+      if(!approach&&hi-lo>(whole?.12:.4) && Math.abs(y1-y0)<.16){
         for(const s of [-1,1]){
           const spans=fork?forkSpans(fork,a,u,v,s,edge,lo,hi):[[lo,hi]]
           for(const [left,right] of spans){
@@ -243,7 +250,7 @@ export class Avenue extends Group {
               else if(to>begin&&to<=last)to=begin
             }
             const span=to-from,centre=(from+to)/2
-            if(span<=.4)continue
+            if(span<=(whole?.12:.4))continue
             if(s<0||this.reserved===undefined||!kerbWays.has(r.id))place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
             const side=s*(edge+kerb.half)
             place(centre,side,span,kerb.height,kerb.half*2,0xb0ada5,kerb.centre)

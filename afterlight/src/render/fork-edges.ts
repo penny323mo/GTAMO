@@ -27,6 +27,39 @@ export function meetingStreets(ground:Map<Road,Float32Array>){
   return meets
 }
 
+// A short link between two streets ends inside a third that it never names.
+// Look one street further, so that no kerb is left standing in a carriageway.
+export function streetsAround(ground:Map<Road,Float32Array>){
+  const meets=meetingStreets(ground),own=new Map([...ground].map(([r,strip])=>[strip,r])),wide=new Map<Road,Set<Float32Array>>()
+  for(const [r,strips] of meets){
+    const all=new Set(strips)
+    for(const strip of strips)for(const next of meets.get(own.get(strip)!)??[])all.add(next)
+    all.delete(ground.get(r)!)
+    wide.set(r,all)
+  }
+  return wide
+}
+
+/** Where ways meet end to end at an angle, their square ends leave a wedge of
+ * bare ground on the outside of the bend. A round joint, no wider than the second
+ * widest arm, fills it without bulging past either street. */
+export function streetJoints(roads:Iterable<Road>){
+  const arms=new Map<number,{at:Point;half:number[];ends:number}>()
+  for(const r of roads)r.nodes.forEach((node,i)=>{
+    const end=i===0||i===r.nodes.length-1
+    let j=arms.get(node)
+    if(!j)arms.set(node,j={at:r.points[i],half:[],ends:0})
+    j.half.push(r.width/2)
+    if(end)j.ends++
+    else j.half.push(r.width/2)
+  })
+  const joints:{at:Point;radius:number}[]=[]
+  for(const j of arms.values())if(j.ends&&j.half.length>1)joints.push({at:j.at,radius:j.half.sort((a,b)=>b-a)[1]})
+  return joints
+}
+export const roundJoint=([x,z]:Point,radius:number):Point[]=>Array.from({length:20},(_,i)=>
+  [x+radius*Math.cos(i*Math.PI/10),z+radius*Math.sin(i*Math.PI/10)])
+
 // Express the adjacent asphalt in local metres along and across the edge.
 // Clip each of the same two triangles that Faces.strip emits to the band
 // occupied by yellow paint and kerb. Leave 14 cm for the opposite kerb
