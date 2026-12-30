@@ -54,6 +54,8 @@ import {StreetDrive,driveFloor} from './sim/street-drive.ts'
 import {VehicleSupport} from './sim/vehicle-support.ts'
 import {MotorCamera} from './render/motor-camera.ts'
 import {EncounterFraming} from './render/encounter-framing.ts'
+import {vehicleFootprint} from './life/traffic.ts'
+import {StandingCars} from './render/standing-cars.ts'
 import {ChaseCamera} from './render/chase.ts'
 import {prepareTreeSight} from './render/tree-sight.ts'
 import {Physics,type Obstacle} from './sim/physics.ts'
@@ -176,6 +178,7 @@ class Game {
   focus=new Vector3()
   chase=new ChaseCamera()
   framing=new EncounterFraming()
+  private standing=new StandingCars()
   carCamera=new MotorCamera()
   private fovLift=0
   support=new VehicleSupport()
@@ -525,6 +528,10 @@ class Game {
     else this.serviceHUD()
   }
   get current(){return this.drive??this.player}
+  private *vehicles(){
+    for(const {motor} of this.cars)yield {at:motor,size:{half:motor.length/2,side:motor.width/2}}
+    for(const car of this.life?.traffic?.cars??[])yield {at:car,size:vehicleFootprint(car)}
+  }
   nearestCar(){
     return this.cars.filter(c=>c.motor.canEnter(this.player))
       .sort((a,b)=>Math.hypot(a.motor.x-this.player.x,a.motor.z-this.player.z)-Math.hypot(b.motor.x-this.player.x,b.motor.z-this.player.z))[0]
@@ -625,6 +632,7 @@ class Game {
       const look=assisted&&g?doorLook(this.player,g.car,g.phase==='pull'?g.progress:-1,g.elapsed,ctrl):
         assisted&&this.boarding?this.boarding.look:
         this.framing.update(dt,this.player,ctrl,this.play?.cameraOpponent,this.view.camera.aspect)
+      if(!lab)this.chase.standing=this.boarding||g?[]:this.standing.update(this.player,this.vehicles())
       this.chase.update(this.view.camera,this.focus,this.player,look,this.hero.root.scale.y,this.zone!.obstacles,dt,performance.now()-ctrl.lastLook<550)
     }
     this.story?.step(dt,this.input.yaw)

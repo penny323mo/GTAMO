@@ -36,6 +36,9 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
     play.dataset.combat=combat
     for(const key of ['attack','kick','guard','evade'])touch(key).hidden=!handsFree
   }
+  // Defence belongs under the striking thumb, and only once there is a fight.
+  const duel=s.hostiles||s.canCounter?'yes':'no'
+  if(play.dataset.duel!==duel)play.dataset.duel=duel
   if(play.dataset.controls!==mode){
     play.dataset.controls=mode
     play.classList.toggle('in-car',!!drive)

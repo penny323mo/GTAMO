@@ -121,7 +121,15 @@ export class ChaseCamera {
     return look.yaw+this.dragBasis-this.yaw-angle(shown-this.yaw)
   }
 
+  /** Vehicles standing near the player. They come and go, so they are kept
+   * apart from the immutable street, and moving traffic is never listed. */
+  standing:readonly Obstacle[]=[]
+  private fixed:Solid[]=[]
   private select(items:readonly Obstacle[],p:Target){
+    this.street(items,p)
+    this.nearby=this.standing.length?[...this.fixed,...indexSolids(this.standing)]:this.fixed
+  }
+  private street(items:readonly Obstacle[],p:Target){
     if(items!==this.source){
       this.source=items
       this.boxes=indexSolids(items)
@@ -131,7 +139,7 @@ export class ChaseCamera {
     if(Math.abs(this.homeX-p.x)<=2&&Math.abs(this.homeZ-p.z)<=2)return
     this.homeX=p.x;this.homeZ=p.z
     const close=(b:Solid)=>Math.abs(b.x-p.x)<b.reachX+9&&Math.abs(b.z-p.z)<b.reachZ+9
-    this.nearby=this.boxes.filter(close)
+    this.fixed=this.boxes.filter(close)
     this.branches=this.trees.filter(close)
   }
 
