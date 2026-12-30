@@ -198,7 +198,8 @@
     64,
     210
    ],
-   "look": "Hips"
+   "look": "Hips",
+   "plant": {}
   },
   {
    "id": "rise_back",

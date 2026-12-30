@@ -46,3 +46,22 @@ test('a blow from beyond arm reach lands only if the feet close the gap',()=>{
  assert.equal(run(true),46)
  assert.notEqual(run(false),46)
 })
+test('somebody knocked down keeps a shoe on the ground until the hips have dropped',async()=>{
+ const {FigureAction}=await import('../src/actors/figure-action.ts'),{buildFigure}=await import('../src/actors/figures.ts')
+ const {unpack}=await import('../src/actors/figure-pack.ts'),{BufferGeometry,MeshStandardMaterial,Sphere,Vector3}=await import('three')
+ const open=async n=>{const b=await readFile('public/assets/'+n);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
+ const {meta}=unpack(await open('person-male-10.bin')),shape=new BufferGeometry();shape.boundingSphere=new Sphere()
+ const f=buildFigure({id:'male-10',sex:'m',bones:meta.bones,height:meta.height,levels:[shape,shape,shape],material:new MeshStandardMaterial()})
+ const a=new FigureAction(readMotions(await open('people-action.bin')),f),v=new Vector3()
+ const at=n=>f.bones[f.rest.findIndex(b=>b[0]===n)].getWorldPosition(v).clone()
+ const input=t=>({pose:{action:'down',phase:t/3.77},downSeconds:3.77})
+ for(let i=0;i<8;i++)a.apply(1/60,input(0))
+ f.root.updateMatrixWorld(true)
+ const start=at('RightFoot'),tall=at('Hips').y;let slid=0,high=0,sat=false
+ for(let t=0;t<1.2;t+=1/60){
+  a.apply(1/60,input(t));f.root.updateMatrixWorld(true)
+  if(at('Hips').y<tall*.4){sat=true;break}
+  slid=Math.max(slid,Math.abs(at('RightFoot').z-start.z));high=Math.max(high,Math.min(at('LeftFoot').y,at('RightFoot').y))
+ }
+ assert.ok(sat);assert.ok(slid<.12,`shoe slid ${slid.toFixed(2)} m`);assert.ok(high<.17,`both shoes ${high.toFixed(2)} m up`)
+})

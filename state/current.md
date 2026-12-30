@@ -3,7 +3,7 @@
 更新於 2026-12-30。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)
-- 主頁：<https://penny323mo.github.io/GTAMO/>，封裝 `4b9e895ae610a1b9b00f`。由本庫 `gh-pages` 分支提供。GTAMO-play 已停用，只留轉址及凍結版。
+- 主頁：<https://penny323mo.github.io/GTAMO/>，封裝 `26a870de00d24844b7fa`。由本庫 `gh-pages` 分支提供。GTAMO-play 已停用，只留轉址及凍結版。
 - 版本保護核對（2026-12-30）：13 個舊工作樹及其提交仍在，交接標籤沒有移動，凍結版可以開啟。工作樹內未提交的內容未逐檔比對。
 - 正式版 `/game/` 及凍結版 `307e6c63ba78bb82bc18` 沒有改動。
 - 階段：P0。下一項是減輕畫面負擔。

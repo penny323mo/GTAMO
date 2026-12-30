@@ -130,6 +130,25 @@ export function bake(dir,entry){
       for(const v of [f.hips,...f.ankle])v.applyQuaternion(q).add(shift)
     })
   }
+  if(entry.plant){
+    // The performer's rug is pulled: both shoes shoot forward. Somebody who
+    // was struck stays on his feet for a moment. Keep one shoe where it is,
+    // let the other catch a step behind, and send the hips back instead.
+    const {step=.26,drift=.82}=entry.plant,start=frames[0].ankle.map(v=>v.clone()),ease=u=>{const t=Math.min(1,Math.max(0,u));return t*t*(3-2*t)}
+    const flat=floor+at('LeftFoot').y,hipsAt=frames[0].hips.y-floor
+    let landed=0
+    frames.forEach((f,i)=>{
+      const t=i/rate,slid=(f.ankle[0].z+f.ankle[1].z-start[0].z-start[1].z)/2,back=slid*drift
+      // Once seated the legs are free to fly up and drop as recorded.
+      landed=Math.max(landed,ease((.42-(f.hips.y-floor)/hipsAt)/.3))
+      f.hips.z-=back;f.hips.y-=.05*(1-landed)
+      f.ankle.forEach((v,k)=>{
+        const move=k?0:ease((t-.03)/.24),free=v.clone();free.z-=slid+(k?0:step)
+        const held=start[k].clone();held.z-=step*move;held.y=flat+(k?0:.09*Math.sin(Math.PI*move))
+        v.copy(held).lerp(free.setZ(held.z+(free.z-start[k].z+(k?0:step))*.5),landed*.75)
+      })
+    })
+  }
   const data=[]
   let last
   for(const f of frames){
