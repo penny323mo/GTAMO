@@ -11,7 +11,7 @@ export function warmOnArrival(...meshes:Object3D[]){
 // Keep the same scene, camera, lights, framebuffer and sample count as the
 // real draw. Include shadow and drivable-car variants on both backends.
 // Restrict coverage to one logical pixel while the loading screen is up.
-export function prepareArrivalView({renderer,camera,scene}:Pick<Display,'renderer'|'camera'|'scene'>,
+export function prepareArrivalView({renderer,camera,scene,finish}:Pick<Display,'renderer'|'camera'|'scene'>&Partial<Pick<Display,'finish'>>,
     focus:Vector3,visit:(nearCars?:boolean)=>void,drive?:Group){
   const clip=renderer.getScissor(new Vector4()),enabled=renderer.getScissorTest()
   const position=camera.position.clone(),angle=camera.quaternion.clone(),fov=camera.fov
@@ -37,7 +37,8 @@ export function prepareArrivalView({renderer,camera,scene}:Pick<Display,'rendere
       // WebGPU needs the parked morph and shadow variants from the
       // first depth pass. The drivable sample uses a different pipeline.
       visit(turn===Math.PI&&'isWebGPURenderer' in renderer&&renderer.isWebGPURenderer)
-      renderer.render(scene,camera)
+      if(finish?.post)finish.render()
+      else renderer.render(scene,camera)
       // The WebGL shadow pass precedes the first light-state update. Its
       // second draw needs the depth programs for the settled lights, too.
       if(turn!==Math.PI||!('isWebGLRenderer' in renderer&&renderer.isWebGLRenderer))

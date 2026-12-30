@@ -45,6 +45,7 @@ import {Sky,nightFactor} from './render/sky.ts'
 import {makeGuide} from './ui/guide.ts'
 import {placeAt} from './roma/south-layout.ts'
 import {entryPoint,findWalk,walkAt,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
+import {receive} from './render/finish.ts'
 import {loadStar,type StarModel} from './roma/star-model.ts'
 import {Waterfront,Zone,stageOutside} from './render/zone.ts'
 import {coversView} from './world/district.ts'
@@ -197,6 +198,7 @@ class Game {
   paused=false
   firstFrame=true
   private prepared=false
+  private warming?:'busy'|'done'
   last=0
   private lastInterval=0
   accumulator=0
@@ -218,7 +220,7 @@ class Game {
     // Read-only handle for the replay and render census tools.
     if(this.debug)Object.assign(globalThis,{gtamoView:view,gtamoGame:this,gtamoMotor:Motor})
     this.materials=materials;this.view=view;this.kernel=kernel;this.stream=stream;this.data=data
-    this.sky=new Sky(view.scene)
+    this.sky=new Sky(view.scene,view.finish)
     // The street opens with the plain hotel; the finished one takes its place.
     if(!lab)void loadStar().then(m=>{if(this.gone)m.dispose();else this.star=m},e=>console.warn('StarWorld model',e))
     // Compare the same street and skeleton using an explicit source. Fault
@@ -419,7 +421,7 @@ class Game {
       const next=prepared??new Zone(v,this.kernel,this.materials,!lab,this.data.resident,this.waterfront)
       this.physics.replace(next.obstacles,this.parking)
       this.zone?.dispose()
-      this.zone=next;this.view.scene.add(next);this.sky.use(next.street)
+      this.zone=next;this.view.scene.add(next);if(this.view.finish){receive(next);if(this.waterfront)receive(this.waterfront);this.view.finish.refresh()};this.sky.use(next.street)
     }
     const {street,roma}=this.zone
     if(this.life){
@@ -657,6 +659,8 @@ class Game {
         door==='open'||door==='leave'?'open':door==='in'&&before!=='open'||door==='out'&&before==='leave'?'shut':undefined})
   }
   draw(){
+    // The street is still being compiled. Leave the whole frame to that.
+    if(this.warming==='busy')return
     const {camera,renderer,scene}=this.view,a=this.current,p=this.player,ctrl=this.input
     const driving=this.drive
     const night=nightFactor(this.hour)
@@ -721,9 +725,17 @@ class Game {
     this.play?.blood.draw(elapsed,projectile)
     this.pools.street(this.zone!.street,this.zone!.block.shops,this.zone!.block.colliders,this.focus)
     this.pools.end()
-    if(this.star)this.waterfront?.west.adopt(this.star)
+    if(this.star){if(!this.star.parent)this.view.finish?.refresh();this.waterfront?.west.adopt(this.star)}
     this.zone!.update(camera.position,night,this.wet)
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
+    const finish=this.view.finish
+    if(!this.prepared&&!lab&&finish&&this.warming!=='done'){
+      if(!this.warming){
+        this.warming='busy'
+        void finish.warm(this.focus).then(()=>{this.warming='done';this.view.backdrop.invalidate()})
+      }
+      return
+    }
     if(!this.prepared&&!lab){
       this.life?.prepareRear(this.view)
       const prepare=()=>prepareArrivalView(this.view,this.focus,nearCars=>{
@@ -737,7 +749,7 @@ class Game {
       this.view.backdrop.invalidate()
       return
     }
-    renderer.render(scene,camera)
+    this.view.paint()
     if(!driving)ctrl.visibleYaw=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
     this.frames++
     if(this.frames===1){
@@ -834,13 +846,13 @@ class Game {
       // Repaint the finished transfer on high-refresh displays. Reapplying
       // an overlay to the already mixed camera would blend it twice.
       if((this.exiting||this.boarding?.locked)&&this.age===this.lastPose)
-        this.view.renderer.render(this.view.scene,this.view.camera)
+        this.view.paint()
       else this.draw()
     }else if(this.view.backdrop.take(!document.hidden&&!this.inspection&&!this.pendingWalk&&!!this.zone)){
       // A first arrival can finish loading while Safari is in the background.
       // Once ready, repaint only the frozen scene. Never step the simulation.
       if(!this.frames)this.draw()
-      else this.view.renderer.render(this.view.scene,this.view.camera)
+      else this.view.paint()
     }
     try{this.stream.advance()}catch(e){fail(e);return}
     this.request=requestAnimationFrame(this.loop)

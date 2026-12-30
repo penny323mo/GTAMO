@@ -3,6 +3,7 @@ import {PCFShadowMap, SRGBColorSpace, WebGLRenderer, PerspectiveCamera, Scene, A
 import type {WebGPURenderer} from 'three/webgpu'
 import {viewBatches} from './view-batches.ts'
 import {installDrawRanges} from './draw-ranges.ts'
+import {openFinish,type Finish} from './finish.ts'
 import {FrameBudget,touchDisplay} from './frame-budget.ts'
 
 // Resizing invalidates the drawing buffer. Coalesce toolbar, viewport and
@@ -47,6 +48,8 @@ export async function display(canvas:HTMLCanvasElement){
   const scene=new Scene()
   const submit=viewBatches(scene,camera)
   scene.onBeforeRender=(_renderer,_scene,eye)=>{if(eye===camera)submit()}
+  let finish:Finish|undefined
+  if(backend==='WebGPU')finish=await openFinish(renderer as WebGPURenderer,scene,camera,touchDisplay())
   const backdrop=pausedFrame()
   const budget=new FrameBudget()
   let automatic=false
@@ -79,12 +82,12 @@ export async function display(canvas:HTMLCanvasElement){
   const observer=new ResizeObserver(resize)
   observer.observe(canvas)
   resize()
-  return {scene,camera,renderer,ranges,backend,backdrop,setAutomatic,trackFrame,resetTiming:()=>budget.reset(),dispose(){
+  return {finish,paint(){if(finish)finish.render();else renderer.render(scene,camera)},scene,camera,renderer,ranges,backend,backdrop,setAutomatic,trackFrame,resetTiming:()=>budget.reset(),dispose(){
     pointer.removeEventListener('change',resize)
     window.removeEventListener('pageshow',backdrop.invalidate)
     canvas.removeEventListener('webglcontextrestored',backdrop.invalidate)
     observer.disconnect();window.removeEventListener('resize',resize)
-    window.visualViewport?.removeEventListener('resize',resize);renderer.dispose()
+    window.visualViewport?.removeEventListener('resize',resize);finish?.dispose();renderer.dispose()
   }}
 }
 export type Display=Awaited<ReturnType<typeof display>>

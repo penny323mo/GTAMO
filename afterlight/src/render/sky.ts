@@ -5,6 +5,7 @@ import {
 } from 'three'
 import {clamp} from '../world/types.ts'
 import {texture,rand} from './geometry.ts'
+import type {Finish} from './finish.ts'
 import type {Avenue} from './avenue.ts'
 import {RainCover} from './rain-cover.ts'
 
@@ -33,14 +34,16 @@ export class Sky {
   private center=new Vector3(Infinity,Infinity,Infinity)
   private closest:Vector3[]=[]
   private candidates:Vector3[]=[]
-  constructor(scene:Scene){
-    this.scene=scene
+  private finish?:Finish
+  constructor(scene:Scene,finish?:Finish){
+    this.scene=scene;this.finish=finish
     scene.fog=new FogExp2(0xbfcfdb,.00112)
     this.key.castShadow=true
     this.key.shadow.mapSize.set(1536,1536)
     Object.assign(this.key.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:236})
     this.key.shadow.camera.updateProjectionMatrix()
     this.key.shadow.normalBias=.022;this.key.shadow.bias=-.000133;this.key.shadow.radius=2.1
+    finish?.shade(this.key)
     this.dome=new Mesh(this.light.geometry,new MeshBasicMaterial({side:BackSide,depthWrite:false,vertexColors:true,fog:false,toneMapped:false}))
     this.dome.renderOrder=-100
     this.skyVeil=new Mesh(new SphereGeometry(5680,80,28,0,2*Math.PI,0,Math.PI/2),new MeshBasicMaterial({
@@ -89,13 +92,14 @@ export class Sky {
     this.dome.position.copy(camera)
     this.skyVeil.material.color.copy(light.layer)
     this.skyVeil.material.opacity=.905-.42*night
-    this.sky.intensity=(1.49-night*.88)*(1+.12*rain)
+    this.sky.intensity=(1.49-night*.88)*(1+.12*rain)*(1+((this.finish?.fill??1)-1)*(1-night))
     this.sky.color.setHex(0xc5daff).lerp(tintNight,night)
     this.sky.groundColor.setHex(0x9c9089).lerp(groundNight,night)
     light.aim(this.key,focus)
+    this.finish?.aim(light.direction,focus,night)
     this.key.color.copy(light.sun)
     this.key.intensity=(4.26-3.61*night)*(1-.79*rain)
-    this.scene.environmentIntensity=.39-.18*night
+    this.scene.environmentIntensity=(.39-.18*night)*(1+((this.finish?.fill??1)-1)*(1-night))
     this.lamps.visible=night>0
     this.luminous.opacity=night*.87
     if(this.center.distanceToSquared(focus)>9){

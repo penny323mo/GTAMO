@@ -1,0 +1,122 @@
+import {InstancedMesh,Mesh,MeshStandardMaterial,Object3D,OrthographicCamera,SkinnedMesh,Vector3,
+  type DirectionalLight,type PerspectiveCamera,type Scene} from 'three'
+import type {WebGPURenderer} from 'three/webgpu'
+
+/** Tall, closed scenery that shades its street: walls, towers, decks. Not paving, glass or people. */
+export function shades(o:Object3D):o is Mesh{
+  if(!(o instanceof Mesh)||o instanceof SkinnedMesh||!o.visible)return false
+  if(o instanceof InstancedMesh)return o.castShadow
+  const m=o.material
+  if(!(m instanceof MeshStandardMaterial)||m.transparent||m.alphaTest)return false
+  if(!o.geometry.boundingBox)o.geometry.computeBoundingBox()
+  const {min,max}=o.geometry.boundingBox!
+  return max.y-min.y>2.5&&Math.max(max.x-min.x,max.z-min.z)>3
+}
+/** Buildings were drawn without shadows. Let them take the shade of their neighbours. */
+export function receive(root:Object3D){
+  root.traverse(o=>{
+    if(o instanceof Mesh&&!(o instanceof SkinnedMesh)&&o.material instanceof MeshStandardMaterial&&!o.material.transparent)o.receiveShadow=true
+  })
+}
+class Far extends Object3D{
+  target=new Object3D()
+  shadow:DirectionalLight['shadow']
+  constructor(key:DirectionalLight,size:number,reach:number){
+    super()
+    this.name='far shade'
+    this.shadow=key.shadow.clone() as DirectionalLight['shadow']
+    this.shadow.mapSize.set(size,size)
+    const c=this.shadow.camera as OrthographicCamera
+    Object.assign(c,{left:-reach,right:reach,top:reach,bottom:-reach,near:1,far:900});c.updateProjectionMatrix()
+    this.shadow.bias=-.0006;this.shadow.normalBias=2.4*reach/size;this.shadow.radius=1.4
+    this.shadow.autoUpdate=false;this.shadow.needsUpdate=true
+  }
+}
+const right=new Vector3(),rise=new Vector3(),up=new Vector3(0,1,0),aim=new Vector3()
+
+/** A second shadow map covers the whole street. It is redrawn only after the player or sun has moved. */
+export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamera,phone:boolean){
+  const {RenderPipeline,TSL}=await import('three/webgpu')
+  const {pass,shadow,renderOutput,vec3,float,luminance,mix,smoothstep,uniform,screenUV}=TSL
+  const post=!phone&&new URLSearchParams(location.search).get('finish')!=='0'
+  const size=phone?1024:2048,reach=170
+  let far:Far|undefined,key:DirectionalLight|undefined
+  const last=new Vector3(Infinity,0,0),sun=new Vector3()
+  let compile=()=>renderer.compileAsync(scene,camera)
+  let pipeline:InstanceType<typeof RenderPipeline>|undefined
+  const mood=uniform(0)
+  if(post){
+    const [{ao}]=await Promise.all([import('three/examples/jsm/tsl/display/GTAONode.js')])
+    const view=pass(scene,camera,{samples:4}),color=view.getTextureNode(),depth=view.getTextureNode('depth')
+    compile=()=>view.compileAsync(renderer)
+    const shade=ao(depth,null as never,camera)
+    shade.resolutionScale=.5;shade.radius.value=.9;shade.thickness.value=1.2;shade.samples.value=12
+    const occ=shade.getTextureNode().r
+    // Occlusion belongs to sky light. Leave the brightest, sunlit surfaces mostly alone.
+    const raw=color.rgb,light=luminance(raw)
+    const lit=raw.mul(mix(mix(float(1),occ,.95),mix(float(1),occ,.45),smoothstep(.25,1.1,light)))
+    const out=renderOutput(lit).rgb
+    // Print curve: deeper shade, cool in the dark and warm in the light, richer colour.
+    const l=luminance(out),curve=out.mul(out).mul(float(3).sub(out.mul(2)))
+    const deep=mix(out,curve,smoothstep(.04,.42,l).mul(.34)),rich=mix(vec3(luminance(deep)),deep,mood.mul(-.08).add(1.16))
+    const tone=mix(vec3(.965,.99,1.05),vec3(1.03,1.004,.965),smoothstep(.12,.72,l))
+    const edge=screenUV.sub(.5).length()
+    pipeline=new RenderPipeline(renderer)
+    pipeline.outputColorTransform=false
+    pipeline.outputNode=rich.mul(tone).mul(float(1).sub(smoothstep(.45,.85,edge).mul(.16)))
+  }
+  return {
+    get post(){return !!pipeline},
+    /** Give the sun its second map. Must run before the first draw compiles the materials. */
+    shade(light:DirectionalLight){
+      key=light;far=new Far(light,size,reach)
+      scene.add(far,far.target)
+      const near=shadow(light),wide=shadow(far as never,far.shadow as never) as ReturnType<typeof shadow>&{renderShadow(frame:unknown):void}
+      const draw=wide.renderShadow.bind(wide)
+      wide.renderShadow=frame=>{
+        const lent:Mesh[]=[]
+        scene.traverseVisible(o=>{if(!o.castShadow&&shades(o)){o.castShadow=true;lent.push(o)}})
+        try{draw(frame)}finally{for(const o of lent)o.castShadow=false}
+      }
+      ;(light.shadow as unknown as {shadowNode:unknown}).shadowNode=(near as unknown as {mul(n:unknown):unknown}).mul(wide)
+    },
+    /** Shaded streets are lit by the sky, so give them back what the plain sun used to leak. */
+    get fill(){return far?1.42:1},
+    /** direction points at the sun. */
+    aim(direction:Vector3,at:Vector3,night:number){
+      mood.value=night
+      if(!far||!key)return
+      if(last.distanceToSquared(at)<144&&sun.distanceToSquared(direction)<.00012)return
+      last.copy(at);sun.copy(direction)
+      right.crossVectors(up,direction).normalize();rise.crossVectors(direction,right)
+      const cell=2*reach/size,snap=(v:Vector3)=>Math.round(at.dot(v)/cell)*cell
+      aim.copy(right).multiplyScalar(snap(right)).addScaledVector(rise,snap(rise)).addScaledVector(direction,at.dot(direction))
+      far.target.position.copy(aim);far.position.copy(aim).addScaledVector(direction,440)
+      far.updateMatrixWorld(true);far.target.updateMatrixWorld(true)
+      far.shadow.needsUpdate=true
+    },
+    /** Build the street's shaders side by side while the loading screen still moves.
+     * Drawing first would build over a hundred of them in one frozen frame. */
+    async warm(focus:Vector3){
+      const {position,quaternion,fov}=camera,home=position.clone(),angle=quaternion.clone(),wide=fov
+      const jobs:Promise<unknown>[]=[]
+      const began=performance.now()
+      try{
+        camera.fov=100
+        for(let i=0;i<4;i++){
+          position.copy(home).sub(focus).applyAxisAngle(up,i*Math.PI/2).add(focus)
+          camera.lookAt(focus);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+          jobs.push(compile())
+        }
+      }finally{
+        position.copy(home);quaternion.copy(angle);camera.fov=wide;camera.updateProjectionMatrix();camera.updateMatrixWorld()
+      }
+      await Promise.allSettled(jobs)
+      performance.measure('street shaders',{start:began})
+    },
+    refresh(){if(far)far.shadow.needsUpdate=true},
+    render(){if(pipeline)pipeline.render();else renderer.render(scene,camera)},
+    dispose(){pipeline?.dispose();far?.shadow.dispose();far?.target.removeFromParent();far?.removeFromParent()},
+  }
+}
+export type Finish=Awaited<ReturnType<typeof openFinish>>
