@@ -1,7 +1,7 @@
 /** Lit rooms behind the ground-floor glass of offices and hotels. Real boxes
  * with a floor, a ceiling, a painted far wall and a counter, so that they shift
  * as somebody walks past. Everything is drawn here; no photograph is used. */
-import {BufferGeometry,CanvasTexture,Color,DoubleSide,Float32BufferAttribute,Mesh,MeshStandardMaterial,SRGBColorSpace} from 'three'
+import {BufferGeometry,CanvasTexture,Color,DoubleSide,Float32BufferAttribute,Group,Mesh,MeshStandardMaterial,SRGBColorSpace} from 'three'
 
 type V=readonly [number,number,number]
 /** Along the front, up, and inwards from it. */
@@ -61,10 +61,19 @@ function painted(){
   return sheet
 }
 
+type Cell={at:number[];uv:number[];tone:number[];pane:number[]}
+const cellSize=70
+/** Beyond this the glass is simply dark, as it was. */
+export const roomReach=150
+
 export class Rooms{
-  private readonly at:number[]=[];private readonly uv:number[]=[];private readonly tone:number[]=[]
-  private readonly pane:number[]=[]
-  get count(){return this.at.length/18}
+  private readonly cells=new Map<string,Cell>()
+  private now:Cell={at:[],uv:[],tone:[],pane:[]}
+  get count(){let n=0;for(const c of this.cells.values())n+=c.at.length/18;return n}
+  private get at(){return this.now.at}
+  private get uv(){return this.now.uv}
+  private get tone(){return this.now.tone}
+  private get pane(){return this.now.pane}
   private quad(q:readonly V[],[x,y,w,h]:Tile,gain=1,across=1){
     for(const i of [0,1,2,0,2,3]){
       this.at.push(...q[i]!)
@@ -80,6 +89,9 @@ export class Rooms{
   /** One room between two uprights of the front, from the glass inwards. */
   add(f:Frame,l:number,r:number,floor:number,ceiling:number,glass:number,depth:number,kind:Room,seed=0){
     const back=glass+depth,w=r-l,h=ceiling-floor,m=(l+r)/2
+    const [x,,z]=f(m,floor,glass),key=Math.floor(x/cellSize)+','+Math.floor(z/cellSize)
+    let cell=this.cells.get(key);if(!cell)this.cells.set(key,cell={at:[],uv:[],tone:[],pane:[]})
+    this.now=cell
     this.quad([f(l,floor,back),f(r,floor,back),f(r,ceiling,back),f(l,ceiling,back)],wall(kind),1,Math.min(1,w/h/2))
     const ground=kind==='cafe'||kind==='tailor'||kind==='dining'?plain.timber:plain.stone
     this.quad([f(l,floor,glass),f(r,floor,glass),f(r,floor,back),f(l,floor,back)],ground,.8)
@@ -104,20 +116,36 @@ export class Rooms{
   }
   build(){
     const map=painted()
-    if(!map||!this.at.length)return
+    if(!map||!this.cells.size)return
     const shape=(at:number[],uv?:number[],tone?:number[])=>{
       const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(at,3))
       if(uv)g.setAttribute('uv',new Float32BufferAttribute(uv,2))
       if(tone)g.setAttribute('color',new Float32BufferAttribute(tone,3))
-      g.computeVertexNormals();return g
+      g.computeVertexNormals();g.computeBoundingSphere();return g
     }
     const inside=new MeshStandardMaterial({map,emissiveMap:map,emissive:new Color(0xfff0d8),emissiveIntensity:.34,vertexColors:true,roughness:.85,metalness:0,side:DoubleSide})
-    const glass=new MeshStandardMaterial({color:0x2a3a40,transparent:true,opacity:.2,roughness:.06,metalness:.55,side:DoubleSide,depthWrite:false})
-    const mesh=new Mesh(shape(this.at,this.uv,this.tone),inside);mesh.name='Rooms behind glass'
-    const pane=new Mesh(shape(this.pane),glass);pane.name='Shop-front glass';mesh.add(pane)
-    return Object.assign(mesh,{
-      dusk(night:number){inside.emissiveIntensity=.34+.5*night},
-      dispose(){mesh.geometry.dispose();pane.geometry.dispose();inside.dispose();glass.dispose();if(users&&!--users){sheet?.dispose();sheet=undefined}},
+    const clear=new MeshStandardMaterial({color:0x2a3a40,transparent:true,opacity:.2,roughness:.06,metalness:.55,side:DoubleSide,depthWrite:false})
+    const dark=new MeshStandardMaterial({color:0x46545a,roughness:.18,metalness:.4,side:DoubleSide,emissive:0xffb469,emissiveIntensity:.03})
+    const root=new Group(),parts:{room:Mesh;pane:Mesh}[]=[];root.name='Ground-floor rooms'
+    for(const c of this.cells.values()){
+      const room=new Mesh(shape(c.at,c.uv,c.tone),inside),pane=new Mesh(shape(c.pane),dark)
+      room.name='Rooms behind glass';pane.name='Shop-front glass';room.visible=false
+      root.add(room,pane);parts.push({room,pane})
+    }
+    this.cells.clear()
+    return Object.assign(root,{
+      update(eye:{x:number;y:number;z:number},night:number){
+        for(const {room,pane} of parts){
+          const {center:c,radius}=room.geometry.boundingSphere!,d=Math.hypot(c.x-eye.x,c.z-eye.z)-radius
+          room.visible=d<roomReach+(room.visible?8:0);pane.material=room.visible?clear:dark
+        }
+        inside.emissiveIntensity=.34+.5*night;dark.emissiveIntensity=.03+.3*night
+      },
+      dispose(){
+        for(const {room,pane} of parts){room.geometry.dispose();pane.geometry.dispose()}
+        inside.dispose();clear.dispose();dark.dispose();root.clear()
+        if(users&&!--users){sheet?.dispose();sheet=undefined}
+      },
     })
   }
 }

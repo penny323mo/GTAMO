@@ -1,4 +1,5 @@
 import {dropOff} from './west-canopy.ts'
+import {roomKinds} from '../city/rooms.ts'
 import type {Point} from '../world/types.ts'
 import {edges,type Edge} from './sightline-kit.ts'
 import {at,rnd,tone,type Site} from './west-kit.ts'
@@ -37,12 +38,16 @@ function flutes(s:Site,f:Edge,x:number,direction:number,crown:number){
 
 function wing(s:Site,f:Edge,a:number,z:number,h:number,south:boolean){
   const count=Math.max(1,Math.round((z-a)/10.53)),w=(z-a)/count
-  s.far.body.face(f,a,z,0,h,0,stone)
+  s.far.body.face(f,a,z,s.rooms?4.73:0,h,0,stone)
   const b=s.mid.body
   for(let j=0;j<count;j++){
     const x=a+(j+.5)*w,dx=w*.374
     const feature=j%3===1,trim=feature?0x705747:0xcbb893
-    s.mid.glass.face(f,x-dx,x+dx,.22,4.73,.069,0x283741,[8,9])
+    if(s.rooms){
+      const l=a+j*w
+      s.far.body.face(f,l,x-dx,0,4.73,0,stone);s.far.body.face(f,x+dx,l+w,0,4.73,0,stone);s.far.body.face(f,x-dx,x+dx,0,.22,0,stone)
+      s.rooms.add((u,y,d)=>at(f,u,y,.069-d),x-dx,x+dx,.22,4.73,0,4.2,roomKinds[(j*3+(south?1:4))%roomKinds.length]!,j)
+    }else s.mid.glass.face(f,x-dx,x+dx,.22,4.73,.069,0x283741,[8,9])
     for(let k=-2;k<=2;k++)s.near.body.face(f,x+dx*k/2-.061,x+dx*k/2+.061,.23,4.79,.157,0x887451)
     b.trim(f,x,5.03,1.64,w,.49,1.67,0xe6d6bf)
     b.trim(f,x,4.74,1.52,w,.084,1.48,0xa88547,1)

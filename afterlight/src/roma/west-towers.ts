@@ -3,6 +3,7 @@ import {edge,edges,locate,type Edge} from './sightline-kit.ts'
 import {at,rnd,Site,tone} from './west-kit.ts'
 import {arch,door,podium} from './west-fronts.ts'
 import {starStreet} from './west-star.ts'
+import type {Rooms} from '../city/rooms.ts'
 import {mgmOpenings,mgmStreet} from './west-mgm.ts'
 import {wynnOpenings,wynnStreet} from './west-wynn.ts'
 import {wynnTowers} from './west-wynn-sky.ts'
@@ -55,8 +56,9 @@ function curtain(s:Site,p:Point[],from:number,to:number,floors:number,glass:numb
   }
 }
 
-export function mgm(get:Source){
+export function mgm(get:Source,rooms?:Rooms){
   const s=new Site('mgm',-576,178,150)
+  s.rooms=rooms
   const base=get(192179915),tower=get(605485397),h=base.top!,height=tower.top!
   podium(s,base.points,h,0xbcab8f,0x354a53,undefined,undefined,mgmOpenings)
   // Three continuous but offset wave sections. The underlying two shoreline splines

@@ -1,6 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Rooms,roomKinds} from '../src/city/rooms.ts'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import {Frontages,deskReach,readFrontages} from '../src/roma/frontages.ts'
 import {boards} from '../src/roma/nape-offices-wraps.ts'
 test('every kind of room stays between its walls, behind the glass and under the ceiling',()=>{
  for(const [i,kind] of roomKinds.entries()){
@@ -17,4 +20,13 @@ test('pictures on a hoarding keep clear of its gate, its notices and each other'
    if(i)assert.ok(a-list[i-1]>=6.7)
   }
  }
+})
+test('wide street-level panes of the landmark fronts open into rooms, inside their own building',()=>{
+ const raw=gunzipSync(readFileSync('public/assets/frontages.bin')),pack=readFrontages(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length))
+ const {buildings}=JSON.parse(gunzipSync(readFileSync('public/macao.json.gz'))),b=buildings.map(q=>({...q,points:q.points}))
+ const count=f=>{let n=0;f.traverse(m=>{if(m.isMesh)n+=m.geometry.index.count/3});return n}
+ const rooms=new Rooms(),shut=new Frontages(b,pack),open=new Frontages(b,pack,deskReach,rooms)
+ const gone=count(shut)-count(open)
+ assert.ok(gone>=60,gone+' triangles of dark glass replaced');assert.ok(rooms.count>=gone*10)
+ shut.dispose();open.dispose()
 })

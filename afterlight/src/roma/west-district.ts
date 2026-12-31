@@ -4,6 +4,7 @@ import {Group,type Vector3} from 'three'
 import type {Building} from '../world/types.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import {westFootprints} from './west-anchors.ts'
+import type {Rooms} from '../city/rooms.ts'
 import {arc,mgm,star,wynn,type Source} from './west-towers.ts'
 import {westSurfaces,type WestSurfaces} from './west-surfaces.ts'
 import type {StarModel} from './star-model.ts'
@@ -19,7 +20,7 @@ type WestDistrict=Group&{
   dispose():void
 }
 
-export function createWestDistrict(buildings:Building[]):WestDistrict{
+export function createWestDistrict(buildings:Building[],rooms?:Rooms):WestDistrict{
   const root=new Group(),sites:Site[]=[],data=new Map<number,Building>()
   root.name='west:district'
   let active=false
@@ -44,7 +45,7 @@ export function createWestDistrict(buildings:Building[]):WestDistrict{
   let maps:WestSurfaces|undefined
   function mount(){
     maps=westSurfaces()
-    sites.push(arc(get),star(get),wynn(get),mgm(get))
+    sites.push(arc(get),star(get),wynn(get),mgm(get,rooms))
     root.add(...sites)
     for(const s of sites){s.compile(maps);colliders.push(...s.walls)}
   }

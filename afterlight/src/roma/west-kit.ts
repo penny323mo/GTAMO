@@ -1,3 +1,4 @@
+import type {Rooms} from '../city/rooms.ts'
 import {
   BufferGeometry,Color,DataTexture,Float32BufferAttribute,Group,Mesh,MeshStandardMaterial,
   LinearFilter,ShapeUtils,Uint8BufferAttribute,Vector2,type Vector3,
@@ -109,6 +110,8 @@ export class Site extends Group{
   readonly mid:Tier
   readonly near:Tier
   readonly walls:Obstacle[]=[]
+  /** Where given, street-level glass opens into rooms. */
+  rooms?:Rooms
   private rgba=new Uint8Array(accents.length*4)
   private palette=new DataTexture(this.rgba,accents.length,1)
   private stone=new MeshStandardMaterial({vertexColors:true,metalness:.13,roughness:.59})

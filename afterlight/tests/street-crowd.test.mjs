@@ -134,3 +134,21 @@ test('on arrival people are where the player can see them, not shared out behind
  assert.ok(here>=16,here+' in view')
  assert.equal(new Set(t.people.map(p=>p.id)).size,t.people.length)
 })
+test('drivers stop short of a fight in the road and drive on when it is over',()=>{
+ const run=fight=>{
+  const wide=roads.map(r=>r.id===104?{...r,width:14,lanes:4,kind:'primary'}:r)
+  const t=new Traffic({...district,roads:wide},[],new Map(),[],{x:150,z:120},{cars:14,people:56,crossing:0});t.openAt=()=>true;t.inSight=(x,z)=>Math.abs(z-120)<8||Math.abs(x-120)<8
+  const me={x:150,y:0,z:131,yaw:0,speed:0,driving:false},ring={x:150,z:120,r:10};let entered=0,after=0
+  const inside=c=>Math.hypot(c.x-ring.x,c.z-ring.z)<ring.r-1,were=new Set()
+  for(let i=0;i<60*150;i++){
+   t.cordon=fight&&i<60*90?ring:undefined;t.step(1/60,me)
+   for(const c of t.cars){
+    if(inside(c)){if(!were.has(c)){were.add(c);if(i<60*90&&i>60*3)entered++;else if(i>=60*90)after++}}else were.delete(c)
+   }
+  }
+  return {entered,after}
+ }
+ const calm=run(false),brawl=run(true)
+ assert.ok(calm.entered>=2,'the street carries traffic: '+calm.entered)
+ assert.equal(brawl.entered,0,'cars drove into the fight');assert.ok(brawl.after>=1,'nobody drove on afterwards')
+})

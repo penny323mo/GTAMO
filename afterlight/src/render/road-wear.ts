@@ -140,7 +140,7 @@ function paint(){
     for(let i=0;i<50;i++){c.fillStyle=`rgba(${r()<.5?'120,98,58':'70,64,50'},${.3+r()*.4})`;c.fillRect(r()*r()*w,8+r()*(h-16),1+r()*3,1+r()*4)}
   })
   const speckle=(w:number,h:number,n:number)=>{for(let i=0;i<n;i++){const v=r()<.5?20:150;c.fillStyle=`rgba(${v},${v},${v},${.1+r()*.2})`;c.fillRect(6+r()*(w-12),6+r()*(h-12),1.5,1.5)}}
-  for(const [name,fill] of [['patch0','rgba(30,30,32,.62)'],['patch1','rgba(52,51,50,.6)'],['patch2','rgba(146,142,134,.42)']] as const)area(name,(w,h)=>{
+  for(const [name,fill] of [['patch0','rgba(44,44,46,.34)'],['patch1','rgba(60,59,58,.38)'],['patch2','rgba(146,142,134,.42)']] as const)area(name,(w,h)=>{
     c.fillStyle=fill;c.beginPath();c.moveTo(7,8);for(let y=8;y<h-8;y+=16)c.lineTo(7+r()*1.6,y);c.lineTo(8,h-7);for(let x=8;x<w-8;x+=16)c.lineTo(x,h-8+r()*1.6);c.lineTo(w-7,h-8);for(let y=h-8;y>8;y-=16)c.lineTo(w-8+r()*1.6,y);c.closePath();c.fill()
     c.strokeStyle='rgba(12,12,12,.7)';c.lineWidth=3;c.stroke();speckle(w,h,500)
   })

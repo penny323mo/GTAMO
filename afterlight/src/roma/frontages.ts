@@ -1,6 +1,8 @@
 import {BufferAttribute,BufferGeometry,CanvasTexture,DataTexture,DoubleSide,Group,LinearFilter,LinearMipmapLinearFilter,Mesh,MeshBasicMaterial,MeshStandardMaterial,
   RepeatWrapping,SRGBColorSpace,Sphere,Vector3,type Material} from 'three'
 import type {Building} from '../world/types.ts'
+import {contains} from '../world/index.ts'
+import {roomKinds,type Rooms} from '../city/rooms.ts'
 import {residentWalls,type MappedCollider} from '../city/footprint.ts'
 
 /** Street frontages packed by tools/frontage/pack.py. Positions are centimetres from each part's origin. */
@@ -86,6 +88,28 @@ function screen(){
   const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.wrapS=RepeatWrapping;t.repeat.set(1,1/slides);t.anisotropy=8
   return t
 }
+/** Wide panes at street level become rooms to look into. Gives back whatever
+ * glass is left: doors, narrow lights, upper floors, and any pane without the
+ * depth of its own building behind it. */
+export function openUp(part:Pick<Part,'o'>,g:BufferGeometry,index:Uint16Array|Uint32Array,site:readonly Building[],rooms:Rooms){
+  const p=g.attributes.position!.array,n=g.attributes.normal!.array,[ox,oy,oz]=part.o,left:number[]=[],made=new Map<string,boolean>()
+  for(let t=0;t<index.length;t+=3){
+    const v=[0,1,2].map(k=>{const i=index[t+k]!*4;return [p[i]!/100+ox,p[i+1]!/100+oy,p[i+2]!/100+oz] as const}),i=index[t]!*4
+    const l=Math.hypot(n[i]!,n[i+2]!)||1,nx=n[i]!/l,nz=n[i+2]!/l,low=Math.min(...v.map(q=>q[1])),top=Math.max(...v.map(q=>q[1]))
+    const along=v.map(q=>q[0]*nz-q[2]*nx),a=Math.min(...along),b=Math.max(...along),out=v[0]![0]*nx+v[0]![2]*nz
+    const key=[a,b,low,top,out,nx,nz].map(q=>q.toFixed(1)).join()
+    let open=made.get(key)
+    if(open===undefined){
+      const at=(u:number,y:number,d:number)=>[u*nz+(out-d)*nx,y,-u*nx+(out-d)*nz] as const
+      const home=(d:number)=>[a+.05,(a+b)/2,b-.05].every(u=>{const [x,,z]=at(u,0,d);return site.some(s=>contains(x,z,s.points))})
+      const depth=Math.abs(n[i+1]!)>30||b-a<2.2||low>1.2||top>6||top-low<2?0:[4.2,3,2].find(d=>home(d)&&home(d/2))??0
+      made.set(key,open=depth>0)
+      if(open){const seed=Math.abs(Math.round(a*7+out*13));rooms.add(at,a,b,low,top,0,depth,roomKinds[seed%roomKinds.length]!,seed)}
+    }
+    if(!open)left.push(index[t]!,index[t+1]!,index[t+2]!)
+  }
+  return index instanceof Uint32Array?new Uint32Array(left):new Uint16Array(left)
+}
 export type Reach={fine:number;far:number}
 export const phoneReach:Reach={fine:62,far:420},deskReach:Reach={fine:125,far:900}
 
@@ -96,7 +120,7 @@ export class Frontages extends Group{
   private readonly finishes:Material[]
   private readonly reach:Reach
   private last=-1
-  constructor(buildings:Building[],pack:FrontagePack|undefined,reach:Reach=deskReach){
+  constructor(buildings:Building[],pack:FrontagePack|undefined,reach:Reach=deskReach,rooms?:Rooms){
     super()
     this.reach=reach
     this.name='street frontages'
@@ -130,7 +154,10 @@ export class Frontages extends Group{
         g.setAttribute('uv',new BufferAttribute(uv,2))
       }
       if(part.m===0)cladding(g,part.o)
-      g.setIndex(new BufferAttribute(part.w===4?new Uint32Array(data,at+part.i,part.t*3):new Uint16Array(data,at+part.i,part.t*3),1))
+      const index=part.w===4?new Uint32Array(data,at+part.i,part.t*3):new Uint16Array(data,at+part.i,part.t*3)
+      const kept=rooms&&(part.m===6||part.m===2)?openUp(part,g,index,site,rooms):index
+      if(!kept.length){g.dispose();continue}
+      g.setIndex(new BufferAttribute(kept,1))
       const box=new Vector3(),p=g.attributes.position.array,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9]
       for(let i=0;i<p.length;i++)if(i%4<3){lo[i%4]=Math.min(lo[i%4],p[i]);hi[i%4]=Math.max(hi[i%4],p[i])}
       box.set((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2)

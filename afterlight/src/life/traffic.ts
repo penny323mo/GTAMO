@@ -281,6 +281,8 @@ export class TrafficCar implements Pose {
   pressed=0
   /** People standing or lying in the road for reasons of their own. */
   bodies:readonly Resident[]=[]
+  /** A fight in the road, and how much room to leave it. */
+  cordon?:Cordon
   private patience=0
   private past=0
   private next=0
@@ -414,11 +416,23 @@ export class TrafficCar implements Pose {
   private minded(dt:number,player:RoadUser){
     if(this.past>0){this.past-=dt;return}
     const before=this.clear
+    if(this.cordon)this.holdOff(this.cordon)
     for(const p of this.bodies)if((p.x-this.x)**2+(p.z-this.z)**2<26*26)this.obstacle(p,.3,.3,'pedestrian')
     if(this.clear<before&&this.speed<.05)this.patience+=dt
     else this.patience=Math.max(0,this.patience-dt)
     const far=(player.x-this.x)**2+(player.z-this.z)**2>40*40
-    if(this.patience>(far?10:45)){this.patience=0;this.past=6;this.clear=before}
+    if(this.patience>(this.cordon?120:far?10:45)){this.patience=0;this.past=6;this.clear=before}
+  }
+  /** Pull up short of a brawl. Whoever is inside already drives on out of it. */
+  private holdOff({x,z,r}:Cordon){
+    const near=Math.hypot(this.x-x,this.z-z)
+    if(near<=r||near>r+34)return
+    const lane=this.lane,half=dimensions[this.kind].half
+    for(let i=lane.index(this.offset)+1;i<lane.samples.length;i++){
+      const q=lane.samples[i]!,gap=q.s-this.offset
+      if(gap>40)return
+      if(Math.hypot(q.x-x,q.z-z)<r){this.stop(gap-half-.4,'pedestrian');return}
+    }
   }
   private obstacle(p:Pose,side:number,half:number,why:Halt) {
     if(Math.abs(p.y-this.y)>1.67)return
@@ -587,7 +601,7 @@ export class TrafficCar implements Pose {
         if(gap>=-.06)this.stop(gap,'pedestrian')
       }
     }
-    if(this.bodies.length)this.minded(dt,player)
+    if(this.bodies.length||this.cordon)this.minded(dt,player)
     this.keepZebraClear(body.half)
     const pickup=this.kind==='bus'?undefined:this.pickup
     const remaining=pickup?Math.max(0,pickup.at-this.distance):Infinity
@@ -1496,6 +1510,7 @@ function grant(j:Junction) {
   }
 }
 
+export type Cordon={x:number;z:number;r:number}
 export type Crowd={cars:number;people:number;crossing:number
   /** Some people only stand about, alone or in company. */
   standing?:boolean}
@@ -1510,6 +1525,8 @@ export class Traffic {
   readonly signals:TrafficSignal[]=[]
   readonly stops:ShuttleStop[]=[]
   readonly people:Resident[]=[]
+  /** Set while there is a fight in the road. */
+  cordon?:Cordon
   private residents:Resident[]=[]
   private time=0
   private parked:readonly ParkedVehicle[]=[]
@@ -2338,7 +2355,7 @@ export class Traffic {
       if(this.openAt){
         this.bodies.length=0
         for(const p of this.people)if(this.actors.includes(p)||this.encounters?.holds(p.id))this.bodies.push(p)
-        for(const car of this.cars)car.bodies=this.bodies
+        for(const car of this.cars){car.bodies=this.bodies;car.cordon=this.cordon}
       }
       for(const car of this.cars)car.junctionGap=Infinity
       arbitrate(this.junctions)

@@ -703,6 +703,14 @@ export class StreetPlay{
   /** Seconds since an officer took hold of the wrists. */
   cuffed=0
   get locked(){return this.surrendered!==undefined||!!this.life.pulling||this.action.busy||this.command.attackYaw!==undefined||this.encounters.hud.locked}
+  /** Drivers pull up short of a fight in the road, and go on once it is over. */
+  private clearRoad(drive?:Motor){
+    const traffic=this.sound&&this.life.traffic
+    if(!traffic)return
+    let x=this.player.x,z=this.player.z,n=1
+    if(!drive)for(const q of this.encounters.opponents())if(Math.hypot(q.x-this.player.x,q.z-this.player.z)<12){x+=q.x;z+=q.z;n++}
+    traffic.cordon=n>1?{x:x/n,z:z/n,r:8+Math.min(4,n)}:undefined
+  }
   advance(dt:number,drive?:Motor,people:readonly Resident[]=this.life.traffic?.people??[]){
     this.frame=Math.min(.05,dt)
     if(this.surrendered!==undefined&&!drive)this.surrendered+=dt
@@ -726,6 +734,7 @@ export class StreetPlay{
     const drivers=this.life.formerDrivers
     if(drivers.length)this.pedestrians.push(...people,...drivers)
     this.people=drivers.length?this.pedestrians:people
+    this.clearRoad(drive)
     if(!drive){
       this.encounters.step(dt,this.player,this.people,this.command)
       if(this.hero.fight){this.footwork(dt);this.square(dt)}
