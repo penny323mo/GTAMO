@@ -125,3 +125,12 @@ test('somebody standing against a creeping car steps clear of it and does not wa
  }
  assert.equal(p.makeRoom({x:p.x-1,y:p.y,z:p.z,yaw:0},.035,()=>false),false,'boxed in')
 })
+test('on arrival people are where the player can see them, not shared out behind the houses',()=>{
+ const seen=(x,z)=>Math.abs(z-120)<9
+ const t=new Traffic(district,[],new Map(),[],{x:120,z:120},{cars:0,people:56,crossing:0,standing:true})
+ t.inSight=seen
+ const count=me=>{t.step(1/60,me);return t.people.filter(p=>seen(p.x,p.z)&&Math.hypot(p.x-me.x,p.z-me.z)<40).length}
+ const here=count({x:120,y:0,z:120,yaw:Math.PI/2,speed:0,driving:false})
+ assert.ok(here>=16,here+' in view')
+ assert.equal(new Set(t.people.map(p=>p.id)).size,t.people.length)
+})

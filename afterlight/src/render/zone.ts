@@ -22,6 +22,7 @@ import {createArtsShelters} from '../roma/arts-shelters.ts'
 import {createEp6,createWestParcel} from '../roma/ep6.ts'
 import {createLakeView} from '../roma/lakeview.ts'
 import {createKuongFai} from '../roma/kuong-fai.ts'
+import {Rooms} from '../city/rooms.ts'
 import {createClubeMilitar} from '../roma/clube-militar.ts'
 import {createLandmarkPlaza} from '../roma/landmark-plaza.ts'
 import {createCourt} from '../roma/court.ts'
@@ -84,7 +85,7 @@ export class Waterfront extends Group{
   readonly venue:ReturnType<typeof createTowerVenue>
   readonly lisboa:ReturnType<typeof createGrandLisboa>
   readonly covers:ReturnType<typeof createLargoCovers>
-  readonly offices=createNapeOffices()
+  readonly offices=createNapeOffices(true)
   readonly amaral:ReturnType<typeof createAmaral>
   readonly amaralPortals:ReturnType<typeof createAmaralPortals>
   readonly yoho:ReturnType<typeof createYoho>
@@ -103,6 +104,8 @@ export class Waterfront extends Group{
   readonly westParcel:ReturnType<typeof createWestParcel>
   readonly lakeview:ReturnType<typeof createLakeView>
   readonly kuong:ReturnType<typeof createKuongFai>
+  /** What can be seen through ground-floor glass. */
+  readonly rooms:ReturnType<Rooms['build']>
   readonly clube:ReturnType<typeof createClubeMilitar>
   readonly orient:ReturnType<typeof createLandmarkPlaza>
   readonly court:ReturnType<typeof createCourt>
@@ -166,7 +169,10 @@ export class Waterfront extends Group{
     this.ep6=createEp6(data.buildings)
     this.artsShelters=createArtsShelters(data.buildings)
     this.westParcel=createWestParcel(data.buildings)
-    this.kuong=createKuongFai(data.buildings)
+    const rooms=new Rooms()
+    this.kuong=createKuongFai(data.buildings,typeof document==='undefined'?undefined:rooms)
+    this.rooms=rooms.build()
+    if(this.rooms)this.add(this.rooms)
     this.clube=createClubeMilitar(data.buildings)
     this.orient=createLandmarkPlaza(data.buildings)
     this.court=createCourt(data.buildings)
@@ -231,6 +237,7 @@ export class Waterfront extends Group{
     this.artsShelters.update(camera,night,wet)
     this.westParcel.update(camera,night,wet)
     this.kuong.update(camera,night,wet)
+    if(this.rooms){this.rooms.visible=Math.hypot(camera.x+257,camera.z-33)<190;this.rooms.dusk(night)}
     this.clube.update(camera,night,wet)
     this.orient.update(camera,night,wet)
     this.court.update(camera,night,wet)
@@ -255,7 +262,7 @@ export class Waterfront extends Group{
     }
     this.reclaimed.dispose();this.yards.dispose();this.gates.dispose()
     freeGroup(this.bays);this.roma.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose();this.straits.dispose()
-    this.fronts.dispose();this.west.dispose();this.seaview.dispose();this.tower.dispose();this.science.dispose();this.verge.dispose();this.venue.dispose();this.lisboa.dispose();this.covers.dispose();this.offices.dispose();this.amaral.dispose();this.amaralPortals.dispose();this.yoho.dispose();this.guia.dispose();this.boc.dispose();this.station.dispose();this.hotel.dispose();this.oneCentral.dispose();this.oneCentralDeck.dispose();this.homes.dispose();this.pavilions.dispose();this.lakeYards.dispose();this.forum.dispose();this.president.dispose();this.amizadeFuel.dispose();this.lakeview.dispose();this.ep6.dispose();this.artsShelters.dispose();this.westParcel.dispose();this.kuong.dispose();this.clube.dispose();this.orient.dispose();this.court.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
+    this.fronts.dispose();this.west.dispose();this.seaview.dispose();this.tower.dispose();this.science.dispose();this.verge.dispose();this.venue.dispose();this.lisboa.dispose();this.covers.dispose();this.offices.dispose();this.amaral.dispose();this.amaralPortals.dispose();this.yoho.dispose();this.guia.dispose();this.boc.dispose();this.station.dispose();this.hotel.dispose();this.oneCentral.dispose();this.oneCentralDeck.dispose();this.homes.dispose();this.pavilions.dispose();this.lakeYards.dispose();this.forum.dispose();this.president.dispose();this.amizadeFuel.dispose();this.lakeview.dispose();this.ep6.dispose();this.artsShelters.dispose();this.westParcel.dispose();this.kuong.dispose();this.rooms?.dispose();this.clube.dispose();this.orient.dispose();this.court.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
     this.removeFromParent();this.clear()
   }
 }

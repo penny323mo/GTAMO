@@ -1957,8 +1957,18 @@ export class Traffic {
     const far=(p:Position)=>Math.hypot(p.x-this.focus.x,p.z-this.focus.z)
     const count=new Map<number,number>()
     for(const p of this.residents)count.set(p.plan.id,(count.get(p.plan.id)??0)+1)
+    // Too many round the corner, where they are no company to anybody.
+    const away=this.room.standing&&this.inSight?this.residents.filter(p=>far(p)>34&&!this.inSight!(p.x,p.z)):[]
+    let idle=away.length-this.room.people*.4
     const spare=()=>{
       if(this.residents.length<this.room.people)return true
+      while(idle>0&&away.length){
+        const p=away.reduce((a,b)=>far(b)>far(a)?b:a);away.splice(away.indexOf(p),1)
+        if(p.plan.kind!=='walk'||p.alarmed||this.encounters?.holds(p.id)||!this.residents.includes(p))continue
+        this.residents.splice(this.residents.indexOf(p),1);idle--
+        if(this.people.includes(p))this.people.splice(this.people.indexOf(p),1)
+        return true
+      }
       let worst=-1,gap=this.inSight?64:88
       for(const [i,p] of this.residents.entries()){
         if(p.plan.kind!=='walk'||p.alarmed||this.encounters?.holds(p.id))continue
@@ -1974,10 +1984,12 @@ export class Traffic {
     const quiet=this.residents.length<this.room.people*.92?4:9
     const reach=this.inSight?56:72
     const near=this.footways.map(plan=>({plan,d:this.inSight?nearest(plan,this.focus):Math.hypot(plan.x+plan.ux*plan.length/2-this.focus.x,plan.z+plan.uz*plan.length/2-this.focus.z)}))
-      .filter(n=>n.d<reach).map(n=>({...n,lined:this.lined(n.plan)}))
+      .filter(n=>n.d<reach).map(n=>({...n,lined:this.lined(n.plan),late:this.unseen(n.plan)||(this.room.standing&&this.inSight&&n.d<26?-3:0)}))
       .sort((a,b)=>(count.get(a.plan.id)??0)*30+a.d-a.lined*50-(count.get(b.plan.id)??0)*30-b.d+b.lined*50)
-    for(let ring=0;ring<(this.room.standing?18:6)&&left>0;ring++)for(const {plan,lined} of near){
+    for(let turn=0;turn<(this.room.standing?21:6)&&left>0;turn++)for(const {plan,lined,late} of near){
       if(left<=0)return
+      const ring=turn-late
+      if(ring<0)continue
       if((count.get(plan.id)??0)>(this.room.standing&&lined<.5?Math.floor(ring/3):ring)||ring>=clamp(Math.round(plan.length/(lined>.5?2:this.room.standing?quiet:this.inSight?4:6)),1,lined>.5?18:quiet<9?12:6))continue
       const id=hash(plan.id,700+ ++this.gathered)
       // Of a few places along the way, the one nearest the player: a street is
@@ -2011,6 +2023,31 @@ export class Traffic {
     }
   }
 
+  private settled=false
+  private resettle(yaw:number){
+    this.views.clear()
+    const stay=(p:Resident)=>p.plan.kind!=='walk'||p.alarmed||!!this.encounters?.holds(p.id)
+    const gone=new Set(this.residents.filter(p=>!stay(p)))
+    for(const list of [this.residents,this.people])for(let i=list.length;i--;)if(gone.has(list[i]!))list.splice(i,1)
+    this.gather(true,yaw)
+  }
+  private readonly views=new Map<number,number>()
+  private viewed:Position={x:Infinity,z:Infinity}
+  /** How long a footway waits its turn: those the player can look along are
+   * peopled first, and those behind the houses after them. */
+  private unseen(plan:WalkPlan){
+    if(!this.room.standing||!this.inSight)return 0
+    if(Math.hypot(this.viewed.x-this.focus.x,this.viewed.z-this.focus.z)>5){this.views.clear();this.viewed={x:this.focus.x,z:this.focus.z}}
+    let late=this.views.get(plan.id)
+    if(late===undefined){
+      const seen=[.1,.5,.9].filter(t=>{
+        const x=plan.x+plan.ux*plan.length*t,z=plan.z+plan.uz*plan.length*t
+        return Math.hypot(x-this.focus.x,z-this.focus.z)<52&&this.inSight!(x,z)
+      }).length
+      this.views.set(plan.id,late=seen?0:3)
+    }
+    return late
+  }
   private readonly fronts=new Map<number,number>()
   /** Share of a footway that has shops along it. The town does not move. */
   private lined(plan:WalkPlan){
@@ -2265,7 +2302,11 @@ export class Traffic {
 
   step(dt:number,player:RoadUser) {
     if(!Number.isFinite(dt) || dt<=0)return
+    const far=Math.hypot(player.x-this.focus.x,player.z-this.focus.z)>40
     this.focus.x=player.x;this.focus.z=player.z
+    // Arriving somewhere new: nobody has been seen yet, so everybody can take
+    // up a place where the player will find them.
+    if(this.room.standing&&this.inSight&&(far||!this.settled)){this.settled=true;this.resettle(player.yaw)}
     this.review-=dt
     if(this.review<=0){this.review=.5;this.circulate();if(this.room.people>20)this.gather(false,player.yaw)}
     const n=Math.ceil(dt*30)

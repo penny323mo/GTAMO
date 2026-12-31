@@ -555,6 +555,8 @@ export class StreetLife {
     this.hero=drive?undefined:player
     if(drive)this.cancelHail()
     const a=drive??player
+    // Set down somewhere else since the last picture: look from the hero until the lens follows.
+    if(Math.hypot(this.lens.x-a.x,this.lens.z-a.z)>25){this.lens.x=a.x;this.lens.y=a.y+1.7;this.lens.z=a.z}
     const revision=sim.revision
     sim.step(dt,{x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!drive,
       kind:drive?.kind,width:drive?.width,length:drive?.length,exitArea})

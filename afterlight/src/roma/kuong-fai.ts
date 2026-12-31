@@ -4,6 +4,7 @@ import {DoubleSide,Group,Mesh,MeshStandardMaterial,type Vector3} from 'three'
 import {residentWalls} from '../city/footprint.ts'
 import {distance,type Building,type Point} from '../world/types.ts'
 import {Form,type V} from './furnish-form.ts'
+import {roomKinds,type Rooms} from '../city/rooms.ts'
 
 const id=347053145
 const plan:Point[]=[[-235.71,5.44],[-239.15,5.5],[-278.15,6.12],[-277.02,61.32],[-239.4,60.71],[-234.58,60.63]]
@@ -82,7 +83,7 @@ function address(e:Side,f:Form,x:number,last:5|6){
   }
 }
 
-function street(k:Layer,e:Side,i:number,count:number){
+function street(k:Layer,e:Side,i:number,count:number,rooms?:Rooms){
   const {n,slab,face}=e,{stone,glass,metal,fine}=k
   if(i===1){
     // Retain the party wall; no lobby or retail-facing detail here.
@@ -106,8 +107,12 @@ function street(k:Layer,e:Side,i:number,count:number){
     const d=lobby?1.26:corner?.96:.77
     // Neutral recessed glazing and plinth. No invented brand, driveway or shop.
     slab(stone,r,right,0,door?.095:.35,.21,d,bronze)
-    face(glass,r,right,door?.095:.35,3.24,d,lobby?0x425862:0x384952)
-    face(glass,r,right,3.24,4.22,d,0x65747b)
+    // Two sides meet at a corner: only the longer views there are open to look into.
+    if(rooms&&!(i===3&&(j===0||j===count-1)))rooms.add(e.at,r,right,door?.095:.12,4.22,d+.004,4.4,lobby?'lifts':roomKinds[(j*3+i*5)%roomKinds.length]!,i*31+j)
+    else{
+      face(glass,r,right,door?.095:.35,3.24,d,lobby?0x425862:0x384952)
+      face(glass,r,right,3.24,4.22,d,0x65747b)
+    }
     slab(metal,r,right,3.17,3.28,d-.16,d,brass)
     slab(fine,r,right,3.33,3.39,d-.09,d,bronze)
     for(let a=1;a<=3;a++){
@@ -210,7 +215,7 @@ function tower(k:Layer,e:Side,i:number,count:number){
   face(metal,0,n,86.47,86.58,.042,brass)
 }
 
-export function createKuongFai(buildings:readonly Building[]){
+export function createKuongFai(buildings:readonly Building[],rooms?:Rooms){
   const g=new Group(),claimed=new Set<number>()
   g.name='宋玉生廣場 · 光輝集團商業中心'
   const host=buildings.filter(b=>b.id===id)
@@ -223,7 +228,7 @@ export function createKuongFai(buildings:readonly Building[]){
     const k={stone:new Form(),glass:new Form(),metal:new Form(),fine:new Form()}
     const roof=sides.map((_,i)=>{
       const e=wall(i),count=i%2===0?8:10
-      street(k,e,i,count);tower(k,e,i,count)
+      street(k,e,i,count,rooms);tower(k,e,i,count)
       return e.at(0,86.7,.55)
     })
     k.stone.quad(roof[0],roof[1],roof[2],roof[3],0x8c8888)
