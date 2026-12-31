@@ -61,3 +61,10 @@ test('the camera turns after the car, widens with speed and shakes only on a blo
  assert.ok(l.widen(0)===0&&l.widen(30)>12);car.speed=4;l.step(car,H);assert.ok(l.trauma>.5)
  l.step(undefined,H);assert.equal(l.lag,0)
 })
+test('a car held fast with its wheels turning builds up no speed, and drives off gently once free',()=>{
+ const a=rig([],0,0,0,10),move=a.physics.move.bind(a.physics);a.drive.scrape=()=>0
+ a.physics.move=(m,d,...r)=>({...move(m,{x:0,y:0,z:0},...r),x:0,y:0,z:0})
+ let most=0;for(let i=0;i<240;i++){a.run({forward:1},H);if(i>15)most=Math.max(most,a.m.speed)}
+ assert.ok(most<.5,'pinned at '+most)
+ a.physics.move=move;a.run({forward:1},1);assert.ok(a.m.speed>3&&a.m.speed<11,'freed at '+a.m.speed)
+})

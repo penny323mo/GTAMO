@@ -228,7 +228,7 @@ export class Story{
       if(done.lines)this.view.say(done.lines)
       if(done.goal==='stop')this.halted()
       if(done.id==='boss'&&this.arena&&this.runner.car){const c=this.runner.car;this.leave({x:c.x,y:c.y,z:c.z,yaw:c.yaw})}
-      if(done.goal==='pickup'){this.bagAt=undefined;police.ceiling=3;police.want(2,me)}
+      if(done.goal==='pickup'){this.bagAt=undefined;police.ceiling=3;/* Time to reach the car and pull away. */police.want(2,me,6)}
       if(done.goal==='meet'&&this.friend){this.friend.post.yaw=-.4;this.chatting=true}
     }
     if(mission.status==='passed'&&!this.view.speaking||mission.status==='failed')this.finish()
@@ -385,6 +385,9 @@ export class Story{
     this.go({...at,yaw:Math.atan2(a.x-at.x,a.z-at.z)})
     // Only once the player is out of it can the car be put back.
     if(this.loot&&!this.loot.motor.seated)this.park(this.loot.motor,this.onStreet(a,this.loot.motor));else this.provide(this.onStreet(a))
+    // The other car, wedged where the last try ended, would be the nearer one.
+    const spare=this.loot&&this.car?.motor
+    if(spare&&!spare.seated&&Math.hypot(spare.x-a.x,spare.z-a.z)<45)this.park(spare,this.onStreet(a,spare))
   }
   restart(){
     this.arena=undefined

@@ -115,6 +115,8 @@ export class StreetDrive {
     this.yielding=mode==='crush'||this.compliant
     this.sprung=mode==='sprung'||this.yielding
   }
+  /** Ticks during which the car has driven without getting anywhere. */
+  private held=0
   private scrape(b:AxleBody,yaw:number,dx:number,dz:number,actual:{x:number;z:number;normalLoss:number;turnBlocked?:boolean}){
     b.normalImpulse=0
     const ox=actual.x-dx,oz=actual.z-dz,len=Math.hypot(ox,oz)
@@ -216,6 +218,10 @@ export class StreetDrive {
     if(!actual.turnBlocked)m.yaw=wrap(m.yaw+turn)
     b.rollWheels(along,side,actual.turnBlocked?0:turn,!!cmd.handbrake)
     m.distance+=along
+    // Held fast with the wheels turning, whatever holds it: speed that never
+    // became movement must not build up and fire the car off once it is free.
+    this.held=racing&&step>.001&&along<step*.1?this.held+1:0
+    if(this.held>9){b.u=Math.max(0,along/dt);b.v=side/dt}
     if(b.cage?.frameImpulse)b.normalImpulse=b.cage.frameImpulse
     if(this.inertia&&this.exchange?.recovering){
       const powered=!m.limping&&!actual.turnBlocked&&!b.cage?.loading&&!request.handbrake&&
