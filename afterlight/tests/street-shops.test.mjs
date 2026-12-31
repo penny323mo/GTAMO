@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {shopAt,variety} from '../src/city/trades.ts'
 import {Batch} from '../src/city/architecture.ts'
-import {emitFront,emitReturn} from '../src/city/shop-fronts.ts'
+import {backOf,emitFront,emitReturn} from '../src/city/shop-fronts.ts'
 import {StockFaces} from '../src/city/shop-stock.ts'
 import {createFootprintBlock} from '../src/city/footprint.ts'
 test('no shop name comes back within 120 metres, and a place keeps its shop',()=>{
@@ -58,4 +58,11 @@ test('walls between shops come in sixteen kinds and no two that touch are alike'
  }
  assert.equal(seen.size,16,[...seen].join());assert.equal(pairs,120)
  const wide=kinds({x:40,z:9,yaw:0,seed:4},-4.5,4.5);assert.ok(wide.length===3&&new Set(wide).size===3)
+})
+test('the same wall seldom comes back within twenty five metres',()=>{
+ let near=0,same=0;for(const yaw of [0,.42,1.3,1.57,2.1])for(let a=0;a<40;a++)for(let b=1;b<4;b++){
+  const at=k=>backOf({x:a*13.7+Math.cos(yaw)*k*7.3,z:a*5.9-Math.sin(yaw)*k*7.3,yaw},3)
+  near++;if(at(0)===at(b))same++
+ }
+ assert.ok(same/near<.11,'repeats '+same/near)
 })

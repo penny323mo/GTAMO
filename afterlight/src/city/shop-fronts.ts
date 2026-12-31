@@ -185,8 +185,8 @@ function furnish(b:Batch,trade:Trade,L:number,R:number,inner:number,glass:number
  * of them to each side of a shop, so no two that touch are alike. */
 export function backOf(p:{x:number;z:number;yaw:number},along:number){
   const x=p.x+along*Math.cos(p.yaw),z=p.z-along*Math.sin(p.yaw)
-  let n=Math.imul(Math.floor(x/3)*73856093^Math.floor(z/3)*19349663,0x2c1b3c6d);n=Math.imul(n^(n>>>13),0x297a2d39);n^=n>>>16
-  return (n>>>5&7)*2+(along>0?1:0)
+  // Stepping through the eight in turn halves the repeats a random pick gives within a stone's throw.
+  return ((Math.floor(x/2.5)*2+Math.floor(z/2.5))%8+8)%8*2+(along>0?1:0)
 }
 export function emitReturn(p:{x:number;z:number;yaw:number;seed:number},l:number,r:number,b:Batch,detail:Detail,stock?:StockFaces){
   const w=r-l,seed=Math.abs(p.seed),old=seed%3===0,x=(l+r)/2
