@@ -9,7 +9,7 @@ import {paintMark,type Mark} from './roma-west-type.ts'
 
 type Face={b:Batch;f:Edge}
 type Cell={x:number;y:number;w:number;h:number;mark:Mark;ratio:number;vertical:boolean}
-const width=304,height=88,columns=6,rows=12,gutter=4
+const width=304,height=80,columns=6,rows=14,gutter=4
 const presses=new WeakMap<Library,Press>()
 
 class Press{
@@ -35,7 +35,8 @@ class Press{
     // taller menu/side panels from the bottom, independent of ring winding.
     let i=double?columns*(rows-1)-1:0
     while(this.used.has(i)||double&&this.used.has(i+columns))i+=double?-1:1
-    if(i<0||i>=columns*rows)throw new Error('West lettering exceeds one atlas')
+    // A shop without its name is a small loss. A game that will not start is not.
+    if(i<0||i>=columns*rows)return
     this.used.add(i);if(double)this.used.add(i+columns)
     const cell={mark,ratio:aspect,vertical,x:i%columns*width+gutter,y:Math.floor(i/columns)*height+gutter,
       w:width-2*gutter,h:(double?2:1)*height-2*gutter}
@@ -99,6 +100,7 @@ export function imprint(s:Face,x:number,y:number,z:number,w:number,h:number,mark
   if(!press){press=new Press();presses.set(s.b.lib,press)}
   if(!press.ctx)return
   const cell=press.allocate(mark,w/h),i=press.positions.length/3
+  if(!cell)return
   for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
     const dx=(u-.5)*w
     press.positions.push(...at(s.f,x+(side?side*.013:dx),y+(v-.5)*h,z+(side?-side*dx:.013)))

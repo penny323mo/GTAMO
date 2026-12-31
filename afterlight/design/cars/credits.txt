@@ -1,0 +1,6 @@
+--- Street saloon · aiSim Archer · Mozilla Public License 2.0 ---
+Original model: aiSim Archer, an invented vehicle, from the ASAM OpenMATERIAL 3D examples.
+https://github.com/asam-ev/OpenMATERIAL-3D/tree/main/examples/external_examples/aiSimArcher
+Covered file here: assets/sedan.bin. It was made from aisim_archer.gltf by reducing it to three levels of detail.
+Source form: the original files at the address above, and the script afterlight/tools/cars/sedan.py in
+https://github.com/penny323mo/GTAMO which makes the reduced file from them.

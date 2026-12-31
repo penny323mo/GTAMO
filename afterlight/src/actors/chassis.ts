@@ -5,7 +5,7 @@ import { mounts } from './mounts.ts'
 import { Surface, type Point } from './mesh.ts'
 
 export type VehicleKind = 'car' | 'bike' | 'bus'
-export type VehicleState = { ride?: AxleBody, distance: number, steer: number, damage?: number, lights?: boolean, door?: number }
+export type VehicleState = { ride?: AxleBody, distance: number, steer: number, damage?: number, lights?: boolean, door?: number, left?: boolean }
 
 export const rubber = 0x181d25, trim = 0x29313d, chrome = 0xabbec6, alloy = 0x697d8b
 export const lens = 0xd0ecfe, stop = 0xfc3f24, amber = 0xff9825, glass = 0x54819a
@@ -24,6 +24,7 @@ export const designs = {
   bus: { radius: .425, halfTrack: .995, tyreWidth: .308, front: 2.667, rear: -2.465, hinge: [1.17, .36, 3.79], nose: 4.04, colour: 0x28817b }
 } as const
 
+export const twoDoors = { on: false }
 export function chassis(kind: VehicleKind) {
   const d = designs[kind]
   const bones: Bone[] = []
@@ -48,6 +49,7 @@ export function chassis(kind: VehicleKind) {
       wheels.push({ yaw, spin, point, side, front, index: bones.indexOf(spin) })
     }
   }
+  // The modelled saloon opens on both sides. Its second leaf comes last, so no other joint moves.
   const mount = mounts[kind]
   const steering = add('steering', root, mount.pivot)
   const steeringIndex = bones.indexOf(steering)
@@ -57,11 +59,13 @@ export function chassis(kind: VehicleKind) {
     control.position.set(mount.reach[0]*s, mount.reach[1], mount.reach[2])
     steering.add(control)
   }
+  const left = kind === 'car' && twoDoors.on ? add('door.L', root, [-d.hinge[0],d.hinge[1],d.hinge[2]]) : undefined
+  const leftIndex = left ? bones.indexOf(left) : 0
   const seat = new Group()
   seat.name = 'driver-seat'
   if(kind==='car')seat.userData.hingedSaloon=true
   seat.position.set(...mount.seat)
-  return { root, door, nose, bones, wheels, d, steering, steeringIndex, seat }
+  return { root, door, left, leftIndex, nose, bones, wheels, d, steering, steeringIndex, seat }
 }
 export type Chassis = ReturnType<typeof chassis>
 export type Assembly = { body: Surface, lamps: Surface, windows: Surface, rig: Chassis, paint: number, style?: CarStyle }

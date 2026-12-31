@@ -1,4 +1,4 @@
-import { type BufferGeometry, DoubleSide, Group, MeshBasicMaterial, MeshStandardMaterial, Skeleton, SkinnedMesh, Sphere, Vector3 } from 'three'
+import { type BufferGeometry, type Camera, DoubleSide, FrontSide, Group, MeshBasicMaterial, MeshStandardMaterial, Skeleton, SkinnedMesh, Sphere, Vector3 } from 'three'
 import { chassis, designs, wheelGeometry, type Assembly, type Chassis, type VehicleKind, type VehicleState } from './chassis.ts'
 import type { CrushPulse } from '../sim/sprung-mass.ts'
 import { steerControl } from './mounts.ts'
@@ -9,8 +9,21 @@ import { saloon } from './saloon.ts'
 import { dent } from './dent.ts'
 import { mirror } from '../render/reflections.ts'
 import type { CarStyle } from './car-styles.ts'
+import { finishPicture, sedan, sedanReady } from './sedan.ts'
 
-function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number, style: CarStyle) {
+/** Beyond this many metres a car is drawn from its lighter copy. */
+const close = 17
+type Shape = { body: BufferGeometry, windows: BufferGeometry, lamps: BufferGeometry }
+
+function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number, style: CarStyle, blank: boolean) {
+  if (kind === 'car' && sedanReady()) {
+    const near = sedan(0, rig, paint, style, blank), far = sedan(1, rig, paint, style, blank)
+    const picture = finishPicture()
+    const finish = new MeshStandardMaterial({ vertexColors:true, roughness:1, metalness:1, roughnessMap:picture, metalnessMap:picture })
+    const glazing = new MeshStandardMaterial({ vertexColors:true, roughness:.06, metalness:.2, transparent:true, opacity:.6, depthWrite:false, side:FrontSide })
+    if (mirror.map) finish.envMap = glazing.envMap = mirror.map
+    return { ...near, far: far as Shape | undefined, finish, glazing, users: 0 }
+  }
   const parts: Assembly = { body: new Surface(), windows: new Surface(), lamps: new Surface(), rig, paint, style }
   wheelGeometry(parts)
   if (kind === 'car') saloon(parts)
@@ -29,17 +42,18 @@ function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number, style: Car
     finish.envMap = glazing.envMap = mirror.map
     finish.roughness = .3; glazing.roughness = .1
   }
-  return { body, windows, lamps, finish, glazing, users: 0 }
+  return { body, windows, lamps, far: undefined as Shape | undefined, finish, glazing, users: 0 }
 }
+const eye = new Vector3()
 const stock = new Map<string, ReturnType<typeof buildVehicle>>()
 
-export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle = 'saloon') {
+export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle = 'saloon', blank = false) {
   const root = new Group()
   root.name = kind
   const paint = color ?? designs[kind].colour
   const rig = chassis(kind)
-  const key = kind + '-' + style + '-' + paint.toString(16)
-  const model = stock.get(key) ?? buildVehicle(kind, rig, paint, style)
+  const key = kind + '-' + style + '-' + paint.toString(16) + (blank ? '-blank' : '')
+  const model = stock.get(key) ?? buildVehicle(kind, rig, paint, style, blank)
   stock.set(key, model)
   model.users++
   const body = new SkinnedMesh(model.body, model.finish)
@@ -58,7 +72,19 @@ export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle
   for (const skin of [glazing, lamps]) skin.bind(skeleton, body.bindMatrix)
   const clip = new Sphere(new Vector3(0, rig.d.radius * 2, 0), kind === 'bus' ? 5.95 : kind === 'bike' ? 1.57 : 2.95)
   for (const skin of [body, glazing, lamps]) skin.boundingSphere = clip.clone()
-  let disposed = false
+  let disposed = false, light = false, away = false
+  const level = (far: boolean) => {
+    const shape = far && model.far ? model.far : model
+    light = far; body.geometry = shape.body; glazing.geometry = shape.windows; lamps.geometry = shape.lamps
+  }
+  if (model.far) {
+    body.onBeforeRender = (_renderer, _scene, camera: Camera & { isPerspectiveCamera?: boolean }) => {
+      if (!camera.isPerspectiveCamera) return
+      const d = root.position.distanceToSquared(eye.setFromMatrixPosition(camera.matrixWorld))
+      away = d > (light ? close - 2 : close) ** 2
+    }
+    level(true); away = true
+  }
   const owned = new Set<BufferGeometry>()
   let previous = 0, depth = 0, twist = 0
   let strike: { pulse: CrushPulse, from: number, turn: number, end: number, bias: number } | undefined
@@ -67,10 +93,12 @@ export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle
     seat: rig.seat,
     /** A blow in the vehicle's own axes: point, inward direction and depth in metres. */
     crush(x: number, y: number, z: number, dx: number, dz: number, depth: number) {
+      if (light && !disposed) level(false)
       if (!disposed) dent([body, glazing, lamps], owned, x, y, z, dx, dz, depth)
     },
     pose(state: VehicleState) {
       if (disposed) return
+      if (away !== light && !owned.size) level(away)
       const spin = state.distance / rig.d.radius % (Math.PI * 2)
       const yaw = Math.max(-.67, Math.min(.67, state.steer))
       steerControl(kind, yaw, rig.steering.quaternion)
@@ -85,7 +113,10 @@ export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle
         }
         wheel.spin.rotation.x = spin
       }
-      if (kind === 'car') rig.door.rotation.y = 1.14 * open
+      if (kind === 'car') {
+        rig.door.rotation.y = 1.14 * (state.left ? 0 : open)
+        if (rig.left) rig.left.rotation.y = state.left ? -1.14 * open : 0
+      }
       if (kind === 'bus') {
         rig.door.position.x = rig.d.hinge[0] + .105 * Math.min(1, open * 4)
         rig.door.position.z = rig.d.hinge[2] - 1.034 * Math.max(0, (open-.25)/.75)
@@ -106,10 +137,10 @@ export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle
       rig.nose.position.z = rig.d.nose - .16 * depth
       rig.nose.scale.z = 1 - .22 * depth
       if (mirror.map) {
-        model.finish.envMapIntensity = state.lights ? .3 : 1.15
+        model.finish.envMapIntensity = state.lights ? .3 : model.far ? .85 : 1.15
         model.glazing.envMapIntensity = state.lights ? .35 : 1.5
       }
-      lamps.material.color.setScalar(state.lights ? 1.66 : .3)
+      lamps.material.color.setScalar(state.lights ? 1.66 : model.far ? .62 : .3)
     },
     dispose() {
       if (disposed) return
@@ -123,6 +154,8 @@ export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle
       model.body.dispose()
       model.windows.dispose()
       model.lamps.dispose()
+      if (model.far) for (const g of Object.values(model.far)) g.dispose()
+      model.finish.roughnessMap?.dispose()
       model.finish.dispose()
       model.glazing.dispose()
     }

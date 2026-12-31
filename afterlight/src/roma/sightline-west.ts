@@ -1,7 +1,9 @@
 import type {Group} from 'three'
 import type {Building} from '../world/types.ts'
-import {finishInk} from './roma-west-ink.ts'
-import {finishRooms} from './west-panes.ts'
+import {finishInk,imprint} from './roma-west-ink.ts'
+import {finishRooms,room} from './west-panes.ts'
+import {aqua,gold,type Mark} from './roma-west-type.ts'
+import type {RoomKind} from './shop-rooms.ts'
 import {westGarden} from './roma-west-garden.ts'
 import {westCorners} from './roma-west-corners.ts'
 import {edges,layer} from './sightline-kit.ts'
@@ -14,7 +16,22 @@ const stone=0x918c83,iron=0x565753,offWhite=0xd7d5c8
 const front=(f:Edge)=>f.v<-.85 && f.x> -20
 const alongStreet=(f:Edge,pink:boolean)=>pink?f.u<-.85&&f.z<11:f.u>.85&&f.z> -19
 
-function shop(b:Batch,d:Batch,f:Edge,pink:boolean){
+// Invented tenants for the long side elevations, each with the goods its name promises.
+const tenants:readonly (readonly [RoomKind,Mark])[]=[
+  ['books',{zh:'滿月書店',pt:'LIVRARIA LUA CHEIA'}],
+  ['cafe',{zh:'晨光咖啡',pt:'CAFÉ AURORA',ink:gold}],
+  ['travel',{zh:'海風旅遊',pt:'VIAGENS BRISA',ink:aqua}],
+  ['flowers',{zh:'小島花藝',pt:'FLORES DA ILHA'}],
+  ['tea',{zh:'松風茶行',pt:'CHÁ DO PINHAL',ink:gold}],
+  ['tailor',{zh:'四季洋服',pt:'ALFAIATE QUATRO ESTAÇÕES'}],
+  ['optician',{zh:'白鴿眼鏡',pt:'ÓPTICA POMBA BRANCA',ink:aqua}],
+  ['music',{zh:'潮聲琴行',pt:'MÚSICA DA MARÉ'}],
+  ['photo',{zh:'星光攝影',pt:'FOTO ESTRELA',ink:gold}],
+  ['estate',{zh:'雲岸置業',pt:'IMÓVEIS NUVEM',ink:aqua}],
+]
+const awnings=[0x8c3b34,0x2f5d63,0x5a4a72,0x8a6a2f,0x35597f,0x4f6b3f]
+
+function shop(b:Batch,d:Batch,f:Edge,pink:boolean,tenanted:boolean){
   if(f.l<1)return
   const width=f.l,mid=width/2
   const inner=alongStreet(f,pink)
@@ -33,7 +50,8 @@ function shop(b:Batch,d:Batch,f:Edge,pink:boolean){
     const cornerShop=pink&&nearCorner
     const sign=!pink&&nearCorner
     const dark=cornerShop?0x201e22:j%3===0?0x273438:0x273536
-    const fascia=sign?0xaca0b3:cornerShop?0x352d2f:[0x846157,0x575d62,0x8b8b7a,0x4c7873,0x82625b][j%5]
+    const trading=tenanted&&major&&!cornerShop,n0=j+(pink?0:6)+(inner?3:0)
+    const fascia=trading?awnings[n0%6]!:sign?0xaca0b3:cornerShop?0x352d2f:[0x846157,0x575d62,0x8b8b7a,0x4c7873,0x82625b][j%5]
     b.panel(f,a,2.37,.207,opening,4.19,.091,dark,major?'shop':'window')
     if(major){
       const warm=j%3!==1
@@ -62,7 +80,12 @@ function shop(b:Batch,d:Batch,f:Edge,pink:boolean){
     }else{
       b.panel(f,a,3.43,.66,opening+.22,.097,1.01,sign?0x645578:0x696a61,'alloy')
       d.panel(f,a,3.36,.967,opening-.22,.055,.086,0xe6d7ae,'lit')
-      if(j%3===1)for(let k=0;k<9;k++)d.panel(f,a,1.39+k*.182,.274,opening-.13,.165,.095,0x777e75,'alloy')
+      if(j%3===1&&!trading)for(let k=0;k<9;k++)d.panel(f,a,1.39+k*.182,.274,opening-.13,.165,.095,0x777e75,'alloy')
+    }
+    if(trading){
+      const [kind,mark]=tenants[n0%tenants.length]!
+      room({b,f},a,opening-.02,.38,3.37,.253,kind)
+      imprint({b,f},a,4.27,.56,Math.min(opening-.3,2.9),.8,mark)
     }
     if(sign){
       d.panel(f,a,3.735,.568,opening-.2,.076,.04,0x524359)
@@ -181,10 +204,13 @@ export function west(parent:Group,lib:Library,data:Inventory,pink:boolean){
   const b=lib.batch(group,'residences'),detail=lib.batch(group,'residences',[-20,pink?19:-24,105])
   const corners=westCorners(b,detail,pink),garden=westGarden(b,pink,base,tower)
   const top=base?.height??(pink?13.6:13.5)
+  // Shops only move in where the block stands at its surveyed corner.
+  const [cx,cz]=pink?[-15.3,8.3]:[-13.7,-16.3]
+  const tenanted=typeof document!=='undefined'&&!!base?.points.some(([x,z])=>Math.hypot(x-cx!,z-cz!)<1)
   if(base){
     if(garden)garden.platform(top)
     else b.polygon(base.points,4.58,top,pink?0xb7a393:0xada58c)
-    for(const f of edges(base.points))if(!corners.shop(f)&&!garden?.baseFront(f))shop(b,detail,f,pink)
+    for(const f of edges(base.points))if(!corners.shop(f)&&!garden?.baseFront(f))shop(b,detail,f,pink,tenanted)
   }
   for(const id of homes){
     const home=data.get(id)

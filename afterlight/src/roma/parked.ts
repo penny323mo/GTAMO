@@ -5,6 +5,8 @@ import {
 } from 'three'
 import {impactBodies} from '../sim/parking-impact.ts'
 import {accessible,curbTarget,dimensions,heading,variant,type CurbTarget,type CurbRecord} from './curb-access.ts'
+import {parkedSedan,sedanReady} from '../actors/sedan.ts'
+import {sedanDrive} from './sedan-drive.ts'
 import {dentedPanels} from './curb-forms.ts'
 import {driveForms} from './curb-prefabs.ts'
 import {driveModel,validPose,type CurbDrive,type CurbPose} from './curb-drive.ts'
@@ -126,18 +128,24 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
     buckets.push(b);root.add(mesh)
     return b
  }
+ const modelled=sedanReady()
+ const drive=(target:CurbTarget,...rest:[Parameters<typeof driveModel>[3]?,Parameters<typeof driveModel>[4]?])=>
+   modelled&&target.kind==='car'?sedanDrive(target,f.ink,marks.geometry):driveModel(target,f,marks.geometry,...rest)
  const prototype=(kind:VehicleKind,style:number,q:Quality)=>{
    const key=kind+'.'+style+'.'+q
    const existing=catalogue.get(key)
    if(existing)return existing
+   const own=modelled&&kind==='car'
    const g=new Loft(q)
-   if(kind==='scooter')scooter(g,style)
-   else fourWheeler(g,kind==='van',style)
-   holders(g,kind)
+   if(!own){
+     if(kind==='scooter')scooter(g,style)
+     else fourWheeler(g,kind==='van',style)
+     holders(g,kind)
+   }
    // Both saloons share the two lower tiers. Other batches have a fixed
    // membership regardless of position, boarding or camera distance.
-   const size=placements.filter(p=>p.kind===kind&&(kind==='car'&&q<2||variant(p)===style)).length
-   const parts=g.finish(),summary:Bucket[]=[]
+   const size=placements.filter(p=>p.kind===kind&&(kind==='car'&&q<2&&!own||variant(p)===style)).length
+   const parts=own?parkedSedan(q,style?'hatch':'saloon'):g.finish(),summary:Bucket[]=[]
    for(const k of sectors){
      const geometry=parts[k]
      if(!geometry)continue
@@ -164,7 +172,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    const contact=matrix.clone().scale(new Vector3(width*1.47,1,depth*1.18))
    contact.elements[13]=y+.011
    const v=variant(p)
-   const levels=([0,1,2] as const).map(q=>prototype(kind,kind==='car'&&q<2?0:v,q))
+   const levels=([0,1,2] as const).map(q=>prototype(kind,kind==='car'&&q<2&&!modelled?0:v,q))
    return {vehicle:{...p},damage:0,solid,color,matrix,paint,bars,contact,levels,tier:-2,ink:0}
  })
  // Keep a displaced vehicle in its original ownership record. Its door,
@@ -199,7 +207,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    if(disposed)return
    if(!sample){
      const car=rides.find(r=>r.vehicle.kind==='car')
-     if(car)sample=driveModel(curbTarget(car),f,marks.geometry)
+     if(car)sample=drive(curbTarget(car))
    }
    if(door)sample?.primeDoor()
    return sample?.root
@@ -220,7 +228,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    const r=rides.find(item=>item.vehicle.seed===seed)
    if(!r)return
    const target=curbTarget(r,last?.seed===seed?last.distance:0,last?.seed===seed?last.door:undefined)
-   active=driveModel(target,f,marks.geometry,sample?.geometryOf,sample?.buffers)
+   active=drive(target,sample?.geometryOf,sample?.buffers)
    if(r.support)resume(active,r.support)
    selected=r;last=undefined
    r.tier=-1;r.ink=0

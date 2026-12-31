@@ -179,3 +179,5 @@ R30 相同 105 次輸入，第二名對手由只中首腳變為 11.283、12.717�
 - 2027-01-01 羅馬街西段約二十間空玻璃舖裝返有貨有燈嘅舖面，14 款，隔籬舖唔重複。
 - 2027-01-01 羅馬街樹冠改柔光、葉細一半、日光透葉。
 - 2027-01-01 花店、鞋、時裝、電器嘅貨重畫；草地加石邊同草尖。
+
+2027-01-01: independent review 15 of the streets: 64 (59 to 69), the same as review 14, taken before the new cars. One of its sixteen pictures was shot from inside a building by mistake and lowered the score. Weakest: vehicles 52, trees 58, crowd 62. Since then all cars share a modelled body. Next: parked vans on the same body, crowd, trees, then review 16.

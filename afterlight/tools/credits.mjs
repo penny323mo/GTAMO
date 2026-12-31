@@ -31,6 +31,7 @@ credit+='https://creativecommons.org/publicdomain/zero/1.0/\n'
 credit+='\n'+await readFile('design/hero/motion-credits.txt','utf8')
 credit+='\n--- Microsoft Rocketbox Avatar Library · MIT License ---\n'+await readFile('design/people/rocketbox-mit.txt','utf8')
 credit+='\n'+await readFile('design/people/action-credits.txt','utf8')
+credit+='\n'+await readFile('design/cars/credits.txt','utf8')+'\n'+await readFile('design/cars/mpl-2.0.txt','utf8')
 credit+='\n'+await readFile('design/sound/credits.txt','utf8')
 credit+='\n'+await readFile('design/landmarks/credits.txt','utf8')
 credit+='\n--- Basis Universal transcoder, Binomial LLC ---\nhttps://github.com/BinomialLLC/basis_universal\n'
