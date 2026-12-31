@@ -164,3 +164,4 @@ footer{font:11px/1.5 system-ui;color:#a4b6c6}
 }
 @media(max-width:359px){#cash,.location-mark{display:none}#touch .evade{bottom:calc(var(--b) + 120px);right:calc(var(--r) + 71px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.menuVersion[data-light]:after{content:' · ' attr(data-light)}

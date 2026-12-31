@@ -73,7 +73,8 @@ export function optionsDialog(current:Options,apply:(value:Options,stored:boolea
 }
 
 type Journey={start?:Walk;fresh:boolean;options:Options}
-export function chooseJourney(receipt:StreetReceipt,shared?:Walk):Promise<Journey>{
+/** again: the page had to be opened anew for the picture. Go straight back in. */
+export function chooseJourney(receipt:StreetReceipt,shared?:Walk,again?:{start?:string;fresh:boolean}):Promise<Journey>{
   const menu=el('titleMenu'),selector=el('journeySelect'),home=el('loading')
   const message=el('menuMessage'),resume=button('continueGame'),visit=button('visitGame'),begin=button('newGame')
   const previous=resumeAt(receipt,started()),available=['new','loaded'].includes(receipt.status)
@@ -150,5 +151,10 @@ export function chooseJourney(receipt:StreetReceipt,shared?:Walk):Promise<Journe
     ;(shared?visit:previous?resume:begin).classList.add('featured')
     begin.disabled=false
     menu.setAttribute('aria-busy','false')
+    if(again){
+      const from=again.start?walks.map(journeyStart).find(w=>w.id===again.start):undefined
+      if(again.fresh&&from)enter(from,true)
+      else if(shared||previous)enter(shared??previous)
+    }
   })
 }

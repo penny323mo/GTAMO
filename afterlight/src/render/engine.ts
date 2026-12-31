@@ -5,6 +5,7 @@ import {viewBatches} from './view-batches.ts'
 import {installDrawRanges} from './draw-ranges.ts'
 import {openFinish,type Finish} from './finish.ts'
 import {FrameBudget,touchDisplay} from './frame-budget.ts'
+import {densest,type Relief} from './rescue.ts'
 
 // Resizing invalidates the drawing buffer. Coalesce toolbar, viewport and
 // observer notifications until the paused street owns the canvas again.
@@ -26,20 +27,26 @@ export function pausedFrame(){
   }
 }
 
-export async function display(canvas:HTMLCanvasElement){
+/** lost is told when the graphics device goes away. Nothing is drawn after that. */
+export async function display(canvas:HTMLCanvasElement,light:Relief=0,lost?:(why:string)=>void){
   const request=new URLSearchParams(location.search).get('renderer')
   let renderer:WebGLRenderer|WebGPURenderer
   const camera=new PerspectiveCamera(60,1,.055,6200)
   let backend='WebGL2',ranges:ReturnType<typeof installDrawRanges>
-  if(request!=='webgl' && 'gpu' in navigator){
+  if(request!=='webgl' && !light && 'gpu' in navigator){
     const {WebGPURenderer,TSL}=await import('three/webgpu')
     rearScreen(camera,TSL)
     const gpu=new WebGPURenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
+    if(lost){
+      const told=gpu.onDeviceLost.bind(gpu)
+      gpu.onDeviceLost=info=>{told(info);lost([info.api,info.reason,info.message].filter(Boolean).join(' · '))}
+    }
     await gpu.init()
     renderer=gpu
     if(new URLSearchParams(location.search).get('ranges')!=='0')ranges=installDrawRanges(gpu)
     backend=(gpu.backend as unknown as {isWebGPUBackend?:boolean}).isWebGPUBackend?'WebGPU':'WebGL2'
   }else renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
+  if(lost&&backend==='WebGL2')canvas.addEventListener('webglcontextlost',()=>lost('WebGL · context lost'),{once:true})
   renderer.outputColorSpace=SRGBColorSpace
   renderer.toneMapping=ACESFilmicToneMapping
   renderer.toneMappingExposure=1.08
@@ -62,7 +69,7 @@ export async function display(canvas:HTMLCanvasElement){
     renderer.setDrawingBufferSize(w,h,ratio)
   }
   const resize=()=>{
-    budget.configure(devicePixelRatio,touchDisplay(),automatic)
+    budget.configure(Math.min(devicePixelRatio,densest[light]),touchDisplay(),automatic)
     fit()
   }
   function setAutomatic(value:boolean){

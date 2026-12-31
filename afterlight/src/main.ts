@@ -82,6 +82,7 @@ import {serviceBay} from './life/garage.ts'
 import {Stream,type MapData,type View} from './world/stream.ts'
 import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
 import {type Point} from './world/types.ts'
+import {BlackWatch,comeBack,lighten,relief,reliefReason,returning} from './render/rescue.ts'
 
 const params=new URLSearchParams(location.search)
 const profile=streetProfile(params,import.meta.env.GTAMO_RECOVERY===true,import.meta.env.GTAMO_PAGES===true)
@@ -137,6 +138,35 @@ function fail(e:unknown){
   el('launchInfo').hidden=false
   el('progress').textContent='未能啟動遊戲。'+(e instanceof Error?e.message:String(e))
   el('retry').hidden=false
+}
+// The picture went away. Without this the street stays black behind the buttons.
+const release=import.meta.env.VITE_UPDATE_ISO as string
+const reopened=lab||params.has('view')?undefined:returning()
+let journey:{start?:string;fresh:boolean}|undefined,seen=-Infinity,leaving=false
+document.addEventListener('visibilitychange',()=>{seen=performance.now()})
+window.addEventListener('pagehide',()=>{leaving=true})
+window.addEventListener('pageshow',e=>{if(e.persisted)leaving=false})
+function pictureLost(why:string){
+  if(leaving)return
+  leaving=true
+  const away=document.hidden||performance.now()-seen<4000
+  if(!lighten(release,why,away)){
+    fail(new Error('部機嘅圖像資源唔夠，畫唔到條街。請關閉其他分頁再試。（'+why.slice(0,80)+'）'))
+    return
+  }
+  if(journey)comeBack(journey)
+  const again=()=>{
+    const go=()=>location.reload()
+    // Money and the place reached first, but never wait long for them.
+    void Promise.race([Promise.resolve(save?.flush()).catch(()=>{}),new Promise(ok=>setTimeout(ok,500))]).then(go)
+  }
+  if(document.hidden)document.addEventListener('visibilitychange',again,{once:true})
+  else again()
+}
+// Say so where the version is shown: the reason is what a report needs.
+if(!lab&&relief(release)){
+  el('titleVersion').dataset.light='輕量畫面 '+relief(release)
+  el('pauseVersion').dataset.light='輕量畫面 '+relief(release)+' · '+(reliefReason(release)??'')
 }
 const retry=el<HTMLButtonElement>('retry')
 retry.onclick=()=>{
@@ -706,6 +736,7 @@ class Game {
     this.life?.crashes.push({x:box.x,y:m.y+.7,z:box.z,nx:-Math.sin(yaw),nz:-Math.cos(yaw),closing:Math.abs(m.speed),kind:'bike',carId:-1,vx:0,vz:0})
   }
   private kerbRise=0
+  private readonly watch=new BlackWatch()
   private poseWalker=()=>{
     if(this.drive)return
     const p=this.player,root=this.hero.root
@@ -852,6 +883,7 @@ class Game {
       return
     }
     this.view.paint()
+    if(!lab&&this.watch.step(this.view.renderer.domElement))pictureLost(this.view.backend+' · black picture')
     if(!driving&&!this.talkCamera.active)ctrl.visibleYaw=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
     this.frames++
     if(this.frames===1){
@@ -983,7 +1015,8 @@ async function boot(){
   const portraitFirst=entry==='lead'||entry==='create'
   let fresh=false
   if(!portraitFirst&&save){
-    const choice=await chooseJourney(await save.load(),shared)
+    const choice=await chooseJourney(await save.load(),shared,reopened)
+    journey={fresh:choice.fresh,...(choice.start?{start:choice.start.id}:{})}
     preferences=choice.options;fresh=choice.fresh;start=choice.start
     showDestination(start)
   }else{
@@ -993,7 +1026,7 @@ async function boot(){
     if(portraitFirst)el('progress').textContent='正在準備角色…'
   }
   function loadView(){
-    return opening.wait('renderer',display(el<HTMLCanvasElement>('world'))).then(assets.keep)
+    return opening.wait('renderer',display(el<HTMLCanvasElement>('world'),lab?0:relief(release),lab?undefined:pictureLost)).then(assets.keep)
   }
   // The character editor still works on the earlier dressed model.
   const former=portraitFirst||params.has('figure')
@@ -1030,7 +1063,11 @@ async function boot(){
     const session=save&&receipt?new StreetSession(save,first??receipt.progress):undefined
     assets.transfer(new Game(view,kernel,stream,data,materials,hero,trees,session,frontages))
     // A cancelled menu or a rejected model load must never replace the prior slot.
+    // From the first picture on, the saved place is the way back.
+    const entered=()=>{if(journey&&session)journey={fresh:false}}
+    afterRender=entered
     if(save&&save.enabled&&first)afterRender=()=>{
+      entered()
       if(first.stop==='roma'&&save.status==='new')rememberRoma()
       else void save.save(first)
     }
