@@ -69,7 +69,7 @@ export class Story{
       damage:car=>life.damageTo(car.id),
       ram:(car,nx,nz)=>{const d=game.drive;if(d)life.strike(d,car,nx,nz)}
     }
-    this.police=new Police(street);this.runner=new Getaway(street)
+    this.police=new Police(street);this.runner=new Getaway(street,true)
     this.runner.course=course
     this.beam=new Mesh(new CylinderGeometry(1.6,1.6,9,28,1,true),
       new MeshBasicMaterial({color:0xffb24a,transparent:true,opacity:.2,blending:AdditiveBlending,depthWrite:false,side:DoubleSide}))
@@ -423,7 +423,7 @@ export class Story{
     this.view.tick(dt)
     const {mission,police}=this,t=this.target,me=this.me,metres=t?Math.hypot(t.x-me.x,t.z-me.z):undefined
     const task=this.rest||mission.status==='passed'?'':mission.stage.goal==='deliver'&&police.stars?'先甩開警察，再去碼頭':mission.stage.task
-    this.view.show(task||police.stars?{task,metres:mission.stage.goal==='lose'?undefined:metres,stars:police.stars,lost:!police.seen,grip:police.grip,
+    this.view.show(task||police.stars?{task,metres:mission.stage.goal==='lose'?undefined:metres,stars:police.stars,lost:!police.seen,grip:police.grip,cooling:police.cooling,
       left:mission.status==='running'&&mission.stage.goal==='deliver'?mission.left:undefined}:undefined)
     this.view.point(t,camera,metres,this.mission.stage.goal==='fight')
     const place=mission.stage.at&&(mission.stage.goal==='reach'||mission.stage.goal==='deliver')&&t

@@ -9,6 +9,8 @@
 #quest .stars.lost svg.on{animation:searching 1s steps(2,jump-none) infinite}
 #quest .grip{width:120px;height:5px;border-radius:3px;background:#0b1420cc;overflow:hidden}
 #quest .grip i{display:block;height:100%;background:#ff5d4d;transform-origin:left}
+#quest .cooling{display:grid;justify-items:center;gap:4px;font:600 12px system-ui;text-shadow:0 1px 3px #000}
+#quest .cooling i{display:block;width:120px;height:5px;border-radius:3px;background:#7fc4ff}
 #quest .clock{font:700 18px/1 system-ui;font-variant-numeric:tabular-nums;color:#ffe9c2}
 #quest .clock.soon{color:#ff8b75}
 @keyframes searching{from{opacity:1}to{opacity:.25}}

@@ -27,6 +27,10 @@ export class Police{
   private calls=0
   private dispatch=0
   private next=1
+  /** Where and which way they last had word of the player. The search spreads from here. */
+  private readonly trail={x:0,y:0,z:0,yaw:0}
+  /** 0 to 1: how much of the search the player has sat out. */
+  get cooling(){return this.stars&&!this.busted?Math.min(1,this.hidden/this.patience):0}
   /** Seconds for which the first caller still describes the way taken. */
   private tip=0
   /** Whether any unit has set eyes on the player since the first call, and how
@@ -117,6 +121,7 @@ export class Police{
     // The first moments after the call, the position is known from the caller.
     this.orders.seen=seen
     this.tip-=dt
+    let known=true
     if(!this.met)this.calling+=dt
     if(seen){this.met=true;this.hidden=this.tip=0;Object.assign(this.orders.at,this.copy(me))}
     else if(this.tip>0||!this.met&&this.calling<48-14*this.mercy){
@@ -126,21 +131,25 @@ export class Police{
       const waiting=!this.cars.some(c=>!c.gone&&Math.hypot(c.x-me.x,c.z-me.z)<170)
       if(!waiting||this.calls>0)this.hidden+=dt
       this.orders.at.speed=0
+      known=this.hidden<(waiting?4:1.8)
       // They saw which way the car turned off.
-      if(this.hidden<(waiting?4:1.8))Object.assign(this.orders.at,this.copy(me))
+      if(known)Object.assign(this.orders.at,this.copy(me))
       const at=this.orders.at,near=this.cars.find(c=>!c.gone&&Math.hypot(c.x-at.x,c.z-at.z)<13)
       if(near){
-        // Nobody there. Try another corner in the direction of the escape.
-        const list=[...sim.corners(me,30,95)]
-        const p=list[(this.next++*7919)%Math.max(1,list.length)]
+        // Nobody there. They know where the player was and which way they went,
+        // not where they are now: try the corners ahead of that, further out as time goes by.
+        const t=this.trail,out=Math.min(1,this.hidden/this.patience),sx=Math.sin(t.yaw),sz=Math.cos(t.yaw)
+        const list=[...sim.corners(t,20,70+70*out)].map(p=>({p,score:((p.x-t.x)*sx+(p.z-t.z)*sz)/(Math.hypot(p.x-t.x,p.z-t.z)||1)})).sort((a,b)=>b.score-a.score)
+        const p=list[(this.next++*7919)%Math.max(1,Math.ceil(list.length*(.5+.5*out)))]?.p
         if(p)Object.assign(at,{x:p.x,z:p.z,driving:false})
       }
     }
+    if(known)Object.assign(this.trail,{x:me.x,y:me.y,z:me.z,yaw:me.yaw})
     if(this.hidden>this.patience){this.stars=0;this.calls=0;this.points=0;this.grip=0;return}
     this.box(dt,me)
     this.dispatch-=dt
     const live=this.cars.filter(c=>!c.wrecked)
-    if(this.dispatch<=0&&live.length<this.units&&(seen||this.hidden<this.patience*.7)){this.dispatch=this.send(sim,me,view)?3:.7}
+    if(this.dispatch<=0&&live.length<this.units&&(seen||this.hidden<this.patience*.7)){this.dispatch=this.send(sim,me,view,known?me:this.trail)?3:.7}
     for(const c of live)if(!c.parkedUp){
       const d=Math.hypot(c.x-me.x,c.z-me.z)
       // A unit left far behind, or wedged out of sight, hands over to another.
@@ -153,16 +162,18 @@ export class Police{
     const dx=p.x-me.x,dz=p.z-me.z
     return dx*Math.sin(view)+dz*Math.cos(view)>-2&&this.world.clear(me,p)
   }
-  private send(sim:Traffic,me:Suspect,view:number){
+  /** `to` is where they believe the player to be. */
+  private send(sim:Traffic,me:Suspect,view:number,to:Position&{y:number}=me){
     const ahead=me.driving&&me.speed>5?me.yaw:view
-    const list=[...sim.corners(me,78,135)].map(p=>{
-      const d=Math.hypot(p.x-me.x,p.z-me.z),front=((p.x-me.x)*Math.sin(ahead)+(p.z-me.z)*Math.cos(ahead))/d
+    const list=[...sim.corners(to,78,135)].map(p=>{
+      const d=Math.max(1,Math.hypot(p.x-me.x,p.z-me.z)),front=((p.x-me.x)*Math.sin(ahead)+(p.z-me.z)*Math.cos(ahead))/d
       const visible=front>.2&&this.world.clear(me,{...p,y:me.y})
-      return {p,score:d+(visible?500:0)+(me.driving?Math.max(0,front)*110:0)+(this.next*37+Math.round(p.x*3)&31)}
+      // Never out of thin air beside somebody who has given them the slip.
+      return {p,score:d+(visible||d<60?500:0)+(me.driving?Math.max(0,front)*110:0)+(this.next*37+Math.round(p.x*3)&31)}
     }).sort((a,b)=>a.score-b.score)
     for(const {p,score} of list.slice(0,12)){
       if(score>450||sim.cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<9))continue
-      const lane=sim.plan(p,me)
+      const lane=sim.plan(p,to)
       if(!lane||lane.metres<30||lane.metres>420)continue
       const car=new Patrol(30_000_000_000+this.next++,lane,this.orders)
       this.cars.push(car);sim.enter(car);this.calls++

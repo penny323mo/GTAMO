@@ -342,3 +342,31 @@ test('a getaway car jammed on the far side of the block gives up, and a ragged p
   for(;time<240&&run.nerve>0;time+=.25){run.car.x=time*12;run.car.z=0;run.step(.25,{x:time*12-160,y:0,z:0,yaw:0,speed:12,driving:true})}
   assert.ok(!run.lost&&time>150&&time<200,String(time))
 })
+
+test('in the story a robber followed from afar slows down but only stops for somebody close by',()=>{
+  const sim=grid(),me={x:120,y:0,z:118,yaw:0,speed:12,driving:true}
+  const run=new Getaway({traffic:sim,open:()=>true,clear:()=>false,damage:()=>0,ram(){}},true)
+  assert.ok(run.start(me));let t=0,fast=0,late=0
+  for(;t<260;t+=1/60){
+    const c=run.car;me.x=c.x+70;me.z=c.z
+    sim.step(1/60,{...me,x:-999,z:-999});run.step(1/60,me)
+    assert.ok(!run.stopped,'stopped with nobody near after '+t)
+    if(t<60)fast=Math.max(fast,c.speed);else if(t>230)late=Math.max(late,c.speed)
+  }
+  assert.ok(run.beat);assert.ok(late<fast*.75,late+' of '+fast)
+  for(t=0;t<20&&!run.stopped;t+=1/60){const c=run.car;me.x=c.x+9;me.z=c.z;sim.step(1/60,{...me,x:-999,z:-999});run.step(1/60,me)}
+  assert.ok(run.stopped,'caught, but drove on')
+})
+test('once out of sight the search goes by what the police last saw, not by where the player really is',()=>{
+  // Two players vanish at the same place and heading. Where each then hides must not steer the search.
+  const hunt=hide=>{
+    const sim=grid();let hidden=false
+    const p=force(sim,{clear:()=>!hidden}),me=suspect({driving:true,speed:12});p.want(2,me);run(sim,p,me,14,()=>p.seen)
+    hidden=true;run(sim,p,me,4.5)
+    const at={...me,...hide},goals=[];run(sim,p,at,9,()=>{goals.push(Math.round(p.orders.at.x)+','+Math.round(p.orders.at.z))})
+    return {goals:[...new Set(goals)],stars:p.stars,cooling:p.cooling}
+  }
+  const a=hunt({x:62,z:180}),b=hunt({x:180,z:62})
+  assert.deepEqual(a.goals,b.goals);assert.ok(a.goals.length>1,'nobody looked anywhere')
+  assert.ok(a.stars===0||a.cooling>0)
+})

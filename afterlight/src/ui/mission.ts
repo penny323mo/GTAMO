@@ -4,7 +4,7 @@ import {markerPlace} from './marker-place.ts'
 import type {Line,Outcome} from '../life/mission.ts'
 
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z"/></svg>'
-export type Notice={task:string;metres?:number;stars:number;lost:boolean;grip:number;left?:number}
+export type Notice={task:string;metres?:number;stars:number;lost:boolean;grip:number;cooling:number;left?:number}
 export type Verdict={title:string;text:string;outcome?:Outcome;choices:{label:string;run:()=>void}[]}
 const minutes=(s:number)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 function set(node:HTMLElement,text:string){if(node.textContent!==text)node.textContent=text}
@@ -20,7 +20,7 @@ export class MissionView{
   private readonly at=new Vector3()
   constructor(){
     this.quest.id='quest';this.goal.id='goal';this.speech.id='speech';this.verdict.id='verdict'
-    this.quest.innerHTML='<p role="status"><span></span><b></b></p><div class="clock"></div><div class="stars" role="img"></div><div class="grip"><i></i></div>'
+    this.quest.innerHTML='<p role="status"><span></span><b></b></p><div class="clock"></div><div class="stars" role="img"></div><div class="grip"><i></i></div><div class="cooling"><span></span><i></i></div>'
     this.quest.querySelector('.stars')!.innerHTML=star.repeat(3)
     this.goal.innerHTML='<i></i><span></span>';this.speech.setAttribute('role','status')
     this.verdict.setAttribute('role','dialog');this.verdict.setAttribute('aria-modal','true')
@@ -30,7 +30,7 @@ export class MissionView{
   show(n:Notice|undefined){
     this.quest.hidden=!n
     if(!n)return
-    const [text,clock,stars,grip]=this.quest.children as unknown as HTMLElement[]
+    const [text,clock,stars,grip,cooling]=this.quest.children as unknown as HTMLElement[]
     text.hidden=!n.task
     set(text.children[0] as HTMLElement,n.task)
     set(text.children[1] as HTMLElement,n.metres===undefined?'':Math.round(n.metres)+' 米')
@@ -39,6 +39,9 @@ export class MissionView{
     stars.hidden=!n.stars
     stars.classList.toggle('lost',n.lost);stars.setAttribute('aria-label','通緝 '+n.stars+' 星')
     for(const [i,s] of [...stars.children].entries())s.classList.toggle('on',i<n.stars)
+    // How much longer to stay out of sight.
+    cooling.hidden=!n.stars||!n.lost||n.cooling<=.01
+    if(!cooling.hidden){set(cooling.children[0] as HTMLElement,'警察搵緊你，唔好俾佢哋見到');(cooling.children[1] as HTMLElement).style.transform='scaleX('+(1-n.cooling).toFixed(2)+')'}
     grip.hidden=n.grip<=.02
     ;(grip.firstChild as HTMLElement).style.transform='scaleX('+n.grip.toFixed(2)+')'
   }
