@@ -8,6 +8,12 @@ export function el<T extends HTMLElement=HTMLElement>(id:string){
 }
 // Match Walker's screen axes and radial start threshold. A backward pull
 // is a half-turn, including when the free view straddles the ±π seam.
+/** Presses that take the hero back from the automatic walk or drive. */
+const handsOn=['Space','KeyF','KeyG','KeyQ','KeyC']
+export const takesOver=(pressed:ReadonlySet<string>)=>handsOn.some(k=>pressed.has(k))
+/** Not every press is used up: a block is read while it is held. One left over
+ * from a fight must not stop a walk that is asked for later. */
+export function clearTakeover(pressed:Set<string>){for(const k of handsOn)pressed.delete(k)}
 export function stickHeading({yaw,motionYaw,forward,right}:Pick<Controls,'yaw'|'forward'|'right'>&{motionYaw?:number}){
   if(Math.hypot(forward,right)>=.09)return (motionYaw??yaw)+Math.atan2(-right,forward)
 }

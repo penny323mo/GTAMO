@@ -75,7 +75,7 @@ import {Walker} from './sim/walk.ts'
 import {StridePace} from './sim/stride-pace.ts'
 import {BrakeRoom} from './sim/brake-room.ts'
 import {Motor,type VehicleKind} from './sim/motor.ts'
-import {Controls,el} from './ui/input.ts'
+import {Controls,clearTakeover,el,takesOver} from './ui/input.ts'
 import {radar} from './ui/radar.ts'
 import {Guide} from './ui/way.ts'
 import {StreetRadar} from './ui/street-radar.ts'
@@ -497,6 +497,7 @@ class Game {
   }
   private sendTo(to:Point){
     this.marker=to
+    clearTakeover(this.input.pressed)
     this.errand={to,drive:!!this.drive,route:[],hurry:false,age:0,again:0,waiting:false}
     this.plan()
   }
@@ -523,7 +524,7 @@ class Game {
   private pilot():Exclude<Step|Wheel,string>|undefined{
     const e=this.errand,ctrl=this.input,p=this.player,m=this.drive
     if(!e)return
-    const taken=Math.hypot(ctrl.forward,ctrl.right)>.25||['Space','KeyF','KeyG','KeyQ','KeyC'].some(k=>ctrl.pressed.has(k))||
+    const taken=Math.hypot(ctrl.forward,ctrl.right)>.25||takesOver(ctrl.pressed)||
       !!m&&ctrl.down('KeyW','ArrowUp','KeyS','ArrowDown','BrakeReverse','Reverse','Space','ShiftLeft','ShiftRight')
     if(taken){this.endErrand('你接手喇。標記仲喺地圖度。');return}
     if(!m&&(this.play?.cameraOpponent||this.play?.combatFootwork)){this.endErrand('有人埋身，停低先。');return}
