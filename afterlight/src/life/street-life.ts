@@ -10,8 +10,9 @@ import {doorSwing} from '../actors/door-pull.ts'
 import {createDriverExit} from '../actors/driver-exit.ts'
 import {DriverEscape} from './driver-escape.ts'
 import {FormerDrivers} from './former-drivers.ts'
-import {collide,hurt,type Crash} from './crash.ts'
+import {collide,hurt,rocking,type Crash} from './crash.ts'
 import {Wreckage} from './wreckage.ts'
+import {SkidMarks} from './skid-marks.ts'
 import {Patrol} from './patrol.ts'
 import type {Offence} from './police.ts'
 import type {CarStyle} from '../actors/car-styles.ts'
@@ -362,11 +363,12 @@ export class StreetLife {
   /** Vehicles exchange momentum, crumple and throw whoever is unprotected. */
   set momentum(world:Pick<Physics,'isClear'>&Partial<Pick<Physics,'sight'>>|undefined){
     this.bodies=world
-    if(world&&!this.wreckage){this.wreckage=new Wreckage();this.root.add(this.wreckage.root)}
+    if(world&&!this.wreckage){this.wreckage=new Wreckage();this.marks=new SkidMarks();this.root.add(this.wreckage.root,this.marks.mesh)}
     if(this.traffic){this.traffic.openAt=this.open;this.traffic.inSight=this.inSight}
   }
   readonly crashes:Crash[]=[]
   wreckage?:Wreckage
+  marks?:SkidMarks
   private drawn=0
   private bodies?:Pick<Physics,'isClear'>&Partial<Pick<Physics,'sight'>>
   private readonly open=(x:number,y:number,z:number)=>this.bodies!.isClear(x,y,z,.22)
@@ -423,9 +425,9 @@ export class StreetLife {
     const old=this.formerDrivers.find(e=>e===person)
     if(old){
       if(Math.abs(v)<3||this.heldBy?.holds(old.id))return this.creep(old,()=>false)
-      const w=Math.sign((old.x-drive.x)*k-(old.z-drive.z)*s)||1,vx=s*v*.78+k*w*1.6,vz=k*v*.78-s*w*1.6
+      const w=Math.sign((old.x-drive.x)*k-(old.z-drive.z)*s)||1,vx=s*v*.95+k*w*1.7,vz=k*v*.95-s*w*1.7
       old.yaw=Math.atan2(-vx,-vz);old.flees=true;old.distance=0
-      old.thrown={vx,vz,lift:.12,rise:1.6+Math.min(3,Math.abs(v)*.16),age:0,span:4.4}
+      old.thrown={vx,vz,lift:.12,rise:1.8+Math.min(3.9,Math.abs(v)*.24),age:0,span:4.4}
       this.crashes.push({x:old.x,y:old.y+.8,z:old.z,nx:-s,nz:-k,closing:Math.abs(v),kind:'bike',carId:-1,vx:0,vz:0})
       return true
     }
@@ -435,7 +437,7 @@ export class StreetLife {
     if(Math.abs(v)<3||held)return this.creep(n,()=>!held&&n.makeRoom(drive,.035,this.open))
     const entry=this.walkers.get(n.id),side=Math.sign((n.x-drive.x)*k-(n.z-drive.z)*s)||1
     const body=entry?.person??createPerson({variant:n.variant,seed:n.id,lod:'high'})
-    if(!this.fling(body,n,s*v*.78+k*side*1.6,k*v*.78-s*side*1.6,1.6+Math.min(3,Math.abs(v)*.16))){
+    if(!this.fling(body,n,s*v*.95+k*side*1.7,k*v*.95-s*side*1.7,1.8+Math.min(3.9,Math.abs(v)*.24))){
       if(!entry)body.dispose()
       return false
     }
@@ -443,8 +445,8 @@ export class StreetLife {
     sim.take(n)
     for(const o of sim.people)if(Math.hypot(o.x-n.x,o.z-n.z)<14)o.alarm(drive,7)
     this.onOffence?.('knockdown')
-    drive.speed*=.955
-    if(drive.ride)drive.ride.u*=.955
+    drive.speed*=.92
+    if(drive.ride)drive.ride.u*=.92
     this.crashes.push({x:n.x,y:n.y+.8,z:n.z,nx:-s,nz:-k,closing:Math.abs(v),kind:'bike',carId:-1,vx:0,vz:0})
     return true
   }
@@ -716,6 +718,8 @@ export class StreetLife {
     model.root.children[0].castShadow=d2<32*32
     model.pose({distance:c.distance,steer:c.steer,door:c.door,damage:this.bodyDamage.get(c.id)??0,lights:night>.32})
     this.support?.apply(c,model.root)
+    const rock=c.knock&&rocking(c.knock)
+    if(rock){model.root.rotation.x+=rock.pitch;model.root.rotation.z+=rock.roll;model.root.position.y+=rock.lift}
     const fallen=c.knock?.fallen
     if(fallen){
       const lean=1.36*fallen*fallen*(3-2*fallen)
@@ -787,7 +791,7 @@ export class StreetLife {
     for(const e of this.walkers.values())e.person.dispose()
     for(const e of this.cars.values()){e.sight?.release();e.person.dispose();e.model.dispose()}
     this.walkers.clear();this.cars.clear();this.bodyDamage.clear();this.relocated.clear();this.shifted.clear();this.parked.length=0
-    this.wreckage?.dispose()
+    this.wreckage?.dispose();this.marks?.dispose()
     this.root.clear()
     this.encounters=undefined
     this.traffic=undefined;this.view=undefined;this.floor=undefined;this.support=undefined

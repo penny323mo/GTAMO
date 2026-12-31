@@ -67,7 +67,7 @@ export function roadAt(d:Pick<District,'roads'>,x:number,z:number){
   return nearest
 }
 export type Ground={kind:'road'|'land'|'sea';y:number;road?:Road}
-export function surface(d:Pick<District,'roads'|'water'|'land'>,alt:Elevations,x:number,z:number,y:number):Ground{
+export function surface(d:Pick<District,'roads'|'water'|'land'>&Partial<Pick<District,'parks'>>,alt:Elevations,x:number,z:number,y:number):Ground{
   let ground:Ground|undefined,score=Infinity
   for(const road of d.roads){
     if(sealedTunnel(road,alt))continue
@@ -105,7 +105,10 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>,alt:Elevations,x
   const deck=xianDeck(x,z)??plazaDeck(x,z)??coastSurface(x,z)??guiaDeck(x,z)??lisboaApron(x,z)
   if(deck!==undefined)return {kind:'land',y:deck}
   if(inBasin(x,z))return {kind:'sea',y:-.18}
-  if(d.land.some(p=>contains(x,z,p.points))&&!d.water.some(p=>contains(x,z,p.points)))return {kind:'land',y:0}
+  // The mapped shoreline is older than the gardens laid out on newer ground
+  // beyond it. Lawn that is drawn must also carry a car.
+  const dry=d.land.some(p=>contains(x,z,p.points))||!!d.parks?.some(p=>contains(x,z,p.points))
+  if(dry&&!d.water.some(p=>contains(x,z,p.points)))return {kind:'land',y:0}
   return {kind:'sea',y:-1.5}
 }
 

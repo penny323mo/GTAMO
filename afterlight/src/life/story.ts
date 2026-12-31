@@ -1,3 +1,4 @@
+import {berth,standing} from './berth.ts'
 import {insideVehicle} from './bodywork.ts'
 import {AdditiveBlending,BoxGeometry,CylinderGeometry,DoubleSide,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Vector3,type Camera,type Object3D} from 'three'
 import type {Motor} from '../sim/motor.ts'
@@ -23,6 +24,8 @@ export type Stagehand={
   /** Freeze the street behind the result, or let it run again. */
   hold(value:boolean):void
   earn(amount:number):void
+  /** Whether there is ground here, not sea. */
+  dry(x:number,z:number):boolean
 }
 const rivals=[{x:-554,z:47,yaw:-1.2,variant:2,figure:'dark-shirt'},{x:-551.5,z:48.6,yaw:-1.5,variant:4,figure:'cap'},{x:-555,z:49.6,yaw:-.9,variant:7,figure:'black-tee'}]
 /** On the pavement side of the car waiting at the depot. */
@@ -162,7 +165,11 @@ export class Story{
       if(!like)return
       this.runner.clear();this.loot=life.provide('car',at,physics,like);play.fleet?.parkTransferred(this.loot)
     }else this.runner.clear()
-    this.park(this.loot.motor,at);this.loot.motor.damage=.2
+    this.park(this.loot.motor,this.berth(at,this.loot.motor));this.loot.motor.damage=.2
+  }
+  private readonly land=(x:number,y:number,z:number)=>this.room(x,y,z)&&this.game.dry(x,z)
+  private berth(at:Position&{yaw:number;y:number},own?:Ride['motor']){
+    return berth(at,this.land,[...this.game.life.vehicles()].filter(v=>v!==own&&v!==this.runner.car&&Math.hypot(v.x-at.x,v.z-at.z)<26))
   }
   /** The borrowed car. A retry brings the same one back, repaired. */
   private provide(at:Position&{yaw:number}){
@@ -352,10 +359,11 @@ export class Story{
   private face(a:Position&{yaw:number;y:number}){
     const s=Math.sin(a.yaw),k=Math.cos(a.yaw)
     this.police.mercy=0;this.waiting=true
-    const at=[[-6,0],[6,0],[0,-9],[0,9],[-4,-5],[4,-5]].map(([g,f])=>({x:a.x+k*g+s*f,z:a.z-s*g+k*f})).find(p=>this.room(p.x,a.y,p.z))??{x:a.x-s*9,z:a.z-k*9}
+    const near=[...this.game.life.vehicles()].filter(v=>Math.hypot(v.x-a.x,v.z-a.z)<20)
+    const at=[[-6,0],[6,0],[0,-9],[0,9],[-4,-5],[4,-5]].map(([g,f])=>({x:a.x+k*g+s*f,z:a.z-s*g+k*f})).find(p=>standing(p.x,a.y,p.z,this.land,near))??{x:a.x-s*9,z:a.z-k*9}
     this.go({...at,yaw:Math.atan2(a.x-at.x,a.z-at.z)})
     // Only once the player is out of it can the car be put back.
-    if(this.loot&&!this.loot.motor.seated)this.park(this.loot.motor,a);else this.provide(a)
+    if(this.loot&&!this.loot.motor.seated)this.park(this.loot.motor,this.berth(a,this.loot.motor));else this.provide(a)
   }
   restart(){
     this.arena=undefined

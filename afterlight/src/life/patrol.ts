@@ -80,7 +80,7 @@ export class Patrol extends TrafficCar{
       for(let k=best;k<lane.samples.length&&lane.samples[k].s<lane.samples[best].s+6+v*1.3;k+=3)bend=Math.max(bend,Math.abs(lane.samples[k].bend))
     }else if(t.driving&&t.speed>3)aim={x:t.x+Math.sin(t.yaw)*t.speed*.35,z:t.z+Math.cos(t.yaw)*t.speed*.35}
     // Fast enough to stay in the mirror, never faster than a car driven well.
-    const top=(13.4+o.stars*1.6)*(1-.07*(o.mercy??0))
+    const top=(13.4+o.stars*1.6+(this.livery==='police'&&t.driving&&t.speed>14?2.6:0))*(1-.07*(o.mercy??0))
     this.shy=Math.max(0,this.shy-dt)
     let want=Math.min(top,Math.sqrt(6.2/Math.max(.004,bend)))
     if(direct)want=t.driving&&t.speed>2.5?Math.min(top,t.speed+(o.stars>1?4:2)+Math.max(-4,(far-7)*.5)):Math.min(want,Math.sqrt(9*Math.max(0,far-(t.driving?5.4:7.5))))

@@ -37,8 +37,8 @@ export class Getaway{
     const run=this
     this.orders={at:{x:0,y:0,z:0,yaw:0,speed:0,driving:false},seen:false,
       // Top speed eases with the distance, so that a mistake can be made good:
-      // about 58, 52, 47, 38 and 29 km/h on a straight.
-      get stars(){return run.gap<18?1.6:run.gap<45?.7:run.gap<90?-.25:run.gap<130?-1.8:-3.3},
+      // about 66, 60, 50, 38 and 29 km/h on a straight.
+      get stars(){return run.gap<18?3.1:run.gap<45?2:run.gap<90?.3:run.gap<130?-1.8:-3.3},
       plan:(a,b)=>world.traffic?.plan(a,b),open:world.open,clear:world.clear,damage:world.damage,ram:world.ram}
   }
   get stopped(){return this.nerve<=0&&!!this.car&&Math.abs(this.car.speed)<.6}

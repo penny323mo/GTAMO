@@ -8,7 +8,9 @@ type Body=Position&{y:number;yaw:number;speed:number;kind:Kind}
 /** A traffic vehicle thrown off its line: where it is relative to its lane,
  * how it still moves, and how long its driver needs before setting off. */
 export type Knock={x:number;z:number;yaw:number;vx:number;vz:number;spin:number;
-  hold:number;hard:boolean;age:number;fallen:number;side:number}
+  hold:number;hard:boolean;age:number;fallen:number;side:number
+  /** The body rocking on its springs after a blow: nose dive, lean, time since. */
+  rock?:{pitch:number;roll:number;age:number}}
 /** One blow, for the sound, the broken parts and whoever sat inside. */
 export type Crash={x:number;y:number;z:number;nx:number;nz:number;closing:number;kind:Kind;carId:number;vx:number;vz:number}
 
@@ -37,7 +39,7 @@ export function collide(a:Body&Bodywork&{ride?:AxleBody},b:Body&{knock?:Knock},n
   const vx=ax+aw*raz-bx-bw*rbz,vz=az-aw*rax-bz+bw*rbx
   const closing=Math.max(0,-(vx*nx+vz*nz))
   const ta=raz*nx-rax*nz,tb=rbz*nx-rbx*nz
-  const j=closing*(closing>2.3?1.16:1.02)/(1/A.kg+1/B.kg+ta*ta/Ia+tb*tb/Ib)
+  const j=closing*(closing>2.3?B.kg>2000?1.16:1.34:1.02)/(1/A.kg+1/B.kg+ta*ta/Ia+tb*tb/Ib)
   // Panels drag along each other too.
   const tx=-nz,tz=nx,slip=vx*tx+vz*tz,f=-Math.sign(slip)*Math.min(.32*j,Math.abs(slip)/(1/A.kg+1/B.kg)*.6)
   const jx=nx*j+tx*f,jz=nz*j+tz*f
@@ -45,11 +47,18 @@ export function collide(a:Body&Bodywork&{ride?:AxleBody},b:Body&{knock?:Knock},n
   bx-=jx/B.kg;bz-=jz/B.kg;bw-=(rbz*jx-rbx*jz)/Ib
   const speed=ax*sa+az*ca
   a.speed=speed
-  if(r){r.u=speed;r.v=clamp(ax*ca-az*sa,-6,6);r.r=clamp(aw,-2.4,2.4)}
+  if(r){r.u=speed;r.v=clamp(ax*ca-az*sa,-6,6);r.r=clamp(aw,-2.4,2.4);r.struck=Math.max(r.struck,closing)}
   const heavy=b.kind==='bus'&&Math.hypot(jx,jz)/B.kg<.35
   if(!heavy&&closing>.25){
     const n=b.knock??=knocked()
-    n.vx=bx;n.vz=bz;n.spin=clamp(bw,-4.5,4.5);n.age=0
+    // Bumpers are not flat and drivers brake crooked: a hard shove never
+    // leaves a car running straight ahead of the one that hit it.
+    const twist=b.kind==='car'&&closing>4?Math.sign(bw||1)*Math.min(1.5,(closing-4)*.16):0
+    n.vx=bx;n.vz=bz;n.spin=clamp(bw+twist,-4.5,4.5);n.age=0
+    if(closing>1.4){
+      const hard=Math.min(1,closing/14)
+      n.rock={pitch:-(nx*sb+nz*cb)*.13*hard,roll:(nx*cb-nz*sb)*.17*hard,age:0}
+    }
     n.hard||=closing>(b.kind==='bike'?3.4:6.5)
     n.hold=Math.max(n.hold,n.hard?14:closing>2.3?2.6:1.1)
     if(b.kind==='bike'&&closing>2.6&&!n.fallen){n.fallen=.001;n.side=(nx*cb-nz*sb)>0?-1:1}
@@ -67,11 +76,12 @@ export function hurt(a:Bodywork,crash:Crash){
 export function slide(car:Body&{knock?:Knock},dt:number,free?:(x:number,z:number,yaw:number)=>boolean){
   const n=car.knock!
   n.age+=dt
+  if(n.rock&&(n.rock.age+=dt)>1.8)n.rock=undefined
   if(n.fallen)n.fallen=Math.min(1,n.fallen+dt*3.1)
   const s=Math.sin(car.yaw),c=Math.cos(car.yaw)
   let along=n.vx*s+n.vz*c,side=n.vx*c-n.vz*s
   const ease=(v:number,d:number)=>Math.abs(v)<d?0:v-Math.sign(v)*d
-  along=ease(along,(n.fallen?6.5:3.6)*dt);side=ease(side,(n.fallen?6.5:7.2)*dt);n.spin=ease(n.spin,4.4*dt)
+  along=ease(along,(n.fallen?6.5:n.hard?5.6:3.6)*dt);side=ease(side,(n.fallen?6.5:7.2)*dt);n.spin=ease(n.spin,(n.hard?2.4:4.4)*dt)
   n.vx=along*s+side*c;n.vz=along*c-side*s
   const dx=n.vx*dt,dz=n.vz*dt,turn=n.spin*dt
   if(free&&(dx||dz||turn)&&!free(car.x+dx,car.z+dz,wrap(car.yaw+turn))){
@@ -80,6 +90,13 @@ export function slide(car:Body&{knock?:Knock},dt:number,free?:(x:number,z:number
   const moving=!!(n.vx||n.vz||n.spin)
   if(!moving)n.hold=Math.max(0,n.hold-dt)
   return moving||n.hold>0
+}
+/** How far the struck body leans at this moment, and how high it hops. */
+export function rocking(n:Knock){
+  const r=n.rock
+  if(!r)return
+  const wave=Math.exp(-2.7*r.age)*Math.sin(Math.min(r.age*11,Math.PI*8))
+  return {pitch:r.pitch*wave,roll:r.roll*wave,lift:Math.abs(wave)*(Math.abs(r.pitch)+Math.abs(r.roll))*.55}
 }
 /** Whether the driver can simply steer back into the lane. */
 export function recoverable(n:Knock){return !n.fallen&&Math.abs(n.yaw)<1.25&&Math.hypot(n.x,n.z)<4.6}

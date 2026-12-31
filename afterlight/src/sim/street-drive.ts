@@ -10,6 +10,7 @@ import type {View} from '../world/stream.ts'
 import {clamp} from '../world/types.ts'
 import {walkFloor} from '../world/walks.ts'
 import {stickSteering} from './stick-steering.ts'
+import {TougeDrive} from './touge-drive.ts'
 import {rackSteering,reverseClearance} from './steering-rack.ts'
 import {wrap} from './walk.ts'
 
@@ -79,6 +80,9 @@ export class StreetDrive {
   private support:VehicleSupport
   body=new AxleBody()
   wet=0
+  /** Set by the game: forward driving follows the Owner's racing game. Reversing,
+   * parking and a wreck keep the solver below. */
+  touge?:TougeDrive
   private lastX=0
   private lastZ=0
   private lastYaw=0
@@ -111,11 +115,23 @@ export class StreetDrive {
     this.yielding=mode==='crush'||this.compliant
     this.sprung=mode==='sprung'||this.yielding
   }
+  private scrape(b:AxleBody,yaw:number,dx:number,dz:number,actual:{x:number;z:number;normalLoss:number;turnBlocked?:boolean}){
+    b.normalImpulse=0
+    const ox=actual.x-dx,oz=actual.z-dz,len=Math.hypot(ox,oz)
+    if(actual.turnBlocked)b.r*=.3
+    if(len<1e-6)return 0
+    const nx=ox/len,nz=oz/len,into=this.touge!.wall(b,yaw,nx,nz)
+    if(into&&b.sprung){
+      b.sprung.accept(Math.hypot(actual.x,actual.z)/(Math.hypot(dx,dz)||1))
+      b.sprung.strike(into*saloon.mass,nx*Math.sin(yaw)+nz*Math.cos(yaw),nx*Math.cos(yaw)-nz*Math.sin(yaw),into)
+    }
+    return into
+  }
   step(m:Motor,physics:Physics,cmd:DriverInput,dt:number,view:Pick<View,'district'|'altitude'>,
       clearTurn?:TurnCheck){
     if(Math.abs(dt-1/60)>1e-8)throw Error('車輛物理需要固定 60 Hz 步進')
     if(m.ride!==this.body||Math.abs(m.y-this.body.y)>.75||Math.hypot(m.x-this.lastX,m.z-this.lastZ)>2){
-      this.constrained=false;this.exchange?.reset()
+      this.constrained=false;this.exchange?.reset();this.touge?.reset()
       const b=this.body=m.ride=new AxleBody()
       if(this.compliant)b.contact=new CompliantContact()
       if(this.exchange)b.exchange=this.exchange
@@ -139,7 +155,9 @@ export class StreetDrive {
     const request=shaft(b,cmd,dt,m.damage,m.limping,this.touring&&m.kind==='car',m.wear)
     if((m.limping&&m.impact>0||this.exchange?.recovering)&&!cmd.forward)request.braking=true
     if(b.cage?.loading){request.torque=0;request.braking=true}
-    let steer=this.rack?rackSteering(b,max,cmd,dt,mu,request,this.precision):
+    const racing=!!this.touge&&b.u>=0&&!m.limping&&!this.exchange?.recovering&&!b.cage?.loading&&
+      (b.u>0||(cmd.forward??0)>0&&!cmd.brake)
+    let steer=racing?b.steer:this.rack?rackSteering(b,max,cmd,dt,mu,request,this.precision):
       stickSteering('car',b.base,max,b.u,b.steer,cmd.right??0,dt)
     if(this.parkingAssist&&steer&&(b.u<0||b.u===0&&(cmd.forward??0)<0)){
       const lock=clearTurn?stickSteering('car',b.base,max,b.u,0,cmd.right??0,.28):steer
@@ -150,13 +168,18 @@ export class StreetDrive {
     // consume all starting torque when reversing along a parallel vehicle.
     const predicted=(b.u||cmd.forward||0)*Math.tan(steer)*dt/b.base
     this.constrained=!!(this.constrained&&predicted&&clearTurn&&!clearTurn(m,m.yaw+predicted))
-    m.steer=b.steer=this.constrained?0:steer
+    if(!racing)m.steer=b.steer=this.constrained?0:steer
     // Right stick is negative yaw. When easing to centre or
     // countersteering under power, unwind the old yaw at the rear too.
     const right=cmd.right??0
     const recover=this.rack&&!b.normalImpulse&&b.contact?.diagnostics.phase==='free'&&
       !this.exchange?.recovering?clamp((.18+right*Math.sign(b.r))/.12,0,1):0
-    const grade=b.advance(request,mu,dt,recover)
+    const grade=racing?b.carry(slope=>this.touge!.step(b,m.yaw,cmd,dt,slope,mu/1.04,m.wear.power(m.damage),m.wear.top(m.damage)),dt):
+      b.advance(request,mu,dt,recover)
+    if(racing){
+      m.steer=b.steer
+      b.gripUse=clamp(Math.max(Math.hypot(b.ax,b.ay)/(mu*11.8),this.touge!.sliding?.8+Math.abs(this.touge!.slip)*.9:0),0,1.2)
+    }
     b.contact?.step(b,m.x,m.z,m.yaw,dt)
     // A damaged powertrain limits engine torque, never the momentum
     // exchanged with the other body. Let the tyres stop the wreck first.
@@ -185,7 +208,7 @@ export class StreetDrive {
         b.normalImpulse=0;b.sprung!.accept(fraction);transfer=0
       }else transfer=this.exchange.hit(b,actual.strike,mid,m.x+actual.x,m.z+actual.z,fraction)
     }
-    const lost=transfer??resolveSweep(b,mid,m.width,m.length,dx,dz,actual,dt,m.x,m.z)
+    const lost=transfer??(racing&&b.u>2.5?this.scrape(b,mid,dx,dz,actual):undefined)??resolveSweep(b,mid,m.width,m.length,dx,dz,actual,dt,m.x,m.z)
     if(lost>0)applyImpact(m,lost)
     const along=actual.x*sn+actual.z*cs,side=actual.x*cs-actual.z*sn
     const ratio=b.cage?.withdraw(along,side,turn)??1

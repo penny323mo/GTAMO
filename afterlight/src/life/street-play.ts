@@ -1,3 +1,4 @@
+import {rubbing} from './skid-marks.ts'
 import {insideVehicle} from './bodywork.ts'
 import {enduring} from '../sim/wear.ts'
 import type {Object3D} from 'three'
@@ -172,6 +173,13 @@ export class StreetPlay{
       model?.crush?.(-side*drive.width*.47,.62,-along*half*.97,side,along,Math.min(.42,.035+(v-2)*.028))
       const s=Math.sin(drive.yaw),c=Math.cos(drive.yaw)
       life.wreckage?.burst({x:drive.x-along*half*s,y:drive.y+.55,z:drive.z-along*half*c,nx:along*s,nz:along*c,closing:v,kind:'car',carId:-2,vx:0,vz:0},drive.y)
+    }
+    const rub=drive?rubbing(drive):0
+    life.marks?.lay(drive,rub)
+    if(drive?.ride&&rub>.25){
+      const s=Math.sin(drive.yaw),c=Math.cos(drive.yaw),b=drive.ride,vx=b.u*s+b.v*c,vz=b.u*c-b.v*s
+      for(const x of [-b.halfTrack,b.halfTrack])
+        life.wreckage?.burn(dt,drive.x+c*x+s*b.rear,drive.y,drive.z-s*x+c*b.rear,(rub-.2)*.5,vx,vz)
     }
     if(drive&&drive.damage>.6&&drive.kind==='car')
       life.wreckage?.smoke(dt,drive.x+Math.sin(drive.yaw)*1.75,drive.y+.92,drive.z+Math.cos(drive.yaw)*1.75,(drive.damage-.5)*1.6)

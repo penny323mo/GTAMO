@@ -58,6 +58,8 @@ import {coversView} from './world/district.ts'
 import {StreetDrive,driveFloor} from './sim/street-drive.ts'
 import {VehicleSupport} from './sim/vehicle-support.ts'
 import {MotorCamera} from './render/motor-camera.ts'
+import {DriveLens} from './render/drive-lens.ts'
+import {TougeDrive} from './sim/touge-drive.ts'
 import {EncounterFraming} from './render/encounter-framing.ts'
 import {vehicleFootprint} from './life/traffic.ts'
 import {StandingCars} from './render/standing-cars.ts'
@@ -188,6 +190,7 @@ class Game {
   framing=new EncounterFraming()
   private standing=new StandingCars()
   carCamera=new MotorCamera()
+  private lens=new DriveLens()
   private lying=0
   private fovLift=0
   support=new VehicleSupport()
@@ -318,6 +321,7 @@ class Game {
       const game=this
       this.story=new Story({player:this.player,physics:this.physics,life:this.life,play:this.play,scene:view.scene,
         get drive(){return game.drive},travel:w=>this.travel(w),earn:n=>this.session?.earn(n),
+        dry:(x,z)=>{const s=game.zone?.data;return !s||surface(s.district,s.altitude,x,z,0).kind!=='sea'},
         hold:value=>{
           this.input.reset();this.input.active=!value
           this.paused=value;this.accumulator=0;this.last=performance.now();this.play?.silence(value||this.muted)
@@ -530,7 +534,7 @@ class Game {
       clearTimeout(noticeTimer)
       el('toast').hidden=true
     }else if(result.step==='towed'){
-      this.support.reset(v);this.carCamera.reset()
+      this.support.reset(v);this.carCamera.reset();this.lens.reset()
       this.input.reset();this.input.yaw=v.yaw;this.input.pitch=.18
       this.stream.focus(v.x,v.z)
       notice(result.paid?'已拖到維修點 · MOP '+result.paid:'拖車費已付，請確認維修。')
@@ -593,7 +597,7 @@ class Game {
         if(this.drive)this.session?.board(this.drive,this.curbSeed)
         else this.session?.cancel()
         this.pedals.reset();this.braking=false
-        this.chase.reset();this.framing.reset();this.carCamera.reset()
+        this.chase.reset();this.framing.reset();this.carCamera.reset();this.lens.reset()
         this.hero.reset()
         this.hud()
       }
@@ -617,7 +621,7 @@ class Game {
       {forward:ctrl.forward,right:ctrl.right,brake:ctrl.down('Space')}
     this.braking=!!cmd.brake
     if(this.life?.traffic)this.life.traffic.nudge=this.drive&&!cmd.brake?Math.sign(cmd.forward??0):0
-    if(this.roadDriver)this.roadDriver.wet=this.wet
+    if(this.roadDriver){this.roadDriver.wet=this.wet;if(!lab)this.roadDriver.touge??=new TougeDrive()}
     for(const {motor} of this.cars){
       if(!lab){motor.wear=enduring;if(motor===this.drive)this.topple(motor,dt)}
       motor.step(cmd,dt,scene,this.life?.clearTurn,this.roadDriver)
@@ -750,7 +754,9 @@ class Game {
     const yaw=ctrl.yaw
     // The resize path owns the base lens. Do not accumulate additions or
     // change the angle on a parking manoeuvre or in reverse.
-    const extra=driving?Math.max(0,Math.min(4.5,(driving.speed-6)*.29)):0
+    const loose=!lab&&driving?.kind==='car'&&!this.boarding?.locked?driving:undefined
+    this.lens.step(loose,elapsed,this.roadDriver?.touge)
+    const extra=loose?this.lens.widen(loose.speed):driving?Math.max(0,Math.min(4.5,(driving.speed-6)*.29)):0
     const lens=extra+(this.fovLift-extra)*Math.exp(-Math.min(.1,elapsed)*4)
     this.fovLift=lens<.002?0:lens
     const fov=(camera.aspect<.78?69:camera.aspect>1.85?56:59)+this.fovLift
@@ -759,9 +765,11 @@ class Game {
       this.chase.reset();this.framing.reset()
       this.carCamera.closes=this.carCamera.level=!lab
       this.carCamera.chased=!!this.story?.police.stars
-      this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed,this.life?.traffic?.cars,ctrl.orbit,
+      this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed,this.life?.traffic?.cars,
+        this.lens.lag?{yaw:ctrl.orbit.yaw+this.lens.lag,pitch:ctrl.orbit.pitch}:ctrl.orbit,
         !!this.play&&!this.boarding?.locked&&ctrl.down('BrakeReverse')&&
         !ctrl.down('Space','Reverse','KeyW','ArrowUp','ShiftLeft','ShiftRight','KeyS','ArrowDown'))
+      if(loose&&this.carCamera.safe)this.lens.apply(camera)
       if(this.carCamera.safe)this.boarding?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
     }else if(!this.chase.safe){
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
@@ -771,7 +779,8 @@ class Game {
     this.lying+=(lying-this.lying)*(1-Math.exp(-Math.min(.1,elapsed)*4.5))
     if(!driving&&this.lying>.01){camera.lookAt(this.focus.x,this.focus.y-.95*this.lying,this.focus.z);camera.updateMatrixWorld()}
     const jolt=this.play?.jolt??0
-    if(jolt>.02){
+    if(jolt>.02&&loose){this.lens.trauma=Math.max(this.lens.trauma,jolt);this.play!.jolt=0}
+    else if(jolt>.02){
       // A blow is felt for a third of a second, then the view is still again.
       const k=jolt*jolt*.16,t=this.age*61
       camera.position.x+=Math.sin(t)*k;camera.position.y+=Math.sin(t*1.37+1)*k;camera.rotateZ(Math.sin(t*.83)*k*.12)

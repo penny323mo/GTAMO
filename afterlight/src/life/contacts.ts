@@ -133,7 +133,7 @@ export function contacts(sim:Traffic,parked:readonly ParkedVehicle[],walker:Walk
     const lost=Math.max(0,impact(b)-impact(drive))
     const ride=drive.ride
     if(crash&&hit.car){
-      ride?.sprung?.traffic(ride,hit.t,0,drive.yaw,hit.nx,hit.nz,hit.car.kind)
+      ride?.sprung?.traffic(ride,hit.t,drive.impact>0?0:lost,drive.yaw,hit.nx,hit.nz,hit.car.kind)
       return {damage:crash(drive,hit.car,hit.nx,hit.nz),car:hit.car}
     }
     if(ride?.exchange&&hit.car){

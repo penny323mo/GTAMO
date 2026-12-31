@@ -1,7 +1,7 @@
 import {DynamicDrawUsage,Group,InstancedMesh,Matrix4,MeshBasicMaterial,MeshStandardMaterial,Color,Quaternion,PlaneGeometry,DataTexture,Vector3,TetrahedronGeometry,LinearFilter,type Camera} from 'three'
 import type {Crash} from './crash.ts'
 
-const SHARDS=90,PUFFS=36
+const SHARDS=90,PUFFS=64
 type Piece={x:number;y:number;z:number;vx:number;vy:number;vz:number;ax:number;ay:number;spin:number;turn:number;size:number;life:number;floor:number}
 /** A soft round cloud, thinner towards its uneven edge. */
 function cloud(){
@@ -57,6 +57,17 @@ export class Wreckage{
       this.vent--
       if(this.steam.length>=PUFFS)this.steam.shift()
       this.steam.push({x:x+(Math.random()-.5)*.7,y,z:z+(Math.random()-.5)*.7,age:0,span:1.7+Math.random(),size:.16+.16*Math.random(),dx:(Math.random()-.4)*.5,dz:(Math.random()-.5)*.4})
+    }
+  }
+  private burnt=0
+  /** Tyre smoke: tight at the contact patch, then left hanging behind the car. */
+  burn(dt:number,x:number,y:number,z:number,strength:number,vx:number,vz:number){
+    this.burnt+=dt*30*strength
+    while(this.burnt>1){
+      this.burnt--
+      if(this.steam.length>=PUFFS)this.steam.shift()
+      this.steam.push({x:x+(Math.random()-.5)*.2,y:y+.16,z:z+(Math.random()-.5)*.2,age:0,span:.8+.5*Math.random(),
+        size:.2+.13*Math.random(),dx:vx*.12+(Math.random()-.5)*.7,dz:vz*.12+(Math.random()-.5)*.7})
     }
   }
   draw(dt:number,camera:Camera){

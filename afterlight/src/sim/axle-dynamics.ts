@@ -64,6 +64,8 @@ export function shaft(s:DriveState,cmd:DriverInput,h:number,damage=0,limping=fal
 // Four independent spring/damper loads, two planar tyre resultants. The
 // support points follow the selected street deck, never a physics-world floor.
 export class AxleBody {
+  /** Closing speed of a blow from another vehicle that the tyres have yet to feel. */
+  struck=0
   sprung?:SprungMass
   contact?:CompliantContact
   exchange?:ParkingImpact
@@ -123,6 +125,18 @@ export class AxleBody {
     this.rollRate+=(mz+mass*com*this.ay)*h/saloon.rollInertia
     this.pitch+=this.pitchRate*h;this.roll+=this.rollRate*h
     return (this.heights[0]+this.heights[1]-this.heights[2]-this.heights[3])/(2*base)
+  }
+
+  /** Another model has solved the car's path. The springs still carry it, so
+   * the body squats, dives and leans with the acceleration that came out. */
+  carry(solve:(grade:number)=>void,h:number){
+    this.sprung?.advance(this,h)
+    const grade=this.springs(h),{u,v}=this
+    solve(grade)
+    this.ax=clamp((this.u-u)/h-this.r*v,-11,9)
+    this.ay=clamp((this.v-v)/h+this.r*u,-9.5,9.5)
+    this.spin+=h*this.u/this.radius
+    return grade
   }
 
   advance({torque,coast,braking,handbrake}:Shaft,mu:number,h:number,recover=0){

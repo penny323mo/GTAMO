@@ -43,7 +43,9 @@ export class DriverEscape{
    * one line and wait there. */
   flees=false
   /** Flung by a vehicle: airborne first, then on the ground, then up again. */
-  thrown?:{vx:number;vz:number;lift:number;rise:number;age:number;span:number}
+  thrown?:{vx:number;vz:number;lift:number;rise:number;age:number;span:number
+    /** Seconds in the air on the first flight, and how often the body turns over. */
+    air?:number;turns?:number;bounced?:boolean}
   private overlay?:ReturnType<typeof createNpcEncounterPose>
   private lastPose=-Infinity
   x:number;y:number;z:number;yaw:number
@@ -107,13 +109,19 @@ export class DriverEscape{
   }
   private tumble(dt:number){
     const t=this.thrown!
+    if(t.air===undefined){
+      t.air=(t.rise+Math.sqrt(t.rise*t.rise+19.6*t.lift))/9.8
+      t.turns=Math.hypot(t.vx,t.vz)>8.5?1:0
+    }
     t.age+=dt
     if(t.lift>0||t.rise>0){t.lift=Math.max(0,t.lift+t.rise*dt);t.rise-=9.8*dt}
-    const speed=Math.hypot(t.vx,t.vz),keep=Math.max(0,1-(t.lift>0?.4:7.5/Math.max(.1,speed))*dt)
+    // One dull bounce where the body comes down hard.
+    if(!t.lift&&!t.bounced&&t.rise< -3.2){t.bounced=true;t.rise*=-.24}
+    const speed=Math.hypot(t.vx,t.vz),keep=Math.max(0,1-(t.lift>0?.4:11/Math.max(.1,speed))*dt)
     t.vx*=keep;t.vz*=keep
     const x=this.x+t.vx*dt,z=this.z+t.vz*dt,y=this.floor(x,z,this.y)
     if(y!==undefined&&Number.isFinite(y)&&Math.abs(y-this.y)<.35&&this.world.isClear(x,y,z,.28)){this.x=x;this.y=y;this.z=z}
-    else t.vx=t.vz=0
+    else{t.vx*=-.18;t.vz*=-.18}
     this.speed=0
     if(t.age>=t.span)this.thrown=undefined
   }
@@ -164,7 +172,12 @@ export class DriverEscape{
     if(t){
       const phase=Math.min(1,t.age/t.span)
       pose={action:'down',stage:phase<.6?'active':'recovery',phase,stagePhase:phase<.6?phase/.6:(phase-.6)/.4,windupEnd:0,activeEnd:.6,yaw:this.yaw}
-      this.person.root.position.y=this.y+t.lift
+      const root=this.person.root,part=t.turns&&t.air?Math.min(1,t.age/t.air):0
+      // Knocked off the feet, over the bonnet and right round before landing.
+      const turn=part<1?Math.PI*2*(t.turns??0)*part*part*(3-2*part):0,hip=.88
+      root.rotation.order='YXZ';root.rotation.x=turn
+      const back=-hip*Math.sin(turn)
+      root.position.set(this.x+Math.sin(this.yaw)*back,this.y+t.lift+hip*(1-Math.cos(turn)),this.z+Math.cos(this.yaw)*back)
       this.downSeconds=t.span
     }
     if(pose)this.person.root.rotation.y=pose.yaw
