@@ -1,3 +1,4 @@
+import {witness} from './onlookers.ts'
 import {rubbing} from './skid-marks.ts'
 import {insideVehicle} from './bodywork.ts'
 import {enduring} from '../sim/wear.ts'
@@ -133,6 +134,7 @@ export class StreetPlay{
     }
     // The hero gives ground as well: half a step for a fist, a stumble for a boot.
     if(hit.toHero&&this.hero.fight&&!hit.down)this.knocked={x:hit.dx,z:hit.dz,left:hit.amount>12?1.35:.42}
+    if(this.hero.fight){witness(this.life.traffic?.people??[],this.player,!!hit.down,hit.toHero?undefined:hit.id);return}
     const range=hit.down?11:5
     for(const n of this.life.traffic?.people??[]){
       if(!hit.toHero&&n.id===hit.id)n.alarm(this.player,9)

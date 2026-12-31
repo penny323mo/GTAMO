@@ -15,6 +15,7 @@ import {Wreckage} from './wreckage.ts'
 import {SkidMarks} from './skid-marks.ts'
 import {Patrol} from './patrol.ts'
 import {swallows} from './swallows.ts'
+import {witness} from './onlookers.ts'
 import type {Offence} from './police.ts'
 import type {CarStyle} from '../actors/car-styles.ts'
 import {createPatrolCar,type PatrolCar} from '../actors/patrol-car.ts'
@@ -441,14 +442,15 @@ export class StreetLife {
     const held=this.heldBy?.holds(n.id)
     if(Math.abs(v)<3||held)return this.creep(n,()=>!held&&n.makeRoom(drive,.035,this.open))
     const entry=this.walkers.get(n.id),side=Math.sign((n.x-drive.x)*k-(n.z-drive.z)*s)||1
-    const body=entry?.person??createPerson({variant:n.variant,seed:n.id,lod:'high'})
+    const body=entry?.person??createPerson({variant:n.variant,figure:n.figure,seed:n.id,lod:'high',dyed:!n.figure})
     if(!this.fling(body,n,s*v*.95+k*side*1.7,k*v*.95-s*side*1.7,1.2+Math.min(2.1,Math.abs(v)*.11))){
       if(!entry)body.dispose()
       return false
     }
     if(entry){entry.overlay?.dispose?.();this.walkers.delete(n.id)}
     sim.take(n)
-    for(const o of sim.people)if(Math.hypot(o.x-n.x,o.z-n.z)<14)o.alarm(drive,7)
+    if(this.crowd)witness(sim.people,{x:n.x,y:n.y,z:n.z},true)
+    else for(const o of sim.people)if(Math.hypot(o.x-n.x,o.z-n.z)<14)o.alarm(drive,7)
     this.onOffence?.('knockdown')
     drive.speed*=.86
     if(drive.ride)drive.ride.u*=.86
