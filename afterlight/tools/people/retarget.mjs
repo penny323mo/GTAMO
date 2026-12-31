@@ -9,6 +9,7 @@ import {unpack} from '../../src/actors/figure-pack.ts'
 import {buildFigure} from '../../src/actors/figures.ts'
 import {readMotions} from '../../src/actors/figure-gait.ts'
 import {pack} from './pack.mjs'
+import {MeshoptDecoder} from 'meshoptimizer'
 const asset=n=>{const b=fs.readFileSync(new URL('../../public/assets/'+n,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
 const stature=.9
 const V=()=>new Vector3(),Q=()=>new Quaternion(),up=new Vector3(0,1,0),ahead=new Vector3(0,0,1)
@@ -18,12 +19,44 @@ const layout=readMotions(asset('people-motion.bin')),body=layout.body
 const slot=new Map(ref.bones.map((b,i)=>[b[0],i])),at=n=>figure.at[slot.get(n)]
 const scaleUp=figure.hip/stature
 // Source joints differ in name only; each list is tried in order.
-const spine={Hips:['Hips'],Spine:['ToSpine','LowerBack','Spine'],Spine1:['Spine'],Spine2:['Spine1'],Neck:['Neck'],Head:['Head']}
+const spine={Hips:['Hips'],Spine:['ToSpine','LowerBack','Spine'],Spine1:['Spine1x','Spine'],Spine2:['Spine2','Spine1'],Neck:['Neck'],Head:['Head']}
 const limbs=[]
 for(const s of ['Left','Right'])limbs.push([s+'UpLeg',s+'Leg'],[s+'Leg',s+'Foot'],[s+'Arm',s+'ForeArm'],[s+'ForeArm',s+'Hand'])
 const yawOf=v=>Math.atan2(v.x,v.z)
 
+const joints={pelvis:'Hips',spine_01:'Spine',spine_02:'Spine1',spine_03:'Spine2',neck_01:'Neck',head:'Head'}
+for(const [s,S] of [['l','Left'],['r','Right']])Object.assign(joints,{['clavicle_'+s]:S+'Shoulder',['upperarm_'+s]:S+'Arm',['lowerarm_'+s]:S+'ForeArm',['hand_'+s]:S+'Hand',['thigh_'+s]:S+'UpLeg',['calf_'+s]:S+'Leg',['foot_'+s]:S+'Foot',['ball_'+s]:S+'ToeBase'})
+await MeshoptDecoder.ready
+/** A public-domain GLB take, read as if it were a BVH performer. */
+function openGlb(file){
+  const b=fs.readFileSync(file),n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n).toString()),bin=b.subarray(28+n)
+  const views=new Map(),view=i=>{
+    if(views.has(i))return views.get(i)
+    const v=j.bufferViews[i],m=v.extensions?.EXT_meshopt_compression;let out
+    if(m){out=new Uint8Array(m.count*m.byteStride);MeshoptDecoder.decodeGltfBuffer(out,m.count,m.byteStride,bin.subarray(m.byteOffset??0,(m.byteOffset??0)+m.byteLength),m.mode,m.filter)}
+    else out=Uint8Array.from(bin.subarray(v.byteOffset??0,(v.byteOffset??0)+v.byteLength))
+    views.set(i,out);return out
+  }
+  const T={5120:[Int8Array,127],5121:[Uint8Array,255],5122:[Int16Array,32767],5123:[Uint16Array,65535],5126:[Float32Array,1]},W={SCALAR:1,VEC3:3,VEC4:4}
+  const acc=i=>{const a=j.accessors[i],[C,k]=T[a.componentType],w=W[a.type],raw=view(a.bufferView),stride=j.bufferViews[a.bufferView].byteStride??j.bufferViews[a.bufferView].extensions?.EXT_meshopt_compression?.byteStride??w*C.BYTES_PER_ELEMENT,out=new Float32Array(a.count*w)
+    for(let q=0;q<a.count;q++){const c=new C(raw.buffer.slice(raw.byteOffset+(a.byteOffset??0)+q*stride,raw.byteOffset+(a.byteOffset??0)+q*stride+w*C.BYTES_PER_ELEMENT));for(let e=0;e<w;e++)out[q*w+e]=a.normalized?c[e]/k:c[e]}
+    return out}
+  const parent=new Map();j.nodes.forEach((d,i)=>d.children?.forEach(c=>parent.set(c,i)))
+  const clip=j.animations[0],tracks=new Map();for(const c of clip.channels){const s=clip.samplers[c.sampler];tracks.set(c.target.node+c.target.path,{t:acc(s.input),v:acc(s.output),step:s.interpolation==='STEP'})}
+  const seconds=Math.max(...[...tracks.values()].map(t=>t.t.at(-1))),dt=1/30,frames=Math.round(seconds/dt)+1
+  const at=(k,time,w,def)=>{const t=tracks.get(k);if(!t)return def;let i=0;while(i<t.t.length-1&&t.t[i+1]<=time)i++;const e=Math.min(i+1,t.t.length-1),u=e===i||t.step?0:Math.min(1,Math.max(0,(time-t.t[i])/(t.t[e]-t.t[i])))
+    return w===3?V().fromArray(t.v,i*3).lerp(V().fromArray(t.v,e*3),u):Q().fromArray(t.v,i*4).slerp(Q().fromArray(t.v,e*4),u)}
+  const world=(i,time,rest)=>{const d=j.nodes[i],p=parent.get(i),t0=d.translation?V().fromArray(d.translation):V(),r0=d.rotation?Q().fromArray(d.rotation):Q(),s0=d.scale?.[0]??1
+    const t=rest?t0:at(i+'translation',time,3,t0),r=rest?r0:at(i+'rotation',time,4,r0);if(p===undefined)return {t:t.clone(),r:r.clone(),s:s0};const P=world(p,time,rest);return {t:t.clone().multiplyScalar(P.s).applyQuaternion(P.r).add(P.t),r:P.r.clone().multiply(r),s:P.s*s0}}
+  const names=j.nodes.map((d,i)=>[i,joints[d.name]]).filter(e=>e[1])
+  const bind=new Map(names.map(([i,n])=>[n,world(i,0,true)])),origin=bind.get('Hips').t
+  const rest=new Map([...bind].map(([n,b])=>[n,b.t.clone().sub(origin)]))
+  const pose=f=>{const turn=new Map(),place=new Map();for(const [i,n] of names){const w=world(i,Math.max(0,Math.min(frames-1,f))*dt,false);turn.set(n,w.r.multiply(bind.get(n).r.clone().invert()));place.set(n,w.t)}return {turn,place}}
+  const leg=rest.get('LeftUpLeg').distanceTo(rest.get('LeftLeg'))+rest.get('LeftLeg').distanceTo(rest.get('LeftFoot'))
+  return {pose,rest,leg,dt,frames,forward:yawOf(rest.get('LeftToeBase').clone().sub(rest.get('LeftFoot'))),has:n=>rest.has(n)}
+}
 function open(file){
+  if(file.endsWith('.glb'))return openGlb(file)
   const {skeleton,clip}=new BVHLoader().parse(fs.readFileSync(file,'latin1')),bones=skeleton.bones
   const by=n=>bones.find(b=>b.name===n),dt=clip.tracks[0].times[1]
   const kids=new Map(bones.map(b=>[b.name,b]))

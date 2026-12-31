@@ -6,7 +6,7 @@ import {contactFrontHeight} from './contact-profile.ts'
 export type Vec3={x:number;y:number;z:number}
 export type Strike={box:Obstacle;x:number;z:number;nx:number;nz:number;width:number}
 type Movement=Vec3 & {normalLoss:number;sliding?:boolean;turnBlocked?:boolean;strike?:Strike}
-export type Obstacle={x:number;z:number;width:number;depth:number;height?:number;base?:number;yaw:number;vault?:boolean;frontHeight?:number}
+export type Obstacle={x:number;z:number;width:number;depth:number;height?:number;base?:number;yaw:number;vault?:boolean;frontHeight?:number;rail?:boolean}
 const rotation=(yaw:number)=>({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)})
 let ready:Promise<void>|undefined
 

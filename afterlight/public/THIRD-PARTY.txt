@@ -581,6 +581,10 @@ Carnegie Mellon Graphics Lab Motion Capture Database · people standing on the p
 https://mocap.cs.cmu.edu/ · funded by NSF grant EIA-0196217
 Excerpts of 18_08 and 19_08 (talking), 80_25 and 80_26 (telephoning) and 137_28 (hands on hips), retargeted for GTAmo.
 
+Mesh2Motion animation library · CC0 1.0
+https://github.com/Mesh2Motion/mesh2motion-app
+One take of a person leaning on a railing, retargeted for GTAmo.
+
 --- Street impact sounds · CC0 1.0 ---
 37 hits/punches, Independent.nu
 https://opengameart.org/content/37-hitspunches

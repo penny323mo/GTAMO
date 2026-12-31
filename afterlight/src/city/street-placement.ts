@@ -225,7 +225,7 @@ export class StreetPlan {
       // Lengths of the same railing touch; anything else keeps its distance.
       if(t.kind==='quay')shore.push(site);else this.occupied.push(site);
       this.things.push(t);
-      this.obstacles.push({...site,height:h});
+      this.obstacles.push(t.kind==='quay'?{...site,height:h,rail:true}:{...site,height:h});
     }
     this.occupied.push(...shore);
     for(const light of this.poles){

@@ -2,7 +2,7 @@ import type {Position} from '../world/types.ts'
 
 /** People who are not going anywhere: friends who have run into each other,
  * somebody on the phone, somebody waiting. Recorded by tools/people/standing.json. */
-export type Stance='talk_a'|'talk_b'|'phone_a'|'dial_a'|'hips_a'|'rest'
+export type Stance='talk_a'|'talk_b'|'phone_a'|'dial_a'|'hips_a'|'rest'|'lean_a'
 export type Post={along:number;side:number;yaw:number;stance:Stance}
 type Line={x:number;z:number;ux:number;uz:number;length:number;min:number;max:number}
 
@@ -29,6 +29,67 @@ export function frontage(line:Line,walls:readonly {points:readonly (readonly [nu
 
 const turn=(n:number,k:number)=>((Math.imul(n^k*0x9e3779b1,0x85ebca6b)>>>7)%1000)/1000
 
+/** Straight walks along the water, two metres in from the railing. The map has
+ * no footway there, though that is where people stroll. */
+export function promenades(rails:readonly {x:number;z:number;yaw:number}[],clear:(x:number,z:number)=>boolean){
+  const out:Line[]=[],left=new Set(rails),inland=(r:{x:number;z:number;yaw:number})=>{
+    const nx=Math.sin(r.yaw),nz=Math.cos(r.yaw)
+    const a=clear(r.x+nx*1.2,r.z+nz*1.2),b=clear(r.x-nx*1.2,r.z-nz*1.2)
+    return a===b?0:a?1:-1
+  }
+  for(const first of rails){
+    if(!left.delete(first))continue
+    const hand=inland(first)
+    if(!hand)continue
+    const nx=Math.sin(first.yaw)*hand,nz=Math.cos(first.yaw)*hand,ux=-nz,uz=nx
+    // Take in every length that carries on in the same line, both ways.
+    let from=0,to=0
+    for(const way of [1,-1])for(;;){
+      const end=way>0?to:from
+      const next=[...left].find(r=>{
+        const dx=r.x-first.x,dz=r.z-first.z,s=dx*ux+dz*uz
+        return Math.abs(dx*nx+dz*nz)<.45&&(s-end)*way>1.6&&(s-end)*way<2.9&&Math.abs(Math.sin(r.yaw-first.yaw))<.3
+      })
+      if(!next)break
+      left.delete(next)
+      const s=(next.x-first.x)*ux+(next.z-first.z)*uz
+      if(way>0)to=s;else from=s
+    }
+    // Trees, lamps and flower beds break the walk; keep the longest open part.
+    const at=(s:number,g:number)=>clear(first.x+ux*s+nx*g,first.z+uz*s+nz*g)
+    let start=from,lo=0,hi=0
+    for(let s=from;s<=to+.01;s+=.4){
+      if(![1.4,2,2.6].every(g=>at(s,g)))start=s+.4
+      else if(s-start>hi-lo){lo=start;hi=s}
+    }
+    if(hi-lo<7)continue
+    out.push({x:first.x+ux*lo+nx*2,z:first.z+uz*lo+nz*2,ux,uz,length:hi-lo,min:-.45,max:.45})
+  }
+  return out
+}
+/** One or two people with their arms on a railing beside a footway, looking out
+ * over the water. The railing's far side is wherever nobody can stand. */
+export function leaning(line:Line,at:number,seed:number,rails:readonly {x:number;z:number;yaw:number}[],clear:(x:number,z:number)=>boolean):Post[]{
+  const put=(r:{x:number;z:number;yaw:number},slide:number):Post|undefined=>{
+    const ux=Math.cos(r.yaw),uz=-Math.sin(r.yaw)
+    for(const hand of [1,-1]){
+      const nx=Math.sin(r.yaw)*hand,nz=Math.cos(r.yaw)*hand
+      const x=r.x+ux*slide+nx*.5,z=r.z+uz*slide+nz*.5
+      if(!clear(x+nx*.15,z+nz*.15)||clear(r.x+ux*slide-nx*1.2,r.z+uz*slide-nz*1.2))continue
+      const along=(x-line.x)*line.ux+(z-line.z)*line.uz,side=(x-line.x)*line.uz-(z-line.z)*line.ux
+      if(along<.3||along>line.length-.3||side>line.min-.5&&side<line.max+.5)return
+      return {along,side,yaw:Math.atan2(-nx,-nz),stance:'lean_a'}
+    }
+  }
+  const mx=line.x+line.ux*at,mz=line.z+line.uz*at
+  const near=rails.map(r=>({r,d:Math.hypot(r.x-mx,r.z-mz)})).filter(n=>n.d<7).sort((a,b)=>a.d-b.d)
+  for(const {r} of near.slice(0,4)){
+    const slide=(turn(seed,11)-.5)*.5
+    const list=(turn(seed,12)<.45?[slide]:[slide-.42,slide+.42]).map(s=>put(r,s)).filter(p=>p!==undefined)
+    if(list.length)return list
+  }
+  return []
+}
 /** A place off the walking line for one to three people, or nothing where the
  * pavement is too narrow to leave passers-by their way. */
 export function posts(line:Line,at:number,seed:number,clear:(x:number,z:number)=>boolean):Post[]{

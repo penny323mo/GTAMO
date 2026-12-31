@@ -1,5 +1,5 @@
 import {separation} from '../sim/parking-impact.ts'
-import {frontage,posts,type Post} from './standing.ts'
+import {frontage,leaning,posts,promenades,type Post} from './standing.ts'
 import {displace,recoverable,rejoin,slide,type Knock} from './crash.ts'
 import type {ExitSpace} from './exit-space.ts'
 import {cidadeApproach,cidadeDriver,cidadeGap,cidadeLeg,cidadeLimits,cidadeNext,cidadeNode,cidadePickup,
@@ -629,6 +629,8 @@ export type WalkPlan={
   ux:number; uz:number; length:number; min:number; max:number; score:number
   crossingId?:number; stopId?:number; signal?:TrafficSignal; roma?:boolean
   cidade?:boolean; blockedExits?:[boolean,boolean]
+  /** Beside open water. */
+  shore?:boolean
   /** A few steps between two footways, with where each end of them leads. */
   bridge?:{back:Footing;on:Footing}
 }
@@ -636,6 +638,8 @@ type Way={plan:WalkPlan;direction:number;room?:number}
 /** A place on a footway and the way somebody faces there. */
 export type Footing={plan:WalkPlan;progress:number;direction:number;home:number;side?:number}
 export interface StreetObstacle {
+  /** A railing somebody may lean on. */
+  rail?: boolean
   x:number;z:number;width:number;depth:number;yaw:number;base?:number;height?:number
 }
 
@@ -1699,8 +1703,13 @@ export class Traffic {
   }
 
   private populate(d:District,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean) {
+    this.rails=fixtures.filter(f=>f.rail)
     const previous=new Map(this.residents.map(p=>[p.id,p]))
     const choices=plans(d,this.signals,this.stops,this.focus,fixtures,alt,cidade,previous.get(hash(cidadeNode,47)),clear=>{this.passable=clear},this.room.people>20)
+    if(this.room.standing&&this.rails.length)for(const line of promenades(this.rails,this.passable!)){
+      const gap=Math.hypot(line.x+line.ux*line.length/2-this.focus.x,line.z+line.uz*line.length/2-this.focus.z)
+      if(gap<178)choices.push({...line,kind:'walk',shore:true,score:gap,id:hash(Math.round(line.x*4),Math.round(line.z*4))})
+    }
     // Prefer an existing nearby trajectory when a camera tile is refreshed.
     for(const candidate of choices) {
       const old=previous.get(candidate.id)
@@ -1881,6 +1890,8 @@ export class Traffic {
   /** Whether the player could see somebody at this spot. Known only where the
    * buildings are: without it, new arrivals simply keep their distance. */
   inSight?:(x:number,z:number)=>boolean
+  /** Railings along the water, for people to lean on. */
+  rails:readonly {x:number;z:number;yaw:number}[]=[]
   /** Keep the pavements around the player peopled. Those left far behind come
    * back round a corner; nobody appears close by or straight ahead. */
   private gather(fresh=false,ahead=0){
@@ -1935,13 +1946,15 @@ export class Traffic {
   /** Share of a footway that has shops along it. The town does not move. */
   private lined(plan:WalkPlan){
     if(!this.room.standing)return 0
+    if(plan.shore)return .5
     let f=this.fronts.get(plan.id)
     if(f===undefined)this.fronts.set(plan.id,f=frontage(plan,this.district?.buildings??[]))
     return f
   }
   /** Put one group on the pavement beside a footway. */
   private assemble(plan:WalkPlan,at:number,id:number,spare:()=>boolean){
-    const group=posts(plan,plan.length*at,id,this.passable!)
+    const lean=this.rails.length?leaning(plan,plan.length*at,id,this.rails,this.passable!):[]
+    const group=lean.length?lean:posts(plan,plan.length*at,id,this.passable!)
     const spot=(p:Post)=>({x:plan.x+plan.ux*p.along+p.side*plan.uz,z:plan.z+plan.uz*p.along-p.side*plan.ux})
     if(!group.length||group.some(p=>{const q=spot(p);return Math.hypot(q.x-this.focus.x,q.z-this.focus.z)<3||this.residents.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<1.7)}))return false
     for(const [i,post] of group.entries()){

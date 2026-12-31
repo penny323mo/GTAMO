@@ -30,3 +30,23 @@ test('a pavement counts as a shopping street only where houses line it',()=>{
   const half=frontage(way,[house(-10,18,3)])
   assert.ok(half>.4&&half<.75,String(half))
 })
+test('people lean on a railing from the land side, facing the water',async()=>{
+ const {leaning}=await import('../src/life/standing.ts')
+ const line={x:0,z:0,ux:1,uz:0,length:30,min:-.6,max:.6},rails=[0,1,2,3,4].map(i=>({x:10+i*2.4,z:3,yaw:0})),land=(x,z)=>z<2.8
+ let seen=0
+ for(let seed=1;seed<60;seed++)for(const p of leaning(line,14,seed*7919,rails,land)){
+  const x=p.along,z=-p.side;seen++
+  assert.ok(Math.abs(z-2.5)<.01,'arm’s length from the rail');assert.ok(x>8.5&&x<21);assert.ok(Math.cos(p.yaw)>.99,'towards the water');assert.equal(p.stance,'lean_a')
+ }
+ assert.ok(seen>60);assert.equal(leaning(line,14,5,rails,()=>true).length,0,'no water, nobody looks at it')
+ assert.equal(leaning(line,14,5,rails.map(r=>({...r,z:.4})),land).length,0,'the walking line stays free')
+})
+test('a walk runs along the railing on the land side and stops short of a tree',async()=>{
+ const {promenades}=await import('../src/life/standing.ts')
+ const rails=Array.from({length:20},(_,i)=>({x:i*2.4,z:3,yaw:i%2?0:Math.PI})),tree=(x,z)=>Math.hypot(x-34,z-1)<.6
+ const list=promenades(rails,(x,z)=>z<2.8&&!tree(x,z))
+ assert.equal(list.length,1);const [l]=list
+ assert.ok(Math.abs(l.z-1)<.01);assert.ok(l.length>30&&l.length<36,String(l.length))
+ for(let s=0;s<=l.length;s+=.3)assert.ok(!tree(l.x+l.ux*s,l.z+l.uz*s))
+ assert.equal(promenades(rails,()=>true).length,0);assert.equal(promenades(rails.slice(0,2),(x,z)=>z<2.8).length,0)
+})
