@@ -35,7 +35,22 @@ export function emitFront(p:BuildingPlacement&{shop:Shop},b:Batch,detail:Detail,
   // Printed surfaces are the same at every distance, so nothing pops.
   if(stock){
     const wall=wallOf(shop.trade),z=inner+.05,parts=Math.max(1,Math.round(W/5.4)),pw=W/parts
-    if(shut)stock.outside.front(p,cx,0,glass,W,head,seed%3?tiles.shutter:tiles.shutterOld,Math.max(1,W/2.9)>1.6?1:1,1)
+    if(shut){
+      // One roller to about three metres, every other one turned round, with a guide rail between.
+      const sheets=Math.max(1,Math.round(W/3.1)),sw=W/sheets,t=seed%3?tiles.shutter:tiles.shutterOld
+      for(let i=0;i<sheets;i++){
+        const l=L+i*sw,r=l+sw,turned=(i+seed)%2===1,from:Tile=turned?[t[0]+t[2],t[1],-t[2],t[3]]:t
+        stock.outside.front(p,(l+r)/2,0,glass,sw,head,from)
+        if(i)stock.outside.front(p,l,0,glass+.03,.11,head,tiles.dark)
+      }
+      // Whatever has been stuck on since it closed, at its real size and rarely level.
+      for(let i=0,n=1+(seed>>>2)%4,x=-W*.36+(seed>>>5)%5*.12;i<n&&x<W*.4;i++){
+        const t=[tiles.rent,tiles.notice,tiles.poster2,tiles.rent,tiles.offer,tiles.price][(seed>>>(i*3+4))%6]!,h=t===tiles.rent?.72:.44+(seed>>>i)%3*.08,wide=h*t[2]/t[3]
+        const y=1.12+(seed>>>(i*2+1))%5*.13,tip=((seed>>>(i+7))%5-2)*.022,l=cx+x,z=glass+.018+i*.002
+        stock.outside.quad(p,[[l,y,z],[l+wide,y+tip,z],[l+wide-tip,y+h+tip,z],[l-tip,y+h,z]],t)
+        x+=wide+.1+(seed>>>(i*3+2))%6*.2
+      }
+    }
     else{
       for(let i=0;i<parts;i++)stock.front(p,L+(i+.5)*pw,floor,z,pw,2.72,wall)
       if(!arcade){

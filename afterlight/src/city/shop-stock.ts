@@ -113,7 +113,12 @@ function extras(c:C){
   for(const [t,old] of [[tiles.shutter,0],[tiles.shutterOld,1]] as const)small(c,t,(c,w,h)=>{
     c.fillStyle=old?'#6f8577':'#9aa3a6';c.fillRect(0,0,w,h)
     for(let y=0;y<h;y+=10){const g=c.createLinearGradient(0,y,0,y+10);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(.6,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.42)');c.fillStyle=g;c.fillRect(0,y,w,10)}
-    if(old){for(let k=0;k<46;k++){c.fillStyle='rgba(110,66,34,'+r()*.3+')';c.fillRect(r()*w,h*.5+r()*h*.5,3+r()*24,4+r()*34)}box(c,40,90,60,44,'#f4efdf',.05);text(c,'吉舖',70,106,20,'#c1271e');text(c,'招租',70,124,14,'#333');box(c,150,120,34,48,'#f8e36a',.05)}
+    // Hands at waist height, rain down the slats, rust where the bottom rail stands in water.
+    for(let k=0;k<34;k++){c.fillStyle='rgba(34,30,26,'+(.03+r()*.09)+')';c.fillRect(r()*w,0,1+r()*7,h*(.3+r()*.7))}
+    for(let k=0;k<26;k++){c.fillStyle='rgba(28,26,24,'+r()*.07+')';c.beginPath();c.ellipse(w*(.3+r()*.4),h*(.5+r()*.24),8+r()*24,5+r()*13,0,0,7);c.fill()}
+    for(let k=0;k<(old?70:22);k++){const u=h*(old?.45:.82);c.fillStyle='rgba(116,68,34,'+r()*(old?.34:.22)+')';c.fillRect(r()*w,u+r()*(h-u),2+r()*18,3+r()*26)}
+    for(let k=0;k<(old?9:4);k++){c.fillStyle='rgba(226,226,216,.5)';c.fillRect(r()*w,h*(.2+r()*.5),4+r()*12,3+r()*8)}
+    box(c,w/2-7,h-44,14,10,'#3c4144',.2)
     c.fillStyle='rgba(0,0,0,.25)';c.fillRect(0,h-24,w,24)})
   small(c,tiles.gate,(c,w,h)=>{c.fillStyle='#1c2123';c.fillRect(0,0,w,h);c.fillStyle='rgba(255,220,150,.25)';c.fillRect(20,30,w-40,60);c.strokeStyle='#a9b0ae';c.lineWidth=5
     for(let x=6;x<w;x+=16){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(const y of [6,86,120,170,h-6]){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}box(c,40,118,48,56,'#8f9896')})
@@ -163,7 +168,7 @@ export class StockFaces{
     corners.forEach(([lx,ly,lz],i)=>{
       this.at.push(p.x+lx*c+lz*s,ly,p.z-lx*s+lz*c)
       const u=i===1||i===2?across:0,v=i>1?up:0
-      this.uv.push((x+pad+u*(w-2*pad))/W,1-(y+h-pad-v*(h-2*pad))/H)
+      this.uv.push((x+Math.sign(w)*pad+u*(w-Math.sign(w)*2*pad))/W,1-(y+h-pad-v*(h-2*pad))/H)
     })
     this.index.push(first,first+1,first+2,first,first+2,first+3)
   }

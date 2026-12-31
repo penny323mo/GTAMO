@@ -32,3 +32,18 @@ test('shops along one mapped block all differ',()=>{
  const ring=[[0,0],[0,18],[90,18],[90,0]],block=createFootprintBlock([{id:77,kind:'commercial',height:24,points:[...ring,ring[0]]}],[{id:1,kind:'residential',width:8,points:[[-20,26],[120,26]],nodes:[1,2],layer:0}],{x:40,y:2,z:24},undefined,true)
  assert.ok(block.shops.length>=4,String(block.shops.length));assert.equal(new Set(block.shops.map(s=>s.zh)).size,block.shops.length);block.update({x:0,y:2,z:30},1);block.dispose()
 })
+test('a closed shop has a roller to every three metres and notices of their own size on it',()=>{
+ let shops=0,notices=0
+ for(let i=0;i<400;i++){
+  const shop=shopAt(i*3.5,0);if(shop.front!=='shut')continue
+  shops++
+  const width=4+i%7,stock=new StockFaces();emitFront({x:0,z:0,yaw:0,width,depth:8,height:20,seed:i*977+3,shop},new Batch(),0,undefined,stock)
+  const at=stock.outside.at,quads=[]
+  for(let q=0;q<at.length;q+=12){const x=[0,3,6,9].map(k=>at[q+k]),y=[1,4,7,10].map(k=>at[q+k]);quads.push({l:Math.min(...x),r:Math.max(...x),w:Math.max(...x)-Math.min(...x),low:Math.min(...y),h:Math.max(...y)-Math.min(...y)})}
+  const rollers=quads.filter(q=>q.low===0&&q.w>1),papers=quads.filter(q=>q.low>1&&q.low<2&&q.h<.85&&q.w>.2&&q.w<.9)
+  assert.ok(rollers.length&&rollers.every(q=>q.w<4.7),width+' m wide, one roller of '+Math.max(...rollers.map(q=>q.w)))
+  assert.ok(papers.length>0);notices+=papers.length
+  for(const q of papers)assert.ok(q.l>-width/2&&q.r<width/2,'paper off the shop')
+ }
+ assert.ok(shops>10);assert.ok(notices/shops>1.4)
+})
