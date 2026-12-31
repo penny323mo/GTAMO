@@ -1,4 +1,4 @@
-import {berth,standing} from './berth.ts'
+import {berth,onward,standing} from './berth.ts'
 import {insideVehicle} from './bodywork.ts'
 import {AdditiveBlending,BoxGeometry,CylinderGeometry,DoubleSide,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Vector3,type Camera,type Object3D} from 'three'
 import type {Motor} from '../sim/motor.ts'
@@ -171,6 +171,12 @@ export class Story{
   private berth(at:Position&{yaw:number;y:number},own?:Ride['motor']){
     return berth(at,this.land,[...this.game.life.vehicles()].filter(v=>v!==own&&v!==this.runner.car&&Math.hypot(v.x-at.x,v.z-at.z)<26))
   }
+  /** On a retry the car waits in the nearest lane, not where it slid to a stop
+   * among the posts on a pavement. */
+  private onStreet(a:Position&{yaw:number;y:number},own?:Ride['motor']){
+    const cars=[...this.game.life.vehicles()].filter(v=>v!==own&&Math.hypot(v.x-a.x,v.z-a.z)<50)
+    return onward(this.game.life.traffic?.curbside(a,30)??[],this.land,cars)??this.berth(a,own)
+  }
   /** The borrowed car. A retry brings the same one back, repaired. */
   private provide(at:Position&{yaw:number}){
     if(!this.car){this.car=this.game.life.provide('car',at,this.game.physics);this.game.play.fleet?.parkTransferred(this.car);return}
@@ -207,7 +213,7 @@ export class Story{
       if(d>this.worn&&mission.status==='running')this.wear+=d-this.worn
       this.worn=d;mission.damage=Math.min(1,this.wear)
     }else this.worn=0
-    const bagNear=!!this.bagAt&&!me.driving&&Math.hypot(this.bagAt.x-me.x,this.bagAt.z-me.z)<(insideVehicle(this.bagAt,this.game.life.vehicles(),.3)?2.9:1.6)
+    const bagNear=!!this.bagAt&&!me.driving&&Math.hypot(this.bagAt.x-me.x,this.bagAt.z-me.z)<(insideVehicle(this.bagAt,this.game.life.vehicles(),.3)?2.9:2.2)
     const done=mission.step(dt,{...me,met:this.met,rivals:this.gang.filter(g=>!g.beaten).length+(this.waiting?1:0),bag:bagNear,
       stars:police.stars,busted:police.busted,beaten:this.fell,
       stopped:this.runner.stopped,lost:this.runner.lost})
@@ -363,7 +369,7 @@ export class Story{
     const at=[[-6,0],[6,0],[0,-9],[0,9],[-4,-5],[4,-5]].map(([g,f])=>({x:a.x+k*g+s*f,z:a.z-s*g+k*f})).find(p=>standing(p.x,a.y,p.z,this.land,near))??{x:a.x-s*9,z:a.z-k*9}
     this.go({...at,yaw:Math.atan2(a.x-at.x,a.z-at.z)})
     // Only once the player is out of it can the car be put back.
-    if(this.loot&&!this.loot.motor.seated)this.park(this.loot.motor,this.berth(a,this.loot.motor));else this.provide(a)
+    if(this.loot&&!this.loot.motor.seated)this.park(this.loot.motor,this.onStreet(a,this.loot.motor));else this.provide(this.onStreet(a))
   }
   restart(){
     this.arena=undefined

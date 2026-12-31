@@ -10,7 +10,7 @@ import {buildFigure} from '../../src/actors/figures.ts'
 import {readMotions} from '../../src/actors/figure-gait.ts'
 import {pack} from './pack.mjs'
 const asset=n=>{const b=fs.readFileSync(new URL('../../public/assets/'+n,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
-const stature=.9,rate=30
+const stature=.9
 const V=()=>new Vector3(),Q=()=>new Quaternion(),up=new Vector3(0,1,0),ahead=new Vector3(0,0,1)
 const {meta:ref}=unpack(asset('person-male-10.bin')),shape=new BufferGeometry();shape.boundingSphere=new Sphere()
 const figure=buildFigure({id:'male-10',sex:'m',bones:ref.bones,height:ref.height,levels:[shape,shape,shape],material:new MeshStandardMaterial()})
@@ -98,6 +98,7 @@ function reachAnkle(turn,hips,side,target){
 }
 const mirrorName=n=>n.startsWith('Left')?'Right'+n.slice(4):n.startsWith('Right')?'Left'+n.slice(5):n
 export function bake(dir,entry){
+  const rate=entry.rate??30
   const key=path.join(dir,entry.file),src=cache.get(key)??open(key);cache.set(key,src)
   const calm=entry.standFile??(entry.file.startsWith('accad')?'accad/all/Male2_A1_Stand.bvh':undefined)
   const at0=calm&&path.join(dir,calm),calmer=at0?cache.get(at0)??open(at0):src;if(at0)cache.set(at0,calmer)

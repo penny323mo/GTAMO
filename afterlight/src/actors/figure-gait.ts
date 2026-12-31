@@ -28,6 +28,9 @@ export class FigureGait{
   readonly stature:number
   private readonly set:MotionSet
   private readonly clips:Clip[]
+  /** Somebody standing about does so in a recorded way of their own. */
+  stance?:{set:MotionSet;clip:Clip;offset:number}
+  private stood=0
   private time=NaN
   private yaw=0
   private speed=0
@@ -53,7 +56,7 @@ export class FigureGait{
     else{const t=clamp((v-run)/(sprint-run),0,1);out[2]=1-t;out[3]=t}
     return out
   }
-  reset(){this.time=NaN;this.speed=this.bank=this.pitch=0;this.weight[0]=1;this.weight.fill(0,1)}
+  reset(){this.stood=0;this.time=NaN;this.speed=this.bank=this.pitch=0;this.weight[0]=1;this.weight.fill(0,1)}
   update({time,speed,yaw}:GaitInput){
     const first=!Number.isFinite(this.time)||time<this.time||time-this.time>.5
     const dt=first?0:time-this.time
@@ -81,7 +84,8 @@ export class FigureGait{
       if(w<.002)continue
       mixed+=w
       const c=this.clips[i]
-      this.sample(c,i?this.phase*c.frames:(time/c.seconds%1)*(c.frames-1),i>0,w/mixed)
+      this.sample(this.set,c,i?this.phase*c.frames:(time/c.seconds%1)*(c.frames-1),i>0,w/mixed)
+      if(!i&&this.stance)this.stand(dt)
     }
     if(Math.abs(this.bank)+Math.abs(this.pitch)>1e-4){
       lean.setFromAxisAngle(z,-this.bank).multiply(q.setFromAxisAngle(x,this.pitch))
@@ -89,8 +93,17 @@ export class FigureGait{
       this.hips.applyQuaternion(lean)
     }
   }
-  private sample(c:Clip,at:number,loop:boolean,share:number){
-    const {data,body}=this.set,size=3+body*4
+  /** There and back again: the take has no seam to hide. */
+  private stand(dt:number){
+    const {set,clip,offset}=this.stance!
+    this.stood=dt?Math.min(1,this.stood+dt*2.2):1
+    const t=((this.time+offset)/clip.seconds)%2,u=t<1?t:2-t,ends=.04
+    // Ease in and out of the turning points.
+    const k=u<ends?u*u/(2*ends):u>1-ends?1-(1-u)**2/(2*ends):u
+    this.sample(set,clip,k*(clip.frames-1),false,smooth(this.stood))
+  }
+  private sample(set:MotionSet,c:Clip,at:number,loop:boolean,share:number){
+    const {data,body}=set,size=3+body*4
     const a=Math.min(c.frames-1,Math.floor(at)),b=loop?(a+1)%c.frames:Math.min(c.frames-1,a+1),t=at-a
     const A=c.at+a*size,B=c.at+b*size
     const h=this.hips,mix=(k:number)=>(data[A+k]*(1-t)+data[B+k]*t)/10000

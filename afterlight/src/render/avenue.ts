@@ -29,10 +29,12 @@ import {surveyedMultiLane,isAmaralRing} from '../world/lane-position.ts'
 import {carvalhoArm,meetingStreets,streetsAround,streetJoints,roundJoint,forkSpans} from './fork-edges.ts'
 import {Streetscape} from '../city/streetscape.ts'
 import {kerbPattern} from '../city/street-things.ts'
+import {shoreline} from '../city/shore.ts'
 import {DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
 import type {View} from '../world/stream.ts'
+import {landTest} from '../city/street-placement.ts'
 import {romaDistance} from '../world/district.ts'
-import {ribbonData, type RoadKernel} from '../world/street.ts'
+import {ribbonData, surface, type RoadKernel} from '../world/street.ts'
 import {distance,mix,type Feature,type Point,type Road} from '../world/types.ts'
 import {Faces,freeGroup,Props} from './geometry.ts'
 import {carvalhoJoints} from './carvalho-joints.ts'
@@ -193,6 +195,7 @@ export class Avenue extends Group {
     const margins=createNamVanCrossing(d.roads,alt,kernel,replacedWay)
     if(margins)this.add(margins)
     if(replacedWay===undefined)this.localProps()
+    if(this.dressed)this.shore()
     this.props.emit(this)
     this.pavement?.emit(this,this.sidewalk)
     this.wear.emit(this)
@@ -357,6 +360,33 @@ export class Avenue extends Group {
       }
       travelled+=len
     }
+  }
+  /** Railings where the ground runs out. Without them the lake is an invisible wall. */
+  private shore(){
+    const {district:d,altitude:alt,coverage:b,x:cx,z:cz}=this.view
+    const near=b?(x:number,z:number)=>x>b.west-40&&x<b.east+40&&z>b.north-40&&z<b.south+40:
+      (x:number,z:number)=>Math.hypot(x-cx,z-cz)<150
+    const lakes=d.water.filter(w=>{
+      const xs=w.points.map(p=>p[0]),zs=w.points.map(p=>p[1])
+      return Math.min(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))>40
+    })
+    const rings=[...d.land,...lakes].map(f=>f.points)
+    // Most steps are plainly on land: ask the full ground query only about the rest.
+    const area=(f:{points:Point[]})=>{
+      const xs=f.points.map(p=>p[0]),zs=f.points.map(p=>p[1])
+      return {x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)}
+    }
+    const ground=[...d.parks,...d.land].map(landTest),water=d.water.map(landTest)
+    const inside=(l:typeof ground,x:number,z:number)=>l.some(test=>test(x,z))
+    const streets=d.roads.map(road=>({road,...area(road)})),none:never[]=[]
+    const sea=(x:number,z:number)=>{
+      if(inside(ground,x,z)&&!inside(water,x,z))return false
+      const roads=streets.filter(({road,...a})=>x>a.x0-road.width&&x<a.x1+road.width&&z>a.z0-road.width&&z<a.z1+road.width).map(s=>s.road)
+      return surface({roads,land:none,parks:none,water:none},alt,x,z,0).kind==='sea'
+    }
+    const ways=d.paths.filter(p=>p.points.some(q=>near(q[0],q[1]))).map(p=>p.points)
+    const quays=shoreline(rings,sea,near,ways)
+    quays.forEach((q,i)=>this.dressing.thing({...q,kind:'quay',seed:i}))
   }
   private localProps(){
     if(Math.hypot(this.view.x,this.view.z)>320)return

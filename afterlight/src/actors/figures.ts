@@ -1,9 +1,9 @@
 import {reachFor,type Reach} from './surrender.ts'
 import {Bone,BufferAttribute,BufferGeometry,Group,Matrix4,MeshStandardMaterial,NoColorSpace,Quaternion,SRGBColorSpace,
-  Skeleton,SkinnedMesh,Sphere,Vector3,DoubleSide,type Camera,type Object3D,type Texture} from 'three'
+  Skeleton,SkinnedMesh,Mesh,BoxGeometry,Sphere,Vector3,DoubleSide,type Camera,type Object3D,type Texture} from 'three'
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {unpack} from './figure-pack.ts'
-import {stage} from './figure-stage.ts'
+import {stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
 import {FigureGait,PoseFade,readMotions,type MotionSet} from './figure-gait.ts'
 
@@ -29,6 +29,9 @@ type Template={id:FigureId;sex:'m'|'f';bones:BoneRow[];height:number;levels:Buff
 class Library{
   motions?:MotionSet
   actions?:MotionSet
+  /** Talking, telephoning, waiting. */
+  stances?:MotionSet
+  private poses?:Promise<MotionSet>
   private readonly loader=new KTX2Loader().setWorkerLimit(2)
   private readonly pending=new Map<FigureId,Promise<Template>>()
   private readonly ready=new Map<FigureId,Template>()
@@ -51,6 +54,11 @@ class Library{
   action(){
     const p=this.fights??=binary('people-action.bin').then(b=>this.actions=readMotions(b))
     p.catch(()=>{this.fights=undefined})
+    return p
+  }
+  stand(){
+    const p=this.poses??=binary('people-stand.bin').then(b=>this.stances=readMotions(b))
+    p.catch(()=>{this.poses=undefined})
     return p
   }
   load(id:FigureId){
@@ -164,6 +172,19 @@ export class ResidentFigure{
   private readonly body:SkinnedMesh
   private readonly joints:Joints
   private action?:FigureAction
+  private phone?:Mesh
+  /** Take up a recorded way of standing, with the telephone it needs. */
+  stand(id:string|undefined,set:MotionSet|undefined,offset:number){
+    const clip=id&&set?.clips.get(id)
+    if(!clip)this.gait.stance=undefined
+    else if(this.gait.stance?.clip!==clip)this.gait.stance={set:set!,clip,offset}
+    const holds=!!clip&&(id==='phone_a'||id==='dial_a')
+    if(holds&&!this.phone){
+      this.phone=new Mesh(handset,shell);this.phone.position.set(.085,.022,-.004)
+      this.figure.bones.find(b=>b.name==='LeftHand')!.add(this.phone)
+    }
+    if(this.phone)this.phone.visible=holds
+  }
   constructor(t:Template,motions:MotionSet,body:SkinnedMesh,joints:Joints,variant:number){
     this.body=body;this.joints=joints
     const f=this.figure=buildFigure(t)
@@ -231,6 +252,8 @@ export class ResidentFigure{
   dispose(){this.body.layers.set(0);this.figure.dispose()}
 }
 const inverse=new Quaternion()
+/** Lies in the palm, along the fingers. Shared by everybody. */
+const handset=new BoxGeometry(.148,.009,.072),shell=new MeshStandardMaterial({color:0x15181d,roughness:.28,metalness:.35})
 const controlPoints:Record<string,[number,number,number]>={thigh:[.097,.91,0],knee:[.097,.49,0],foot:[.097,.092,0],
   shoulder:[.192,1.421,0],elbow:[.238,1.132,-.024],hand:[.249,.877,.05],grip:[.255,.798,.066]}
 function controlRest(a:string,b:string){
@@ -268,6 +291,9 @@ export function dressResidents(l:Library){
       if(!ended)worn=new ResidentFigure(t,l.motions!,body,joints,variant)
     }).catch(()=>{if(!ended)body.layers.set(0)})
     const leave=enrol({root,draw:(time,level)=>{
+      const stance=root.userData[stanceKey] as string|undefined
+      if(stance&&!l.stances)l.stand().catch(()=>{})
+      worn?.stand(stance,l.stances,seed?Math.abs(seed)%977*.13:0)
       worn?.update(time,speed,gaits.has(action)&&!touched(),root.rotation.y,level,fight,l.actions)
       const hold=root.userData.reach as Reach|undefined
       if(worn&&hold)reachFor(worn.figure.root,hold.weight,hold.left,hold.right)

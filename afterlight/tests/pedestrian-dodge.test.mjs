@@ -30,3 +30,18 @@ test('nobody is teleported, and a wall on one side sends them the other way',()=
  }
  assert.ok(near(700,3).n.x<1.1,'a crawling car is walked round')
 })
+test('someone standing about steps aside for a car that is only creeping',()=>{
+ for(const id of ids)for(const speed of [1,2,3.5]){
+  const n=new Resident({id,kind:'walk',x:0,z:0,ux:0,uz:1,length:40,min:-1,max:1,score:0})
+  n.settle({along:20,side:1.7,yaw:1,stance:'talk_a'})
+  const car={x:n.x+.2,y:0,z:n.z-6,yaw:0,speed,driving:true,kind:'car',width:1.82,length:4.48}
+  let hit=false,step=0
+  for(let i=0;i<30*(9/speed);i++){
+   const x=n.x,z=n.z
+   if(!n.dodge(1/30,[car],()=>true))n.advance(1/30,i/30,{...car,driving:false,x:900},[],[n],[])
+   step=Math.max(step,Math.hypot(n.x-x,n.z-z));car.z+=speed/30
+   if(Math.abs(n.x-car.x)<.91+.1&&Math.abs(n.z-car.z)<2.24+.1)hit=true
+  }
+  assert.ok(!hit,`${id} at ${speed}`);assert.ok(step<.12,'no jump at walking pace')
+ }
+})

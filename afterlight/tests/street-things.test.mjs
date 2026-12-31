@@ -25,3 +25,9 @@ test('fittings give way to lamps, crossings, walls and the road itself',()=>{
  plan.collect(view,[{x:10,z:4.9,yaw:0,road}],[],[],[bin(10),bin(20),bin(70),{...bin(40),z:3}, {...bin(30),z:4.6}])
  assert.deepEqual(plan.things.map(t=>t.x),[20]);assert.ok(plan.obstacles.some(o=>o.x===20&&o.height===things.bin.h))
 })
+test('a waterside railing is continuous',()=>{
+ const road={id:1,kind:'residential',zh:'甲',pt:'A',layer:0,width:8,lanes:2,points:[[0,0],[100,0]],nodes:[1,2]}
+ const view={x:50,z:0,district:{roads:[road],buildings:[],land:[],water:[],stops:[],crossings:[]}},plan=new StreetPlan(view)
+ plan.collect(view,[],[],[],Array.from({length:10},(_,i)=>({kind:'quay',x:20+i*2.4,z:30,yaw:0,seed:i})))
+ assert.equal(plan.things.length,10);assert.equal(plan.obstacles.length,10)
+})

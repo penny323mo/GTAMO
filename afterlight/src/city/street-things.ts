@@ -3,7 +3,7 @@ import {BoxGeometry,Color,CylinderGeometry,DodecahedronGeometry,DynamicDrawUsage
 /** Everyday fittings along the kerb. Sizes are metres: u along the kerb, v out
  * of the road, h the height that stops a walker. */
 export const things={
-  hedge:{u:2.3,v:.72,h:.95},rail:{u:2.36,v:.1,h:1.06},bollard:{u:.2,v:.2,h:.86},
+  hedge:{u:2.3,v:.72,h:.95},rail:{u:2.36,v:.1,h:1.06},quay:{u:2.4,v:.3,h:1.12},bollard:{u:.2,v:.2,h:.86},
   bin:{u:.62,v:.5,h:1.14},mail:{u:.52,v:.44,h:1.42},cabinet:{u:1.24,v:.42,h:1.38},
   hydrant:{u:.36,v:.36,h:.84},meter:{u:.2,v:.2,h:1.45},sign:{u:.16,v:.16,h:2.6},
 } as const
@@ -40,6 +40,14 @@ export function drawThing(p:Pen,t:Thing){
       for(const u of [-1.16,0,1.16])box(u,g+.53,0,.06,1.06,.06,green)
       box(0,g+1.04,0,2.36,.05,.07,green);box(0,g+.16,0,2.36,.04,.04,green)
       for(let i=0;i<14;i++)if(i!==0)box(-1.16+i*.166,g+.6,0,.018,.84,.018,0x37775a)
+      break
+    }
+    case 'quay':{
+      // Granite curb at the water's edge, painted posts and three rails.
+      const steel=0x8f9ca0
+      box(0,g+.09,0,2.42,.18,.3,0xaaa399);box(0,g+.185,0,2.42,.02,.24,0xc0b9ad)
+      for(const u of [-1.14,.06]){box(u,g+.65,0,.07,.94,.09,0x55656b);box(u,g+1.13,0,.1,.03,.12,0x3f4c51)}
+      box(0,g+1.07,0,2.42,.055,.075,steel);for(const y of [.42,.63,.84])box(0,g+y,0,2.42,.028,.028,steel)
       break
     }
     case 'bollard':

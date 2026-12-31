@@ -17,7 +17,7 @@ export function sitePoint(site:Pose,u:number,v:number) {
 
 type Edge={a:Point;b:Point;road:Road;dx:number;dz:number;length:number};
 type Area={points:Point[];x0:number;x1:number;z0:number;z1:number};
-function bounds(feature:Feature):Area {
+function bounds(feature:Pick<Feature,'points'>):Area {
   let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity;
   for(const [x,z] of feature.points) {
     x0=Math.min(x,x0);z0=Math.min(z,z0);x1=Math.max(x,x1);z1=Math.max(z,z1);
@@ -26,7 +26,7 @@ function bounds(feature:Feature):Area {
 }
 // A single street plan tests many sites against the same long coastline.
 // Index only edges that can cross the site's horizontal ray, in ring order.
-function landTest(feature:Feature) {
+export function landTest(feature:Pick<Feature,'points'>) {
   const {x0,x1,z0,z1,points}=bounds(feature);
   const inBounds=(x:number,z:number)=>x>=x0&&x<=x1&&z>=z0&&z<=z1;
   const scan=(x:number,z:number)=>inBounds(x,z)&&contains(x,z,points);
@@ -215,16 +215,19 @@ export class StreetPlan {
       this.obstacles.push({x:tree.x,z:tree.z,yaw:tree.yaw,width:.296,depth:.296,height:3.21});
     }
     // Lamps, stops and trees have first call on the kerb.
+    const shore:StreetLocation[]=[];
     for(const t of fittings){
       const {u,v,h}=things[t.kind],site={x:t.x,z:t.z,yaw:t.yaw,width:u,depth:v};
       // Both landings of a crossing stay open, however wide the road.
       const c=Math.cos(t.yaw),s=Math.sin(t.yaw);
       if(this.crossings.some(({p})=>Math.abs((p[0]-t.x)*c-(p[1]-t.z)*s)<u/2+2.3&&Math.abs((p[0]-t.x)*s+(p[1]-t.z)*c)<11))continue;
       if(!this.fits(site))continue;
-      this.occupied.push(site);
+      // Lengths of the same railing touch; anything else keeps its distance.
+      if(t.kind==='quay')shore.push(site);else this.occupied.push(site);
       this.things.push(t);
       this.obstacles.push({...site,height:h});
     }
+    this.occupied.push(...shore);
     for(const light of this.poles){
       const {zh,pt}=light.road;
       if(!zh?.trim()||!pt?.trim())continue;

@@ -1,0 +1,68 @@
+{
+ "comment": "People who stand about: recorded waiting, talking and telephoning. Convert with tools/people/retarget.mjs into people-stand.bin.",
+ "sources": {
+  "CMU-NSF-EIA-0196217": "Carnegie Mellon University Graphics Lab, https://mocap.cs.cmu.edu/"
+ },
+ "takes": [
+  {
+   "id": "talk_a",
+   "use": "傾偈甲",
+   "file": "cmu/18_08.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    200,
+    1900
+   ],
+   "look": "Hips",
+   "rate": 12
+  },
+  {
+   "id": "talk_b",
+   "use": "傾偈乙",
+   "file": "cmu/19_08.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    200,
+    1900
+   ],
+   "look": "Hips",
+   "rate": 12
+  },
+  {
+   "id": "phone_a",
+   "use": "聽電話",
+   "file": "cmu/80_25.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    380,
+    880
+   ],
+   "look": "Hips",
+   "rate": 12
+  },
+  {
+   "id": "dial_a",
+   "use": "撳電話甲",
+   "file": "cmu/80_26.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    250,
+    560
+   ],
+   "look": "Hips",
+   "rate": 12
+  },
+  {
+   "id": "hips_a",
+   "use": "叉腰",
+   "file": "cmu/137_28.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    2130,
+    2300
+   ],
+   "look": "Hips",
+   "rate": 12
+  }
+ ]
+}

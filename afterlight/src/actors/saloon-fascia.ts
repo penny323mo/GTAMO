@@ -5,7 +5,14 @@ import { lettering, registration } from './car-styles.ts'
 // Signed width is in car space. Depth grows outwards on either end of the car.
 // Separate rows can carry both the shoulder curvature and the height of a lens.
 type Section = [x: number, y: number, depth: number, halfHeight: number]
-function band(g: Surface, colour: number, end: number, rows: Section[], thickness: number) {
+function band(g: Surface, colour: number, end: number, path: Section[], thickness: number) {
+  // Long spans get points in between, or they would bridge a dent instead of following it.
+  const rows = path.flatMap((b,i): Section[] => {
+    const a = path[i-1]
+    if (!a) return [b]
+    const n = Math.max(1,Math.ceil(Math.abs(b[0]-a[0])/.16-1e-6))
+    return Array.from({length:n},(_,k) => a.map((v,j) => v+(b[j]-v)*(k+1)/n) as unknown as Section)
+  })
   const rings = rows.map(([x,y,z,h], i): Point[] => {
     const a = rows[Math.max(i-1,0)], b = rows[Math.min(i+1,rows.length-1)]
     const dx = b[0]-a[0], dz = b[2]-a[2], k = thickness/Math.hypot(dx,dz)
@@ -24,9 +31,11 @@ function panel(g: Surface, colour: number, end: number, side: number, path: Sect
 function plate(g: Surface, end: number, a: Assembly) {
   const front = end > 0
   const y = front ? .405 : .616, z = front ? 2.282 : 2.184
+  const from = g.count
   shell(g, trim, [0,y,end*(z-.024)], [.532,.161,.043], .017)
   shell(g, 0x0b0d10, [0,y,end*(z-.006)], [.495,.134,.012], .006)
   lettering(g, registration(a.paint, a.style ?? 'saloon'), 0xf0f1ec, [0,y,end*(z+.003)], end, .0555, .074, .0052)
+  g.stiff.push([from, g.count, 0, y, end*z])
 }
 
 function back(a: Assembly) {
@@ -49,8 +58,9 @@ function back(a: Assembly) {
     g.ribbon(trim,[[s*.525,.844,-2.158],[s*.535,.914,-2.153],[s*.546,.975,-2.137],[s*.565,.971,-2.085],[s*.592,.985,-1.89],[s*.632,.993,-1.52],[s*.661,.991,-1.163]], [0,1,-1], .006,.005)
     panel(g,0x491f29,-1,s,[[.523,.423,2.16,.013],[.666,.419,2.159,.023],[.756,.425,2.148,.017],[.808,.439,2.114,.005]],.016)
     panel(lamps,stop,-1,s,[[.556,.422,2.165,.006],[.666,.42,2.165,.01],[.75,.426,2.153,.007]],.008)
-    g.tube(alloy,[s*.572,.271,-2.048],[s*.572,.271,-2.19],.058,.054,12)
-    g.tube(0x080e16,[s*.572,.271,-2.186],[s*.572,.271,-2.195],.04,.04,12)
+    // Flat tailpipe trims let into the black valance.
+    panel(g,alloy,-1,s,[[.5,.352,2.186,.026],[.53,.352,2.19,.034],[.63,.352,2.184,.034],[.66,.352,2.177,.026]],.044)
+    panel(g,0x080e16,-1,s,[[.514,.352,2.192,.015],[.538,.352,2.195,.021],[.622,.352,2.19,.021],[.646,.352,2.183,.015]],.012)
   }
   const lip: Section[] = [[-.725,.91,2.105,.008],[-.545,.951,2.135,.019],[0,.962,2.137,.023],[.545,.951,2.135,.019],[.725,.91,2.105,.008]]
   band(g,paint,-1,lip,.076)
@@ -60,8 +70,8 @@ function back(a: Assembly) {
     panel(lamps,0xe8debf,-1,s,[[.088,.705,2.176,.005],[.153,.704,2.176,.005]],.009)
     g.ribbon(trim,[[s*.888,.427,-1.903],[s*.861,.428,-2.011],[s*.812,.433,-2.102],[s*.763,.45,-2.133],[s*.59,.464,-2.156],[0,.47,-2.156]], [s*.6,0,-1], .005,.005)
   }
-  band(g,trim,-1,[[-.795,.331,2.11,.024],[-.69,.318,2.155,.068],[-.436,.316,2.168,.07],[0,.309,2.174,.081],[.436,.316,2.168,.07],[.69,.318,2.155,.068],[.795,.331,2.11,.024]],.088)
-  band(g,alloy,-1,[[-.422,.329,2.173,.005],[-.347,.307,2.177,.01],[0,.303,2.183,.011],[.347,.307,2.177,.01],[.422,.329,2.173,.005]],.012)
+  band(g,trim,-1,[[-.795,.388,2.11,.022],[-.69,.366,2.155,.056],[-.436,.36,2.168,.06],[0,.356,2.174,.066],[.436,.36,2.168,.06],[.69,.366,2.155,.056],[.795,.388,2.11,.022]],.088)
+  band(g,alloy,-1,[[-.422,.36,2.173,.004],[-.347,.342,2.177,.007],[0,.338,2.183,.008],[.347,.342,2.177,.007],[.422,.36,2.173,.004]],.012)
   plate(g,-1,a)
 }
 

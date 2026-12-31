@@ -663,6 +663,7 @@ export class StreetLife {
     if(!repaint)entry.stumble=faceResident(person,facing,poseTime,hit,entry.stumble)
     root.position.set(p.x,height,p.z)
     root.userData.activity=p.activity
+    root.userData.stance=held||response?undefined:p.stance
     root.userData.reach=this.reach?.id===p.id?this.reach:undefined
     // Someone against the lens would fill the whole picture with cloth.
     root.visible=!this.bodies||!!held||d2>(root.visible?.95:1.25)**2&&!(d2<9&&!response&&hides(this.lens,this.hero,p,root.visible?0:.12))

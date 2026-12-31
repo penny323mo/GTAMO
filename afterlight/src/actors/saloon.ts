@@ -9,7 +9,7 @@ function wings(a: Assembly, front: boolean) {
   const axle = front ? rig.d.front : rig.d.rear
   const stations = archStations(axle, .367, .316, .214)
   if (front) stations.push([1.858,.213],[2.007,.223],[2.096,.234],[2.156,.258],[2.191,.303])
-  else stations.unshift([-2.153,.326],[-2.135,.277],[-2.092,.242],[-2.028,.226],[-1.928,.219],[-1.812,.215])
+  else stations.unshift([-2.153,.39],[-2.135,.35],[-2.092,.322],[-2.028,.302],[-1.928,.278],[-1.812,.245])
   const seams: Point[] = [], crests: Point[] = []
   const rings = stations.map(([z,bottom]): Point[] => {
     const nose = front ? Math.max(0,z-1.54) : Math.max(0,-1.65-z)
@@ -29,7 +29,13 @@ function wings(a: Assembly, front: boolean) {
       [-w+.009,shoulder,z],[-w,shoulder-.064,z],[-w+.017,sill,z]]
   })
   const blends = stations.map(([z]) => Math.min(1,Math.max(0,(z-1.762)/.429)))
-  g.bind(0,2).sweep(paint, rings, blends)
+  g.bind(0,2).sweep(paint, rings, blends, front ? 'first' : 'last')
+  // The end panel has metal in the middle too, so that a blow can bend it.
+  const row = front ? rings.length - 1 : 0, edge = rings[row]
+  const y = (edge[0][1] + edge[9][1]) / 2
+  const face = [.06,.2,.35,.5,.65,.8,.92,1].map(k => edge.map(([px,py,pz]): Point => [px*k, y+(py-y)*k, pz]))
+  if (front) face.reverse()
+  g.sweep(paint, face, face.map(() => blends[row]), front ? 'last' : 'first')
   if (front) for (const s of signs) {
     // Bonnet cuts and longitudinal creases use exactly the wing's damage weights.
     const side = ([x,y,z]: Point): Point => [s*x,y,z]
@@ -142,5 +148,8 @@ export function saloon(a: Assembly) {
   wings(a,false)
   wings(a,true)
   cabin(a)
+  const body = a.body.count
   fascia(a)
+  a.body.mounted = [body, a.body.count]
+  a.lamps.mounted = [0, a.lamps.count]
 }

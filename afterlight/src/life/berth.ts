@@ -29,5 +29,7 @@ export function berth(at:Spot,open:Open,bodies:readonly Body[]):Spot{
   }
   return at
 }
+/** The first of these places a car can stand on and pull well away from. */
+export const onward=<T extends Spot>(spots:readonly T[],open:Open,bodies:readonly Body[])=>spots.find(p=>free(p,-2.6,16,open,bodies))
 /** A place to stand that is clear of walls and of every car. */
 export const standing=(x:number,y:number,z:number,open:Open,bodies:readonly Body[])=>open(x,y,z)&&!bodies.some(b=>inside(b,x,z,.5))

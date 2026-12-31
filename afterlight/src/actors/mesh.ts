@@ -12,6 +12,11 @@ export class Surface {
   private readonly joints: number[] = []
   private readonly weights: number[] = []
   private readonly paint = new Color()
+  /** Vertices of parts fixed to the outside of a panel. A dent carries them with it. */
+  mounted?: [from: number, to: number]
+  /** Stiff parts among them, which shift and never bend: vertices and centre. */
+  readonly stiff: [from: number, to: number, x: number, y: number, z: number][] = []
+  get count() { return this.vertices.length / 3 }
   private joint = 0
   private neighbour = 0
 
@@ -31,7 +36,7 @@ export class Surface {
   }
 
   /** Rings follow the right-handed XZ perimeter from +Z towards +X. Separate caps keep hard seams. */
-  sweep(colour: number, rings: Point[][], blends: number[] = [], capped = true) {
+  sweep(colour: number, rings: Point[][], blends: number[] = [], capped: boolean | 'first' | 'last' = true) {
     this.paint.setHex(this.remap?.get(colour) ?? colour)
     const width = rings[0].length
     const base = this.vertices.length / 3
@@ -46,6 +51,7 @@ export class Surface {
     }
     if (capped) {
       for (const row of [0, rings.length - 1]) {
+        if (capped === (row ? 'first' : 'last')) continue
         const ring = rings[row]
         const start = this.vertices.length / 3
         for (const vertex of ring) this.point(vertex, blends[row])
@@ -123,6 +129,8 @@ export class Surface {
       geometry.setAttribute('skinIndex', new Uint16BufferAttribute(this.joints, 4))
       geometry.setAttribute('skinWeight', new Float32BufferAttribute(this.weights, 4))
     }
+    if (this.mounted) geometry.userData.mounted = this.mounted
+    if (this.stiff.length) geometry.userData.stiff = this.stiff
     geometry.computeVertexNormals()
     geometry.computeBoundingBox()
     geometry.computeBoundingSphere()

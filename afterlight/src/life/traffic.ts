@@ -1,4 +1,5 @@
 import {separation} from '../sim/parking-impact.ts'
+import {frontage,posts,type Post} from './standing.ts'
 import {displace,recoverable,rejoin,slide,type Knock} from './crash.ts'
 import type {ExitSpace} from './exit-space.ts'
 import {cidadeApproach,cidadeDriver,cidadeGap,cidadeLeg,cidadeLimits,cidadeNext,cidadeNode,cidadePickup,
@@ -622,7 +623,7 @@ export class TrafficCar implements Pose {
 const roma=170528195
 // The live street is a moving neighbourhood around the player.
 const capacity=9,arriving=118,leaving=118,reach=205
-type Activity='walk'|'browse'|'avoid'|'wait'|'cross'|'queue'|'board'
+type Activity='stand'|'walk'|'browse'|'avoid'|'wait'|'cross'|'queue'|'board'
 export type WalkPlan={
   id:number; kind:'walk'|'cross'|'platform'; x:number; z:number
   ux:number; uz:number; length:number; min:number; max:number; score:number
@@ -985,13 +986,22 @@ export class Resident implements Pose {
   }
   private wait=0
   private fear=0
+  /** Where this person has stopped for good, unless something happens. */
+  private perch?:Post
+  settle(post:Post){
+    this.perch=post;this.activity='stand'
+    this.progress=post.along;this.drift=post.side;this.home=clamp(post.side,this.plan.min,this.plan.max)
+    this.place();this.yaw=post.yaw
+  }
+  /** What a person standing about is seen doing. */
+  get stance(){return this.perch&&this.speed<.06&&!this.watching?this.perch.stance:undefined}
   /** Leave the scene on the ordinary footway route, quickly. The clock only
    * runs while the person is free to move, not on the ground or in a fight. */
   alarm(from:Position,seconds:number){
     if(this.plan.kind!=='walk')return
     const away=(this.x-from.x)*this.plan.ux+(this.z-from.z)*this.plan.uz
     if(Math.abs(away)>.05)this.direction=away>0?1:-1
-    this.fear=Math.max(this.fear,seconds)
+    this.fear=Math.max(this.fear,seconds);this.perch=undefined
   }
   private give=0
   /** Give ground in a fight. Ahead and behind on the footway itself, and a
@@ -1038,6 +1048,8 @@ export class Resident implements Pose {
   /** Ground covered in jumping clear of a car, given back at a walk afterwards. */
   private readonly leapt={x:0,z:0}
   private noticed=0
+  /** Still getting out of the way of a slow car. */
+  private stepping=0
   private hop:-1|0|1=0
   /** Jump out of the path of a car about to run this person down. The line is
    * judged from the car's own heading, and it takes a moment to react, so
@@ -1046,13 +1058,16 @@ export class Resident implements Pose {
     if(this.plan.kind==='platform'||!this.visible||this.activity==='board')return false
     for(const c of cars){
       const v=c.speed,going=Math.sign(v)
-      if(Math.abs(v)<4||Math.abs(c.y-this.y)>1.67)continue
+      // Somebody standing about makes way for a car that is only nosing along.
+      const slow=Math.abs(v)<4
+      if(slow&&!(this.perch&&Math.abs(v)>.3)&&!(this.stepping>0)||Math.abs(c.y-this.y)>1.67)continue
       const s=Math.sin(c.yaw)*going,k=Math.cos(c.yaw)*going,dx=this.x-c.x,dz=this.z-c.z
       const body=vehicleFootprint(c),ahead=dx*s+dz*k-body.half,side=dx*k-dz*s
       if(ahead<-.6||ahead>Math.abs(v)*1.35+1||Math.abs(side)>body.side+.95)continue
       this.noticed+=dt
       if(this.noticed<.1+this.id%5*.06)return false
-      const step=4.3*dt,free=(w:number)=>[.35,.8].every(d=>open(this.x+k*w*d,this.y,this.z-s*w*d))
+      if(this.perch||slow)this.stepping=1.2
+      const pace=slow?2.1:4.3,step=pace*dt,free=(w:number)=>[.35,.8].every(d=>open(this.x+k*w*d,this.y,this.z-s*w*d))
       if(!this.hop)this.hop=side>=0?1:-1
       if(!free(this.hop)){
         if(Math.abs(side)>.45||!free(-this.hop))return false
@@ -1061,12 +1076,14 @@ export class Resident implements Pose {
       const mx=k*this.hop*step,mz=-s*this.hop*step
       this.x+=mx;this.z+=mz;this.leapt.x+=mx;this.leapt.z+=mz
       if(this.plan.roma)this.y=groundHeight(this.x,this.z)??0
-      this.speed=4.3;this.action='run'
+      this.speed=pace;this.action=slow?'walk':'run'
       this.yaw=wrap(this.yaw+clamp(wrap(Math.atan2(mx,mz)-this.yaw),-11*dt,11*dt))
-      this.fear=Math.max(this.fear,2.5);this.pause=0
+      if(slow)this.squeezed=3
+      else this.fear=Math.max(this.fear,2.5)
+      this.pause=0;this.perch=undefined
       return true
     }
-    this.noticed=0;this.hop=0
+    this.noticed=0;this.hop=0;this.stepping-=dt
     const far=Math.hypot(this.leapt.x,this.leapt.z)
     // Not straight back under the bumper.
     if(this.squeezed>0)this.squeezed-=dt
@@ -1246,11 +1263,12 @@ export class Resident implements Pose {
     if(this.plan.kind==='platform')this.platform(dt,cars,player,parked)
     else if(this.plan.kind==='cross')this.cross(dt,cars,player,time,parked)
     else if(this.gazing>0&&this.fear<=0)this.gazing-=dt
+    else if(this.perch){this.gazing=0;this.activity='stand';this.place()}
     else{this.gazing=0;this.walk(dt,player,neighbours,parked)}
     const dx=this.x-x,dz=this.z-z
     this.speed=wasVisible?Math.hypot(dx,dz)/dt:0
     this.action=this.speed<.06?'idle':this.speed>2.2?'run':'walk'
-    const target=this.speed>.06?Math.atan2(dx,dz):this.watching&&this.gaze?Math.atan2(this.gaze.x-this.x,this.gaze.z-this.z):Math.atan2(this.plan.ux*this.direction,this.plan.uz*this.direction)
+    const target=this.speed>.06?Math.atan2(dx,dz):this.watching&&this.gaze?Math.atan2(this.gaze.x-this.x,this.gaze.z-this.z):this.perch?this.perch.yaw:Math.atan2(this.plan.ux*this.direction,this.plan.uz*this.direction)
     this.yaw=wrap(this.yaw+clamp(wrap(target-this.yaw),-5.4*dt,5.4*dt))
   }
 }
@@ -1415,7 +1433,9 @@ function grant(j:Junction) {
   }
 }
 
-export type Crowd={cars:number;people:number;crossing:number}
+export type Crowd={cars:number;people:number;crossing:number
+  /** Some people only stand about, alone or in company. */
+  standing?:boolean}
 export interface Encounters {holds(id:number):boolean}
 
 export class Traffic {
@@ -1711,7 +1731,7 @@ export class Traffic {
     }
     for(const plan of choices) {
       if(stubs.has(plan))continue
-      if(this.residents.length>=(this.room.people>20?this.room.people>>1:this.room.people))break
+      if(this.residents.length>=(this.room.people>20?this.room.people>>(this.room.standing?2:1):this.room.people))break
       if(plan.kind==='cross' && crossing>=this.room.crossing)continue
       const prior=previous.get(plan.id)
       if(prior?.visible&&this.encounters?.holds(prior.id))continue
@@ -1797,6 +1817,22 @@ export class Traffic {
     if(edges&&legal?.length&&length(legal)<length(edges)*1.6+50)edges=legal
     return edges?.length?new Lane(edges,this.altitude,false):undefined
   }
+  /** Places in a traffic lane near a point, facing the way it runs, nearest first. */
+  curbside(at:Position&{y:number},far:number){
+    const out:(Position&{y:number;yaw:number;away:number})[]=[]
+    for(const r of this.district?.roads??[])if(throughRoad(r)&&!r.tunnel&&r.width>=5)for(let i=1;i<r.points.length;i++){
+      const [ax,az]=r.points[i-1],[bx,bz]=r.points[i],l=Math.hypot(bx-ax,bz-az)
+      if(l<4||Math.abs((this.altitude.get(r.nodes[i])??0)-at.y)>2.5)continue
+      const sx=(bx-ax)/l,sz=(bz-az)/l,mid=(at.x-ax)*sx+(at.z-az)*sz
+      for(const slip of [0,-8,8])for(const way of r.oneway?[1]:[1,-1]){
+        const t=Math.max(0,Math.min(l,mid+slip)),side=r.oneway?0:r.width/4*way
+        // Traffic keeps to the left of its own direction.
+        const x=ax+sx*t+sz*side,z=az+sz*t-sx*side,away=Math.hypot(x-at.x,z-at.z)
+        if(away<far)out.push({x,y:at.y,z,yaw:Math.atan2(sx*way,sz*way),away})
+      }
+    }
+    return out.sort((a,b)=>a.away-b.away)
+  }
   /** Mapped street points in a ring around a place, on about the same level. */
   *corners(at:Position&{y:number},near:number,far:number):Generator<Position>{
     for(const r of this.district?.roads??[])if(throughRoad(r)&&!r.tunnel&&r.width>=5)for(let i=0;i<r.points.length;i++){
@@ -1866,16 +1902,21 @@ export class Traffic {
     let left=fresh?this.room.people:3
     const reach=this.inSight?56:72
     const near=this.footways.map(plan=>({plan,d:this.inSight?nearest(plan,this.focus):Math.hypot(plan.x+plan.ux*plan.length/2-this.focus.x,plan.z+plan.uz*plan.length/2-this.focus.z)}))
-      .filter(n=>n.d<reach).sort((a,b)=>(count.get(a.plan.id)??0)*30+a.d-(count.get(b.plan.id)??0)*30-b.d)
-    for(let ring=0;ring<6&&left>0;ring++)for(const {plan} of near){
+      .filter(n=>n.d<reach).map(n=>({...n,lined:this.lined(n.plan)}))
+      .sort((a,b)=>(count.get(a.plan.id)??0)*30+a.d-a.lined*50-(count.get(b.plan.id)??0)*30-b.d+b.lined*50)
+    for(let ring=0;ring<(this.room.standing?12:6)&&left>0;ring++)for(const {plan,lined} of near){
       if(left<=0)return
-      if((count.get(plan.id)??0)>ring||ring>=clamp(Math.round(plan.length/(this.inSight?4:6)),1,6))continue
+      if((count.get(plan.id)??0)>(this.room.standing&&lined<.5?Math.floor(ring/3):ring)||ring>=clamp(Math.round(plan.length/(lined>.5?3:this.room.standing?9:this.inSight?4:6)),1,lined>.5?12:6))continue
       const id=hash(plan.id,700+ ++this.gathered),at=.04+.92*(hash(id,3)%100)/100
       const x=plan.x+plan.ux*plan.length*at,z=plan.z+plan.uz*plan.length*at,d=far({x,z})
       const front=(x-this.focus.x)*Math.sin(ahead)+(z-this.focus.z)*Math.cos(ahead)
       const hidden=!fresh&&d>18&&d<46&&!!this.inSight&&!this.inSight(x,z)
       if(d<(fresh?3:front<-.35*d||hidden?18+(this.inSight?0:2):46)||this.residents.some(p=>p.id===id||Math.hypot(p.x-x,p.z-z)<1.7))continue
       if(!spare())return
+      if(this.room.standing&&hash(id,41)%10<4&&this.assemble(plan,at,id,spare)){
+        count.set(plan.id,(count.get(plan.id)??0)+1);left--
+        continue
+      }
       const walker=new Resident(plan,id,at)
       walker.onward=this.onward
       this.residents.push(walker);this.people.push(walker)
@@ -1890,6 +1931,27 @@ export class Traffic {
     }
   }
 
+  private readonly fronts=new Map<number,number>()
+  /** Share of a footway that has shops along it. The town does not move. */
+  private lined(plan:WalkPlan){
+    if(!this.room.standing)return 0
+    let f=this.fronts.get(plan.id)
+    if(f===undefined)this.fronts.set(plan.id,f=frontage(plan,this.district?.buildings??[]))
+    return f
+  }
+  /** Put one group on the pavement beside a footway. */
+  private assemble(plan:WalkPlan,at:number,id:number,spare:()=>boolean){
+    const group=posts(plan,plan.length*at,id,this.passable!)
+    const spot=(p:Post)=>({x:plan.x+plan.ux*p.along+p.side*plan.uz,z:plan.z+plan.uz*p.along-p.side*plan.ux})
+    if(!group.length||group.some(p=>{const q=spot(p);return Math.hypot(q.x-this.focus.x,q.z-this.focus.z)<3||this.residents.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<1.7)}))return false
+    for(const [i,post] of group.entries()){
+      if(!spare())return i>0
+      const who=new Resident(plan,i?hash(plan.id,700+ ++this.gathered):id,at)
+      who.onward=this.onward;who.settle(post)
+      this.residents.push(who);this.people.push(who)
+    }
+    return true
+  }
   /** Lanes come and go with their drivers. Keep one lamp per approach. */
   private reconcile(){
     const lamps=new Map(this.signals.map(s=>[s.id,s]))

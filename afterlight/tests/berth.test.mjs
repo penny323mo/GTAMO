@@ -19,3 +19,15 @@ test('a mapped garden beyond the old shoreline is ground, open water is not',asy
  const d={roads:[],land:[box(5000,5000,5050,5050)],parks:[box(5000,5050,5050,5080)],water:[box(5010,5060,5020,5070)]}
  assert.equal(surface(d,new Map(),5030,5060,0).kind,'land');assert.equal(surface(d,new Map(),5015,5065,0).kind,'sea');assert.equal(surface(d,new Map(),5030,5090,0).kind,'sea')
 })
+test('a retried car waits in a lane with a long way out, never against a post',async()=>{
+ const {onward}=await import('../src/life/berth.ts')
+ const post=(x,y,z)=>Math.hypot(x-.3,z-11)>.5,spots=[{...at,id:1},{...at,x:5,id:2}]
+ assert.equal(onward(spots,post,[]).id,2);assert.equal(onward(spots,open,[]).id,1);assert.equal(onward(spots,()=>false,[]),undefined)
+})
+test('lane places near a point face the traffic and keep left',async()=>{
+ const {Traffic}=await import('../src/life/traffic.ts')
+ const road={id:1,points:[[0,-50],[0,50]],nodes:[1,2],width:8,oneway:false,tunnel:false,kind:'residential'}
+ const list=Traffic.prototype.curbside.call({district:{roads:[road]},altitude:new Map()},{x:12,y:0,z:0},30)
+ assert.ok(list.length>=2)
+ for(const p of list)assert.ok(p.x*Math.cos(p.yaw)>1.9,'left of its own direction')
+})
