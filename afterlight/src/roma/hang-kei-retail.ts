@@ -422,19 +422,19 @@ type Side={zh:string;pt:string;sign:number;ink:number;frame:number;room:Room;bli
 const sides:readonly Side[]=[
   {zh:'永順布行',pt:'TECIDOS VENG SON',sign:0xa7322b,ink:0xf6e7b4,frame:0x5b5f5e,room:'tailor',blind:0xb23a31},
   {zh:'錦記燒臘',pt:'ASSADOS KAM KEI',sign:0xd8a02b,ink:0x7a1f17,frame:0x8b3a26,room:'dining'},
-  {zh:'康和藥房',pt:'FARMÁCIA HONG WO',sign:0x1f7a57,ink:0xf4f6ec,frame:0xc9cfca,room:'clinic',blind:0x2b8a66},
+  {zh:'康和藥房',pt:'FARMÁCIA HONG WO',sign:0x1f7a57,ink:0xf4f6ec,frame:0xc9cfca,room:'pharmacy',blind:0x2b8a66},
   {zh:'小城洗衣',pt:'LAVANDARIA CIDADE',sign:0x2f6fa3,ink:0xf3f7fb,frame:0xd4d7d6,room:'tailor'},
   {zh:'海記粥麵',pt:'SOPA DE FITAS HOI KEI',sign:0xefe8d6,ink:0xa52a22,frame:0x7a5236,room:'dining',blind:0xc9b48a},
   {zh:'百樂文具',pt:'PAPELARIA PAK LOK',sign:0x35508f,ink:0xffe27a,frame:0x46515c,room:'gallery'},
   {zh:'晨光眼鏡',pt:'ÓPTICA AURORA',sign:0xe9ebe8,ink:0x20425c,frame:0x2e3436,room:'bank'},
   {zh:'葡式餅家',pt:'PASTELARIA DO LARGO',sign:0x6d3d25,ink:0xf3dfb4,frame:0x5a3a26,room:'cafe',blind:0x7c4a2e},
   {zh:'雲峰茶行',pt:'CASA DE CHÁ VAN FONG',sign:0x2f4a37,ink:0xe6cf92,frame:0x3a4a3d,room:'tailor'},
-  {zh:'新馬髮廊',pt:'CABELEIREIRO SAN MA',sign:0x7c3a68,ink:0xf7e9f2,frame:0x9a9c9e,room:'gallery'},
+  {zh:'新馬髮廊',pt:'CABELEIREIRO SAN MA',sign:0x7c3a68,ink:0xf7e9f2,frame:0x9a9c9e,room:'salon'},
   {zh:'海星票務',pt:'BILHETES ESTRELA DO MAR',sign:0x3f6d8c,ink:0xf6efd2,frame:0xb4b8b8,room:'travel',blind:0x3f6d8c},
-  {zh:'滿堂家電',pt:'ELECTRO MUN TONG',sign:0xd9571f,ink:0xffffff,frame:0x3c4043,room:'bank'},
+  {zh:'滿堂家電',pt:'ELECTRO MUN TONG',sign:0xd9571f,ink:0xffffff,frame:0x3c4043,room:'electro'},
   {zh:'福園小廚',pt:'COZINHA FOK YUEN',sign:0x8f1d22,ink:0xf2cf74,frame:0x5b2a22,room:'dining'},
   {zh:'仁愛牙科',pt:'CLÍNICA DENTÁRIA YAN OI',sign:0xdfe9ec,ink:0x1c6d86,frame:0xc4ccd0,room:'clinic'},
-  {zh:'金葉士多',pt:'MERCEARIA FOLHA DE OURO',sign:0xe3b52c,ink:0x24522f,frame:0x67705f,room:'cafe',blind:0x3d7a48},
+  {zh:'金葉士多',pt:'MERCEARIA FOLHA DE OURO',sign:0xe3b52c,ink:0x24522f,frame:0x67705f,room:'grocery',blind:0x3d7a48},
   {zh:'德記鐘錶',pt:'RELOJOARIA TAK KEI',sign:0x23272b,ink:0xd8bd78,frame:0x71603c,room:'bank'},
   {zh:'和平裁縫',pt:'ALFAIATARIA PAZ',sign:0xcfc4ad,ink:0x3a322b,frame:0x4e443a,room:'tailor',blind:0x5b5348},
   {zh:'南灣旅遊',pt:'VIAGENS PRAIA GRANDE',sign:0x1c86a8,ink:0xfff4c2,frame:0xd2d6d5,room:'travel'},
@@ -481,7 +481,7 @@ function sideShop(f:Face,rooms:Rooms,x:number,w:number,i:number){
 /** What is put out on the pavement in the morning, close under the window. */
 function wares(f:Face,room:Room,i:number,x:number,half:number){
   const at=x+(i%2?-1:1)*half*.45,floor=.02
-  if(room==='cafe'||room==='gallery'){
+  if(room==='cafe'||room==='gallery'||room==='grocery'){
     // Crates in two steps, each heaped with one colour.
     for(let k=0;k<3;k++)for(let j=0;j<2;j++){
       const u=at+(k-1)*.56,y=floor+.2+j*.26,d=.72-j*.3

@@ -41,3 +41,17 @@ test('the sides of the Hang Kei block are shops with rooms, and no two alike sta
  // Still solid: nobody walks through the glass.
  for(const {at:[x,,z]} of calls)assert.ok(kit.colliders.some(b=>{const c=Math.cos(b.yaw),s=Math.sin(b.yaw),dx=x-b.x,dz=z-b.z;return Math.abs(dx*c-dz*s)<b.width/2+.1&&Math.abs(dx*s+dz*c)<b.depth/2+.1}),x+','+z)
 })
+test('each kind of shop has a back wall of its own on the sheet, clear of the floors and fittings',()=>{
+ const spans=uv=>{const out=[];for(let k=0;k<uv.length;k+=12){const q=uv.slice(k,k+12),u=q.filter((_,i)=>!(i%2)),v=q.filter((_,i)=>i%2);out.push([Math.min(...u),Math.max(...u),Math.min(...v),Math.max(...v)])}return out}
+ const walls=new Map(),fittings=[]
+ for(const kind of roomKinds){
+  const r=new Rooms();r.add((a,y,d)=>[a,y,d],0,6,0,3,0,4,kind)
+  const [back,...rest]=spans([...r.cells.values()][0].uv);walls.set(kind,back);fittings.push(...rest)
+ }
+ const meet=(a,b)=>a[0]<b[1]&&a[1]>b[0]&&a[2]<b[3]&&a[3]>b[2]
+ for(const [kind,a] of walls){
+  assert.ok(a.every(n=>n>=0&&n<=1),kind+' off the sheet: '+a)
+  assert.ok(!fittings.some(b=>meet(a,b)),kind+' drawn over the floors and fittings')
+  for(const [other,b] of walls)assert.ok(other===kind||!meet(a,b),kind+' shares its wall with '+other)
+ }
+})

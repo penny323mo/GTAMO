@@ -6,11 +6,11 @@ import {BufferGeometry,CanvasTexture,Color,DoubleSide,Float32BufferAttribute,Gro
 type V=readonly [number,number,number]
 /** Along the front, up, and inwards from it. */
 export type Frame=(along:number,y:number,depth:number)=>V
-export type Room='bank'|'lifts'|'cafe'|'gallery'|'travel'|'clinic'|'tailor'|'dining'
-export const roomKinds:readonly Room[]=['bank','lifts','cafe','gallery','travel','clinic','tailor','dining']
+export type Room='bank'|'lifts'|'cafe'|'gallery'|'travel'|'clinic'|'tailor'|'dining'|'pharmacy'|'grocery'|'electro'|'salon'
+export const roomKinds:readonly Room[]=['bank','lifts','cafe','gallery','travel','clinic','tailor','dining','pharmacy','grocery','electro','salon']
 const W=2048,H=1024
 type Tile=readonly [number,number,number,number]
-const wall=(k:Room):Tile=>{const i=roomKinds.indexOf(k);return [(i%4)*512,(i>>2)*256,512,256]}
+const wall=(k:Room):Tile=>{const i=roomKinds.indexOf(k);return [(i%4)*512,i<8?(i>>2)*256:768,512,256]}
 const plain={stone:[0,512,256,256],timber:[256,512,256,256],ceiling:[512,512,256,256],side:[768,512,256,256],
   counter:[1024,512,256,128],top:[1024,640,64,64],leaf:[1088,640,64,64],pot:[1152,640,64,64],seat:[1216,640,64,64],lamp:[1280,640,64,64]} as const satisfies Record<string,Tile>
 
@@ -34,6 +34,15 @@ function paint(c:C){
     tailor:['#5c5047',(x,y)=>{fill(x+20,y+44,472,6,'#c9b38c');const a=['#26303c','#6b6f76','#b8ab92','#3d2b2b','#8c8f7a','#1e1e22'];for(let i=0;i<22;i++)fill(x+28+i*21,y+50,17,92+(i*7)%16,a[(i*5)%6]);for(let i=0;i<6;i++)for(let j=0;j<3;j++)fill(x+30+i*78,y+170+j*18,62,14,a[(i+j*2)%6])}],
     dining:['#7c2f28',(x,y)=>{fill(x+130,y+30,252,128,'#c99a48');fill(x+138,y+38,236,112,'#a83a2c');c.strokeStyle='#e9c675';c.lineWidth=5;c.beginPath();c.arc(x+256,y+94,42,0,7);c.stroke();say(c,'福',x+256,y+96,48,'#f0d48a')
       for(const a of [30,410])for(let i=0;i<4;i++)fill(x+a+i*20,y+30,6,170,'#c99a48')}],
+    pharmacy:['#dfe6df',(x,y)=>{const a=['#f3f1e8','#c94f4a','#3f7fa6','#e2b84c','#4f9a6c','#8b6fa8'];for(let j=0;j<4;j++){fill(x+14,y+66+j*36,346,5,'#9aa69c');for(let i=0;i<24;i++)fill(x+18+i*14,y+42+j*36+(i*5+j)%7,11,24-(i*5+j)%7,a[(i*7+j*3)%6])}
+      fill(x+374,y+36,124,176,'#7a5638');for(let j=0;j<7;j++)for(let i=0;i<4;i++){fill(x+379+i*30,y+41+j*24,26,20,'#8f6845');fill(x+390+i*30,y+50+j*24,4,4,'#d8bd78')}
+      fill(x+148,y+6,90,28,'#1f7a57');say(c,'配藥',x+193,y+20,20,'#fff');fill(x+268,y+8,8,24,'#1f9a5f');fill(x+260,y+16,24,8,'#1f9a5f')}],
+    grocery:['#cfc3a6',(x,y)=>{const a=['#c8432f','#e0a62e','#4f8a45','#e9e2cf','#2f6f9a','#d9722b','#7a3f5a'];for(let j=0;j<5;j++){fill(x+12,y+48+j*38,488,5,'#8a7452');for(let i=0;i<30;i++){const h=20+(i*11+j*5)%12;fill(x+15+i*16,y+48+j*38-h,13,h,a[(i*3+j*2+(i>>2))%7]);fill(x+17+i*16,y+48+j*38-h+6,9,4,'rgba(255,255,255,.55)')}}
+      for(let i=0;i<9;i++)fill(x+30+i*52,y+4,30,12,'#f3d94a')}],
+    electro:['#3a4148',(x,y)=>{const a=['#3f86c0','#d2643c','#4fa07a','#c9a53c','#8a5fae','#2f9aa8'];for(let j=0;j<2;j++)for(let i=0;i<4;i++){const u=x+20+i*122,v=y+34+j*84;fill(u,v,108,64,'#14181b');const g=c.createLinearGradient(u,v,u+100,v+60);g.addColorStop(0,a[(i+j*3)%6]);g.addColorStop(1,'#e9e4d2');c.fillStyle=g;c.fillRect(u+4,v+4,100,54);fill(u+44,v+64,20,5,'#22282c')}
+      for(let i=0;i<6;i++)fill(x+18+i*82,y+200,60,56,i%2?'#dfe3e4':'#b9c0c3');say(c,'家電  ELECTRO',x+256,y+16,20,'#f2e6b8')}],
+    salon:['#d9c9c9',(x,y)=>{for(let i=0;i<4;i++){fill(x+22+i*122,y+34,102,128,'#8a5a72');const g=c.createLinearGradient(x+28+i*122,y+40,x+118+i*122,y+156);g.addColorStop(0,'#eef4f5');g.addColorStop(.5,'#b9cacf');g.addColorStop(1,'#dfe9ea');c.fillStyle=g;c.fillRect(x+28+i*122,y+40,90,116);for(let k=0;k<5;k++)fill(x+34+i*122+k*18,y+36,8,4,'#fff3c4')
+      fill(x+22+i*122,y+168,102,10,'#6b4a5a');for(let k=0;k<6;k++)fill(x+30+i*122+k*15,y+156-(k*5)%8,7,12+(k*5)%8,['#c94f7a','#f0e6d2','#3f7fa6'][k%3])}}],
   }
   for(const k of roomKinds){
     const [x,y]=wall(k),[tone,draw]=back[k];fill(x,y,512,256,tone);c.save();c.beginPath();c.rect(x,y,512,256);c.clip();draw(x,y)
@@ -93,14 +102,16 @@ export class Rooms{
     let cell=this.cells.get(key);if(!cell)this.cells.set(key,cell={at:[],uv:[],tone:[],pane:[]})
     this.now=cell
     this.quad([f(l,floor,back),f(r,floor,back),f(r,ceiling,back),f(l,ceiling,back)],wall(kind),1,Math.min(1,w/h/2))
-    const ground=kind==='cafe'||kind==='tailor'||kind==='dining'?plain.timber:plain.stone
+    const ground=kind==='cafe'||kind==='tailor'||kind==='dining'||kind==='grocery'?plain.timber:plain.stone
     this.quad([f(l,floor,glass),f(r,floor,glass),f(r,floor,back),f(l,floor,back)],ground,.8)
     this.quad([f(l,ceiling,back),f(r,ceiling,back),f(r,ceiling,glass),f(l,ceiling,glass)],plain.ceiling)
     this.quad([f(l,floor,glass),f(l,floor,back),f(l,ceiling,back),f(l,ceiling,glass)],plain.side,.8)
     this.quad([f(r,floor,back),f(r,floor,glass),f(r,ceiling,glass),f(r,ceiling,back)],plain.side,.72)
     const hand=seed%2?1:-1
-    if(kind==='bank'||kind==='cafe'||kind==='travel'||kind==='clinic')this.box(f,m-w*.3,m+w*.3,floor,floor+1.06,back-1.3,back-.75,plain.counter,plain.top)
-    else if(kind==='dining'||kind==='tailor')for(const s of [-1,1]){
+    if(kind==='bank'||kind==='cafe'||kind==='travel'||kind==='clinic'||kind==='pharmacy'||kind==='grocery'||kind==='electro')this.box(f,m-w*.3,m+w*.3,floor,floor+1.06,back-1.3,back-.75,plain.counter,plain.top)
+    else if(kind==='salon')for(let i=-1;i<=1;i++){
+      const a=m+i*w*.26,d=back-1.5;this.box(f,a-.28,a+.28,floor+.42,floor+.56,d,d+.55,plain.seat);this.box(f,a-.26,a+.26,floor+.56,floor+1.05,d,d+.1,plain.seat);this.box(f,a-.05,a+.05,floor,floor+.42,d+.22,d+.33,plain.pot)
+    }else if(kind==='dining'||kind==='tailor')for(const s of [-1,1]){
       const a=m+s*w*.23,d=glass+depth*.42;this.box(f,a-.45,a+.45,floor+.68,floor+.75,d,d+.8,plain.top);this.box(f,a-.06,a+.06,floor,floor+.68,d+.34,d+.46,plain.pot)
       this.box(f,a-.22,a+.22,floor,floor+.46,d-.62,d-.2,plain.seat)
     }else this.box(f,m-w*.22,m+w*.22,floor,floor+.44,glass+depth*.45,glass+depth*.45+.55,plain.seat)
