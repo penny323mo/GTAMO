@@ -101,7 +101,7 @@ export class FigureAction{
       return {bone,turn,rest:bone.quaternion.clone()}
     })
   }
-  reset(){this.landing=0;this.weight=this.fade=this.lunge=this.side=0;this.clip='';this.last=undefined;for(const g of [this.pitch,this.twist,this.back,this.loose])g.value=g.speed=0}
+  reset(){this.landing=0;this.weight=this.fade=this.lunge=this.side=0;this.clip='';this.last=undefined;for(const g of [this.pitch,this.twist,this.back,this.loose])g.value=g.speed=0;this.upright=0}
   private get(id:string){
     const c=this.set.clips.get(id) as ActionClip|undefined
     if(!c)throw Error('Missing action '+id)
@@ -171,7 +171,9 @@ export class FigureAction{
   }
   private struck(p:EncounterPose,foe:boolean){
     // Blows to the hero are counted smaller, for the balance of the fight only.
-    const force=foe?clamp((p.blow?.damage??14)/22,.55,1.3):clamp((p.blow?.damage??9)/11,.75,1.5),turn=p.recoil??(this.rounds%2?1:-1)
+    // A fist to the jaw rocks the whole upper body of whoever takes it; the rear hand more than the jab.
+    this.rocked=!foe||p.blow||p.bodyHook?0:p.recoil===-1?1.25:.95
+    const force=this.rocked?this.rocked:foe?clamp((p.blow?.damage??14)/22,.55,1.3):clamp((p.blow?.damage??9)/11,.75,1.5),turn=p.recoil??(this.rounds%2?1:-1)
     // A blow to the belt folds the body over it; one to the head snaps it back.
     const low=p.bodyHook||(p.blow?.damage??0)===22
     this.pitch.speed+=(low?13:-15)*force
@@ -179,6 +181,10 @@ export class FigureAction{
     this.back.speed-=(low?3.4:2)*force
     this.loose.speed+=(foe?21:16)*force
   }
+  /** Weight of the last fist to the head, 0 after any other blow. */
+  private rocked=0
+  /** The recorded quick retreat ducks forward. Nobody ducks into a fist: straighten it. */
+  private upright=0
   private read(c:ActionClip,at:number){
     const {data,body}=this.set,size=3+body*4,k=clamp(at/c.seconds)*(c.frames-1)
     const a=Math.min(c.frames-1,Math.floor(k)),b=Math.min(c.frames-1,a+1),t=k-a,A=c.at+a*size,B=c.at+b*size
@@ -215,6 +221,7 @@ export class FigureAction{
       this.hips.lerp(this.fromHips,w)
     }
     this.pitch.step(dt,11,.5);this.twist.step(dt,11,.55);this.back.step(dt,8,.7);this.loose.step(dt,9,.95)
+    this.upright+=((this.rocked&&this.clip==='stagger'?.55*this.rocked:0)-this.upright)*(1-Math.exp(-dt*22))
     this.fling()
     if(input.leap&&this.tuck>0)this.fold()
     this.write()
@@ -242,9 +249,9 @@ export class FigureAction{
     for(let i=0;i<this.rotation.length;i++){
       q.copy(into[i]).multiply(this.rotation[i]).multiply(out[i])
       const s=this.spine.indexOf(i)
-      if(s>=0&&(this.pitch.value||this.twist.value)){
-        const low=this.pitch.value>0
-        q.multiply(e.setFromAxisAngle(x,this.pitch.value*(low?[.32,.3,.24,.05,.1]:[.1,.13,.2,.3,.42])[s]))
+      if(s>=0&&(this.pitch.value||this.twist.value||this.upright)){
+        const pitch=this.pitch.value-this.upright,low=pitch>0
+        q.multiply(e.setFromAxisAngle(x,pitch*(low?[.32,.3,.24,.05,.1]:this.rocked?[.2,.24,.26,.2,.26]:[.1,.13,.2,.3,.42])[s]))
         q.multiply(e.setFromAxisAngle(y,this.twist.value*[.12,.16,.2,.22,.36][s]))
       }
       bones[i].quaternion.slerp(q,w)

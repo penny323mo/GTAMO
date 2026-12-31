@@ -134,3 +134,36 @@ test('on a phone a light blow gives half a second of warning, a heavy one no mor
  const desk=waits(0),phone=waits(8)
  assert.ok(phone.fist>=desk.fist+7&&phone.fist>=30,JSON.stringify([desk,phone]));assert.equal(phone.boot,desk.boot)
 })
+test('a fist to the head throws the upper body back, the rear hand further, and never over backwards',async()=>{
+ const {FigureAction}=await import('../src/actors/figure-action.ts'),{buildFigure}=await import('../src/actors/figures.ts')
+ const {unpack}=await import('../src/actors/figure-pack.ts'),{BufferGeometry,MeshStandardMaterial,Sphere,Vector3}=await import('three')
+ const open=async n=>{const b=await readFile('public/assets/'+n);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
+ const {meta}=unpack(await open('person-male-10.bin')),motions=readMotions(await open('people-action.bin'))
+ const lean=(recoil,left)=>{
+  const shape=new BufferGeometry();shape.boundingSphere=new Sphere()
+  const f=buildFigure({id:'male-10',sex:'m',bones:meta.bones,height:meta.height,levels:[shape,shape,shape],material:new MeshStandardMaterial()})
+  const a=new FigureAction(motions,f),at=n=>f.bones[f.rest.findIndex(b=>b[0]===n)].getWorldPosition(new Vector3())
+  // Degrees the head is behind the hips, away from the opponent.
+  const angle=()=>{f.root.updateMatrixWorld(true);const h=at('Hips'),k=at('Head');return -Math.atan2(k.z-h.z,k.y-h.y)*180/Math.PI}
+  for(let i=0;i<40;i++)a.apply(dt,{pose:{action:'guard',phase:i/60},foe:true})
+  const rest=angle();let most=-99
+  for(let i=0;i<60;i++){
+   // The same easing the street uses to walk a struck body back.
+   const step=left*(1-Math.exp(-dt*7));left-=step
+   const pace=left>.004?-step/dt:0
+   a.apply(dt,{pose:i<17?{action:'hit',phase:i/17,recoil}:{action:'guard',phase:(i-17)/60},foe:true,pace});most=Math.max(most,angle())
+  }
+  return {rest,most,end:angle()}
+ }
+ const jab=lean(1,.5),cross=lean(-1,.85)
+ assert.ok(jab.most-jab.rest>9,JSON.stringify(jab));assert.ok(cross.most>jab.most,JSON.stringify({jab,cross}))
+ assert.ok(cross.most<34,JSON.stringify(cross));assert.ok(Math.abs(cross.end-cross.rest)<6,JSON.stringify(cross))
+})
+test('a blow that lands takes down the notice that the last one missed',()=>{
+ const e=make({allRound:true}),p=player(),n=person(0,3)
+ for(let i=0;i<32;i++)e.step(dt,p,[n],i?{yaw:0}:{punch:true,yaw:0})
+ assert.match(e.hud.hint,/打空/)
+ n.z=1
+ for(let i=0;i<40&&!e.impactFrame;i++)e.step(dt,p,[n],i?{yaw:0}:{punch:true,yaw:0})
+ assert.ok(e.impactFrame);assert.doesNotMatch(e.hud.hint,/打空/)
+})

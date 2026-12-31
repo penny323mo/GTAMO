@@ -136,7 +136,7 @@ export class StreetPlay{
     if(hit.kind==='throw'&&!hit.down)return
     if(!hit.toHero&&hit.kind!=='throw'){
       const n=this.people.find(n=>n.id===hit.id)
-      if(n)this.pushed.set(n,{x:hit.dx,z:hit.dz,left:this.hero.fight?hit.down?.5:hit.kind==='kick'?'shove'in n?1.65:1.15:hit.kind==='counter'?1.1:hit.bodyHook?.45:hit.offhand?.6:.36:hit.down?.3:hit.kind==='kick'?.75:hit.kind==='counter'?.5:hit.bodyHook?.22:hit.offhand?.3:.16})
+      if(n)this.pushed.set(n,{x:hit.dx,z:hit.dz,left:this.hero.fight?hit.down?.5:hit.kind==='kick'?'shove'in n?1.65:1.15:hit.kind==='counter'?1.1:hit.bodyHook?.7:hit.offhand?.85:.5:hit.down?.3:hit.kind==='kick'?.75:hit.kind==='counter'?.5:hit.bodyHook?.22:hit.offhand?.3:.16})
     }
     // The hero gives ground as well: half a step for a fist, a stumble for a boot.
     if(hit.toHero&&this.hero.fight&&!hit.down)this.knocked={x:hit.dx,z:hit.dz,left:hit.amount>12?1.35:.42}
@@ -286,6 +286,7 @@ export class StreetPlay{
       const dx=p.x-n.x,dz=p.z-n.z,gap=Math.hypot(dx,dz)
       // One at a time gets close; the others wait a stride further out.
       this.aside(n,-dx,-dz,gap,dt)
+      if(this.hero.fight&&place)this.beside(n,-dx,-dz,gap,dt)
       if(this.hero.fight)this.fanOut(n,-dx,-dz,gap,dt)
       const want=(this.hero.fight?[1.12,1.34]:[1.12])[place++]??1.9,error=gap-want
       if(Math.abs(error)<.09||gap<.1)continue
@@ -334,6 +335,13 @@ export class StreetPlay{
       this.paces.set(n.id,.9)
       return
     }
+  }
+  /** Whoever waits their turn straight beyond the hero is hidden by the hero's back. */
+  private beside(n:Resident,dx:number,dz:number,gap:number,dt:number){
+    const at=Math.atan2(dx,dz),off=wrap(at-this.view),open=.45
+    if(gap<.3||gap>3.4||Math.abs(off)>=open)return
+    const turn=(Math.abs(off)<.05?(n.id%2?1:-1):Math.sign(off))*Math.min(open-Math.abs(off),1.6*dt/gap)
+    if(this.give(n,(Math.sin(at+turn)-Math.sin(at))*gap,(Math.cos(at+turn)-Math.cos(at))*gap))this.paces.set(n.id,.9)
   }
   private strolling=false
   private facingFoe?:Pick<Resident,'id'|'x'|'z'>

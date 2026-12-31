@@ -44,7 +44,7 @@ type ResidentState={
   /** Attacks made so far, which picks the next kind. */
   thrown?:number
 }
-const health=60
+const health=60,missed='距離唔啱，今次打空咗。'
 const lines=[
   ['行到教業嗰邊，過馬路小心啲呀。','沿住羅馬街直行，街尾就係冼星海大馬路。'],
   ['你都係嚟等人？我約咗朋友去睇展覽。','一陣過埋對面，先去文化中心行個圈。'],
@@ -280,6 +280,8 @@ class Encounters{
     const open=!!n.tough&&this.allRound&&(kind==='kick'||kind==='strike')&&this.habit.fresh
     if(n.tough&&this.allRound){damage=Math.round(damage*(open?.5:.34));this.taken++}
     const hp=Math.max(0,(old?.hp??health)-damage)
+    // The last swing missed; this one did not.
+    if(this.message===missed)this.messageTicks=0
     const state:ResidentState={who:n,hp,hostile:hp>0&&distance(p,n)<=4.8,hurt:0,stun:open?24:damage>=22?24:17,
       quiet:0,yaw:bearing(n,p),apart:0,wait:0,
       bodyHook:kind==='strike'&&this.move?.bodyHook,
@@ -461,7 +463,7 @@ class Encounters{
       if(m.contact)m.contact.impactPhase=this.playerPose.phase
       if((m.name==='strike'||m.name==='kick')&&this.parried(p,n,m.name))return
       if(m.name==='strike'||m.name==='kick'||m.name==='counter')this.hurt(p,n,moves[m.name][4],m.name)
-    }else if(m.age===moves[m.name][0]+moves[m.name][1]-1)this.say('距離唔啱，今次打空咗。')
+    }else if(m.age===moves[m.name][0]+moves[m.name][1]-1)this.say(missed)
   }
   /** Blows the ringleader has taken without an answer. */
   private taken=0
