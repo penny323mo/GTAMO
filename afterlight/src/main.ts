@@ -69,6 +69,7 @@ import {Physics,type Obstacle} from './sim/physics.ts'
 import {Story} from './life/story.ts'
 import {FootClearance} from './actors/foot-clearance.ts'
 import {Walker} from './sim/walk.ts'
+import {StridePace} from './sim/stride-pace.ts'
 import {BrakeRoom} from './sim/brake-room.ts'
 import {Motor,type VehicleKind} from './sim/motor.ts'
 import {Controls,el} from './ui/input.ts'
@@ -210,6 +211,8 @@ class Game {
   target:Point=[52,-7.35]
   route:Point[]=[]
   hour=lab?19.2:15.9
+  private readonly stride=new StridePace()
+  private latched=false
   wet=0
   age=0
   frames=0
@@ -338,7 +341,7 @@ class Game {
       this.player.place(...spawn,spawnY)
       this.input.yaw=Math.PI/2;this.input.pitch=.087
       this.applyOptions(preferences)
-      el('manual').innerHTML='步行時拖動畫面轉鏡。駕駛時鏡頭跟車，停定後繼續按住煞車就會倒車。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低 · J 拉司機 · R 維修 · M 導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
+      el('manual').innerHTML='推盡搖桿係慢跑，輕推係行路。輕按跑步鍵就一直衝刺，放開搖桿或再按先停。拖動畫面轉鏡。駕駛時鏡頭跟車，停定後繼續按住煞車就會倒車。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低 · J 拉司機 · R 維修 · M 導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
     }
     if(!lab&&data.scenery&&data.resident){
       const atlas=el('atlas')
@@ -608,7 +611,13 @@ class Game {
     if(!this.drive){
       const jump=ctrl.take('Space'),locked=this.play?.locked||!!this.exiting
       const dash=Math.hypot(ctrl.forward,ctrl.right)<.09&&!locked?this.play?.approach:undefined
-      this.player.step({yaw:dash??ctrl.motionYaw,forward:locked?0:dash===undefined?ctrl.forward:1,right:locked?0:ctrl.right,
+      const tapped=ctrl.take('ShiftLeft')||ctrl.take('ShiftRight')
+      // Fights keep their own footwork, and a closing dash its own speed.
+      const pace=lab||locked||dash!==undefined||this.play?.combatFootwork?undefined:
+        this.stride.update(Math.min(1,Math.hypot(ctrl.forward,ctrl.right)),tapped,ctrl.down('ShiftLeft','ShiftRight'),dt)
+      if(pace===undefined)this.stride.reset()
+      if(this.latched!==this.stride.sprinting)document.querySelector('#touch .run')?.classList.toggle('latched',this.latched=this.stride.sprinting)
+      this.player.step({pace,yaw:dash??ctrl.motionYaw,forward:locked?0:dash===undefined?ctrl.forward:1,right:locked?0:ctrl.right,
         run:dash!==undefined||ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
         pivot:profile.motion==='P',anchor:profile.motion==='T',
         bodyTravel:!!this.brakeRoom&&profile.motion==='V',strideBrake:!!this.brakeRoom&&strideBrake,

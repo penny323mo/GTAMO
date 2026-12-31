@@ -23,6 +23,8 @@ export class Getaway{
   private gap=30
   /** Seconds of being followed. A long pursuit wears any driver down. */
   private hunted=0
+  /** Seconds since setting off with the player anywhere within reach. */
+  private chase=0
   /** Seconds the pursuer has been standing still. */
   private waiting=0
   private readonly stood={x:Infinity,z:0}
@@ -114,6 +116,8 @@ export class Getaway{
     if(after&&this.gap<17)this.nerve-=dt/42
     if(after&&this.spent&&this.gap<140)this.nerve-=dt/9
     if(after&&this.gap<150&&(this.hunted+=dt)>65)this.nerve-=dt/85
+    // However ragged the pursuit, it comes to an end.
+    if(me.driving&&this.gap<lostAt&&(this.chase+=dt)>150)this.nerve-=dt/40
     // Boxed in for good, whether by the player or by the street.
     if(c.stalled>5&&(after||this.gap<45))this.nerve-=dt/3
     if(this.nerve<=0){this.nerve=0;c.parkedUp=true;return}
@@ -122,6 +126,7 @@ export class Getaway{
     if(this.pen.time>4.5&&this.gap>30&&!this.world.clear(me,c)&&this.reroute(sim,me))return
     // In plain view it has simply run into a jam, and that is the end of it.
     if(this.pen.time>9&&(after||this.gap<45))this.nerve-=dt/3
+    else if(this.pen.time>14)this.nerve-=dt/5
     this.adrift=this.gap>lostAt||!after&&this.waiting>20&&this.gap>60?this.adrift+dt:0
     this.pick-=dt
     const at=this.orders.at
@@ -134,6 +139,6 @@ export class Getaway{
   }
   clear(){
     if(this.car)this.world.traffic?.leave(this.car)
-    this.car=undefined;this.nerve=1;this.adrift=this.worn=this.pick=0;this.pen.x=Infinity;this.gap=30;this.hunted=this.waiting=this.leg=0;this.stood.x=Infinity
+    this.car=undefined;this.nerve=1;this.adrift=this.worn=this.pick=0;this.pen.x=Infinity;this.gap=30;this.hunted=this.chase=this.waiting=this.leg=0;this.stood.x=Infinity
   }
 }

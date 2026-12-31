@@ -107,3 +107,5 @@ body[data-focus=street] #touch :is(.guard,.evade){left:auto;right:calc(var(--r) 
 body[data-focus=street] #touch .guard{bottom:calc(var(--b) + 78px)}
 body[data-focus=street] #touch .evade{left:auto;bottom:calc(var(--b) + 16px)}
 body[data-focus=street] #play[data-duel=yes] #touch :is(.guard,.evade){visibility:visible;opacity:1;transition:opacity .12s}
+
+body[data-focus=street] #play:not(.in-car) #touch .run.latched{border-color:var(--mint);background:#35846dc9}

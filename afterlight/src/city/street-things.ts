@@ -29,7 +29,9 @@ export function drawThing(p:Pen,t:Thing){
       // Granite trough, clipped hedge and a few flowers.
       const stone=[0xa59d92,0x8d8780,0xb3a48f][n%3]!
       box(0,g+.24,0,2.3,.48,.72,stone);box(0,g+.5,0,2.36,.07,.78,0xc3bbae);box(0,g+.05,0,2.34,.1,.76,0x6d6862)
-      for(let i=0;i<9;i++){const u=-1+i*.25;p.leaf(X(u,(r(i)-.5)*.12),g+.72+r(i+9)*.07,Z(u,(r(i)-.5)*.12),.21,.25+r(i+3)*.05,.31,leaves[(n+i)%4]!,i*1.3)}
+      box(0,g+.69,0,2.12,.36,.54,0x33552d)
+      // Clipped but not solid: small tufts break up every edge.
+      for(let i=0;i<26;i++){const u=-1.04+(i%13)*.173+(r(i)-.5)*.1,v=(i<13?-.2:.2)+(r(i+30)-.5)*.16;p.leaf(X(u,v),g+.76+r(i+9)*.12,Z(u,v),.11+r(i+4)*.05,.09+r(i+3)*.07,.12+r(i+6)*.04,leaves[(n+i*7)%4]!,i*1.3)}
       if(n%2)for(let i=0;i<7;i++)p.leaf(X(-.95+i*.31,-.24+r(i)*.1),g+.75+r(i+5)*.18,Z(-.95+i*.31,-.24+r(i)*.1),.055,.055,.055,blooms[(n>>>2)%4]!,i)
       break
     }

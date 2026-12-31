@@ -1,5 +1,6 @@
 import {vaultPlan,vaultAt} from './vault-arc.ts'
 import {StrideStop,strideBrakeExtent} from './stride-stop.ts'
+import {paceStep} from './stride-pace.ts'
 import {brakeExtent,GroundTravel} from './ground-travel.ts'
 import type {PersonAction} from '../actors/person.ts'
 import type {Physics} from './physics.ts'
@@ -7,6 +8,8 @@ import {clamp} from '../world/types.ts'
 
 export type WalkInput={
   yaw?:number;forward?:number;right?:number;run?:boolean;jump?:boolean
+  /** Metres a second to settle at. The body then moves with weight, in place of the two fixed speeds. */
+  pace?:number
   /** On an approach to a strike or dodge, preserve its committed braking
    * distance. Existing replays recorded without a mode use that response. */
   groundResponse?:'direct'|'combat'|'capture'
@@ -159,7 +162,8 @@ export class Walker {
     const launch=!this.vault&&(direct?this.buffered>0&&(grounded||this.grace>0):grounded&&input.jump)
     if(launch&&direct&&!this.movingInput){vx=this.pushX;vz=this.pushZ}
     const heading=vx||vz?Math.atan2(vx,vz):this.yaw
-    const canStop=input.strideBrake&&!input.bodyTravel&&!input.anchor&&capture&&grounded&&
+    const paced=input.pace!==undefined&&capture
+    const canStop=!paced&&input.strideBrake&&!input.bodyTravel&&!input.anchor&&capture&&grounded&&
       !this.movingInput&&!launch&&!this.vault
     const stopping=canStop?(this.travel.strideStop??(this.brakeClear(input)?new StrideStop(this.speed,this.yaw,input.recordedStop):undefined)):undefined
     this.travel.strideStop=undefined
@@ -215,6 +219,10 @@ export class Walker {
         // Carry a real run-up. A short aligned push should travel at least
         // as far as a standing jump with the same stick displacement.
         if(dot>=0&&speed<2.2*Math.hypot(vx,vz)){this.vx=vx*2.2;this.vz=vz*2.2}
+      }else if(grounded&&paced&&!this.vault){
+        this.travel.reset()
+        const s=paceStep(this.vx,this.vz,this.yaw,vx,vz,this.movingInput?input.pace!:0,dt)
+        this.vx=s.vx;this.vz=s.vz;this.yaw=s.yaw
       }else if(grounded&&capture){
         if(stopping?.recorded){
           const now=stopping.request(dt)/Math.max(.001,speed)
@@ -240,7 +248,7 @@ export class Walker {
       }
       const turn=this.travel.pivotYaw
       if(turn!==undefined)this.yaw=turn
-      else if(this.movingInput||launch){
+      else if((this.movingInput||launch)&&!(paced&&grounded&&!launch)){
         const delta=wrap(heading-this.yaw)*(1-Math.exp(-32*dt))
         this.yaw+=clamp(delta,-16.3*dt,16.3*dt)
       }
@@ -263,7 +271,12 @@ export class Walker {
     this.speed=Math.hypot(move.x,move.z)/dt
     const clipped=(stopping||this.travel.bodyBraking)&&Math.hypot(move.x-this.vx*dt,move.z-this.vz*dt)>.01*dt
     const blocked=this.travel.anchor?.resolve(move,dt)||this.travel.bodyBraking&&clipped
-    if(capture&&grounded&&!launch&&(blocked||this.speed+.01<Math.hypot(this.vx,this.vz))){
+    const intent=Math.hypot(this.vx,this.vz)
+    if(paced&&grounded&&!launch&&this.movingInput){
+      // Brushing along a car keeps the stride. Only a square stop takes the
+      // speed out, and leaves enough to push off again the moment it clears.
+      if(this.speed<intent*.25&&intent>1.2){this.vx*=1.2/intent;this.vz*=1.2/intent}
+    }else if(capture&&grounded&&!launch&&(blocked||this.speed+.01<intent)){
       // Collision consumes the blocked part of the request. Never store it
       // across frames, including a release while leaning against a wall.
       this.travel.reset()

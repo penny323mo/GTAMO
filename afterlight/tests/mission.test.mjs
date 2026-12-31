@@ -331,3 +331,14 @@ test('the ringleader follows his way out leg by leg and is spent at the end of i
   }
   assert.ok(run.stopped);assert.ok(near.every(d=>d<50),near.map(Math.round).join())
 })
+test('a getaway car jammed on the far side of the block gives up, and a ragged pursuit still ends',()=>{
+  // Nobody near and nobody in sight: the car only rocks to and fro in one place.
+  const make=damage=>{const sim=grid(),run=new Getaway({traffic:sim,open:()=>true,clear:()=>false,damage:()=>damage,ram(){}});assert.ok(run.start({x:0,y:0,z:0,yaw:0,speed:0,driving:true}));return run}
+  const jam=make(0),home={x:jam.car.x,z:jam.car.z}
+  for(let i=0;i<30*4&&jam.nerve>0;i++)jam.step(.25,{x:home.x+25,y:0,z:home.z+(i%2)*9,yaw:0,speed:9,driving:true})
+  assert.ok(jam.nerve<1e-9,'jammed for thirty seconds')
+  // Always 160 m behind: too far to frighten, near enough not to be lost.
+  const run=make(0);let time=0
+  for(;time<240&&run.nerve>0;time+=.25){run.car.x=time*12;run.car.z=0;run.step(.25,{x:time*12-160,y:0,z:0,yaw:0,speed:12,driving:true})}
+  assert.ok(!run.lost&&time>150&&time<200,String(time))
+})

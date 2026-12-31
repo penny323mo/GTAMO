@@ -207,7 +207,7 @@ export class Story{
       if(d>this.worn&&mission.status==='running')this.wear+=d-this.worn
       this.worn=d;mission.damage=Math.min(1,this.wear)
     }else this.worn=0
-    const bagNear=!!this.bagAt&&!me.driving&&Math.hypot(this.bagAt.x-me.x,this.bagAt.z-me.z)<(insideVehicle(this.bagAt,this.game.life.vehicles(),.3)?2.9:1.2)
+    const bagNear=!!this.bagAt&&!me.driving&&Math.hypot(this.bagAt.x-me.x,this.bagAt.z-me.z)<(insideVehicle(this.bagAt,this.game.life.vehicles(),.3)?2.9:1.6)
     const done=mission.step(dt,{...me,met:this.met,rivals:this.gang.filter(g=>!g.beaten).length+(this.waiting?1:0),bag:bagNear,
       stars:police.stars,busted:police.busted,beaten:this.fell,
       stopped:this.runner.stopped,lost:this.runner.lost})
