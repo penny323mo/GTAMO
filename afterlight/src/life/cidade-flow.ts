@@ -1,6 +1,7 @@
 /** StarWorld arm of the three-way refuge. © OpenStreetMap contributors, ODbL 1.0.
  * Positions are from the packed 2026-12-25 Macau extract. No local phase was
  * surveyed. The short crossing uses a vehicle reservation, never a clock. */
+import {besideHotel} from '../world/hotel-street.ts'
 import {StreetNetwork} from '../world/network.ts'
 import {mix,type District,type Edge,type Position,type Road} from '../world/types.ts'
 import {walkLine} from '../roma/sun-stop.ts'
@@ -80,7 +81,7 @@ function match(source:readonly Road[],[id,rows]:Survey[number]){
   const selected=source.filter(r=>r.id===id),r=selected[0]
   if(selected.length!==1||r.bridge||r.tunnel||r.layer!==0||r.access||
      r.nodes.length!==rows.length||r.points.length!==rows.length||
-     !rows.every(([n,x,z],i)=>r.nodes[i]===n&&r.points[i]?.[0]===x&&r.points[i]?.[1]===z))return
+     !rows.every(([n,x,z],i)=>{const p=r.points[i],q=besideHotel(n,[x,z]);return r.nodes[i]===n&&p&&(p[0]===x&&p[1]===z||p[0]===q[0]&&p[1]===q[1])}))return
   return r
 }
 
