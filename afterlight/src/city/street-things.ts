@@ -8,6 +8,8 @@ export const things={
   hydrant:{u:.36,v:.36,h:.84},meter:{u:.2,v:.2,h:1.45},sign:{u:.16,v:.16,h:2.6},
   // What back walls collect.
   bins:{u:1.36,v:.66,h:1.08},crates:{u:1.5,v:.56,h:.95},gas:{u:1.2,v:.38,h:1.28},units:{u:1.9,v:.46,h:1.36},
+  // Seats, trees and trade on the squares.
+  bench:{u:1.8,v:.62,h:.86},planter:{u:2.6,v:2.6,h:.62},stall:{u:2.3,v:1.5,h:2.35},
 } as const
 export type ThingKind=keyof typeof things
 export type Thing={kind:ThingKind;x:number;z:number;yaw:number;seed:number}
@@ -102,6 +104,33 @@ export function drawThing(p:Pen,t:Thing){
       }
       box(0,g+1.28,.12,1.86,.07,.07,0xe4e3d8)
       break
+    case 'bench':{
+      const wood=[0x8a5b38,0x7a5034][n%2]!
+      for(const u of [-.68,.68]){box(u,.21,0,.08,.42,.46,0x39444a);box(u,.62,.25,.06,.5,.06,0x39444a)}
+      for(const v of [-.17,-.02,.13])box(0,.44,v,1.76,.045,.12,wood)
+      for(const y of [.62,.78])box(0,y,.24,1.76,.11,.04,wood)
+      break
+    }
+    case 'planter':{
+      // A granite ring to sit on, soil, low shrubs and one spreading tree.
+      const stone=[0xb0a798,0x9d968c][n%2]!
+      for(const e of [-1.12,1.12]){box(0,.24,e,2.5,.48,.28,stone);box(e,.24,0,.28,.48,1.98,stone);box(0,.51,e,2.6,.07,.38,0xcac2b4);box(e,.51,0,.38,.07,1.9,0xcac2b4)}
+      box(0,.4,0,2,.1,2,0x4a3a2b)
+      for(let i=0;i<14;i++){const a=i*2.4,d=.45+r(i)*.45;p.leaf(X(Math.sin(a)*d,Math.cos(a)*d),.56+r(i+7)*.1,Z(Math.sin(a)*d,Math.cos(a)*d),.2+r(i+3)*.09,.15+r(i+5)*.1,.2,leaves[(n+i)%4]!,i)}
+      if(n%3===0)for(let i=0;i<8;i++){const a=i*.8;p.leaf(X(Math.sin(a)*.8,Math.cos(a)*.8),.74,Z(Math.sin(a)*.8,Math.cos(a)*.8),.07,.07,.07,blooms[(n>>>3)%4]!,i)}
+      break
+    }
+    case 'stall':{
+      // A hawker's cart: counter, goods, and a striped cloth on four poles.
+      const cloth=[0xc23b2e,0x2f7a57,0x2d6296,0xd08a24][(n>>>2)%4]!
+      box(0,.5,0,1.9,.8,.8,[0x9c6b43,0xd8d3c4,0x5d7f86][n%3]!);box(0,.93,0,2.02,.06,.94,0xe6e0d2)
+      for(const u of [-.98,.98])for(const v of [-.6,.6])pole(u,1.08,v,.022,2.16,0x8b9296)
+      for(let i=0;i<8;i++)box(-1.0+i*.286,2.22,0,.286,.05,1.46,i%2?0xf1ece0:cloth)
+      for(let i=0;i<8;i++)box(-1.0+i*.286,2.1,-.72,.286,.2,.03,i%2?0xf1ece0:cloth)
+      box(0,1.86,.6,1.7,.26,.03,0xf3e4b6);box(0,1.86,.58,1.2,.08,.012,0xa8301f)
+      for(let i=0;i<12;i++){const u=-.84+(i%6)*.335,v=i<6?-.25:.12;box(u,1.0,v,.28,.1,.3,0xb98d57);for(let k=0;k<3;k++)p.leaf(X(u-.07+k*.07,v+(k%2-.5)*.1),1.08,Z(u-.07+k*.07,v+(k%2-.5)*.1),.06,.055,.06,[0xe0702b,0xd8b83a,0x7fa540,0xc93f35,0xe7d9b0,0x9c4a78][(n+i)%6]!,k)}
+      break
+    }
     case 'sign':{
       pole(0,g+1.3,0,.032,2.6,0x858b8d)
       const blue=n%3>0

@@ -29,11 +29,13 @@ import {surveyedMultiLane,isAmaralRing} from '../world/lane-position.ts'
 import {carvalhoArm,meetingStreets,streetsAround,streetJoints,roundJoint,forkSpans} from './fork-edges.ts'
 import {Streetscape} from '../city/streetscape.ts'
 import {kerbPattern,things} from '../city/street-things.ts'
+import {squares} from '../city/squares.ts'
 import {serviceBays} from '../city/footprint.ts'
 import {shoreline} from '../city/shore.ts'
 import {DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
 import type {View} from '../world/stream.ts'
 import {landTest} from '../city/street-placement.ts'
+import {walkFloor} from '../world/walks.ts'
 import {romaDistance} from '../world/district.ts'
 import {ribbonData, surface, type RoadKernel} from '../world/street.ts'
 import {distance,mix,type Feature,type Point,type Road} from '../world/types.ts'
@@ -199,7 +201,7 @@ export class Avenue extends Group {
     const margins=createNamVanCrossing(d.roads,alt,kernel,replacedWay)
     if(margins)this.add(margins)
     if(replacedWay===undefined)this.localProps()
-    if(this.dressed){this.shore();this.lanes()}
+    if(this.dressed){this.shore();this.lanes();this.squares()}
     this.props.emit(this)
     this.pavement?.emit(this,this.sidewalk)
     this.wear.emit(this)
@@ -375,6 +377,15 @@ export class Avenue extends Group {
       const x=p.x+Math.sin(p.yaw)*out,z=p.z+Math.cos(p.yaw)*out
       if(near(x,z))this.dressing.thing({kind,x,z,yaw:p.yaw+Math.PI,seed:p.seed})
     }
+  }
+  /** Trees, seats and stalls on wide pavings with nothing on them. */
+  private squares(){
+    const {district:d,x:cx,z:cz,coverage:b}=this.view
+    const box=b?{x0:b.west-20,x1:b.east+20,z0:b.north-20,z1:b.south+20}:{x0:cx-130,x1:cx+130,z0:cz-130,z1:cz+130}
+    const near=(x:number,z:number)=>x>box.x0&&x<box.x1&&z>box.z0&&z<box.z1
+    // Only plain ground at street level: decks, steps and gardens have their own things.
+    const flat=(x:number,z:number)=>!this.francisco?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02)
+    for(const item of squares(d,near,flat,-.162,box))this.dressing.thing(item)
   }
   /** Railings where the ground runs out. Without them the lake is an invisible wall. */
   private shore(){
