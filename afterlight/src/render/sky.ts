@@ -12,6 +12,7 @@ import {RainCover} from './rain-cover.ts'
 import {HarbourLight,reflections} from './harbour-light.ts'
 
 const tintNight=new Color(0xa5beff)
+const street=new Color(0xf1e3d2),pavement=new Color(0x9a7c65)
 export function nightFactor(hour:number){return clamp((.24-Math.sin((hour-6)*Math.PI/12))*1.36,0,1)}
 
 export class Sky {
@@ -97,11 +98,16 @@ export class Sky {
     this.sky.intensity=(1.49-night*(.88-this.glow))*(1+.12*rain)*(1+((this.finish?.fill??1)-1)*(1-night))
     this.sky.color.setHex(this.finish?.fill===undefined||this.finish.fill===1?0xc5daff:0xe3e4ea).lerp(tintNight,night)
     this.sky.groundColor.setHex(0x9c9089).lerp(groundNight,night)
+    // Shade between tall houses is warm and much darker than the sky above it:
+    // that is what lets a lit shop glow in the afternoon.
+    const shade=this.finish?.post?1-night:0
+    this.sky.intensity*=1-.38*shade
+    this.sky.color.lerp(street,shade);this.sky.groundColor.lerp(pavement,shade)
     light.aim(this.key,focus)
     this.finish?.aim(light.direction,focus,night)
     this.key.color.copy(light.sun)
-    this.key.intensity=(4.26-3.61*night)*(1-.79*rain)
-    this.scene.environmentIntensity=(.39-(.18-.2*this.glow)*night)*(1+((this.finish?.fill??1)-1)*(1-night))
+    this.key.intensity=(4.26-3.61*night)*(1-.79*rain)*(1+.25*shade)
+    this.scene.environmentIntensity=(.39-(.18-.2*this.glow)*night)*(1+((this.finish?.fill??1)-1)*(1-night))*(1-.36*shade)
     this.lamps.visible=night>0
     this.luminous.opacity=night*.87
     if(this.center.distanceToSquared(focus)>9){

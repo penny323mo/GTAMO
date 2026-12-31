@@ -5,6 +5,7 @@ import {alamedaWay,alamedaMin,alamedaMax} from '../roma/alameda-profile.ts'
 import {mappedWest,westEnd,eastEnd} from '../roma/roma-west-profile.ts'
 import {kerb,KerbSteps} from './kerb-step.ts'
 import {Carriageways,PavementEdge,pavementLift} from './pavement-edge.ts'
+import {wallShade} from './wall-shade.ts'
 import {RoadWear,busBays,busStopMarks,clearOf,laneArrows,roadMarks,type Mark} from './road-wear.ts'
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
@@ -205,6 +206,8 @@ export class Avenue extends Group {
     this.props.emit(this)
     this.pavement?.emit(this,this.sidewalk)
     this.wear.emit(this)
+    const edges=this.pavement
+    if(edges&&typeof document!=='undefined'){const band=wallShade(d.buildings,(x,z)=>edges.lift(x,z));if(band)this.add(band)}
     this.reclaimed=createReclaimedLanes(view,materials)
     if(this.reclaimed)this.add(this.reclaimed)
     this.dressing.finish()
