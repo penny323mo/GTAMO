@@ -6,6 +6,8 @@ export const things={
   hedge:{u:2.3,v:.72,h:.95},rail:{u:2.36,v:.1,h:1.06},quay:{u:2.4,v:.3,h:1.12},bollard:{u:.2,v:.2,h:.86},
   bin:{u:.62,v:.5,h:1.14},mail:{u:.52,v:.44,h:1.42},cabinet:{u:1.24,v:.42,h:1.38},
   hydrant:{u:.36,v:.36,h:.84},meter:{u:.2,v:.2,h:1.45},sign:{u:.16,v:.16,h:2.6},
+  // What back walls collect.
+  bins:{u:1.36,v:.66,h:1.08},crates:{u:1.5,v:.56,h:.95},gas:{u:1.2,v:.38,h:1.28},units:{u:1.9,v:.46,h:1.36},
 } as const
 export type ThingKind=keyof typeof things
 export type Thing={kind:ThingKind;x:number;z:number;yaw:number;seed:number}
@@ -71,6 +73,35 @@ export function drawThing(p:Pen,t:Thing){
       box(0,g+.5,0,.36,.11,.11,0xd9b23a);break
     case 'meter':
       pole(0,g+.55,0,.03,1.1,0x6b7276);box(0,g+1.25,0,.18,.34,.13,0x3b5f79);box(0,g+1.31,-.068,.12,.09,.01,0xc6d3c9);break
+    case 'bins':
+      for(const [i,u] of [-.35,.35].entries()){
+        const color=[0x2d6a43,0x3e4a4f,0x2f5f86,0x6b6f45][(n>>>i*2)%4]!,lean=(r(i)-.5)*.08
+        box(u,g+.5,lean,.56,.8,.56,color);box(u,g+.13,lean,.48,.1,.48,0x1d2223);box(u,g+.95,lean,.6,.09,.62,color);box(u,g+1.02,lean+.24,.5,.05,.07,0x22292a)
+        for(const e of [-.24,.24])box(u+e,g+.09,lean+.22,.05,.18,.18,0x15181a)
+      }
+      if(n%3===0){p.leaf(X(.35,-.02),g+1.09,Z(.35,-.02),.24,.15,.2,0x23262a,1);p.leaf(X(-.62,-.2),g+.17,Z(-.62,-.2),.2,.19,.19,0x2c2f35,2)}
+      break
+    case 'crates':
+      for(let i=0;i<3;i++){
+        const u=-.48+i*.49,foam=(n>>>i*3)%3>0,high=1+((n>>>i*2+4)%3)
+        for(let k=0;k<high;k++){
+          const y=g+.14+k*.285,skew=(r(i*4+k)-.5)*.07
+          if(foam){box(u+skew,y,skew,.44,.24,.4,0xe9e9e1);box(u+skew,y+.13,skew,.46,.035,.42,0xd9dad2)}
+          else{const c=[0x2f63a0,0xb4392c,0xd39a2b][(n>>>i)%3]!;box(u+skew,y,skew,.42,.03,.38,c);for(const e of [-.2,.2])box(u+skew,y+.07,skew+e*.92,.44,.15,.025,c);for(const e of [-.21,.21])box(u+skew+e,y+.07,skew,.025,.15,.38,c)}
+        }
+      }
+      break
+    case 'gas':
+      for(let i=0;i<4;i++){const u=-.42+i*.28,c=[0xb9bdb8,0xa8322a,0xb9bdb8,0x8d9a9d][(n>>>i)%4]!;pole(u,g+.56,0,.125,1.04,c);pole(u,g+1.11,0,.08,.09,c);pole(u,g+1.2,0,.03,.12,0xc49a3c)}
+      box(0,g+.72,-.16,1.14,.035,.03,0x59625f);box(0,g+.03,0,1.18,.06,.36,0x77756c)
+      break
+    case 'units':
+      for(const [i,u] of [-.48,.48].entries()){
+        box(u,g+.72,0,.88,.98,.36,i&&n%2?0xc9c8bd:0xd9dad3);box(u,g+.1,0,.8,.2,.32,0x5a5f5d)
+        for(const y of [.5,.94]){p.box(X(u-.14,-.185),g+y,Z(u-.14,-.185),.4,.4,.012,0x2a2f31,t.yaw);for(let k=0;k<4;k++)box(u-.14,g+y-.15+k*.1,-.195,.42,.016,.01,0xb9bcb6)}
+      }
+      box(0,g+1.28,.12,1.86,.07,.07,0xe4e3d8)
+      break
     case 'sign':{
       pole(0,g+1.3,0,.032,2.6,0x858b8d)
       const blue=n%3>0

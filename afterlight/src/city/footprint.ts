@@ -703,6 +703,29 @@ export function residentWalls(site: readonly MappedBuilding[], keep: ReadonlySet
   });
 }
 
+/** Spots along plain back walls with nothing to block: no door, no shutter. */
+export function serviceBays(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[]) {
+  const solids = buildings.map(normalize);
+  findPodiums(solids);
+  const original = solids.map(s => ({...s})), streets = roadEdges(roads), list: {x:number;z:number;yaw:number;seed:number}[] = [];
+  solids.forEach((solid,i) => {
+    if (solid.base > 0 || solid.height < 8.2) return;
+    const parcel = layout(buildings[i]!,solid,original,streets,true,true);
+    if (parcel.kind === undefined || !parcel.shops.length || serviceTone(parcel.kind) === undefined) return;
+    for (const f of parcel.faces) {
+      if (f.street || f.shop || f.y >= 0.1 || f.width <= 2.4) continue;
+      const count = Math.max(1,Math.round(f.width/3.6));
+      for (let c=0;c<count;c++) {
+        const seed = sample(f.seed,c,11), front = groundOf(f.seed,c);
+        if ((front !== 2 && front !== 6) || seed % 5 === 0) continue;
+        const [x,z] = at(f,((c+0.5)/count-0.5)*f.width,0);
+        list.push({x,z,yaw:f.yaw,seed});
+      }
+    }
+  });
+  return list;
+}
+
 type Luminaire = {material: MeshStandardMaterial; power: number; base?: number};
 class FootprintBlock extends Group {
   readonly colliders: MappedCollider[];

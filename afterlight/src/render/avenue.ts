@@ -28,7 +28,8 @@ import {estuary} from './estuary.ts'
 import {surveyedMultiLane,isAmaralRing} from '../world/lane-position.ts'
 import {carvalhoArm,meetingStreets,streetsAround,streetJoints,roundJoint,forkSpans} from './fork-edges.ts'
 import {Streetscape} from '../city/streetscape.ts'
-import {kerbPattern} from '../city/street-things.ts'
+import {kerbPattern,things} from '../city/street-things.ts'
+import {serviceBays} from '../city/footprint.ts'
 import {shoreline} from '../city/shore.ts'
 import {DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
 import type {View} from '../world/stream.ts'
@@ -198,7 +199,7 @@ export class Avenue extends Group {
     const margins=createNamVanCrossing(d.roads,alt,kernel,replacedWay)
     if(margins)this.add(margins)
     if(replacedWay===undefined)this.localProps()
-    if(this.dressed)this.shore()
+    if(this.dressed){this.shore();this.lanes()}
     this.props.emit(this)
     this.pavement?.emit(this,this.sidewalk)
     this.wear.emit(this)
@@ -363,6 +364,16 @@ export class Avenue extends Group {
         })
       }
       travelled+=len
+    }
+  }
+  /** Bins, crates and gas bottles against the backs of buildings. */
+  private lanes(){
+    const {district:d,x:cx,z:cz,coverage:b}=this.view
+    const near=(x:number,z:number)=>b?x>b.west-40&&x<b.east+40&&z>b.north-40&&z<b.south+40:Math.hypot(x-cx,z-cz)<150
+    for(const p of serviceBays(d.buildings,d.roads)){
+      const kind=(['bins','crates','gas','units','crates','bins'] as const)[(p.seed>>>4)%6]!,out=things[kind].v/2+.14
+      const x=p.x+Math.sin(p.yaw)*out,z=p.z+Math.cos(p.yaw)*out
+      if(near(x,z))this.dressing.thing({kind,x,z,yaw:p.yaw+Math.PI,seed:p.seed})
     }
   }
   /** Railings where the ground runs out. Without them the lake is an invisible wall. */
