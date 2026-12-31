@@ -1,6 +1,8 @@
 import {at,rnd,Sheet,tone} from './west-kit.ts'
 import {imprint,bladeText} from './roma-west-ink.ts'
 import {aqua,gold,type Mark} from './roma-west-type.ts'
+import {room} from './west-panes.ts'
+import type {RoomKind} from './shop-rooms.ts'
 import type {Row} from './roma-west-garden.ts'
 import {goldArcade} from './roma-west-arches.ts'
 
@@ -124,12 +126,13 @@ function shutter({f,b,metal,trim}:Row,a:number,w:number){
   b.panel(f,a,.133,.266,w,.252,.605,0x615856)
 }
 
-function windowShop(s:Row,a:number,w:number,colour:number){
+function windowShop(s:Row,a:number,w:number,colour:number,kind:RoomKind){
   const {f,b,metal,trim}=s
   recess(s,a,w,colour,0x635340)
   b.panel(f,a,1.78,.127,w-.683,3.14,.067,0x476165,'shop')
   b.panel(f,a,3.838,.181,w,1.087,.645,colour)
   b.panel(f,a,3.21,.163,w-.412,.081,.463,0xded4bd,'lit')
+  room(s,a,w-.7,.24,3.16,.161,kind)
   for(let i=-1;i<=1;i++)metal.trim(f,a+i*(w-.628)*.294,1.77,.221,.063,3.127,.184,0x877a65)
   for(let i=0;i<2;i++)trim.trim(f,a,.994+i*.617,-.492,w-.959,.059,.405,0xab9065)
 }
@@ -139,8 +142,8 @@ export function counterSide(s:Row){
   b.panel(f,mid,8.749,.036,f.l,8.685,.176,0x999890)
   if(f.l<5)shutter(s,mid,f.l)
   else{
-    windowShop(s,atX(-103.697),5.309,0x665456)
-    windowShop(s,atX(-108.906),5.138,0x787e81)
+    windowShop(s,atX(-103.697),5.309,0x665456,'studio')
+    windowShop(s,atX(-108.906),5.138,0x787e81,'estate')
     imprint(s,atX(-103.697),3.833,.504,4.922,.824,{zh:'印象工房',pt:'OFICINA IMPRESSÃO'})
     imprint(s,atX(-108.906),3.833,.504,4.672,.836,{zh:'青帆置業',pt:'IMÓVEIS VELA AZUL',ink:aqua})
     blade(s,atX(-108.19),4.814,1.152,.87,0x3f4987,{zh:'青帆',pt:'IMÓVEIS',style:'small'})
@@ -173,15 +176,15 @@ export function goldSide(s:Row){
   b.panel(f,mid,12.699,.193,f.l,.887,.685,0x59534e,'reveal')
   b.panel(f,mid,11.95,.458,f.l,.195,.551,0x777565)
   if(f.l<5){
-    windowShop(s,mid,f.l,0x6ba0ad)
+    windowShop(s,mid,f.l,0x6ba0ad,'books')
     for(let k=0;k<4;k++)b.panel(f,mid,5.131+k*1.419,.525,f.l,1.294,.87,0x9d7d70)
     return
   }
-  windowShop(s,atX(-99.29),6.84,0x83534d)
-  windowShop(s,atX(-104.78),4.145,0x747679)
+  windowShop(s,atX(-99.29),6.84,0x83534d,'tailor')
+  windowShop(s,atX(-104.78),4.145,0x747679,'studio')
   goldArcade(s,atX(-112.77),11.78)
-  windowShop(s,atX(-121.46),5.554,0x557e95)
-  windowShop(s,atX(-127.259),6.066,0x7298a4)
+  windowShop(s,atX(-121.46),5.554,0x557e95,'music')
+  windowShop(s,atX(-127.259),6.066,0x7298a4,'travel')
   imprint(s,atX(-99.29),3.81,.504,5.182,.879,{zh:'海星洋服',pt:'ALFAIATE ESTRELA DO MAR'})
   imprint(s,atX(-104.78),3.84,.504,3.927,.903,{zh:'九號設計',pt:'DESIGN NOVE'})
   imprint(s,atX(-121.46),3.86,.504,5.271,.934,{zh:'晴禾琴室',pt:'ESCOLA DE PIANO'})

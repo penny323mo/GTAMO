@@ -2,6 +2,9 @@
  * bays on the way to the driveways, leaving the original slab and piers. */
 import {at,rnd,tone} from './west-kit.ts'
 import {counterMark} from './roma-west-fascia.ts'
+import {imprint} from './roma-west-ink.ts'
+import {gold,milk} from './roma-west-type.ts'
+import {room} from './west-panes.ts'
 import type {Front} from './roma-west-corners.ts'
 
 function hanging({fine,f}:Front,x:number,j:number){
@@ -52,6 +55,9 @@ export function thresholds(s:Front,a:number,w:number,i:number){
     const colour=right?0x98a990:0xc3bda9
     wall.trim(f,a,2.264,.11,w,4.53,.132,colour)
     b.panel(f,a,1.91,.175,w*.726,3.348,.161,right?0x668079:0x9b9785,'window')
+    room(s,a,w*.726-.02,.25,3.57,.256,right?'hardware':'watches')
+    b.panel(f,a,3.98,.3,w-.24,.8,.3,right?0x24533f:0x7a2432)
+    imprint(s,a,3.98,.456,w-.6,.66,right?{zh:'順風五金',pt:'FERRAGENS SON FONG',ink:gold}:{zh:'朗日珠寶',pt:'OURIVESARIA LONG IAT',ink:milk})
     metal.trim(f,a,1.917,.31,.087,3.371,.121,dark)
     for(const k of [-1,1])metal.trim(f,a+k*w*.368,1.917,.319,.093,3.352,.123,dark)
     for(let j=0;j<7;j++)fine.trim(f,a,3.71+j*.094,.285,w-.357,.054,.143,0x77796f)
@@ -90,6 +96,7 @@ export function thresholds(s:Front,a:number,w:number,i:number){
   b.panel(f,a,1.733,.037,w-.435,3.039,.054,tint,'shop')
   for(let j=0;j<=4;j++)metal.trim(f,left+.208+j*(w-.416)/4,1.73,.139,.056,3.042,.131,brass)
   b.panel(f,a,1.472,-1.533,w*.784,2.234,.347,0xb89666,'reveal')
+  if(!roast)room(s,a,w-.45,.24,3.22,.064,i===8?'cafe':i===9?'watches':'tea')
   if(roast){
     for(let j=0;j<6;j++){
       const u=left+.49+j*(w-.98)*.2

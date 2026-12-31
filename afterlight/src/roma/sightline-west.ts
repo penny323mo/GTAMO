@@ -1,6 +1,7 @@
 import type {Group} from 'three'
 import type {Building} from '../world/types.ts'
 import {finishInk} from './roma-west-ink.ts'
+import {finishRooms} from './west-panes.ts'
 import {westGarden} from './roma-west-garden.ts'
 import {westCorners} from './roma-west-corners.ts'
 import {edges,layer} from './sightline-kit.ts'
@@ -192,5 +193,5 @@ export function west(parent:Group,lib:Library,data:Inventory,pink:boolean){
   corners.finish()
   if(tower)office(b,tower,pink,!pink&&base?top:0,garden)
   garden?.finish()
-  finishInk(b)
+  finishInk(b);finishRooms(b)
 }

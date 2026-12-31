@@ -1,3 +1,5 @@
+import {room} from './west-panes.ts'
+import type {RoomKind} from './shop-rooms.ts'
 import {at,rnd,tone} from './west-kit.ts'
 import {fascia} from './roma-west-fascia.ts'
 import {thresholds} from './roma-west-thresholds.ts'
@@ -51,6 +53,13 @@ function entryArch(s:Front,a:number,w:number){
   roundel(s,a,6.517,.391,.632,0xbdb0a0)
   metal.trim(f,a,5.65,.68,w*.54,.092,.149,0x4f4643)
   b.panel(f,a,2.872,.299,r*1.78,.07,.076,0xd4a457,'lit')
+}
+
+/** What the name over the door promises. The dark bar and the arch keep their own rooms. */
+function goods(pink:boolean,avenue:boolean,i:number):RoomKind|undefined{
+  if(!pink&&i<2)return i?'bank':'estate'
+  if(avenue)return pink?([,,,'hardware','studio','music','tailor'] as const)[i]:([,,,'photo','books','studio'] as const)[i]
+  return pink?([,,'flowers','cafe','optician','tea','studio','books'] as const)[i]:([,,,'photo','cafe','hardware'] as const)[i]
 }
 
 function shop(s:Front,a:number,w:number,i:number){
@@ -109,6 +118,8 @@ function shop(s:Front,a:number,w:number,i:number){
         for(let n=0;n<3;n++)fine.face(f,x-.32*pitch,x+(.31-.082*n)*pitch,1.62+n*.19,1.66+n*.19,.237,0xbad2cf)
       }
     }
+    const kind=goods(pink,avenue,i)
+    if(kind)room(s,a,w-.08,.26,cornice-.05,.182,kind)
     metal.trim(f,a,2.96,.283,w,.097,.161,frame)
     if(dark)metal.trim(f,a,3.36,.32,w,.5,.29,0x1e1c25)
   }

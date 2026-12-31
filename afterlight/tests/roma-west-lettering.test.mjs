@@ -13,7 +13,7 @@ function makeCanvas(){
  const ctx={
   fillText(t){text.push(t)},measureText(t){return {width:t.length*24}},
   save(){},restore(){},beginPath(){},closePath(){},clip(){},rect(){},stroke(){},fill(){},
-  arc(){},lineTo(){},moveTo(){},fillRect(){},clearRect(){},strokeRect(){},scale(){},translate(){},rotate(){},
+  arc(){},lineTo(){},moveTo(){},fillRect(){},clearRect(){},strokeRect(){},scale(){},translate(){},rotate(){},ellipse(){},createLinearGradient:()=>({addColorStop(){}}),
  }
  const canvas={width:0,height:0,getContext:()=>ctx,text}
  return canvas
