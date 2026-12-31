@@ -5,6 +5,7 @@ import {
  Color,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,Vector3,
 } from 'three'
 import {streetTree,barkMap,foliageMap} from '../city/street-trees.ts'
+import {sharedSprays,sprays,type Bough} from '../city/leaf-sprays.ts'
 import {contains} from '../world/index.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import {projectToSegment,type Point} from '../world/types.ts'
@@ -26,10 +27,12 @@ function space(x:number,z:number,r:number){
 }
 export type Tree={x:number;z:number;size:number;phase:number;tint:number;near?:boolean;shown?:boolean}
 export function grove(parent:Group,colliders:Obstacle[],sites:Tree[],range=Infinity){
- const near=streetTree(true,0),far=streetTree(false,0)
- const bark=barkMap(),mask=foliageMap()
- const wood=new MeshStandardMaterial({map:bark,bumpMap:bark,bumpScale:.013,vertexColors:true,roughness:.91,color:0xa18f7a})
- const leaf=new MeshStandardMaterial({vertexColors:true,map:mask,roughness:.93,color:0x9eac89,alphaTest:.42,alphaToCoverage:true,side:DoubleSide})
+ const boughs:[Bough[],Bough[]]=[[],[]],finished=typeof document!=='undefined'
+ const near=streetTree(true,0,boughs[0]),far=streetTree(false,0,boughs[1])
+ if(finished)for(const [i,t] of [near,far].entries()){t.leaves.dispose();t.leaves=sprays(boughs[i]!,!i,7741)}
+ const bark=barkMap(),mask=finished?sharedSprays():foliageMap()
+ const wood=new MeshStandardMaterial({map:bark,bumpMap:bark,bumpScale:.013,vertexColors:true,roughness:.91,color:finished?0x9fb0bb:0xa18f7a})
+ const leaf=new MeshStandardMaterial({vertexColors:true,map:mask,roughness:.93,color:finished?0xd0d2b8:0x9eac89,alphaTest:.42,alphaToCoverage:true,side:DoubleSide})
  const batches=[near,far].map(({trunk,leaves},i)=>{
   const a=new InstancedMesh(trunk,wood,sites.length),b=new InstancedMesh(leaves,leaf,sites.length)
   for(const m of [a,b]){
@@ -48,7 +51,10 @@ export function grove(parent:Group,colliders:Obstacle[],sites:Tree[],range=Infin
    colliders.push(item);lens(item,place(t))
  }
  let x=Infinity,z=Infinity
- return (px:number,pz:number)=>{
+ if(finished){leaf.emissive.setHex(0x33501f);leaf.emissiveMap=mask}
+ return (px:number,pz:number,night=0)=>{
+  // By day the sun comes through the leaves, so the underside is never black.
+  if(finished)leaf.emissiveIntensity=night*.08+(1-night)*.7
   if(Math.abs(px-x)+Math.abs(pz-z)<1.7)return
   x=px;z=pz
   let dirty=false
@@ -250,7 +256,7 @@ export function greenery(parent:Group,colliders:Obstacle[]){
  const nearPalm=plants(parent,'garden palm',palm(),[gatePalm],.503,random(506))
  palms.push(gatePalm)
  colliders.push({x:gatePalm[0],z:gatePalm[1],width:.265,depth:.265,yaw:0,height:3.14})
- return {sites,ground:ground.filter(p=>!reserved.has(p)),palms,update(x:number,z:number){
-   trees(x,z);palmTrees(x,z);shrubs(x,z);nearPalm(x,z)
+ return {sites,ground:ground.filter(p=>!reserved.has(p)),palms,update(x:number,z:number,night=0){
+   trees(x,z,night);palmTrees(x,z);shrubs(x,z);nearPalm(x,z)
  }}
 }

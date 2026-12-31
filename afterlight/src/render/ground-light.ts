@@ -203,7 +203,18 @@ export class ContactPools {
   }
   // A pose can be held at 24 or 12 Hz while its owner still moves and
   // turns each frame. Rebase the solved support points around that root.
-  resident(x:number,y:number,z:number,yaw:number,motion?:Motion){
+  resident(x:number,y:number,z:number,yaw:number,motion?:Motion,soles?:readonly number[]){
+    if(soles){
+      // One mark under each shoe, spreading and gone as the foot lifts.
+      const s=Math.sin(yaw),c=Math.cos(yaw)
+      for(let i=0;i<8;i+=4){
+        const u=soles[i]!,v=soles[i+2]!,lift=Math.max(0,soles[i+1]!-.03)
+        if(lift>.2)continue
+        const k=1-lift*3.4
+        this.mark(this.contact,x+c*u+s*v,y,z-s*u+c*v,.36*k,.62*k,yaw+soles[i+3]!)
+      }
+      return
+    }
     this.mark(this.contact,x,y,z,.72,.58,yaw)
     if(!motion)return
     const turn=yaw-motion.yaw+motion.yawOffset

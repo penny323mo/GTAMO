@@ -46,7 +46,7 @@ export function createPlaza(){
    gates.visible=Math.hypot(camera.x+185.45,camera.z-142)<218
    gates.material.roughness=.58-.34*wet
    garden.update(camera.x,camera.z,wet)
-   planting.update(camera.x,camera.z)
+   planting.update(camera.x,camera.z,night)
    updateWater(camera.x,camera.z,time,wet,night)
   },
   dispose(){

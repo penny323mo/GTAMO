@@ -704,7 +704,7 @@ export class StreetLife {
       entry.crossing=crossing
       entry.held=held
     }else if(browsing&&!repaint)holdResidentTurn(person)
-    if(visible)pools?.resident(p.x,height,p.z,root.rotation.y,response?undefined:person.motion)
+    if(visible)pools?.resident(p.x,height,p.z,root.rotation.y,response?undefined:person.motion,response?undefined:root.userData.soles)
     this.stats.people++
     if(high)this.stats.nearPeople++
   }

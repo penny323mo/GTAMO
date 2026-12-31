@@ -252,6 +252,18 @@ export class ResidentFigure{
     }
     bones[0].position.copy(j.pelvis.position).multiplyScalar(hip/.93)
   }
+  private readonly under=[0,0,0,0,0,0,0,0]
+  private feet?:Bone[]
+  /** Middle of each shoe and its heading, in the space of the person: x, y, z, yaw. */
+  soles(root:Object3D):readonly number[]{
+    this.feet??=['LeftFoot','LeftToeBase','RightFoot','RightToeBase'].map(n=>this.figure.bones.find(b=>b.name===n)!)
+    for(let i=0;i<2;i++){
+      const heel=root.worldToLocal(this.feet[i*2]!.getWorldPosition(sole)),x=heel.x,z=heel.z
+      const toe=root.worldToLocal(this.feet[i*2+1]!.getWorldPosition(sole))
+      const k=i*4;this.under[k]=(x+toe.x)*.5;this.under[k+1]=toe.y;this.under[k+2]=(z+toe.z)*.5;this.under[k+3]=Math.atan2(toe.x-x,toe.z-z)
+    }
+    return this.under
+  }
   update(time:number,speed:number,walking:boolean,yaw:number,level:number,fight?:ActionInput,actions?:MotionSet){
     const f=this.figure,dt=Math.max(0,time-this.time)
     const cut=!(dt<.5)
@@ -270,7 +282,7 @@ export class ResidentFigure{
   }
   dispose(){this.body.layers.set(0);this.figure.dispose()}
 }
-const inverse=new Quaternion()
+const inverse=new Quaternion(),sole=new Vector3()
 /** Lies in the palm, along the fingers. Shared by everybody. */
 const handset=new BoxGeometry(.148,.009,.072),shell=new MeshStandardMaterial({color:0x15181d,roughness:.28,metalness:.35})
 const controlPoints:Record<string,[number,number,number]>={thigh:[.097,.91,0],knee:[.097,.49,0],foot:[.097,.092,0],
@@ -318,6 +330,7 @@ export function dressResidents(l:Library){
       worn?.update(time,speed,gaits.has(action)&&!touched(),root.rotation.y,level,fight,l.actions)
       const hold=root.userData.reach as Reach|undefined
       if(worn&&hold)reachFor(worn.figure.root,hold.weight,hold.left,hold.right)
+      root.userData.soles=worn&&level<2?worn.soles(root):undefined
     }})
     return {
       pose(state){speed=state.speed;action=state.action??(Math.abs(speed)>2.6?'run':Math.abs(speed)>.08?'walk':'idle');settle()},

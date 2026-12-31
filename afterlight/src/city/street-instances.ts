@@ -2,18 +2,14 @@ import {captureInstances} from '../render/view-batches.ts';
 import {Color,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Vector3,type BufferGeometry} from 'three';
 import type {Pose,StreetPlan} from './street-placement.ts';
 import {barkMap,foliageMap,streetTree} from './street-trees.ts';
-import {soften} from '../roma/furnish-trees.ts';
+import {sprayMap,sprays,type Bough} from './leaf-sprays.ts';
 import {lantern,treeWell} from './street-hardware.ts';
 
-/** Finished crowns: leaves two thirds the size, lit partly as one mass. */
-export function finishCrown(g:BufferGeometry,fine=1.5){
-  soften([g],.36);const uv=g.getAttribute('uv');
-  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*fine,uv.getY(i)*fine);
-}
 function createCatalog(){
-  const a=streetTree(true,0),b=streetTree(true,1),c=streetTree(false,0),d=streetTree(false,1);
-  if(typeof document!=='undefined')for(const t of [a,b,c,d]){
-    finishCrown(t.leaves);
+  const lists:Bough[][]=[[],[],[],[]],finished=typeof document!=='undefined';
+  const [a,b,c,d]=lists.map((l,i)=>streetTree(i<2,i%2,l)) as ReturnType<typeof streetTree>[] & {length:4};
+  if(finished)for(const [i,t] of [a,b,c,d].entries()){
+    t.leaves.dispose();t.leaves=sprays(lists[i]!,i<2,5113+i%2*977);
     // Once round the trunk, so its plates are a hand wide and not a hair.
     const uv=t.trunk.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*.332);
   }
@@ -22,7 +18,7 @@ function createCatalog(){
   const models={trunkA:a.trunk,trunkB:b.trunk,leavesA:a.leaves,leavesB:b.leaves,
     trunkC:c.trunk,trunkD:d.trunk,leavesC:c.leaves,leavesD:d.leaves,
     lantern:lamp.body,column:farLamp.body,light:lamp.light,grate:treeWell()};
-  return {models,bark:barkMap(typeof document!=='undefined'),foliage:foliageMap(typeof document!=='undefined'),users:0};
+  return {models,bark:barkMap(typeof document!=='undefined'),foliage:finished?sprayMap():foliageMap(),users:0};
 }
 let shared:ReturnType<typeof createCatalog>|undefined;
 type TreePart=keyof ReturnType<typeof createCatalog>['models'];

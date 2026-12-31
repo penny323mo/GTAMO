@@ -72,8 +72,10 @@ export function drawThing(p:Pen,t:Thing){
       if(n%2)box(.3,g+.7,-.197,.26,.36,.008,[0xf0e8cf,0xe9b7c4,0xf0cf3e][(n>>>3)%3]!);box(-.08,g+.8,-.2,.03,.14,.02,0x3d4240)
       break
     case 'hydrant':
-      pole(0,g+.32,0,.105,.64,0xc9302a);pole(0,g+.69,0,.13,.08,0xa62019);pole(0,g+.78,0,.07,.12,0xd9b23a);pole(0,g+.03,0,.16,.06,0x7e1a15)
-      box(0,g+.5,0,.36,.11,.11,0xd9b23a);break
+      // A cast barrel on a bolted foot, a stepped dome with its nut, and capped outlets that grow out of it.
+      pole(0,g+.025,0,.165,.05,0x6f1a15);pole(0,g+.07,0,.125,.05,0x8f231b);pole(0,g+.34,0,.1,.56,0xb52c24)
+      pole(0,g+.41,0,.112,.03,0x9c251d);pole(0,g+.63,0,.135,.045,0x8f231b);pole(0,g+.675,0,.112,.05,0xb52c24);pole(0,g+.715,0,.08,.04,0xb52c24);pole(0,g+.755,0,.035,.06,0xc3a04a)
+      box(0,g+.52,0,.3,.12,.12,0xa3281f);box(0,g+.52,0,.33,.085,.085,0xc3a04a);box(0,g+.5,.1,.15,.15,.08,0xa3281f);box(0,g+.5,.145,.11,.11,.03,0xc3a04a);break
     case 'meter':
       pole(0,g+.55,0,.03,1.1,0x6b7276);box(0,g+1.25,0,.18,.34,.13,0x3b5f79);box(0,g+1.31,-.068,.12,.09,.01,0xc6d3c9);break
     case 'bins':

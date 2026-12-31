@@ -1,6 +1,7 @@
 import {DataTexture,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping,SRGBColorSpace} from 'three';
 import {rand} from '../render/geometry.ts';
 import {Form,type V3} from './street-form.ts';
+import type {Bough} from './leaf-sprays.ts';
 
 const tau=Math.PI*2;
 function surface(data:Uint8Array,size:number) {
@@ -80,7 +81,7 @@ export function barkMap(fine=false) {
 }
 
 /** Irregular closed foliage volume, with the principal leaf direction following branch growth. */
-function crown(f:Form,center:V3,r:V3,angle:number,rng:()=>number,close:boolean,light:number,minor=false) {
+function dome(f:Form,center:V3,r:V3,angle:number,rng:()=>number,close:boolean,light:number,minor=false) {
   const sides=close?(minor?6:9):6, layers=close?(minor?3:5):3;
   const [x,y,z]=center,[w,h,d]=r;
   const c=Math.cos(angle),s=Math.sin(angle),phase=tau*rng(),u0=rng(),v0=rng();
@@ -140,8 +141,9 @@ function crown(f:Form,center:V3,r:V3,angle:number,rng:()=>number,close:boolean,l
 }
 
 /** Curved, tapered scaffolds, split leaders, smaller branchlets and roots use the same seed as the crown. */
-export function streetTree(close:boolean,variant:number) {
+export function streetTree(close:boolean,variant:number,boughs:Bough[]=[]) {
   const bark=new Form(),leaves=new Form();
+  const crown=(...a:Parameters<typeof dome>)=>{boughs.push({at:a[1],size:a[2],light:a[6],minor:!!a[7]});dome(...a);};
   const rng=rand(347197+variant*7411),wood=variant?0x998168:0x947561;
   const lean=variant?.134:-.112;
   if(close){

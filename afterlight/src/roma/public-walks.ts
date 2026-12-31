@@ -142,7 +142,7 @@ export function createPublicWalks(data:Scenery,kernel?:RoadKernel,orientClaims?:
    const {x,z}=p
    pool(p,time,wet,night)
    lake?.update(p,night,wet,time)
-   crowd(x,z);fronds(x,z);foliage(x,z)
+   crowd(x,z,night);fronds(x,z);foliage(x,z)
    const garden=Math.hypot(x+479,z+275)
    red.visible=crossingPaint.visible=garden<400
    const d=Math.min(garden,Math.hypot(x+691,z+239),Math.hypot(x-200,z-57))

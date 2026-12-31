@@ -1,5 +1,6 @@
 import {Color,DoubleSide,InstancedMesh,Matrix4,MeshStandardMaterial,Vector3} from 'three'
 import {streetTree,foliageMap} from '../city/street-trees.ts'
+import {sharedSprays,sprays,type Bough} from '../city/leaf-sprays.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import {type Form,type V,random} from './furnish-form.ts'
 import type {Cluster,Region} from './promenade-kit.ts'
@@ -29,7 +30,9 @@ function verge(s:Form){
 
 /** A belt of vegetation on mapped grass parcels. Individual trunk positions are estimated. */
 function belt(g:Cluster,row:[number,number,number][],walls:Obstacle[]){
- const {leaves,trunk}=streetTree(false,2),mask=foliageMap()
+ const boughs:Bough[]=[],finished=typeof document!=='undefined',{leaves:plain,trunk}=streetTree(false,2,boughs)
+ const leaves=finished?sprays(boughs,false,3307):plain,mask=finished?sharedSprays():foliageMap()
+ if(finished)plain.dispose()
  const bark=new InstancedMesh(trunk,new MeshStandardMaterial({vertexColors:true,roughness:.88}),row.length)
  const green=new InstancedMesh(leaves,new MeshStandardMaterial({vertexColors:true,map:mask,roughness:.92,
    color:0xa2b288,alphaTest:.395,alphaToCoverage:true,side:DoubleSide}),row.length)
