@@ -13,7 +13,7 @@ const build='8'.repeat(20),pin=base+'play/'+build+'/'
 async function check(href){
  const requests=[],status={}
  const ctx={document:{getElementById:()=>status},location:new URL(href),AbortController,crypto,
-   setTimeout,clearTimeout,fetch:async(url,opts)=>{requests.push([url,opts.cache]);throw new Error('network unavailable')}}
+   setTimeout:(f,ms)=>setTimeout(f,ms).unref(),clearTimeout,fetch:async(url,opts)=>{requests.push([url,opts.cache]);throw new Error('network unavailable')}}
  await runInNewContext(script,ctx)
  return {requests,status}
 }

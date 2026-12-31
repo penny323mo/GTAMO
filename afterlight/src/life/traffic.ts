@@ -1970,13 +1970,15 @@ export class Traffic {
       return true
     }
     let left=fresh?this.room.people:3
+    // Squares and waterfronts without shops take whoever the shops have no room for.
+    const quiet=this.residents.length<this.room.people*.92?4:9
     const reach=this.inSight?56:72
     const near=this.footways.map(plan=>({plan,d:this.inSight?nearest(plan,this.focus):Math.hypot(plan.x+plan.ux*plan.length/2-this.focus.x,plan.z+plan.uz*plan.length/2-this.focus.z)}))
       .filter(n=>n.d<reach).map(n=>({...n,lined:this.lined(n.plan)}))
       .sort((a,b)=>(count.get(a.plan.id)??0)*30+a.d-a.lined*50-(count.get(b.plan.id)??0)*30-b.d+b.lined*50)
     for(let ring=0;ring<(this.room.standing?18:6)&&left>0;ring++)for(const {plan,lined} of near){
       if(left<=0)return
-      if((count.get(plan.id)??0)>(this.room.standing&&lined<.5?Math.floor(ring/3):ring)||ring>=clamp(Math.round(plan.length/(lined>.5?2:this.room.standing?9:this.inSight?4:6)),1,lined>.5?18:6))continue
+      if((count.get(plan.id)??0)>(this.room.standing&&lined<.5?Math.floor(ring/3):ring)||ring>=clamp(Math.round(plan.length/(lined>.5?2:this.room.standing?quiet:this.inSight?4:6)),1,lined>.5?18:quiet<9?12:6))continue
       const id=hash(plan.id,700+ ++this.gathered)
       // Of a few places along the way, the one nearest the player: a street is
       // as busy as the stretch somebody is actually looking at.
