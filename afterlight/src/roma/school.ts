@@ -1,3 +1,4 @@
+import {schoolWall} from './school-wall.ts'
 /** 教業中學, Rua de Roma, Escola Kao Yip.
  * Original visual reconstruction with the supplied OpenStreetMap footprint.
  * © OpenStreetMap contributors, ODbL 1.0. No source images or third-party marks.
@@ -31,11 +32,14 @@ export function createSchool(buildings:Building[],worn=false){
  const right=new Face(group,se,ne)
  right.plane('trim',.121,right.length-.113,.08,cap-.1,-5.323,0x413f3b)
  roma(front,cap)
- jaime(new Face(group,nw,sw),cap,worn)
+ const end=new Face(group,nw,sw)
+ jaime(end,cap,worn)
  xian(right,cap)
  court(new Face(group,sw,bend),cap,false)
  court(new Face(group,bend,far),cap,true)
  court(new Face(group,far,se),cap,false,true)
  interiors(front,sw[1],far[1])
- return group.finish()
+ const done=group.finish(),wall=worn?schoolWall((u,y,d)=>end.point(u,y,d),end.length-5.1,cap-.3):undefined
+ if(wall)done.add(wall)
+ return done
 }

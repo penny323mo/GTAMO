@@ -224,21 +224,12 @@ export function roma(f:Face,cap:number){
   whiteSpine(f,orange,flank,cap)
   terminal(f,flank,L,cap,true)
 }
-/** What fifteen metres of tile show from across the road: the joints that let
- * it move, fields laid from other batches, and the runs of rain below them. */
+/** The joints that let fifteen metres of tile move. Weather and notices are
+ * painted over them by school-wall.ts. */
 function weathered(f:Face,end:number,cap:number){
   const n=4,w=end/n,levels=[g+.95,podium*.5+.5,podium,podium+step,podium+step*2,podium+step*3,roofline]
   for(let i=1;i<n;i++)f.plane('trim',i*w-.022,i*w+.022,g+.25,cap-.2,.008,0x6d3f28)
   for(const y of levels.slice(1))f.plane('trim',0,end,y-.024,y+.024,.0085,0x7a472d)
-  for(let i=0;i<n;i++)for(let j=1;j<levels.length;j++){
-    const key=i*13+j*7,lo=levels[j-1]!,hi=levels[j]!
-    if(sample(key)>.52)f.wash(i*w+.03,(i+1)*w-.03,lo,hi,.0055,sample(key+3)>.5?'minerals':'shadow',.16+.2*sample(key+5))
-    // Below a joint the rain leaves its dirt in runs of unequal length.
-    for(let k=0;k<2;k++){
-      const u=i*w+w*(.12+.76*sample(key*5+k)),half=.16+.34*sample(key*3+k)
-      f.wash(Math.max(.02,u-half),Math.min(end-.02,u+half),hi-(hi-lo)*(.35+.6*sample(key+k*11)),hi-.03,.0065+.0004*k,'shadow',.13+.17*sample(key+k))
-    }
-  }
 }
 export function jaime(f:Face,cap:number,worn=false){
   const L=f.length

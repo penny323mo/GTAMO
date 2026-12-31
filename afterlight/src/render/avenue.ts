@@ -42,12 +42,10 @@ import {ribbonData, surface, type RoadKernel} from '../world/street.ts'
 import {distance,mix,type Feature,type Point,type Road} from '../world/types.ts'
 import {Faces,freeGroup,Props} from './geometry.ts'
 import {carvalhoJoints} from './carvalho-joints.ts'
-import {asphaltMaterial,pavementMaterial,type Surfaces} from './materials.ts'
+import {asphaltMaterial,bleached,pavementMaterial,type Surfaces} from './materials.ts'
 import type {Obstacle} from '../sim/physics.ts'
 
 export const practiceRail:Obstacle={x:72,z:-5.45,width:2.7,depth:.12,height:.86,yaw:Math.PI/2,vault:true}
-/** Sun-bleached asphalt: a neutral middle grey, as in daylight photographs of these streets. */
-const tar=[1.62,2.28,2.9] as const
 type Lamp={x:number;z:number;y:number;deck?:import('../roma/straits-light.ts').DeckLamp['deck']}
 export class Avenue extends Group {
   private steps=new KerbSteps()
@@ -437,7 +435,7 @@ export class Avenue extends Group {
     this.reclaimed?.update(camera??this.view,wet)
     this.asphalt.roughness=1-.62*wet
     this.asphalt.metalness=.01+wet*.08
-    if(this.pavement)this.asphalt.color.setRGB(...tar).multiplyScalar(1-.5*wet)
+    if(this.pavement)this.asphalt.color.setRGB(...bleached).multiplyScalar(1-.5*wet)
     else this.asphalt.color.setRGB(.53,.65,.78).multiplyScalar(1-.39*wet)
     this.pavement?.weather(wet)
     this.wear.material.roughness=.95-.55*wet

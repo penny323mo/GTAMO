@@ -135,5 +135,15 @@ test('clear street glass is separated from backing to retain interior parallax a
 })
 test('the end wall shows its joints and weather in the game, and stays as it was elsewhere',()=>{
  const count=worn=>{const kit=createSchool([building],worn);let n=0;kit.traverse(m=>{if(m.isMesh)n+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3*(m.isInstancedMesh?m.count:1)});kit.dispose();return n}
- const extra=count(true)-count(false);assert.ok(extra>60&&extra<400,'extra triangles '+extra)
+ const extra=count(true)-count(false);assert.ok(extra>=18&&extra<400,'extra triangles '+extra)
+})
+test('weather and notices lie on the school wall in one sheet, clear of the corner windows',async()=>{
+ const {schoolWall}=await import('../src/roma/school-wall.ts'),grad={addColorStop(){}},words=[]
+ const ctx=new Proxy({createLinearGradient:()=>grad,fillText:t=>words.push(t)},{get:(o,k)=>o[k]??(()=>{}),set:()=>true}),doc=globalThis.document
+ globalThis.document={createElement:()=>({getContext:()=>ctx})}
+ try{const m=schoolWall((u,y,d)=>[11-d,y,6+u],10.9,24),p=m.geometry.attributes.position
+  assert.equal(m.geometry.index.count,6);assert.equal(m.material.depthWrite,false)
+  for(let i=0;i<4;i++){assert.ok(p.getX(i)<11&&p.getX(i)>10.95);assert.ok(p.getZ(i)<=16.91&&p.getY(i)>=.19)}
+  assert.ok(words.includes('學生作品')&&words.length>=4)
+ }finally{if(doc)globalThis.document=doc;else delete globalThis.document}
 })

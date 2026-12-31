@@ -2,7 +2,7 @@
 import {
   BufferGeometry,Color,Float32BufferAttribute,Group,Mesh,type MeshStandardMaterial,type Vector3,
 } from 'three'
-import {asphaltMaterial,pavementMaterial,type Surfaces} from '../render/materials.ts'
+import {asphaltMaterial,bleached,pavementMaterial,type Surfaces} from '../render/materials.ts'
 import type {Side} from './furnish-layout.ts'
 import {court,eastEnd,stationsWest,westBack,westCrossings,westEdge,westEnd,westLevel,westRise,westSides,westSign} from './roma-west-profile.ts'
 import {alamedaRuns,alamedaSeries,gardenEdge,officeWall,bayEdge,bayHeight,parkCross} from './alameda-profile.ts'
@@ -337,7 +337,9 @@ export function createRomaRoad(surfaces:SurfaceSet,west=false):RomaRoad{
   const update=(_camera:Vector3,_night:number,wet:number)=>{
     if(disposed)return
     const w=Math.min(1,Math.max(0,wet))
-    tar.color.setRGB(.48,.68,.95).multiplyScalar(1-.39*w)
+    // In the finished game the same sun-bleached tone as the streets it meets.
+    if((surfaces as Partial<Surfaces>).pavers)tar.color.setRGB(...bleached).multiplyScalar(1-.5*w)
+    else tar.color.setRGB(.48,.68,.95).multiplyScalar(1-.39*w)
     tar.roughness=1-.62*w
     tar.metalness=.01+.08*w
     slab.color.setRGB(1.03,1.25,1.53).multiplyScalar(1-.3*w)
