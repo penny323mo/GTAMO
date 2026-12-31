@@ -641,7 +641,7 @@ export class StreetLife {
     }
     const high=held||d2<(entry?.high?17*17:13*13)
     if(!entry) {
-      const person=createPerson({variant:p.variant,lod:high?'high':'low',figure:p.figure,seed:p.id})
+      const person=createPerson({variant:p.variant,lod:high?'high':'low',figure:p.figure,seed:p.id,dyed:!p.figure})
       Object.assign(person.root.userData,{role:'resident',id:p.id,variant:p.variant})
       entry={person,variant:p.variant,high,last:-Infinity,action:''}
       this.walkers.set(p.id,entry)

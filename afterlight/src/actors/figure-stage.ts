@@ -1,6 +1,6 @@
 import type {ActionInput} from './figure-action.ts'
 import type {Bone,Group,SkinnedMesh} from 'three'
-export type Control={root:Group;body:SkinnedMesh;joints:Record<string,Bone>;variant:number;figure?:string;seed?:number}
+export type Control={root:Group;body:SkinnedMesh;joints:Record<string,Bone>;variant:number;figure?:string;seed?:number;dyed?:boolean}
 export type Outfit={pose(state:{speed:number;action?:string}):void;settle():void;act?(input:ActionInput|undefined):void;dispose():void}
 /** Set in a person's root userData: the recorded way of standing there. */
 export const stanceKey='stance'

@@ -3,6 +3,7 @@ import {Bone,BufferAttribute,BufferGeometry,Group,Matrix4,MeshStandardMaterial,N
   Skeleton,SkinnedMesh,Mesh,BoxGeometry,Sphere,Vector3,DoubleSide,type Camera,type Object3D,type Texture} from 'three'
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {unpack} from './figure-pack.ts'
+import {dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf} from './dye.ts'
 import {stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
 import {FigureGait,PoseFade,readMotions,type MotionSet} from './figure-gait.ts'
@@ -24,7 +25,7 @@ export const residentFigure=(variant:number,id=0):FigureId=>{
   return residents[v][(n>>>4)%residents[v].length]
 }
 type BoneRow=[string,number,number,number,number,number,number,number,number]
-type Template={id:FigureId;sex:'m'|'f';bones:BoneRow[];height:number;levels:BufferGeometry[];material:MeshStandardMaterial}
+type Template={id:FigureId;sex:'m'|'f';bones:BoneRow[];height:number;levels:BufferGeometry[];material:MeshStandardMaterial;looks?:Map<number,MeshStandardMaterial>}
 
 class Library{
   motions?:MotionSet
@@ -39,14 +40,32 @@ class Library{
   private moves?:Promise<MotionSet>
   private fights?:Promise<MotionSet>
   disposed=false
-  constructor(renderer:Parameters<KTX2Loader['detectSupport']>[0]){this.loader.detectSupport(renderer)}
+  private readonly gpu:boolean
+  private nodes?:typeof import('three/webgpu').TSL
+  constructor(renderer:Parameters<KTX2Loader['detectSupport']>[0]){
+    this.loader.detectSupport(renderer);this.gpu=!!(renderer as {isWebGPURenderer?:boolean}).isWebGPURenderer
+  }
   private lift=0
+  private glow?:{value:number}
   /** 0 by day to 1 at night. */
   dusk(night:number){
     this.lift=.6*night
-    for(const t of this.ready.values())t.material.emissiveIntensity=this.lift
+    if(this.glow)this.glow.value=this.lift
+    for(const t of this.ready.values()){t.material.emissiveIntensity=this.lift;for(const m of t.looks!.values())m.emissiveIntensity=this.lift}
   }
   peek(id:FigureId){return this.ready.get(id)}
+  /** Put this person's colours on the same clothes. */
+  dress(mesh:SkinnedMesh,t:Template,seed?:number){
+    const look=seed===undefined?0:lookOf(seed),dye=dyeFor(t.id,look)
+    if(!dye)return
+    if(this.nodes){mesh.userData.dye=paintOf(t.id,dye);return}
+    let m=t.looks!.get(look)
+    if(!m){
+      m=t.material.clone();m.emissiveIntensity=this.lift
+      dyeCloth(m,paintOf(t.id,dye));t.looks!.set(look,m)
+    }
+    mesh.material=m
+  }
   motion(){
     return this.moves??=binary('people-motion.bin').then(b=>this.motions=readMotions(b))
   }
@@ -73,6 +92,7 @@ class Library{
   }
   private async build(id:FigureId):Promise<Template>{
     const base='person-'+id
+    if(this.gpu&&!this.nodes){const {TSL}=await import('three/webgpu');this.nodes??=TSL;this.glow??=TSL.uniform(this.lift)}
     const [data,map,normalMap]=await Promise.all([binary(base+'.bin'),
       this.loader.loadAsync('./assets/'+base+'-color.ktx2'),this.loader.loadAsync('./assets/'+base+'-normal.ktx2'),this.motion()])
     map.colorSpace=SRGBColorSpace;normalMap.colorSpace=NoColorSpace
@@ -86,6 +106,7 @@ class Library{
     shared.setAttribute('normal',new BufferAttribute(normal,3))
     shared.setAttribute('uv',new BufferAttribute(arrays.uv,2))
     shared.setAttribute('skinIndex',new BufferAttribute(arrays.joint,4))
+    shared.setAttribute('dye',new BufferAttribute(garments(id,arrays as Record<'index'|'uv'|'joint'|'weight',Uint8Array>,meta.bones.map(b=>b[0])),1))
     const weight=new Float32Array(arrays.weight.length)
     for(let i=0;i<weight.length;i++)weight[i]=arrays.weight[i]/255
     shared.setAttribute('skinWeight',new BufferAttribute(weight,4))
@@ -102,14 +123,15 @@ class Library{
     // Street light reaches a person from every side at night, more than the
     // three real lamps can show. The figure's own colours carry the rest.
     material.emissive.set(0xc9d2f0);material.emissiveMap=map;material.emissiveIntensity=this.lift
-    const made={id,sex:meta.sex??(id.includes('female')?'f' as const:'m' as const),bones:meta.bones,height:meta.height,levels,material}
+    if(this.nodes&&this.glow&&dyeFor(id,1))dyeNodes(material,this.nodes,this.glow)
+    const made={id,sex:meta.sex??(id.includes('female')?'f' as const:'m' as const),bones:meta.bones,height:meta.height,levels,material,looks:new Map<number,MeshStandardMaterial>()}
     if(this.disposed)throw Error('Figures were released')
     this.ready.set(id,made)
     return made
   }
   dispose(){
     this.disposed=true;this.loader.dispose()
-    for(const t of this.ready.values()){for(const g of t.levels)g.dispose();t.material.dispose()}
+    for(const t of this.ready.values()){for(const g of t.levels)g.dispose();t.material.dispose();for(const m of t.looks!.values())m.dispose()}
     for(const t of this.textures)t.dispose()
     this.ready.clear()
   }
@@ -280,7 +302,7 @@ const gaits=new Set(['idle','walk','run'])
 /** Dress residents from now on. Nobody is drawn with the old generated body
  * unless the download failed. */
 export function dressResidents(l:Library){
-  stage.dress=({root,body,joints,variant,figure,seed})=>{
+  stage.dress=({root,body,joints,variant,figure,seed,dyed})=>{
     let worn:ResidentFigure|undefined,ended=false,speed=0,action='idle',fight:ActionInput|undefined
     const names=Object.values(joints),shot=names.map(b=>b.quaternion.clone()),hips=new Vector3()
     const settle=()=>{for(let i=0;i<names.length;i++)shot[i].copy(names[i].quaternion);hips.copy(joints.pelvis.position)}
@@ -288,7 +310,9 @@ export function dressResidents(l:Library){
     const touched=()=>hips.distanceToSquared(joints.pelvis.position)>1e-5||names.some((b,i)=>Math.abs(b.quaternion.dot(shot[i]))<.9999)
     body.layers.disableAll()
     l.load(playable.find(id=>id===figure)??residentFigure(variant,seed)).then(t=>{
-      if(!ended)worn=new ResidentFigure(t,l.motions!,body,joints,variant)
+      if(ended)return
+      worn=new ResidentFigure(t,l.motions!,body,joints,variant)
+      if(dyed)l.dress(worn.figure.mesh,t,seed)
     }).catch(()=>{if(!ended)body.layers.set(0)})
     const leave=enrol({root,draw:(time,level)=>{
       const stance=root.userData[stanceKey] as string|undefined
