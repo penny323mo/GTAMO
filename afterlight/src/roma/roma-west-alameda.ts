@@ -4,6 +4,7 @@
 import {Group,Mesh,MeshStandardMaterial,type Vector3} from 'three'
 import {Form} from './furnish-form.ts'
 import {officeWall} from './alameda-profile.ts'
+import {arcadeShops,type Bay} from './arcade-shops.ts'
 import type {Obstacle} from '../sim/physics.ts'
 
 const steel=0x1b5347,brass=0xa1875d
@@ -66,7 +67,7 @@ function pier(f:Form,south:boolean,x:number,z:number,high:number){
 
 // Wall varies by almost one metre over a block. Keep the soffit,
 // granite and shop ribbon on the same slight skew around the corner.
-function arcade(f:Form,metal:Form,lights:Form,colliders:Obstacle[],camera:Obstacle[],south:boolean){
+function arcade(f:Form,metal:Form,lights:Form,colliders:Obstacle[],camera:Obstacle[],south:boolean,shops:Bay[]){
  const start=south?10.398:-17.097,end=south?62.78:-69.31
  const bays=south?8:7,pitch=(end-start)/bays
  const deep=south?3.23:3.71,high=south?7.69:8.36
@@ -102,6 +103,7 @@ function arcade(f:Form,metal:Form,lights:Form,colliders:Obstacle[],camera:Obstac
      metal.block(nose-.239,10.876,az,.136,.067,span-.175,south?brass:0x797976)
    }
    const r=wall-.835
+   shops.push({z:center,width:w,glass:r-.327,sign:r-.59,upper:r-.312,sill,south,index:k-1})
    f.block(r+.219,3.83,center,.357,7.73,w+.077,0x393534)
    f.block(r-.066,2.14,center,.261,4.034,w-.04,glass)
    f.block(r-.213,sill*.5,center,.198,sill,w-.251,shop?0x759099:0x43413f)
@@ -150,7 +152,8 @@ export function createAlameda(){
  colliders.push({x:-143.82,z:-10.21,width:.119,depth:.119,height:2.7,yaw:0},
   {x:-133.24,z:-7.26,width:.172,depth:.172,height:2.615,yaw:0},
   {x:-139.78,z:3.83,width:1.113,depth:.206,height:1.63,yaw:Math.PI-.123})
- for(const south of [false,true])arcade(f,trim,lit,colliders,cameraBounds,south)
+ const bays:Bay[]=[]
+ for(const south of [false,true])arcade(f,trim,lit,colliders,cameraBounds,south,bays)
  function part(form:Form,label:string,roughness:number,metalness:number){
    const m=new Mesh(form.geometry(),new MeshStandardMaterial({vertexColors:true,roughness,metalness}))
    m.name='roma:alameda:'+label
@@ -160,6 +163,8 @@ export function createAlameda(){
  }
  const main=part(f,'arcade',.796,.061),detail=part(trim,'hardware',.47,.354),light=part(lit,'lights',.42,.042)
  light.material.emissive.setHex(0xffdfaf);light.material.emissiveIntensity=.08
+ const shops=arcadeShops(bays)
+ if(shops)root.add(shops)
  let disposed=false
  return Object.assign(root,{colliders,cameraBounds,
   update(eye:Vector3,night:number,wet:number){
@@ -167,12 +172,14 @@ export function createAlameda(){
    main.visible=distance<315
    detail.visible=distance<114
    light.visible=distance<195
+   if(shops){shops.visible=distance<195;shops.material.emissiveIntensity=.3+.5*night}
    light.material.emissiveIntensity=.07+1.61*night
    main.material.roughness=.796-.206*wet
   },
   dispose(){
    if(disposed)return
    disposed=true
+   if(shops){shops.material.map?.dispose();shops.material.dispose();shops.geometry.dispose()}
    for(const mesh of [main,detail,light]){
      mesh.material.dispose()
      mesh.geometry.dispose()

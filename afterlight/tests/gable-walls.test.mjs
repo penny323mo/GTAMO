@@ -11,11 +11,11 @@ test('the bare wall that closes the view down the avenue has windows on most sto
  assert.ok(new Set(Array.from({length:cols},(_,c)=>stackAt(walls[0],c))).size>=3)
 })
 test('windows stand just proud of their own wall, only in empty cells, and face outwards',()=>{
- for(const wall of gableWalls.slice(0,30)){
-  const [from,low,out,nx,nz,cols,mask]=wall,{meshes}=dressGables(new MeshBasicMaterial(),[wall]),p=meshes[0].geometry.attributes.position,n=meshes[0].geometry.attributes.normal
+ for(const wall of [...gableWalls.slice(0,30),...gableWalls.filter(w=>w[7]||w[5]>24)]){
+  const [from,low,out,nx,nz,cols,mask,foot]=wall,{meshes}=dressGables(new MeshBasicMaterial(),[wall]),p=meshes[0].geometry.attributes.position,n=meshes[0].geometry.attributes.normal
   for(let i=0;i<p.count;i+=4){
    let u=0,y=0;for(let k=0;k<4;k++){const x=p.getX(i+k),z=p.getZ(i+k);assert.ok(Math.abs(x*nx+z*nz-out-.03)<.01);u+=(x*nz-z*nx)/4;y+=p.getY(i+k)/4}
-   assert.ok(n.getX(i)*nx+n.getZ(i)*nz>.99);const c=Math.floor((u-from)/3),r=Math.floor((y-low)/3.2);assert.ok(c>=0&&c<cols&&mask[r]>>>c&1,`${c},${r}`)
+   assert.ok(n.getX(i)*nx+n.getZ(i)*nz>.99);const c=Math.floor((u-from)/3),r=Math.floor((y-low)/3.2);assert.ok(c>=0&&c<cols&&cols<=30&&(r<0?foot:mask[r])>>>c&1,`${c},${r}`)
   }
  }
 })
