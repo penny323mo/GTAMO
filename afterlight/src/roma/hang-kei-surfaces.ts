@@ -195,7 +195,8 @@ export class Letterpress{
   private readonly items:Glyph[]=[]
   private readonly cache=new Map<string,number>()
   private readonly cols=4
-  private readonly rows=9
+  /** Set before the first sign. */
+  rows=9
   add(mark:Glyph){
     const id=JSON.stringify(mark)
     let slot=this.cache.get(id)

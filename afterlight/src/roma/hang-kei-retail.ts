@@ -2,6 +2,7 @@ import type {Face} from './hang-kei-kit.ts'
 import {setSlopedFront} from '../sim/contact-profile.ts'
 import {footLevel as ground,garages,lobbyFinish,lobbyPier,shops,type Landing} from './hang-kei-thresholds.ts'
 import {sample,tint} from './hang-kei-surfaces.ts'
+import type {Room,Rooms} from '../city/rooms.ts'
 import {interior,plant,type Use} from './hang-kei-furnish.ts'
 
 type Profile={zh:string;pt:string;wall:number;sign:number;ink:number}
@@ -416,8 +417,59 @@ export function carpark(f:Face){
   f.obstacle(cabinet,.226,.682,.501,1.62,ground)
 }
 
+type Side={zh:string;pt:string;sign:number;ink:number;frame:number;room:Room;blind?:number}
+// Small trades of the kind that fill the sides of a block. All invented.
+const sides:readonly Side[]=[
+  {zh:'永順布行',pt:'TECIDOS VENG SON',sign:0xa7322b,ink:0xf6e7b4,frame:0x5b5f5e,room:'tailor',blind:0xb23a31},
+  {zh:'錦記燒臘',pt:'ASSADOS KAM KEI',sign:0xd8a02b,ink:0x7a1f17,frame:0x8b3a26,room:'dining'},
+  {zh:'康和藥房',pt:'FARMÁCIA HONG WO',sign:0x1f7a57,ink:0xf4f6ec,frame:0xc9cfca,room:'clinic',blind:0x2b8a66},
+  {zh:'小城洗衣',pt:'LAVANDARIA CIDADE',sign:0x2f6fa3,ink:0xf3f7fb,frame:0xd4d7d6,room:'tailor'},
+  {zh:'海記粥麵',pt:'SOPA DE FITAS HOI KEI',sign:0xefe8d6,ink:0xa52a22,frame:0x7a5236,room:'dining',blind:0xc9b48a},
+  {zh:'百樂文具',pt:'PAPELARIA PAK LOK',sign:0x35508f,ink:0xffe27a,frame:0x46515c,room:'gallery'},
+  {zh:'晨光眼鏡',pt:'ÓPTICA AURORA',sign:0xe9ebe8,ink:0x20425c,frame:0x2e3436,room:'bank'},
+  {zh:'葡式餅家',pt:'PASTELARIA DO LARGO',sign:0x6d3d25,ink:0xf3dfb4,frame:0x5a3a26,room:'cafe',blind:0x7c4a2e},
+  {zh:'雲峰茶行',pt:'CASA DE CHÁ VAN FONG',sign:0x2f4a37,ink:0xe6cf92,frame:0x3a4a3d,room:'tailor'},
+  {zh:'新馬髮廊',pt:'CABELEIREIRO SAN MA',sign:0x7c3a68,ink:0xf7e9f2,frame:0x9a9c9e,room:'gallery'},
+  {zh:'海星票務',pt:'BILHETES ESTRELA DO MAR',sign:0x3f6d8c,ink:0xf6efd2,frame:0xb4b8b8,room:'travel',blind:0x3f6d8c},
+  {zh:'滿堂家電',pt:'ELECTRO MUN TONG',sign:0xd9571f,ink:0xffffff,frame:0x3c4043,room:'bank'},
+  {zh:'福園小廚',pt:'COZINHA FOK YUEN',sign:0x8f1d22,ink:0xf2cf74,frame:0x5b2a22,room:'dining'},
+  {zh:'仁愛牙科',pt:'CLÍNICA DENTÁRIA YAN OI',sign:0xdfe9ec,ink:0x1c6d86,frame:0xc4ccd0,room:'clinic'},
+  {zh:'金葉士多',pt:'MERCEARIA FOLHA DE OURO',sign:0xe3b52c,ink:0x24522f,frame:0x67705f,room:'cafe',blind:0x3d7a48},
+  {zh:'德記鐘錶',pt:'RELOJOARIA TAK KEI',sign:0x23272b,ink:0xd8bd78,frame:0x71603c,room:'bank'},
+  {zh:'和平裁縫',pt:'ALFAIATARIA PAZ',sign:0xcfc4ad,ink:0x3a322b,frame:0x4e443a,room:'tailor',blind:0x5b5348},
+  {zh:'南灣旅遊',pt:'VIAGENS PRAIA GRANDE',sign:0x1c86a8,ink:0xfff4c2,frame:0xd2d6d5,room:'travel'},
+]
+/** A narrow shop: three lights and a door under a lit sign, with a room behind. */
+function sideShop(f:Face,rooms:Rooms,x:number,w:number,i:number){
+  const s=sides[i%sides.length]!,l=x-w/2,r=x+w/2,turn=i%2?-1:1,sill=.42,head=3.02,wide=1.06
+  const door=turn>0?r-wide/2-.05:l+wide/2+.05,a=turn>0?l:l+wide+.1,b=turn>0?r-wide-.1:r,m=(a+b)/2
+  rooms.add((u,y,d)=>f.point(u,y,-d),l,r,.1,head,.1,3.9,s.room,i*17+3)
+  f.part('stone',m,.1+(sill-.1)/2,-.02,b-a,sill-.1,.2,tint(s.frame,.7))
+  f.part('stone',door,.06,.2,wide+.12,.12,.52,0xa9a69c)
+  f.part('metal',x,head+.03,-.04,w,.09,.16,s.frame)
+  for(const u of [l+.03,r-.03,turn>0?r-wide-.07:l+wide+.07])f.part('metal',u,(head+.1)/2,-.04,.07,head-.1,.14,s.frame)
+  for(let k=1;k<3;k++)f.part('metal',a+(b-a)*k/3,(head+sill)/2,-.05,.045,head-sill,.1,s.frame)
+  f.part('metal',door,2.32,-.05,wide,.05,.1,s.frame)
+  f.part('metal',door-turn*wide*.36,1.2,.03,.035,.62,.05,0xc6b698,40)
+  // Sign box, lit from under its front edge.
+  f.part('enamel',x,3.6,.2,w,.86,.24,s.sign)
+  f.part('metal',x,4.05,.2,w+.05,.05,.3,tint(s.sign,.55))
+  f.glyph(x,3.6,.33,Math.min(w-.3,3.3),.76,{zh:s.zh,pt:s.pt,ink:s.ink})
+  f.part('lantern',x,3.15,.17,w-.4,.03,.05,0xffe6bd,52)
+  if(s.blind!==undefined){
+    // A cloth blind on two arms, with a hanging edge in strips.
+    const n=Math.max(6,Math.round(w/.42))
+    for(let k=0;k<n;k++){
+      const u=l+(k+.5)*w/n,tone=k%2?s.blind:0xeae4d3
+      f.owner.sheet('trim').add(f.point(u-w/n/2,2.72,1.12),f.point(u+w/n/2,2.72,1.12),f.point(u+w/n/2,3.12,.12),f.point(u-w/n/2,3.12,.12),tone,undefined,[.92,.92,1,1])
+      f.part('paint',u,2.64,1.12,w/n,.17,.02,tone)
+    }
+  }
+  f.contact(l,r,ground+.005,-.006,.62)
+}
 /** Service doors continue around the other three sides. Both front corners have a glass return. */
-export function returnShops(f:Face,westSide:boolean,eastSide:boolean){
+export function returnShops(f:Face,westSide:boolean,eastSide:boolean,rooms?:Rooms,from=0){
+  let next=from
   const corner=westSide||eastSide
   const reserved=corner?Math.min(4.91,f.length*.43):0
   const length=f.length-reserved
@@ -454,6 +506,7 @@ export function returnShops(f:Face,westSide:boolean,eastSide:boolean){
     if(w<.84)continue
     cladding(f,x-w*.5+.166,.331,3.981,0xb5b4a8,.088)
     f.part('stone',x+.173,3.586,.025,w-.33,1.00,.145,0x9b998c)
+    if(rooms&&w>3.4&&i%4){sideShop(f,rooms,x+.166,w-.34,next++);f.obstacle(x,-2.707,w,5.414);continue}
     f.part('paint',x+.163,1.561,-.207,w-.312,3.07,.145,0x414642)
     if(i%4===0)roller(f,x+.172,1.606,w-.419,2.91,-.073,0x767771)
     else{
@@ -463,4 +516,5 @@ export function returnShops(f:Face,westSide:boolean,eastSide:boolean){
     }
     f.obstacle(x,-2.707,w,5.414)
   }
+  return next
 }

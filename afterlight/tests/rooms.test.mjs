@@ -30,3 +30,14 @@ test('wide street-level panes of the landmark fronts open into rooms, inside the
  assert.ok(gone>=60,gone+' triangles of dark glass replaced');assert.ok(rooms.count>=gone*10)
  shut.dispose();open.dispose()
 })
+test('the sides of the Hang Kei block are shops with rooms, and no two alike stand next to each other',async()=>{
+ const {createHangKei}=await import('../src/roma/hang-kei.ts'),{readFileSync}=await import('node:fs'),{gunzipSync}=await import('node:zlib')
+ const city=JSON.parse(gunzipSync(readFileSync(new URL('../public/macao.json.gz',import.meta.url)))),calls=[]
+ const kit=createHangKei(city.buildings,{add:(f,l,r,floor,top,glass,depth,kind,seed)=>calls.push({at:f((l+r)/2,1,0),wide:r-l,kind,seed})})
+ assert.ok(calls.length>=8,String(calls.length))
+ assert.ok(calls.every(c=>c.wide>3&&c.at.every(Number.isFinite)))
+ for(let i=1;i<calls.length;i++)assert.notEqual(calls[i].kind,calls[i-1].kind)
+ assert.equal(new Set(calls.map(c=>c.seed)).size,calls.length)
+ // Still solid: nobody walks through the glass.
+ for(const {at:[x,,z]} of calls)assert.ok(kit.colliders.some(b=>{const c=Math.cos(b.yaw),s=Math.sin(b.yaw),dx=x-b.x,dz=z-b.z;return Math.abs(dx*c-dz*s)<b.width/2+.1&&Math.abs(dx*s+dz*c)<b.depth/2+.1}),x+','+z)
+})

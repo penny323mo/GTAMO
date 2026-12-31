@@ -4,6 +4,7 @@ import type {Surfaces} from '../render/materials.ts'
 import {romaOcclusion} from './roma-occlusion.ts'
 import {podiumFront} from './hang-kei-thresholds.ts'
 import {createRomaRoad} from './road.ts'
+import type {Rooms} from '../city/rooms.ts'
 import {createHangKei,hangKeiIds} from './hang-kei.ts'
 import {createSchool,schoolIds} from './school.ts'
 import {createSightline,sightlineIds} from './sightline.ts'
@@ -19,11 +20,11 @@ export const romaWay=170528195
 // One owner per footprint. The worker's district is also used by route finding,
 // surface queries and the HUD and must not be changed by scene construction.
 const claimed:ReadonlySet<number>=new Set([...hangKeiIds,...schoolIds,...sightlineIds])
-export function createRomaSection(buildings:Building[],surfaces:Surfaces,independentWest=false,claimedProps?:ReadonlySet<string>,additional:readonly ParkedPlacement[]=[]){
+export function createRomaSection(buildings:Building[],surfaces:Surfaces,independentWest=false,claimedProps?:ReadonlySet<string>,additional:readonly ParkedPlacement[]=[],rooms?:Rooms){
   const root=new Group()
   root.name='Rua de Roma · 羅馬街'
   const ordinary=buildings.filter(b=>!claimed.has(b.id))
-  const hangKei=createHangKei(buildings),school=createSchool(buildings),sightline=createSightline(buildings,independentWest)
+  const hangKei=createHangKei(buildings,rooms),school=createSchool(buildings),sightline=createSightline(buildings,independentWest)
   const west=independentWest&&buildings.some(b=>b.id===328757027)&&buildings.some(b=>b.id===328757047)
   const furnish=createFurnishings(buildings,{claimed:claimedProps,extra:west?[...westFurniture(),...alamedaFurniture()]:undefined})
   const parked=createParked([...romaParking(romaCurb),...additional,...(west?[...westParking(),...alamedaParking()]:[])])
