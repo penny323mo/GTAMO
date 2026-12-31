@@ -1,4 +1,5 @@
 import {DataTexture,Float32BufferAttribute,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping} from 'three'
+import type {BufferGeometry} from 'three'
 import {Form,add,cross,mul,random,reach,sub,tau,unit} from './furnish-form.ts'
 import type {V} from './furnish-form.ts'
 
@@ -219,6 +220,25 @@ export function treeModel(variation:number,young:boolean){
   return result
 }
 
+/** Light a crown as one soft mass. Flat leaf cards each catching the sun on their
+ * own read as broken glass, so their normals lean towards the crown's outside. */
+export function soften(parts:readonly BufferGeometry[],share=.58){
+  let x=0,y=0,z=0,n=0,top=-Infinity,low=Infinity
+  for(const g of parts){const p=g.getAttribute('position');for(let i=0;i<p.count;i++){x+=p.getX(i);z+=p.getZ(i);y=p.getY(i);top=Math.max(top,y);low=Math.min(low,y);n++}}
+  x/=n;z/=n;const heart=low+(top-low)*.3
+  for(const g of parts){
+    const p=g.getAttribute('position'),q=g.getAttribute('normal')
+    for(let i=0;i<p.count;i++){
+      const a=p.getX(i)-x,b=(p.getY(i)-heart)*1.25,c=p.getZ(i)-z,k=Math.hypot(a,b,c)||1
+      // Cards are lit on both sides: turn each to face out before blending.
+      const s=q.getX(i)*a+q.getY(i)*b+q.getZ(i)*c<0?-1:1
+      const u=q.getX(i)*s*(1-share)+a/k*share,v=q.getY(i)*s*(1-share)+b/k*share,w=q.getZ(i)*s*(1-share)+c/k*share,m=Math.hypot(u,v,w)||1
+      q.setXYZ(i,u/m,v/m,w/m)
+    }
+    q.needsUpdate=true
+  }
+}
+
 function sprayGeometry(f:Form){
   const g=f.geometry(),n=g.getAttribute('position').count,uv=new Float32Array(n*2)
   for(let i=0;i<n;i+=4){
@@ -232,8 +252,10 @@ function sprayGeometry(f:Form){
 
 /** Procedural leaflet alpha and veins, sharing UVs. Keep opacity monochrome.
  * The WebGL shader samples green while the WebGPU node may consume the first channel. */
-const tileSize=144,w=tileSize*3,h=192
-function paintShoots(){
+function paintShoots(fine=false){
+  // The finished game carries leaves about half as long, and twice as many.
+  const tileSize=fine?288:144,w=tileSize*3,h=fine?384:192,sharp=fine?290:168
+  const rows=fine?9:6,small=fine?.42:1
   const opacity=new Uint8Array(w*h*4),veins=new Uint8Array(opacity.length),normal=new Uint8Array(opacity.length)
   for(let i=0;i<normal.length;i+=4){
     normal[i]=normal[i+1]=128;normal[i+2]=255
@@ -255,7 +277,7 @@ function paintShoots(){
         const vein=Math.abs(across-.12*r*Math.sin(t*Math.PI))
         const edge=r*Math.pow(Math.sin(t*Math.PI),.62)*(1.18-.31*t)
         const rim=.44*Math.min((j/h-.03)/.405,(.969-j/h)/.534)-Math.abs(i/tileSize-.5)
-        const alpha=Math.max(0,Math.min(1,Math.min(edge-vein,rim)*168+.55))
+        const alpha=Math.max(0,Math.min(1,Math.min(edge-vein,rim)*sharp+.55))
         const at=(j*w+variant*tileSize+i)*4
         const coverage=Math.round(alpha*255)
         if(coverage<=opacity[at+3])continue
@@ -278,28 +300,28 @@ function paintShoots(){
       const t=j*.145+.023
       leaflet(bend(t),t,bend(t+.177),t+.177,.014)
     }
-    for(let j=0;j<6;j++)for(const side of [-1,1]){
-      const t=.105+j*.104+rng()*.05,end=t+.1+rng()*.052
+    for(let j=0;j<rows;j++)for(const side of [-1,1]){
+      const t=.105+j*.624/rows+rng()*.05,end=t+.1+rng()*.052
       const span=Math.sin((end-.048)*3.37)*(.174+rng()*.183)
       const x=bend(t),y=.5+side*span
       leaflet(x,t,y,end,.009)
-      const pairs=2+Math.round(6*span)
+      const pairs=fine?3+Math.round(11*span):2+Math.round(6*span)
       for(let k=0;k<pairs;k++)for(const sign of [-1,1]){
         const a=(k+rng()*.44)/pairs
         const u=x+(y-x)*a,v=t+(end-t)*a
-        const out=.048+rng()*.079
+        const out=(.048+rng()*.079)*(fine?.8:1)
         const tip=u+side*out*(sign===1?.38:1)
-        leaflet(u,v,tip,v+(sign===1?.094:-.05)*(.74+rng()*.49),.016+rng()*.017)
+        leaflet(u,v,tip,v+(sign===1?.094:-.05)*(.74+rng()*.49)*(fine?.8:1),(.016+rng()*.017)*small)
       }
-      leaflet(x+(y-x)*.68,t+(end-t)*.68,y,end,.022+rng()*.014)
+      leaflet(x+(y-x)*.68,t+(end-t)*.68,y,end,(.022+rng()*.014)*small)
     }
     leaflet(bend(.775),.775,.47+rng()*.06,.887+rng()*.042,.032)
   }
-  return {opacity,veins,normal}
+  return {opacity,veins,normal,w,h}
 }
-type LeafField=keyof ReturnType<typeof paintShoots>
+type LeafField='opacity'|'veins'|'normal'
 function texture(data:ReturnType<typeof paintShoots>,field:LeafField){
-  const t=new DataTexture(data[field],w,h)
+  const t=new DataTexture(data[field],data.w,data.h)
   t.name=field==='opacity'?'roma:leaflet-gaps':field==='normal'?'roma:leaf-roll':'roma:raised-veins'
   t.generateMipmaps=true
   t.minFilter=LinearMipmapLinearFilter;t.magFilter=LinearFilter;t.needsUpdate=true
@@ -311,8 +333,8 @@ export function sprayTexture(field:LeafField='opacity'){
 }
 
 /** Build all three maps in one raster pass. A district owns and releases its textures. */
-export function sprayMaps(){
-  const data=paintShoots()
+export function sprayMaps(fine=false){
+  const data=paintShoots(fine)
   return {mask:texture(data,'opacity'),veins:texture(data,'veins'),normals:texture(data,'normal')}
 }
 
