@@ -1,4 +1,5 @@
 import {runDown} from './life/knock-over.ts'
+import {pavementLift} from './render/pavement-edge.ts'
 import {stand} from './actors/stand.ts'
 import './ui/style.css'
 import './ui/portrait.css'
@@ -689,10 +690,12 @@ class Game {
     zone.obstacles=zone.obstacles.filter(o=>o!==box)
     this.life?.crashes.push({x:box.x,y:m.y+.7,z:box.z,nx:-Math.sin(yaw),nz:-Math.cos(yaw),closing:Math.abs(m.speed),kind:'bike',carId:-1,vx:0,vz:0})
   }
+  private kerbRise=0
   private poseWalker=()=>{
     if(this.drive)return
     const p=this.player,root=this.hero.root
-    root.position.set(p.x,p.y,p.z);stand(root,this.exiting?p.yaw:this.play?.groundYaw??p.yaw)
+    this.kerbRise+=((lab||p.y>.5?0:pavementLift(p.x,p.z))-this.kerbRise)*.22
+    root.position.set(p.x,p.y+this.kerbRise,p.z);stand(root,this.exiting?p.yaw:this.play?.groundYaw??p.yaw)
     this.hero.pose({time:this.age,speed:p.speed,action:p.action,groundTravel:p.travel,
       vaultSeconds:vaultMotion?p.vaultLanding?.seconds:undefined,
       vaultSupport:footVault?p.vaultSupport:undefined,

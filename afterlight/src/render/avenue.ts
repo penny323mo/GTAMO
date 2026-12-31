@@ -4,6 +4,8 @@ import {createWestRefuge,inWestMedian} from '../roma/roma-west-refuge.ts'
 import {alamedaWay,alamedaMin,alamedaMax} from '../roma/alameda-profile.ts'
 import {mappedWest,westEnd,eastEnd} from '../roma/roma-west-profile.ts'
 import {kerb,KerbSteps} from './kerb-step.ts'
+import {Carriageways,PavementEdge,pavementLift} from './pavement-edge.ts'
+import {RoadWear,busStopMarks,roadMarks} from './road-wear.ts'
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
 import {createFrancisco} from '../roma/francisco-viaduct.ts'
@@ -37,10 +39,19 @@ import {asphaltMaterial,pavementMaterial,type Surfaces} from './materials.ts'
 import type {Obstacle} from '../sim/physics.ts'
 
 export const practiceRail:Obstacle={x:72,z:-5.45,width:2.7,depth:.12,height:.86,yaw:Math.PI/2,vault:true}
+/** Sun-bleached asphalt: a neutral middle grey, as in daylight photographs of these streets. */
+const tar=[1.62,2.28,2.9] as const
 type Lamp={x:number;z:number;y:number;deck?:import('../roma/straits-light.ts').DeckLamp['deck']}
 export class Avenue extends Group {
   private steps=new KerbSteps()
-  readonly footGround=this.steps.ground
+  /** Raised pavements stand over the flat land, so a foot takes whichever is higher. */
+  readonly footGround=Object.assign((x:number,z:number)=>this.pavement&&pavementLift(x,z)||this.steps.ground(x,z),{
+    step:(x:number,z:number,yaw:number,size:number,stance:number)=>{
+      const low=this.steps.ground.step(x,z,yaw,size,stance)
+      return this.pavement?Math.max(low,pavementLift(x+Math.sin(yaw)*.075*size,z+Math.cos(yaw)*.075*size)):low
+    }})
+  private pavement?:PavementEdge
+  private wear=new RoadWear()
   readonly lamps:Lamp[]=[]
   readonly obstacles:Obstacle[]=[]
   private asphalt:MeshStandardMaterial
@@ -140,6 +151,19 @@ export class Avenue extends Group {
     }
     this.francisco=createFrancisco(d.roads,d.paths,alt,kernel,replacedWay)
     if(this.francisco){this.add(this.francisco.mesh);this.obstacles.push(...this.francisco.obstacles)}
+    if(materials.pavers){
+      const city=[...flat.keys()].filter(r=>!isMarineRoad(r)&&!isGardenPath(r.id))
+      this.pavement=new PavementEdge(new Carriageways(d.roads.filter(r=>!r.bridge&&!r.tunnel&&r.layer===0)))
+      for(const r of city){
+        const joined=(id:number)=>(junctions.get(id)??0)===2
+        this.wear.lanes(r,r.nodes.map(id=>alt.get(id)??0),!joined(r.nodes[0]),!joined(r.nodes.at(-1)!))
+        for(const m of roadMarks(r,i=>{
+          const len=distance(r.points[i-1],r.points[i]),busy=(id:number)=>(junctions.get(id)??0)>1||crossing.has(id)?6.5:0
+          return [busy(r.nodes[i-1]),len-busy(r.nodes[i])]
+        }))this.wear.mark(m)
+      }
+      for(const m of busStopMarks(d.stops,city))this.wear.mark(m)
+    }
     const forks=materials.pavers?streetsAround(flat):meetingStreets(flat)
     if(materials.pavers)for(const {at,radius} of streetJoints([...flat.keys()].filter(r=>!isMarineRoad(r)))){
       streets.polygon(roundJoint(at,radius),-.0125,2.05)
@@ -168,6 +192,8 @@ export class Avenue extends Group {
     if(margins)this.add(margins)
     if(replacedWay===undefined)this.localProps()
     this.props.emit(this)
+    this.pavement?.emit(this,this.sidewalk)
+    this.wear.emit(this)
     this.reclaimed=createReclaimedLanes(view,materials)
     if(this.reclaimed)this.add(this.reclaimed)
     this.dressing.finish()
@@ -255,7 +281,13 @@ export class Avenue extends Group {
             if(s<0||this.reserved===undefined||!kerbWays.has(r.id))place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
             const side=s*(edge+kerb.half)
             place(centre,side,span,kerb.height,kerb.half*2,0xb0ada5,kerb.centre)
-            if(!r.bridge&&!y0&&!y1)this.steps.add(...at(centre,side),u,v,span)
+            if(!r.bridge&&!y0&&!y1){
+              this.steps.add(...at(centre,side),u,v,span)
+              const bend=(p:Point|undefined,q:Point,n:Point|undefined,on:boolean)=>on&&p&&n?mitre(p,q,n)/(edge+.07):undefined
+              const base=(l:number,t:number|undefined)=>t===undefined?l:l+s*(edge+.07)*t
+              const ta=bend(r.points[i-2],a,b,left<=0),tb=bend(a,b,r.points[i+1],right>=len)
+              this.pavement?.add(r,a,u,v,s,edge,base(from,ta),base(to,tb),ta,tb)
+            }
             if(r.bridge)place(centre,s*(edge+.03),span,.91,.21,0x9a9da2,.46)
           }
         }
@@ -276,10 +308,12 @@ export class Avenue extends Group {
           if(l<start || l>end)continue
           const limit=stop&&r.nodes[i]===8676744419?stop.setback+stop.depth/2:walkLine.edge
           const split=r.id===206824232&&r.lanes===3&&crossings.get(8676744420)
-          const lo=Math.max(l-1.125,clear?.[0]??0,crossings.get(r.nodes[i-1])?walkLine.edge+.25:0)
-          const hi=Math.min(l+1.125,clear?.[1]??len,crossings.get(r.nodes[i])?len-limit-.2:len)
+          const met=(id:number)=>this.granite?crossings.has(id):crossings.get(id)
+          const lo=Math.max(l-1.125,clear?.[0]??0,met(r.nodes[i-1])?walkLine.edge+.25:0)
+          const hi=Math.min(l+1.125,clear?.[1]??len,met(r.nodes[i])?len-limit-.2:len)
           if(hi-lo>.2){
-            const offsets=split||alameda?[-r.width/6,r.width/6]:[0]
+            const offsets=split||alameda?[-r.width/6,r.width/6]:this.granite&&r.oneway&&r.lanes>2?
+              Array.from({length:r.lanes-1},(_,k)=>r.width*((k+1)/r.lanes-.5)):[0]
             for(const offset of offsets)place((lo+hi)/2,offset,hi-lo,.02,.098,0xeeeae1,.014)
           }
         }
@@ -335,7 +369,10 @@ export class Avenue extends Group {
     this.reclaimed?.update(camera??this.view,wet)
     this.asphalt.roughness=1-.62*wet
     this.asphalt.metalness=.01+wet*.08
-    this.asphalt.color.setRGB(.53,.65,.78).multiplyScalar(1-.39*wet)
+    if(this.pavement)this.asphalt.color.setRGB(...tar).multiplyScalar(1-.5*wet)
+    else this.asphalt.color.setRGB(.53,.65,.78).multiplyScalar(1-.39*wet)
+    this.pavement?.weather(wet)
+    this.wear.material.roughness=.95-.55*wet
     this.sidewalk.roughness=this.walk.roughness=.98-.6*wet
     this.sidewalk.color.setRGB(.96,.985,1.02).multiplyScalar((this.granite?.88:1)*(1-.3*wet))
     this.walk.color.setRGB(.83,.87,.91).multiplyScalar(1-.3*wet)
@@ -348,5 +385,5 @@ export class Avenue extends Group {
       const i=(list as unknown[]).indexOf(item);if(i>=0)list.splice(i,1)
     }
   }
-  dispose(){this.dressing.dispose();freeGroup(this)}
+  dispose(){this.pavement?.dispose();if(!this.wear.material.map)this.wear.material.dispose();this.dressing.dispose();freeGroup(this)}
 }

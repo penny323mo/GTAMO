@@ -5,6 +5,7 @@ import {contains} from '../world/index.ts'
 import {sealedTunnel,type Elevations} from '../world/street.ts'
 import type {District,Point,Position,Road} from '../world/types.ts'
 import {walkFloor} from '../world/walks.ts'
+import {pavementLift} from '../render/pavement-edge.ts'
 
 type Patch={points:Point[];height:number}
 type Walker=Position&{y:number;plan:{roma?:boolean}}
@@ -63,7 +64,7 @@ export function pedestrianFloor({district:d,altitude,x,z}:Position&{district:Dis
     const list=grid.get(key(cell(x),cell(z)))
     if(list)for(const patch of list)
       if(patch.height>level&&contains(x,z,patch.points))level=patch.height
-    return level
+    return Math.max(level,pavementLift(x,z)||level)
   }
   // The motion solver also samples heel and toe; reuse the same function
   // for all residents without allocating a closure on every pose.
