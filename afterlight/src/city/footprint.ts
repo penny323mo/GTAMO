@@ -7,6 +7,7 @@ import {
   ShapeUtils, Vector2,
 } from 'three';
 import {KindSheets,kindOf,kindRelief,kinds} from './facade-kinds.ts';
+import {porches} from './porches.ts';
 import {groundOf,groundRelief,groundTone,servicePaints,serviceRelief,serviceTone,stackOf} from './service-walls.ts';
 import {emitFront,emitReturn,signSize} from './shop-fronts.ts';
 import {StockFaces} from './shop-stock.ts';
@@ -529,7 +530,7 @@ function facadeDetails(parcel: Parcel, f: Face, b: Batch, detail: Detail) {
       else kindRelief(kinds[h.kind]!,h.face,h.grid,b,detail,{condenser,balcony,sample});
     }
     b.place(f);
-    if (solid.base === 0 && !parcel.shops.length) b.box(0,0.264,0.128,f.width,0.528,0.309,0x84776c);
+    if (solid.base === 0 && !parcel.shops.length) porches(f,floorGrid(parcel,f).columns,b,detail);
     return;
   }
   const {bottom,rows,columns,span,step} = floorGrid(parcel,f);

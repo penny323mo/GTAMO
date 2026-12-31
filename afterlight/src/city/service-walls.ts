@@ -82,11 +82,13 @@ export function serviceRelief(k:Kind,f:Side,{bottom,rows,columns,span,step}:Grid
     for(let col=0;col<columns;col++){
       const room=stackOf(f.seed,col,columns),n=mixed(f.seed+row*101+col*17),x=(col+.5-columns/2)*span
       if(room===0||room===3)b.box(x,y+(room?.3:.36)*step-.04,.07,span*(room?.62:.46),.07,.18,k.trim)
-      if(room!==1&&n%5<(room===2?1:2)){
+      // Never on the ground floor: it would stand at people's feet or in a doorway.
+      if(y>1.6&&room!==1&&n%5<(room===2?1:2)){
         const side=n&64?1:-1,cx=room===2?x:x+side*span*.12
-        condenser(b,cx,y+.14*step,.07)
+        const at=y+.14*step
+        condenser(b,cx,at,.07)
         // The drain hose hangs down the wall.
-        b.box(cx+.34,y-.22*step,.05,.03,.6*step,.03,0xc9cac3,'iron')
+        b.box(cx+.34,at-.36*step,.05,.03,.6*step,.03,0xc9cac3,'iron')
       }
     }
   }
