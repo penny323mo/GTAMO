@@ -165,13 +165,16 @@ export class Story{
   /** Another car waits a street corner away, wherever the escape has ended. */
   private other?:Ride
   private standby(sim:Traffic){
-    const me=this.me,ride=[this.car,this.loot].find(r=>r&&r.motor!==this.hot&&!r.motor.seated)
-    this.other=ride
-    if(!ride||Math.hypot(ride.motor.x-me.x,ride.motor.z-me.z)<110&&ride.motor.damage<.6)return true
+    const me=this.me
+    let ride=[this.car,this.loot].find(r=>r&&r.motor!==this.hot&&!r.motor.seated)
+    if(ride&&Math.hypot(ride.motor.x-me.x,ride.motor.z-me.z)<110&&ride.motor.damage<.6){this.other=ride;return true}
     const list=[...sim.corners(me,28,140)].map(p=>{const d=Math.hypot(p.x-me.x,p.z-me.z);return {p,score:Math.abs(d-55)+(this.police.inSight(p,me)?60:0)}}).sort((a,b)=>a.score-b.score)
     const at=list[0]?.p
     if(!at)return false
-    this.park(ride.motor,this.onStreet({...at,yaw:0,y:walkFloor(at.x,at.z)??me.y},ride.motor))
+    const spot=this.onStreet({...at,yaw:0,y:walkFloor(at.x,at.z)??me.y},ride?.motor)
+    // The ringleader's car may be gone by now: then it is somebody else's.
+    if(!ride){ride=this.game.life.provide('car',spot,this.game.physics);this.game.play.fleet?.parkTransferred(ride);if(this.loot)this.car=ride;else this.loot=ride}
+    this.park(ride.motor,spot);this.other=ride
     return true
   }
   /** Whoever a car has run over is no longer among the actors. For the gang
