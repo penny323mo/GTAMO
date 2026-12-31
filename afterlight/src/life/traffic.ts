@@ -1,3 +1,4 @@
+import {unlike} from '../actors/cast.ts'
 import {separation} from '../sim/parking-impact.ts'
 import {frontage,leaning,posts,promenades,type Post} from './standing.ts'
 import {displace,recoverable,rejoin,slide,type Knock} from './crash.ts'
@@ -1003,6 +1004,9 @@ export class Resident implements Pose {
   /** Sets how long this person lingers at the end of the way. */
   private habit:number
   private friend?:Resident
+  /** Whether there is pavement at a spot. Known in the finished town only; there
+   * people step off their line for a moment to let each other by. */
+  open?:(x:number,z:number)=>boolean
   private get paired(){return !!this.friend}
   /** Covers a bridge in the same time as a friend on the inside of the bend. */
   private stride=1
@@ -1319,20 +1323,37 @@ export class Resident implements Pose {
     if(this.give)this.give-=clamp(this.give,-.7*dt,.7*dt)
     const pace=(this.fear>0?2.75+(this.id%7)*.13:this.pace)*this.stride
     const r=this.plan, dir=this.direction
-    let aim=this.home, free=Infinity
-    const avoid=(other:Position & {y:number},width:number,bodyHalf=0)=>{
+    let aim=this.home, free=Infinity,low=r.min,high=r.max,probed=!this.open||!!r.bridge
+    // A footway can be a line with no width at all. Two people meeting on one
+    // stood face to face until both turned back.
+    const probe=()=>{
+      probed=true
+      const clear=(side:number)=>[0,.6,1.2].every(on=>{
+        const p=clamp(this.progress+dir*on,0,r.length)
+        return this.open!(r.x+r.ux*p+side*r.uz+this.leapt.x,r.z+r.uz*p-side*r.ux+this.leapt.z)
+      })
+      // Shoulders may brush a wall or the kerb; a full step needs clear ground.
+      low-=.28;high+=.28
+      if(clear(r.max+.55))high=r.max+.55
+      if(clear(r.min-.55))low=r.min-.55
+    }
+    const avoid=(other:Position & {y:number},width:number,bodyHalf=0,meeting=false)=>{
       if(Math.abs(this.y-other.y)>1.67)return
       const dx=other.x-this.x,dz=other.z-this.z
       const ahead=(dx*r.ux+dz*r.uz)*dir
       if(ahead<-.71-bodyHalf || ahead>width+2.82+bodyHalf)return
       const side=dx*r.uz-dz*r.ux+this.drift
       if(Math.abs(side)>width+.2)return
+      if(!probed)probe()
       const sign=Math.abs(side)<.09?dir:side>0?-1:1
-      const first=clamp(side+sign*(width+.19),r.min,r.max)
-      const second=clamp(side-sign*(width+.19),r.min,r.max)
-      aim=Math.abs(first-side)>=width?first:second
+      const first=clamp(side+sign*(width+.19),low,high)
+      const second=clamp(side-sign*(width+.19),low,high)
+      // Meeting somebody, each keeps to their own hand; both picking the free
+      // side would only put them face to face again.
+      aim=meeting||Math.abs(first-side)>=width?first:second
       const delta=Math.abs(side-this.drift)
-      if(delta<width) {
+      // Somebody already level or behind is in nobody's way.
+      if(delta<width&&!(this.open&&!bodyHalf&&ahead<.08)) {
         const front=bodyHalf || Math.sqrt(width*width-delta*delta)
         free=Math.min(free,Math.max(0,ahead-front))
       }
@@ -1346,7 +1367,11 @@ export class Resident implements Pose {
     if(player.driving)avoidCar(player)
     else avoid(player,.775)
     for(const car of parked)if(!car.seated)avoidCar(car)
-    for(const other of neighbours)if(other!==this && other.visible && !(other===this.friend&&(r.bridge||other.plan.bridge)))avoid(other,this.onward&&this.wait>.35?.4:.72)
+    for(const other of neighbours)if(other!==this && other.visible && !(other===this.friend&&(this.open||r.bridge||other.plan.bridge))){
+      if(this.open)avoid(other,this.wait>.3?.36:.5,0,other.plan.kind==='walk'&&!other.perch&&!(other.pause>0)&&
+        (other.plan.ux*r.ux+other.plan.uz*r.uz)*other.direction*dir<-.3)
+      else avoid(other,this.onward&&this.wait>.35?.4:.72)
+    }
     this.drift+=clamp(aim-this.drift,-1.46*dt,1.46*dt)
     this.activity=aim!==this.home || free<.1?'avoid':'walk'
     this.progress=clamp(this.progress+dir*Math.min(free,pace*dt),0,r.length)
@@ -1868,7 +1893,7 @@ export class Traffic {
     if(this.settled&&this.time-this.arrived<4)this.settled=false
     if(this.room.people>20)this.gather(previous.size===0)
     this.people.push(...this.actors.filter(p=>p.visible))
-    if(this.room.people>20)for(const p of this.residents)p.onward=this.onward
+    if(this.room.people>20)for(const p of this.residents){p.onward=this.onward;p.open=this.pavement}
   }
   /** Whether a body of this shape can stand here, asked of the buildings. */
   openAt?:(x:number,y:number,z:number)=>boolean
@@ -2059,12 +2084,12 @@ export class Traffic {
         return true
       }
       const walker=new Resident(plan,id,at)
-      walker.onward=this.onward
+      walker.onward=this.onward;walker.open=this.pavement;this.distinct(walker)
       this.residents.push(walker);this.people.push(walker)
       count.set(plan.id,(count.get(plan.id)??0)+1);left--
       if(this.inSight&&hash(id,19)%10<4&&spare()){
         const friend=new Resident(plan,hash(plan.id,700+ ++this.gathered),at)
-        friend.onward=this.onward
+        friend.onward=this.onward;friend.open=this.pavement;this.distinct(friend)
         if(friend.join(walker)&&!this.residents.some(p=>p.id===friend.id||p!==walker&&Math.hypot(p.x-friend.x,p.z-friend.z)<1.2)){
           this.residents.push(friend);this.people.push(friend);count.set(plan.id,count.get(plan.id)!+1);left--
         }
@@ -2126,6 +2151,11 @@ export class Traffic {
     if(f===undefined)this.fronts.set(plan.id,f=frontage(plan,this.district?.buildings??[]))
     return f
   }
+  private readonly pavement=(x:number,z:number)=>!!this.passable?.(x,z)
+  /** Nobody arrives next to somebody with the same body and clothes. */
+  private distinct(who:Resident){
+    if(this.room.standing)who.variant=unlike(who.id,who.variant,who.x,who.z,this.residents)
+  }
   /** Put one group on the pavement beside a footway. */
   private assemble(plan:WalkPlan,at:number,id:number,spare:()=>boolean){
     const lean=this.rails.length?leaning(plan,plan.length*at,id,this.rails,this.passable!):[]
@@ -2135,7 +2165,7 @@ export class Traffic {
     for(const [i,post] of group.entries()){
       if(!spare())return i>0
       const who=new Resident(plan,i?hash(plan.id,700+ ++this.gathered):id,at)
-      who.onward=this.onward;who.settle(post)
+      who.onward=this.onward;who.open=this.pavement;who.settle(post);this.distinct(who)
       this.residents.push(who);this.people.push(who)
     }
     return true

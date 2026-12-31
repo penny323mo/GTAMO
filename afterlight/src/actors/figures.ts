@@ -8,22 +8,8 @@ import {stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
 import {FigureGait,PoseFade,readMotions,type MotionSet} from './figure-gait.ts'
 
-/** Everyone who can be drawn. Built by tools/people from tools/people/cast.json. */
-export const playable=['male-10','police-male-05','suit','clerk','dark-shirt','black-tee','uncle','cap','polo','grandpa','male-08',
-  'purple','brown-dress','pink-jacket','tee-jeans','auntie','sporty','office','cardigan','female-08'] as const
-export type FigureId=typeof playable[number]
-/** The street cast by the resident's stored variant, which also settles
- * whether it is a man or a woman. The person's own number picks the look. */
-const residents:FigureId[][]=[['suit','clerk'],['pink-jacket','cardigan'],['dark-shirt','cap'],['tee-jeans','purple'],
-  ['uncle','polo'],['auntie','brown-dress'],['office','sporty'],['grandpa','black-tee']]
-/** Visitors from further away: about one passer-by in twelve. */
-const visitors:FigureId[]=['male-08','female-08']
-const women=new Set([1,3,5,6])
-export const residentFigure=(variant:number,id=0):FigureId=>{
-  const v=Math.abs(Math.trunc(variant))%residents.length,n=Math.abs(Math.imul(Math.trunc(id)|0,0x9e3779b1)>>>12)
-  if(id&&n%12===5)return visitors[women.has(v)?1:0]
-  return residents[v][(n>>>4)%residents[v].length]
-}
+export {playable,residentFigure,type FigureId} from './cast.ts'
+import {playable,residentFigure,type FigureId} from './cast.ts'
 type BoneRow=[string,number,number,number,number,number,number,number,number]
 type Template={id:FigureId;sex:'m'|'f';bones:BoneRow[];height:number;levels:BufferGeometry[];material:MeshStandardMaterial;looks?:Map<number,MeshStandardMaterial>}
 
