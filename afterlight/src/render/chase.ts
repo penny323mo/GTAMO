@@ -134,7 +134,8 @@ export class ChaseCamera {
   private street(items:readonly Obstacle[],p:Target){
     if(items!==this.source){
       this.source=items
-      this.boxes=indexSolids(items)
+      // Open railings stop a walker, not the view between their bars.
+      this.boxes=indexSolids(items.some(b=>b.rail)?items.filter(b=>!b.rail):items)
       this.trees=indexSolids(cameraTrees(items))
       this.homeX=Infinity
     }

@@ -568,6 +568,12 @@ export class StreetPlay{
           if(!this.fleet)break
           let motor:Motor|undefined
           if(choice.door)motor=this.fleet.board(choice.door)
+          else if(this.hero.fight&&!this.encounters.hud.hostiles&&this.life.hailed){
+            // Somebody is at the wheel: they come out first, by the same steps as any car.
+            const car=this.life.hailed
+            this.jacking={car,pulled:false,direct:car.kind==='bike'}
+            break
+          }
           else{
             const ride=this.life.takeHail(p,this.physics)
             if(ride)motor=this.fleet.accept(ride)

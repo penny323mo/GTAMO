@@ -212,6 +212,8 @@ export class StreetLife {
       clear(c)&&(!sweep||!c.speed||sweep.approach(c)>=c.speed*c.speed/8.4)))
   }
   get hailing(){return this.request?.status}
+  /** The traffic car now standing for the player. */
+  get hailed(){return this.request?.car}
   private candidate(player:Walker,physics:Physics){
     if(!this.traffic||this.driving||this.request||this.disposed)return
     return approaching(player,physics,this.traffic,this.parked)
