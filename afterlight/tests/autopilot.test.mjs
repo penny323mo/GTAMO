@@ -24,6 +24,14 @@ test('he goes round a wall across the way instead of pushing at it',()=>{
 test('he gives up on a way that is shut, rather than pushing for ever',()=>{
  const r=walk([[0,0],[0,40]],{free:(x,z)=>!(z>9&&z<10)});assert.equal(r.n,'stuck');assert.ok(r.t<40)
 })
+test('he finds the mouth of a railed ramp that lies behind him, farther off than a detour looks',()=>{
+ // Rails on three sides, as at the ramp by Alameda Dr. Carlos d'Assumpção; open 28 m back.
+ const rail=(x,z)=>z>-28&&z<1.7&&Math.abs(Math.abs(x)-2)<.35||Math.abs(x)<2.35&&z>1&&z<1.7
+ let calls=0,most=0,last=0;const free=(x,z)=>{calls++;return !rail(x,z)}
+ const r=walk([[0,0],[0,40]],{free,cars:()=>{most=Math.max(most,calls-last);last=calls;return []}})
+ assert.equal(r.n,'there',r.n+' '+r.p.x+' '+r.p.z);assert.ok(r.t<90,'t '+r.t)
+ assert.ok(most<4000,'looks in one tick '+most)
+})
 test('he lets a car go by, yet a steady stream does not hold him for good',()=>{
  let near=Infinity
  const one=walk([[0,0],[0,20]],{cars:(t,p)=>{const c={x:-30+9*t,z:8,yaw:Math.PI/2,speed:9};if(Math.abs(p.z-8)<1)near=Math.min(near,Math.abs(p.x-c.x));return [c]}})

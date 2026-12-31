@@ -96,6 +96,60 @@ export function detour(from:Position,to:Position,free:Free,reach=13,cell=.45,pin
   return path.length>1?path.slice(1):undefined
 }
 
+/** The way out of a pocket whose mouth lies farther off than a detour looks,
+ * such as a railed ramp. Ripples outwards, a little in each tick. */
+export class WayOut{
+  private readonly n:number
+  private readonly w:number
+  private readonly back:Int32Array
+  private readonly queue:number[]=[]
+  private at=0
+  private readonly from:Position
+  private readonly to:Position
+  private readonly free:Free
+  private readonly cell:number
+  constructor(from:Position,to:Position,free:Free,reach=42,cell=.6){
+    this.from={x:from.x,z:from.z};this.to={x:to.x,z:to.z};this.free=free;this.cell=cell
+    this.n=Math.ceil(reach/cell);this.w=2*this.n+1
+    // -2 not looked at, -3 shut, -1 the start, otherwise where it was reached from.
+    this.back=new Int32Array(this.w*this.w).fill(-2)
+    const k=this.n*this.w+this.n;this.back[k]=-1;this.queue.push(k)
+  }
+  private spot(k:number):Point{return [this.from.x+(k%this.w-this.n)*this.cell,this.from.z+(Math.floor(k/this.w)-this.n)*this.cell]}
+  /** Room to walk past, not just to stand: close by a corner one gets caught.
+   * Where one is, and where one is going, may be as tight as they are. */
+  private roomy(x:number,z:number){
+    const {free,from,to}=this
+    if(!free(x,z))return false
+    if(Math.hypot(x-from.x,z-from.z)<1.3||Math.hypot(x-to.x,z-to.z)<1.3)return true
+    return free(x+.5,z)&&free(x-.5,z)&&free(x,z+.5)&&free(x,z-.5)
+  }
+  /** Undefined while still looking; an empty way when there is none. */
+  run(looks:number):Point[]|undefined{
+    const {n,w,back,queue}=this
+    while(this.at<queue.length){
+      if(looks<=0)return
+      const k=queue[this.at++]!,[x,z]=this.spot(k)
+      if(Math.hypot(x-this.to.x,z-this.to.z)<this.cell){
+        const path:Point[]=[];for(let j=k;j>=0;j=back[j]!)path.push(this.spot(j))
+        return path.reverse()
+      }
+      const i=k%w,j=Math.floor(k/w),ok=(u:number,v:number)=>{
+        if(u<0||v<0||u>2*n||v>2*n)return false
+        const q=v*w+u
+        if(back[q]===-2){looks--;const [a,b]=this.spot(q);if(this.roomy(a,b))return true;back[q]=-3}
+        return back[q]!==-3
+      }
+      for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]] as const){
+        if(!ok(i+a,j+b)||a&&b&&(!ok(i+a,j)||!ok(i,j+b)))continue
+        const q=(j+b)*w+i+a
+        if(back[q]===-2){back[q]=k;queue.push(q)}
+      }
+    }
+    return []
+  }
+}
+
 export type WalkWorld={
   /** Room for a standing person, against everything fixed. */
   free:Free
@@ -114,6 +168,10 @@ export class WalkPilot{
   private away=0
   private turned=0
   private hand=1
+  private search?:WayOut
+  private searches=0
+  /** Seconds left to walk a long way round. */
+  private round=0
   constructor(route:readonly Point[]){this.way=new Progress(route)}
   get left(){return this.way.left}
   step(p:Position&{yaw:number;speed:number},world:WalkWorld,dt:number):Step{
@@ -123,6 +181,10 @@ export class WalkPilot{
     // Held up: no closer to the end for a while.
     const remain=way.left+off
     if(remain<this.best-.4){this.best=remain;this.held=0}else this.held+=dt
+    if(this.round>0){
+      this.round-=dt;this.held=0
+      if(!this.path||this.round<=0){this.round=0;this.best=Infinity}
+    }
     if(this.held>22)return way.left<5?'there':'stuck'
     const aim=way.ahead(off>3?3:4.5)
     const line=(a:Position,x:number,z:number)=>{
@@ -131,8 +193,25 @@ export class WalkPilot{
       for(let d=.04;d<l;d+=d<.6?.08:.25)if(!world.free(a.x+(x-a.x)*d/l,a.z+(z-a.z)*d/l))return false
       return true
     }
+    /** Clear for the shoulders as well, so that no corner catches them. */
+    const wide=([x,z]:Point)=>{
+      const l=Math.hypot(x-p.x,z-p.z)||1,u=(z-p.z)/l*.3,v=(p.x-x)/l*.3
+      return line({x:p.x+u,z:p.z+v},x+u,z+v)&&line({x:p.x-u,z:p.z-v},x-u,z-v)
+    }
+    // Only for what stays where it is: cars and people move on.
+    if(this.held>6&&!this.search&&this.searches<2&&!line(p,aim.x,aim.z)){
+      let to=end
+      for(let m=5;m<13;m+=1.5){const q=way.ahead(m);if(world.free(q.x,q.z)){to=q;break}}
+      this.searches++;this.search=new WayOut(p,to,world.free)
+    }
+    if(this.search){
+      const found=this.search.run(250)
+      if(!found)return {yaw:p.yaw,push:0}
+      this.search=undefined
+      if(found.length>1){this.path=found;this.round=found.length*.8+10}
+    }
     this.think-=dt
-    if(this.think<=0){
+    if(this.think<=0&&!this.round){
       this.think=this.path?.5:.2
       if(line(p,aim.x,aim.z)&&this.held<3)this.path=undefined
       else if(!this.path||this.held>2&&this.held%2<.5){
@@ -147,6 +226,12 @@ export class WalkPilot{
     let x=aim.x,z=aim.z
     if(this.path){
       const {path}=this
+      // A step aside may have carried one past some of a long way round.
+      if(this.round){
+        let near=0,best=Infinity
+        for(let i=0;i<Math.min(12,path.length);i++){const d=Math.hypot(path[i]![0]-p.x,path[i]![1]-p.z);if(d<best&&line(p,path[i]![0],path[i]![1])){best=d;near=i}}
+        path.splice(0,near)
+      }
       while(path.length>1){
         const d=Math.hypot(path[0]![0]-p.x,path[0]![1]-p.z)
         if(d<.12||d<.75&&line(p,path[1]![0],path[1]![1]))path.shift()
@@ -156,7 +241,7 @@ export class WalkPilot{
       else{
         // Cut across the grid's steps where there is room to.
         let k=0
-        while(k<path.length-1&&k<7&&line(p,path[k+1]![0],path[k+1]![1]))k++
+        while(k<path.length-1&&k<7&&line(p,path[k+1]![0],path[k+1]![1])&&(!this.round||wide(path[k+1]!)))k++
         ;[x,z]=path[k]!
       }
     }
