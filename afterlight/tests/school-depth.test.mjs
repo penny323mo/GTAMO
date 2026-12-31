@@ -133,3 +133,7 @@ test('clear street glass is separated from backing to retain interior parallax a
    }
  }finally{kit.dispose()}
 })
+test('the end wall shows its joints and weather in the game, and stays as it was elsewhere',()=>{
+ const count=worn=>{const kit=createSchool([building],worn);let n=0;kit.traverse(m=>{if(m.isMesh)n+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3*(m.isInstancedMesh?m.count:1)});kit.dispose();return n}
+ const extra=count(true)-count(false);assert.ok(extra>60&&extra<400,'extra triangles '+extra)
+})

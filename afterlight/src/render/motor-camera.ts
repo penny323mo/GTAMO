@@ -257,9 +257,12 @@ export class MotorCamera{
     const straight=!!look.chassis&&Math.cos(look.yaw-v.yaw)>.9&&v.kind!=='bike'&&v.speed<1.5
     const tail={x:v.x-Math.sin(v.yaw)*v.length*.4,y:v.y+1,z:v.z-Math.cos(v.yaw)*v.length*.4},eye=camera.position
     const steep=this.pitch>(this.tight?.5:.62)||v.speed<.3&&this.near.some(b=>intersects(b,eye,tail,v.y+1,v.y+1.05,.05))
-    const sn=Math.sin(v.yaw),cs=Math.cos(v.yaw),half=v.length/2,y=v.y+(v.kind==='bus'?4.6:3)
+    const sn=Math.sin(v.yaw),cs=Math.cos(v.yaw),half=v.length/2
+    // Over our own boot the eye must rise and look down, or all it has of the
+    // car is a strip of roof along the bottom of the picture.
+    const over=(gap:number)=>{const t=clamp((1.4-gap)/2,0,1);return t*t*(3-2*t)},high=(gap:number)=>v.y+(v.kind==='bus'?4.6:3+.75*over(gap))
     const free=(gap:number)=>{
-      const p={x:v.x-sn*(half+gap),y,z:v.z-cs*(half+gap)}
+      const y=high(gap),p={x:v.x-sn*(half+gap),y,z:v.z-cs*(half+gap)}
       return !this.near.some(b=>intersects(b,p,v,y-.15,y+.16,.3)||intersects(b,p,p,y,y,.42))
     }
     let room=-9
@@ -275,8 +278,8 @@ export class MotorCamera{
     if(this.carry.length()<.01)this.carry.set(0,0,0)
     if(!this.tight&&!this.carry.x&&!this.carry.y&&!this.carry.z)return
     camera.position.add(this.carry)
-    const w=this.tight*this.tight*(3-2*this.tight),back=half+this.gap
-    this.slide.set(v.x-sn*back,y,v.z-cs*back);this.ahead.set(v.x+sn*(half+2.6),v.y+.5,v.z+cs*(half+2.6))
+    const w=this.tight*this.tight*(3-2*this.tight),back=half+this.gap,y=high(this.gap),near=v.kind==='bus'?half+2.6:half+2.6+(4.75-back-half-2.6)*over(this.gap)
+    this.slide.set(v.x-sn*back,y,v.z-cs*back);this.ahead.set(v.x+sn*near,v.y+.5,v.z+cs*near)
     camera.position.lerp(this.slide,w);focus.lerp(this.ahead,w)
     this.rear?.clear();this.rear=undefined
     if(w>.5)this.restoreZoom()

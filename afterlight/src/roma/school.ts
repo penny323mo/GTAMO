@@ -13,7 +13,7 @@ function nearest(b:Building,x:number,z:number):Point{
  return b.points.reduce((a,p)=>Math.hypot(p[0]-x,p[1]-z)<Math.hypot(a[0]-x,a[1]-z)?p:a)
 }
 
-export function createSchool(buildings:Building[]){
+export function createSchool(buildings:Building[],worn=false){
  const group=new Campus()
  const b=buildings.find(item=>item.id===schoolIds[0]&&item.points.length>=6)
  if(!b)return group.finish()
@@ -31,7 +31,7 @@ export function createSchool(buildings:Building[]){
  const right=new Face(group,se,ne)
  right.plane('trim',.121,right.length-.113,.08,cap-.1,-5.323,0x413f3b)
  roma(front,cap)
- jaime(new Face(group,nw,sw),cap)
+ jaime(new Face(group,nw,sw),cap,worn)
  xian(right,cap)
  court(new Face(group,sw,bend),cap,false)
  court(new Face(group,bend,far),cap,true)

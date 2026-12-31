@@ -24,7 +24,7 @@ export function createRomaSection(buildings:Building[],surfaces:Surfaces,indepen
   const root=new Group()
   root.name='Rua de Roma · 羅馬街'
   const ordinary=buildings.filter(b=>!claimed.has(b.id))
-  const hangKei=createHangKei(buildings,rooms),school=createSchool(buildings),sightline=createSightline(buildings,independentWest)
+  const hangKei=createHangKei(buildings,rooms),school=createSchool(buildings,!!rooms),sightline=createSightline(buildings,independentWest)
   const west=independentWest&&buildings.some(b=>b.id===328757027)&&buildings.some(b=>b.id===328757047)
   const furnish=createFurnishings(buildings,{claimed:claimedProps,extra:west?[...westFurniture(),...alamedaFurniture()]:undefined})
   const parked=createParked([...romaParking(romaCurb),...additional,...(west?[...westParking(),...alamedaParking()]:[])])

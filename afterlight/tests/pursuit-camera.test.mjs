@@ -54,6 +54,16 @@ test('backed against a low wall the lens stays on the car side of it and looks a
   assert.ok(step<.3,'one frame moved '+step);assert.ok(v.z-camera.position.z>5.5,'back to the open road view')
  }
 })
+test('backed right up to a wall the driver still sees the car, not a strip of its roof',()=>{
+ const camera=new PerspectiveCamera(59,844/390,.055,6200),focus=new Vector3(),boom=new MotorCamera();boom.closes=true
+ const wall={x:0,z:-9,width:40,depth:2,height:30,base:0,yaw:0};let v
+ for(let i=0;i<7*60;i++){const t=i/60,d=Math.min(5.6,t*1.4);v={x:0,y:.1,z:-d,yaw:0,speed:d<5.6?-1.4:0,width:1.8,length:4.72,kind:'car'};boom.follow(camera,focus,v,[wall],[],1/60,[])}
+ // Middle of the cabin, and both ends of the bonnet's edge.
+ for(const [x,y,z] of [[0,1.4,0],[0,.8,0],[-.8,.8,2.2],[.8,.8,2.2]]){
+  const q=new Vector3(v.x+x,v.y+y,v.z+z).project(camera);assert.ok(Math.abs(q.x)<1&&Math.abs(q.y)<.98,[x,y,z]+' at '+q.x.toFixed(2)+','+q.y.toFixed(2))
+ }
+ const road=new Vector3(v.x,v.y,v.z+22).project(camera);assert.ok(road.y<1,'and the road ahead '+road.y)
+})
 test('a car wedged across the bumper does not send the lens overhead',()=>{
  const steepest=level=>{
   const camera=new PerspectiveCamera(59,844/390,.055,6200),focus=new Vector3(),boom=new MotorCamera();boom.chased=true;boom.level=level
