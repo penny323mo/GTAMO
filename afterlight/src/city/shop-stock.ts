@@ -130,6 +130,9 @@ const paint:Record<Trade,(c:C,r:R)=>void>={
   toys(c,r){room(c,'#ffe9ef');shelves(c,r,6,20,500,214,5,25,carton,'#f0a8c0','#b8527a')},
   laundry(c,r){room(c,'#e3f0f6','#8f9aa0');for(let j=0;j<2;j++)for(let k=0;k<8;k++)washer(c,r,8+k*62,60+j*88,60,84);box(c,8,24,496,30,'#2a7fb8');text(c,'自助洗衣　乾衣',256,40,20,'#fff')},
 }
+/** Lent to the painters of other streets. Everything is drawn on 512 by 256. */
+export const wares={box,shelves,text,room,screen,carton,garment}
+export const stockWall=(c:C,t:Trade,r:R)=>paint[t](c,r)
 function small(c:C,at:Tile,draw:(c:C,w:number,h:number)=>void){c.save();c.beginPath();c.rect(...at);c.clip();c.translate(at[0],at[1]);draw(c,at[2],at[3]);c.restore()}
 function extras(c:C){
   const r=dice(77)

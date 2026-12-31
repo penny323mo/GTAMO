@@ -7,6 +7,7 @@ import {kerb,KerbSteps} from './kerb-step.ts'
 import {Carriageways,PavementEdge,pavementLift} from './pavement-edge.ts'
 import {wallShade} from './wall-shade.ts'
 import {edging,lawnEdge} from './lawn-edge.ts'
+import {Tufts} from './tufts.ts'
 import {RoadWear,busBays,busStopMarks,clearOf,laneArrows,roadMarks,type Mark} from './road-wear.ts'
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
@@ -208,9 +209,11 @@ export class Avenue extends Group {
     const edges=this.pavement
     if(edges&&typeof document!=='undefined'){const band=wallShade(d.buildings,(x,z)=>edges.lift(x,z));if(band)this.add(band)
       const lawns=d.parks.filter(p=>isLawn(p.id)),inside=lawns.map(landTest),lakes=d.water.map(landTest),deck=new Carriageways([...d.roads,...d.paths as unknown as Road[]].filter(r=>r.width>0)),b=this.view.coverage
-      const turned=lawnEdge(lawns.map(p=>p.points),(x,z)=>edges.lift(x,z)===0&&!deck.covers(x,z)&&walkFloor(x,z)===undefined&&!lakes.some(t=>t(x,z)),
+      const open=(x:number,z:number)=>edges.lift(x,z)===0&&!deck.covers(x,z)&&walkFloor(x,z)===undefined&&!lakes.some(t=>t(x,z))
+      const turned=lawnEdge(lawns.map(p=>p.points),open,
         (x,z)=>Math.hypot(x-this.view.x,z-this.view.z)<edging.reach||!!b&&x>b.west&&x<b.east&&z>b.north&&z<b.south,(x,z)=>inside.some(t=>t(x,z)))
-      if(turned)this.add(turned)}
+      if(turned)this.add(turned)
+      if(lawns.length)this.add(this.blades=new Tufts((x,z)=>inside.some(t=>t(x,z))&&open(x,z)&&!this.laid?.(x,z)))}
     this.reclaimed=createReclaimedLanes(view,materials)
     if(this.reclaimed)this.add(this.reclaimed)
     this.dressing.finish()
@@ -228,6 +231,9 @@ export class Avenue extends Group {
       this.obstacles.push(...this.presidente.obstacles)
     }
   }
+  private blades?:Tufts
+  /** Paving somebody else laid over the lawns. */
+  laid?:(x:number,z:number)=>boolean
   private details(r:Road,crossings:WalkLines,junctions:Map<number,number>,stop?:SunStop,fork?:Set<Float32Array>,approach=false,island?:CrossingOpening){
     const {altitude:alt,x:cx,z:cz}=this.view
     const b=this.view.coverage
@@ -436,6 +442,7 @@ export class Avenue extends Group {
   weather(wet:number,night:number,camera?:Vector3){
     this.squareLights?.(night,wet)
     this.dressing.update(camera??this.view,night,wet)
+    if(camera)this.blades?.look(camera.x,camera.z)
     this.presidente?.update(camera??this.view,night,wet)
     this.reclaimed?.update(camera??this.view,wet)
     this.asphalt.roughness=1-.62*wet

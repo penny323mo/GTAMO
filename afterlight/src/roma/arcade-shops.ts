@@ -1,4 +1,5 @@
 import {BufferGeometry,CanvasTexture,Float32BufferAttribute,Mesh,MeshStandardMaterial,SRGBColorSpace} from 'three'
+import {Behind,glassOver} from './deep-shops.ts'
 import {cw,paintRooms,roomCell,type RoomKind} from './shop-rooms.ts'
 
 /** One bay of an arcade facing west: the plane of its glass and of its fascia. */
@@ -44,7 +45,7 @@ export function arcadeShops(bays:readonly Bay[]){
   const c=canvas.getContext('2d');if(!c)return
   paint(c)
   const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;map.anisotropy=8
-  const at:number[]=[],uv:number[]=[],index:number[]=[]
+  const at:number[]=[],uv:number[]=[],index:number[]=[],glass=new MeshStandardMaterial({name:'arcade glass'}),deep=glassOver(glass),panes:number[]=[],behind=new Behind()
   const quad=(x:number,z:number,w:number,lo:number,hi:number,[u,v,p,q]:readonly [number,number,number,number])=>{
     const i=at.length/3
     at.push(x,lo,z-w/2,x,lo,z+w/2,x,hi,z+w/2,x,hi,z-w/2)
@@ -52,10 +53,20 @@ export function arcadeShops(bays:readonly Bay[]){
   }
   for(const b of bays){
     const n=shopOf(b.south,b.index),shuttered=!b.south&&b.index===0
-    if(!shuttered)quad(b.glass,b.z,b.width-.5,b.sill+.02,3.28,roomCell(kinds.indexOf(names[n]![4])))
+    if(!shuttered&&deep){
+      const w=b.width-.5,lo=b.sill+.02,x=b.glass,[a,c]=[b.z-w/2,b.z+w/2]
+      panes.push(x,lo,a,x,lo,c,x,3.28,c,x,3.28,a);behind.pane(names[n]![4],w,3.28-lo)
+    }else if(!shuttered)quad(b.glass,b.z,b.width-.5,b.sill+.02,3.28,roomCell(kinds.indexOf(names[n]![4])))
     quad(b.sign,b.z,b.width-.1,3.6,4.43,plate(n));quad(b.upper,b.z,b.width-.5,4.66,7.4,upper((b.index+(b.south?1:0))%3))
   }
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(at,3));g.setAttribute('uv',new Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals()
   const m=new Mesh(g,new MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.3,roughness:.4,metalness:0,name:'arcade shops'}))
-  m.name='roma:alameda:shops';return m
+  m.name='roma:alameda:shops'
+  if(deep&&panes.length){
+    const rooms=new BufferGeometry(),order:number[]=[];rooms.setAttribute('position',new Float32BufferAttribute(panes,3))
+    for(let i=0;i<panes.length/3;i+=4)order.push(i,i+1,i+2,i,i+2,i+3)
+    rooms.setIndex(order);rooms.computeVertexNormals();behind.dress(rooms)
+    const pane=new Mesh(rooms,glass);pane.name='roma:alameda:rooms';m.add(pane)
+  }
+  return m
 }

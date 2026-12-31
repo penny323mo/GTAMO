@@ -2,7 +2,7 @@ import type {Position} from '../world/types.ts'
 
 /** People who are not going anywhere: friends who have run into each other,
  * somebody on the phone, somebody waiting. Recorded by tools/people/standing.json. */
-export type Stance='talk_a'|'talk_b'|'phone_a'|'dial_a'|'hips_a'|'rest'|'lean_a'
+export type Stance='talk_a'|'talk_b'|'phone_a'|'dial_a'|'hips_a'|'wait_a'|'wait_b'|'rest'|'lean_a'
 export type Post={along:number;side:number;yaw:number;stance:Stance}
 type Line={x:number;z:number;ux:number;uz:number;length:number;min:number;max:number}
 
@@ -114,7 +114,7 @@ export function posts(line:Line,at:number,seed:number,clear:(x:number,z:number)=
       const to=n===1?head+(turn(seed,4)<.5?-hand*Math.PI/2:turn(seed,5)<.5?0:Math.PI):head+Math.atan2(-Math.sin(a),-Math.cos(a))
       const pick=turn(seed,6+i)
       list.push({along,side:off,yaw:Math.atan2(Math.sin(to),Math.cos(to)),
-        stance:n===1?pick<.36?'dial_a':pick<.6?'phone_a':pick<.8?'hips_a':'rest':i===0?'talk_b':i===1?'talk_a':pick<.4?'dial_a':pick<.7?'hips_a':'rest'})
+        stance:n===1?pick<.36?'dial_a':pick<.6?'phone_a':pick<.74?'hips_a':pick<.88?'wait_b':'rest':i===0?'talk_b':i===1?pick<.4?'talk_a':'wait_a':pick<.25?'dial_a':pick<.5?'hips_a':pick<.8?'wait_b':'wait_a'})
     }
     if(list.length===n)return list
   }

@@ -172,13 +172,14 @@ export function createAlameda(){
    main.visible=distance<315
    detail.visible=distance<114
    light.visible=distance<195
-   if(shops){shops.visible=distance<195;shops.material.emissiveIntensity=.3+.5*night}
+   if(shops){shops.visible=distance<195;shops.material.emissiveIntensity=.3+.5*night;for(const o of shops.children)((o as typeof shops).material).emissiveIntensity=night}
    light.material.emissiveIntensity=.07+1.61*night
    main.material.roughness=.796-.206*wet
   },
   dispose(){
    if(disposed)return
    disposed=true
+   if(shops)for(const o of shops.children as (typeof shops)[]){o.material.dispose();o.geometry.dispose()}
    if(shops){shops.material.map?.dispose();shops.material.dispose();shops.geometry.dispose()}
    for(const mesh of [main,detail,light]){
      mesh.material.dispose()

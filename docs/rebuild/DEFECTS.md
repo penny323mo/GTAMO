@@ -251,3 +251,6 @@
 |P1|Street and park tree crowns were smooth domes with stretched leaf strips|Every bough now carries separate sprays of leaves round a dark heart, with ragged outlines. Park trees are lit through by day. Frame time unchanged (16.6 ms), 1,220k to 1,263k triangles at Rua de Roma. The trees of Rua de Roma itself keep their own older model|`src/city/leaf-sprays.ts`, `tests/street-leaf-sprays.test.mjs`|
 |P2|Passers-by seemed to hover: one dark patch lay between their feet|A soft mark under each shoe, gone when the foot lifts|`src/actors/figures.ts`, `src/render/ground-light.ts`, `tests/street-soles.test.mjs`|
 |P2|Doors of the new cars showed false dents in their reflections; street hydrants were loose blocks|Paint normals follow the large faces round each corner; hydrant redrawn|`tools/cars/sedan.py`, `src/city/street-things.ts`|
+|P1|羅馬街同宋玉生廣場拱廊嘅櫥窗係一張平面畫，行過唔會變，仲有卡通店員|玻璃跟住視線計入面嘅房：後牆、兩邊、地磚、光管、櫃枱、陳列架同貼紙，十五行各有自己嘅牆；玻璃有街景倒影。每間舖仍然只係一塊面，唔支援嘅瀏覽器保留舊畫|tests/street-shop-depth.test.mjs；日、夜、後備路徑截圖；羅馬街 16.7 ms、297 draws，同之前一樣|
+|P1|企喺街傾偈嘅人成日張開手或者舉高手，幾個人一齊做|換走示意手勢嗰段錄製，改用收手傾偈同等人嘅動作，聽嘅人唔再搶住講|tests/street-standing-arms.test.mjs（舊動作檔會失敗）|
+|P2|草地近睇係平面圖|鏡頭 11 米內種草葉，已鋪磚嘅路唔會生草|tests/street-lawn-blades.test.mjs|

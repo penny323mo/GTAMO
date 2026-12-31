@@ -1,5 +1,5 @@
 import {
-  DataTexture,DoubleSide,Float32BufferAttribute,Group,LinearFilter,Mesh,MeshBasicMaterial,
+  type BufferGeometry,DataTexture,DoubleSide,Float32BufferAttribute,Group,LinearFilter,Mesh,MeshBasicMaterial,
   MeshStandardMaterial,Vector3,
 } from 'three'
 import type {Scenery} from '../world/district.ts'
@@ -23,6 +23,26 @@ import {paveG} from './amaral-stops.ts'
 import {addApproach} from './amaral-approach-mesh.ts'
 import {streetPlanting} from './public-green.ts'
 
+/** Whether paving lies here, from the triangles that draw it. A blade's width is kept clear. */
+export function pavedBy(sheets:readonly BufferGeometry[],size=2){
+  const cells=new Map<string,number[][]>()
+  for(const g of sheets){
+    const p=g.getAttribute('position'),index=g.getIndex(),n=index?.count??p.count
+    for(let i=0;i<n;i+=3){
+      const [a,b,c]=[0,1,2].map(k=>index?index.getX(i+k):i+k) as [number,number,number]
+      if(Math.max(p.getY(a),p.getY(b),p.getY(c))>.3)continue
+      const t=[p.getX(a),p.getZ(a),p.getX(b),p.getZ(b),p.getX(c),p.getZ(c)]
+      const area=(t[2]!-t[0]!)*(t[5]!-t[1]!)-(t[4]!-t[0]!)*(t[3]!-t[1]!)
+      if(Math.abs(area)<1e-5)continue
+      if(area<0)[t[2],t[3],t[4],t[5]]=[t[4]!,t[5]!,t[2]!,t[3]!]
+      for(let x=Math.floor((Math.min(t[0]!,t[2]!,t[4]!)-.1)/size);x<=(Math.max(t[0]!,t[2]!,t[4]!)+.1)/size;x++)for(let z=Math.floor((Math.min(t[1]!,t[3]!,t[5]!)-.1)/size);z<=(Math.max(t[1]!,t[3]!,t[5]!)+.1)/size;z++){
+        const key=x+','+z;let list=cells.get(key);if(!list)cells.set(key,list=[]);list.push(t)
+      }
+    }
+  }
+  const beside=(t:number[],i:number,j:number,x:number,z:number)=>{const u=t[j]!-t[i]!,v=t[j+1]!-t[i+1]!;return (u*(z-t[i+1]!)-v*(x-t[i]!))/Math.hypot(u,v)>-.08}
+  return (x:number,z:number)=>!!cells.get(Math.floor(x/size)+','+Math.floor(z/size))?.some(t=>beside(t,0,2,x,z)&&beside(t,2,4,x,z)&&beside(t,4,0,x,z))
+}
 function rootShade(points:[number,number,number][]){
   const size=64,rgba=new Uint8Array(size*size*4).fill(255)
   for(let i=0;i<size*size;i++){
@@ -133,7 +153,7 @@ export function createPublicWalks(data:Scenery,kernel?:RoadKernel,orientClaims?:
  for(const [x,z] of palms)colliders.push({x,z,width:.38,depth:.38,yaw:0,height:5.7})
  let released=false
  return Object.assign(root,{
-  colliders,trees,claimed:lake?.claimed??new Set<number>(),
+  colliders,trees,paved:pavedBy([pale.geometry,red.geometry]),claimed:lake?.claimed??new Set<number>(),
   update(p:Vector3,night:number,wet:number,time=performance.now()*.001){
    if(released)return
    link?.update(p,night,wet)

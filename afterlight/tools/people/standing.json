@@ -12,7 +12,7 @@
    "licence": "CMU-NSF-EIA-0196217",
    "cut": [
     200,
-    1900
+    1224
    ],
    "look": "Hips",
    "rate": 12
@@ -20,14 +20,15 @@
   {
    "id": "talk_b",
    "use": "傾偈乙",
-   "file": "cmu/19_08.bvh",
+   "file": "cmu/18_08.bvh",
    "licence": "CMU-NSF-EIA-0196217",
    "cut": [
-    200,
-    1900
+    60,
+    1100
    ],
    "look": "Hips",
-   "rate": 12
+   "rate": 12,
+   "mirror": true
   },
   {
    "id": "phone_a",
@@ -61,6 +62,31 @@
    "cut": [
     2130,
     2300
+   ],
+   "look": "Hips",
+   "rate": 12
+  },
+  {
+   "id": "wait_a",
+   "use": "聽人講嘢",
+   "file": "cmu/137_28.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    2312,
+    3392
+   ],
+   "look": "Hips",
+   "rate": 12,
+   "mirror": true
+  },
+  {
+   "id": "wait_b",
+   "use": "等人",
+   "file": "cmu/137_28.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    1640,
+    2720
    ],
    "look": "Hips",
    "rate": 12

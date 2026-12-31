@@ -181,3 +181,9 @@ R30 相同 105 次輸入，第二名對手由只中首腳變為 11.283、12.717�
 - 2027-01-01 花店、鞋、時裝、電器嘅貨重畫；草地加石邊同草尖。
 
 2027-01-01: independent review 15 of the streets: 64 (59 to 69), the same as review 14, taken before the new cars. One of its sixteen pictures was shot from inside a building by mistake and lowered the score. Weakest: vehicles 52, trees 58, crowd 62. Since then all cars share a modelled body. Next: parked vans on the same body, crowd, trees, then review 16.
+
+## 2027-01-01 盲評 16 及之後
+- 盲評 16：總分 64（59 至 69），未過 80。車 63、樹 62 有升；舖面 60、人群 58 係弱點。
+- 跟進：櫥窗真景深、收手嘅企姿、草葉。未再評分。
+- 下一步：車門反光、(−13,−160) 路緣角、(−300,227) 路面接縫、(60,150) 空曠行人路、羅馬街樹葉，然後盲評 17。
+- 未驗證：真 iPhone、人手試玩成個任務、耳聽聲音、同 GTA V 及 Sleeping Dogs 嘅片段對比。

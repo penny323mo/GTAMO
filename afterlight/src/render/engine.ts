@@ -1,3 +1,4 @@
+import {allowDepth} from '../roma/shop-depth.ts'
 import {rearScreen} from './rear-screen.ts'
 import {PCFShadowMap, SRGBColorSpace, WebGLRenderer, PerspectiveCamera, Scene, ACESFilmicToneMapping} from 'three'
 import type {WebGPURenderer} from 'three/webgpu'
@@ -35,7 +36,7 @@ export async function display(canvas:HTMLCanvasElement,light:Relief=0,lost?:(why
   let backend='WebGL2',ranges:ReturnType<typeof installDrawRanges>
   if(request!=='webgl' && !light && 'gpu' in navigator){
     const {WebGPURenderer,TSL}=await import('three/webgpu')
-    rearScreen(camera,TSL)
+    rearScreen(camera,TSL);allowDepth(TSL)
     const gpu=new WebGPURenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
     if(lost){
       const told=gpu.onDeviceLost.bind(gpu)
