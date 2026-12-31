@@ -71,7 +71,7 @@ export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
      g.grid(under,count,1,(u,v)=>{const p=trace(u,0,-.231);p[1]=mix(.151,p[1],v);return p})
      if(g.mid){
        g.grid(touring?rubber(0x323937):coat,count,g.fine?4:1,(u,v)=>trace(u,v*.031,.005+.008*Math.sin(pi*v)))
-       g.path(seal,sample(count,t=>trace(t,0,.004)),.008,g.fine?6:4)
+       g.path(seal,sample(count,t=>trace(t,0,.004)),.005,g.fine?6:4)
      }
      wheel(g,s*(w-.137),axle,radius,van?.207:.224,variant,false,rig)
    }
@@ -134,17 +134,17 @@ export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
      strip(glass,u1,next,low,top,g.count(2,4,8),g.count(2,4,7),-.001)
      if(g.mid){
        for(const b of [u1,next]){
-         g.path(seal,sample(g.fine?8:4,t=>flank(s,b,mix(low,top,t),.007)),.014,5)
+         g.path(seal,sample(g.fine?8:4,t=>flank(s,b,mix(low,top,t),.007)),.009,5)
        }
        if(g.fine && k===0 && !van){
-         g.path(seal,sample(6,t=>flank(s,.253-.04*t,mix(low,top,t),.008)),.01,5)
+         g.path(seal,sample(6,t=>flank(s,.253-.04*t,mix(low,top,t),.008)),.007,5)
        }
      }
    }
    if(g.mid){
-     g.path(dark,sample(16,t=>flank(s,t,low,.004)),.019,6)
+     g.path(dark,sample(16,t=>flank(s,t,low,.004)),.011,6)
      g.path(silver,sample(16,t=>flank(s,t,low-.016,.016)),.009,6)
-     g.path(seal,sample(16,t=>flank(s,t,top,.004)),.018,5)
+     g.path(seal,sample(16,t=>flank(s,t,top,.004)),.011,5)
      g.path(variant?dark:alloy,sample(12,t=>roof(s*.939,t,.002)),.009,5)
      g.path(dark,sample(15,t=>flank(s,t,.011,.004)),.005,4)
    }
@@ -153,10 +153,10 @@ export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
       (u,v)=>.44+.77*v-.14*Math.cos(u*tau)+.29*Math.exp(-((v-.67-.16*u)**2)/.012))
    if(g.mid){
      for(const edge of [-1,1]){
-       g.path(seal,sample(9,v=>pane(s,edge*.989,v,.007)),.019,6)
+       g.path(seal,sample(9,v=>pane(s,edge*.989,v,.007)),.012,6)
      }
      for(const v of [.019,.977]){
-       g.path(dark,sample(13,t=>pane(s,2*t-1,v,.012)),v<.1?.026:.017,6)
+       g.path(dark,sample(13,t=>pane(s,2*t-1,v,.012)),v<.1?.015:.011,6)
      }
      if(s>0 || van){
        for(const x of s>0?[-.42,.415]:[.08]){
@@ -240,7 +240,7 @@ export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
    g.grid(red,g.count(3,5,9),van?g.count(5,9,17):g.count(2,4,8),(u,v)=>lampRear(u,v,.019))
    g.path(reflect,sample(g.count(4,8,14),t=>front(t,.848,.028)),van?.009:.007,g.count(4,5,7))
    g.path(bright(0x91b4cb),sample(g.count(3,7,12),t=>front(t,.123,.026)),.0047,g.count(4,5,6))
-   g.path(pulse,sample(g.count(4,7,10),t=>lampRear(t,.71,.037)),.014,g.count(4,5,6))
+   if(!van||touring)g.path(pulse,sample(g.count(4,7,10),t=>lampRear(t,.71,.037)),.014,g.count(4,5,6))
    const vent=(u:number,v:number,d=0)=>nose(1,s*mix(.591+.04*v,.782,u),mix(.268,.526-.024*u,v),d)
    g.grid(dark,g.count(3,5,8),2,(u,v)=>vent(u,v,.018))
    if(g.mid){
@@ -259,12 +259,16 @@ export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
          g.path(bright(0xc2dae2),sample(4,u=>front(t-.045+.09*u,.461,.031)),.0028,4)
        }
      }
-     for(const a of [0,.98])g.path(seal,sample(van?17:7,t=>lampRear(a,t,.026)),.009,5)
+     for(const a of [0,.98])g.path(seal,sample(van?17:7,t=>lampRear(a,t,.026)),van&&!touring?.005:.009,5)
      if(van&&!touring){
-       g.path(pulse,sample(17,t=>lampRear(.748,t,.036)),.016,6)
-       g.path(pulse,sample(17,t=>lampRear(.307,t,.034)),.011,6)
-     }
-     for(const v of [.217,.368,.86]){
+       // One tall lens: a slim light guide down the outer edge, then the
+       // indicator and the reversing lamp let in flush under fine joints.
+       const cell=(ink:number,u0:number,u1:number,v0:number,v1:number)=>g.grid(ink,4,4,(u,v)=>lampRear(mix(u0,u1,u),mix(v0,v1,v),.0215))
+       cell(pulse,.8,.91,.43,.95)
+       cell(orange,.09,.91,.235,.385)
+       cell(lens(0xc3cacd),.09,.91,.06,.2)
+       for(const v of [.217,.405])g.path(seal,sample(7,t=>lampRear(t,v,.022)),.004,4)
+     }else for(const v of [.217,.368,.86]){
        g.path(v<.3?reflect:v>.8?pulse:orange,sample(7,t=>lampRear(t,v,.039)),.011,5)
      }
      g.path(satin(0xc2cbd2),[vent(1,1,.027),vent(.95,.15,.05),vent(.63,.05,.04),vent(0,0,.03)],.013,6)

@@ -11,7 +11,7 @@ function createCatalog(){
   const models={trunkA:a.trunk,trunkB:b.trunk,leavesA:a.leaves,leavesB:b.leaves,
     trunkC:c.trunk,trunkD:d.trunk,leavesC:c.leaves,leavesD:d.leaves,
     lantern:lamp.body,column:farLamp.body,light:lamp.light,grate:treeWell()};
-  return {models,bark:barkMap(),foliage:foliageMap(),users:0};
+  return {models,bark:barkMap(),foliage:foliageMap(typeof document!=='undefined'),users:0};
 }
 let shared:ReturnType<typeof createCatalog>|undefined;
 type TreePart=keyof ReturnType<typeof createCatalog>['models'];
@@ -36,7 +36,7 @@ export class StreetInstances extends Group {
   private metal=new MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.43});
   private wood=new MeshStandardMaterial({vertexColors:true,map:this.catalog.bark,bumpMap:this.catalog.bark,bumpScale:.018,roughness:.94});
   private crown=new MeshStandardMaterial({vertexColors:true,map:this.catalog.foliage,roughness:.96,color:0xc3c4ac,
-    alphaTest:.4,side:DoubleSide,alphaToCoverage:true,emissive:0x2c491d,emissiveIntensity:0});
+    alphaTest:.4,side:DoubleSide,alphaToCoverage:true,emissive:0x2c491d,emissiveIntensity:0,emissiveMap:this.catalog.foliage});
   private led=new MeshStandardMaterial({vertexColors:true,emissive:0xffd7a1,emissiveIntensity:0,roughness:.23,metalness:.14});
   private lastX=Infinity;private lastZ=Infinity;private lastY=Infinity;
   private released=false;
@@ -45,8 +45,8 @@ export class StreetInstances extends Group {
     this.catalog.users++;
     this.trees=plan.trees.map(at=>{
       const seed=Math.imul(at.seed^715978,0x9e3779b1)>>>0;
-      return {at,seed,angle:at.yaw+(seed%990)*.00639,w:.884+((seed>>>6)%32)*.0092,
-        h:.887+((seed>>>16)%32)*.0094,d:.891+((seed>>>10)%32)*.0086,variant:!!(seed&1)};
+      return {at,seed,angle:at.yaw+(seed%990)*.00639,w:.85+((seed>>>6)%32)*.0115,
+        h:.9+((seed>>>16)%32)*.0135,d:.86+((seed>>>10)%32)*.0108,variant:!!(seed&1)};
     });
     this.poles=plan.poles.map(at=>({at,seed:0,angle:at.yaw,w:1,h:1,d:1,variant:false}));
     for(const [name,model] of Object.entries(this.catalog.models)){
@@ -89,7 +89,8 @@ export class StreetInstances extends Group {
     this.metal.roughness=.55-.267*wet;this.wood.roughness=.94-wet*.24;
     this.led.emissiveIntensity=.008+night*3.12;
     this.crown.roughness=.91-.31*wet;
-    this.crown.emissiveIntensity=night*.099;
+    // By day the sun comes through the leaves, so the underside is never black.
+    this.crown.emissiveIntensity=night*.099+(1-night)*.62;
     const {x,z}=camera,y=camera.y??1.8;
     const moving=this.falling>0;
     if(moving&&performance.now()>this.falling)this.falling=0;

@@ -15,9 +15,11 @@ function surface(data:Uint8Array,size:number) {
 }
 /** Original dappled leaflets rasterised on the CPU. Five sizes of tapered leaves, veins and stems.
  * Their cutouts break up a three-dimensional set of overlapping branch volumes. */
-export function foliageMap() {
-  const n=256,data=new Uint8Array(n*n*4),rng=rand(7391);
+export function foliageMap(fine=false) {
+  const n=fine?512:256,data=new Uint8Array(n*n*4),rng=rand(7391);
   for(let k=0;k<data.length;k+=4){data[k]=99;data[k+1]=138;data[k+2]=61;}
+  // Old leaves stay dark and bluish, new growth is pale and yellow.
+  let warm=0;
   function leaf(x:number,y:number,angle:number,length:number,width:number,shine:number,stem=false){
     const c=Math.cos(angle),s=Math.sin(angle);
     x+=c*length*.5;y+=s*length*.5;
@@ -30,15 +32,17 @@ export function foliageMap() {
       const v=((j-y)*c-(i-x)*s)/width;
       const edge=stem?1:(1-u*u)*(.96+.14*u);
       if(Math.abs(v)>=edge)continue;
-      const k=((i&255)+(j&255)*n)*4;
+      const k=((i&n-1)+(j&n-1)*n)*4;
+      const hue=fine?[.8+warm*.5,.86+warm*.26,.86-warm*.3]:[1,1,1];
       const light=shine*(1+.12*u+(v<0?.039:-.084)+(Math.abs(v)<.095?.155:0));
-      data[k]=Math.min(254,light*(112+tint*38));
-      data[k+1]=Math.min(254,light*(187+tint*15));
-      data[k+2]=Math.min(254,light*(105+tint*25));
+      data[k]=Math.min(254,hue[0]*light*(112+tint*38));
+      data[k+1]=Math.min(254,hue[1]*light*(187+tint*15));
+      data[k+2]=Math.min(254,hue[2]*light*(105+tint*25));
       data[k+3]=255;
     }
   }
-  for(let j=0;j<128;j++){
+  for(let j=0;j<(fine?430:128);j++){
+    if(fine)warm=rng()**2;
     const angle=tau*rng(),x=rng()*n,y=rng()*n,span=21+rng()*23;
     const shine=.61+rng()*.58;
     leaf(x,y,angle,span,.73,shine*.81,true);
@@ -175,10 +179,10 @@ export function streetTree(close:boolean,variant:number) {
     }
     crown(leaves,canopy,[w,h,w*.96],angle,rng,close,light);
   }
-  crown(leaves,[.183,4.993,-.012],[1.41,1.094,1.224],.43,rng,close,1.31);
+  crown(leaves,[.183,5.21,-.012],[1.33,1.42,1.17],.43,rng,close,1.31);
   if(close){
-    crown(leaves,[-.68,4.52,.281],[1.13,1.168,1.343],1.14,rng,true,1.187);
-    crown(leaves,[.317,4.63,.739],[.946,1.115,1.03],-.7,rng,true,1.273);
+    crown(leaves,[-.62,4.86,.281],[1.05,1.24,1.22],1.14,rng,true,1.187);
+    crown(leaves,[.49,4.97,.62],[.9,1.2,.98],-.7,rng,true,1.273);
   }
   return {trunk:bark.geometry(true),leaves:leaves.geometry(true)};
 }

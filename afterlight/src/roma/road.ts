@@ -342,7 +342,8 @@ export function createRomaRoad(surfaces:SurfaceSet,west=false):RomaRoad{
     else tar.color.setRGB(.48,.68,.95).multiplyScalar(1-.39*w)
     tar.roughness=1-.62*w
     tar.metalness=.01+.08*w
-    slab.color.setRGB(1.03,1.25,1.53).multiplyScalar(1-.3*w)
+    if((surfaces as Partial<Surfaces>).pavers)slab.color.setRGB(1.9,1.86,1.78).multiplyScalar(1-.3*w)
+    else slab.color.setRGB(1.03,1.25,1.53).multiplyScalar(1-.3*w)
     slab.roughness=.98-.43*w
     brick.color.setRGB(.524,.595,.723).multiplyScalar(1-.23*w)
     brick.roughness=1-.44*w
