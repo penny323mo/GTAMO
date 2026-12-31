@@ -22,6 +22,10 @@ export class Actor extends Resident{
   /** Bearing from the player at which to stand. */
   flank?:number
   haste=4.1
+  /** How near an errand's goal is near enough. */
+  arrive=.5
+  /** Someone this person is arm in arm with, who is not in the way. */
+  partner?:Resident
   private readonly room:Room
   private side=1
   private held=0
@@ -58,7 +62,7 @@ export class Actor extends Resident{
         goal={x:player.x+Math.sin(this.flank)*this.near,z:player.z+Math.cos(this.flank)*this.near};stop=.12
       }
       pace=toPlayer>3?this.haste:2}
-    else if(this.errand==='go'&&this.goal){goal=this.goal;stop=.5;pace=this.haste}
+    else if(this.errand==='go'&&this.goal){goal=this.goal;stop=this.arrive;pace=this.haste}
     else if(this.errand==='leave'){
       const d=toPlayer||1
       goal={x:this.x+(this.x-player.x)/d*9,z:this.z+(this.z-player.z)/d*9};pace=toPlayer<14?3.2:1.7
@@ -82,7 +86,7 @@ export class Actor extends Resident{
           face=Math.atan2(ex,ez)
         }
       }else if(far>stop){
-        const step=Math.min(far-stop,pace*dt),way=this.way(face,cars,others,parked)
+        const step=Math.min(far-stop,pace*dt),way=this.way(face,cars,this.partner?others.filter(o=>o!==this.partner):others,parked)
         if(way!==undefined){this.x+=Math.sin(way)*step;this.z+=Math.cos(way)*step;face=way;this.held=0}
         else if((this.held+=dt)>.8){this.side=-this.side;this.held=0}
       }

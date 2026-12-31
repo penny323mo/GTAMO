@@ -5,8 +5,9 @@ export type Goal='meet'|'ride'|'reach'|'fight'|'stop'|'pickup'|'lose'|'swap'|'de
 export type Stage={id:string;goal:Goal;task:string;at?:Position;reach?:number;lines?:readonly Line[]
   /** Where a retry puts the player, and whether a car waits there. */
   from:Position&{yaw:number};car?:boolean}
-export type Failure='busted'|'beaten'|'late'|'lost'
+export type Failure='busted'|'beaten'|'late'|'lost'|'taken'
 export const failures:Record<Failure,readonly [title:string,why:string]>={
+  taken:['阿澄俾人捉走咗','佢哋拉咗佢走，張船票都冇埋。早啲打到拉住佢嗰個，佢就會放手。'],
   busted:['被捕','警員制服咗你，單嘢搞唔成。'],
   beaten:['倒下','你畀人打低咗。'],
   lost:['跟甩','架賊車走甩咗，公文袋冇晒影。'],
@@ -50,6 +51,8 @@ export const stages:readonly Stage[]=[
 export type Facts=Position&{driving:boolean;met:boolean;rivals:number;bag:boolean;stars:number;busted:boolean;beaten:boolean
   /** The car being chased: pulled over, or out of reach. */
   stopped?:boolean;lost?:boolean
+  /** 阿澄 has been dragged out of reach. */
+  taken?:boolean
   /** At the wheel of a car the police have not been chasing. */
   swapped?:boolean}
 export type Outcome={passed:boolean;failure?:Failure;seconds:number;blows:number;damage:number;crimes:number;pay:number;grade:'S'|'A'|'B'|'C'}
@@ -75,7 +78,7 @@ export class Mission{
     if(this.status==='running'){
       this.seconds+=dt
       if(this.stage.goal==='deliver')this.left=Math.max(0,this.left-dt)
-      const failure=f.busted?'busted':f.beaten?'beaten':this.stage.goal==='stop'&&f.lost?'lost':this.left<=0?'late':undefined
+      const failure=f.busted?'busted':f.beaten?'beaten':this.stage.goal==='stop'&&f.lost?'lost':this.stage.id==='guard'&&f.taken?'taken':this.left<=0?'late':undefined
       if(failure){this.status='failed';this.failure=failure;return}
     }
     if(!this.done(f))return

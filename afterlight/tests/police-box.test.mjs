@@ -29,3 +29,15 @@ test('two strangers struck and floored make a star; knocks during a pursuit add 
  for(let i=0;i<12;i++)p.report('crash',me);assert.equal(p.stars,1)
  const q=new Police(world);q.report('crash',me);q.report('crash',me);assert.equal(q.stars,0);q.report('crash',me);assert.equal(q.stars,1)
 })
+test('one driver dragged out of a car brings the police; a car taken quietly does not',()=>{
+ const me={x:0,y:0,z:0,yaw:0,speed:0,driving:false},a=new Police(world),b=new Police(world)
+ a.report('jack',me);assert.equal(a.stars,1);b.report('theft',me);assert.equal(b.stars,0)
+})
+test('a unit left far behind hands over instead of trailing along, a near one stays',()=>{
+ const run=(gap,mercy=0)=>{
+  const p=new Police(world),me={x:0,y:0,z:0,yaw:0,speed:16,driving:true};p.mercy=mercy;p.want(2,me);const c=make(me,0,-gap);p.cars.push(c)
+  let t=0;for(;t<14&&p.cars.includes(c)&&!c.gone;t+=1/30){me.z+=16/30;c.z=me.z-gap;p.hidden=0;p.step(1/30,me,0)}
+  return t
+ }
+ const far=run(130);assert.ok(far>6&&far<9,'far '+far);assert.ok(run(50)>13.9);assert.ok(run(130,1)>12)
+})

@@ -465,7 +465,44 @@ function sideShop(f:Face,rooms:Rooms,x:number,w:number,i:number){
       f.part('paint',u,2.64,1.12,w/n,.17,.02,tone)
     }
   }
+  const mark={zh:s.zh,pt:s.pt,ink:s.ink}
+  if(i%3!==1){
+    // The same name on a box over the pavement, for whoever comes along it.
+    const u=turn>0?l+.3:r-.3,y=4.62+.16*(i%2),b=f.basis(u,1.18,Math.PI/2),long=1.55
+    f.part('enamel',u,y,1.18,.17,.5,long,s.sign)
+    for(const e of [y+.27,y-.27])f.part('metal',u,e,1.18,.2,.04,long+.04,tint(s.sign,.5))
+    for(const e of [.5,1.7])f.part('metal',u,y+.42,e,.035,.34,.035,0x5a5d5c)
+    f.part('metal',u,y+.58,1.05,.045,.045,2,0x5a5d5c)
+    b.glyph(0,y,.092,long-.1,.45,mark);f.basis(u,1.18,-Math.PI/2).glyph(0,y,.092,long-.1,.45,mark)
+  }
+  wares(f,s.room,i,m,(b-a)*.5)
   f.contact(l,r,ground+.005,-.006,.62)
+}
+/** What is put out on the pavement in the morning, close under the window. */
+function wares(f:Face,room:Room,i:number,x:number,half:number){
+  const at=x+(i%2?-1:1)*half*.45,floor=.02
+  if(room==='cafe'||room==='gallery'){
+    // Crates in two steps, each heaped with one colour.
+    for(let k=0;k<3;k++)for(let j=0;j<2;j++){
+      const u=at+(k-1)*.56,y=floor+.2+j*.26,d=.72-j*.3
+      f.part('paint',u,y,d,.5,.2,.32,0x9a7a50,45)
+      f.part('stone',u,y+.12,d,.43,.09,.26,[0xd9822b,0xb8332c,0x6f9a3a,0xe0c04a,0x8a5a9a,0xd4a06a][(k*2+j+i)%6]!,45)
+    }
+    f.obstacle(at,.56,1.72,.66,.6)
+  }else if(room==='dining'){
+    // A board with the dishes of the day, and stools stacked by the door.
+    const board=f.basis(at,.62,i%2?.5:-.5)
+    for(const s of [-1,1])board.part('paint',0,.5,s*.14,.56,.92,.03,0x2b302c,45,0,s*.2)
+    for(let k=0;k<4;k++)board.part('paint',-.04+.03*(k%2),.72-k*.14,.19+.02*k,.34-.05*(k%3),.035,.012,k?0xe9e4d2:0xe2b84c,24,0,.2)
+    for(let k=0;k<4;k++)f.part('disc',at+.75,.3+k*.1,.42,.32,.07,.32,k%2?0xc0392b:0xb5332a,45)
+    f.obstacle(at,.62,.62,.42,.95);f.obstacle(at+.75,.42,.32,.32,.66)
+  }else if(room==='tailor'){
+    // A rail of clothes on wheels.
+    for(const s of [-1,1])f.part('metal',at+s*.6,.72,.6,.03,1.42,.03,0x8b8f8f,45)
+    f.part('metal',at,1.42,.6,1.23,.03,.03,0x8b8f8f,45)
+    for(let k=0;k<9;k++)f.part('paint',at-.5+k*.125,1.0,.6,.05,.74-.08*(k%3),.42,[0x2f4f6f,0xb9b1a0,0x7c2f35,0xe5e0d2,0x3d5a45,0x9a7f55,0x262a30][(k+i)%7]!,45)
+    f.obstacle(at,.6,1.26,.44,1.42)
+  }
 }
 /** Service doors continue around the other three sides. Both front corners have a glass return. */
 export function returnShops(f:Face,westSide:boolean,eastSide:boolean,rooms?:Rooms,from=0){

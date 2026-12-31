@@ -6,9 +6,9 @@ import type {Traffic} from './traffic.ts'
 export type Suspect=Position&{y:number;yaw:number;speed:number;driving:boolean;
   /** At the wheel of a car that will hardly go any more. */
   limping?:boolean}
-export type Offence='theft'|'assault'|'knockdown'|'officer'|'blow'|'crash'
+export type Offence='theft'|'jack'|'assault'|'knockdown'|'officer'|'blow'|'crash'
 /** Heat for each offence seen on the street. A full point is a star. */
-export const heat:Record<Offence,number>={theft:.55,assault:.55,knockdown:1,officer:1,blow:.16,crash:.36}
+export const heat:Record<Offence,number>={theft:.55,jack:1,assault:.55,knockdown:1,officer:1,blow:.16,crash:.36}
 export type World=Pick<Orders,'open'|'clear'|'damage'|'ram'>&{traffic:Traffic|undefined;floor(x:number,z:number):number}
 type Officer={who:Actor;car:Patrol}
 /** Nearest a unit has come to somebody standing still, and seconds without

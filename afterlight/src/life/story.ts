@@ -7,6 +7,7 @@ import {wrap,type Walker} from '../sim/walk.ts'
 import {walkFloor,type Walk} from '../world/walks.ts'
 import {clamp,type Point,type Position} from '../world/types.ts'
 import {MissionView} from '../ui/mission.ts'
+import {Snatch} from './snatch.ts'
 import {Actor} from './actor.ts'
 import {Getaway} from './getaway.ts'
 import type {DamageImpact} from './encounters.ts'
@@ -107,7 +108,8 @@ export class Story{
     }
     const foe=this.gang.find(g=>g.id===hit.id),officer=this.police.officers.find(o=>o.who.id===hit.id)
     if(foe){
-      for(const g of this.gang)if(!g.beaten)g.errand='hunt'
+      if(foe===this.snatch.who){this.snatch.release();this.view.say([['阿澄','多謝！小心呀！']])}
+      for(const g of this.gang)if(!g.beaten&&g!==this.snatch.who)g.errand='hunt'
       if(hit.down){foe.beaten=true;foe.errand='leave';if(this.mission.stage.id==='boss')this.drop(foe)}
     }else if(officer){
       if(hit.down)officer.who.beaten=true
@@ -119,7 +121,19 @@ export class Story{
       if(hit.down)this.offend('assault')
     }
   }
+  private hands=0
+  /** Both his hands on her arm, for as long as he has hold of her. */
+  private grab(dt:number){
+    const {who,friend,held}=this.snatch,{life}=this.game
+    if(!held||!who||!friend){if(this.hands){this.hands=0;life.reach=undefined}return}
+    this.hands=Math.min(1,this.hands+dt*3)
+    const d=Math.hypot(who.x-friend.x,who.z-friend.z)||1,x=(who.x-friend.x)/d,z=(who.z-friend.z)/d,s=Math.sin(friend.yaw)*.05,c=Math.cos(friend.yaw)*.05
+    const at=life.reach?.id===who.id?life.reach:life.reach={id:who.id,weight:0,left:new Vector3(),right:new Vector3()}
+    at.weight=this.hands;at.left.set(friend.x+x*.2+s,friend.y+1.2,friend.z+z*.2+c);at.right.set(friend.x+x*.2-s,friend.y+1.02,friend.z+z*.2-c)
+  }
   private readonly struck=new Set<number>()
+  /** One of the last three takes 阿澄 away while the others hold the player up. */
+  private readonly snatch=new Snatch()
   /** The parcel flies out of the last man's hands, away from the blow. */
   private drop(foe:Actor){
     const p=this.game.player,yaw=Math.atan2(foe.x-p.x,foe.z-p.z)
@@ -232,7 +246,9 @@ export class Story{
     // Nobody steps out in front of a car that is still moving.
     if(this.waiting&&(!me.driving||Math.abs(me.speed)<1.5))this.boss()
     if(goal==='fight'&&!this.lull){
-      for(const g of this.gang)if(!g.beaten&&Math.hypot(g.x-me.x,g.z-me.z)<(me.driving?9:22))g.errand='hunt'
+      if(mission.stage.id==='guard'&&this.friend&&this.gang.some(g=>!g.beaten&&Math.hypot(g.x-me.x,g.z-me.z)<(me.driving?14:22))&&
+        this.snatch.begin(this.gang,this.friend,me,this.room))this.view.say([['阿澄','阿朗！佢拉住我呀！']])
+      for(const g of this.gang)if(!g.beaten&&g!==this.snatch.who&&Math.hypot(g.x-me.x,g.z-me.z)<(me.driving?9:22))g.errand='hunt'
       this.pressOn(this.gang)
     }
     if(goal==='stop')this.runner.step(dt,me)
@@ -250,7 +266,9 @@ export class Story{
       this.worn=d;mission.damage=Math.min(1,this.wear)
     }else this.worn=0
     const bagNear=!!this.bagAt&&!me.driving&&Math.hypot(this.bagAt.x-me.x,this.bagAt.z-me.z)<(insideVehicle(this.bagAt,this.game.life.vehicles(),.3)?2.9:2.2)
-    const done=mission.step(dt,{...me,met:this.met,rivals:this.gang.filter(g=>!g.beaten).length+(this.waiting?1:0),bag:bagNear,
+    const taken=mission.status==='running'&&this.snatch.step()
+    this.grab(dt)
+    const done=mission.step(dt,{...me,taken,met:this.met,rivals:this.gang.filter(g=>!g.beaten).length+(this.waiting?1:0),bag:bagNear,
       stars:police.stars,busted:police.busted,beaten:this.fell,
       stopped:this.runner.stopped,lost:this.runner.lost,swapped:!!game.drive&&game.drive!==this.hot})
     if(done){
@@ -375,6 +393,7 @@ export class Story{
     const sim=this.game.life.traffic
     this.police.clear()
     this.runner.clear()
+    this.snatch.reset()
     if(sim)for(const g of this.gang)sim.take(g)
     this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.waiting=false;this.staged=-1;this.ended=false;this.worn=0;this.hot=this.other=undefined
     this.game.play.surrendered=this.game.life.reach=undefined;this.game.play.cuffed=0
@@ -452,7 +471,7 @@ export class Story{
     if(s.goal==='pickup')return this.bagAt&&{...this.bagAt,y:this.bagAt.y+.7}
     if(s.goal==='meet'&&this.friend)return {x:this.friend.x,y:this.friend.y+2.15,z:this.friend.z}
     if(s.goal==='fight'){
-      const foe=this.gang.find(g=>!g.beaten)
+      const foe=this.snatch.who??this.gang.find(g=>!g.beaten)
       return foe&&{x:foe.x,y:foe.y+2.1,z:foe.z}
     }
     return s.at&&{x:s.at.x,y:(walkFloor(s.at.x,s.at.z)??0)+2.6,z:s.at.z}
@@ -464,7 +483,7 @@ export class Story{
   draw(dt:number,camera:Camera,age:number){
     this.view.tick(dt)
     const {mission,police}=this,t=this.target,me=this.me,metres=t?Math.hypot(t.x-me.x,t.z-me.z):undefined
-    const task=this.rest||mission.status==='passed'?'':police.stars&&mission.stage.goal==='deliver'?'先甩開警察，再去碼頭':police.stars&&mission.stage.id==='back'?'先甩開警察，再去搵阿澄':mission.stage.task
+    const task=this.rest||mission.status==='passed'?'':police.stars&&mission.stage.goal==='deliver'?'先甩開警察，再去碼頭':police.stars&&mission.stage.id==='back'?'先甩開警察，再去搵阿澄':this.snatch.held?'阿澄俾人拉走緊，快啲打到佢放手':mission.stage.task
     this.view.show(task||police.stars?{task,metres:mission.stage.goal==='lose'?undefined:metres,stars:police.stars,lost:!police.seen,grip:police.grip,cooling:police.cooling,
       left:mission.status==='running'&&mission.stage.goal==='deliver'?mission.left:undefined}:undefined)
     this.view.point(t,camera,metres,this.mission.stage.goal==='fight')

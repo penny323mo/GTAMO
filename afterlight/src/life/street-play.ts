@@ -719,7 +719,8 @@ export class StreetPlay{
       if(car){
         this.fleet!.parkTransferred(car)
         this.pull.reset()
-        this.life.onOffence?.('theft')
+        // The driver is left standing in the road, with a telephone.
+        this.life.onOffence?.('jack')
         if(this.jacking)this.jacking.pulled=true
         else this.message('司機已離開，行近車門可以搶車。')
       }else if(!this.life.pulling){
