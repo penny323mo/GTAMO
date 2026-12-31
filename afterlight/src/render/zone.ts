@@ -273,7 +273,7 @@ function makeStreet(source:View,kernel:RoadKernel,materials:Surfaces,roma:Zone['
 function makeBlock(source:View,view:View,roma:Zone['roma'],waterfront?:Waterfront){
   const {buildings,roads}=source.district
   const ordinary=waterfront?buildings.filter(b=>!waterfront.claimed.has(b.id)):roma?.ordinary??buildings
-  const block=createFootprintBlock(ordinary,roads,{x:view.x,z:view.z},waterfront?.customFronts)
+  const block=createFootprintBlock(ordinary,roads,{x:view.x,z:view.z},waterfront?.customFronts,true)
   // Keep the three tower parcels with their always-mounted facades.
   // The detailed block already supplies its own walls while in range.
   for(const {solid,walls} of waterfront?.homeWalls??[]){

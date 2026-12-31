@@ -6,8 +6,11 @@ import {
   BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardMaterial,
   ShapeUtils, Vector2,
 } from 'three';
-import { Batch, ComponentPool, balcony, condenser, emitArcade, sample, type BuildingCollider, type BuildingPlacement, type Detail, type PackedPart } from './architecture.ts';
-import { SignAtlas, SignFaces, type ShopAnchor } from './shop-signs.ts';
+import {emitFront,emitReturn,signSize} from './shop-fronts.ts';
+import {StockFaces} from './shop-stock.ts';
+import {shopAt,type Shop} from './trades.ts';
+import { Batch, ComponentPool, balcony, bladeSign, condenser, emitArcade, sample, type BuildingCollider, type BuildingPlacement, type Detail, type PackedPart } from './architecture.ts';
+import { SignAtlas, SignFaces, type ShopAnchor, NearSigns } from './shop-signs.ts';
 import { addBowl, lakeShell } from '../roma/lake-pavilions.ts';
 import { FacadeSheets } from './facade-surface.ts';
 
@@ -385,7 +388,7 @@ export function facadeStyle(source:MappedBuilding,solid:MappedCollider){
   return {civic,color};
 }
 
-function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollider[], roads: RoadEdge[], trade = true): Parcel {
+function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollider[], roads: RoadEdge[], trade = true, varied = false): Parcel {
   const roof = solid.points;
   const support=roofSupport(roof,solid);
   const deck=solid.height-(support?1.92:0);
@@ -426,7 +429,9 @@ function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollid
       cuts.push(cut);
       const [ox,oz] = at(face,(l+r)/2,-4);
       const style = (['tenement','arcade','modern','tenement','pastel'] as const)[seed%5]!;
+      const size = signSize(r-l);
       face.shop = {x:ox,z:oz,yaw,depth:8,width:r-l,height:solid.height,seed,style};
+      if (varied) face.shop.shop = Object.assign(shopAt(ox,oz),{wide:size.w/size.h});
       shops.push(face.shop);
       ring.push(...cut);
     }
@@ -573,9 +578,17 @@ function facadeDetails(parcel: Parcel, f: Face, b: Batch, detail: Detail) {
       }
     }
   }
-  if (f.shop && f.shop.seed%3===0 && f.shop.style !== 'pastel') outdoorAwning(b,f.shop);
+  if (f.shop && !kit(f.shop) && f.shop.seed%3===0 && f.shop.style !== 'pastel') outdoorAwning(b,f.shop);
 }
 
+/** Both ends of a shop's wall that the recess leaves standing. */
+function returns(face: Face, b: Batch, detail: Detail, stock?: StockFaces) {
+  const shop = face.shop!, u = (shop.x-face.x)*face.c-(shop.z-face.z)*face.s;
+  emitReturn(face,-face.width/2,u-shop.width/2,b,detail,stock);
+  emitReturn({...face,seed:face.seed>>>3},u+shop.width/2,face.width/2,b,detail,stock);
+}
+type Shopfront = BuildingPlacement & {shop: Shop};
+const kit = (p: BuildingPlacement): p is Shopfront => p.shop?.look !== undefined;
 type Panel = {parcel: Parcel; face: Face};
 const cellMetres = 24;
 class DetailCell {
@@ -590,12 +603,16 @@ class DetailCell {
     this.z = (iz+0.5)*cellMetres;
   }
 
-  prepare(signs: SignFaces, colliders: MappedCollider[], shops: ShopAnchor[]) {
+  prepare(signs: SignFaces, stock: StockFaces, colliders: MappedCollider[], shops: ShopAnchor[]) {
     const low = new Batch();
     for (const {parcel,face} of this.panels) {
       if (!face.shop) continue;
       const columns: BuildingCollider[] = [];
-      emitArcade(face.shop,low,2,signs,columns,shops);
+      if (kit(face.shop)) {
+        emitFront(face.shop,low,2,signs,stock,columns,shops);
+        bladeSign(face.shop,low,2,signs);
+        returns(face,low,2,stock);
+      } else emitArcade(face.shop,low,2,signs,columns,shops);
       for(const column of columns) {
         colliders.push({...column,id:parcel.solid.id,points:boxRing(column),base:0,mappedBase:0,
           height:shopHeight,heightSource:'estimated'});
@@ -614,7 +631,11 @@ class DetailCell {
       const batch = new Batch();
       for (const {face,parcel} of this.panels) {
         facadeDetails(parcel, face, batch, desired);
-        if (face.shop) emitArcade(face.shop,batch,desired,undefined);
+        if (face.shop && kit(face.shop)) {
+          emitFront(face.shop,batch,desired);
+          bladeSign(face.shop,batch,desired);
+          returns(face,batch,desired);
+        } else if (face.shop) emitArcade(face.shop,batch,desired,undefined);
       }
       this.ranges[desired] = batch.pack();
     }
@@ -649,11 +670,13 @@ class FootprintBlock extends Group {
   private readonly pool = new ComponentPool();
   private permanent: PackedPart[] = [];
   private readonly cells: DetailCell[] = [];
+  private stocked = false;
+  private nearSigns?: NearSigns;
   private lastX = Infinity;
   private lastY = Infinity;
   private lastZ = Infinity;
 
-  constructor(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera, customFronts?: ReadonlySet<number>) {
+  constructor(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera, customFronts?: ReadonlySet<number>, varied = false) {
     super();
     this.solids = buildings.map(normalize);
     findPodiums(this.solids);
@@ -661,14 +684,14 @@ class FootprintBlock extends Group {
     const original = this.solids.map(s => ({...s}));
     const streets = roadEdges(roads);
     const parcels = this.solids.map((solid,i) => layout(buildings[i]!,solid,original,streets,
-      !(customFronts?.has(solid.id) && lakeShell(buildings[i]!) === 'bowl')));
-    this.atlas = new SignAtlas(parcels.flatMap(p => p.shops));
+      !(customFronts?.has(solid.id) && lakeShell(buildings[i]!) === 'bowl'), varied));
+    this.atlas = new SignAtlas(parcels.flatMap(p => p.shops), varied ? 0.375 : 1);
     if (!this.solids.length) return;
     const envelope = new Envelope();
     const sheets = new FacadeSheets();
     const cells = new Map<string,DetailCell>();
     const roofs = new Batch();
-    const signs = new SignFaces(this.atlas);
+    const signs = new SignFaces(this.atlas), stock = new StockFaces();
     for (const parcel of parcels) {
       const {solid,roof,shops} = parcel;
       // Keep this podium in the support pass and collision map. The resident
@@ -708,14 +731,21 @@ class FootprintBlock extends Group {
       this.lights.push({material:facade.material,base:0.028,power:1.17});
     }
     for (const cell of cells.values()) {
-      cell.prepare(signs,this.colliders,this.shops);
+      cell.prepare(signs,stock,this.colliders,this.shops);
       this.cells.push(cell);
+    }
+    const goods = stock.mesh();
+    if (goods) {
+      this.stocked = true;
+      this.add(goods);
+      this.lights.push({material:goods.material,power:1.05,base:0.2});
     }
     this.add(this.pool);
     const labels = signs.mesh();
     if (labels) {
       this.add(labels);
       this.lights.push({material:labels.material, power:1.72,base:0.28});
+      if (varied) this.add(this.nearSigns = new NearSigns(signs.boards));
     }
     this.update(camera ?? {x:this.solids[0]!.x,z:this.solids[0]!.z},0);
   }
@@ -732,16 +762,20 @@ class FootprintBlock extends Group {
     }
     const night = Number.isFinite(night01) ? Math.min(1,Math.max(0,night01)) : 0;
     this.pool.setNight(night);
+    this.nearSigns?.update(camera, night);
     for (const lamp of this.lights) lamp.material.emissiveIntensity = (lamp.base ?? 0) + lamp.power * night;
   }
 
   dispose() {
+    this.nearSigns?.release();
+    this.nearSigns = undefined;
     this.traverse(object => {
       if (!(object instanceof Mesh)) return;
       object.geometry.dispose();
       object.material.dispose();
       if (object instanceof InstancedMesh) object.dispose();
     });
+    if (this.stocked) {this.stocked = false;StockFaces.release();}
     this.pool.release();
     this.permanent.length=0;
     this.cells.length = 0;
@@ -751,6 +785,6 @@ class FootprintBlock extends Group {
   }
 }
 
-export function createFootprintBlock(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera, customFronts?: ReadonlySet<number>) {
-  return new FootprintBlock(buildings, roads, camera, customFronts);
+export function createFootprintBlock(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera, customFronts?: ReadonlySet<number>, varied = false) {
+  return new FootprintBlock(buildings, roads, camera, customFronts, varied);
 }

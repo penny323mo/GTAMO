@@ -1,0 +1,34 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {shopAt,variety} from '../src/city/trades.ts'
+import {Batch} from '../src/city/architecture.ts'
+import {emitFront,emitReturn} from '../src/city/shop-fronts.ts'
+import {StockFaces} from '../src/city/shop-stock.ts'
+import {createFootprintBlock} from '../src/city/footprint.ts'
+test('no shop name comes back within 120 metres, and a place keeps its shop',()=>{
+ assert.ok(variety>1500)
+ const at=[];for(let x=0;x<420;x+=7)for(let z=0;z<420;z+=7)at.push([x-300,z+90,shopAt(x-300,z+90).zh])
+ const seen=new Map()
+ for(const [x,z,n] of at){for(const [a,b] of seen.get(n)??[])assert.ok(Math.hypot(a-x,b-z)>120,n);seen.set(n,[...(seen.get(n)??[]),[x,z]])}
+ assert.ok(seen.size>1000);assert.deepEqual(shopAt(14.2,42),shopAt(14.3,42.1))
+ assert.ok(at.slice(0,60).every((s,i,l)=>!i||s[2].slice(0,2)!==l[i-1][2].slice(0,2)))
+})
+test('made-up numbers cannot be dialled in Macau and every way of trading occurs',()=>{
+ const all=Array.from({length:900},(_,i)=>shopAt(i*3.5,i*17.5))
+ assert.ok(all.every(s=>/^0\d{3} \d{4}$/.test(s.tel)))
+ assert.deepEqual([...new Set(all.map(s=>s.front))].sort(),['arcade','glazed','open','shut']);assert.equal(new Set(all.map(s=>s.look)).size,14)
+})
+test('a shop has depth behind the glass, closes its front to walkers and gets lighter with distance',()=>{
+ for(let i=0;i<60;i++){
+  const shop=shopAt(i*3.5,0),p={x:0,z:0,yaw:0,width:5+i%8,depth:8,height:20,seed:i*977+3,shop},walls=[],stock=new StockFaces()
+  const size=d=>{const b=new Batch();emitFront(p,b,d,undefined,d===2?stock:undefined,d===2?walls:undefined,[]);const parts=b.pack();for(const q of parts)assert.ok(q.matrices.every(Number.isFinite));return parts.reduce((n,q)=>n+q.colors.length/3,0)}
+  const near=size(0),mid=size(1),far=size(2);assert.ok(near>=mid&&mid>=far&&far<24,`${near} ${mid} ${far}`);assert.ok(near<190,String(near))
+  assert.ok(stock.count>=(shop.front==='shut'?1:3))
+  if(shop.front!=='arcade')assert.ok(walls.some(w=>w.width>=p.width-.01&&w.z>3.2))
+ }
+ const b=new Batch();emitReturn({x:0,z:0,yaw:0,seed:5},-3,3,b,0,new StockFaces());assert.ok(b.pack().length)
+})
+test('shops along one mapped block all differ',()=>{
+ const ring=[[0,0],[0,18],[90,18],[90,0]],block=createFootprintBlock([{id:77,kind:'commercial',height:24,points:[...ring,ring[0]]}],[{id:1,kind:'residential',width:8,points:[[-20,26],[120,26]],nodes:[1,2],layer:0}],{x:40,y:2,z:24},undefined,true)
+ assert.ok(block.shops.length>=4,String(block.shops.length));assert.equal(new Set(block.shops.map(s=>s.zh)).size,block.shops.length);block.update({x:0,y:2,z:30},1);block.dispose()
+})

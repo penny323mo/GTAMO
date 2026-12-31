@@ -28,9 +28,9 @@ export interface BuildingCollider {
 export type Detail = 0 | 1 | 2;
 type Viewpoint = { x: number; y?: number; z: number };
 
-type Surface = 'masonry' | 'iron' | 'glass' | 'arch' | 'farArch' | 'fan' | 'warm' | 'cool' | 'reveal' | 'leaf' | 'drum';
+type Surface = 'masonry' | 'iron' | 'glass' | 'arch' | 'farArch' | 'fan' | 'warm' | 'cool' | 'reveal' | 'leaf' | 'drum' | 'pane';
 const finishes: Record<Surface, [roughness: number, metalness: number]> = {
-  drum: [0.49,0.32], reveal: [0.71, 0.06], leaf: [0.9, 0.01],
+  pane: [0.06, 0.1], drum: [0.49,0.32], reveal: [0.71, 0.06], leaf: [0.9, 0.01],
   warm: [0.26, 0.1], cool: [0.23, 0.13],
   masonry: [0.89, 0.025], iron: [0.41, 0.47], glass: [0.20, 0.16], arch: [0.84, 0.025], farArch: [0.84, 0.025], fan: [0.6, 0.28],
 };
@@ -82,10 +82,12 @@ function partMesh(surface: Surface, count: number) {
     material.emissive.setHex(surface === 'warm' ? 0xffb46b : 0x9bd6ef);
     material.emissiveIntensity = 0;
   }
+  // Shop glass: seen through, with the sky and lamps still glancing off it.
+  if (surface === 'pane') { material.transparent = true; material.opacity = 0.1; material.depthWrite = false; }
   const mesh = new InstancedMesh(partGeometry(surface),material,count);
   mesh.name = surface;
   mesh.castShadow = surface === 'masonry' || surface === 'arch' || surface === 'farArch';
-  mesh.receiveShadow = true;
+  mesh.receiveShadow = surface !== 'pane';
   return mesh;
 }
 
@@ -451,7 +453,15 @@ function shopFront(p: BuildingPlacement, b: Batch, signs: SignFaces | undefined,
         length, 0.069, 0.074, 0xffcf88, light);
     }
   }
-  if (p.height < 7.8) return;
+  bladeSign(p, b, detail, signs, accent, rail, lower, light);
+}
+
+/** Double-sided cabinet over the pavement. */
+export function bladeSign(p: BuildingPlacement, b: Batch, detail: Detail, signs?: SignFaces,
+    accent = 0x2c3336, rail = 0x3f474a, lower = 4.25, light: 'warm' | 'cool' = 'warm') {
+  b.place(p);
+  const w = p.width, front = p.depth / 2, style = p.style;
+  if (p.height < 7.8 || p.shop?.look !== undefined && p.seed % 5 === 0) return;
   // Cantilevered, double-sided sign cabinets are encountered side-on by passers-by.
   const sx = (p.seed % 2 ? -1 : 1) * (w / 2 - 0.48);
   const sy = lower + 1.49;
