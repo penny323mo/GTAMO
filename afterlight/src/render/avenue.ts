@@ -6,6 +6,7 @@ import {mappedWest,westEnd,eastEnd} from '../roma/roma-west-profile.ts'
 import {kerb,KerbSteps} from './kerb-step.ts'
 import {Carriageways,PavementEdge,pavementLift} from './pavement-edge.ts'
 import {wallShade} from './wall-shade.ts'
+import {edging,lawnEdge} from './lawn-edge.ts'
 import {RoadWear,busBays,busStopMarks,clearOf,laneArrows,roadMarks,type Mark} from './road-wear.ts'
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
@@ -205,7 +206,11 @@ export class Avenue extends Group {
     this.pavement?.emit(this,this.sidewalk)
     this.wear.emit(this)
     const edges=this.pavement
-    if(edges&&typeof document!=='undefined'){const band=wallShade(d.buildings,(x,z)=>edges.lift(x,z));if(band)this.add(band)}
+    if(edges&&typeof document!=='undefined'){const band=wallShade(d.buildings,(x,z)=>edges.lift(x,z));if(band)this.add(band)
+      const lawns=d.parks.filter(p=>isLawn(p.id)),inside=lawns.map(landTest),lakes=d.water.map(landTest),deck=new Carriageways([...d.roads,...d.paths as unknown as Road[]].filter(r=>r.width>0)),b=this.view.coverage
+      const turned=lawnEdge(lawns.map(p=>p.points),(x,z)=>edges.lift(x,z)===0&&!deck.covers(x,z)&&walkFloor(x,z)===undefined&&!lakes.some(t=>t(x,z)),
+        (x,z)=>Math.hypot(x-this.view.x,z-this.view.z)<edging.reach||!!b&&x>b.west&&x<b.east&&z>b.north&&z<b.south,(x,z)=>inside.some(t=>t(x,z)))
+      if(turned)this.add(turned)}
     this.reclaimed=createReclaimedLanes(view,materials)
     if(this.reclaimed)this.add(this.reclaimed)
     this.dressing.finish()
