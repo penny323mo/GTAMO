@@ -88,7 +88,7 @@ export class StreetPlay{
     const take=life.exchange
     const extendedRise=take?.floorRise==='extended'&&take.floorTake===true&&take.floorSupport!==false&&take.floorData===undefined
     const recorded=!!hero.fight
-    if(recorded){this.sound=new StreetSound();this.city=new CitySound(this.sound);life.driversFlee=true;life.momentum=physics;life.crowd=onPhone()?{cars:18,people:56,crossing:6,standing:true}:{cars:26,people:80,crossing:8,standing:true}}
+    if(recorded){this.sound=new StreetSound();this.city=new CitySound(this.sound);life.driversFlee=true;life.momentum=physics;life.crowd=onPhone()?{cars:18,people:56,crossing:6,standing:true}:{cars:26,people:110,crossing:8,standing:true}}
     // At arm's length two people can hit each other across the corner of a
     // bonnet or a low roof. Only something taller than that parts them.
     const over:Pick<Physics,'sight'>={sight:(a,b)=>{

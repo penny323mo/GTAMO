@@ -1915,14 +1915,22 @@ export class Traffic {
     const near=this.footways.map(plan=>({plan,d:this.inSight?nearest(plan,this.focus):Math.hypot(plan.x+plan.ux*plan.length/2-this.focus.x,plan.z+plan.uz*plan.length/2-this.focus.z)}))
       .filter(n=>n.d<reach).map(n=>({...n,lined:this.lined(n.plan)}))
       .sort((a,b)=>(count.get(a.plan.id)??0)*30+a.d-a.lined*50-(count.get(b.plan.id)??0)*30-b.d+b.lined*50)
-    for(let ring=0;ring<(this.room.standing?12:6)&&left>0;ring++)for(const {plan,lined} of near){
+    for(let ring=0;ring<(this.room.standing?18:6)&&left>0;ring++)for(const {plan,lined} of near){
       if(left<=0)return
-      if((count.get(plan.id)??0)>(this.room.standing&&lined<.5?Math.floor(ring/3):ring)||ring>=clamp(Math.round(plan.length/(lined>.5?3:this.room.standing?9:this.inSight?4:6)),1,lined>.5?12:6))continue
-      const id=hash(plan.id,700+ ++this.gathered),at=.04+.92*(hash(id,3)%100)/100
-      const x=plan.x+plan.ux*plan.length*at,z=plan.z+plan.uz*plan.length*at,d=far({x,z})
-      const front=(x-this.focus.x)*Math.sin(ahead)+(z-this.focus.z)*Math.cos(ahead)
-      const hidden=!fresh&&d>18&&d<46&&!!this.inSight&&!this.inSight(x,z)
-      if(d<(fresh?3:front<-.35*d||hidden?18+(this.inSight?0:2):46)||this.residents.some(p=>p.id===id||Math.hypot(p.x-x,p.z-z)<1.7))continue
+      if((count.get(plan.id)??0)>(this.room.standing&&lined<.5?Math.floor(ring/3):ring)||ring>=clamp(Math.round(plan.length/(lined>.5?2:this.room.standing?9:this.inSight?4:6)),1,lined>.5?18:6))continue
+      const id=hash(plan.id,700+ ++this.gathered)
+      // Of a few places along the way, the one nearest the player: a street is
+      // as busy as the stretch somebody is actually looking at.
+      let at=-1,best=Infinity
+      for(let k=0;k<(this.room.standing?4:1);k++){
+        const t=.04+.92*(hash(id,3+k*100)%100)/100
+        const x=plan.x+plan.ux*plan.length*t,z=plan.z+plan.uz*plan.length*t,d=far({x,z})
+        const front=(x-this.focus.x)*Math.sin(ahead)+(z-this.focus.z)*Math.cos(ahead)
+        const hidden=!fresh&&d>18&&d<46&&!!this.inSight&&!this.inSight(x,z)
+        if(d>=best||d<(fresh?3:front<-.35*d||hidden?18+(this.inSight?0:2):46)||this.residents.some(p=>p.id===id||Math.hypot(p.x-x,p.z-z)<1.7))continue
+        at=t;best=d
+      }
+      if(at<0)continue
       if(!spare())return
       if(this.room.standing&&hash(id,41)%10<4&&this.assemble(plan,at,id,spare)){
         count.set(plan.id,(count.get(plan.id)??0)+1);left--

@@ -14,6 +14,7 @@ import {collide,hurt,rocking,type Crash} from './crash.ts'
 import {Wreckage} from './wreckage.ts'
 import {SkidMarks} from './skid-marks.ts'
 import {Patrol} from './patrol.ts'
+import {swallows} from './swallows.ts'
 import type {Offence} from './police.ts'
 import type {CarStyle} from '../actors/car-styles.ts'
 import {createPatrolCar,type PatrolCar} from '../actors/patrol-car.ts'
@@ -738,6 +739,8 @@ export class StreetLife {
       entry.last=time
       entry.steer=c.steer
     }
+    // Someone standing in the road would otherwise look at the inside of a door.
+    model.root.visible=!this.bodies||!swallows(c,camera.position,model.root.visible?.2:.45)
     if(lens){
       const fade=lens.coverage(c)
       if(fade&&!entry.sight)entry.sight=lens.attach(model.root)
