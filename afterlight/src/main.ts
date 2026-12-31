@@ -64,6 +64,7 @@ import {EncounterFraming} from './render/encounter-framing.ts'
 import {vehicleFootprint} from './life/traffic.ts'
 import {StandingCars} from './render/standing-cars.ts'
 import {ChaseCamera} from './render/chase.ts'
+import {WalkLevel} from './render/walk-level.ts'
 import {TalkCamera} from './render/talk-camera.ts'
 import {prepareTreeSight} from './render/tree-sight.ts'
 import {Physics,type Obstacle} from './sim/physics.ts'
@@ -220,7 +221,8 @@ class Game {
   waterfront?:Waterfront
   private parking?:ReadonlySet<Obstacle>
   focus=new Vector3()
-  chase=new ChaseCamera()
+  chase=new ChaseCamera(!lab)
+  private level=new WalkLevel()
   private talkCamera=new TalkCamera()
   framing=new EncounterFraming()
   private standing=new StandingCars()
@@ -595,6 +597,7 @@ class Game {
       // Only guide travel updates an existing checkpoint. A shared initial view is a visit.
       if(!this.firstFrame||!save?.revision)this.session?.arrive(destination.id)
       this.input.yaw=this.player.yaw=destination.yaw;this.input.pitch=destination.pitch
+      this.level.open(lab?1:destination.pitch)
       this.hero.reset();this.chase.reset();this.framing.reset()
       this.pendingWalk=undefined;this.guide?.finish()
       this.input.active=true;this.pause(document.hidden)
@@ -710,7 +713,7 @@ class Game {
         else if(this.drive?.kind==='bike'&&'fight'in this.hero&&!!this.hero.fight&&!this.boarding)this.boarding=new SaddleBoard(this.drive)
         if(!this.drive||!this.boarding?.begin(this.drive,this.hero,this.player,this.view.camera,this.focus))this.boarding=undefined
         if(this.boarding&&swipe&&this.boarding.continueSwipe(this.chase,this.view.camera,this.focus,this.player,
-          swipe,this.hero.root.scale.y,swipe.items))this.chase=new ChaseCamera()
+          swipe,this.hero.root.scale.y,swipe.items))this.chase=new ChaseCamera(!lab)
         if(this.boarding){clearTimeout(noticeTimer);el('toast').hidden=true}
         if(this.drive)this.session?.board(this.drive,this.curbSeed)
         else this.session?.cancel()
@@ -778,6 +781,10 @@ class Game {
       const assisted=performance.now()-ctrl.lastLook>720
       if(!lab&&!g&&!this.boarding&&!this.play?.locked&&!this.play?.cameraOpponent&&!this.play?.props.held)
         this.chase.carry(afoot?this.trail(afoot.yaw):ctrl.follow(dt,Math.hypot(this.player.x-x,this.player.z-z)/dt,performance.now()-ctrl.lastLook))
+      if(!lab){
+        const rise=this.level.step(dt,Math.hypot(this.player.x-x,this.player.z-z)/dt,ctrl.pitch,performance.now()-ctrl.lastLook<550)
+        if(rise){ctrl.pitch+=rise;this.chase.carry(0,rise)}
+      }
       const look=assisted&&g?doorLook(this.player,g.car,g.phase==='pull'?g.progress:-1,g.elapsed,ctrl):
         assisted&&this.boarding?this.boarding.look:
         (this.framing.steady=!lab,this.framing.update(dt,this.player,ctrl,this.play?.cameraOpponent,this.view.camera.aspect))

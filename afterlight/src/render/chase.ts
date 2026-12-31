@@ -89,7 +89,7 @@ export class ChaseCamera {
   private lastZ=0
   private lastYaw=0
   /** The view was turned for the player, not by them: this is no drag. */
-  carry(turn:number){this.lastYaw+=turn}
+  carry(turn:number,rise=0){this.lastYaw+=turn;this.lastPitch+=rise}
   private lastPitch=0
   private eye={x:0,y:0,z:0}
   private shoulder={x:0,y:0,z:0}
@@ -111,7 +111,7 @@ export class ChaseCamera {
   reset(){
     this.dragOrigin=undefined
     this.arm=this.drag=this.clearTime=this.angularSpeed=this.descentSpeed=0
-    this.guided=this.closeOrbit=this.safe=this.landingLift=false
+    this.guided=this.closeOrbit=this.safe=this.landingLift=this.snug=false
     this.duelSide=0
   }
 
@@ -326,6 +326,11 @@ export class ChaseCamera {
     this.nudged.copy(camera.position)
   }
   private stuck=0
+  /** With their back to a wall the hero is framed from the chest up, close by.
+   * The full figure would need the lens three metres overhead. */
+  private readonly tight:boolean
+  private snug=false
+  constructor(tight=false){this.tight=tight}
 
   update(camera:PerspectiveCamera,focus:Vector3,p:Target,look:FramedLook,scale:number,items:readonly Obstacle[],elapsed:number,manual=false){
     if(camera.position.equals(this.nudged))camera.position.copy(this.rest)
@@ -430,9 +435,9 @@ export class ChaseCamera {
     // Use the actual eye displacement. An orbit which looks slow in
     // radians can move quickly when the player strafes and the arm grows.
     let pacing=automatic&&!!look.returnTo&&this.arm>=near*1.45
-    let clearance=.135
+    let clearance=.135,cut=false
     const attempt=(yaw:number,pitch:number,arm:number)=>{
-      const q=clamp((arm-near)/(far-near),0,1)
+      const q=cut?1:clamp((arm-near)/(far-near),0,1),from=cut?p.y+.62*height:low
       const shoulder=.39*q
       const y=normal*q+(p.y+.515*height)*(1-q)
       const elevation=Math.atan2(Math.sin(pitch)+.08,Math.cos(pitch))
@@ -444,14 +449,14 @@ export class ChaseCamera {
       if(pacing&&(eye.x-last.x)**2+(eye.y-last.y)**2+(eye.z-last.z)**2>(6.57*dt)**2)return false
       // Endpoints bound the perspective projection of the entire vertical
       // segment, including the extra 3% above nominal standing height.
-      const bottom=arm-(low-y)*dy/arm,top=arm-(high-y)*dy/arm
+      const bottom=arm-(from-y)*dy/arm,top=arm-(high-y)*dy/arm
       if(Math.min(bottom,top)<=camera.near||
          shoulder>.92*tangent*camera.aspect*Math.min(bottom,top)||
-         Math.max(Math.abs(low-y)/bottom,Math.abs(high-y)/top)*range/arm>.92*tangent)return false
+         Math.max(Math.abs(from-y)/bottom,Math.abs(high-y)/top)*range/arm>.92*tangent)return false
       for(const box of this.nearby){
-        if(!this.sees(box,eye,p,p.y,low,high,clearance)||
+        if(!this.sees(box,eye,p,p.y,from,high,clearance)||
           settling&&intersects(box,eye,eye,eye.y,eye.y,Math.max(.18,radius))||
-          next&&intersects(box,eye,next,low,high,radius)||
+          next&&intersects(box,eye,next,from,high,radius)||
           warm&&intersects(box,eye,last,last.y,last.y,radius))return false
       }
       // Sweep the lens, not the player. A tall head below a low branch
@@ -490,6 +495,26 @@ export class ChaseCamera {
       }
       return attempt(yaw,pitch,min)
     }
+    const close=(max:number)=>{
+      cut=true
+      // Straight behind if there is any room, else slide along the wall to the
+      // side it is already on. Never swing faster than an ordinary turn.
+      const held=angle(this.yaw-wanted),first=held<0?-1:1
+      for(let i=0;i<=26;i++)for(const side of i?[first,-first]:[1]){
+        const off=i*.06*side
+        if(warm&&Math.abs(off)>.001&&Math.abs(off-held)>Math.max(turn,.061))continue
+        for(let arm=max;arm>(i?1.2:.95);arm-=.055)
+          if(attempt(wanted+off,tilt,arm)){this.snug=i>0||arm<far-.01;return true}
+      }
+      cut=false
+      return false
+    }
+    // Walk the lens back out from a wall rather than leaping to full length.
+    if(this.snug){
+      pacing=false
+      if(close(Math.min(this.arm+dt*3.2,far)))return
+      this.snug=false
+    }
     // Give a sideways correction priority over a rapid zoom or crane.
     if(automatic){
       if(attempt(wanted,tilt,start))return
@@ -515,6 +540,8 @@ export class ChaseCamera {
     // a waiting period. A tall facade must not trigger a climb.
     if(warm&&manual&&!look.returnTo&&!this.closeOrbit&&
        this.nearby.some(b=>b.high<=p.y+height*1.3&&intersects(b,eye,p,low,high,.135)))this.closeOrbit=true
+    if(this.tight&&!this.closeOrbit&&this.nearby.some(b=>b.high>p.y+2.3&&intersects(b,eye,p,low,high,.135))&&
+      close(Math.min(this.arm||far,far)))return
     // Keep the larger sight corridor where possible. In a narrow space,
     // retain a positive clearance around the body line and the full camera
     // sphere on both passes. Never relax the framing or near-plane checks.
