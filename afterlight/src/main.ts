@@ -725,7 +725,7 @@ class Game {
     const x=a.x,z=a.z
     if(!this.drive){
       const jump=ctrl.take('Space'),locked=this.play?.locked||!!this.exiting
-      const dash=Math.hypot(ctrl.forward,ctrl.right)<.09&&!locked?this.play?.approach:undefined
+      const dash=(this.play?.rushing||Math.hypot(ctrl.forward,ctrl.right)<.09)&&!locked?this.play?.approach:undefined
       const tapped=ctrl.take('ShiftLeft')||ctrl.take('ShiftRight')
       // Fights keep their own footwork, and a closing dash its own speed.
       const pace=lab||locked||dash!==undefined||this.play?.combatFootwork?undefined:

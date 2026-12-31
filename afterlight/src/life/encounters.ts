@@ -120,7 +120,7 @@ class Encounters{
     this.damage=onDamage
     this.sight=physics;this.notice=notice;this.kickScale=kickScale??(()=>1)
   }
-  private clear(a:Vec3,b:Vec3,h=1.17){
+  clear(a:Vec3,b:Vec3,h=1.17){
     if(Math.abs(a.y-b.y)>.76)return false
     const p={x:a.x,y:a.y+h,z:a.z},q={x:b.x,y:b.y+h,z:b.z}
     return this.sight.sight(p,q)+.004>=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)
@@ -276,9 +276,11 @@ class Encounters{
   private hurt(p:Player,n:Person,damage:number,kind:HitKind,point?:Vec3){
     const old=this.others.get(n.id)
     if(old?.hp===0)return
-    if(n.tough&&this.allRound){damage=Math.round(damage*.34);this.taken++}
+    // He reads one blow over and over; a change of blow finds him open.
+    const open=!!n.tough&&this.allRound&&(kind==='kick'||kind==='strike')&&this.habit.fresh
+    if(n.tough&&this.allRound){damage=Math.round(damage*(open?.5:.34));this.taken++}
     const hp=Math.max(0,(old?.hp??health)-damage)
-    const state:ResidentState={who:n,hp,hostile:hp>0&&distance(p,n)<=4.8,hurt:0,stun:damage>=22?24:17,
+    const state:ResidentState={who:n,hp,hostile:hp>0&&distance(p,n)<=4.8,hurt:0,stun:open?24:damage>=22?24:17,
       quiet:0,yaw:bearing(n,p),apart:0,wait:0,
       bodyHook:kind==='strike'&&this.move?.bodyHook,
       recoil:kind==='throw'?undefined:kind==='counter'||this.move?.offhand?-1:1}
@@ -463,7 +465,7 @@ class Encounters{
   }
   /** Blows the ringleader has taken without an answer. */
   private taken=0
-  private habit:{kind?:'strike'|'kick';run:number;left:number}={run:0,left:0}
+  private habit:{kind?:'strike'|'kick';run:number;left:number;/** This blow is a change from the last. */fresh?:boolean}={run:0,left:0}
   /** An opponent who has seen the same blow several times running stops the next one
    * and answers it. A change of attack, or catching them mid-swing, gets through. */
   /** The way the hero is thrown back by a blow that was read, once. */
@@ -471,7 +473,7 @@ class Encounters{
   private parried(p:Player,n:Person,kind:'strike'|'kick'){
     if(!this.allRound)return false
     const h=this.habit,q=this.others.get(n.id)
-    h.run=h.kind===kind&&h.left>0?h.run+1:1;h.kind=kind;h.left=150
+    h.fresh=!!h.kind&&h.kind!==kind&&h.left>0;h.run=h.kind===kind&&h.left>0?h.run+1:1;h.kind=kind;h.left=150
     // He does not stand still for a whole combination.
     const shrug=!!n.tough&&this.taken>=3
     if(!q?.hostile||q.hp===0||!shrug&&h.run<=(n.tough?2:3)||q.reply&&q.reply.age>=17)return false

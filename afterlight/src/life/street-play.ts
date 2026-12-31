@@ -17,6 +17,7 @@ import type {Motor} from '../sim/motor.ts'
 import {approach,wrap,type Walker} from '../sim/walk.ts'
 import type {Physics} from '../sim/physics.ts'
 import {stickHeading,type Controls} from '../ui/input.ts'
+import {RunIn} from './run-in.ts'
 import {walkFloor} from '../world/walks.ts'
 import {createEncounters,type DamageImpact,type EncounterInput} from './encounters.ts'
 import {handsBehind,raiseHands} from '../actors/surrender.ts'
@@ -62,8 +63,13 @@ export class StreetPlay{
   private thrown=0
   private jacking?:Jacking
   private chaseCar=false
+  private readonly runIn=new RunIn<{id:number;x:number;y:number;z:number;visible:boolean}>()
+  /** Running in to strike, whether or not the stick is held. */
+  get rushing(){return !!this.runIn.who}
   /** Heading of the run towards a stopped car. The player's own stick wins. */
   get approach(){
+    const rush=this.runIn.heading(this.player)
+    if(rush!==undefined)return rush
     const c=this.jacking?.car,p=this.player
     if(!this.chaseCar||!c||this.life.pulling)return
     if(c.kind==='bike')return Math.atan2(c.x-p.x,c.z-p.z)
@@ -509,6 +515,7 @@ export class StreetPlay{
     const punch=keys.take('KeyF'),kick=keys.take('KeyG'),dodge=keys.take('KeyC')
     this.command={}
     this.view=keys.yaw
+    if(drive||use||this.surrendered!==undefined||this.life.pulling||p.action==='jump'||p.action==='vault')this.runIn.drop()
     this.strolling=Math.hypot(keys.forward,keys.right)>=.09
     this.selected=undefined;this.life.aimedAt=undefined
     if(disembarking)return drive
@@ -599,7 +606,10 @@ export class StreetPlay{
           if(!this.encounters.hud.locked)this.message(this.life.hailing?'行近停低咗嘅車門。':'行近車門、街坊或可執起嘅物件。')
       }
     }else if(!this.props.held){
-      this.command={punch,kick,dodge,guard:keys.down('KeyQ')}
+      const rush=this.rush(keys,punch,kick,dodge)
+      if(rush==='run')return
+      this.command={punch:punch||rush==='strike'&&!this.runIn.kick,kick:kick||rush==='strike'&&this.runIn.kick,dodge,guard:keys.down('KeyQ')}
+      if(rush==='strike'){this.command.attackYaw=this.command.yaw=this.struckYaw;p.braceStrike(this.struckYaw);return}
       if(!dodge&&(punch||kick))this.command.attackYaw=attackYaw??stickHeading(keys)??
         this.encounters.approachYaw(this.player,this.people,lift,kick)
       if(this.command.attackYaw!==undefined&&!this.encounters.hud.locked)
@@ -607,6 +617,21 @@ export class StreetPlay{
       const bearing=this.guardLine(keys,this.command)
       this.command.yaw=this.command.attackYaw??this.cover()??bearing??this.facing(keys.yaw,this.command)
     }
+  }
+  private struckYaw=0
+  /** A press thrown a few steps short of an opponent runs in on him first. */
+  private rush(keys:Keys,punch:boolean,kick:boolean,dodge:boolean){
+    const e=this.encounters,r=this.runIn,p=this.player,stick=stickHeading(keys)
+    if(!this.hero.fight)return
+    const stop=dodge||keys.down('KeyQ')||e.hud.locked
+    if(!r.who){
+      if(!(punch||kick)||stop||!e.hud.hostiles||
+        !r.begin(p,e.opponents(),kick&&!punch,keys.attackYaw??stick,n=>e.clear(p,n)))return
+      return 'run'
+    }
+    this.struckYaw=r.heading(p)??p.yaw
+    if(punch||kick)r.kick=kick&&!punch
+    return r.step(p,this.frame,stick,stop)
   }
   /** One press carries on until the player sits at the wheel: the car brakes,
    * the driver is pulled out, then the free seat is taken. */

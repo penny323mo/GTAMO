@@ -28,7 +28,10 @@ function brawl(t){
  const tick=(...tap)=>{
   for(const k of tap)pressed.add(k)
   if(!f.mortal)play.encounters.hud.hp=100
-  play.input(keys);play.advance(1/60,undefined,people);play.pose(1/60,hero.root)
+  play.input(keys)
+  // As in the game, whose legs carry a run-in.
+  if(play.rushing&&!play.locked)player.step({yaw:play.approach,forward:1,right:0,run:true},1/60)
+  play.advance(1/60,undefined,people);play.pose(1/60,hero.root)
  }
  for(const n of people)play.encounters.provoke(player,n)
  t.after(()=>{play.dispose();hero.dispose();parked.dispose();world.dispose()})
@@ -73,11 +76,12 @@ test('a held guard stops blows from beside and behind, wherever the camera looks
 })
 
 /** Fight on for up to a minute, pressing the next button of a pattern whenever the body is free. */
-function bout(t,rhythm,{men=1,tough=false}={}){
+function bout(t,rhythm,{men=1,tough=false,wait=0}={}){
  const f=brawl(t);f.mortal=true
  for(const n of f.people.splice(men))f.play.encounters.others.delete(n.id)
  for(const n of f.people)n.tough=tough
  const out=new Set();let was=false,next=0,i=0,parries=0,falls=0,last=100,taken=0
+ for(let k=0;k<wait*3;k++)f.tick()
  for(;i<3600;i++){
   const e=f.play.encounters,free=!e.move&&i%4===0
   f.tick(...free?[rhythm[next++%rhythm.length]]:[])
@@ -112,4 +116,9 @@ test('the ringleader outlasts any one of his men by far and answers a long combi
  assert.ok(chief.ticks>man.ticks*2.2,`${chief.ticks} against ${man.ticks}`);assert.ok(chief.ticks>600,'down after '+chief.ticks/60)
  assert.ok(chief.parries>=2);assert.ok(chief.taken>man.taken);assert.ok(mash.falls||mash.ticks>chief.ticks||mash.taken>chief.taken)
  t.diagnostic(JSON.stringify({man,chief,mash}))
+})
+test('against the ringleader a mixed attack pays better than hammering one button, whenever it starts',t=>{
+ const sum=rhythm=>{let ticks=0,taken=0;for(let wait=0;wait<6;wait++){const b=bout(t,rhythm,{tough:true,wait});ticks+=b.ticks/6;taken+=b.taken/6;assert.equal(b.falls,0)}return {ticks,taken}}
+ const mixed=sum(['KeyF','KeyF','KeyG']),mash=sum(['KeyF'])
+ t.diagnostic(JSON.stringify({mixed,mash}));assert.ok(mixed.ticks<mash.ticks*.9&&mixed.ticks>420,JSON.stringify({mixed,mash}))
 })
