@@ -30,3 +30,7 @@ test('losing the friend fails the stage, and only that one',()=>{
  const m=new Mission();m.status='running';m.index=stages.findIndex(s=>s.id==='guard');m.step(.1,facts);assert.equal(m.failure,'taken')
  const n=new Mission();n.status='running';n.index=stages.findIndex(s=>s.id==='brawl');n.step(.1,facts);assert.equal(n.failure,undefined)
 })
+test('after a failure he is slower, so that the second try is easier than the first',()=>{
+ const time=lost=>{const a=scene();a.s.lost=lost;return a.run(120)}
+ const first=time(0),second=time(1),fifth=time(5);assert.ok(second>first*1.15,first+' '+second);assert.ok(fifth>second&&fifth<90,String(fifth))
+})

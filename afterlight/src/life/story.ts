@@ -266,6 +266,7 @@ export class Story{
       this.worn=d;mission.damage=Math.min(1,this.wear)
     }else this.worn=0
     const bagNear=!!this.bagAt&&!me.driving&&Math.hypot(this.bagAt.x-me.x,this.bagAt.z-me.z)<(insideVehicle(this.bagAt,this.game.life.vehicles(),.3)?2.9:2.2)
+    if(mission.stage.id==='meet')this.snatch.lost=0
     const taken=mission.status==='running'&&this.snatch.step()
     this.grab(dt)
     const done=mission.step(dt,{...me,taken,met:this.met,rivals:this.gang.filter(g=>!g.beaten).length+(this.waiting?1:0),bag:bagNear,

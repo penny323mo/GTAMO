@@ -13,6 +13,8 @@ export class Snatch{
   friend?:Actor
   /** Nobody tries it twice. */
   tried=false
+  /** Times the player has lost them already: he pulls more slowly each time. */
+  lost=0
   /** Has hold of them, rather than still on his way. */
   held=false
   private from:Position={x:0,z:0}
@@ -48,7 +50,7 @@ export class Snatch{
     if(!this.held){
       who.goal={x:friend.x,z:friend.z}
       if(gap>1.15)return false
-      this.held=true;who.haste=.85;friend.errand='go';friend.haste=1.15;friend.arrive=.08;friend.partner=who;who.partner=friend
+      this.held=true;who.haste=.85*.8**Math.min(3,this.lost);friend.errand='go';friend.haste=1.15;friend.arrive=.08;friend.partner=who;who.partner=friend
       // Whichever side of him they are on already.
       this.side=Math.sign((friend.x-who.x)*this.way.z-(friend.z-who.z)*this.way.x)||1
     }
@@ -56,7 +58,9 @@ export class Snatch{
     // He never gets ahead of the person he is pulling along.
     who.goal=gap>1.5?{x:who.x,z:who.z}:{x:this.from.x+x*(far+3),z:this.from.z+z*(far+3)}
     friend.goal={x:who.x+z*this.side*.56-x*.12,z:who.z-x*this.side*.56-z*.12}
-    return far>=this.limit
+    if(far<this.limit)return false
+    this.lost++
+    return true
   }
   release(){
     const {who,friend}=this
