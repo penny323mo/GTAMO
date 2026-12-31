@@ -26,6 +26,8 @@ export type Stagehand={
 }
 const rivals=[{x:-554,z:47,yaw:-1.2,variant:2,figure:'dark-shirt'},{x:-551.5,z:48.6,yaw:-1.5,variant:4,figure:'cap'},{x:-555,z:49.6,yaw:-.9,variant:7,figure:'black-tee'}]
 /** On the pavement side of the car waiting at the depot. */
+/** The ringleader's way out: round the square, past the MGM, along the waterfront by Kun Iam and on to the Cultural Centre. */
+export const course=[{x:-712,z:50},{x:-445,z:46},{x:-362,z:140},{x:-300,z:227},{x:-185,z:240},{x:-53,z:157},{x:98,z:156}]
 const getaway={x:-565,z:52.3,yaw:0}
 const spare={meet:{x:-459.9,z:-263.2,yaw:2.47},depot:{x:-565,z:54.3,yaw:-1.57},pier:{x:-146.4,z:44,yaw:0}}
 
@@ -65,6 +67,7 @@ export class Story{
       ram:(car,nx,nz)=>{const d=game.drive;if(d)life.strike(d,car,nx,nz)}
     }
     this.police=new Police(street);this.runner=new Getaway(street)
+    this.runner.course=course
     this.beam=new Mesh(new CylinderGeometry(1.6,1.6,9,28,1,true),
       new MeshBasicMaterial({color:0xffb24a,transparent:true,opacity:.2,blending:AdditiveBlending,depthWrite:false,side:DoubleSide}))
     this.beam.position.y=4.5

@@ -28,6 +28,10 @@ export class Getaway{
   private readonly stood={x:Infinity,z:0}
   /** Where the car last got away from, and for how long it has only shuffled about since. */
   private pen={x:Infinity,z:Infinity,time:0}
+  /** Where he means to go, in order. At the end of it he has nowhere left to run. */
+  course:readonly Position[]=[]
+  private leg=0
+  private get spent(){return this.course.length>0&&this.leg>=this.course.length}
   constructor(world:World){
     this.world=world
     const run=this
@@ -77,7 +81,18 @@ export class Getaway{
     }
     return false
   }
-  private away(sim:Traffic,from:Position&{y:number;yaw?:number},me:Position){
+  /** The next place on the way that can be driven to. */
+  private onward(sim:Traffic,from:Position&{yaw?:number}){
+    for(;this.leg<this.course.length;this.leg++){
+      const p=this.course[this.leg]
+      if(Math.hypot(p.x-from.x,p.z-from.z)<48)continue
+      const lane=sim.plan(from,p)
+      if(lane&&lane.metres>30)return {x:p.x,z:p.z}
+    }
+  }
+  private away(sim:Traffic,from:Position&{y:number;yaw?:number},me:Position,astray=false){
+    const next=astray?undefined:this.onward(sim,from)
+    if(next)return next
     const mine=Math.hypot(from.x-me.x,from.z-me.z)
     const list=[...sim.corners(from,95,175)].map((p,i)=>({p,score:Math.hypot(p.x-me.x,p.z-me.z)-mine+(i*7919+this.turn*31)%60})).sort((a,b)=>b.score-a.score)
     this.turn++
@@ -97,6 +112,7 @@ export class Getaway{
     // Someone who has given up following frightens nobody.
     const after=me.driving&&this.waiting<6
     if(after&&this.gap<17)this.nerve-=dt/42
+    if(after&&this.spent&&this.gap<140)this.nerve-=dt/9
     if(after&&this.gap<150&&(this.hunted+=dt)>65)this.nerve-=dt/85
     // Boxed in for good, whether by the player or by the street.
     if(c.stalled>5&&(after||this.gap<45))this.nerve-=dt/3
@@ -110,13 +126,14 @@ export class Getaway{
     this.pick-=dt
     const at=this.orders.at
     if(this.pick<=0&&(Math.hypot(at.x-c.x,at.z-c.z)<48||c.stalled>2)){
-      const goal=this.away(sim,c,me)
+      // Wedged: any other way out first, then back to the plan.
+      const goal=this.away(sim,c,me,c.stalled>2)
       if(goal)Object.assign(at,goal)
-      this.pick=1.5
+      this.pick=c.stalled>2?4:1.5
     }
   }
   clear(){
     if(this.car)this.world.traffic?.leave(this.car)
-    this.car=undefined;this.nerve=1;this.adrift=this.worn=this.pick=0;this.pen.x=Infinity;this.gap=30;this.hunted=this.waiting=0
+    this.car=undefined;this.nerve=1;this.adrift=this.worn=this.pick=0;this.pen.x=Infinity;this.gap=30;this.hunted=this.waiting=this.leg=0;this.stood.x=Infinity
   }
 }

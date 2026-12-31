@@ -319,3 +319,15 @@ test('parking up does not win the chase: the robber gets away instead',()=>{
   let t=0;for(;t<150&&!run.stopped&&!run.lost;t+=1/60){sim.step(1/60,{...me,x:-999,z:-999});run.step(1/60,me)}
   assert.ok(!run.stopped,'gave up by itself after '+t);assert.ok(run.lost)
 })
+test('the ringleader follows his way out leg by leg and is spent at the end of it',()=>{
+  const sim=grid(),me={x:120,y:0,z:118,yaw:0,speed:12,driving:true}
+  const run=new Getaway({traffic:sim,open:()=>true,clear:()=>false,damage:()=>0,ram(){}})
+  run.course=[{x:240,z:120},{x:240,z:240},{x:0,z:240}];assert.ok(run.start(me))
+  const near=run.course.map(()=>Infinity);let t=0
+  for(;t<150&&!run.stopped;t+=1/60){
+    const c=run.car;me.x=c.x+60;me.z=c.z
+    run.course.forEach((p,i)=>near[i]=Math.min(near[i],Math.hypot(p.x-c.x,p.z-c.z)))
+    sim.step(1/60,{...me,x:-999,z:-999});run.step(1/60,me)
+  }
+  assert.ok(run.stopped);assert.ok(near.every(d=>d<50),near.map(Math.round).join())
+})
