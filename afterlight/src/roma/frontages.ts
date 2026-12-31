@@ -2,6 +2,7 @@ import {BufferAttribute,BufferGeometry,CanvasTexture,Color,DataTexture,DoubleSid
   RepeatWrapping,SRGBColorSpace,Sphere,Vector3,type Material} from 'three'
 import type {Building} from '../world/types.ts'
 import {contains} from '../world/index.ts'
+import {dressGables} from './gables.ts'
 import {roomKinds,type Rooms} from '../city/rooms.ts'
 import {residentWalls,type MappedCollider} from '../city/footprint.ts'
 
@@ -197,6 +198,7 @@ export class Frontages extends Group{
   private readonly near:{mesh:Mesh;fine:boolean}[]=[]
   private readonly finishes:Material[]
   private readonly reach:Reach
+  private readonly backs:Mesh[]=[]
   private last=-1
   constructor(buildings:Building[],pack:FrontagePack|undefined,reach:Reach=deskReach,rooms?:Rooms){
     super()
@@ -250,6 +252,13 @@ export class Frontages extends Group{
     }
     this.updateMatrixWorld(true)
   }
+  /** Windows, pipes and condensers for the big bare walls between the offices. */
+  dress(){
+    if(this.backs.length||!this.near.length)return
+    const {trim,meshes}=dressGables(this.finishes[2]!)
+    this.finishes.push(trim)
+    for(const mesh of meshes){this.add(mesh);this.backs.push(mesh);mesh.updateMatrixWorld(true)}
+  }
   update(camera:Vector3,night:number,wet:number){
     for(const {mesh,fine} of this.near){
       const s=mesh.geometry.boundingSphere!,r=s.radius*.01
@@ -270,6 +279,7 @@ export class Frontages extends Group{
   }
   dispose(){
     for(const {mesh} of this.near)mesh.geometry.dispose()
+    for(const mesh of this.backs)mesh.geometry.dispose()
     for(const m of this.finishes){if(m instanceof MeshBasicMaterial)m.map?.dispose();if(m instanceof MeshStandardMaterial){m.map?.dispose();m.emissiveMap?.dispose()}m.dispose()}
     this.clear()
   }

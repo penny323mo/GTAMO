@@ -165,6 +165,7 @@ export class Waterfront extends Group{
     this.forum=createLusophone(data.buildings)
     this.president=createPresidentHotel(data.buildings)
     this.fronts=new Frontages(data.buildings,frontages,typeof matchMedia==='function'&&touchDisplay()?phoneReach:deskReach,rooms)
+    if(rooms)this.fronts.dress()
     this.amizadeFuel=createAmizadeFuel(data,kernel)
     this.lakeview=createLakeView(data.buildings)
     this.ep6=createEp6(data.buildings)

@@ -1,6 +1,6 @@
 import {condenser,type Batch,type BuildingCollider,type BuildingPlacement,type Detail} from './architecture.ts'
 import {boards,type ShopAnchor,type SignFaces} from './shop-signs.ts'
-import {tiles,wallOf,type StockFaces,type Tile} from './shop-stock.ts'
+import {backs,tiles,wallOf,type StockFaces,type Tile} from './shop-stock.ts'
 import type {Shop,Trade} from './trades.ts'
 
 const recess=2.75,lower=4.25,head=2.62
@@ -181,21 +181,24 @@ function furnish(b:Batch,trade:Trade,L:number,R:number,inner:number,glass:number
 
 /** The wall left between a shop and the corner of its building: tiled or
  * rendered, with a stone foot, pipes, meter boxes, bills and a back door. */
+/** Which of the painted walls stands here: a pattern over the map, and one half
+ * of them to each side of a shop, so no two that touch are alike. */
+export function backOf(p:{x:number;z:number;yaw:number},along:number){
+  const x=p.x+along*Math.cos(p.yaw),z=p.z-along*Math.sin(p.yaw)
+  return ((Math.floor(x/6.5)*3+Math.floor(z/6.5)*5)%4+4)%4*2+(along>0?1:0)
+}
 export function emitReturn(p:{x:number;z:number;yaw:number;seed:number},l:number,r:number,b:Batch,detail:Detail,stock?:StockFaces){
   const w=r-l,seed=Math.abs(p.seed),old=seed%3===0,x=(l+r)/2
   if(w<.2)return
   const stone=stones[(seed>>>4)%6]!
   if(stock){
-    const n=Math.max(1,Math.round(w/1.35)),k=w/n,tile=old?tiles.stain:tiles.tiles
-    for(let i=0;i<n;i++)if(old)stock.outside.front(p,l+(i+.5)*k,.42,.03,k,2.7,tile)
-      else for(let j=0;j<2;j++)stock.outside.front(p,l+(i+.5)*k,.42+j*1.35,.03,k,1.35,tile)
-    if(w>2){
-      // A service door towards the shop, bills on the rest.
-      const door=w>2.9
-      if(door)stock.outside.front(p,l+w*.3,.1,.05,1.15,2.25,seed%2?tiles.shutterOld:tiles.gate)
-      const bills=[tiles.rent,tiles.notice,tiles.poster,tiles.offer,tiles.notice,tiles.poster2]
-      for(let i=0;i<1+seed%3;i++){const t=bills[(seed>>>(i*3))%6]!;stock.outside.front(p,l+w*(door?.62:.3)+i*.62,1.12+((seed>>>i)%3)*.13,.045,.46*t[2]/t[3]*1.2,.55,t)}
-    }else if(w>.8)stock.outside.front(p,x,1.25,.045,.42,.56,seed%2?tiles.notice:tiles.rent)
+    // One owner to about three metres. Neighbours along a street never match.
+    const n=Math.max(1,Math.round(w/3)),k=w/n,at=backOf(p,x)
+    for(let i=0;i<n;i++){
+      const t=backs[(at+i*3)%8]!,share=Math.min(1,k/2.7),cut:Tile=[t[0]+(1-share)*t[2]/2,t[1],t[2]*share,t[3]]
+      stock.outside.front(p,l+(i+.5)*k,.42,.03,k,2.7,cut)
+    }
+    if(w>.8&&seed%3===0){const t=seed%2?tiles.notice:tiles.rent;stock.outside.front(p,w>2?r-.75:x,1.2,.045,.5*t[2]/t[3],.5,t)}
   }
   b.place(p)
   b.box(x,.21,.05,w,.42,.12,stone)
@@ -206,6 +209,17 @@ export function emitReturn(p:{x:number;z:number;yaw:number;seed:number},l:number
   const px=seed%2?r-.16:l+.16
   b.box(px,2.1,.13,.09,4.2,.09,old?0x8b8f8c:0xd8d5c8,'drum')
   for(const y of [.8,2,3.3])b.box(px,y,.09,.15,.04,.14,0x6b6f6d,'iron')
-  if(w>1.2){b.box(x+w*.2,2.42,.12,.42,.5,.16,0x9aa09c,'iron');b.box(x+w*.2,2.42,.21,.3,.34,.02,0x565d5e,'iron');b.box(x+w*.2,3.2,.1,.05,1.1,.05,0x3b3f40,'iron')}
+  // What stands out from the paint, matched to the wall it belongs to.
+  if(w>1.8&&stock){
+    const n=Math.max(1,Math.round(w/3)),k=w/n,at=backOf(p,x),u=Math.max(1,k/2.7)*2.7/256
+    for(let i=0;i<n;i++){
+      const kind=(at+i*3)%8,cx=l+(i+.5)*k,px=(v:number)=>cx+(v-128)*u,y=(v:number)=>.42+(256-v)*2.7/256
+      if(kind===0)for(const [a,q,ww,hh] of [[110,30,130,4],[110,122,130,4],[46,76,4,94],[174,76,4,94]] as const)b.box(px(a),y(q),.16,ww*u,hh*.0105,.26,0x7a7f7b,'iron')
+      else if(kind===1)b.box(cx,y(150),.09,k*.86,.07,.09,0x7c5a44,'drum')
+      else if(kind===2)b.box(px(136),y(34),.16,100*u,.07,.3,0x8a8d88)
+      else if(kind===6)b.box(px(209),(y(150)+4.2)/2,.17,46*u,4.2-y(150),.28,0x9aa1a2,'iron')
+      else if(kind===7)b.box(px(187),y(60),.12,80*u,.05,.2,0x7d887f)
+    }
+  }
   if(w>2.4)condenser(b,x-w*.12,3.6,.1)
 }
