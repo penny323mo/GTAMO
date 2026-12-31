@@ -379,6 +379,8 @@ export class StreetLife {
     if('shock'in drive)drive.shock=Math.max(drive.shock as number,c.closing)
     if(c.closing>1.4)this.crashes.push(c)
     const entry=this.cars.get(car.id)
+    // Hard enough to ring about, and the player's own doing.
+    if(c.closing>7&&drive.speed>7&&!(car instanceof Patrol))this.onOffence?.('crash')
     if(c.closing>2.3){
       this.bruise(entry?.model,car,c,-1)
       this.wreckage?.burst(c,car.y)
@@ -427,7 +429,7 @@ export class StreetLife {
       if(Math.abs(v)<3||this.heldBy?.holds(old.id))return this.creep(old,()=>false)
       const w=Math.sign((old.x-drive.x)*k-(old.z-drive.z)*s)||1,vx=s*v*.95+k*w*1.7,vz=k*v*.95-s*w*1.7
       old.yaw=Math.atan2(-vx,-vz);old.flees=true;old.distance=0
-      old.thrown={vx,vz,lift:.12,rise:1.8+Math.min(3.9,Math.abs(v)*.24),age:0,span:4.4}
+      old.thrown={vx,vz,lift:.12,rise:1.2+Math.min(2.1,Math.abs(v)*.11),age:0,span:4.4}
       this.crashes.push({x:old.x,y:old.y+.8,z:old.z,nx:-s,nz:-k,closing:Math.abs(v),kind:'bike',carId:-1,vx:0,vz:0})
       return true
     }
@@ -437,7 +439,7 @@ export class StreetLife {
     if(Math.abs(v)<3||held)return this.creep(n,()=>!held&&n.makeRoom(drive,.035,this.open))
     const entry=this.walkers.get(n.id),side=Math.sign((n.x-drive.x)*k-(n.z-drive.z)*s)||1
     const body=entry?.person??createPerson({variant:n.variant,seed:n.id,lod:'high'})
-    if(!this.fling(body,n,s*v*.95+k*side*1.7,k*v*.95-s*side*1.7,1.8+Math.min(3.9,Math.abs(v)*.24))){
+    if(!this.fling(body,n,s*v*.95+k*side*1.7,k*v*.95-s*side*1.7,1.2+Math.min(2.1,Math.abs(v)*.11))){
       if(!entry)body.dispose()
       return false
     }
@@ -445,8 +447,8 @@ export class StreetLife {
     sim.take(n)
     for(const o of sim.people)if(Math.hypot(o.x-n.x,o.z-n.z)<14)o.alarm(drive,7)
     this.onOffence?.('knockdown')
-    drive.speed*=.92
-    if(drive.ride)drive.ride.u*=.92
+    drive.speed*=.86
+    if(drive.ride)drive.ride.u*=.86
     this.crashes.push({x:n.x,y:n.y+.8,z:n.z,nx:-s,nz:-k,closing:Math.abs(v),kind:'bike',carId:-1,vx:0,vz:0})
     return true
   }

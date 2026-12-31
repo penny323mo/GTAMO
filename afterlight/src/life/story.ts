@@ -108,8 +108,13 @@ export class Story{
       if(hit.down)officer.who.beaten=true
       this.police.shaken()
       this.offend('officer')
-    }else if(hit.down)this.offend('assault')
+    }else{
+      // The first blow at each stranger is somebody's phone call.
+      if(!this.struck.has(hit.id)){this.struck.add(hit.id);if(this.struck.size>200)this.struck.clear();this.police.report('blow',this.me)}
+      if(hit.down)this.offend('assault')
+    }
   }
+  private readonly struck=new Set<number>()
   /** The parcel flies out of the last man's hands, away from the blow. */
   private drop(foe:Actor){
     const p=this.game.player,yaw=Math.atan2(foe.x-p.x,foe.z-p.z)

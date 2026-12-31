@@ -22,6 +22,10 @@ export class Patrol extends TrafficCar{
   /** Nobody at the wheel: the officer is out on foot. */
   parkedUp=false
   wrecked=false
+  /** Told to get in front of a slow suspect and stop. */
+  heads=false
+  private pass=0
+  private cut=false
   route?:Lane
   why=''
   /** How long since the car last got anywhere. */
@@ -88,6 +92,19 @@ export class Patrol extends TrafficCar{
     if(this.shy&&t.driving&&far<16)want=Math.min(want,Math.max(0,t.speed-3))
     // Block an oncoming car. Do not meet it head-on at full speed.
     if(direct&&t.driving&&far<34&&Math.cos(t.yaw-this.yaw)<-.3)want=Math.min(want,Math.max(3,far*.32))
+    const u=Math.sin(t.yaw),w=Math.cos(t.yaw),along=(this.x-t.x)*u+(this.z-t.z)*w,across=(this.x-t.x)*w-(this.z-t.z)*u
+    // Only from the same carriageway: a median in between is no place to pass.
+    if(this.heads&&direct&&t.driving&&t.speed>2.5&&far<42&&Math.abs(across)<5&&Math.cos(t.yaw-this.yaw)>.2){
+      const free=(k:number)=>[-3,2,7].every(d=>o.open(t.x+u*d+w*k*2.9,this.y,t.z+w*d-u*k*2.9))
+      this.cut=along>(this.cut?3.6:8.5)
+      if(this.cut){
+        // In front: across the lane, slower and slower, until both stand.
+        aim={x:t.x+u*(along+7),z:t.z+w*(along+7)};want=Math.min(top,Math.max(0,t.speed-(Math.abs(across)<1.3||along>10?3.5:1))+Math.max(0,along-13)*.6);this.pass=0
+      }else{
+        if(!this.pass||!free(this.pass)){const k=across<0?-1:1;this.pass=free(k)?k:free(-k)?-k:0}
+        if(this.pass){const to=Math.max(-3,along)+8;aim={x:t.x+u*to+w*this.pass*2.9,z:t.z+w*to-u*this.pass*2.9};want=Math.min(top,Math.max(6,t.speed+6))}
+      }
+    }else{this.pass=0;this.cut=false}
     if(!direct&&far<14&&!o.seen)want=Math.min(want,far<7?0:5)
     const s=Math.sin(this.yaw),c=Math.cos(this.yaw)
     // Round slower traffic on whichever side has room, or slow down behind it.

@@ -4,9 +4,9 @@ import {Patrol,type Orders} from './patrol.ts'
 import type {Traffic} from './traffic.ts'
 
 export type Suspect=Position&{y:number;yaw:number;speed:number;driving:boolean}
-export type Offence='theft'|'assault'|'knockdown'|'officer'
+export type Offence='theft'|'assault'|'knockdown'|'officer'|'blow'|'crash'
 /** Heat for each offence seen on the street. A full point is a star. */
-export const heat:Record<Offence,number>={theft:.55,assault:.55,knockdown:1,officer:1}
+export const heat:Record<Offence,number>={theft:.55,assault:.55,knockdown:1,officer:1,blow:.16,crash:.36}
 export type World=Pick<Orders,'open'|'clear'|'damage'|'ram'>&{traffic:Traffic|undefined;floor(x:number,z:number):number}
 type Officer={who:Actor;car:Patrol}
 /** Nearest a unit has come to somebody standing still, and seconds without
@@ -64,6 +64,17 @@ export class Police{
     if(moved){e.x=me.x;e.z=me.z}
     if(moved||d<e.best-1.5||d>e.best+12||d<3){e.best=d;e.wait=0}else e.wait+=dt
   }
+  /** How long the suspect has been driving slowly enough to be cut off. */
+  private slow=0
+  /** One car gets in front of a slow suspect and brakes; the rest stay behind. */
+  private box(dt:number,me:Suspect){
+    this.slow=me.driving&&Math.abs(me.speed)<11.5?Math.min(9,this.slow+dt):Math.max(0,this.slow-dt*3)
+    const free=this.cars.filter(c=>!c.gone),far=(c:Patrol)=>Math.hypot(c.x-me.x,c.z-me.z)
+    let head=free.find(c=>c.heads&&far(c)<42)
+    if(this.slow<2.5+1.5*this.mercy||!this.seen)head=undefined
+    else head??=free.filter(c=>far(c)<34).sort((a,b)=>far(a)-far(b))[0]
+    for(const c of this.cars)c.heads=c===head
+  }
   private waited(unit:object){return this.efforts.get(unit)?.wait??0}
   get seen(){return this.orders.seen}
   /** Most stars this moment allows. Nobody comes while a staged fight is on,
@@ -73,7 +84,8 @@ export class Police{
    * unless an officer is the one hurt. */
   private fresh=0
   report(offence:Offence,at:Suspect){
-    if(!this.ceiling)return
+    // Knocks are part of a pursuit. They only bring the police when none is on.
+    if(!this.ceiling||this.stars&&(offence==='crash'||offence==='blow'))return
     this.points+=heat[offence]
     if(this.fresh>0&&offence!=='officer'){this.points=Math.min(.7,this.points);this.hidden=0;return}
     if(this.points>=1){this.points-=1;this.want(this.stars+1,at)}
@@ -125,6 +137,7 @@ export class Police{
       }
     }
     if(this.hidden>this.patience){this.stars=0;this.calls=0;this.points=0;this.grip=0;return}
+    this.box(dt,me)
     this.dispatch-=dt
     const live=this.cars.filter(c=>!c.wrecked)
     if(this.dispatch<=0&&live.length<this.units&&(seen||this.hidden<this.patience*.7)){this.dispatch=this.send(sim,me,view)?3:.7}
@@ -167,10 +180,10 @@ export class Police{
     for(const c of this.cars){
       // They also get out for a car that has been stopped, before it is over.
       // A car that can get no nearer lets its officer out where it is.
-      const blocked=this.waited(c)>4,reach=blocked?45:17
-      if(c.gone||me.driving&&!this.closing&&!(blocked&&this.pin.time>3)||this.officers.length>=3||c.parkedUp||Math.abs(c.speed)>.6||!this.orders.seen||Math.hypot(c.x-me.x,c.z-me.z)>reach)continue
+      const blocked=this.waited(c)>4,reach=blocked?me.driving?45:60:17
+      if(c.gone||me.driving&&!this.closing&&!(blocked&&this.pin.time>3)||this.officers.length>=3||c.parkedUp||Math.abs(c.speed)>(blocked&&!me.driving?2:.6)||!(this.orders.seen||!me.driving&&this.hidden<4)||Math.hypot(c.x-me.x,c.z-me.z)>reach)continue
       const s=Math.sin(c.yaw),k=Math.cos(c.yaw),y=this.world.floor(c.x,c.z)
-      const door=[-1,1].map(g=>({x:c.x+k*g*1.55+s*.3,z:c.z-s*g*1.55+k*.3})).find(p=>this.world.open(p.x,y,p.z))
+      const door=[[1.55,.3],[-1.55,.3],[1.55,-1.2],[-1.55,-1.2],[0,-2.8]].map(([g,f])=>({x:c.x+k*g+s*f,z:c.z-s*g+k*f})).find(p=>this.world.open(p.x,y,p.z))
       if(!door)continue
       const who=new Actor(31_000_000_000+this.next++,0,{...door,yaw:c.yaw,y},this.world.open)
       who.figure='police-male-05';who.errand='hunt';who.near=.95;who.haste=4.7
@@ -180,6 +193,8 @@ export class Police{
       const {who,car}=o,d=Math.hypot(who.x-me.x,who.z-me.z)
       if(who.beaten){if(d>55)this.dropOfficer(sim,o);continue}
       if((!me.driving||this.closing||this.pin.time>2)&&(this.orders.seen||this.custody)&&d<45){who.errand='hunt';continue}
+      // Out of sight on foot: on to where they were last seen, and a look round.
+      if(!me.driving&&!this.lost&&this.hidden<8&&d<70){who.errand='go';who.goal=this.orders.at;who.haste=4.4;continue}
       // Back to the car, and after them again.
       who.errand='go';who.goal=car;who.haste=4.7
       if(Math.hypot(who.x-car.x,who.z-car.z)<2.4||d>75){this.dropOfficer(sim,o);car.parkedUp=false;car.stalled=0}
@@ -218,6 +233,6 @@ export class Police{
     const sim=this.world.traffic
     if(sim){for(const c of [...this.cars])this.dismiss(sim,c)}
     this.cars.length=this.officers.length=0;this.lost=undefined
-    this.fresh=this.stars=this.points=this.grip=this.hidden=this.calls=this.reel=0;this.pin.x=Infinity;this.busted=this.custody=false
+    this.fresh=this.stars=this.points=this.grip=this.hidden=this.calls=this.reel=this.slow=0;this.pin.x=Infinity;this.busted=this.custody=false
   }
 }
