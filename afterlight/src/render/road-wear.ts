@@ -11,6 +11,7 @@ export const cells={
   patch0:[532,0,160,256],patch1:[696,0,160,256],patch2:[860,0,160,256],
   crack0:[532,260,160,250],crack1:[696,260,160,250],gutter:[860,260,64,250],
   bus:[0,520,256,440],
+  ahead:[272,520,100,440],left:[380,520,150,440],right:[540,520,150,440],zigzag:[700,520,150,440],
 } as const
 export type Cell=keyof typeof cells
 /** A flat mark on the road. x,z is the centre; along is its length in the direction of travel. */
@@ -44,6 +45,46 @@ export function roadMarks(r:Road,clear:(i:number)=>[number,number]):Mark[]{
   }
   return marks
 }
+const painted:ReadonlySet<Cell>=new Set(['bus','ahead','left','right','zigzag'])
+/** White arrows in each lane on the way to a junction, as Macau paints them:
+ * the kerb lane, on the left, shows the left turn and the far lane the right. */
+export function laneArrows(r:Road,roads:Iterable<Road>):Mark[]{
+  if(r.kind==='service'||r.lanes<2||r.width/r.lanes<2.6)return []
+  const marks:Mark[]=[],others=[...roads].filter(o=>o!==r&&o.kind!=='service')
+  for(const way of r.oneway?[1]:[1,-1]){
+    const p=way>0?r.points:[...r.points].reverse(),ids=way>0?r.nodes:[...r.nodes].reverse()
+    const end=p.at(-1)!,before=p.at(-2)!,len=Math.hypot(end[0]-before[0],end[1]-before[1])
+    if(len<22)continue
+    const u=(end[0]-before[0])/len,v=(end[1]-before[1])/len
+    let left=false,right=false,ahead=false
+    for(const o of others)for(let i=0;i<o.nodes.length;i++)if(o.nodes[i]===ids.at(-1))for(const step of o.oneway?[1]:[1,-1]){
+      const next=o.points[i+step]
+      if(!next)continue
+      const dx=next[0]-end[0],dz=next[1]-end[1],turn=Math.atan2(u*dz-v*dx,u*dx+v*dz)
+      if(Math.abs(turn)<.6)ahead=true
+      else if(Math.abs(turn)<2.5){if(turn<0)left=true;else right=true}
+    }
+    if(!left&&!right)continue
+    const lanes=r.oneway?r.lanes:Math.floor(r.lanes/2),lane=r.width/r.lanes
+    if(lanes<2)continue
+    for(let k=0;k<lanes;k++){
+      // Lanes are counted from the kerb on the left of the way they run.
+      const side=-r.width/2+(k+.5)*lane
+      const cell:Cell=k===0&&left?'left':k===lanes-1&&right?'right':ahead?'ahead':right?'right':'left'
+      for(const back of [15,37])if(back+4<len){
+        const l=len-back
+        marks.push({cell,x:before[0]+l*u-side*v,z:before[1]+l*v+side*u,yaw:Math.atan2(u,v),across:cell==='ahead'?.95:1.5,along:4.8})
+      }
+    }
+  }
+  return marks
+}
+/** Whether a mark keeps off other paint. */
+export const clearOf=(m:Mark,others:readonly Mark[])=>others.every(o=>Math.hypot(m.x-o.x,m.z-o.z)>(m.along+o.along)/2+.3||
+  Math.abs((m.x-o.x)*Math.cos(o.yaw)-(m.z-o.z)*Math.sin(o.yaw))>(m.across+o.across)/2)
+/** Yellow zigzag along the kerb where buses pull in. */
+export const busBays=(stops:readonly Mark[]):Mark[]=>stops.filter(m=>m.cell==='bus').flatMap(m=>[8,11.4,14.8].map(d=>({...m,cell:'zigzag' as const,
+  x:m.x+Math.sin(m.yaw)*d,z:m.z+Math.cos(m.yaw)*d,across:2.3,along:3.4})))
 /** Words painted for the bus lane just before a stop, on the kerb side of the nearest street. */
 export function busStopMarks(stops:readonly Marker[],roads:Iterable<Road>):Mark[]{
   const list=[...roads],marks:Mark[]=[]
@@ -132,6 +173,19 @@ function paint(){
     c.globalCompositeOperation='destination-out';for(let i=0;i<1500;i++){c.fillStyle=`rgba(0,0,0,${.2+r()*.7})`;c.fillRect(r()*w,r()*h,1+r()*2.6,1+r()*2.6)}
     c.globalCompositeOperation='source-over'
   })
+  const wear=(w:number,h:number)=>{c.globalCompositeOperation='destination-out';for(let i=0;i<900;i++){c.fillStyle=`rgba(0,0,0,${.15+r()*.55})`;c.fillRect(r()*w,r()*h,1+r()*2.4,1+r()*2.4)}c.globalCompositeOperation='source-over'}
+  // Long thin arrows: they are read from a low eye far behind.
+  for(const name of ['ahead','left','right'] as const)area(name,(w,h)=>{
+    c.fillStyle='#e6e5df';if(name==='right'){c.translate(w,0);c.scale(-1,1)}
+    c.beginPath()
+    if(name==='ahead'){for(const [x,y] of [[.5,.03],[.9,.42],[.62,.42],[.62,.97],[.38,.97],[.38,.42],[.1,.42]])c.lineTo(x*w,y*h)}
+    else for(const [x,y] of [[.04,.24],[.46,.05],[.46,.17],[.84,.3],[.84,.97],[.66,.97],[.66,.4],[.46,.3],[.46,.43]])c.lineTo(x*w,y*h)
+    c.closePath();c.fill();wear(w,h)
+  })
+  area('zigzag',(w,h)=>{
+    c.strokeStyle='#d9aa35';c.lineWidth=11;c.lineJoin='miter';c.beginPath();c.moveTo(w*.9,h+8);c.lineTo(w*.1,h*.5);c.lineTo(w*.9,-8);c.stroke()
+    c.beginPath();c.moveTo(w-6,0);c.lineTo(w-6,h);c.moveTo(6,0);c.lineTo(6,h);c.stroke();wear(w,h)
+  })
   const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;map.anisotropy=8;map.name='road wear';map.userData.sharedSurface=true
   return map
 }
@@ -150,7 +204,7 @@ export class RoadWear{
     this.index.push(n,n+1,n+2,n,n+2,n+3)
   }
   mark(m:Mark,height=(_x:number,_z:number)=>0){
-    const s=Math.sin(m.yaw),k=Math.cos(m.yaw),y=m.cell==='bus'?.0045:m.cell.startsWith('patch')||m.cell.startsWith('crack')?-.004:.001
+    const s=Math.sin(m.yaw),k=Math.cos(m.yaw),y=painted.has(m.cell)?.0045:m.cell.startsWith('patch')||m.cell.startsWith('crack')?-.004:.001
     const at=(a:number,l:number)=>{const x=m.x-a*k+l*s,z=m.z+a*s+l*k;return [x,y+height(x,z),z]}
     const w=m.across/2,d=m.along/2
     this.quad(m.cell,[at(-w,-d),at(w,-d),at(w,d),at(-w,d)],0,1,[1,1],m.flip)

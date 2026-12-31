@@ -5,7 +5,7 @@ import {alamedaWay,alamedaMin,alamedaMax} from '../roma/alameda-profile.ts'
 import {mappedWest,westEnd,eastEnd} from '../roma/roma-west-profile.ts'
 import {kerb,KerbSteps} from './kerb-step.ts'
 import {Carriageways,PavementEdge,pavementLift} from './pavement-edge.ts'
-import {RoadWear,busStopMarks,roadMarks} from './road-wear.ts'
+import {RoadWear,busBays,busStopMarks,clearOf,laneArrows,roadMarks,type Mark} from './road-wear.ts'
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
 import {createFrancisco} from '../roma/francisco-viaduct.ts'
@@ -166,7 +166,10 @@ export class Avenue extends Group {
           return [busy(r.nodes[i-1]),len-busy(r.nodes[i])]
         }))this.wear.mark(m)
       }
-      for(const m of busStopMarks(d.stops,city))this.wear.mark(m)
+      const joint=(m:Mark)=>city.some(r=>r.nodes.some((id,i)=>(junctions.get(id)??0)>2&&distance(r.points[i],[m.x,m.z])<9))
+      const words=busStopMarks(d.stops,city),bus=[...words,...busBays(words).filter(m=>!joint(m))]
+      for(const m of bus)this.wear.mark(m)
+      for(const r of city)for(const m of laneArrows(r,d.roads))if(clearOf(m,bus))this.wear.mark(m)
     }
     const forks=materials.pavers?streetsAround(flat):meetingStreets(flat)
     if(materials.pavers)for(const {at,radius} of streetJoints([...flat.keys()].filter(r=>!isMarineRoad(r)))){
@@ -332,7 +335,8 @@ export class Avenue extends Group {
           }
         }else for(let q=-edge+.54;q<edge-.14;q+=.76)place(0,q,2.74,.021,.39,0xebece2,.014)
       }
-      if(room>26 && r.oneway && !surveyedMultiLane(r)){
+      // On two lanes the middle is the lane line; those get an arrow in each lane.
+      if(room>26 && r.oneway && !surveyedMultiLane(r) && !(this.granite&&r.lanes>1)){
         const mid=start+room*.42
         place(mid,0,3,.022,.22,0xf3f2e9,.012)
         for(const s of [-1,1])place(mid+1.13,s*.31,1.48,.023,.23,0xf3f2e9,.013,yaw+s*.51)
