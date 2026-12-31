@@ -1,7 +1,7 @@
 import type {Position} from '../world/types.ts'
 import {Patrol,type Orders} from './patrol.ts'
 import type {Suspect} from './police.ts'
-import type {Traffic} from './traffic.ts'
+import type {Lane,Traffic} from './traffic.ts'
 
 type World=Pick<Orders,'open'|'clear'|'damage'|'ram'>&{traffic:Traffic|undefined}
 /** How far ahead the ringleader has to get to be gone for good. */
@@ -56,19 +56,33 @@ export class Getaway{
     const list=[...sim.corners(me,32,95)].map(p=>({p,score:Math.hypot(p.x-me.x,p.z-me.z)+(this.world.clear(me,{...p,y:me.y})?45:0)+
       // Off ahead of the player's bonnet, not behind in a one way street.
       (me.driving?50*(1-((p.x-me.x)*Math.sin(me.yaw)+(p.z-me.z)*Math.cos(me.yaw))/(Math.hypot(p.x-me.x,p.z-me.z)||1)):0)})).sort((a,b)=>a.score-b.score)
-    for(const {p} of list.slice(0,10)){
+    let spare:{lane:Lane;goal:Position}|undefined
+    for(const {p} of list.slice(0,this.near?24:10)){
       if(sim.cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<9))continue
       const goal=this.away(sim,{...p,y:me.y},me)
       if(!goal)continue
       const lane=sim.plan(p,goal)
       if(!lane||lane.metres<60)continue
-      Object.assign(this.orders.at,goal)
-      this.car=new Patrol(33_000_000_001,lane,this.orders)
-      this.car.livery='plain';this.car.siren=false
-      sim.enter(this.car)
-      return true
+      // Not off by turning in the road or straight past the player: try the other corners first.
+      if(this.near&&!this.clean(lane,me)){spare??={lane,goal};continue}
+      return this.off(sim,lane,goal)
     }
-    return false
+    return !!spare&&this.off(sim,spare.lane,spare.goal)
+  }
+  /** Whether the first stretch leads away from the player with no sharp turn at the start and room to spare on both sides. */
+  private clean(lane:Lane,me:Position){
+    const from=lane.samples[0].s
+    return lane.samples.every(p=>{
+      const s=p.s-from,wide=(k:number)=>this.world.open(p.x+Math.cos(p.yaw)*k,p.y,p.z-Math.sin(p.yaw)*k)
+      return s>90||Math.hypot(p.x-me.x,p.z-me.z)>16&&(s>25||Math.abs(p.bend)<.12)&&wide(1.7)&&wide(-1.7)
+    })
+  }
+  private off(sim:Traffic,lane:Lane,goal:Position){
+    Object.assign(this.orders.at,goal)
+    this.car=new Patrol(33_000_000_001,lane,this.orders)
+    this.car.livery='plain';this.car.siren=false
+    sim.enter(this.car)
+    return true
   }
   /** Shut in between parked cars where nobody can see: carry on from the next corner. */
   private reroute(sim:Traffic,me:Suspect){
@@ -117,9 +131,9 @@ export class Getaway{
     if(me.driving&&Math.hypot(me.x-this.stood.x,me.z-this.stood.z)>5){this.stood.x=me.x;this.stood.z=me.z;this.waiting=0}
     // Someone who has given up following frightens nobody.
     const after=me.driving&&this.waiting<6
-    if(after&&this.gap<17)this.nerve-=dt/42
+    if(after&&this.gap<17)this.nerve-=dt/(this.near?80:42)
     if(after&&this.spent&&this.gap<140)this.nerve-=dt/9
-    if(after&&this.gap<150&&(this.hunted+=dt)>65)this.nerve-=dt/85
+    if(after&&this.gap<150&&(this.hunted+=dt)>(this.near?110:65))this.nerve-=dt/85
     // However ragged the pursuit, it comes to an end.
     if(me.driving&&this.gap<lostAt&&(this.chase+=dt)>150)this.nerve-=dt/40
     // Boxed in for good, whether by the player or by the street.

@@ -370,3 +370,14 @@ test('once out of sight the search goes by what the police last saw, not by wher
   assert.deepEqual(a.goals,b.goals);assert.ok(a.goals.length>1,'nobody looked anywhere')
   assert.ok(a.stars===0||a.cooling>0)
 })
+test('the robber does not set off down a street too narrow to pass anything in',()=>{
+  const me={x:120,y:0,z:118,yaw:0,speed:0,driving:true}
+  const start=(near,open)=>{const run=new Getaway({traffic:grid(),open,clear:()=>false,damage:()=>0,ram(){}},near);assert.ok(run.start(me));return run.car.route.samples}
+  const first=start(true,()=>true)
+  // Railings close on both sides of the very street he would have taken.
+  const railed=(x,_y,z)=>{const d=Math.min(...first.map(p=>Math.hypot(p.x-x,p.z-z)));return d<1.5||d>2.4}
+  const tight=route=>route.filter(p=>p.s-route[0].s<80).some(p=>[-1.7,1.7].some(k=>!railed(p.x+Math.cos(p.yaw)*k,0,p.z-Math.sin(p.yaw)*k)))
+  assert.ok(tight(first));assert.ok(!tight(start(true,railed)))
+  // With nowhere better he goes all the same.
+  assert.ok(start(true,(x,_y,z)=>false).length)
+})
