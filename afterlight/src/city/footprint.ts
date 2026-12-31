@@ -6,6 +6,7 @@ import {
   BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardMaterial,
   ShapeUtils, Vector2,
 } from 'three';
+import {KindSheets,kindOf,kindRelief,kinds} from './facade-kinds.ts';
 import {emitFront,emitReturn,signSize} from './shop-fronts.ts';
 import {StockFaces} from './shop-stock.ts';
 import {shopAt,type Shop} from './trades.ts';
@@ -162,6 +163,8 @@ type Face = {
   y:number; top:number; seed:number; street:boolean; shop?:BuildingPlacement;
 };
 type Parcel = {
+  /** One of the painted wall finishes, or none for the plain ones. */
+  kind?: number;
   source: MappedBuilding; solid: MappedCollider; roof: Point[]; faces: Face[];
   shops: BuildingPlacement[]; civic:boolean; color:number;
   deck:number; support:ReturnType<typeof roofSupport>;
@@ -437,7 +440,8 @@ function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollid
     }
   }
   solid.points = ring;
-  return {source,solid,roof,faces,shops,civic,color,deck,support};
+  const kind = varied && !civic && solid.height > 7 ? kindOf(solid.id,solid.height,source.kind==='office') : undefined;
+  return {source,solid,roof,faces,shops,civic,color,deck,support,kind};
 }
 
 function floorGrid(parcel: Parcel, face: Face) {
@@ -451,7 +455,27 @@ function floorGrid(parcel: Parcel, face: Face) {
   return {bottom, rows, columns, step:height/rows, span:face.width/columns};
 }
 
-function elevations(parcel: Parcel, envelope: Envelope, sheets: FacadeSheets) {
+/** A long low block reads as a row of separate houses, each with its own
+ * finish. Plots are measured along the wall, so its pieces agree. */
+function houses(parcel: Parcel, face: Face) {
+  const grid = floorGrid(parcel,face), {columns,span} = grid, id = parcel.solid.id, plot = 19;
+  const list: {face: Face; kind: number; grid: typeof grid; index: number}[] = [];
+  if (parcel.solid.height >= 43) return [{face,kind:parcel.kind!,grid,index:0}];
+  const office = parcel.source.kind === 'office', along = (u: number) => (face.x+face.c*u)*face.c-(face.z-face.s*u)*face.s;
+  const of = (column: number) => Math.floor(along((column+0.5-columns/2)*span)/plot);
+  for (let from=0;from<columns;) {
+    const index = of(from);
+    let to = from+1;
+    while (to < columns && of(to) === index) to++;
+    const [x,z] = at(face,((from+to)/2-columns/2)*span,0);
+    list.push({face:{...face,x,z,width:(to-from)*span,seed:Math.abs(id*37+index*7919)},
+      kind:kindOf(id,parcel.solid.height,office,index),grid:{...grid,columns:to-from},index});
+    from = to;
+  }
+  return list;
+}
+
+function elevations(parcel: Parcel, envelope: Envelope, sheets: FacadeSheets, painted: KindSheets) {
   for (const face of parcel.faces) {
     const {bottom, rows, columns} = floorGrid(parcel,face);
     // A side without shops still has a ground floor, not one dark wall.
@@ -461,6 +485,8 @@ function elevations(parcel: Parcel, envelope: Envelope, sheets: FacadeSheets) {
     }
     if (face.width < 1.68 || face.top-bottom < 2.12 || face.y >= face.top - 0.25) {
       envelope.wall(at(face,-face.width/2,0),at(face,face.width/2,0),bottom,face.top,parcel.color);
+    } else if (parcel.kind !== undefined) {
+      for (const h of houses(parcel,face)) painted.panel(h.face,bottom,h.grid.columns,rows,h.kind,Math.abs(parcel.solid.id+h.index*5));
     } else {
       sheets.panel(face,bottom,columns,rows,parcel.color,
         parcel.civic ? 'civic' : parcel.source.kind==='office' ? 'office' : 'residential');
@@ -488,6 +514,12 @@ function outdoorAwning(b: Batch, shop: BuildingPlacement) {
 function facadeDetails(parcel: Parcel, f: Face, b: Batch, detail: Detail) {
   if (detail === 2 || f.width < 1.68 || f.top-f.y < 2.12) return;
   const {solid,source,civic,color} = parcel;
+  if (parcel.kind !== undefined) {
+    for (const h of houses(parcel,f)) kindRelief(kinds[h.kind]!,h.face,h.grid,b,detail,{condenser,balcony,sample});
+    b.place(f);
+    if (solid.base === 0 && !parcel.shops.length) b.box(0,0.264,0.128,f.width,0.528,0.309,0x84776c);
+    return;
+  }
   const {bottom,rows,columns,span,step} = floorGrid(parcel,f);
   const tall = solid.height > 32;
   const office = source.kind === 'office';
@@ -688,7 +720,7 @@ class FootprintBlock extends Group {
     this.atlas = new SignAtlas(parcels.flatMap(p => p.shops), varied ? 0.375 : 1);
     if (!this.solids.length) return;
     const envelope = new Envelope();
-    const sheets = new FacadeSheets();
+    const sheets = new FacadeSheets(), painted = new KindSheets();
     const cells = new Map<string,DetailCell>();
     const roofs = new Batch();
     const signs = new SignFaces(this.atlas), stock = new StockFaces();
@@ -718,7 +750,7 @@ class FootprintBlock extends Group {
         collisionWalls(this.colliders, solid, roof, solid.base, solid.height);
 
       }
-      elevations(parcel,envelope,sheets);
+      elevations(parcel,envelope,sheets,painted);
       roofPlant(parcel,roofs);
       envelope.cap(roof, parcel.deck, true, parcel.support ? 0x72777b : 0x938f88);
       envelope.cap(solid.points, solid.base, false, 0x847567);
@@ -733,6 +765,11 @@ class FootprintBlock extends Group {
     for (const cell of cells.values()) {
       cell.prepare(signs,stock,this.colliders,this.shops);
       this.cells.push(cell);
+    }
+    const walls = painted.mesh();
+    if (walls) {
+      this.add(walls);
+      this.lights.push({material:walls.material,base:0.02,power:1.1});
     }
     const goods = stock.mesh();
     if (goods) {

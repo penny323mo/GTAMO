@@ -35,7 +35,7 @@ export function emitFront(p:BuildingPlacement&{shop:Shop},b:Batch,detail:Detail,
   // Printed surfaces are the same at every distance, so nothing pops.
   if(stock){
     const wall=wallOf(shop.trade),z=inner+.05,parts=Math.max(1,Math.round(W/5.4)),pw=W/parts
-    if(shut)stock.front(p,cx,0,glass,W,head,seed%3?tiles.shutter:tiles.shutterOld,Math.max(1,W/2.9)>1.6?1:1,1)
+    if(shut)stock.outside.front(p,cx,0,glass,W,head,seed%3?tiles.shutter:tiles.shutterOld,Math.max(1,W/2.9)>1.6?1:1,1)
     else{
       for(let i=0;i<parts;i++)stock.front(p,L+(i+.5)*pw,floor,z,pw,2.72,wall)
       if(!arcade){
@@ -52,8 +52,8 @@ export function emitFront(p:BuildingPlacement&{shop:Shop},b:Batch,detail:Detail,
     }
     if(gate){
       const gx=side*(w/2-.2-gate/2),gz=arcade?inner+.62:front-.34
-      stock.front(p,gx,.12,gz,gate-.16,2.3,tiles.gate);stock.front(p,gx,2.46,gz+.02,gate-.16,.42,tiles.vent)
-      stock.quad(p,[[side*(w/2-.2),1,gz+.02],[side*(w/2-.2),1,Math.min(front-.05,gz+.6)],[side*(w/2-.2),1.8,Math.min(front-.05,gz+.6)],[side*(w/2-.2),1.8,gz+.02]],tiles.mail)
+      stock.outside.front(p,gx,.12,gz,gate-.16,2.3,tiles.gate);stock.outside.front(p,gx,2.46,gz+.02,gate-.16,.42,tiles.vent)
+      stock.outside.quad(p,[[side*(w/2-.2),1,gz+.02],[side*(w/2-.2),1,Math.min(front-.05,gz+.6)],[side*(w/2-.2),1.8,Math.min(front-.05,gz+.6)],[side*(w/2-.2),1.8,gz+.02]],tiles.mail)
     }
     if(open&&!shut){
       // Goods set out on the step, tilted towards the pavement.
@@ -172,15 +172,15 @@ export function emitReturn(p:{x:number;z:number;yaw:number;seed:number},l:number
   const stone=stones[(seed>>>4)%6]!
   if(stock){
     const n=Math.max(1,Math.round(w/1.35)),k=w/n,tile=old?tiles.stain:tiles.tiles
-    for(let i=0;i<n;i++)if(old)stock.front(p,l+(i+.5)*k,.42,.03,k,2.7,tile)
-      else for(let j=0;j<2;j++)stock.front(p,l+(i+.5)*k,.42+j*1.35,.03,k,1.35,tile)
+    for(let i=0;i<n;i++)if(old)stock.outside.front(p,l+(i+.5)*k,.42,.03,k,2.7,tile)
+      else for(let j=0;j<2;j++)stock.outside.front(p,l+(i+.5)*k,.42+j*1.35,.03,k,1.35,tile)
     if(w>2){
       // A service door towards the shop, bills on the rest.
       const door=w>2.9
-      if(door)stock.front(p,l+w*.3,.1,.05,1.15,2.25,seed%2?tiles.shutterOld:tiles.gate)
+      if(door)stock.outside.front(p,l+w*.3,.1,.05,1.15,2.25,seed%2?tiles.shutterOld:tiles.gate)
       const bills=[tiles.rent,tiles.notice,tiles.poster,tiles.offer,tiles.notice,tiles.poster2]
-      for(let i=0;i<1+seed%3;i++){const t=bills[(seed>>>(i*3))%6]!;stock.front(p,l+w*(door?.62:.3)+i*.62,1.12+((seed>>>i)%3)*.13,.045,.46*t[2]/t[3]*1.2,.55,t)}
-    }else if(w>.8)stock.front(p,x,1.25,.045,.42,.56,seed%2?tiles.notice:tiles.rent)
+      for(let i=0;i<1+seed%3;i++){const t=bills[(seed>>>(i*3))%6]!;stock.outside.front(p,l+w*(door?.62:.3)+i*.62,1.12+((seed>>>i)%3)*.13,.045,.46*t[2]/t[3]*1.2,.55,t)}
+    }else if(w>.8)stock.outside.front(p,x,1.25,.045,.42,.56,seed%2?tiles.notice:tiles.rent)
   }
   b.place(p)
   b.box(x,.21,.05,w,.42,.12,stone)

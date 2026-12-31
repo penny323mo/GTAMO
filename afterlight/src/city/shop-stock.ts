@@ -154,6 +154,9 @@ export class StockFaces{
   private readonly at:number[]=[]
   private readonly uv:number[]=[]
   private readonly index:number[]=[]
+  private wall?:StockFaces
+  /** Tiles, shutters and gates that only the street lights, never the shop. */
+  get outside(){return this.wall??=new StockFaces()}
   /** Corners in the shop's own frame: left bottom, right bottom, right top, left top. */
   quad(p:Place,corners:readonly (readonly [number,number,number])[],tile:Tile,across=1,up=1){
     const first=this.at.length/3,c=Math.cos(p.yaw),s=Math.sin(p.yaw),[x,y,w,h]=tile,pad=1.5
@@ -168,16 +171,27 @@ export class StockFaces{
     this.quad(p,[[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z]],tile,across,up)
   }
   get count(){return this.index.length/3}
+  private shape(){
+    const g=new BufferGeometry()
+    g.setAttribute('position',new Float32BufferAttribute(this.at,3));g.setAttribute('uv',new Float32BufferAttribute(this.uv,2))
+    g.setIndex(this.index);g.computeVertexNormals()
+    return g
+  }
+  private unlit(map:CanvasTexture){
+    if(!this.index.length)return
+    const mesh=new Mesh(this.shape(),new MeshStandardMaterial({map,roughness:.72,metalness:0,side:DoubleSide}))
+    mesh.name='Shutters, gates and street tiles';mesh.receiveShadow=true
+    return mesh
+  }
   mesh(){
     if(!this.index.length)return
     const map=sheet()
     if(!map)return
-    const g=new BufferGeometry()
-    g.setAttribute('position',new Float32BufferAttribute(this.at,3));g.setAttribute('uv',new Float32BufferAttribute(this.uv,2))
-    g.setIndex(this.index);g.computeVertexNormals()
+    const g=this.shape()
     // Shops are lit from inside all day; the recess itself lies in shade.
     const m=new MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.2,roughness:.8,metalness:0,side:DoubleSide})
     const mesh=new Mesh(g,m);mesh.name='Shop stock and notices';mesh.receiveShadow=true
+    const wall=this.wall?.unlit(map);if(wall)mesh.add(wall)
     return mesh
   }
   static release(){if(users&&!--users){shared?.dispose();shared=undefined}}

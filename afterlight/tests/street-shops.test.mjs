@@ -23,7 +23,7 @@ test('a shop has depth behind the glass, closes its front to walkers and gets li
   const shop=shopAt(i*3.5,0),p={x:0,z:0,yaw:0,width:5+i%8,depth:8,height:20,seed:i*977+3,shop},walls=[],stock=new StockFaces()
   const size=d=>{const b=new Batch();emitFront(p,b,d,undefined,d===2?stock:undefined,d===2?walls:undefined,[]);const parts=b.pack();for(const q of parts)assert.ok(q.matrices.every(Number.isFinite));return parts.reduce((n,q)=>n+q.colors.length/3,0)}
   const near=size(0),mid=size(1),far=size(2);assert.ok(near>=mid&&mid>=far&&far<24,`${near} ${mid} ${far}`);assert.ok(near<190,String(near))
-  assert.ok(stock.count>=(shop.front==='shut'?1:3))
+  assert.ok(stock.count+stock.outside.count>=(shop.front==='shut'?1:3))
   if(shop.front!=='arcade')assert.ok(walls.some(w=>w.width>=p.width-.01&&w.z>3.2))
  }
  const b=new Batch();emitReturn({x:0,z:0,yaw:0,seed:5},-3,3,b,0,new StockFaces());assert.ok(b.pack().length)
