@@ -10,7 +10,7 @@ const distance=(a:Vec3,b:Vec3)=>Math.hypot(a.x-b.x,a.z-b.z)
  * is independent of the last camera. Retire only after a sustained absence
  * from the frame, never by swapping a visible character for a new arrival. */
 export class FormerDrivers{
-  readonly limit=6
+  readonly limit=10
   private readonly list:DriverEscape[]=[]
   private readonly view=new Map<DriverEscape,ViewState>()
   private readonly root:Group
@@ -40,9 +40,14 @@ export class FormerDrivers{
     })
   }
   canReserve(p:Vec3){return this.list.length<this.limit||!!this.candidate(p)}
-  reserve(p:Vec3){
+  /** Under the wheels somebody has to be thrown now: whoever has been down
+   * longest makes room, even in view, unless close by. */
+  private spent(p:Vec3){
+    return this.list.find(e=>this.view.get(e)!.age>=6&&distance(p,e)>16&&!this.protectedActor(e.id))
+  }
+  reserve(p:Vec3,urgent=false){
     if(this.list.length<this.limit)return true
-    const e=this.candidate(p)
+    const e=this.candidate(p)??(urgent?this.spent(p):undefined)
     if(!e)return false
     this.remove(e)
     return true

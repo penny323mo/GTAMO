@@ -6,7 +6,8 @@ import {residentWalls,type MappedCollider} from '../city/footprint.ts'
 /** Street frontages packed by tools/frontage/pack.py. Positions are centimetres from each part's origin. */
 type Part={m:number;f:number;o:[number,number,number];n:number;t:number;p:number;d:number;c:number;u?:number;w:2|4;i:number}
 /** Ground rectangle x0, z0, x1, z1 of a van, planter or column in front of a building. */
-export type Box=[number,number,number,number]
+/** x0, z0, x1, z1 and how high it stands, in metres. */
+export type Box=[number,number,number,number,number?]
 export type FrontagePack={ids:number[];solids:Box[];parts:Part[];data:ArrayBuffer;at:number}
 
 export function readFrontages(raw:ArrayBuffer):FrontagePack{
@@ -103,7 +104,7 @@ export class Frontages extends Group{
     this.claimed=[...ids]
     const site=buildings.filter(b=>ids.has(b.id))
     this.colliders=residentWalls(site,ids).flatMap(b=>b.walls)
-    for(const [x0,z0,x1,z1] of pack?.solids??[])this.colliders.push({id:-1,kind:'column',seed:0,x:(x0+x1)/2,z:(z0+z1)/2,width:x1-x0,depth:z1-z0,yaw:0,base:0,mappedBase:0,height:1.6,
+    for(const [x0,z0,x1,z1,top=1.6] of pack?.solids??[])this.colliders.push({id:-1,kind:'column',seed:0,x:(x0+x1)/2,z:(z0+z1)/2,width:x1-x0,depth:z1-z0,yaw:0,base:0,mappedBase:0,height:top,
       heightSource:'estimated',points:[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]})
     const paint={vertexColors:true,side:DoubleSide}
     const [bay,bayGlow]=panes(8,8,32,.0,[70,74,78]),[flat,flatGlow]=panes(14,8,24,.34,[206,202,194])

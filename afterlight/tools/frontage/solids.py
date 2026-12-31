@@ -52,3 +52,14 @@ def clear_roads(soup, boxes, rings, roads):
         free &= distance(m, q, False) > h
     print('CLEARED', int(drop.sum()), 'triangles', int((~free).sum()), 'boxes')
     return soup[~drop], [b for b, k in zip(boxes, free) if k]
+
+def heights(soup, boxes, low=1.6, high=4.4, step=.3):
+    """Append to each box how high the thing in it goes on without a gap. The camera would sit inside anything taller."""
+    y0, y1 = soup[:, :, 1].min(1), soup[:, :, 1].max(1); near = (y1 > 1.2) & (y0 < high); soup, y0, y1 = soup[near], y0[near], y1[near]
+    a, b = soup[:, :, [0, 2]].min(1), soup[:, :, [0, 2]].max(1); out = []
+    for box in boxes:
+        x0, z0, x1, z1 = box[:4]; m = (a[:, 0] < x1-.05) & (b[:, 0] > x0+.05) & (a[:, 1] < z1-.05) & (b[:, 1] > z0+.05) & ((b-a).max(1) < 14)
+        lo, hi = y0[m], y1[m]; top = low
+        while top < high and bool(((lo < top+step) & (hi > top+.05)).any()): top += step
+        out.append([x0, z0, x1, z1, round(min(high, top), 2)])
+    return out

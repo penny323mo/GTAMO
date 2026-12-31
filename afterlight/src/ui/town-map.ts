@@ -2,6 +2,7 @@ import './town-map.css'
 import {AtlasPlane} from '../world/atlas.ts'
 import {clamp,type Point,type Position} from '../world/types.ts'
 import type {MapData} from '../world/stream.ts'
+import {MapNames} from './map-names.ts'
 
 /** The small map opened out over the whole town. Tap to drop a marker, then
  * let the hero make their own way there. */
@@ -32,7 +33,7 @@ export function makeTownMap(data:MapData,act:TownMapActions){
   const world=data.scenery??data.resident?.district
   const land=new Path2D(),streets=new Path2D(),blocks=new Path2D(),wide=new Path2D()
   const trace=(path:Path2D,list:readonly Point[],shut=true)=>{list.forEach(([x,z],i)=>i?path.lineTo(x,z):path.moveTo(x,z));if(shut)path.closePath()}
-  let built=false
+  let built=false,names:MapNames|undefined
   function build(){
     if(built)return
     built=true
@@ -41,6 +42,7 @@ export function makeTownMap(data:MapData,act:TownMapActions){
     for(let i=0;i<n.length;i+=4){streets.moveTo(n[i]!,n[i+1]!);streets.lineTo(n[i+2]!,n[i+3]!)}
     for(const b of world?.buildings??[])trace(blocks,b.points)
     for(const r of world?.roads??[])if(!r.tunnel&&r.width>=8)trace(wide,r.points,false)
+    names=new MapNames(world?.roads??[],world?.buildings??[])
   }
   let plane=new AtlasPlane(1,1),state:TownMapState|undefined,marker:Point|undefined,placed=false
   function paint(){
@@ -69,6 +71,13 @@ export function makeTownMap(data:MapData,act:TownMapActions){
       }
     }
     g.restore()
+    g.textAlign='center';g.textBaseline='middle';g.lineJoin='round'
+    const face=(size:number)=>'600 '+size+'px "PingFang TC","Noto Sans TC",system-ui,sans-serif'
+    for(const n of names?.choose(p=>plane.screen(p),k,w,h,(text,size)=>{g.font=face(size);return g.measureText(text).width})??[]){
+      g.save();g.translate(n.x,n.y);g.rotate(n.turn);g.font=face(n.size)
+      g.lineWidth=3.6;g.strokeStyle='#172431e6';g.strokeText(n.text,0,0)
+      g.fillStyle=n.kind==='place'?'#ffd79a':'#eaf2f5';g.fillText(n.text,0,0);g.restore()
+    }
     const pin=(p:Point,ink:string,edge:string)=>{
       const [x,y]=plane.screen(p)
       g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x-4,y-12,x-13,y-17,x-13,y-27);g.arc(x,y-27,13,Math.PI,0);g.bezierCurveTo(x+13,y-17,x+4,y-12,x,y)

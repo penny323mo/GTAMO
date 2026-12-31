@@ -406,7 +406,7 @@ export class StreetLife {
   }
   /** Turn a rider or a pedestrian into a body that flies, lies and gets up. */
   private fling(person:Person,at:Position&{y:number;kind?:TrafficCar['kind'];lift?:number},vx:number,vz:number,rise:number){
-    if(!this.bodies||!this.displaced.reserve(at))return false
+    if(!this.bodies||!this.displaced.reserve(at,true))return false
     const yaw=Math.atan2(-vx,-vz)
     const e=new DriverEscape({kind:'bike',x:at.x,y:at.y,z:at.z,yaw,speed:0} as ParkedVehicle,person,this.bodies,this.driverFloor,this.exchange)
     e.x=at.x;e.y=at.y;e.z=at.z;e.yaw=yaw;e.flees=true
@@ -445,7 +445,10 @@ export class StreetLife {
     const body=entry?.person??createPerson({variant:n.variant,figure:n.figure,seed:n.id,lod:'high',dyed:!n.figure})
     if(!this.fling(body,n,s*v*.95+k*side*1.7,k*v*.95-s*side*1.7,1.2+Math.min(2.1,Math.abs(v)*.11))){
       if(!entry)body.dispose()
-      return false
+      // No body to spare: brushed aside. Nobody stands like a post before a moving car.
+      n.makeRoom(drive,.5,this.open);n.alarm(drive,7)
+      drive.speed*=.9;if(drive.ride)drive.ride.u*=.9
+      return true
     }
     if(entry){entry.overlay?.dispose?.();this.walkers.delete(n.id)}
     sim.take(n)

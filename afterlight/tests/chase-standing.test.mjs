@@ -23,3 +23,9 @@ test('passing traffic never moves the camera, and a crawl does not flick a car i
  const near=new StandingCars(),at=car(0,-3),list=()=>near.update(player,[{at,size}]).length
  at.speed=.8;assert.equal(list(),0);at.speed=0;assert.equal(list(),1);at.speed=.8;assert.equal(list(),1);at.speed=2;assert.equal(list(),0)
 })
+test('a moving bus counts once the lens is inside it, and until the lens is clear',()=>{
+ const near=new StandingCars(),bus={x:0,y:0,z:-4,yaw:0,speed:5,kind:'bus'},shape={half:5.3,side:1.45},list=eye=>near.update(player,[{at:bus,size:shape}],eye).length
+ assert.equal(list({x:4,y:2,z:-4}),0,'driving past');assert.equal(list({x:.5,y:2.4,z:-6}),1);assert.equal(list({x:2.2,y:2.4,z:-6}),1,'not dropped at the edge')
+ assert.equal(list({x:3.4,y:2.4,z:-6}),0);assert.equal(list({x:.5,y:5,z:-6}),0,'over the roof')
+ assert.ok(near.update(player,[{at:{...bus,speed:0},size:shape}])[0].height>=3.24,'as tall as the bus is drawn')
+})

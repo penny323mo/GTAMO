@@ -271,3 +271,11 @@ test('a door approach cannot step past a former driver on a slow frame',t=>{
  e.y=3.5
  assert.equal(life.displaced.blocks(1.3,0,0,start),false)
 })
+test('with every place taken a car still knocks people down: the one longest on the ground makes room',t=>{
+ const {life,player:p,add}=block(t),pool=life.displaced
+ for(let i=0;i<pool.limit;i++)add(30+i*1.2,8)
+ for(let i=0;i<200;i++)life.step(dt,p)
+ assert.equal(pool.reserve(p,true),false,'only just fallen')
+ for(let i=0;i<200;i++)life.step(dt,p)
+ const first=life.formerDrivers[0];assert.equal(pool.reserve(p),false);assert.equal(pool.reserve(p,true),true);assert.ok(!life.formerDrivers.includes(first))
+})

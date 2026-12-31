@@ -38,6 +38,12 @@ test('every collision box is a small thing outside the carriageway',()=>{
     }
   }
 })
+test('a box is as tall as the thing in it, so no camera stands inside a kiosk',()=>{
+  const kiosk=pack.solids.filter(s=>Math.hypot((s[0]+s[2])/2+518,(s[1]+s[3])/2-49)<2.5)
+  assert.ok(kiosk.length>2);assert.ok(Math.max(...kiosk.map(s=>s[4]))>=2.5)
+  for(const s of pack.solids)assert.ok(s[4]>=1.6&&s[4]<=4.4)
+  const fronts=new Frontages(city.buildings,pack,phoneReach);assert.ok(fronts.colliders.some(c=>c.kind==='column'&&c.height>=2.5));fronts.dispose()
+})
 test('fine parts are dropped at a distance and the plots survive a missing file',()=>{
   const fronts=new Frontages(city.buildings,pack,phoneReach)
   const shown=(x,z)=>{fronts.update(new Vector3(x,2,z),0,0);return fronts.children.filter(m=>m.visible).reduce((n,m)=>n+m.geometry.index.count/3,0)}
