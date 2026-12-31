@@ -142,7 +142,9 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
      if(!geometry)continue
      if(kind==='car'&&k==='coat')dentedPanels(geometry)
      const b=batch(key+'.'+k,geometry,f[k],size,k==='coat')
-     b.mesh.castShadow=q>=1&&k!=='glass'
+     // Chrome, lamps and wheels are most of a car's triangles. Only the closest
+     // tier draws them again for the sun: elsewhere the body casts the outline.
+     b.mesh.castShadow=q===2?k!=='glass':q===1&&k==='coat'
      b.mesh.receiveShadow=q>0
      summary.push(b)
    }

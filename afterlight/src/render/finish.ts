@@ -38,7 +38,9 @@ const right=new Vector3(),rise=new Vector3(),up=new Vector3(0,1,0),aim=new Vecto
 export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamera,phone:boolean){
   const {RenderPipeline,TSL}=await import('three/webgpu')
   const {pass,shadow,renderOutput,vec3,float,luminance,mix,smoothstep,uniform,screenUV}=TSL
-  const post=!phone&&new URLSearchParams(location.search).get('finish')!=='0'
+  // A phone gets the print curve alone. The renderer already copies its frame to the
+  // screen through one tone-mapping pass, so grading there replaces that pass.
+  const post=new URLSearchParams(location.search).get('finish')!=='0'
   const size=phone?1024:2048,reach=170
   let far:Far|undefined,key:DirectionalLight|undefined
   const last=new Vector3(Infinity,0,0),sun=new Vector3()
@@ -46,15 +48,18 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
   let pipeline:InstanceType<typeof RenderPipeline>|undefined
   const mood=uniform(0)
   if(post){
-    const [{ao}]=await Promise.all([import('three/examples/jsm/tsl/display/GTAONode.js')])
-    const view=pass(scene,camera,{samples:4}),color=view.getTextureNode(),depth=view.getTextureNode('depth')
+    const view=pass(scene,camera,{samples:4}),color=view.getTextureNode(),raw=color.rgb
     compile=()=>view.compileAsync(renderer)
-    const shade=ao(depth,null as never,camera)
-    shade.resolutionScale=.5;shade.radius.value=.9;shade.thickness.value=1.2;shade.samples.value=12
-    const occ=shade.getTextureNode().r
-    // Occlusion belongs to sky light. Leave the brightest, sunlit surfaces mostly alone.
-    const raw=color.rgb,light=luminance(raw)
-    const lit=raw.mul(mix(mix(float(1),occ,.95),mix(float(1),occ,.45),smoothstep(.25,1.1,light)))
+    let lit=raw
+    if(!phone){
+      const {ao}=await import('three/examples/jsm/tsl/display/GTAONode.js')
+      const shade=ao(view.getTextureNode('depth'),null as never,camera)
+      shade.resolutionScale=.5;shade.radius.value=.9;shade.thickness.value=1.2;shade.samples.value=12
+      const occ=shade.getTextureNode().r
+      // Occlusion belongs to sky light. Leave the brightest, sunlit surfaces mostly alone.
+      const light=luminance(raw)
+      lit=raw.mul(mix(mix(float(1),occ,.95),mix(float(1),occ,.45),smoothstep(.25,1.1,light))) as typeof raw
+    }
     const out=renderOutput(lit).rgb
     // Print curve: deeper shade, cool in the dark and warm in the light, richer colour.
     const l=luminance(out),curve=out.mul(out).mul(float(3).sub(out.mul(2)))

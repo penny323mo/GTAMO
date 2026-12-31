@@ -214,7 +214,8 @@ export class Assembly extends Group{
       mesh.instanceColor!.setUsage(StaticDrawUsage)
       mesh.name='hang-kei-'+key
       mesh.boundingSphere=new Sphere(new Vector3(70,25,-40),91)
-      mesh.castShadow=key==='stone'||key==='paint'||key==='enamel'
+      // Painted relief lies flat on the stone, which already casts the same shade.
+      mesh.castShadow=key==='stone'||key==='enamel'
       mesh.receiveShadow=key!=='lantern'
       const fixed=runs[0]?.range===0?runs[0].rgb.length/3:0
       const b={mesh,runs,fixed,mask:new Uint8Array(runs.length)}
@@ -228,7 +229,7 @@ export class Assembly extends Group{
       this.ownedGeometry.add(geom)
       const mesh=new Mesh(geom,this.materials[key])
       mesh.name='hang-kei-'+key
-      mesh.castShadow=key==='tile'||key==='trim'||key==='ashlar'
+      mesh.castShadow=key==='tile'||key==='ashlar'
       mesh.receiveShadow=key!=='letters'
       if(key==='clear')mesh.renderOrder=3
       if(key==='shade')mesh.renderOrder=2
