@@ -49,6 +49,11 @@ export class CityIndex{
       }
     }
   }
+  /** Nowhere to stand: in a building, in the water or off the land. */
+  solid(x:number,z:number){
+    const d=this.select(x,z,3),inside=(list:readonly Feature[])=>list.some(f=>contains(x,z,f.points))
+    return d.buildings.some(b=>b.base<2.1&&contains(x,z,b.points))||inside(d.water)||!inside(d.land)
+  }
   select(x:number,z:number,r:number,rz=r):District{
     if(!Number.isFinite(x+z+r+rz) || r<0 || rz<0 || r>1500 || rz>1500)throw Error('Invalid view')
     const result:District={roads:[],paths:[],buildings:[],land:[],parks:[],water:[],coast:[],stops:[],lights:[],crossings:[]}

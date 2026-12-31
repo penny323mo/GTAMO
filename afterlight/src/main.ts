@@ -82,6 +82,8 @@ import {serviceBay} from './life/garage.ts'
 import {Stream,type MapData,type View} from './world/stream.ts'
 import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
 import {type Point} from './world/types.ts'
+import {DrivePilot,WalkPilot,type Step,type Wheel} from './sim/autopilot.ts'
+import {makeErrandBar,makeTownMap,metres} from './ui/town-map.ts'
 import {BlackWatch,comeBack,lighten,relief,reliefReason,returning} from './render/rescue.ts'
 
 const params=new URLSearchParams(location.search)
@@ -373,7 +375,7 @@ class Game {
       this.player.place(...spawn,spawnY)
       this.input.yaw=Math.PI/2;this.input.pitch=.087
       this.applyOptions(preferences)
-      el('manual').innerHTML='推盡搖桿係慢跑，輕推係行路。輕按跑步鍵就一直衝刺，放開搖桿或再按先停。拖動畫面轉鏡。駕駛時鏡頭跟車，停定後繼續按住煞車就會倒車。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低 · J 拉司機 · R 維修 · M 導覽<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
+      el('manual').innerHTML='推盡搖桿係慢跑，輕推係行路。輕按跑步鍵就一直衝刺，放開搖桿或再按先停。拖動畫面轉鏡。駕駛時鏡頭跟車，停定後繼續按住煞車就會倒車。<br>WASD 移動或駕駛 · Shift 跑步 · 空白 跳躍或煞車<br>E 互動 · H 截車或放低 · J 拉司機 · R 維修 · M 地圖（放標記，自動行或者揸過去）<br>F 出拳或反擊 · G 踢腿 · Q 格擋 · C 閃避 · Esc 暫停'
     }
     if(!lab&&data.scenery&&data.resident){
       const atlas=el('atlas')
@@ -384,9 +386,15 @@ class Game {
         this.pause(!el('pause').hidden||document.hidden)
       },s=>this.travel(s))
       const map=el<HTMLButtonElement>('mapButton')
-      map.setAttribute('aria-label','小地圖，打開街區導覽')
-      map.setAttribute('aria-haspopup','dialog');map.setAttribute('aria-controls','map')
-      pin.onclick=atlas.onclick=map.onclick=()=>this.openGuide()
+      map.setAttribute('aria-label','小地圖，打開大地圖')
+      this.town=makeTownMap(data,{
+        go:to=>this.sendTo(to),mark:to=>{this.marker=to;this.way.route=this.route=[]},stop:()=>this.endErrand(),
+        guide:()=>this.openGuide(),
+        close:()=>{this.input.active=true;this.pause(!el('pause').hidden||document.hidden)}
+      })
+      this.errandBar=makeErrandBar(()=>this.endErrand('停咗，標記仲喺地圖度。'),()=>{if(this.errand)this.errand.hurry=!this.errand.hurry})
+      map.setAttribute('aria-haspopup','dialog');map.setAttribute('aria-controls','townMap')
+      pin.onclick=atlas.onclick=()=>this.openGuide();map.onclick=()=>this.openTown()
     }
     el('openCreator').onclick=el('showCreator').onclick=()=>this.inspect(true)
     el('heroView').onclick=el('showPortrait').onclick=()=>this.inspect()
@@ -468,6 +476,79 @@ class Game {
       this.inspection=undefined;this.input.active=true;this.pause(false)
     },edit)
   }
+  private town?:ReturnType<typeof makeTownMap>
+  private errandBar?:ReturnType<typeof makeErrandBar>
+  private marker?:Point
+  /** The hero on their own way to the marker. */
+  private errand?:{to:Point;drive:boolean;route:Point[];pilot?:WalkPilot|DrivePilot;hurry:boolean;age:number;again:number;waiting:boolean}
+  private auto?:Exclude<Step|Wheel,string>
+  openTown(){
+    if(this.paused&&el('pause').hidden||this.inspection||this.pendingWalk||!this.town||this.town.active||this.guide?.active)return
+    this.play?.cancelActions();this.framing.reset();this.session?.cancel()
+    this.input.reset();this.input.active=false
+    this.paused=true;this.accumulator=0
+    const {x,z,yaw}=this.current
+    this.town.open({player:{x,z,yaw},driving:!!this.drive,going:!!this.errand,route:this.errand?.route??[],
+      ...(this.marker?{marker:this.marker}:{}),...(this.story?.chart?{task:this.story.chart}:{})})
+  }
+  private sendTo(to:Point){
+    this.marker=to
+    this.errand={to,drive:!!this.drive,route:[],hurry:false,age:0,again:0,waiting:false}
+    this.plan()
+  }
+  private plan(){
+    const e=this.errand,a=this.current
+    if(!e||e.waiting)return
+    e.drive=!!this.drive;e.waiting=true;e.age=0
+    this.stream.way([a.x,a.z],a.yaw,e.to,e.drive,path=>{
+      if(this.errand!==e)return
+      e.waiting=false
+      if(!path||path.length<2){this.endErrand(e.drive?'搵唔到車路去嗰度。':'搵唔到路行去嗰度。');return}
+      e.route=path
+      e.pilot=e.drive?new DrivePilot(path):new WalkPilot(path)
+    })
+  }
+  private endErrand(words?:string,arrived=false){
+    if(!this.errand)return
+    this.errand=undefined;this.auto=undefined
+    if(arrived)this.marker=undefined
+    this.errandBar?.show(undefined)
+    if(words)notice(words)
+  }
+  /** One tick at the hero's own controls. Any control of the player's wins. */
+  private pilot():Exclude<Step|Wheel,string>|undefined{
+    const e=this.errand,ctrl=this.input,p=this.player,m=this.drive
+    if(!e)return
+    const taken=Math.hypot(ctrl.forward,ctrl.right)>.25||['Space','KeyF','KeyG','KeyQ','KeyC'].some(k=>ctrl.pressed.has(k))||
+      !!m&&ctrl.down('KeyW','ArrowUp','KeyS','ArrowDown','BrakeReverse','Reverse','Space','ShiftLeft','ShiftRight')
+    if(taken){this.endErrand('你接手喇。標記仲喺地圖度。');return}
+    if(!m&&(this.play?.cameraOpponent||this.play?.combatFootwork)){this.endErrand('有人埋身，停低先。');return}
+    // Getting in or out, or in the middle of a word: carry on afterwards.
+    if(this.boarding?.locked||this.exiting||this.play?.locked||this.play?.approach!==undefined||this.life?.pulling||this.story?.talk)return
+    e.age+=dt
+    if(e.drive!==!!m){e.pilot=undefined;this.plan();return m?{brake:true}:undefined}
+    if(!e.pilot)return m?{brake:true}:undefined
+    const traffic=this.life?.traffic
+    let next:Step|Wheel
+    if(m&&e.pilot instanceof DrivePilot){
+      const others=this.cars.filter(c=>c.motor!==m).map(c=>c.motor)
+      next=e.pilot.step(m,{cars:[...traffic?.cars??[],...others],people:traffic?.people??[],signals:traffic?.signals??[]},dt)
+      if(e.pilot.astray>13&&e.age>3){e.pilot=undefined;this.plan();return {brake:true}}
+    }else if(!m&&e.pilot instanceof WalkPilot){
+      next=e.pilot.step(p,{free:(x,z)=>this.physics.isClear(x,p.y+.14,z),open:(x,z)=>this.life?.doorFree(x,p.y,z)??true,cars:traffic?.cars??[]},dt)
+    }else return
+    if(next==='there'){
+      const [x,z]=e.to,a=this.current,far=Math.hypot(x-a.x,z-a.z)
+      this.endErrand(far<9?'到咗。':e.drive?'車去到最近嘅路邊喇，仲有 '+metres(far)+'。':'行到最近嘅位喇，仲有 '+metres(far)+'。',true)
+      return m?{brake:true}:undefined
+    }
+    if(next==='stuck'){
+      if(e.again++<2){e.pilot=undefined;this.plan();return m?{brake:true}:undefined}
+      this.endErrand('前面過唔到，你帶一帶路。')
+      return
+    }
+    return next
+  }
   openGuide(){
     if(this.paused&&el('pause').hidden||this.inspection||this.pendingWalk||!this.guide||this.guide.active)return
     this.play?.cancelActions();this.framing.reset();this.session?.cancel()
@@ -477,6 +558,7 @@ class Game {
   }
   travel(stop:Walk){
     if(this.pendingWalk)return
+    this.endErrand();this.marker=undefined
     this.play?.fleet?.finishBayExit()
     this.boarding=undefined;this.exiting=undefined
     this.play?.leave(this.drive);this.drive=undefined;this.input.driving=false;this.session?.cancel()
@@ -538,7 +620,7 @@ class Game {
     else this.view.backdrop.invalidate()
   }
   pause(value:boolean){
-    if(this.inspection||this.pendingWalk||this.guide?.active||this.story?.view.deciding)return
+    if(this.inspection||this.pendingWalk||this.guide?.active||this.town?.active||this.story?.view.deciding)return
     if(value)this.view.backdrop.invalidate()
     if(value&&!this.paused){
       this.play?.cancelActions();this.framing.reset();this.session?.cancel()
@@ -607,6 +689,7 @@ class Game {
   }
   step(){
     const scene=this.zone!.data,ctrl=this.input,grab=this.life?.pulling
+    const auto=this.auto=this.pilot(),afoot=auto&&'push'in auto?auto:undefined,wheel=auto&&!('push'in auto)?auto:undefined
     if(lab&&ctrl.take('KeyE'))this.interact()
     if(this.play){
       const prior=this.drive,service=ctrl.take('KeyR')
@@ -646,10 +729,10 @@ class Game {
       const tapped=ctrl.take('ShiftLeft')||ctrl.take('ShiftRight')
       // Fights keep their own footwork, and a closing dash its own speed.
       const pace=lab||locked||dash!==undefined||this.play?.combatFootwork?undefined:
-        this.stride.update(Math.min(1,Math.hypot(ctrl.forward,ctrl.right)),tapped,ctrl.down('ShiftLeft','ShiftRight'),dt)
+        this.stride.update(afoot?afoot.push*(this.errand?.hurry?1:.62):Math.min(1,Math.hypot(ctrl.forward,ctrl.right)),tapped,ctrl.down('ShiftLeft','ShiftRight'),dt)
       if(pace===undefined)this.stride.reset()
       if(this.latched!==this.stride.sprinting)document.querySelector('#touch .run')?.classList.toggle('latched',this.latched=this.stride.sprinting)
-      this.player.step({pace,yaw:dash??ctrl.motionYaw,forward:locked?0:dash===undefined?ctrl.forward:1,right:locked?0:ctrl.right,
+      this.player.step({pace,yaw:dash??afoot?.yaw??ctrl.motionYaw,forward:locked?0:dash===undefined?afoot?.push??ctrl.forward:1,right:locked?0:ctrl.right,
         run:dash!==undefined||ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
         pivot:profile.motion==='P',anchor:profile.motion==='T',
         bodyTravel:!!this.brakeRoom&&profile.motion==='V',strideBrake:!!this.brakeRoom&&strideBrake,
@@ -657,7 +740,7 @@ class Game {
         bodyGround:this.brakeRoom?this.brakeGround:undefined,bodyRoom:this.clearBrake,
         groundResponse:locked||this.play?.combatFootwork?'combat':capturedPace?'capture':'direct'},dt)
     }
-    const cmd=this.boarding?.locked?{brake:true}:this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt,
+    const cmd=this.boarding?.locked?{brake:true}:this.drive&&wheel?wheel:this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt,
       this.dynamics==='touring'&&this.drive.kind==='car'):
       {forward:ctrl.forward,right:ctrl.right,brake:ctrl.down('Space')}
     this.braking=!!cmd.brake
@@ -694,7 +777,7 @@ class Game {
       // Look input remains untouched for boarding, cancellation or a manual drag.
       const assisted=performance.now()-ctrl.lastLook>720
       if(!lab&&!g&&!this.boarding&&!this.play?.locked&&!this.play?.cameraOpponent&&!this.play?.props.held)
-        this.chase.carry(ctrl.follow(dt,Math.hypot(this.player.x-x,this.player.z-z)/dt,performance.now()-ctrl.lastLook))
+        this.chase.carry(afoot?this.trail(afoot.yaw):ctrl.follow(dt,Math.hypot(this.player.x-x,this.player.z-z)/dt,performance.now()-ctrl.lastLook))
       const look=assisted&&g?doorLook(this.player,g.car,g.phase==='pull'?g.progress:-1,g.elapsed,ctrl):
         assisted&&this.boarding?this.boarding.look:
         (this.framing.steady=!lab,this.framing.update(dt,this.player,ctrl,this.play?.cameraOpponent,this.view.camera.aspect))
@@ -703,7 +786,7 @@ class Game {
     }
     this.story?.step(dt,this.input.yaw)
     if(this.story){
-      const ask=this.way.step(dt,this.drive,this.story.destination)
+      const ask=this.way.step(dt,this.errand?undefined:this.drive,this.marker??this.story.destination)
       if(ask)this.stream.direct(...ask)
     }
     this.life?.step(dt,this.player,this.drive,{x,z},this.exiting?fleet?.exitArea:fleet?.entryArea)
@@ -726,6 +809,14 @@ class Game {
     }
     this.stream.focus(a.x,a.z)
     this.age+=dt;this.hour=(this.hour+dt/110)%24
+  }
+  /** Bring the view round behind a hero who is finding their own way. */
+  private trail(yaw:number){
+    const ctrl=this.input
+    if(performance.now()-ctrl.lastLook<2500)return 0
+    const off=Math.atan2(Math.sin(yaw-ctrl.yaw),Math.cos(yaw-ctrl.yaw)),turn=Math.sign(off)*Math.min(Math.abs(off)*1.5,1.3)*dt
+    ctrl.yaw+=turn
+    return turn
   }
   private topple(m:Motor,dt:number){
     const hit=runDown(m,this.physics,dt)
@@ -897,7 +988,9 @@ class Game {
     if(this.mini){
       const bearing=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
       this.mini.draw(this.zone!.data.district,a,a.yaw,bearing,!!driving,performance.now(),
-        this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.pursuers,this.way.route)
+        this.marker??this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.pursuers,this.errand?.route.length?this.errand.route:this.way.route)
+      const e=this.errand
+      if(e&&this.frames%12===0)this.errandBar?.show((e.drive?'自動揸車':'自動行路')+(e.pilot?' · 仲有 '+metres(e.pilot.left):' · 搵緊路…'),e.drive?undefined:e.hurry)
     }
     if(this.play)updateContact(this.play,camera)
     this.story?.draw(elapsed,camera,this.age)
@@ -976,7 +1069,7 @@ class Game {
   loop=(now:number)=>{
     const elapsed=this.frames?Math.min(.15,Math.max(0,(now-this.last)/1000)):0
     this.last=now
-    if(this.input.take('KeyM'))this.openGuide()
+    if(this.input.take('KeyM'))if(this.town)this.openTown();else this.openGuide()
     if(this.input.take('Escape') || this.paused && this.input.take('Enter'))this.pause(!this.paused)
     if(!this.paused){
       if(this.frames&&!document.hidden)this.view.trackFrame(now)
@@ -1001,7 +1094,7 @@ class Game {
     document.removeEventListener('visibilitychange',this.visibility)
     this.mini?.dispose();this.serviceMarker?.dispose()
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
-    this.story?.dispose();this.guide?.dispose();this.inspection?.();this.play?.dispose();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
+    this.story?.dispose();this.guide?.dispose();this.town?.dispose();this.errandBar?.dispose();this.inspection?.();this.play?.dispose();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
     for(const c of this.cars)c.model.dispose()
     this.zone?.dispose();this.trees.dispose();this.waterfront?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
   }

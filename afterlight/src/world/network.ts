@@ -113,6 +113,10 @@ export class StreetNetwork {
     return list.filter(e=>(!rule.allow.size || rule.allow.has(e.road.id)) &&
       !rule.deny.has(e.road.id) && !(rule.noUTurn && prev.from===e.to))
   }
+  /** Every stretch a private car may use, in its legal directions. */
+  *motorEdges():Generator<Edge>{
+    for(const node of this.adjacency.keys())yield* this.edgesFrom(node,undefined,'motorcar')
+  }
   nearestNode(p:Point,vehicle:RouteVehicle='motorcar'){
     let best=Infinity, id:number|undefined
     for(const [k,xy] of this.coordinates){

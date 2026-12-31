@@ -6,11 +6,14 @@ import type {City,Point} from './types.ts'
 import {routePoints} from './atlas.ts'
 import {isMarineRoad,refineAmaralApproach,refineMarineRoads} from './marine-roads.ts'
 import {CityIndex} from './index.ts'
+import {FootNetwork,driveRoute} from './errand.ts'
 import {StreetNetwork,testCircuit} from './network.ts'
 import {napePreload,selectView} from './district.ts'
 import {gradedRoads, type Elevations} from './street.ts'
 
-type Ask={event:'start';preloadStreet:boolean;url:string} | {event:'view';x:number;z:number;id:number} | {event:'route';from:Point;to:Point;id:number;vehicle?:RouteVehicle}
+type Ask={event:'start';preloadStreet:boolean;url:string} | {event:'view';x:number;z:number;id:number} | {event:'route';from:Point;to:Point;id:number;vehicle?:RouteVehicle} |
+  {event:'errand';from:Point;yaw:number;to:Point;drive:boolean;id:number}
+let foot:FootNetwork|undefined,town:City
 let index:CityIndex, graph:StreetNetwork, heights:Elevations
 async function load(url:string,preloadStreet:boolean){
   let bytes:ArrayBuffer
@@ -37,7 +40,7 @@ async function load(url:string,preloadStreet:boolean){
   attachCrossingTags(data)
   if(preloadStreet)data.roads=refineAmaralApproach(refineMarineRoads(data.roads))
   index=new CityIndex(data)
-  graph=new StreetNetwork(data)
+  graph=new StreetNetwork(data);town=data
   heights=gradedRoads(data.roads)
   const lines:number[]=[]
   for(const r of data.roads){
@@ -55,6 +58,11 @@ self.onmessage=async(event:MessageEvent<Ask>)=>{
     if(q.event==='view'){
       self.postMessage(selectView(index,heights,q))
     }
+    // The walkers' network is only built once somebody asks for a way.
+    if(q.event==='errand')self.postMessage({event:'errand',id:q.id,
+      path:q.drive?driveRoute(graph,q.from,q.yaw,q.to):(foot??=new FootNetwork(town)).route(q.from,q.to,
+        // Nobody walks into a wall or the sea: end on the street nearest to it.
+        !index.solid(q.to[0],q.to[1]))})
     if(q.event==='route'){
       const a=graph.nearestNode(q.from,q.vehicle),b=graph.nearestNode(q.to,q.vehicle)
       const edges=a && b?graph.route(a,b,undefined,q.vehicle):null

@@ -512,6 +512,23 @@ export class TrafficCar implements Pose {
     }
   }
 
+  /** Whether the next step would bring the bodywork over somebody standing
+   * clear of it now. One already under it is left room to come free. */
+  private sweeps(p:Position&{y?:number},moved:number,parked:readonly ParkedVehicle[],dt:number){
+    if(p.y!==undefined&&Math.abs(p.y-this.y)>1.6)return false
+    const body=vehicleFootprint(this)
+    const depth=(q:Position&{yaw:number})=>{
+      const dx=p.x-q.x,dz=p.z-q.z,s=Math.sin(q.yaw),c=Math.cos(q.yaw)
+      return Math.min(body.side+.36-Math.abs(dx*c-dz*s),body.half+.36-Math.abs(dx*s+dz*c))
+    }
+    const now=depth(this)
+    const pose:TrafficCar=Object.assign(Object.create(TrafficCar.prototype),this)
+    pose.offset+=moved
+    if(this.lane.loop&&pose.offset>=this.lane.metres)pose.offset-=this.lane.metres
+    this.lane.place(pose);pose.parkClearance(parked,dt)
+    const next=depth(pose)
+    return next>0&&next>now+1e-6
+  }
   advance(dt:number,player:RoadUser,people:Resident[],fleet:TrafficCar[],parked:readonly ParkedVehicle[]) {
     // A parked pickup still blocks all other road users. Its own steering and
     // reason to stop must stay latched as the player walks around the bonnet.
@@ -598,6 +615,11 @@ export class TrafficCar implements Pose {
         this.speed=0;this.stoppedFor='player'
         return
       }
+    }
+    // A turning car sweeps its flank over places its path never crosses.
+    if(moved>0&&!player.driving&&Math.abs(player.x-this.x)<8&&Math.abs(player.z-this.z)<8&&this.sweeps(player,moved,parked,dt)){
+      this.speed=0;this.stoppedFor='player'
+      return
     }
     if(reached){
       this.speed=0

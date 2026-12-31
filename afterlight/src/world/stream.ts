@@ -4,7 +4,7 @@ import type {Elevations} from './street.ts'
 import type {Coverage,Scenery} from './district.ts'
 export type MapData={resident?:View;scenery?:Scenery;event:'ready';network:Float32Array;circuit:Edge[];meta:City['meta'];land:Feature[]}
 export type View={coverage?:Coverage;event:'view';id:number;x:number;z:number;district:District;altitude:Elevations}
-type Delivery=MapData|View|{event:'route';path:Point[]|null;id:number}|{event:'failure';message:string;transport?:'TypeError'|'AbortError'}
+type Delivery=MapData|View|{event:'route';path:Point[]|null;id:number}|{event:'errand';path:Point[]|null;id:number}|{event:'failure';message:string;transport?:'TypeError'|'AbortError'}
 const cancelled=()=>new DOMException('地圖載入已取消','AbortError')
 export class Stream {
   private preloadStreet:boolean
@@ -14,6 +14,8 @@ export class Stream {
   private pending?:(e:Error)=>void
   private viewId=0
   private routeId=0
+  private errandId=0
+  private errand?:(path:Point[]|null)=>void
   private staged?:Generator<void,void>
   private x=Infinity;private z=Infinity
   onView?:(view:View)=>void
@@ -42,6 +44,7 @@ export class Stream {
         }
         if(d.event==='ready'){this.pending=undefined;resolve(d)}
         if(d.event==='view' && d.id===this.viewId)this.onView?.(d)
+        if(d.event==='errand'&&d.id===this.errandId){const told=this.errand;this.errand=undefined;told?.(d.path)}
         if(d.event==='route' && d.id===this.routeId)this.onPath?.(d.path)
       }
       this.worker.postMessage({event:'start',preloadStreet:this.preloadStreet,url:new URL('macao.json.gz',document.baseURI).href})
@@ -68,6 +71,12 @@ export class Stream {
     this.cancelStage()
     this.x=x;this.z=z
     this.worker.postMessage({event:'view',id:++this.viewId,x,z})
+  }
+  /** The whole way to a place, on foot or in a lane. A newer request replaces an older one. */
+  way(from:Point,yaw:number,to:Point,drive:boolean,told:(path:Point[]|null)=>void){
+    if(this.closed)return
+    this.errand=told
+    this.worker.postMessage({event:'errand',id:++this.errandId,from,yaw,to,drive})
   }
   direct(from:Point,to:Point,vehicle?:RouteVehicle){
     if(this.closed)return
