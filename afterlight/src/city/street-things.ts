@@ -1,4 +1,5 @@
 import {BoxGeometry,Color,CylinderGeometry,DodecahedronGeometry,DynamicDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Quaternion,Vector3} from 'three'
+import {bushForm,bushMaterial,leafy} from './bush.ts'
 
 /** Everyday fittings along the kerb. Sizes are metres: u along the kerb, v out
  * of the road, h the height that stops a walker. */
@@ -33,10 +34,10 @@ export function drawThing(p:Pen,t:Thing){
       // Granite trough, clipped hedge and a few flowers.
       const stone=[0xa59d92,0x8d8780,0xb3a48f][n%3]!
       box(0,g+.24,0,2.3,.48,.72,stone);box(0,g+.5,0,2.36,.07,.78,0xc3bbae);box(0,g+.05,0,2.34,.1,.76,0x6d6862)
-      box(0,g+.69,0,2.12,.36,.54,0x33552d)
-      // Clipped but not solid: small tufts break up every edge.
-      for(let i=0;i<26;i++){const u=-1.04+(i%13)*.173+(r(i)-.5)*.1,v=(i<13?-.2:.2)+(r(i+30)-.5)*.16;p.leaf(X(u,v),g+.76+r(i+9)*.12,Z(u,v),.11+r(i+4)*.05,.09+r(i+3)*.07,.12+r(i+6)*.04,leaves[(n+i*7)%4]!,i*1.3)}
-      if(n%2)for(let i=0;i<7;i++)p.leaf(X(-.95+i*.31,-.24+r(i)*.1),g+.75+r(i+5)*.18,Z(-.95+i*.31,-.24+r(i)*.1),.055,.055,.055,blooms[(n>>>2)%4]!,i)
+      box(0,g+.66,0,2.06,.3,.4,0x26401f)
+      // Clipped, not solid: overlapping sprays cover the core on every side.
+      for(let i=0;i<16;i++){const u=-.98+(i%8)*.28+(r(i)-.5)*.07,v=(i<8?-.16:.16)+(r(i+30)-.5)*.05;p.leaf(X(u,v),g+.72+r(i+9)*.05,Z(u,v),.23+r(i+4)*.04,.21+r(i+3)*.05,.22+r(i+6)*.03,leaves[(n+i*7)%4]!,i*1.3)}
+      if(n%2)for(let i=0;i<7;i++)p.leaf(X(-.95+i*.31,-.33+r(i)*.1),g+.8+r(i+5)*.15,Z(-.95+i*.31,-.33+r(i)*.1),.055,.055,.055,blooms[(n>>>2)%4]!,i)
       break
     }
     case 'rail':{
@@ -158,15 +159,15 @@ export function kerbPattern(start:number,end:number,seed:number,corners:readonly
   }
 }
 
-type Shape='box'|'pole'|'leaf'
+type Shape='box'|'pole'|'leaf'|'bush'
 type Stock={x:number;z:number;at:Record<Shape,[from:number,to:number]>}
-const shapes:Shape[]=['box','pole','leaf'],reach=75
+const shapes:Shape[]=['box','pole','leaf','bush'],reach=75
 /** Three meshes for every fitting in a district. Only those near the viewer
  * are in them, chosen again after each few steps. */
 export class KerbFittings extends Group{
   private readonly stock:Stock[]=[]
-  private readonly matrices:Record<Shape,number[]>={box:[],pole:[],leaf:[]}
-  private readonly colors:Record<Shape,number[]>={box:[],pole:[],leaf:[]}
+  private readonly matrices:Record<Shape,number[]>={box:[],pole:[],leaf:[],bush:[]}
+  private readonly colors:Record<Shape,number[]>={box:[],pole:[],leaf:[],bush:[]}
   private readonly meshes={} as Record<Shape,InstancedMesh>
   private lastX=Infinity
   private lastZ=Infinity
@@ -178,15 +179,15 @@ export class KerbFittings extends Group{
       m.compose(at.set(x,y,z),q.setFromAxisAngle(up,yaw),size.set(w,h,d)).toArray(this.matrices[s],this.matrices[s].length)
       color.setHex(c).toArray(this.colors[s],this.colors[s].length)
     }
-    const pen:Pen={box:(...a)=>add('box',...a),pole:(x,y,z,r,h,c)=>add('pole',x,y,z,r,h,r,c),leaf:(...a)=>add('leaf',...a)}
+    const pen:Pen={box:(...a)=>add('box',...a),pole:(x,y,z,r,h,c)=>add('pole',x,y,z,r,h,r,c),leaf:(...a)=>add(leafy(a[6])?'bush':'leaf',...a)}
     const count=(s:Shape)=>this.matrices[s].length/16
     for(const t of list){
       const from=shapes.map(count);drawThing(pen,t)
       this.stock.push({x:t.x,z:t.z,at:Object.fromEntries(shapes.map((s,i)=>[s,[from[i],count(s)]])) as Stock['at']})
     }
     for(const s of shapes){
-      const g=s==='box'?new BoxGeometry():s==='pole'?new CylinderGeometry(1,1,1,8):new DodecahedronGeometry(1,0)
-      const mesh=new InstancedMesh(g,new MeshStandardMaterial({roughness:s==='leaf'?.94:.6,metalness:s==='pole'?.25:.05,flatShading:s==='leaf'}),Math.max(1,count(s)))
+      const g=s==='box'?new BoxGeometry():s==='pole'?new CylinderGeometry(1,1,1,8):s==='bush'?bushForm():new DodecahedronGeometry(1,0)
+      const mesh=new InstancedMesh(g,s==='bush'?bushMaterial():new MeshStandardMaterial({roughness:s==='leaf'?.94:.6,metalness:s==='pole'?.25:.05,flatShading:s==='leaf'}),Math.max(1,count(s)))
       mesh.instanceMatrix.setUsage(DynamicDrawUsage);mesh.setColorAt(0,color);mesh.count=0
       // The set follows the viewer, so its bounds would always be out of date.
       mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;mesh.name='kerbside-'+s
@@ -196,7 +197,7 @@ export class KerbFittings extends Group{
   update(x:number,z:number){
     if(Math.hypot(x-this.lastX,z-this.lastZ)<8)return
     this.lastX=x;this.lastZ=z;this.shown=0
-    const n:Record<Shape,number>={box:0,pole:0,leaf:0}
+    const n:Record<Shape,number>={box:0,pole:0,leaf:0,bush:0}
     for(const t of this.stock){
       if(Math.hypot(t.x-x,t.z-z)>reach)continue
       this.shown++

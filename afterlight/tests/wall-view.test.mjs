@@ -40,3 +40,18 @@ test('a picture taken from knee height rises once the walk begins, never against
  assert.ok(run(-.3,1.5,true)<0)
  assert.equal(run(.3,1.5,false),.3)
 })
+test('left standing beside a parked car, the lens comes down into the gap beside it',()=>{
+ // The hero has just got out: the car stands between them and the view behind.
+ const car=[{x:-.98,z:-1.1,width:1.8,depth:4.6,height:1.9,yaw:0}]
+ const run=tight=>{
+  const chase=new ChaseCamera(tight),camera=new PerspectiveCamera(56,844/390,.055,800),focus=new Vector3()
+  const p={x:.1,y:0,z:0,ground:0,yaw:0,speed:0}
+  camera.position.set(.1,3.4,-1.2)
+  let v
+  for(let i=0;i<300;i++)chase.update(camera,focus,p,{yaw:0,pitch:.1},1,car,dt)
+  v=camera.getWorldDirection(new Vector3());assert.ok(chase.safe)
+  return Math.asin(v.y)*180/Math.PI
+ }
+ const now=run(true),before=run(false)
+ assert.ok(before<-25,JSON.stringify({now,before}));assert.ok(now>-15,JSON.stringify({now,before}))
+})

@@ -3,6 +3,7 @@ import {
   DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
   PlaneGeometry, Quaternion, RepeatWrapping, ShapeUtils, SRGBColorSpace, Vector2, Vector3, type Material, type Object3D,
 } from 'three'
+import {bushForm,bushMaterial,leafy} from '../city/bush.ts'
 import type {Point} from '../world/types.ts'
 
 export function rand(seed:number){
@@ -56,7 +57,7 @@ export class Faces{
     return m
   }
 }
-type Shape='stripe'|'box'|'pole'|'leaf'|'tube'|'lit'
+type Shape='stripe'|'box'|'pole'|'leaf'|'bush'|'tube'|'lit'
 const up=new Vector3(0,1,0),axis=new Vector3(0,1,0)
 export class Props{
   private sets=new Map<Shape,{m:Matrix4[];c:number[]}>()
@@ -83,13 +84,13 @@ export class Props{
   leaf(x:number,y:number,z:number,w:number,h:number,d:number,c:number,yaw=0){
     const q=new Quaternion().setFromAxisAngle(axis,yaw)
     q.multiply(new Quaternion().setFromAxisAngle(new Vector3(1,0,0),yaw*.4))
-    this.add('leaf',x,y,z,w,h,d,q,c)
+    this.add(leafy(c)?'bush':'leaf',x,y,z,w,h,d,q,c)
   }
   emit(group:Group){
     for(const [type,list] of this.sets){
-      const geo=type==='stripe'?new PlaneGeometry(1,1).rotateX(-Math.PI/2):type==='leaf'?new DodecahedronGeometry(1,0):
+      const geo=type==='stripe'?new PlaneGeometry(1,1).rotateX(-Math.PI/2):type==='bush'?bushForm():type==='leaf'?new DodecahedronGeometry(1,0):
         type==='pole'||type==='tube'?new CylinderGeometry(type==='pole'?1:.68,1,1,8):new BoxGeometry()
-      const m=new MeshStandardMaterial({metalness:type==='pole'?.39:.04,roughness:type==='leaf'?.94:.66,
+      const m=type==='bush'?bushMaterial():new MeshStandardMaterial({metalness:type==='pole'?.39:.04,roughness:type==='leaf'?.94:.66,
         emissive:type==='lit'?0xffe2a9:0,emissiveIntensity:type==='lit'?1.7:0,
         side:DoubleSide,flatShading:type==='leaf'})
       const mesh=new InstancedMesh(geo,m,list.c.length)

@@ -364,7 +364,8 @@ export class ChaseCamera {
     else if(warm&&drag)this.drag=.66
     else this.drag=Math.max(0,this.drag-dt)
     if(!warm||this.drag){this.guided=false;this.clearTime=0}
-    else if(movement>dt*.04)this.guided=true
+    // Held up over a parked car after getting out: look for the gap beside it.
+    else if(movement>dt*.04||this.tight&&this.still>.12&&this.pitch>look.pitch+.15)this.guided=true
     const resting=warm&&!changed&&!drag&&movement<.0001&&far===this.lastReach
     this.lastReach=far
     this.still=resting?this.still+dt:0
