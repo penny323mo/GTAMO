@@ -64,6 +64,7 @@ import {EncounterFraming} from './render/encounter-framing.ts'
 import {vehicleFootprint} from './life/traffic.ts'
 import {StandingCars} from './render/standing-cars.ts'
 import {ChaseCamera} from './render/chase.ts'
+import {TalkCamera} from './render/talk-camera.ts'
 import {prepareTreeSight} from './render/tree-sight.ts'
 import {Physics,type Obstacle} from './sim/physics.ts'
 import {Story} from './life/story.ts'
@@ -188,6 +189,7 @@ class Game {
   private parking?:ReadonlySet<Obstacle>
   focus=new Vector3()
   chase=new ChaseCamera()
+  private talkCamera=new TalkCamera()
   framing=new EncounterFraming()
   private standing=new StandingCars()
   carCamera=new MotorCamera()
@@ -717,6 +719,19 @@ class Game {
         this.footRoom.at(p,this.cars,this.life?.traffic?.cars,this.play?.fleet?.curb?.motor):undefined,
       phase:p.action==='jump'||p.action==='vault'?p.phase:undefined})
   }
+  /** Cut to whoever is speaking. Any step, drag or button gives the view back. */
+  private converse(camera:Parameters<TalkCamera['frame']>[0],dt:number):void{
+    const talk=this.story?.talk,ctrl=this.input,p=this.player,shot=this.talkCamera
+    if(talk&&(ctrl.forward||ctrl.right||performance.now()-ctrl.lastLook<200||this.play?.cameraOpponent)){this.story!.leaveTalk();return this.converse(camera,dt)}
+    const {who}=talk??{}
+    if(talk&&who){
+      const face=Math.atan2(who.x-p.x,who.z-p.z)-p.yaw
+      p.yaw+=Math.atan2(Math.sin(face),Math.cos(face))*(1-Math.exp(-Math.min(.1,dt)*9))
+      shot.frame(camera,p,who,talk.hero,talk.turn,dt,(a,b)=>this.physics.sight(a,b))
+    }else if(shot.active)shot.end()
+    this.hero.root.userData.stance=talk?.hero&&p.speed<.05?'talk_a':undefined
+    if(document.body.classList.contains('talk')!==shot.active)document.body.classList.toggle('talk',shot.active)
+  }
   private doorHeard=''
   /** Hand the frame to the street's sound: feet, engine, tyres and doors. */
   private listen(dt:number){
@@ -797,6 +812,7 @@ class Game {
       this.play!.jolt=jolt*Math.exp(-Math.min(.1,elapsed)*7)
     }
     if(this.chase.safe)this.exiting?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
+    this.converse(camera,elapsed)
     this.pools.own=lab?undefined:this.drive;this.pools.begin(night,this.wet)
     figureLibrary()?.dusk(night)
     if(!driving)this.pools.person(p,p.ground,this.hero.feet)
@@ -836,7 +852,7 @@ class Game {
       return
     }
     this.view.paint()
-    if(!driving)ctrl.visibleYaw=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
+    if(!driving&&!this.talkCamera.active)ctrl.visibleYaw=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
     this.frames++
     if(this.frames===1){
       // Initial graphics compilation is not game time.

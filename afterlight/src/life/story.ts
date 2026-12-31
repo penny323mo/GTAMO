@@ -224,7 +224,7 @@ export class Story{
       if(done.goal==='stop')this.halted()
       if(done.id==='boss'&&this.arena&&this.runner.car){const c=this.runner.car;this.leave({x:c.x,y:c.y,z:c.z,yaw:c.yaw})}
       if(done.goal==='pickup'){this.bagAt=undefined;police.ceiling=3;police.want(2,me)}
-      if(done.goal==='meet'&&this.friend)this.friend.post.yaw=-.4
+      if(done.goal==='meet'&&this.friend){this.friend.post.yaw=-.4;this.chatting=true}
     }
     if(mission.status==='passed'&&!this.view.speaking||mission.status==='failed')this.finish()
     else if(police.busted)this.caught()
@@ -233,6 +233,16 @@ export class Story{
   }
   /** Where the getaway car came to rest. A retry of what follows starts here. */
   private arena?:Position&{yaw:number;y:number}
+  private chatting=false
+  /** Two people face to face, for as long as they have something to say and
+   * the player stays to listen. */
+  get talk(){
+    const {friend}=this,{player,drive}=this.game
+    if(this.chatting&&(!this.view.speaking||!friend||drive||this.mission.status!=='running'||Math.hypot(friend.x-player.x,friend.z-player.z)>4.5))this.chatting=false
+    if(friend)friend.talking=this.chatting&&this.view.speaker!=='阿朗'
+    return this.chatting&&friend?{who:friend,hero:this.view.speaker==='阿朗',turn:this.view.turn}:undefined
+  }
+  leaveTalk(){this.chatting=false}
   private waiting=false
   private lull=0
   private halted(){

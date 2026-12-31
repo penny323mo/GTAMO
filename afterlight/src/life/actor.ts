@@ -37,6 +37,9 @@ export class Actor extends Resident{
     this.variant=variant;this.room=room;this.post={x:at.x,z:at.z,yaw:at.yaw}
     this.x=at.x;this.z=at.z;this.y=at.y??0;this.yaw=at.yaw
   }
+  /** Has the word in a conversation. */
+  talking=false
+  override get stance(){return this.talking&&this.speed<.06?'talk_b' as const:super.stance}
   override alarm(){}
   override shove(dx:number,dz:number){
     if(!this.room(this.x+dx,this.y,this.z+dz))return

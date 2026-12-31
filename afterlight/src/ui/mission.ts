@@ -56,11 +56,15 @@ export class MissionView{
   }
   say(lines:readonly Line[]){this.lines=[...lines];this.shown=0;this.next()}
   get speaking(){return !this.speech.hidden}
+  /** Who has the word, and how many lines there have been before. */
+  speaker=''
+  turn=0
   private next(){
     const line=this.lines.shift()
     this.speech.hidden=!line
     if(!line)return
     const who=document.createElement('b');who.textContent=line[0]
+    this.speaker=line[0];this.turn++
     this.speech.replaceChildren(who,line[1]);this.shown=1.5+line[1].length*.135
   }
   tick(dt:number){if(!this.speech.hidden&&(this.shown-=dt)<=0)this.next()}

@@ -55,7 +55,11 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
       const {ao}=await import('three/examples/jsm/tsl/display/GTAONode.js')
       const shade=ao(view.getTextureNode('depth'),null as never,camera)
       shade.resolutionScale=.5;shade.radius.value=.9;shade.thickness.value=1.2;shade.samples.value=12
-      const occ=shade.getTextureNode().r
+      // Twelve samples leave a grain that reads as frost on pale cars. Smooth it along each surface.
+      const {denoise}=await import('three/examples/jsm/tsl/display/DenoiseNode.js')
+      const smooth=denoise(shade.getTextureNode(),{depth:view.getTextureNode('depth'),camera})
+      smooth.normalPhi.value=12;smooth.luminancePhi.value=6
+      const occ=smooth.getTextureNode().r
       // Occlusion belongs to sky light. Leave the brightest, sunlit surfaces mostly alone.
       const light=luminance(raw)
       lit=raw.mul(mix(mix(float(1),occ,.95),mix(float(1),occ,.45),smoothstep(.25,1.1,light))) as typeof raw
