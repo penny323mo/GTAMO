@@ -56,6 +56,8 @@ export class Streetscape extends Group {
     const i=this.lamps.findIndex(l=>Math.hypot(l.x-at.x,l.z-at.z)<1.6);
     if(i>=0)return this.lamps.splice(i,1)[0];
   }
+  /** A bollard, a sign or a bin is sent flying. */
+  knock(thing:Thing,yaw:number,speed:number){this.kerbside?.knock(thing,yaw,speed);}
   update(camera:{x:number;z:number;y?:number},night:number,wet:number){
     this.instances?.update(camera,night,wet);
     this.kerbside?.update(camera.x,camera.z);

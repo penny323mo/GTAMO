@@ -28,7 +28,7 @@ import {estuary} from './estuary.ts'
 import {surveyedMultiLane,isAmaralRing} from '../world/lane-position.ts'
 import {carvalhoArm,meetingStreets,streetsAround,streetJoints,roundJoint,forkSpans} from './fork-edges.ts'
 import {Streetscape} from '../city/streetscape.ts'
-import {kerbPattern,things} from '../city/street-things.ts'
+import {kerbPattern,things,type Thing} from '../city/street-things.ts'
 import {squares} from '../city/squares.ts'
 import {serviceBays} from '../city/footprint.ts'
 import {shoreline} from '../city/shore.ts'
@@ -443,6 +443,11 @@ export class Avenue extends Group {
     this.walk.color.setRGB(.83,.87,.91).multiplyScalar(1-.3*wet)
     this.granite?.color.setRGB(.43,.405,.37).multiplyScalar(1-.3*wet)
     this.sea.update(performance.now()*.001,night,wet)
+  }
+  /** A bollard or a bin is sent flying: it is no longer in anybody's way. */
+  knock(box:Obstacle,thing:Thing,yaw:number,speed:number){
+    this.dressing.knock(thing,yaw,speed)
+    const i=this.obstacles.indexOf(box);if(i>=0)this.obstacles.splice(i,1)
   }
   fell(box:Obstacle,light:Light,yaw:number){
     const gone=this.dressing.fell(light,yaw)

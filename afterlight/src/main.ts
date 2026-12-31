@@ -833,8 +833,9 @@ class Game {
   private topple(m:Motor,dt:number){
     const hit=runDown(m,this.physics,dt)
     if(!hit)return
-    const {box,light,yaw}=hit,zone=this.zone!
-    zone.street.fell(box,light,yaw)
+    const {box,light,thing,yaw}=hit,zone=this.zone!
+    if(light)zone.street.fell(box,light,yaw)
+    else if(thing)zone.street.knock(box,thing,yaw,Math.abs(m.speed))
     zone.obstacles=zone.obstacles.filter(o=>o!==box)
     this.life?.crashes.push({x:box.x,y:m.y+.7,z:box.z,nx:-Math.sin(yaw),nz:-Math.cos(yaw),closing:Math.abs(m.speed),kind:'bike',carId:-1,vx:0,vz:0})
   }

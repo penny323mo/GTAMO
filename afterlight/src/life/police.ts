@@ -155,7 +155,9 @@ export class Police{
     for(const c of live)if(!c.parkedUp){
       const d=Math.hypot(c.x-me.x,c.z-me.z)
       // A unit left far behind, or wedged out of sight, hands over to another.
-      if(d>185||(c.stalled>7||c.stalled>4&&d>45)&&!this.inView(c,me,view)){this.dismiss(sim,c);this.dispatch=Math.min(this.dispatch,2)}
+      // So does one that has dropped out of the chase: somebody closer takes over.
+      c.behind=me.driving&&d>90&&Math.abs(me.speed)>4?c.behind+dt:0
+      if(d>185||c.behind>7*(1+this.mercy)&&this.hidden<this.patience*.4&&!this.inView(c,me,view)||(c.stalled>7||c.stalled>4&&d>45)&&!this.inView(c,me,view)){this.dismiss(sim,c);this.dispatch=Math.min(this.dispatch,c.behind>7?.5:2)}
     }
     this.onFoot(sim,me)
     this.arrest(dt,me)
@@ -168,7 +170,7 @@ export class Police{
   /** `to` is where they believe the player to be. */
   private send(sim:Traffic,me:Suspect,view:number,to:Position&{y:number}=me){
     const ahead=me.driving&&me.speed>5?me.yaw:view
-    const list=[...sim.corners(to,78,135)].map(p=>{
+    const list=[...sim.corners(to,me.driving?62:78,135)].map(p=>{
       const d=Math.max(1,Math.hypot(p.x-me.x,p.z-me.z)),front=((p.x-me.x)*Math.sin(ahead)+(p.z-me.z)*Math.cos(ahead))/d
       const visible=front>.2&&this.world.clear(me,{...p,y:me.y})
       // Never out of thin air beside somebody who has given them the slip.

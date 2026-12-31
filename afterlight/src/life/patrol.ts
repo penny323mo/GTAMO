@@ -37,6 +37,8 @@ export class Patrol extends TrafficCar{
   private calm=0
   private stuck=0
   private shy=0
+  /** Seconds spent far behind somebody driving off. */
+  behind=0
   private glance=0
   private sees=false
   private lean=0

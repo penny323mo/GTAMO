@@ -160,7 +160,7 @@ export function kerbPattern(start:number,end:number,seed:number,corners:readonly
 }
 
 type Shape='box'|'pole'|'leaf'|'bush'
-type Stock={x:number;z:number;at:Record<Shape,[from:number,to:number]>}
+type Stock={thing:Thing;x:number;z:number;at:Record<Shape,[from:number,to:number]>}
 const shapes:Shape[]=['box','pole','leaf','bush'],reach=75
 /** Three meshes for every fitting in a district. Only those near the viewer
  * are in them, chosen again after each few steps. */
@@ -183,7 +183,7 @@ export class KerbFittings extends Group{
     const count=(s:Shape)=>this.matrices[s].length/16
     for(const t of list){
       const from=shapes.map(count);drawThing(pen,t)
-      this.stock.push({x:t.x,z:t.z,at:Object.fromEntries(shapes.map((s,i)=>[s,[from[i],count(s)]])) as Stock['at']})
+      this.stock.push({thing:t,x:t.x,z:t.z,at:Object.fromEntries(shapes.map((s,i)=>[s,[from[i],count(s)]])) as Stock['at']})
     }
     for(const s of shapes){
       const g=s==='box'?new BoxGeometry():s==='pole'?new CylinderGeometry(1,1,1,8):s==='bush'?bushForm():new DodecahedronGeometry(1,0)
@@ -194,8 +194,32 @@ export class KerbFittings extends Group{
       this.meshes[s]=mesh;this.add(mesh)
     }
   }
+  private readonly flying:{stock:Stock;from:Record<Shape,number[]>;yaw:number;far:number;t:number}[]=[]
+  private clock=0
+  /** Knocked over by a car: it tips, slides on and stays lying there. */
+  knock(thing:Thing,yaw:number,speed:number){
+    const stock=this.stock.find(s=>s.thing===thing)
+    if(!stock)return false
+    const from=Object.fromEntries(shapes.map(s=>[s,this.matrices[s].slice(stock.at[s][0]*16,stock.at[s][1]*16)])) as Record<Shape,number[]>
+    this.flying.push({stock,from,yaw,far:Math.min(9,speed*.42),t:0});this.clock=performance.now()
+    return true
+  }
+  /** One step of whatever is still on its way. */
+  tumble(dt:number){
+    const m=new Matrix4(),turn=new Matrix4(),spin=new Matrix4(),base=new Matrix4(),axis=new Vector3()
+    for(const f of this.flying){
+      f.t=Math.min(1,f.t+dt/.75)
+      const out=1-(1-f.t)**2,{x,z}=f.stock,s=Math.sin(f.yaw),c=Math.cos(f.yaw),hop=.5*Math.sin(Math.PI*Math.min(1,f.t*1.25))*Math.min(1,f.far/5)
+      turn.makeRotationAxis(axis.set(c,0,-s),1.5*Math.min(1,f.t*2.2)).multiply(spin.makeRotationY(f.t*2.1))
+      base.makeTranslation(x+s*f.far*out,.09*Math.min(1,f.t*2)+Math.max(0,hop),z+c*f.far*out).multiply(turn).multiply(spin.makeTranslation(-x,0,-z))
+      for(const k of shapes)for(let i=0;i<f.from[k].length;i+=16)m.fromArray(f.from[k],i).premultiply(base).toArray(this.matrices[k],f.stock.at[k][0]*16+i)
+    }
+    for(let i=this.flying.length;i--;)if(this.flying[i]!.t>=1)this.flying.splice(i,1)
+  }
   update(x:number,z:number){
-    if(Math.hypot(x-this.lastX,z-this.lastZ)<8)return
+    const moving=this.flying.length>0
+    if(moving){const now=performance.now();this.tumble(Math.min(.05,(now-this.clock)/1000));this.clock=now}
+    if(!moving&&Math.hypot(x-this.lastX,z-this.lastZ)<8)return
     this.lastX=x;this.lastZ=z;this.shown=0
     const n:Record<Shape,number>={box:0,pole:0,leaf:0,bush:0}
     for(const t of this.stock){

@@ -1,6 +1,6 @@
 import type {Obstacle} from '../sim/physics.ts';
 import {contains} from '../world/index.ts';
-import {things,type Thing} from './street-things.ts';
+import {things,type Thing,type ThingKind} from './street-things.ts';
 import type {View} from '../world/stream.ts';
 import {projectToSegment,type Feature,type Marker,type Point,type Road} from '../world/types.ts';
 
@@ -94,6 +94,9 @@ function blockedBy(site:StreetLocation,a:Area,radius:number) {
 
 /** Lamp posts by their solid. A car at speed brings one down. */
 export const posts=new WeakMap<Obstacle,Light>();
+/** Small street furniture by its solid. It goes flying sooner than a lamp post. */
+export const loose=new WeakMap<Obstacle,Thing>();
+const movable=new Set<ThingKind>(['bollard','meter','sign','bin','mail','hydrant','bins','crates','rail']);
 
 export class StreetPlan {
   readonly obstacles:Obstacle[]=[];
@@ -225,7 +228,8 @@ export class StreetPlan {
       // Lengths of the same railing touch; anything else keeps its distance.
       if(t.kind==='quay')shore.push(site);else this.occupied.push(site);
       this.things.push(t);
-      this.obstacles.push(t.kind==='quay'?{...site,height:h,rail:true}:{...site,height:h});
+      const solid:Obstacle=t.kind==='quay'?{...site,height:h,rail:true}:{...site,height:h};
+      this.obstacles.push(solid);if(movable.has(t.kind))loose.set(solid,t);
       if(t.kind==='planter'){
         this.trees.push({x:t.x,z:t.z,yaw:t.yaw,seed:t.seed});
         this.obstacles.push({x:t.x,z:t.z,yaw:t.yaw,width:.296,depth:.296,height:3.21});
