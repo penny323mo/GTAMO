@@ -28,6 +28,7 @@ import {estuary} from './estuary.ts'
 import {surveyedMultiLane,isAmaralRing} from '../world/lane-position.ts'
 import {carvalhoArm,meetingStreets,streetsAround,streetJoints,roundJoint,forkSpans} from './fork-edges.ts'
 import {Streetscape} from '../city/streetscape.ts'
+import {kerbPattern} from '../city/street-things.ts'
 import {DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
 import type {View} from '../world/stream.ts'
 import {romaDistance} from '../world/district.ts'
@@ -69,9 +70,10 @@ export class Avenue extends Group {
   private hasWestRefuge=false
   private reserved?:number
   private fullStreet:boolean
+  private dressed:boolean
   constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false,islets:Feature[]=[],romaWest=false){
     super()
-    this.view=view;this.fullStreet=fullStreet;this.reserved=replacedWay
+    this.view=view;this.dressed=Boolean(materials.pavers);this.fullStreet=fullStreet;this.reserved=replacedWay
     this.dressing=new Streetscape({...view,district:{...view.district,stops:[]}})
     this.asphalt=asphaltMaterial(materials.road)
     this.sidewalk=pavementMaterial(materials.pavers??materials.slab)
@@ -345,6 +347,13 @@ export class Avenue extends Group {
             if(range(x,z)<163&&clearMedian(x,z))this.dressing.tree(x,z,yaw,r.id+Math.round(j))
           }
         }
+      }
+      // Fittings for ordinary streets; the surveyed ones have their own.
+      if(this.dressed && !r.bridge && !r.tunnel && !carvalhoArm(r) && !['service','footway','motorway','motorway_link','trunk_link'].includes(r.kind)){
+        for(const side of [-1,1])kerbPattern(start+1.5,end-1.5,r.id+i*17+side,[start>0,end<len],(along,setback,kind,seed)=>{
+          const [x,z]=at(along,side*(edge+setback))
+          if(range(x,z)<40&&clearMedian(x,z))this.dressing.thing({kind,x,z,yaw:side>0?yaw:yaw+Math.PI,seed})
+        })
       }
       travelled+=len
     }

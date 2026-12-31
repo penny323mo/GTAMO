@@ -3,6 +3,7 @@ import {StreetInstances} from './street-instances.ts';
 import {publicWorks} from './street-hardware.ts';
 import type {View} from '../world/stream.ts';
 import type {Obstacle} from '../sim/physics.ts';
+import {KerbFittings,type Thing} from './street-things.ts';
 import {StreetPlan,type Light,type Plant} from './street-placement.ts';
 
 export class Streetscape extends Group {
@@ -11,6 +12,8 @@ export class Streetscape extends Group {
   private plants:Plant[]=[];
   private lights:Light[]=[];
   private guards:Obstacle[]=[];
+  private fittings:Thing[]=[];
+  private kerbside?:KerbFittings;
   private built=false;
   private instances?:StreetInstances;
   private hardware:Mesh<import('three').BufferGeometry,MeshStandardMaterial>[]=[];
@@ -29,11 +32,13 @@ export class Streetscape extends Group {
     shelters:this.stops.filter(s=>s.kind==='shelter').length};}
   lamp(x:number,z:number,yaw:number,road:Light['road']){this.lights.push({x,z,yaw,road});}
   tree(x:number,z:number,yaw:number,seed:number){this.plants.push({x,z,yaw,seed});}
+  thing(item:Thing){this.fittings.push(item);}
   rail(item:Obstacle){this.guards.push(item);}
   finish(){
     if(this.built)return;
     this.built=true;
-    this.plan.collect(this.view,this.lights,this.plants,this.guards);
+    this.plan.collect(this.view,this.lights,this.plants,this.guards,this.fittings);
+    if(this.plan.things.length)this.add(this.kerbside=new KerbFittings(this.plan.things));
     this.instances=new StreetInstances(this.plan);this.add(this.instances);
     const works=publicWorks(this.plan);
     if(!works.body.empty){
@@ -43,7 +48,7 @@ export class Streetscape extends Group {
       this.hardware.push(m);this.add(m);
     }
     this.update(this.view,0,0);
-    this.plants.length=0;this.lights.length=0;this.guards.length=0;
+    this.plants.length=0;this.lights.length=0;this.guards.length=0;this.fittings.length=0;
   }
   /** A lamp post goes over and its light goes out. */
   fell(at:Light,yaw:number){
@@ -53,9 +58,11 @@ export class Streetscape extends Group {
   }
   update(camera:{x:number;z:number;y?:number},night:number,wet:number){
     this.instances?.update(camera,night,wet);
+    this.kerbside?.update(camera.x,camera.z);
   }
   dispose(){
     this.instances?.dispose();
+    this.kerbside?.dispose();this.kerbside=undefined;
     for(const mesh of this.hardware){mesh.material.dispose();mesh.geometry.dispose();}
     this.hardware.length=0;
     this.removeFromParent();

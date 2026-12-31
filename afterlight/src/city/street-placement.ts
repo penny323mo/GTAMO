@@ -1,5 +1,6 @@
 import type {Obstacle} from '../sim/physics.ts';
 import {contains} from '../world/index.ts';
+import {things,type Thing} from './street-things.ts';
 import type {View} from '../world/stream.ts';
 import {projectToSegment,type Feature,type Marker,type Point,type Road} from '../world/types.ts';
 
@@ -102,6 +103,7 @@ export class StreetPlan {
   readonly stops:Stop[]=[];
   readonly plaques:Light[]=[];
   readonly rails:Obstacle[]=[];
+  readonly things:Thing[]=[];
   private roads:Edge[]=[];
   private barriers:Area[];
   private land:ReturnType<typeof landTest>[];
@@ -190,7 +192,7 @@ export class StreetPlan {
     }
   }
 
-  collect(view:View,lamps:Light[],trees:Plant[],rails:Obstacle[]){
+  collect(view:View,lamps:Light[],trees:Plant[],rails:Obstacle[],fittings:readonly Thing[]=[]){
     for(const rail of rails){
       this.obstacles.push(rail);this.rails.push(rail);this.occupied.push(rail);
     }
@@ -211,6 +213,17 @@ export class StreetPlan {
       this.occupied.push(site);
       this.trees.push(tree);
       this.obstacles.push({x:tree.x,z:tree.z,yaw:tree.yaw,width:.296,depth:.296,height:3.21});
+    }
+    // Lamps, stops and trees have first call on the kerb.
+    for(const t of fittings){
+      const {u,v,h}=things[t.kind],site={x:t.x,z:t.z,yaw:t.yaw,width:u,depth:v};
+      // Both landings of a crossing stay open, however wide the road.
+      const c=Math.cos(t.yaw),s=Math.sin(t.yaw);
+      if(this.crossings.some(({p})=>Math.abs((p[0]-t.x)*c-(p[1]-t.z)*s)<u/2+2.3&&Math.abs((p[0]-t.x)*s+(p[1]-t.z)*c)<11))continue;
+      if(!this.fits(site))continue;
+      this.occupied.push(site);
+      this.things.push(t);
+      this.obstacles.push({...site,height:h});
     }
     for(const light of this.poles){
       const {zh,pt}=light.road;
