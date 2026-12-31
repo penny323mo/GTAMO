@@ -7,6 +7,7 @@ import {
   ShapeUtils, Vector2,
 } from 'three';
 import {KindSheets,kindOf,kindRelief,kinds} from './facade-kinds.ts';
+import {groundOf,servicePaints,serviceRelief,serviceTone,stackOf} from './service-walls.ts';
 import {emitFront,emitReturn,signSize} from './shop-fronts.ts';
 import {StockFaces} from './shop-stock.ts';
 import {shopAt,type Shop} from './trades.ts';
@@ -475,18 +476,25 @@ function houses(parcel: Parcel, face: Face) {
   return list;
 }
 
-function elevations(parcel: Parcel, envelope: Envelope, sheets: FacadeSheets, painted: KindSheets) {
+function elevations(parcel: Parcel, envelope: Envelope, sheets: FacadeSheets, painted: KindSheets, plain: KindSheets) {
   for (const face of parcel.faces) {
     const {bottom, rows, columns} = floorGrid(parcel,face);
     // A side without shops still has a ground floor, not one dark wall.
     if (parcel.shops.length && !face.shop && face.y < 0.1 && face.width > 2.4) {
       const [x,z] = at(face,0,0.03);
-      sheets.panel({...face,x,z,top:shopHeight-0.12},Math.max(0,parcel.solid.base),Math.max(1,Math.round(face.width/3.6)),1,parcel.color,'civic');
+      const ground={...face,x,z,top:shopHeight-0.12}, low=Math.max(0,parcel.solid.base), count=Math.max(1,Math.round(face.width/3.6));
+      const tone=face.street||parcel.kind===undefined?undefined:serviceTone(parcel.kind);
+      if (tone===undefined) sheets.panel(ground,low,count,1,parcel.color,'civic');
+      else plain.panel(ground,low,count,1,c=>groundOf(face.seed,c),Math.abs(parcel.solid.id),tone);
     }
     if (face.width < 1.68 || face.top-bottom < 2.12 || face.y >= face.top - 0.25) {
       envelope.wall(at(face,-face.width/2,0),at(face,face.width/2,0),bottom,face.top,parcel.color);
     } else if (parcel.kind !== undefined) {
-      for (const h of houses(parcel,face)) painted.panel(h.face,bottom,h.grid.columns,rows,h.kind,Math.abs(parcel.solid.id+h.index*5));
+      for (const h of houses(parcel,face)) {
+        const tone=face.street?undefined:serviceTone(h.kind), shade=Math.abs(parcel.solid.id+h.index*5);
+        if (tone===undefined) painted.panel(h.face,bottom,h.grid.columns,rows,h.kind,shade);
+        else plain.panel(h.face,bottom,h.grid.columns,rows,c=>stackOf(h.face.seed,c,h.grid.columns),shade,tone);
+      }
     } else {
       sheets.panel(face,bottom,columns,rows,parcel.color,
         parcel.civic ? 'civic' : parcel.source.kind==='office' ? 'office' : 'residential');
@@ -515,7 +523,10 @@ function facadeDetails(parcel: Parcel, f: Face, b: Batch, detail: Detail) {
   if (detail === 2 || f.width < 1.68 || f.top-f.y < 2.12) return;
   const {solid,source,civic,color} = parcel;
   if (parcel.kind !== undefined) {
-    for (const h of houses(parcel,f)) kindRelief(kinds[h.kind]!,h.face,h.grid,b,detail,{condenser,balcony,sample});
+    for (const h of houses(parcel,f)) {
+      if (!f.street && serviceTone(h.kind)!==undefined) serviceRelief(kinds[h.kind]!,h.face,h.grid,b,detail,condenser);
+      else kindRelief(kinds[h.kind]!,h.face,h.grid,b,detail,{condenser,balcony,sample});
+    }
     b.place(f);
     if (solid.base === 0 && !parcel.shops.length) b.box(0,0.264,0.128,f.width,0.528,0.309,0x84776c);
     return;
@@ -720,7 +731,7 @@ class FootprintBlock extends Group {
     this.atlas = new SignAtlas(parcels.flatMap(p => p.shops), varied ? 0.375 : 1);
     if (!this.solids.length) return;
     const envelope = new Envelope();
-    const sheets = new FacadeSheets(), painted = new KindSheets();
+    const sheets = new FacadeSheets(), painted = new KindSheets(), plain = new KindSheets(servicePaints,'Side and back walls');
     const cells = new Map<string,DetailCell>();
     const roofs = new Batch();
     const signs = new SignFaces(this.atlas), stock = new StockFaces();
@@ -750,7 +761,7 @@ class FootprintBlock extends Group {
         collisionWalls(this.colliders, solid, roof, solid.base, solid.height);
 
       }
-      elevations(parcel,envelope,sheets,painted);
+      elevations(parcel,envelope,sheets,painted,plain);
       roofPlant(parcel,roofs);
       envelope.cap(roof, parcel.deck, true, parcel.support ? 0x72777b : 0x938f88);
       envelope.cap(solid.points, solid.base, false, 0x847567);
@@ -765,6 +776,11 @@ class FootprintBlock extends Group {
     for (const cell of cells.values()) {
       cell.prepare(signs,stock,this.colliders,this.shops);
       this.cells.push(cell);
+    }
+    const back = plain.mesh();
+    if (back) {
+      this.add(back);
+      this.lights.push({material:back.material,base:0.02,power:1.1});
     }
     const walls = painted.mesh();
     if (walls) {

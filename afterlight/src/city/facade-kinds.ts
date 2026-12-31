@@ -6,17 +6,17 @@ import type {Batch,Detail} from './architecture.ts'
 import type {Elevation} from './facade-surface.ts'
 
 type Box=readonly [l:number,b:number,r:number,t:number]
-export type Kind={
+export type Paint={paint:(p:Painter,r:()=>number,floor:number)=>void}
+export type Kind=Paint&{
   /** Opening as shares of the bay and the storey, measured from the lower left. */
   win:Box
   trim:number;rail:number;accent:number
   /** Shares of bays with an air conditioner, a balcony and a window cage. */
   ac:number;deck:number;cage:number
   rib?:number;band?:number;sill?:boolean;hood?:boolean;shutters?:boolean;round?:boolean
-  paint:(p:Painter,r:()=>number,floor:number)=>void
 }
-const N=16,floors=4,cell=256
-class Painter{
+const floors=4,cell=256
+export class Painter{
   private readonly map:CanvasRenderingContext2D
   private readonly finish:CanvasRenderingContext2D
   private readonly lamps:CanvasRenderingContext2D
@@ -59,7 +59,7 @@ class Painter{
     if(transom)f(l,b+(t-b)*transom-w/2,r,b+(t-b)*transom+w/2)
   }
 }
-const window=(p:Painter,r:()=>number,w:Box,tone:[number,number,number],frame:string,across=2,transom=.72,surround?:string)=>{
+export const window=(p:Painter,r:()=>number,w:Box,tone:[number,number,number],frame:string,across=2,transom=.72,surround?:string)=>{
   if(surround)p.rect(w[0]-.03,w[1]-.03,w[2]+.03,w[3]+.03,surround,190)
   p.glass(...w,tone,r);p.frame(...w,frame,.014,across,transom);p.shade(w[0]-.03,w[1]-.05,w[2]+.03,w[1]-.02,'rgba(0,0,0,.2)')
 }
@@ -91,14 +91,15 @@ export function kindOf(id:number,height:number,office:boolean,house=0){
   return list[((n+house*(m%2?2:3))%m+m)%m]!
 }
 function dice(seed:number){let n=seed*7919+31;return ()=>{n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=Math.imul(n^(n>>>12),0x297a2d39);n^=n>>>15;return (n>>>0)/4294967296}}
-function build(){
+function build(list:readonly Paint[],name:string){
+  const N=list.length
   const make=(k:number)=>{const c=document.createElement('canvas');c.width=N*cell*k;c.height=floors*cell*k;const g=c.getContext('2d')!;g.scale(k,k);return {c,g}}
   const map=make(1),finish=make(.5),lamps=make(.5),p=new Painter(map.g,finish.g,lamps.g)
-  kinds.forEach((kind,i)=>{for(let f=0;f<floors;f++){const r=dice(i*17+f*5+3);p.at(i,f);p.clip(true);kind.paint(p,r,f);p.clip(false)}})
+  list.forEach((kind,i)=>{for(let f=0;f<floors;f++){const r=dice(i*17+f*5+3);p.at(i,f);p.clip(true);kind.paint(p,r,f);p.clip(false)}})
   const tex=(c:HTMLCanvasElement,name:string,srgb:boolean)=>{const t=new CanvasTexture(c);t.name=name;t.wrapT=RepeatWrapping;t.anisotropy=4;t.minFilter=LinearMipmapLinearFilter;if(srgb)t.colorSpace=SRGBColorSpace;return t}
-  return {map:tex(map.c,'Sixteen street walls',true),finish:tex(finish.c,'Street wall relief',false),lamps:tex(lamps.c,'Rooms at night',true)}
+  return {map:tex(map.c,name,true),finish:tex(finish.c,'Street wall relief',false),lamps:tex(lamps.c,'Rooms at night',true)}
 }
-let shared:ReturnType<typeof build>|undefined,users=0
+const shared=new Map<string,{maps:ReturnType<typeof build>;users:number}>()
 
 export class KindSheets{
   private readonly at:number[]=[]
@@ -106,16 +107,20 @@ export class KindSheets{
   private readonly tint:number[]=[]
   private readonly index:number[]=[]
   private readonly color=new Color()
+  private readonly list:readonly Paint[]
+  private readonly name:string
+  constructor(list:readonly Paint[]=kinds,name='Street walls of sixteen kinds'){this.list=list;this.name=name}
   get count(){return this.index.length}
-  panel(f:Elevation,bottom:number,columns:number,rows:number,kind:number,shade:number){
+  panel(f:Elevation,bottom:number,columns:number,rows:number,kind:number|((column:number)=>number),shade:number,tone?:number){
     // Slight differences of age and paint between blocks of one kind.
-    const c=this.color.setHSL((shade%7)/7*.09+.05,.12,.9+(shade>>>3)%5*.02)
+    const c=this.color.setHSL((shade%7)/7*.09+.05,.12,.9+(shade>>>3)%5*.02),N=this.list.length
+    if(tone!==undefined)c.multiply(new Color(tone))
     for(let col=0;col<columns;col++){
-      const first=this.at.length/3,v0=((f.seed>>>9)+col*3)%floors
+      const sheet=typeof kind==='number'?kind:kind(col),first=this.at.length/3,v0=((f.seed>>>9)+col*3)%floors
       for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]] as const){
         const o=((col+u)/columns-.5)*f.width
         this.at.push(f.x+f.c*o,v?f.top:bottom,f.z-f.s*o);this.tint.push(c.r,c.g,c.b)
-        this.uv.push((kind+.004+u*.992)/N,(v0+v*rows)/floors)
+        this.uv.push((sheet+.004+u*.992)/N,(v0+v*rows)/floors)
       }
       this.index.push(first,first+1,first+2,first,first+2,first+3)
     }
@@ -125,18 +130,19 @@ export class KindSheets{
     const g=new BufferGeometry()
     g.setAttribute('position',new Float32BufferAttribute(this.at,3));g.setAttribute('uv',new Float32BufferAttribute(this.uv,2));g.setAttribute('color',new Float32BufferAttribute(this.tint,3))
     g.setIndex(this.index);g.computeVertexNormals();g.computeBoundingSphere()
-    const maps=shared??=build();users++
+    const held=shared.get(this.name)??{maps:build(this.list,this.name),users:0},{maps}=held
+    held.users++;shared.set(this.name,held)
     const m=new MeshStandardMaterial({map:maps.map,emissiveMap:maps.lamps,bumpMap:maps.finish,bumpScale:.05,roughnessMap:maps.finish,metalnessMap:maps.finish,
       roughness:1,metalness:.5,emissive:0xffffff,emissiveIntensity:.02,vertexColors:true})
-    const mesh=new Mesh(g,m);mesh.name='Street walls of sixteen kinds';mesh.castShadow=mesh.receiveShadow=true
-    const done=()=>{m.removeEventListener('dispose',done);if(!--users){maps.map.dispose();maps.finish.dispose();maps.lamps.dispose();shared=undefined}}
+    const mesh=new Mesh(g,m);mesh.name=this.name;mesh.castShadow=mesh.receiveShadow=true
+    const done=()=>{m.removeEventListener('dispose',done);if(!--held.users){maps.map.dispose();maps.finish.dispose();maps.lamps.dispose();shared.delete(this.name)}}
     m.addEventListener('dispose',done)
     return mesh
   }
 }
 
-type Grid={bottom:number;rows:number;columns:number;span:number;step:number}
-type Side={width:number;top:number;y:number;seed:number;street:boolean;x:number;z:number;yaw:number}
+export type Grid={bottom:number;rows:number;columns:number;span:number;step:number}
+export type Side={width:number;top:number;y:number;seed:number;street:boolean;x:number;z:number;yaw:number}
 type Pieces={condenser:(b:Batch,x:number,y:number,z:number)=>void;balcony:(b:Batch,x:number,y:number,z:number,span:number,p:{wall:number;trim:number;rail:number;accent:number;glass:number},d:Detail)=>void;sample:(a:number,b:number,c:number)=>number}
 /** Modelled relief that lines up with the painted openings. */
 export function kindRelief(k:Kind,f:Side,{bottom,rows,columns,span,step}:Grid,b:Batch,detail:Detail,{condenser,balcony,sample}:Pieces){
