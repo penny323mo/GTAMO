@@ -93,7 +93,7 @@ export class Story{
   }
   private get me():Suspect{
     const a=this.game.drive??this.game.player
-    return {x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!this.game.drive}
+    return {x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!this.game.drive,limping:!!this.game.drive?.limping}
   }
   private offend(kind:Offence){
     this.police.report(kind,this.me)

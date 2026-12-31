@@ -64,6 +64,7 @@ import {EncounterFraming} from './render/encounter-framing.ts'
 import {vehicleFootprint} from './life/traffic.ts'
 import {StandingCars} from './render/standing-cars.ts'
 import {ChaseCamera} from './render/chase.ts'
+import {ViewHandover} from './render/view-handover.ts'
 import {WalkLevel} from './render/walk-level.ts'
 import {TalkCamera} from './render/talk-camera.ts'
 import {prepareTreeSight} from './render/tree-sight.ts'
@@ -222,6 +223,7 @@ class Game {
   private parking?:ReadonlySet<Obstacle>
   focus=new Vector3()
   chase=new ChaseCamera(!lab)
+  private readonly handover=new ViewHandover()
   private level=new WalkLevel()
   private talkCamera=new TalkCamera()
   framing=new EncounterFraming()
@@ -708,6 +710,8 @@ class Game {
           const bay=fleet?.exitArea&&fleet.curb?.motor===prior?fleet.curb.model.root:undefined
           if(door||bay)this.exiting=DoorExit.begin(prior,this.player,this.hero,this.view.camera,this.focus,door||bay)
           if(!this.exiting)fleet?.finishBayExit()
+          // No room for the door on the usual side: out by another way, with nothing to cover the change of view.
+          if(!lab&&!this.exiting)this.handover.begin(this.view.camera)
         }
         if(this.drive&&fleet?.entryArea&&fleet.curb?.motor===this.drive)this.boarding=new DoorBoard(this.drive,true)
         else if(this.drive?.kind==='bike'&&'fight'in this.hero&&!!this.hero.fight&&!this.boarding)this.boarding=new SaddleBoard(this.drive)
@@ -789,6 +793,7 @@ class Game {
         assisted&&this.boarding?this.boarding.look:
         (this.framing.steady=!lab,this.framing.update(dt,this.player,ctrl,this.play?.cameraOpponent,this.view.camera.aspect))
       if(!lab)this.chase.standing=this.boarding||g?[]:this.standing.update(this.player,this.vehicles(),this.view.camera.position)
+      this.handover.before(this.view.camera)
       this.chase.update(this.view.camera,this.focus,this.player,look,this.hero.root.scale.y,this.zone!.obstacles,dt,performance.now()-ctrl.lastLook<550)
     }
     this.story?.step(dt,this.input.yaw)
@@ -930,6 +935,7 @@ class Game {
       if(loose&&this.carCamera.safe)this.lens.apply(camera)
       if(this.carCamera.safe)this.boarding?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
     }else if(!this.chase.safe){
+      this.handover.before(camera)
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
     }
     // Look down at a hero lying in the road, not over them.
@@ -946,6 +952,7 @@ class Game {
       this.play!.jolt=jolt*Math.exp(-Math.min(.1,elapsed)*7)
     }
     if(this.chase.safe)this.exiting?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
+    if(!driving)this.handover.after(camera,elapsed)
     this.converse(camera,elapsed)
     this.pools.own=lab?undefined:this.drive;this.pools.begin(night,this.wet)
     figureLibrary()?.dusk(night)

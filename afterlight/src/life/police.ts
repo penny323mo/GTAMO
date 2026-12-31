@@ -3,7 +3,9 @@ import {Actor} from './actor.ts'
 import {Patrol,type Orders} from './patrol.ts'
 import type {Traffic} from './traffic.ts'
 
-export type Suspect=Position&{y:number;yaw:number;speed:number;driving:boolean}
+export type Suspect=Position&{y:number;yaw:number;speed:number;driving:boolean;
+  /** At the wheel of a car that will hardly go any more. */
+  limping?:boolean}
 export type Offence='theft'|'assault'|'knockdown'|'officer'|'blow'|'crash'
 /** Heat for each offence seen on the street. A full point is a star. */
 export const heat:Record<Offence,number>={theft:.55,assault:.55,knockdown:1,officer:1,blow:.16,crash:.36}

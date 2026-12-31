@@ -398,3 +398,14 @@ test('after a failed escape there is longer to get a stopped car moving again',(
   const first=held(0),third=held(2)
   assert.ok(third>first*1.4,third+' after '+first);assert.ok(first>4&&third<14)
 })
+
+test('a player whose car is finished can still catch the robber',()=>{
+  const far=limping=>{
+    const sim=grid(),me={x:120,y:0,z:118,yaw:0,speed:8,driving:true,limping}
+    const run=new Getaway({traffic:sim,open:()=>true,clear:()=>false,damage:()=>0,ram(){}},true);assert.ok(run.start(me))
+    let v=0,n=0
+    for(let t=0;t<40;t+=1/60){const c=run.car;me.x=c.x+60;me.z=c.z;sim.step(1/60,{...me,x:-999,z:-999});run.step(1/60,me);if(t>10){v=Math.max(v,c.speed);n++}}
+    return v
+  }
+  assert.ok(far(true)<7,'too fast for a limping car: '+far(true));assert.ok(far(false)>9)
+})

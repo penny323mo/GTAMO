@@ -13,6 +13,8 @@ export class Getaway{
   car?:Patrol
   /** 1 fresh, 0 gives up. Blows cost most, close company wears it down. */
   nerve=1
+  /** The pursuer's car is finished. He thinks he is clear and slows down, so that it can still be settled. */
+  private lame=false
   /** Seconds beyond reach. */
   adrift=0
   private readonly world:World
@@ -42,7 +44,7 @@ export class Getaway{
     this.orders={at:{x:0,y:0,z:0,yaw:0,speed:0,driving:false},seen:false,
       // Top speed eases with the distance, so that a mistake can be made good:
       // about 66, 60, 50, 38 and 29 km/h on a straight.
-      get stars(){return run.beat?-2.6:run.gap<18?3.1:run.gap<45?2:run.gap<90?.3:run.gap<130?-1.8:-3.3},
+      get stars(){return run.beat?-2.6:run.lame&&run.gap>22?-5:run.gap<18?3.1:run.gap<45?2:run.gap<90?.3:run.gap<130?-1.8:-3.3},
       plan:(a,b)=>world.traffic?.plan(a,b),open:world.open,clear:world.clear,damage:world.damage,ram:world.ram}
   }
   /** At the end of his tether, the engine failing, with nobody near enough to stop for. */
@@ -124,7 +126,7 @@ export class Getaway{
   step(dt:number,me:Suspect){
     const sim=this.world.traffic,c=this.car
     if(!sim||!c)return
-    this.gap=Math.hypot(c.x-me.x,c.z-me.z)
+    this.gap=Math.hypot(c.x-me.x,c.z-me.z);this.lame=this.near&&!!me.limping
     const d=Math.min(1,this.world.damage(c))
     if(d>this.worn){this.nerve-=Math.max(.16,(d-this.worn)*1.4);this.worn=d}
     this.waiting+=dt

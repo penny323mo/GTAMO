@@ -34,6 +34,9 @@
   #quest p{font-size:13px;padding:5px 12px}
   #quest .stars svg{width:16px;height:16px}
   #speech{bottom:calc(var(--b) + 58px);font-size:14px;padding:6px 13px;max-width:44vw}
+  /* A hint gives way to somebody speaking. */
+  body[data-focus=street]:has(#speech:not([hidden])) #play.in-car #toast{bottom:calc(var(--b) + 112px)}
+  #quest .clock{font-size:22px;padding:4px 10px;border-radius:8px;background:#0d1826cc}
   #verdict>div{width:min(620px,100%);padding:14px 20px}
   #verdict h2{font-size:24px}
   #verdict dl{grid-template-columns:1fr auto 1fr auto;margin-bottom:12px}
