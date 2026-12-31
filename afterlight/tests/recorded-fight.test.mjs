@@ -167,3 +167,25 @@ test('a blow that lands takes down the notice that the last one missed',()=>{
  for(let i=0;i<40&&!e.impactFrame;i++)e.step(dt,p,[n],i?{yaw:0}:{punch:true,yaw:0})
  assert.ok(e.impactFrame);assert.doesNotMatch(e.hud.hint,/打空/)
 })
+test('between blows the fists stay by the jaw and keep moving, standing or stepping',async()=>{
+ const {FigureAction}=await import('../src/actors/figure-action.ts'),{buildFigure}=await import('../src/actors/figures.ts')
+ const {unpack}=await import('../src/actors/figure-pack.ts'),{BufferGeometry,MeshStandardMaterial,Sphere,Vector3}=await import('three')
+ const open=async n=>{const b=await readFile('public/assets/'+n);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
+ const {meta}=unpack(await open('person-male-10.bin')),shape=new BufferGeometry();shape.boundingSphere=new Sphere()
+ const f=buildFigure({id:'male-10',sex:'m',bones:meta.bones,height:meta.height,levels:[shape,shape,shape],material:new MeshStandardMaterial()})
+ const set=readMotions(await open('people-action.bin')),v=new Vector3()
+ const at=n=>f.bones[f.rest.findIndex(b=>b[0]===n)].getWorldPosition(v).clone()
+ for(const pace of [0,.6,-.6]){
+  const a=new FigureAction(set,f);let far=0,low=1e9,high=-1e9
+  for(let i=0;i<240;i++){
+   a.apply(1/60,{foe:true,pace,pose:{action:'guard',phase:0,stagePhase:0,stage:'active'}})
+   if(i<40)continue
+   f.root.updateMatrixWorld(true)
+   const head=at('Head'),l=at('LeftHand').sub(head),r=at('RightHand').sub(head)
+   far=Math.max(far,l.z,r.z);low=Math.min(low,l.y);high=Math.max(high,l.y)
+  }
+  assert.ok(far<.42,`pace ${pace}: hand ${far.toFixed(2)} m ahead of the head`)
+  assert.ok(low>-.34,`pace ${pace}: hand hangs ${low.toFixed(2)}`)
+  assert.ok(high-low>.02,`pace ${pace}: the guard is frozen`)
+ }
+})

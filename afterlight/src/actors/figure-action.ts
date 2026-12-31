@@ -214,6 +214,8 @@ export class FigureAction{
     }
     this.clip=next.id;this.at=next.at
     this.read(this.get(next.id),next.at)
+    this.beat+=dt
+    if(next.id==='guard'||next.id==='advance'||next.id==='retreat')this.cover()
     this.fade=Math.max(0,this.fade-dt)
     if(this.fade>0){
       const w=smooth(this.fade/this.fadeTime)
@@ -233,6 +235,20 @@ export class FigureAction{
     for(const [i,j] of this.legs.entries())if(j>=0)
       this.rotation[j].slerp(q.set(data[at+j*4],data[at+j*4+1],data[at+j*4+2],data[at+j*4+3]).normalize(),this.tuck*(i<3?1:.72))
   }
+  /** The boxer on the recording holds the lead arm out half a metre, which reads
+   * as a blow stuck in the air. The hook sets off from fists held by the jaw:
+   * take the arms from there, and the bounce from the recorded guard. */
+  private cover(){
+    const {data,body}=this.set,c=this.get('guard'),k=this.beat%c.seconds/c.seconds*(c.frames-1),f=Math.floor(k),n=Math.min(c.frames-1,f+1)
+    const size=3+body*4,A=c.at+f*size+3,B=c.at+n*size+3,rest=c.at+3,tight=this.get('hook').at+3
+    const read=(out:Quaternion,i:number)=>out.set(data[i],data[i+1],data[i+2],data[i+3]).normalize()
+    for(const j of this.arms)if(j>=0){
+      const i=j*4,now=read(this.rotation[j],A+i).slerp(read(q,B+i),k-f)
+      now.premultiply(read(q,rest+i).invert()).premultiply(read(q,tight+i))
+    }
+  }
+  /** Runs on through every step, so that the fists do not start over. */
+  private beat=0
   /** The arms go where a falling man's went, and come back to the guard. */
   private fling(){
     const w=clamp(this.loose.value)
