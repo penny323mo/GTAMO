@@ -2,6 +2,7 @@
  * Continuous world geometry from projected OSM contours. Maps supply outlines and
  * some heights. The architectural details and shop identities are original estimates.
  */
+import {isInfill} from '../world/infill.ts';
 import {
   BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardMaterial,
   ShapeUtils, Vector2,
@@ -415,7 +416,8 @@ function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollid
     for (let part = 0; part < pieces; part++) {
       const along=(part + 0.5)*width;
       const x=a[0]+c*along,z=a[1]-s*along;
-      const street = facesStreet(x,z,c,s,roads);
+      // Our own rows keep shop after shop along their pavement, however far the kerb.
+      const street = isInfill(solid.id) ? c > 0.9 : facesStreet(x,z,c,s,roads);
       const seed = sample(solid.id, i, part);
       const face: Face = {x,z,width,c,s,yaw,y:solid.base,top:deck,seed,street};
       faces.push(face);
