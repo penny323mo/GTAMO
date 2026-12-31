@@ -240,7 +240,7 @@ export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
    g.grid(red,g.count(3,5,9),van?g.count(5,9,17):g.count(2,4,8),(u,v)=>lampRear(u,v,.019))
    g.path(reflect,sample(g.count(4,8,14),t=>front(t,.848,.028)),van?.009:.007,g.count(4,5,7))
    g.path(bright(0x91b4cb),sample(g.count(3,7,12),t=>front(t,.123,.026)),.0047,g.count(4,5,6))
-   if(!van||touring)g.path(pulse,sample(g.count(4,7,10),t=>lampRear(t,.71,.037)),.014,g.count(4,5,6))
+   if(!g.mid&&(!van||touring))g.path(pulse,sample(g.count(4,7,10),t=>lampRear(t,.71,.037)),.014,g.count(4,5,6))
    const vent=(u:number,v:number,d=0)=>nose(1,s*mix(.591+.04*v,.782,u),mix(.268,.526-.024*u,v),d)
    g.grid(dark,g.count(3,5,8),2,(u,v)=>vent(u,v,.018))
    if(g.mid){
@@ -259,7 +259,7 @@ export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
          g.path(bright(0xc2dae2),sample(4,u=>front(t-.045+.09*u,.461,.031)),.0028,4)
        }
      }
-     for(const a of [0,.98])g.path(seal,sample(van?17:7,t=>lampRear(a,t,.026)),van&&!touring?.005:.009,5)
+     for(const a of [0,.98])g.path(seal,sample(van?17:7,t=>lampRear(a,t,.026)),.005,5)
      if(van&&!touring){
        // One tall lens: a slim light guide down the outer edge, then the
        // indicator and the reversing lamp let in flush under fine joints.
@@ -268,17 +268,20 @@ export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
        cell(orange,.09,.91,.235,.385)
        cell(lens(0xc3cacd),.09,.91,.06,.2)
        for(const v of [.217,.405])g.path(seal,sample(7,t=>lampRear(t,v,.022)),.004,4)
-     }else for(const v of [.217,.368,.86]){
-       g.path(v<.3?reflect:v>.8?pulse:orange,sample(7,t=>lampRear(t,v,.039)),.011,5)
+     }else{
+       // A broad lens: one light guide along the top, amber outside, white within.
+       const cell=(ink:number,u0:number,u1:number,v0:number,v1:number)=>g.grid(ink,6,2,(u,v)=>lampRear(mix(u0,u1,u),mix(v0,v1,v),.0215))
+       cell(pulse,.05,.95,.76,.9);cell(orange,.7,.95,.12,.44);cell(lens(0xc3cacd),.05,.3,.12,.44)
+       g.path(seal,sample(7,t=>lampRear(t,.52,.022)),.003,4)
      }
      g.path(satin(0xc2cbd2),[vent(1,1,.027),vent(.95,.15,.05),vent(.63,.05,.04),vent(0,0,.03)],.013,6)
      const fog=vent(.55,.354,.031)
      g.oval(lens(0x667781),fog,[.048,.031,.012],10)
      if(g.fine)g.rod(silver,[fog[0]-.029,fog[1]+.002,fog[2]+.01],[fog[0]+.029,fog[1]+.002,fog[2]+.01],.0036)
-     g.path(seal,sample(14,t=>deck(s*mix(.63,.718,t),mix(frontBase+.016,h-.195,t),.006)),.004,4)
+     g.path(coat,sample(14,t=>deck(s*mix(.63,.718,t),mix(frontBase+.016,h-.195,t),.006)),.004,4,.004,.42)
      g.path(coat,sample(14,t=>deck(s*mix(.51,.62,t),mix(frontBase+.021,h-.174,t),.001)),.013,5)
-     g.path(seal,sample(12,t=>deck(s*mix(.72,.78,t),mix(rearBase-.02,-h+.03,t),.005)),.004,4)
-     g.path(under,sample(12,t=>nose(-1,s*mix(.037,.574,t),tailY-.13+.034*t,.019)),.006,5)
+     g.path(coat,sample(12,t=>deck(s*mix(.72,.78,t),mix(rearBase-.02,-h+.03,t),.005)),.004,4,.004,.42)
+     g.path(coat,sample(12,t=>nose(-1,s*mix(.037,.574,t),tailY-.13+.034*t,.019)),.005,5,.005,.42)
      g.path(red,sample(5,t=>nose(-1,s*mix(.592,.773,t),.352+.01*t,.022)),.013,5)
    }
    // The door cuts follow the same skin surface as the fender.
@@ -286,7 +289,7 @@ export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
    // Keep the broad lines and two bright handle reveals as the
    // street-level silhouette recedes beyond the full hardware tier.
    if(!g.mid){
-     for(const z of doors)g.grid(seal,1,2,(u,v)=>side(s,mix(.247,belt(z),v),z+.009*(2*u-1),.009))
+     for(const z of doors)g.grid(coat,1,2,(u,v)=>side(s,mix(.247,belt(z),v),z+.009*(2*u-1),.009),false,()=>.3)
      for(const z of van?handles.van:handles.car){
        g.grid(silver,2,1,(u,v)=>side(s,belt(z)-.104+.019*v,z-.093+.186*u,.019))
      }
@@ -298,7 +301,7 @@ export function fourWheeler(g:Loft,van:boolean,variant:number,rig?:Axles){
        g.path(seal,sample(11,t=>{
          const b=xz(t)
          return side(s,mix(.247,belt(b),t),b,.006)
-       }),.0046,5)
+       }),.0044,5,.0044,.42)
      }
      for(const z of van?handles.van:handles.car){
        const y=belt(z)-.098

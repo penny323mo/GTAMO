@@ -1,3 +1,4 @@
+import {mirror} from '../render/reflections.ts'
 import {
  BufferGeometry,Color,DataTexture,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,
  MeshPhysicalMaterial,MeshStandardMaterial,PlaneGeometry,Vector3,LinearFilter,NearestFilter,type Material,
@@ -43,9 +44,9 @@ function finishes(){
  ]),8,1)
  rom.magFilter=rom.minFilter=NearestFilter;rom.needsUpdate=true
  const common={vertexColors:true,side:DoubleSide}
- const coat=new MeshPhysicalMaterial({...common,metalness:.32,roughness:.304,clearcoat:.82,clearcoatRoughness:.116,envMapIntensity:1.2})
+ const coat=new MeshPhysicalMaterial({...common,metalness:.32,roughness:.304,clearcoat:.82,clearcoatRoughness:.116,envMap:mirror.map??null,envMapIntensity:1.2})
  const trim=new MeshStandardMaterial({...common,roughness:1,metalness:1,roughnessMap:rom,metalnessMap:rom})
- const glass=new MeshStandardMaterial({...common,metalness:.32,roughness:.097,envMapIntensity:1.38,transparent:true,opacity:.65,depthWrite:false})
+ const glass=new MeshStandardMaterial({...common,metalness:.32,roughness:.097,envMap:mirror.map??null,envMapIntensity:1.38,transparent:true,opacity:.65,depthWrite:false})
  glass.forceSinglePass=true
  const data=new Uint8Array(32*64*4)
  for(let j=0;j<64;j++)for(let i=0;i<32;i++){
@@ -352,6 +353,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    f.coat.roughness=.304-.131*w
    f.coat.clearcoatRoughness=.116-.063*w
    f.trim.roughness=1-.155*w
+   f.coat.envMapIntensity=1.5-1.2*n;f.glass.envMapIntensity=1.6-1.25*n
    f.glass.roughness=.097-.038*w
    f.glass.opacity=.59+.105*n
    f.contact.opacity=.69-.092*n+.043*w

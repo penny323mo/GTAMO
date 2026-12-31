@@ -163,7 +163,7 @@ export class Loft {
    this.shell(ink,'y',[[y-b,a-e,c-e,x,z],[y-b+e,a,c,x,z],[y+b-e,a,c,x,z],[y+b,a-e,c-e,x,z]],n,round+.07)
  }
  /** Transport a frame along a polyline, so curved hoops and hoses have no kinks at axis changes. */
- path(ink:number,points:Point[],radius:number,rings=this.count(4,5,7),radiusEnd=radius){
+ path(ink:number,points:Point[],radius:number,rings=this.count(4,5,7),radiusEnd=radius,tone=1){
    points=simplify(points,this.count(.009,.0048,.00048))
    if(!this.fine)rings=Math.min(rings,this.mid?4:3)
    const a=new Vector3(),b=new Vector3(),tangent=new Vector3(),x=new Vector3(),y=new Vector3()
@@ -181,7 +181,7 @@ export class Loft {
      const p=points[j],r=mix(radius,radiusEnd,v)
      const m=r*Math.cos(tau*u),n=r*Math.sin(tau*u)
      return [p[0]+x.x*m+y.x*n,p[1]+x.y*m+y.y*n,p[2]+x.z*m+y.z*n]
-   },true)
+   },true,tone===1?undefined:()=>tone)
  }
  rod(ink:number,a:Point,b:Point,r:number,r1=r,n=this.count(4,6,9)){this.path(ink,[a,b],r,n,r1)}
  torus(ink:number,axis:'x'|'y'|'z',center:Point,r:number,w:number,n=this.count(10,16,26),m=this.count(3,5,7)){

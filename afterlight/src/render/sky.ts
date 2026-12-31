@@ -1,3 +1,4 @@
+import {closeMirror,openMirror} from './reflections.ts'
 import {
   AdditiveBlending,BackSide,BufferGeometry,Color,DirectionalLight,EquirectangularReflectionMapping,
   Float32BufferAttribute,FogExp2,Group,HemisphereLight,LineBasicMaterial,LineSegments,Mesh,MeshBasicMaterial,
@@ -57,7 +58,7 @@ export class Sky {
     scene.add(this.key,this.sky,this.key.target,this.dome,this.lamps,...this.local)
     const env=texture(512,reflections)
     env.mapping=EquirectangularReflectionMapping
-    scene.environment=env
+    scene.environment=env;if(finish?.post)openMirror()
     const rng=rand(107),rain=[]
     for(let i=0;i<1450;i++){
       const x=rng()*31-15.5,y=rng()*17,z=rng()*31-15.5
@@ -135,7 +136,7 @@ export class Sky {
     this.luminous.dispose();this.halo.dispose()
     this.dome.geometry.dispose();this.dome.material.dispose()
     this.skyVeil.material.dispose();this.skyVeil.geometry.dispose();this.light.clouds.dispose()
-    this.key.shadow.dispose();this.scene.environment?.dispose()
+    this.key.shadow.dispose();if(this.finish?.post)closeMirror();this.scene.environment?.dispose()
     this.scene.remove(this.rain,this.dome,this.key,this.key.target,this.sky,this.lamps,...this.local)
   }
 }
