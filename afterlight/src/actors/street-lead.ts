@@ -3,6 +3,7 @@ import {bindHumanoid} from './humanoid.ts'
 import {baseLook,proportions,type Look} from './appearance.ts'
 import {FigureGait,PoseFade} from './figure-gait.ts'
 import {buildFigure,dressResidents,openFigures,writeGait,type FigureId} from './figures.ts'
+import {Brace} from './brace.ts'
 import type {Lead} from './lead.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
 
@@ -19,6 +20,7 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
   figure.mesh.frustumCulled=false
   const rig=bindHumanoid(root),gait=new FigureGait(motions,template.sex)
   const fade=new PoseFade(figure.bones.slice(0,motions.body))
+  const legs=new Brace(figure.bones)
   let action:FigureAction|undefined
   library.action().catch(()=>{})
   let last=NaN,look:Look={...baseLook},disposed=false
@@ -30,7 +32,8 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
     if(walking){
       gait.update({time:state.time,speed:action==='idle'&&Math.abs(state.speed)<.05?0:state.speed,yaw:root.rotation.y})
       writeGait(figure,gait)
-    }else gait.reset()
+      legs.feel(state.time,action==='idle'&&Math.abs(state.speed)<.05?0:state.speed,root.rotation.y);legs.apply(root)
+    }else{gait.reset();legs.reset()}
     fade.apply(walking?'gait':action==='drive'?'drive':'act',cut?0:dt,cut||action==='drive')
     last=state.time
     // His hair would come through the roof: settle lower and further back.
@@ -54,7 +57,7 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
     feet:[rig.joints['foot.L']!,rig.joints['foot.R']!],jointCount:figure.bones.length,
     editing(){},acceptLook(){},finish:'natural' as const,hasFingers:true,partCount:1,
     dress(value:Look){look=value},get look(){return look},visibleCuts:0,
-    reset(){rig.reset();gait.reset();action?.reset();fade.reset();last=NaN},
+    reset(){rig.reset();gait.reset();legs.reset();action?.reset();fade.reset();last=NaN},
     dispose(){
       if(disposed)return
       disposed=true

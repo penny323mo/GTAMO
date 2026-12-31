@@ -3,7 +3,7 @@
 import {BufferGeometry,CanvasTexture,DoubleSide,Float32BufferAttribute,Mesh,MeshStandardMaterial,SRGBColorSpace} from 'three'
 import type {Trade} from './trades.ts'
 
-const W=2048,H=1792,tw=512,th=256
+const W=2048,H=2048,tw=512,th=256
 export type Tile=readonly [x:number,y:number,w:number,h:number]
 const order:Trade[]=['cafe','noodles','pharmacy','grocer','bakery','books','clothes','shoes','electric','phones',
   'hardware','property','salon','flowers','optician','pawn','fruit','tea','toys','laundry']
@@ -141,9 +141,9 @@ function extras(c:C){
   small(c,tiles.mail,(c,w,h)=>{c.fillStyle='#5f5c55';c.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=0;x<3;x++){box(c,8+x*39,14+y*22,35,18,'#b9c0bd');c.fillStyle='#222';c.fillRect(16+x*39,20+y*22,18,3)}})
 }
 
-/** Eight stretches of wall between shops, each 2.7 m square at true size:
+/** Sixteen stretches of wall between shops, each 2.7 m square at true size:
  * nobody designed them and no two owners kept them the same way. */
-export const backs:readonly Tile[]=Array.from({length:8},(_,i)=>[i*256,6*th,256,256] as const)
+export const backs:readonly Tile[]=Array.from({length:16},(_,i)=>[i%8*256,(6+(i>>3))*th,256,256] as const)
 function grime(c:C,r:R,w:number,h:number,much=1){
   for(let k=0;k<44*much;k++){c.fillStyle='rgba(38,33,27,'+(.02+r()*.07)+')';c.fillRect(r()*w,r()*h*.5,1+r()*8,h*(.15+r()*.6))}
   for(let k=0;k<20*much;k++){c.fillStyle='rgba(30,27,22,'+r()*.08+')';c.beginPath();c.ellipse(r()*w,h*(.55+r()*.45),8+r()*30,6+r()*18,0,0,7);c.fill()}
@@ -188,6 +188,22 @@ const walls:((c:C,r:R,w:number,h:number)=>void)[]=[
   (c,r,w,h)=>{plaster(c,r,w,h,'#a8a294','#8d887c');c.fillStyle='#8b9294';c.fillRect(0,20,170,120);for(let k=0;k<11;k++){c.fillStyle='#4a5052';c.fillRect(12,30+k*9.4,146,4);c.fillStyle='#c0c6c6';c.fillRect(12,34+k*9.4,146,2)}box(c,186,0,46,150,'#9aa1a2',.2);for(let y=20;y<150;y+=32){c.fillStyle='rgba(0,0,0,.3)';c.fillRect(186,y,46,2)}box(c,180,146,58,20,'#6e7576',.2);for(const x of [24,70,120,150,208])drip(c,x,140,16+r()*20,112,'58,38,16');grime(c,r,w,h,1.3)},
   // Rust-brown tile, a frosted louvre window and the electricity box.
   (c,r,w,h)=>{glazed(c,r,0,0,w,h,28,14,'#5c4a40',[146,98,78]);c.fillStyle='#c9cdc6';c.fillRect(26,34,84,72);for(let k=0;k<7;k++){c.fillStyle='#9fb0ae';c.fillRect(32,40+k*9.2,72,7);c.fillStyle='rgba(0,0,0,.28)';c.fillRect(32,46+k*9.2,72,2)}box(c,150,64,74,98,'#8e9a90',.14);c.fillStyle='rgba(0,0,0,.4)';c.fillRect(186,68,2,90);c.fillStyle='#f0c62a';c.beginPath();c.moveTo(168,88);c.lineTo(181,111);c.lineTo(155,111);c.fill();c.strokeStyle='#26282a';c.lineWidth=5;c.beginPath();c.moveTo(206,64);c.lineTo(206,0);c.stroke();drip(c,68,108,30,110);grime(c,r,w,h)},
+  // A small shutter left half open on the dark.
+  (c,r,w,h)=>{plaster(c,r,w,h,'#aeb0aa','#c4c4bb');c.fillStyle='#171a1b';c.fillRect(34,50,150,h-50);for(let y=50;y<158;y+=9){c.fillStyle='#8a9aa3';c.fillRect(34,y,150,8);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(34,y+6,150,3)}box(c,30,34,158,18,'#6f7a80',.15);c.fillStyle='rgba(180,150,100,.28)';c.fillRect(48,196,60,60);c.fillRect(116,212,40,44);drip(c,214,20,18,170);grime(c,r,w,h)},
+  // White tile, and the earth god's shrine by the door.
+  (c,r,w,h)=>{glazed(c,r,0,0,w,h,20,20,'#9a978c',[214,214,206]);c.fillStyle='#8c2a22';c.fillRect(0,h*.7,w,h*.3);box(c,76,166,72,74,'#b5251c',.1);c.fillStyle='#2a0e0a';c.fillRect(86,180,52,50);text(c,'土地',112,197,17,'#f3c64a');c.fillStyle='#e8b23c';c.fillRect(98,214,28,6);for(const x of [104,112,120]){c.fillStyle='#ffd98a';c.fillRect(x,206,2,9)}for(const x of [78,142])box(c,x,190,8,14,'#e36a2a');drip(c,190,0,20,120);grime(c,r,w,h)},
+  // Corrugated sheet, painted blue once.
+  (c,r,w,h)=>{c.fillStyle='#5c7f93';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=12){const g=c.createLinearGradient(x,0,x+12,0);g.addColorStop(0,'rgba(255,255,255,.2)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.34)');c.fillStyle=g;c.fillRect(x,0,12,h)}for(let k=0;k<34;k++){c.fillStyle='rgba(126,70,34,'+(.12+r()*.4)+')';c.fillRect(Math.floor(r()*21)*12,r()*h*.8,4+r()*8,16+r()*60)}for(const y of [30,128,224])for(let x=6;x<w;x+=24){c.fillStyle='#39444a';c.fillRect(x,y,3,3)}box(c,150,86,58,40,'#e9e4d2',.05);text(c,'閒人',179,97,14,'#b3271f');text(c,'免進',179,115,14,'#b3271f');grime(c,r,w,h)},
+  // Glass bricks beside a stairwell.
+  (c,r,w,h)=>{plaster(c,r,w,h,'#c9c2ae','#b3ab96');for(let j=0;j<6;j++)for(let k=0;k<4;k++){const x=58+k*34,y=24+j*34,g=c.createLinearGradient(x,y,x+31,y+31);g.addColorStop(0,'#d3e2dd');g.addColorStop(.5,r()<.3?'#e9dcae':'#8fa9a4');g.addColorStop(1,'#5f7a78');c.fillStyle='#8a867a';c.fillRect(x-2,y-2,35,35);c.fillStyle=g;c.fillRect(x,y,31,31);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.strokeRect(x+6,y+6,19,19)}drip(c,60,230,8,26);grime(c,r,w,h)},
+  // An old wooden door with new year couplets.
+  (c,r,w,h)=>{plaster(c,r,w,h,'#b9b3a0','#8f9a86');box(c,74,44,108,h-44,'#4d3526',.1);for(const x of [82,130]){c.fillStyle='#7a5236';c.fillRect(x,54,44,h-54);for(let k=0;k<22;k++){c.fillStyle='rgba(30,16,6,'+r()*.25+')';c.fillRect(x+r()*42,54,1+r()*2,h)}c.strokeStyle='rgba(20,10,4,.5)';c.lineWidth=2;c.strokeRect(x+7,66,30,74);c.strokeRect(x+7,152,30,90)}for(const [x,t] of [[50,'出入平安'],[188,'生意興隆']] as const){c.fillStyle='#c4261c';c.fillRect(x,60,19,118);[...t].forEach((ch,i)=>text(c,ch,x+9.5,76+i*28,16,'#f6cf5a'))}c.fillStyle='#c4261c';c.fillRect(92,26,72,16);text(c,'福星高照',128,34,13,'#f6cf5a');grime(c,r,w,h)},
+  // Pierced concrete blocks airing a store room.
+  (c,r,w,h)=>{plaster(c,r,w,h,'#a7a596','#bdb9a8');for(let j=0;j<3;j++)for(let k=0;k<6;k++){const x=20+k*36,y=22+j*36;c.fillStyle='#8d8b7e';c.fillRect(x,y,35,35);c.fillStyle='#20211f';for(const [a,b] of [[5,5],[19,5],[5,19],[19,19]] as const)c.fillRect(x+a,y+b,11,11)}for(let k=0;k<6;k++)drip(c,38+k*36,130,18,60+r()*60);c.fillStyle='#6f7f78';c.fillRect(0,h*.8,w,h*.2);grime(c,r,w,h)},
+  // Letterboxes and a bell panel for the flats above.
+  (c,r,w,h)=>{glazed(c,r,0,0,w,h,16,8,'#857f70',[186,178,154],true);box(c,34,54,132,120,'#5e6668',.1);for(let j=0;j<5;j++)for(let k=0;k<4;k++){box(c,39+k*31,60+j*22,28,18,pick(r,['#aab2b0','#9aa3a4','#b9b7a6']),.14);c.fillStyle='#24282a';c.fillRect(44+k*31,65+j*22,18,3);if(r()<.4)box(c,46+k*31,58+j*22,14,9,'#efe9d8',.04)}box(c,190,70,32,76,'#c3c6c2',.16);for(let j=0;j<6;j++)for(let k=0;k<2;k++){c.fillStyle='#33393b';c.fillRect(196+k*12,88+j*9,7,5)}text(c,'28',206,48,24,'#7a2a1e');grime(c,r,w,h)},
+  // Grey stone with the fire brigade's inlet.
+  (c,r,w,h)=>{glazed(c,r,0,0,w,h,64,42,'#5d5c57',[150,149,143],true);box(c,62,96,104,86,'#a92a20',.1);c.fillStyle='rgba(20,24,26,.75)';c.fillRect(70,116,88,58);for(const x of [92,136]){c.fillStyle='#c79a3c';c.beginPath();c.arc(x,146,15,0,7);c.fill();c.fillStyle='#6e4f16';c.beginPath();c.arc(x,146,8,0,7);c.fill()}text(c,'消防入水掣',114,106,14,'#fff');c.strokeStyle='#a92a20';c.lineWidth=9;c.beginPath();c.moveTo(196,h);c.lineTo(196,0);c.stroke();drip(c,114,182,60,60);grime(c,r,w,h)},
 ]
 let shared:CanvasTexture|undefined,users=0
 function sheet(){

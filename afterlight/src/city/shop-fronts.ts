@@ -185,7 +185,8 @@ function furnish(b:Batch,trade:Trade,L:number,R:number,inner:number,glass:number
  * of them to each side of a shop, so no two that touch are alike. */
 export function backOf(p:{x:number;z:number;yaw:number},along:number){
   const x=p.x+along*Math.cos(p.yaw),z=p.z-along*Math.sin(p.yaw)
-  return ((Math.floor(x/6.5)*3+Math.floor(z/6.5)*5)%4+4)%4*2+(along>0?1:0)
+  let n=Math.imul(Math.floor(x/3)*73856093^Math.floor(z/3)*19349663,0x2c1b3c6d);n=Math.imul(n^(n>>>13),0x297a2d39);n^=n>>>16
+  return (n>>>5&7)*2+(along>0?1:0)
 }
 export function emitReturn(p:{x:number;z:number;yaw:number;seed:number},l:number,r:number,b:Batch,detail:Detail,stock?:StockFaces){
   const w=r-l,seed=Math.abs(p.seed),old=seed%3===0,x=(l+r)/2
@@ -195,7 +196,7 @@ export function emitReturn(p:{x:number;z:number;yaw:number;seed:number},l:number
     // One owner to about three metres. Neighbours along a street never match.
     const n=Math.max(1,Math.round(w/3)),k=w/n,at=backOf(p,x)
     for(let i=0;i<n;i++){
-      const t=backs[(at+i*3)%8]!,share=Math.min(1,k/2.7),cut:Tile=[t[0]+(1-share)*t[2]/2,t[1],t[2]*share,t[3]]
+      const t=backs[(at+i*3)%16]!,share=Math.min(1,k/2.7),cut:Tile=[t[0]+(1-share)*t[2]/2,t[1],t[2]*share,t[3]]
       stock.outside.front(p,l+(i+.5)*k,.42,.03,k,2.7,cut)
     }
     if(w>.8&&seed%3===0){const t=seed%2?tiles.notice:tiles.rent;stock.outside.front(p,w>2?r-.75:x,1.2,.045,.5*t[2]/t[3],.5,t)}
@@ -213,11 +214,14 @@ export function emitReturn(p:{x:number;z:number;yaw:number;seed:number},l:number
   if(w>1.8&&stock){
     const n=Math.max(1,Math.round(w/3)),k=w/n,at=backOf(p,x),u=Math.max(1,k/2.7)*2.7/256
     for(let i=0;i<n;i++){
-      const kind=(at+i*3)%8,cx=l+(i+.5)*k,px=(v:number)=>cx+(v-128)*u,y=(v:number)=>.42+(256-v)*2.7/256
+      const kind=(at+i*3)%16,cx=l+(i+.5)*k,px=(v:number)=>cx+(v-128)*u,y=(v:number)=>.42+(256-v)*2.7/256
       if(kind===0)for(const [a,q,ww,hh] of [[110,30,130,4],[110,122,130,4],[46,76,4,94],[174,76,4,94]] as const)b.box(px(a),y(q),.16,ww*u,hh*.0105,.26,0x7a7f7b,'iron')
       else if(kind===1)b.box(cx,y(150),.09,k*.86,.07,.09,0x7c5a44,'drum')
       else if(kind===2)b.box(px(136),y(34),.16,100*u,.07,.3,0x8a8d88)
       else if(kind===6)b.box(px(209),(y(150)+4.2)/2,.17,46*u,4.2-y(150),.28,0x9aa1a2,'iron')
+      else if(kind===8)b.box(px(109),y(52),.16,158*u,.2,.26,0x6f7a80,'iron')
+      else if(kind===12)b.box(px(128),.5,.14,116*u,.12,.3,0x77736a)
+      else if(kind===15)b.box(px(196),2.1,.12,9*u,4.2,.1,0xa92a20,'drum')
       else if(kind===7)b.box(px(187),y(60),.12,80*u,.05,.2,0x7d887f)
     }
   }

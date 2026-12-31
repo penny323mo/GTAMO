@@ -47,15 +47,15 @@ test('a closed shop has a roller to every three metres and notices of their own 
  }
  assert.ok(shops>10);assert.ok(notices/shops>1.4)
 })
-test('walls between shops come in eight kinds and no two that touch are alike',()=>{
+test('walls between shops come in sixteen kinds and no two that touch are alike',()=>{
  const seen=new Set();let pairs=0
- const kinds=(p,l,r)=>{const s=new StockFaces();emitReturn(p,l,r,new Batch(),0,s);const uv=s.outside.uv,out=[];for(let q=0;q<uv.length;q+=8)if(uv[q+5]<256/1792+.001&&uv[q+1]<.01)out.push(Math.floor((uv[q]+uv[q+2])*4));return out}
+ const kinds=(p,l,r)=>{const s=new StockFaces();emitReturn(p,l,r,new Batch(),0,s);const uv=s.outside.uv,out=[];for(let q=0;q<uv.length;q+=8)if(uv[q+5]<.251)out.push(Math.floor((uv[q]+uv[q+2])*4)+(uv[q+5]<.126?8:0));return out}
  for(let i=0;i<60;i++)for(const yaw of [0,1.3]){
   const at=k=>({x:Math.cos(yaw)*k*9+i*31,z:-Math.sin(yaw)*k*9+i*17,yaw,seed:i*37+k})
   const right=kinds(at(0),2.6,4.5),left=kinds(at(1),-4.5,-2.6),own=kinds(at(0),-4.5,-2.6)
   assert.equal(right.length,1);assert.equal(left.length,1);for(const k of [...right,...left])seen.add(k)
   assert.notEqual(right[0],left[0]);assert.notEqual(right[0],own[0]);pairs++
  }
- assert.equal(seen.size,8,[...seen].join());assert.equal(pairs,120)
+ assert.equal(seen.size,16,[...seen].join());assert.equal(pairs,120)
  const wide=kinds({x:40,z:9,yaw:0,seed:4},-4.5,4.5);assert.ok(wide.length===3&&new Set(wide).size===3)
 })
