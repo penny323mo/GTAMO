@@ -152,3 +152,16 @@ test('drivers stop short of a fight in the road and drive on when it is over',()
  assert.ok(calm.entered>=2,'the street carries traffic: '+calm.entered)
  assert.equal(brawl.entered,0,'cars drove into the fight');assert.ok(brawl.after>=1,'nobody drove on afterwards')
 })
+test('people walk a narrow pavement whose houses stand at an angle to the kerb',()=>{
+ // From 2.6 m of pavement at one end of the block to 1.3 m at the other.
+ const wall=x=>124.5+2.6-(x-120)/60*1.3
+ const house={id:7,base:0,height:20,points:[[122,wall(122)],[178,wall(178)],[178,150],[122,150]]}
+ const t=new Traffic({...district,buildings:[house]},[],new Map(),[],{x:150,z:118},{cars:0,people:56,crossing:0,standing:true})
+ const on=t.footways.filter(p=>[p.x,p.x+p.ux*p.length].every(x=>x>121&&x<179)&&p.z>124.5&&p.z<128&&Math.abs(p.ux)>.9)
+ const metres=on.reduce((n,p)=>n+p.length,0)
+ assert.ok(metres>38,'only '+metres.toFixed(0)+' m of the block is walked')
+ for(const p of on)for(let s=0;s<=p.length;s+=.5){
+  const x=p.x+p.ux*s,z=p.z+p.uz*s
+  assert.ok(z>124.5+.3&&z<wall(x)-.3,`in the road or the wall at ${x.toFixed(1)}`)
+ }
+})

@@ -779,6 +779,32 @@ function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,a
   }
 }
 
+/** The houses rarely stand square to the road, so a narrow pavement widens and
+ * narrows along the way. Find the straight line, at a slight angle to the kerb,
+ * that stays open longest. (x,z) is on the kerb and the offsets lead away from it. */
+const bands=Array.from({length:14},(_,i)=>.45+i*.17)
+function slanted(x:number,z:number,ux:number,uz:number,side:number,steps:number,clear:(x:number,z:number)=>boolean){
+  const nx=uz*side,nz=-ux*side,rows=Math.floor(steps/2)+1
+  const open=Array.from({length:rows},(_,k)=>bands.map(o=>clear(x+ux*k+nx*o,z+uz*k+nz*o)))
+  let best=6,pair:[number,number]|undefined
+  for(let a=0;a<bands.length;a++)for(let b=0;b<bands.length;b++){
+    let start=0
+    for(let k=0;k<rows;k++){
+      if(!open[k][Math.round(a+(b-a)*k/Math.max(1,rows-1))])start=k+1
+      else if(k-start>best){best=k-start;pair=[a,b]}
+    }
+  }
+  if(!pair)return
+  const length=Math.max(1,rows-1),drift=(bands[pair[1]]-bands[pair[0]])/length,scale=Math.hypot(1,drift)
+  const line={x:x+nx*bands[pair[0]],z:z+nz*bands[pair[0]],ux:(ux+nx*drift)/scale,uz:(uz+nz*drift)/scale,lo:0,hi:0}
+  // Between two samples a post can still stand in the way.
+  let start=0
+  for(let k=0;k<=steps;k++){
+    if(!clear(line.x+line.ux*k*.5,line.z+line.uz*k*.5))start=k+1
+    else if(k-start>line.hi-line.lo){line.lo=start;line.hi=k}
+  }
+  return line
+}
 function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Position,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean,prior?:Resident,keep?:(clear:(x:number,z:number)=>boolean)=>void,peopled=false) {
   const local=d.roads.some(r=>r.id===roma)
   // Older views supply only generic avenue obstacles. Recover the small
@@ -873,16 +899,16 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
       const span=len/Math.ceil(len/36), offset=side*(r.width/2+1.91)
       for(let j=0;j<len-.01;j+=span) {
         const id=hash(r.id,hash(i,Math.round(j)*3+side+1))
-        const x=a[0]+ux*(j+1.16)+uz*offset,z=a[1]+uz*(j+1.16)-ux*offset
-        const mid=ranking(x+ux*span*.5,z+uz*span*.5)
+        const x0=a[0]+ux*(j+1.16)+uz*offset,z0=a[1]+uz*(j+1.16)-ux*offset
+        const mid=ranking(x0+ux*span*.5,z0+uz*span*.5)
         if(mid>178)continue
         if(r.id===roma&&side){
           // The OSM centreline omits the indented parking rows. Follow the
           // built pavement between the shop fronts and the actual kerb.
-          const north=side>0,edge=north?'north':'south',centre=x+span*.5
+          const north=side>0,edge=north?'north':'south',centre=x0+span*.5
           const west=north&&centre<38
           // The flower shop and third lobby frame the street-facing walk.
-          const start=west?26.54:x,end=west?36.79:x+span-2.32
+          const start=west?26.54:x0,end=west?36.79:x0+span-2.32
           const line=north?(west?-9.69:centre<65?-11.5:-9.6):facadeZ(centre,edge)-.54
           let first=start,lo=start,hi=start
           for(let u=start;u<=end;u+=.125){
@@ -897,20 +923,25 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
           continue
         }
         // Trim a blocked section. Never draw a walking segment through a shop corner.
-        let start=0,lo=0,hi=0
         const steps=Math.floor((span-2.32)*2)
+        let from={x:x0,z:z0,ux,uz},start=0,lo=0,hi=0
         for(let k=0;k<=steps;k++){
-          if(!clear(x+ux*k*.5,z+uz*k*.5))start=k+1
+          if(!clear(x0+ux*k*.5,z0+uz*k*.5))start=k+1
           else if(k-start>hi-lo){lo=start;hi=k}
         }
+        if(peopled&&side&&hi-lo<steps*.8&&mid<120){
+          const line=slanted(x0-uz*side*1.91,z0+ux*side*1.91,ux,uz,side,steps,clear)
+          if(line&&line.hi-line.lo>Math.max(13,hi-lo+8)){from=line;lo=line.lo;hi=line.hi}
+        }
         if(hi-lo<14)continue
+        const {x,z}=from,vx=from.ux,vz=from.uz
         const safe=(bias:number)=>{
-          for(let k=lo;k<=hi;k+=2)if(!clear(x+ux*k*.5+uz*bias,z+uz*k*.5-ux*bias))return false
+          for(let k=lo;k<=hi;k+=2)if(!clear(x+vx*k*.5+vz*bias,z+vz*k*.5-vx*bias))return false
           return true
         }
         // A narrow pavement still leaves room to step aside for somebody.
         const room=(side:number)=>(peopled?[1.04,.75,.5]:[1.04]).find(w=>safe(side*w))??0
-        routes.push({id,kind:'walk',x:x+ux*lo*.5,z:z+uz*lo*.5,ux,uz,length:(hi-lo)*.5,
+        routes.push({id,kind:'walk',x:x+vx*lo*.5,z:z+vz*lo*.5,ux:vx,uz:vz,length:(hi-lo)*.5,
           min:-room(-1),max:room(1),score:mid+(side?4:0)+(id%163)/10})
       }
     }
