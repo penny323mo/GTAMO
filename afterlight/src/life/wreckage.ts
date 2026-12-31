@@ -46,8 +46,15 @@ export class Wreckage{
       const a=(Math.random()-.5)*2,out=(Math.random()-.35)*c.closing*.34,side=a*(.8+c.closing*.17)
       const b:Piece={x:c.x+tx*a*.6,y:c.y+(Math.random()-.4)*.3,z:c.z+tz*a*.6,
         vx:c.vx*.45+c.nx*out+tx*side,vz:c.vz*.45+c.nz*out+tz*side,vy:1+Math.random()*(1.4+c.closing*.16),
-        ax:Math.random()*6,ay:Math.random()*6,spin:8+Math.random()*16,turn:0,size:.016+Math.random()**3*.07,life:9+Math.random()*5,floor}
+        ax:Math.random()*6,ay:Math.random()*6,spin:8+Math.random()*16,turn:0,size:.018+Math.random()**3*(c.closing>7?.13:.07),life:9+Math.random()*5,floor}
       this.bits[this.next]=b;this.next=(this.next+1)%SHARDS
+    }
+    // Dirt and paint dust knocked off both bodies, blown out along the join.
+    if(c.closing>4.5)for(let i=0,k=Math.min(16,Math.round(c.closing));i<k;i++){
+      const a=(Math.random()-.5)*2
+      if(this.steam.length>=PUFFS)this.steam.shift()
+      this.steam.push({x:c.x+tx*a*.7,y:c.y-.25+Math.random()*.5,z:c.z+tz*a*.7,age:0,span:.7+.7*Math.random(),size:.14+.16*Math.random(),
+        dx:c.vx*.3+tx*a*2.6+(Math.random()-.5),dz:c.vz*.3+tz*a*2.6+(Math.random()-.5)})
     }
   }
   /** Steam from a crushed radiator, given once a frame for each wreck. */

@@ -68,3 +68,14 @@ test('a car held fast with its wheels turning builds up no speed, and drives off
  assert.ok(most<.5,'pinned at '+most)
  a.physics.move=move;a.run({forward:1},1);assert.ok(a.m.speed>3&&a.m.speed<11,'freed at '+a.m.speed)
 })
+test('a crash throws the view forward and it comes to rest again; braking does not',()=>{
+ const l=new DriveLens(),car={yaw:0,speed:26,ride:{u:26,v:0,r:0}}
+ for(let i=0;i<60;i++)l.step(car,H)
+ for(let i=0;i<60;i++){car.speed-=11*H;l.step(car,H)}
+ assert.equal(l.lurch,0,'brakes')
+ car.speed=4;let most=0,least=0,tail=0;for(let i=0;i<30;i++){l.step(car,H);tail=Math.max(tail,l.buck);most=Math.max(most,l.lurch);least=Math.min(least,l.lurch)}
+ assert.ok(most>.3&&most<=.85,'thrown '+most);assert.ok(tail>.12&&tail<.3,'tail '+tail);assert.ok(least>-.25)
+ for(let i=0;i<120;i++)l.step(car,H);assert.ok(Math.abs(l.lurch)<.005&&l.trauma===0&&l.buck===0)
+ const slow=new DriveLens(),b={yaw:0,speed:15,ride:{u:15,v:0,r:0}};slow.step(b,.05);b.speed=2;let far=0;for(let i=0;i<12;i++){slow.step(b,.05);far=Math.max(far,Math.abs(slow.lurch))}
+ assert.ok(far>.1&&far<=.85,'at 20 frames a second '+far)
+})

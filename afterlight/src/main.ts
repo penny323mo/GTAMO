@@ -895,6 +895,11 @@ class Game {
       m.root.position.set(v.x,v.y,v.z);m.root.rotation.y=v.yaw
       m.pose({ride:v.ride,distance:v.distance,steer:v.steer,door:v.door,damage:v.damage,lights:night>.32})
       if(this.play)this.support.apply(v,m.root)
+      if(v===this.drive&&this.lens.buck>0){
+        // Over the front wheels, which stay on the road.
+        const tilt=Math.min(.12,this.lens.buck/2.65)
+        m.root.rotateX(tilt);m.root.position.y+=1.32*Math.sin(tilt)
+      }
       if(v.toppled){m.root.rotation.z+=v.toppled*1.3;m.root.position.y+=.28}
     }
     const yaw=ctrl.yaw

@@ -1024,10 +1024,46 @@ export class Resident implements Pose {
   /** Leave the scene on the ordinary footway route, quickly. The clock only
    * runs while the person is free to move, not on the ground or in a fight. */
   alarm(from:Position,seconds:number){
+    if(this.plan.kind==='platform'){this.dread={x:from.x,z:from.z};this.fear=Math.max(this.fear,seconds);this.shy=18;return}
     if(this.plan.kind!=='walk')return
     const away=(this.x-from.x)*this.plan.ux+(this.z-from.z)*this.plan.uz
     if(Math.abs(away)>.05)this.direction=away>0?1:-1
     this.fear=Math.max(this.fear,seconds);this.perch=undefined
+  }
+  /** What somebody at a bus stop is running from, and which way. */
+  private dread?:Position
+  private flight?:{ux:number;uz:number}
+  /** Seconds before they dare to go back to the stop. */
+  private shy=0
+  /** People at a stop have no footway to leave by: straight off across open
+   * ground, and back once it has been quiet. True while away. */
+  private bolt(dt:number,open:(x:number,y:number,z:number)=>boolean){
+    if(!this.dread||!this.visible)return false
+    if(this.fear<=0&&(this.shy-=dt)<=0){this.dread=this.flight=undefined;return false}
+    this.speed=0;this.action='idle';this.activity='queue'
+    const from=this.dread,gone=Math.hypot(this.x-this.plan.x,this.z-this.plan.z)
+    if(this.fear>0){
+      this.fear=Math.max(0,this.fear-dt)
+      const clear=(ux:number,uz:number)=>[.4,.9,1.6].every(d=>open(this.x+ux*d,this.y,this.z+uz*d))
+      if(!this.flight){
+        const away=Math.atan2(this.x-from.x,this.z-from.z)
+        for(const turn of [0,.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6]){
+          const ux=Math.sin(away+turn),uz=Math.cos(away+turn)
+          if(clear(ux,uz)){this.flight={ux,uz};break}
+        }
+      }
+      const f=this.flight
+      if(f&&gone<17&&clear(f.ux,f.uz)){
+        const pace=2.75+(this.id%7)*.13
+        this.x+=f.ux*pace*dt;this.z+=f.uz*pace*dt
+        if(this.plan.roma)this.y=groundHeight(this.x,this.z)??0
+        this.speed=pace;this.action='run'
+        this.yaw=wrap(this.yaw+clamp(wrap(Math.atan2(f.ux,f.uz)-this.yaw),-8*dt,8*dt))
+        return true
+      }
+    }
+    this.yaw=wrap(this.yaw+clamp(wrap(Math.atan2(from.x-this.x,from.z-this.z)-this.yaw),-4*dt,4*dt))
+    return true
   }
   private give=0
   /** Give ground in a fight. Ahead and behind on the footway itself, and a
@@ -1044,7 +1080,7 @@ export class Resident implements Pose {
   private gazing=0
   /** Stop and look at what is happening over there. */
   watch(at:Position,seconds:number){
-    if(this.plan.kind!=='walk'||this.fear>0)return
+    if(this.plan.kind==='cross'||this.fear>0)return
     this.gaze={x:at.x,z:at.z};this.gazing=Math.max(this.gazing,seconds)
   }
   get watching(){return this.gazing>0&&this.fear<=0}
@@ -1081,6 +1117,7 @@ export class Resident implements Pose {
    * judged from the car's own heading, and it takes a moment to react, so
    * someone at close quarters can still be caught. True while jumping. */
   dodge(dt:number,cars:readonly (Pose&VehicleFit&{kind?:Kind})[],open:(x:number,y:number,z:number)=>boolean){
+    if(this.plan.kind==='platform'&&this.activity!=='board'&&this.bolt(dt,open))return true
     if(this.plan.kind==='platform'||!this.visible||this.activity==='board')return false
     for(const c of cars){
       const v=c.speed,going=Math.sign(v)
@@ -1286,7 +1323,7 @@ export class Resident implements Pose {
       return
     }
     const x=this.x,z=this.z,wasVisible=this.visible
-    if(this.plan.kind==='platform')this.platform(dt,cars,player,parked)
+    if(this.plan.kind==='platform'){this.gazing-=dt;this.platform(dt,cars,player,parked)}
     else if(this.plan.kind==='cross')this.cross(dt,cars,player,time,parked)
     else if(this.gazing>0&&this.fear<=0)this.gazing-=dt
     else if(this.perch){this.gazing=0;this.activity='stand';this.place()}
