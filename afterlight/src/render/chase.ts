@@ -1,4 +1,4 @@
-import type {PerspectiveCamera,Vector3} from 'three'
+import {type PerspectiveCamera,Vector3} from 'three'
 import type {Obstacle,Vec3} from '../sim/physics.ts'
 import {contactFrontHeight} from '../sim/contact-profile.ts'
 import {clamp} from '../world/types.ts'
@@ -316,7 +316,20 @@ export class ChaseCamera {
     return pitch
   }
 
+  private readonly rest=new Vector3()
+  private readonly nudged=new Vector3(NaN)
+  /** Shake the picture, not the boom. A blow beside a wall used to leave the
+   * eye inside the wall's margin, and no sweep from there was ever clear. */
+  nudge(camera:PerspectiveCamera,x:number,y:number){
+    this.rest.copy(camera.position)
+    camera.position.x+=x;camera.position.y+=y
+    this.nudged.copy(camera.position)
+  }
+  private stuck=0
+
   update(camera:PerspectiveCamera,focus:Vector3,p:Target,look:FramedLook,scale:number,items:readonly Obstacle[],elapsed:number,manual=false){
+    if(camera.position.equals(this.nudged))camera.position.copy(this.rest)
+    this.nudged.x=NaN
     const changed=items!==this.source
     this.select(items,p)
     const dt=clamp(elapsed,0,.1)
@@ -333,6 +346,9 @@ export class ChaseCamera {
     if(changed&&(this.nearby.some(b=>intersects(b,last,last,last.y,last.y,radius))||
       this.branches.some(b=>intersects(b,last,last,last.y,last.y,radius)))||
        Math.hypot(last.x-p.x,last.z-p.z)>6)this.reset()
+    // Held too long by something the sweep cannot leave: choose a new place.
+    this.stuck=this.arm>0&&!this.safe?this.stuck+dt:0
+    if(this.stuck>.3){this.reset();this.stuck=0}
     const warm=this.arm>0
     const normal=p.ground+1.26*scale+(p.y-p.ground)*.42
     const movement=Math.hypot(p.x-this.lastX,p.z-this.lastZ)

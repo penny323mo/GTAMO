@@ -807,7 +807,7 @@ class Game {
     else if(jolt>.02){
       // A blow is felt for a third of a second, then the view is still again.
       const k=jolt*jolt*.16,t=this.age*61
-      camera.position.x+=Math.sin(t)*k;camera.position.y+=Math.sin(t*1.37+1)*k;camera.rotateZ(Math.sin(t*.83)*k*.12)
+      this.chase.nudge(camera,Math.sin(t)*k,Math.sin(t*1.37+1)*k);camera.rotateZ(Math.sin(t*.83)*k*.12)
       camera.updateMatrixWorld()
       this.play!.jolt=jolt*Math.exp(-Math.min(.1,elapsed)*7)
     }
