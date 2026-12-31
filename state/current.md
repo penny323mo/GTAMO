@@ -1,12 +1,13 @@
 # GTAmo 目前狀態
 
-更新於 2026-12-31。方案 B 重建進行中，分支 `claude/rebuild-core`。
+更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)
 - 主頁：<https://penny323mo.github.io/GTAMO/>，封裝以主頁讀回為準（源碼見 `main` 最新提交）。由本庫 `gh-pages` 分支提供。GTAMO-play 已停用，只留轉址及凍結版。
 - 版本保護核對（2026-12-30）：13 個舊工作樹及其提交仍在，交接標籤沒有移動，凍結版可以開啟。工作樹內未提交的內容未逐檔比對。
 - 正式版 `/game/` 及凍結版 `307e6c63ba78bb82bc18` 沒有改動。
 - 階段：P0。
+- 街景對比香港遊戲：第 14 次獨立評審 64 分（58 至 70），同第 13 次一樣，未到 80%。之後先做人群、車、樹及街尾大廈，不再加鋪頭。
 - 人物：主角及八款途人已改用 Rocketbox 寫實人物及同一套錄影步態。創角功能暫時收起，見[復原清單](../docs/rebuild/RESTORE.md)及[人物庫標準](../docs/rebuild/LIBRARY.md)。
 - 打鬥：出拳、踢、格擋、跌倒及起身改用真人錄影，加入步法、擊退及聲音。
 - 已改善：車流永久停死、每格重複上載、拍波跑上身、一鍵搶私家車。

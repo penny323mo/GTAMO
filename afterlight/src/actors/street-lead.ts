@@ -17,7 +17,7 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
   const figure=buildFigure(template),root=figure.root
   root.userData.person=true
   root.scale.setScalar(proportions(baseLook).scale)
-  figure.mesh.frustumCulled=false
+  figure.mesh.frustumCulled=false;figure.mesh.userData.solid=true
   const rig=bindHumanoid(root),gait=new FigureGait(motions,template.sex)
   const fade=new PoseFade(figure.bones.slice(0,motions.body))
   const legs=new Brace(figure.bones)

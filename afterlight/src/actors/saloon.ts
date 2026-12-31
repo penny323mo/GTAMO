@@ -1,6 +1,6 @@
 import { SaloonGlass } from './saloon-glass.ts'
 import { fascia } from './saloon-fascia.ts'
-import { archStations, chrome, rail, rubber, shell, signs, trim, type Assembly } from './chassis.ts'
+import { archStations, gapOf, slim, chrome, rail, rubber, shell, signs, trim, type Assembly } from './chassis.ts'
 import type { Point } from './mesh.ts'
 import { fit, lettering } from './car-styles.ts'
 
@@ -39,13 +39,13 @@ function wings(a: Assembly, front: boolean) {
   if (front) for (const s of signs) {
     // Bonnet cuts and longitudinal creases use exactly the wing's damage weights.
     const side = ([x,y,z]: Point): Point => [s*x,y,z]
-    g.ribbon(trim,seams.map(side), [0,1,0], .005,.003,blends)
+    g.ribbon(gapOf(paint),seams.map(side), [0,1,0], slim(.005),.003,blends)
     g.ribbon(paint,crests.map(side), [0,1,0], .016,.006,blends)
   }
   g.bind(0)
   for (const s of signs) {
     const arches = archStations(axle,.367,.316,.214).map(([z,y]): Point => [s * (.893 - Math.max(0,Math.abs(z)-1.56)**2*.21), y+.018,z])
-    rail(g, trim, arches, .016, 4)
+    rail(g, gapOf(paint), arches, slim(.016,.5), 4)
   }
 }
 
@@ -72,11 +72,11 @@ function cabin(a: Assembly) {
         return ys.map(([x,y]): Point => [s*x,y,z])
       })
       g.sweep(paint,door)
-      rail(g, trim, [[s*.875,.332,z0],[s*.916,.678,z0],[s*.895,.863,z0],[s*.848,.951,z0]], .009)
+      rail(g, gapOf(paint), [[s*.875,.332,z0],[s*.916,.678,z0],[s*.895,.863,z0],[s*.848,.951,z0]], slim(.009,.5))
       rail(g, chrome, [[s*.851,.954,z0],[s*.851,.954,z1]], .013)
       g.ribbon(paint, [[s*.897,.854,z0],[s*.904,.835,(z0+z1)/2],[s*.901,.826,z1]], [s,0,0], .012,.007)
-      g.ribbon(trim, [[s*.892,.354,z0],[s*.901,.367,z0+.18],[s*.908,.422,z1-.16],[s*.908,.429,z1]], [s,0,0], .004,.003)
-      if (front) g.ribbon(trim, [[s*.902,.392,z1-.042],[s*.914,.649,z1-.02],[s*.895,.857,z1-.012],[s*.848,.944,z1-.01]], [s,0,0], .006,.004)
+      g.ribbon(gapOf(paint), [[s*.892,.354,z0],[s*.901,.367,z0+.18],[s*.908,.422,z1-.16],[s*.908,.429,z1]], [s,0,0], .004,.003)
+      if (front) g.ribbon(gapOf(paint), [[s*.902,.392,z1-.042],[s*.914,.649,z1-.02],[s*.895,.857,z1-.012],[s*.848,.944,z1-.01]], [s,0,0], slim(.006),.004)
       const pane: Point[] = [at(s*.837,.952,z0),at(s*.837,.952,z1),at(s*.68,1.356,top1),at(s*.68,1.356,top0)]
       windows.side(s,joint,z0,z1,top0,top1)
       rail(g, trim, [pane[0],pane[3],pane[2],pane[1]], .024)

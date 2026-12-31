@@ -11,7 +11,7 @@ function createCatalog(){
   const models={trunkA:a.trunk,trunkB:b.trunk,leavesA:a.leaves,leavesB:b.leaves,
     trunkC:c.trunk,trunkD:d.trunk,leavesC:c.leaves,leavesD:d.leaves,
     lantern:lamp.body,column:farLamp.body,light:lamp.light,grate:treeWell()};
-  return {models,bark:barkMap(),foliage:foliageMap(typeof document!=='undefined'),users:0};
+  return {models,bark:barkMap(typeof document!=='undefined'),foliage:foliageMap(typeof document!=='undefined'),users:0};
 }
 let shared:ReturnType<typeof createCatalog>|undefined;
 type TreePart=keyof ReturnType<typeof createCatalog>['models'];
@@ -34,7 +34,7 @@ export class StreetInstances extends Group {
   private poles:Entry[];
   private batches=new Map<TreePart,InstancedMesh>();
   private metal=new MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.43});
-  private wood=new MeshStandardMaterial({vertexColors:true,map:this.catalog.bark,bumpMap:this.catalog.bark,bumpScale:.018,roughness:.94});
+  private wood=new MeshStandardMaterial({vertexColors:true,map:this.catalog.bark,bumpMap:this.catalog.bark,bumpScale:typeof document==='undefined'?.018:1.1,roughness:.94});
   private crown=new MeshStandardMaterial({vertexColors:true,map:this.catalog.foliage,roughness:.96,color:0xc3c4ac,
     alphaTest:.4,side:DoubleSide,alphaToCoverage:true,emissive:0x2c491d,emissiveIntensity:0,emissiveMap:this.catalog.foliage});
   private led=new MeshStandardMaterial({vertexColors:true,emissive:0xffd7a1,emissiveIntensity:0,roughness:.23,metalness:.14});

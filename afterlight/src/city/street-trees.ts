@@ -57,8 +57,9 @@ export function foliageMap(fine=false) {
   return surface(data,n);
 }
 
-export function barkMap() {
-  const n=128,data=new Uint8Array(n*n*4),rng=rand(2293);
+/** The finished bark is grey-brown and split into plates; the plain one is only grain. */
+export function barkMap(fine=false) {
+  const n=fine?256:128,data=new Uint8Array(n*n*4),rng=rand(2293);
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
     const u=x/n*tau,v=y/n*tau;
     const shift=Math.sin(v+u*2)*.86+Math.sin(v*2-u*4)*.42;
@@ -66,7 +67,14 @@ export function barkMap() {
     const shadow=29*Math.max(0,-fiber-.46);
     const value=187+fiber*10-shadow+(rng()-.53)*56+Math.cos(u*5+v+Math.sin(v))*14;
     const k=(x+y*n)*4;
-    data[k]=value;data[k+1]=value*.97;data[k+2]=value*.91;data[k+3]=255;
+    if(fine){
+      // Long plates between dark fissures that wander, join and part again.
+      const a=Math.abs(Math.sin(5*u+shift*1.3+.5*Math.sin(v*3+u*2))),b=Math.abs(Math.sin(4*v+3*u+1.4*Math.sin(u*6+v)));
+      const crack=Math.min(1,Math.min(a*3.2,b*4.6+.25)),lichen=Math.max(0,Math.sin(u*3+v*2+1.7*Math.sin(v+u*2))-.72)*1.5;
+      const tone=(value*.42+78)*(.36+.64*crack);
+      data[k]=tone*(.98-lichen*.1);data[k+1]=tone*(1+lichen*.12);data[k+2]=tone*(.96+lichen*.02);
+    }else{data[k]=value;data[k+1]=value*.97;data[k+2]=value*.91;}
+    data[k+3]=255;
   }
   return surface(data,n);
 }

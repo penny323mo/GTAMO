@@ -1,6 +1,6 @@
 import { fit, type CarStyle } from './car-styles.ts'
 import { BufferGeometry, Color, Float32BufferAttribute, Uint16BufferAttribute } from 'three'
-import { rubber, signs, stop, trim, type Assembly } from './chassis.ts'
+import { rubber, signs, stop, trim, type Assembly, slim } from './chassis.ts'
 import { Surface, type Point } from './mesh.ts'
 
 type Sample = (u: number, t: number) => Point
@@ -36,8 +36,8 @@ export class SaloonGlass extends Surface {
     }
     this.panes.push({ joint: 0, nx: 12, ny: 6, sample: point })
     g.bind(0)
-    for (const t of [0,1]) g.ribbon(rubber, curve(12, u => point(u,t)), [0,1,s], .022, .012)
-    for (const u of [0,1]) g.ribbon(trim, curve(6, t => point(u,t)), [0,1,s], .018, .009)
+    for (const t of [0,1]) g.ribbon(rubber, curve(12, u => point(u,t)), [0,1,s], slim(.022,.6), .012)
+    for (const u of [0,1]) g.ribbon(trim, curve(6, t => point(u,t)), [0,1,s], slim(.018,.6), .009)
     if (rear) {
       // Copper heating filaments are just above the curved pane, never on a flat proxy.
       for (let j = 0; j < 5; j++) {

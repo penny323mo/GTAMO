@@ -10,6 +10,12 @@ export type VehicleState = { ride?: AxleBody, distance: number, steer: number, d
 export const rubber = 0x181d25, trim = 0x29313d, chrome = 0xabbec6, alloy = 0x697d8b
 export const lens = 0xd0ecfe, stop = 0xfc3f24, amber = 0xff9825, glass = 0x54819a
 export const signs = [-1, 1] as const
+/** In the finished game a gap between panels is the paint in shade, and narrow.
+ * Drawn in black at full width it turns a car into a cartoon of one. */
+export const finished = () => typeof document !== 'undefined'
+export const gapOf = (paint: number) => !finished() ? trim :
+  [16,8,0].reduce((c,k) => c | Math.round((paint>>k&255) * .3 + 6) << k, 0)
+export const slim = (width: number, share = .55) => finished() ? width * share : width
 
 // +Z forward means the driver's right is -X. The bus boards on the left.
 export const designs = {

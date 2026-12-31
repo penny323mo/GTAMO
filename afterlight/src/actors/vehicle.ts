@@ -7,6 +7,7 @@ import { motorcycle } from './motorcycle.ts'
 import { transit } from './transit.ts'
 import { saloon } from './saloon.ts'
 import { dent } from './dent.ts'
+import { mirror } from '../render/reflections.ts'
 import type { CarStyle } from './car-styles.ts'
 
 function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number, style: CarStyle) {
@@ -23,6 +24,11 @@ function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number, style: Car
     vertexColors:true, roughness:.17, metalness:.25, transparent:true, opacity:.53, depthWrite:false, side:DoubleSide
   })
   glazing.forceSinglePass = true
+  // Paint and glass mirror the street. Without a picture of their own they look like chalk.
+  if (mirror.map) {
+    finish.envMap = glazing.envMap = mirror.map
+    finish.roughness = .3; glazing.roughness = .1
+  }
   return { body, windows, lamps, finish, glazing, users: 0 }
 }
 const stock = new Map<string, ReturnType<typeof buildVehicle>>()
@@ -99,6 +105,10 @@ export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle
       rig.nose.rotation.set(.131 * depth, .069 * twist, -.055 * twist)
       rig.nose.position.z = rig.d.nose - .16 * depth
       rig.nose.scale.z = 1 - .22 * depth
+      if (mirror.map) {
+        model.finish.envMapIntensity = state.lights ? .3 : 1.15
+        model.glazing.envMapIntensity = state.lights ? .35 : 1.5
+      }
       lamps.material.color.setScalar(state.lights ? 1.66 : .3)
     },
     dispose() {

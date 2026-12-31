@@ -20,7 +20,7 @@ export const tiles={
 
 type C=CanvasRenderingContext2D
 const cjk='"PingFang TC","Noto Sans TC","Heiti TC",sans-serif'
-function dice(seed:number){let n=seed*7919+17;return ()=>{n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=Math.imul(n^(n>>>12),0x297a2d39);n^=n>>>15;return (n>>>0)/4294967296}}
+export function dice(seed:number){let n=seed*7919+17;return ()=>{n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=Math.imul(n^(n>>>12),0x297a2d39);n^=n>>>15;return (n>>>0)/4294967296}}
 type R=()=>number
 const pick=<T,>(r:R,a:readonly T[])=>a[Math.floor(r()*a.length)]!
 const bright=['#d8332e','#f1b51d','#2c7fc4','#2f9e5b','#f4efe2','#e8743b','#7a4aa0','#e9558c','#1d4e6b','#9ec83c','#fff','#c9a46a']
@@ -66,7 +66,7 @@ function board(c:C,r:R,x:number,y:number,w:number,h:number,ground:string,ink:str
 }
 const table:Draw=(c,_r,x,y,w,h)=>{box(c,x,y,w,h*.16,'#e9e0cd');c.fillStyle='#5b5a56';c.fillRect(x+w*.45,y+h*.16,w*.1,h*.84)
   for(const s of [-.1,.86]){box(c,x+w*s,y+h*.02,w*.24,h*.5,'#a83a2c');c.fillStyle='#444';c.fillRect(x+w*(s+.1),y+h*.5,w*.05,h*.5)}}
-const garment:Draw=(c,r,x,y,w,h)=>{const t=pick(r,['#c94f4f','#2f4a6d','#e8dfcc','#4d6b52','#2b2b30','#d9a441','#9fb8cc','#b98aa8','#f5f3ee']),kind=r()
+export const garment:Draw=(c,r,x,y,w,h)=>{const t=pick(r,['#c94f4f','#2f4a6d','#e8dfcc','#4d6b52','#2b2b30','#d9a441','#9fb8cc','#b98aa8','#f5f3ee']),kind=r()
   c.strokeStyle='#7d8386';c.lineWidth=1.5;c.beginPath();c.moveTo(x+w*.5,y-5);c.lineTo(x+w*.5,y+1);c.lineTo(x+w*.2,y+h*.1);c.moveTo(x+w*.5,y+1);c.lineTo(x+w*.8,y+h*.1);c.stroke()
   const shape=(p:readonly number[])=>{c.beginPath();for(let i=0;i<p.length;i+=2)i?c.lineTo(x+w*p[i]!,y+h*p[i+1]!):c.moveTo(x+w*p[0]!,y+h*p[1]!);c.fill()};c.fillStyle=t
   if(kind<.24)shape([.3,.04,.42,.04,.5,.14,.58,.04,.7,.04,.72,.34,.94,1,.06,1,.28,.34])
@@ -82,7 +82,7 @@ const shoe:Draw=(c,r,x,y,w,h)=>{const b=y+h,X=(q:number)=>x+w*q,Y=(q:number)=>b-
   if(sport){c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.2;for(const q of [.4,.48,.56]){c.beginPath();c.moveTo(X(q),Y(.8-(q-.4)*1.6));c.lineTo(X(q-.08),Y(.5));c.stroke()}}
   c.fillStyle=sport?'#f8f6f0':'#33261d';c.fillRect(X(.03),Y(.16),w*.94,Math.max(2,h*.09))}
 const book:Draw=(c,r,x,y,w,h)=>{for(let k=0;k<3;k++){const t=h*(.82+r()*.18);box(c,x+k*w/3,y+h-t,w/3-1,t,pick(r,bright),.12);c.fillStyle='rgba(255,255,255,.7)';c.fillRect(x+k*w/3+2,y+h-t*.7,Math.max(1,w/3-5),t*.2)}}
-const screen:Draw=(c,r,x,y,w,h)=>{box(c,x,y,w,h,'#15181b');const a=x+2,b=y+2,u=w-4,v=h-5,k=r(),g=c.createLinearGradient(a,b,a,b+v)
+export const screen:Draw=(c,r,x,y,w,h)=>{box(c,x,y,w,h,'#15181b');const a=x+2,b=y+2,u=w-4,v=h-5,k=r(),g=c.createLinearGradient(a,b,a,b+v)
   c.save();c.beginPath();c.rect(a,b,u,v);c.clip()
   if(k<.45){g.addColorStop(0,pick(r,['#4c9bd6','#e58a52','#7a6cc0']));g.addColorStop(1,'#f4dfb4');c.fillStyle=g;c.fillRect(a,b,u,v);for(const [q,ink] of [[.5,'#4d7d86'],[.68,'#2f5a45']] as const){c.fillStyle=ink;c.beginPath();c.moveTo(a,b+v);for(let i=0;i<=5;i++)c.lineTo(a+u*i/5,b+v*(q+r()*.2-.1));c.lineTo(a+u,b+v);c.fill()}}
   else if(k<.75){c.fillStyle='#2e7d46';c.fillRect(a,b,u,v);c.fillStyle='rgba(255,255,255,.6)';c.fillRect(a+u*.5,b,1,v);for(let i=0;i<7;i++){c.fillStyle=i%2?'#d8332c':'#f4f4f0';c.fillRect(a+r()*u,b+r()*v*.8,Math.max(1,u*.05),Math.max(2,v*.14))}}
@@ -103,7 +103,7 @@ const cake:Draw=(c,r,x,y,w,h)=>{box(c,x,y+h*.5,w,h*.5,pick(r,['#d99a4e','#f2d9a7
 const glint:Draw=(c,r,x,y,w,h)=>{c.strokeStyle=pick(r,['#e7c35a','#d9dde0','#222']);c.lineWidth=2;c.strokeRect(x+w*.05,y+h*.5,w*.36,h*.3);c.strokeRect(x+w*.55,y+h*.5,w*.36,h*.3);c.beginPath();c.moveTo(x+w*.41,y+h*.6);c.lineTo(x+w*.55,y+h*.6);c.stroke()}
 const tool:Draw=(c,r,x,y,w,h)=>{r()<.5?carton(c,r,x,y+h*.2,w,h*.8):(c.fillStyle=pick(r,['#d5742a','#8f979b','#2c2f31','#d0b02c']),c.beginPath(),c.arc(x+w/2,y+h*.62,Math.min(w,h)*.36,0,7),c.fill(),c.fillStyle='#7b7f7c',c.beginPath(),c.arc(x+w/2,y+h*.62,Math.min(w,h)*.17,0,7),c.fill())}
 const pile:Draw=(c,r,x,y,w,h)=>{const t=pick(r,['#e0892b','#c9302c','#7fa63a','#e9c53a','#6d2f5a','#d9b98a']);for(let k=0;k<14;k++){const a=x+w*(.08+r()*.84),b=y+h*(.5+r()*.42);c.fillStyle=t;c.beginPath();c.arc(a,b,w*.13,0,7);c.fill();c.fillStyle='rgba(255,255,255,.3)';c.beginPath();c.arc(a-w*.04,b-w*.05,w*.035,0,7);c.fill()}}
-const washer:Draw=(c,_r,x,y,w,h)=>{box(c,x+1,y,w-2,h,'#e9ecec',.12);c.fillStyle='#8d979c';c.beginPath();c.arc(x+w/2,y+h*.56,w*.34,0,7);c.fill();c.fillStyle='#26323b';c.beginPath();c.arc(x+w/2,y+h*.56,w*.26,0,7);c.fill();c.fillStyle='#3a86c8';c.fillRect(x+w*.12,y+h*.08,w*.3,h*.08)}
+export const washer:Draw=(c,_r,x,y,w,h)=>{box(c,x+1,y,w-2,h,'#e9ecec',.12);c.fillStyle='#8d979c';c.beginPath();c.arc(x+w/2,y+h*.56,w*.34,0,7);c.fill();c.fillStyle='#26323b';c.beginPath();c.arc(x+w/2,y+h*.56,w*.26,0,7);c.fill();c.fillStyle='#3a86c8';c.fillRect(x+w*.12,y+h*.08,w*.3,h*.08)}
 
 const paint:Record<Trade,(c:C,r:R)=>void>={
   cafe(c,r){room(c,'#dfeadf','#a49a86');c.fillStyle='#4f8f7c';c.fillRect(0,150,tw,80);for(let x=0;x<tw;x+=16)for(let y=150;y<230;y+=16){c.fillStyle='rgba(255,255,255,.16)';c.fillRect(x,y,15,1);c.fillRect(x,y,1,15)}

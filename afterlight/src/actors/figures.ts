@@ -123,6 +123,7 @@ class Library{
     // Street light reaches a person from every side at night, more than the
     // three real lamps can show. The figure's own colours carry the rest.
     material.emissive.set(0xc9d2f0);material.emissiveMap=map;material.emissiveIntensity=this.lift
+    if(this.nodes){clearLens(material,this.nodes);if(!shell.userData.clears){shell.userData.clears=true;clearLens(shell,this.nodes)}}
     if(this.nodes&&this.glow&&dyeFor(id,1))dyeNodes(material,this.nodes,this.glow)
     const made={id,sex:meta.sex??(id.includes('female')?'f' as const:'m' as const),bones:meta.bones,height:meta.height,levels,material,looks:new Map<number,MeshStandardMaterial>()}
     if(this.disposed)throw Error('Figures were released')
@@ -135,6 +136,16 @@ class Library{
     for(const t of this.textures)t.dispose()
     this.ready.clear()
   }
+}
+/** Whoever steps between the lens and the street thins out instead of filling
+ * the picture. The hero, who can be
+ * this near with a wall behind, is marked solid. Shadows stay whole. */
+export const lensClear={gone:1.15,whole:2}
+export function clearLens(m:MeshStandardMaterial,t:typeof import('three/webgpu').TSL){
+  const near=lensClear.gone**2,far=lensClear.whole**2
+  const grain=t.fract(t.fract(t.dot(t.screenCoordinate.floor(),t.vec2(.06711056,.00583715))).mul(52.982))
+  const solid=t.uniform(0).onObjectUpdate(({object})=>object?.userData.solid?1:0)
+  Object.assign(m,{maskNode:solid.greaterThan(.5).or(t.dot(t.positionView,t.positionView).greaterThan(grain.mul(far-near).add(near))),maskShadowNode:t.bool(true)})
 }
 async function binary(name:string){
   const r=await fetch('./assets/'+name)
