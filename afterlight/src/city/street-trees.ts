@@ -71,7 +71,7 @@ export function barkMap(fine=false) {
       // Long plates between dark fissures that wander, join and part again.
       const a=Math.abs(Math.sin(5*u+shift*1.3+.5*Math.sin(v*3+u*2))),b=Math.abs(Math.sin(4*v+3*u+1.4*Math.sin(u*6+v)));
       const crack=Math.min(1,Math.min(a*3.2,b*4.6+.25)),lichen=Math.max(0,Math.sin(u*3+v*2+1.7*Math.sin(v+u*2))-.72)*1.5;
-      const tone=(value*.42+78)*(.36+.64*crack);
+      const tone=(value*.42+128)*(.4+.6*crack);
       data[k]=tone*(.98-lichen*.1);data[k+1]=tone*(1+lichen*.12);data[k+2]=tone*(.96+lichen*.02);
     }else{data[k]=value;data[k+1]=value*.97;data[k+2]=value*.91;}
     data[k+3]=255;

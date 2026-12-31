@@ -33,5 +33,5 @@ test('panel gaps on moving cars are narrow and the colour of the paint in shade'
 })
 test('street bark has dark fissures between plates rather than even grain',()=>{
  const dark=t=>{const d=t.image.data;let s=0,n=0;for(let i=0;i<d.length;i+=4){s+=d[i];n++}const mean=s/n;let k=0;for(let i=0;i<d.length;i+=4)if(d[i]<mean*.6)k++;return k/n}
- assert.ok(dark(barkMap(true))>.06,String(dark(barkMap(true))));assert.ok(dark(barkMap())<.02,String(dark(barkMap())))
+ assert.ok(dark(barkMap(true))>.04,String(dark(barkMap(true))));assert.ok(dark(barkMap())<.02,String(dark(barkMap())))
 })

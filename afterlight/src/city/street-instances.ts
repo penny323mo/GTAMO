@@ -2,10 +2,21 @@ import {captureInstances} from '../render/view-batches.ts';
 import {Color,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Vector3,type BufferGeometry} from 'three';
 import type {Pose,StreetPlan} from './street-placement.ts';
 import {barkMap,foliageMap,streetTree} from './street-trees.ts';
+import {soften} from '../roma/furnish-trees.ts';
 import {lantern,treeWell} from './street-hardware.ts';
 
+/** Finished crowns: leaves two thirds the size, lit partly as one mass. */
+export function finishCrown(g:BufferGeometry,fine=1.5){
+  soften([g],.36);const uv=g.getAttribute('uv');
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*fine,uv.getY(i)*fine);
+}
 function createCatalog(){
   const a=streetTree(true,0),b=streetTree(true,1),c=streetTree(false,0),d=streetTree(false,1);
+  if(typeof document!=='undefined')for(const t of [a,b,c,d]){
+    finishCrown(t.leaves);
+    // Once round the trunk, so its plates are a hand wide and not a hair.
+    const uv=t.trunk.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*.332);
+  }
   const lamp=lantern(true),farLamp=lantern(false);
   farLamp.light.dispose();
   const models={trunkA:a.trunk,trunkB:b.trunk,leavesA:a.leaves,leavesB:b.leaves,
@@ -34,7 +45,9 @@ export class StreetInstances extends Group {
   private poles:Entry[];
   private batches=new Map<TreePart,InstancedMesh>();
   private metal=new MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.43});
-  private wood=new MeshStandardMaterial({vertexColors:true,map:this.catalog.bark,bumpMap:this.catalog.bark,bumpScale:typeof document==='undefined'?.018:1.1,roughness:.94});
+  private wood=new MeshStandardMaterial({vertexColors:true,map:this.catalog.bark,bumpMap:this.catalog.bark,bumpScale:typeof document==='undefined'?.018:1.1,roughness:.94,
+    // The wood itself is a warm brown; weathered bark is greyer.
+    color:typeof document==='undefined'?0xffffff:0xb9d0e2});
   private crown=new MeshStandardMaterial({vertexColors:true,map:this.catalog.foliage,roughness:.96,color:0xc3c4ac,
     alphaTest:.4,side:DoubleSide,alphaToCoverage:true,emissive:0x2c491d,emissiveIntensity:0,emissiveMap:this.catalog.foliage});
   private led=new MeshStandardMaterial({vertexColors:true,emissive:0xffd7a1,emissiveIntensity:0,roughness:.23,metalness:.14});
