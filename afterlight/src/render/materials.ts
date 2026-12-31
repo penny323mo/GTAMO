@@ -62,7 +62,7 @@ function stone(f:Finish,scale:number){
     roughnessMap:f.arm,aoMap:f.arm,aoMapIntensity:.88,roughness:.96,metalness:0,side:DoubleSide})
 }
 /** Sun-bleached asphalt: a neutral middle grey, as in daylight photographs of these streets. */
-export const bleached=[1.62,2.28,2.9] as const
+export const bleached=[2.45,3.05,3.6] as const
 export function asphaltMaterial(f:Finish){
   const m=stone(f,.56)
   m.color.setRGB(.53,.65,.78)

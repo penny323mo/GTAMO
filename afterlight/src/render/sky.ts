@@ -101,13 +101,13 @@ export class Sky {
     // Shade between tall houses is warm and much darker than the sky above it:
     // that is what lets a lit shop glow in the afternoon.
     const shade=this.finish?.post?1-night:0
-    this.sky.intensity*=1-.38*shade
-    this.sky.color.lerp(street,shade);this.sky.groundColor.lerp(pavement,shade)
+    this.sky.intensity*=1-.16*shade
+    this.sky.color.lerp(street,shade*(1-.8*rain));this.sky.groundColor.lerp(pavement,shade*(1-.8*rain))
     light.aim(this.key,focus)
-    this.finish?.aim(light.direction,focus,night)
+    this.finish?.aim(light.direction,focus,night,rain)
     this.key.color.copy(light.sun)
     this.key.intensity=(4.26-3.61*night)*(1-.79*rain)*(1+.25*shade)
-    this.scene.environmentIntensity=(.39-(.18-.2*this.glow)*night)*(1+((this.finish?.fill??1)-1)*(1-night))*(1-.36*shade)
+    this.scene.environmentIntensity=(.39-(.18-.2*this.glow)*night)*(1+((this.finish?.fill??1)-1)*(1-night))*(1-.18*shade)
     this.lamps.visible=night>0
     this.luminous.opacity=night*.87
     if(this.center.distanceToSquared(focus)>9){

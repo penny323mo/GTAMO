@@ -26,10 +26,11 @@ test('the band lies on the raised pavement and skips buildings that begin above 
 })
 test('in the finished game day shade is warm and well below the sun, and night is left alone',async()=>{
  const {Scene,FogExp2,Vector3}=await import('three'),{Sky}=await import('../src/render/sky.ts')
- const read=(finish,hour)=>{const scene=new Scene();scene.fog=new FogExp2(0xffffff,.001);let s;const doc=globalThis.document,grad={addColorStop(){}},ctx=new Proxy({createLinearGradient:()=>grad,createRadialGradient:()=>grad},{get:(o,k)=>o[k]??(()=>{})})
+ const read=(finish,hour,rain=0)=>{const scene=new Scene();scene.fog=new FogExp2(0xffffff,.001);let s;const doc=globalThis.document,grad={addColorStop(){}},ctx=new Proxy({createLinearGradient:()=>grad,createRadialGradient:()=>grad},{get:(o,k)=>o[k]??(()=>{})})
   globalThis.document={createElement:()=>({getContext:()=>ctx})};try{s=new Sky(scene,finish)}finally{if(doc)globalThis.document=doc;else delete globalThis.document}
-  s.update(new Vector3(),new Vector3(),hour,0,.016);return {sky:s.sky.intensity,warm:s.sky.color.r-s.sky.color.b,sun:s.key.intensity,env:scene.environmentIntensity}}
+  s.update(new Vector3(),new Vector3(),hour,rain,.016);return {sky:s.sky.intensity,warm:s.sky.color.r-s.sky.color.b,sun:s.key.intensity,env:scene.environmentIntensity}}
  const finish={post:true,fill:1,shade(){},aim(){}},plain=read(undefined,16),done=read(finish,16)
- assert.ok(done.sky/done.sun<plain.sky/plain.sun*.6);assert.ok(done.env<plain.env*.75);assert.ok(plain.warm<0&&done.warm>.05)
+ assert.ok(done.sky/done.sun<plain.sky/plain.sun*.75);assert.ok(done.env<plain.env*.9);assert.ok(plain.warm<0&&done.warm>.05)
+ const wet=read(finish,14,1),dry=read(finish,14);assert.ok(wet.warm<dry.warm*.5,'rain keeps the warmth '+wet.warm+' '+dry.warm)
  const a=read(undefined,22),b=read(finish,22);assert.ok(Math.abs(a.sky-b.sky)<1e-6&&Math.abs(a.sun-b.sun)<1e-6)
 })

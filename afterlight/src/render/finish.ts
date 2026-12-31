@@ -46,7 +46,7 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
   const last=new Vector3(Infinity,0,0),sun=new Vector3()
   let compile=()=>renderer.compileAsync(scene,camera)
   let pipeline:InstanceType<typeof RenderPipeline>|undefined
-  const mood=uniform(0)
+  const mood=uniform(0),damp=uniform(0)
   if(post){
     const view=pass(scene,camera,{samples:4}),color=view.getTextureNode(),raw=color.rgb
     compile=()=>view.compileAsync(renderer)
@@ -74,7 +74,8 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
     const blue=smoothstep(.02,.3,deep.b.sub(deep.r)),green=smoothstep(.02,.22,deep.g.sub(max(deep.r,deep.b)))
     const keep=float(1.0).sub(blue.mul(.24)).sub(green.mul(.24))
     const rich=mix(vec3(luminance(deep)),deep,mix(keep,float(1.08),mood))
-    const tone=mix(mix(vec3(1.11,1.075,1.025),vec3(.965,.99,1.05),mood),mix(vec3(1.075,1.035,.97),vec3(1.03,1.004,.965),mood),smoothstep(.12,.72,l))
+    // Shade in these streets is lit by warm walls, not by blue sky. Rain takes that away.
+    const tone=mix(mix(mix(vec3(1.52,1.31,1.09),vec3(.98,1.01,1.04),damp),vec3(.965,.99,1.05),mood),mix(mix(vec3(1.12,1.035,.92),vec3(.93,.96,.985),damp),vec3(1.03,1.004,.965),mood),smoothstep(.12,.72,l))
     const lift=vec3(.022,.019,.015).mul(day).mul(float(1).sub(smoothstep(0,.5,l)))
     const edge=screenUV.sub(.5).length()
     pipeline=new RenderPipeline(renderer)
@@ -99,8 +100,8 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
     /** Shaded streets are lit by the sky, so give them back what the plain sun used to leak. */
     get fill(){return far?1.42:1},
     /** direction points at the sun. */
-    aim(direction:Vector3,at:Vector3,night:number){
-      mood.value=night
+    aim(direction:Vector3,at:Vector3,night:number,rain=0){
+      mood.value=night;damp.value=rain
       if(!far||!key)return
       if(last.distanceToSquared(at)<144&&sun.distanceToSquared(direction)<.00012)return
       last.copy(at);sun.copy(direction)
