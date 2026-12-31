@@ -4,7 +4,8 @@ import {createWestRefuge,inWestMedian} from '../roma/roma-west-refuge.ts'
 import {alamedaWay,alamedaMin,alamedaMax} from '../roma/alameda-profile.ts'
 import {mappedWest,westEnd,eastEnd} from '../roma/roma-west-profile.ts'
 import {kerb,KerbSteps} from './kerb-step.ts'
-import {Carriageways,PavementEdge,pavementLift} from './pavement-edge.ts'
+import {Carriageways,PavementEdge,pavement,pavementLift} from './pavement-edge.ts'
+import {roundCorners,type KerbRun} from './kerb-corners.ts'
 import {wallShade} from './wall-shade.ts'
 import {edging,lawnEdge} from './lawn-edge.ts'
 import {Tufts} from './tufts.ts'
@@ -58,6 +59,8 @@ export class Avenue extends Group {
       return this.pavement?Math.max(low,pavementLift(x+Math.sin(yaw)*.075*size,z+Math.cos(yaw)*.075*size)):low
     }})
   private pavement?:PavementEdge
+  private ways?:Carriageways
+  private readonly runs:(KerbRun&{road:Road;yellow:boolean;lay(run:KerbRun):void})[]=[]
   private wear=new RoadWear()
   readonly lamps:Lamp[]=[]
   readonly obstacles:Obstacle[]=[]
@@ -161,10 +164,12 @@ export class Avenue extends Group {
     if(this.francisco){this.add(this.francisco.mesh);this.obstacles.push(...this.francisco.obstacles)}
     if(materials.pavers){
       const city=[...flat.keys()].filter(r=>!isMarineRoad(r)&&!isGardenPath(r.id))
-      this.pavement=new PavementEdge(new Carriageways(d.roads.filter(r=>!r.bridge&&!r.tunnel&&r.layer===0)))
+      const ways=this.ways=new Carriageways(d.roads.filter(r=>!r.bridge&&!r.tunnel&&r.layer===0))
+      this.pavement=new PavementEdge(ways)
       for(const r of city){
         const joined=(id:number)=>(junctions.get(id)??0)===2
-        this.wear.lanes(r,r.nodes.map(id=>alt.get(id)??0),!joined(r.nodes[0]),!joined(r.nodes.at(-1)!))
+        this.wear.lanes(r,r.nodes.map(id=>alt.get(id)??0),!joined(r.nodes[0]),!joined(r.nodes.at(-1)!),
+          r.layer===0&&!r.bridge?{edge:(x,z)=>[[0,0],[2.4,0],[-2.4,0],[0,2.4],[0,-2.4]].some(([i,j])=>ways.covers(x+i!,z+j!,r)),lane:(x,z)=>ways.yields(x,z,r)}:undefined)
         for(const m of roadMarks(r,i=>{
           const len=distance(r.points[i-1],r.points[i]),busy=(id:number)=>(junctions.get(id)??0)>1||crossing.has(id)?6.5:0
           return [busy(r.nodes[i-1]),len-busy(r.nodes[i])]
@@ -190,6 +195,19 @@ export class Avenue extends Group {
       if(this.francisco?.owns(r))continue
       this.details(r,crossing,junctions,control?.stop,forks.get(r),square?.arm(r),refuge?.opening(r))
     }
+    for(const {chords,patch,radius,runs} of roundCorners(this.runs)){
+      const [r,other]=runs as unknown as typeof this.runs
+      streets.polygon(patch,-.0102,2.05)
+      for(const c of chords){
+        const yaw=Math.atan2(-c.v,c.u),beside=(d:number):Point=>[c.a[0]+c.u*c.length/2-c.s*d*c.v,c.a[1]+c.v*c.length/2+c.s*d*c.u]
+        const [x,z]=beside(-.15),[kx,kz]=beside(kerb.half)
+        if(r!.yellow&&other!.yellow)this.props.stripe(x,.003,z,c.length+.3*c.half,.091,0xf7c555,yaw)
+        this.steps.add(kx,kz,c.u,c.v,c.length)
+        this.pavement?.add(r!.road,c.a,c.u,c.v,c.s,0,0,c.length,-c.s*c.half,c.s*c.half,Math.min(pavement.reach,radius*.98))
+      }
+    }
+    for(const run of this.runs)run.lay(run)
+    this.runs.length=0
     openPlazaDrives(ground,water,d.roads,alt,replacedWay,streets)
     ground.addTo(this,this.sidewalk)
     paths.addTo(this,this.walk)
@@ -246,6 +264,8 @@ export class Avenue extends Group {
     const clearMedian=(x:number,z:number)=>!this.francisco?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z)&&
       !(alameda&&x> -146&&z>=alamedaMin&&z<=alamedaMax))
     const furniture=r.kind!=='service' && !r.tunnel
+    // A bus lane mapped beside a street is part of it, and has the outer kerb.
+    const joined=!furniture&&!r.tunnel&&!r.bridge&&!!this.pavement&&!!fork&&this.ways!.beside(r)
     for(let i=1;i<r.points.length;i++){
       const a=r.points[i-1],b=r.points[i],len=distance(a,b)
       if(len<.005)continue
@@ -259,7 +279,7 @@ export class Avenue extends Group {
         else this.props.box(x,elevation+y,z,width,h,depth,col,angle)
       }
       const near=Math.min(range(...a),range(...b))<240 || len>60
-      if(!near || !furniture){travelled+=len;continue}
+      if(!near || !furniture&&!joined){travelled+=len;continue}
       const start=(junctions.get(r.nodes[i-1])??0)>1?Math.min(len,5.8):0
       const end=len-((junctions.get(r.nodes[i])??0)>1?5.8:0)
       const room=end-start
@@ -301,20 +321,29 @@ export class Avenue extends Group {
             }
             const span=to-from,centre=(from+to)/2
             if(span<=(whole?.12:.4))continue
-            if(s<0||this.reserved===undefined||!kerbWays.has(r.id))place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
-            const side=s*(edge+kerb.half)
-            place(centre,side,span,kerb.height,kerb.half*2,0xb0ada5,kerb.centre)
-            if(!r.bridge&&!y0&&!y1){
-              this.steps.add(...at(centre,side),u,v,span)
+            const yellow=s<0||this.reserved===undefined||!kerbWays.has(r.id),side=s*(edge+kerb.half)
+            const upstand=(centre:number,span:number)=>{
+              if(yellow)place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
+              place(centre,side,span,kerb.height,kerb.half*2,0xb0ada5,kerb.centre)
+              if(!r.bridge&&!y0&&!y1)this.steps.add(...at(centre,side),u,v,span)
+            }
+            if(!this.pavement||r.bridge||y0||y1)upstand(centre,span)
+            else{
               const bend=(p:Point|undefined,q:Point,n:Point|undefined,on:boolean)=>on&&p&&n?mitre(p,q,n)/(edge+.07):undefined
               const base=(l:number,t:number|undefined)=>t===undefined?l:l+s*(edge+.07)*t
               const ta=bend(r.points[i-2],a,b,left<=0),tb=bend(a,b,r.points[i+1],right>=len)
-              this.pavement?.add(r,a,u,v,s,edge,base(from,ta),base(to,tb),ta,tb)
+              // Laid once every street is known, so that blocks can have round corners.
+              this.runs.push({road:r,yellow,a,u,v,s,edge,from:base(from,ta),to:base(to,tb),ta,tb,lay:q=>{
+                const l=q.from-(ta===undefined?0:s*(edge+.07)*ta),h=q.to-(tb===undefined?0:s*(edge+.07)*tb)
+                upstand((l+h)/2,h-l)
+                this.pavement?.add(r,a,u,v,s,edge,q.from,q.to,q.ta,q.tb)
+              }})
             }
             if(r.bridge)place(centre,s*(edge+.03),span,.91,.21,0x9a9da2,.46)
           }
         }
       }
+      if(!furniture){travelled+=len;continue}
       if(surveyedMultiLane(r)){
         // Continue interrupted dashes either side of short OSM segments.
         // The roundabout keeps through dividers at the diverging exits.

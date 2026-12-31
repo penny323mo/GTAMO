@@ -38,6 +38,22 @@ export class Carriageways{
         }
     }
   }
+  /** Whether a wider street, or an earlier one of the same width, also runs here. */
+  yields(x:number,z:number,road:Road){
+    for(const [a,b,half,r] of this.grid.get(cell(x)+','+cell(z))??[])
+      if(r!==road&&(half*2>road.width||half*2===road.width&&r.id<road.id)&&projectToSegment(x,z,a,b).distance<half)return true
+    return false
+  }
+  /** Whether most of a road runs along the edge of a wider one, with nothing between. */
+  beside(road:Road){
+    let hit=0,all=0
+    for(let i=1;i<road.points.length;i++){
+      const a=road.points[i-1]!,b=road.points[i]!,l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.01)continue
+      const u=(b[0]-a[0])/l,v=(b[1]-a[1])/l,out=road.width/2+.5
+      for(let s=1;s<l;s+=3){all++;if([-1,1].some(k=>this.yields(a[0]+s*u-k*out*v,a[1]+s*v+k*out*u,road)))hit++}
+    }
+    return all>8&&hit/all>.6
+  }
   covers(x:number,z:number,except?:Road){
     for(const [a,b,half,r] of this.grid.get(cell(x)+','+cell(z))??[])
       if(r!==except&&projectToSegment(x,z,a,b).distance<half)return true
@@ -91,7 +107,7 @@ export class PavementEdge{
   constructor(ways:Carriageways){this.ways=ways;this.stone.name='Kerb granite'}
   /** One clear run of kerb. ta and tb are the half-angle tangents where the run
    * continues round a bend; an open end drops to the road instead. */
-  add(road:Road,a:Point,u:number,v:number,s:number,edge:number,from:number,to:number,ta?:number,tb?:number){
+  add(road:Road,a:Point,u:number,v:number,s:number,edge:number,from:number,to:number,ta?:number,tb?:number,most=pavement.reach){
     const count=Math.max(1,Math.ceil((to-from)/step)),length=to-from,fall=Math.min(pavement.drop,length*.3)
     // Open ends need their own short pieces so the drop is a ramp, not a long wedge.
     const stops=[from]
@@ -103,8 +119,8 @@ export class PavementEdge{
     const at=(l:number,d:number):Point=>[a[0]+l*u-s*(edge+d)*v,a[1]+l*v+s*(edge+d)*u]
     const room=stops.map(l=>{
       const free=(d:number)=>{const [x,z]=at(l,d);return walkFloor(x,z)===undefined&&!this.ways.covers(x,z,road)}
-      for(let d=.7;d<=pavement.reach*2;d+=.4)if(!free(d))return Math.max(pavement.cap,Math.min(pavement.reach-.01,(d-.4)/2+.2))
-      return pavement.reach
+      for(let d=.7;d<=pavement.reach*2;d+=.4)if(!free(d))return Math.max(pavement.cap,Math.min(most,pavement.reach-.01,(d-.4)/2+.2))
+      return most
     })
     for(let i=1;i<stops.length;i++){
       const l0=stops[i-1],l1=stops[i],k0=raise(i-1),k1=raise(i)

@@ -210,7 +210,8 @@ export class RoadWear{
     this.quad(m.cell,[at(-w,-d),at(w,-d),at(w,d),at(-w,d)],0,1,[1,1],m.flip)
   }
   /** Wheel tracks down every lane and dirt along both kerbs. near and far fade the two ends. */
-  lanes(r:Road,heights:number[],near:boolean,far:boolean){
+  /** shared tells how a point of this road also lies on another: whose traffic wears it, and whether an edge is one at all. */
+  lanes(r:Road,heights:number[],near:boolean,far:boolean,shared?:{edge(x:number,z:number):boolean;lane(x:number,z:number):boolean}){
     const n=r.points.length,normal:Point[]=[],along=[0]
     const dir=(i:number):Point=>{const a=r.points[i-1],b=r.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l]}
     for(let i=0;i<n;i++){
@@ -236,11 +237,22 @@ export class RoadWear{
         const p=cuts[j-1],q=cuts[j]
         if(q-p<.02)continue
         const k=Math.floor((p+q)/2/tile),v0=p/tile-k,v1=q/tile-k,alpha:[number,number]=[fade(p),fade(q)]
+        const strip=(cell:'gutter'|'lane0'|'lane1'|'lane2',a:number,b:number,flip:boolean,test?:(x:number,z:number)=>boolean,side=0)=>{
+          // Short steps only where another street lies across this one.
+          const n=Math.max(1,Math.ceil((q-p)/.8)),held=Array.from({length:n+1},(_,i)=>{const [x,,z]=at(p+(q-p)*i/n,side);return !!test?.(x!,z!)})
+          const steps=held.some(Boolean)?n:1
+          for(let i=0;i<steps;i++){
+            const l0=p+(q-p)*i/steps,l1=p+(q-p)*(i+1)/steps,h0=held[steps===1?0:i],h1=held[steps===1?n:i+1]
+            if(h0&&h1)continue
+            const e:[number,number]=[h0?0:fade(l0),h1?0:fade(l1)]
+            this.quad(cell,[at(l0,a),at(l0,b),at(l1,b),at(l1,a)],v0+(v1-v0)*i/steps,v0+(v1-v0)*(i+1)/steps,steps===1?alpha:e,flip)
+          }
+        }
         for(let c=0;c<count;c++){
           const l=c*lane-r.width/2,pick=Math.abs(Math.imul(k*31+c*7+r.id%97,2654435761)>>>28)
-          this.quad(`lane${(pick<9?0:pick<13?1:2) as 0|1|2}`,[at(p,l),at(p,l+lane),at(q,l+lane),at(q,l)],v0,v1,alpha,!!(pick&1))
+          strip(`lane${(pick<9?0:pick<13?1:2) as 0|1|2}`,l,l+lane,!!(pick&1),shared?.lane,l+lane/2)
         }
-        for(const s of [-1,1])this.quad('gutter',[at(p,s*r.width/2),at(p,s*(r.width/2-.6)),at(q,s*(r.width/2-.6)),at(q,s*r.width/2)],v0,v1,alpha)
+        for(const s of [-1,1])strip('gutter',s*r.width/2,s*(r.width/2-.6),false,shared?.edge,s*(r.width/2-.05))
       }
     }
   }

@@ -32,7 +32,8 @@ export function deepen(m:MeshStandardMaterial,map:Texture,bills:readonly [number
   const q=p.add(dir.mul(exit)).toVar(),onBack=out.z.lessThanEqual(exit.add(1e-4)),onSide=out.x.lessThanEqual(exit.add(1e-4))
   const slide=t.fract(seed.mul(.618)),share=t.min(1,W.div(H).mul(.45))
   const farUv=t.vec2(q.x.div(W).mul(share).add(slide.mul(share.oneMinus())),q.y.div(H))
-  const sideUv=t.vec2(q.z.div(D).mul(.42).add(t.select(dir.x.greaterThan(0),t.float(.5),t.float(.06))),q.y.div(H))
+  // Either side wall is read from left to right by whoever faces it.
+  const sideUv=t.vec2(t.select(dir.x.greaterThan(0),t.float(.94).sub(q.z.div(D).mul(.42)),q.z.div(D).mul(.42).add(.06)),q.y.div(H))
   const tile=t.step(.5,t.fract(q.x.mul(.833))).add(t.step(.5,t.fract(q.z.mul(.833)))).mod(2)
   const lamp=t.step(t.fract(q.x.div(W).mul(2)).sub(.5).abs(),.3).mul(t.step(q.z.mul(.95).fract().sub(.5).abs(),.09))
   const ground=t.mix(t.vec3(.40,.37,.32),t.vec3(.47,.44,.385),tile),sky=t.mix(t.vec3(.60,.585,.54),t.vec3(1.9,1.8,1.55),lamp)

@@ -63,6 +63,10 @@ for level in(0,1,2):
                 if around:
                     f=(N@t.normal).normalized();n=sum(((g*a) for g,a in around if g.dot(f)>.8),f*1e-9).normalized()
                 n=(n.y,n.z,n.x)
+                if k=='paint':
+                    # The donor's flanks are pressed so deep that a door mirrors the street as a row of dents.
+                    # Its shape stays; what the light sees there is a calmer curve.
+                    w=max(0,min(1,(abs(n[0])-.62)/.24));w=w*w*(3-2*w);n=(n[0],n[1]*(1-.5*w),n[2]*(1-.72*w))
                 if wheel:
                     c=place(__import__('mathutils').Vector((1.39,.82,.38)));p=tuple(a-b for a,b in zip(p,c));p=(p[0],p[1]*SC/.9425,p[2])
                 key=tuple(round(v*8000) for v in p)+tuple(round(v*3) for v in n)
