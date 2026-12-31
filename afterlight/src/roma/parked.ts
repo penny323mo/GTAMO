@@ -144,7 +144,8 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
      const b=batch(key+'.'+k,geometry,f[k],size,k==='coat')
      // Chrome, lamps and wheels are most of a car's triangles. Only the closest
      // tier draws them again for the sun: elsewhere the body casts the outline.
-     b.mesh.castShadow=q===2?k!=='glass':q===1&&k==='coat'
+     // A scooter's own trim is four times its bodywork, for a shadow the size of a doormat.
+     b.mesh.castShadow=q===2&&kind!=='scooter'?k!=='glass':q>0&&k==='coat'
      b.mesh.receiveShadow=q>0
      summary.push(b)
    }
