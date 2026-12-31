@@ -50,8 +50,8 @@ small{display:block;color:#d3cbd0}
 <h1>GTAmo</h1>
 <p id="status" role="status">正在核對最新版本…</p>
 <div id="fallback" hidden>
-<a id="play" rel="noreferrer">開啟一般入口</a>
-<small>可能開啟舊版。離線時只可試用已儲存嘅版本。</small>
+<a id="play" rel="noreferrer">即刻再試</a>
+<small>新版本啱啱推出時，可能要等幾分鐘。</small>
 </div>
 <noscript>請開啟 JavaScript 再試。</noscript>
 </main>
@@ -86,8 +86,7 @@ small{display:block;color:#d3cbd0}
     return
   }
 
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 5500)
+  let controller
   function check(ok) { if (!ok) throw Error() }
   async function read(url, type, method = 'GET') {
     const response = await fetch(url, {
@@ -109,6 +108,12 @@ small{display:block;color:#d3cbd0}
   const json = /^application\/json(?:;|$)/i
   const javascript = /^(?:application|text)\/(?:x-)?javascript(?:;|$)/i
   const manifest = base => read(base + 'version.json?check=' + crypto.randomUUID(), json)
+  // A new release takes a while to reach every server, and a phone may be on a
+  // slow line. Keep trying by itself, with more patience every time.
+  const again = [[2000, 9000], [4000, 15000], [8000, 25000], [15000, 25000], [30000, 25000], [60000, 25000]]
+  async function attempt(patience) {
+  const mine = controller = new AbortController()
+  const timeout = setTimeout(() => mine.abort(), patience)
   try {
     const raw = await manifest(play)
     const {game, version, files, build} = JSON.parse(raw)
@@ -136,11 +141,15 @@ small{display:block;color:#d3cbd0}
     check(await manifest(play) === raw && location.href === entry && !controller.signal.aborted)
     location.replace(pin + '#latest')
   } catch {
-    controller.abort()
-    fallback('暫時未能核實最新版本，請稍後再試。')
+    mine.abort()
+    const next = again.shift()
+    fallback(next ? '未連接到最新版本，會自動再試…' : '暫時未能核實最新版本，請稍後再試。')
+    if (next) setTimeout(() => attempt(next[1]), next[0])
   } finally {
     clearTimeout(timeout)
   }
+  }
+  await attempt(5500)
 })()
 </script>
 </body>
