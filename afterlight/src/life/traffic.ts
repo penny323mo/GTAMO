@@ -2123,6 +2123,7 @@ export class Traffic {
     const gone=new Set(this.residents.filter(p=>!stay(p)))
     for(const list of [this.residents,this.people])for(let i=list.length;i--;)if(gone.has(list[i]!))list.splice(i,1)
     this.gather(true,yaw)
+    if(this.crowded){this.fillView();this.reconcile()}
   }
   private readonly views=new Map<number,number>()
   private viewed:Position&{at:number}={x:Infinity,z:Infinity,at:0}
@@ -2264,8 +2265,43 @@ export class Traffic {
     if(this.cars.length<this.room.cars)changed=this.arrive()||changed
     if(changed)this.reconcile()
   }
+  /** Up to half the drivers start on the stretches the player can look along.
+   * Spread evenly, all but one or two of them drove behind the houses. */
+  private fillView(){
+    const most=Math.round(this.room.cars*.5),spots:{c:ReturnType<typeof localWays>[number];s:number;d:number}[]=[]
+    for(const c of this.sources){
+      if(this.transferred.has(c.id)||c.road.kind==='service')continue
+      const lane=localLane(c.road,c.back,this.altitude)
+      if(lane.loop||lane.metres<30)continue
+      for(let s=8+hash(c.id,5)%9;s<lane.metres-10;s+=15+hash(c.id,Math.round(s))%14){
+        const p=lane.samples[lane.index(s)]!,d=Math.hypot(p.x-this.focus.x,p.z-this.focus.z)
+        if(d>15&&d<105&&this.inSight!(p.x,p.z))spots.push({c,s,d})
+      }
+    }
+    spots.sort((a,b)=>a.d-b.d)
+    const seen=(c:TrafficCar)=>Math.hypot(c.x-this.focus.x,c.z-this.focus.z)<105&&this.inSight!(c.x,c.z)
+    let count=this.cars.filter(seen).length
+    // Drivers nobody can see make way for those who will be seen.
+    for(let i=this.cars.length;i--&&this.room.cars-this.cars.length<Math.min(most-count,spots.length);){
+      const v=this.cars[i]!
+      if(v.kind!=='bus'&&!v.lane.loop&&!v.lane.box&&!v.lane.cidade&&!v.pickup&&!this.guests.includes(v)&&!seen(v))this.cars.splice(i,1)
+    }
+    for(const [k,{c,s}] of spots.entries()){
+      if(count>=most||this.cars.length>=this.room.cars)return
+      // Each driver has a lane object of its own: journeys are extended one by one.
+      const lane=localLane(c.road,c.back,this.altitude),p=lane.samples[lane.index(s)]!
+      if(this.cars.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<13))continue
+      const id=20_000_000_000+hash(c.id,2000+k)
+      if(this.cars.some(v=>v.id===id||v.slot===id))continue
+      const car=new TrafficCar(id,c.road.width<4.5||id%4===0?'bike':'car',lane,s)
+      lane.journey=true;this.prepare(lane);this.extend(car,true)
+      if(!car.canContinue)continue
+      this.cars.push(car);count++
+    }
+  }
   /** Spread further drivers over the nearby streets of a fresh district. */
   private fill(){
+    if(this.crowded&&this.inSight)this.fillView()
     for(const wanted of [0,1,2])for(const c of this.sources){
       if(this.cars.length>=this.room.cars)return
       if(this.transferred.has(c.id))continue
@@ -2295,7 +2331,7 @@ export class Traffic {
     let spare:TrafficCar|undefined,best=Infinity
     for(let k=0;k<14;k++){
       const seed=hash(++this.arrivals,97),c=list[seed%list.length]
-      if(this.transferred.has(c.id)||k<10&&this.cars.filter(v=>v.roadId===c.road.id).length>=(this.crowded?Math.max(1,c.road.lanes):1))continue
+      if(this.transferred.has(c.id)||k<10&&this.cars.filter(v=>v.roadId===c.road.id).length>=(this.crowded?Math.max(1,c.road.lanes,Math.floor(c.distance/40)):1))continue
       const lane=localLane(c.road,c.back,this.altitude)
       if(lane.loop)continue
       for(let s=8;s<lane.metres-10;s+=7){
