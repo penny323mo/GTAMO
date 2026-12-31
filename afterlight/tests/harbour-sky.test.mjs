@@ -32,3 +32,9 @@ test('paint is flush, two triangles, lit and weathered, and does not cast a fals
  assert.equal(layer.count,1)
  assert.equal(root.getObjectByName('furniture-box').castShadow,true)
 })
+test('the humid afternoon is paler overhead and leaves the night as it was',async()=>{
+ const {HarbourLight}=await import('../src/render/harbour-light.ts')
+ const at=(haze,hour,night)=>{const l=new HarbourLight();l.haze=haze;l.paint(hour,night,0);return l.zenith.clone()}
+ const clear=at(0,14,0),humid=at(1,14,0);assert.ok(humid.r>clear.r*2&&humid.b/humid.r<clear.b/clear.r*.6)
+ const night=at(0,23,1).toArray(),same=at(1,23,1).toArray();assert.ok(night.every((v,i)=>Math.abs(v-same[i])<1e-9))
+})

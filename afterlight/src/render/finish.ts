@@ -37,7 +37,7 @@ const right=new Vector3(),rise=new Vector3(),up=new Vector3(0,1,0),aim=new Vecto
 /** A second shadow map covers the whole street. It is redrawn only after the player or sun has moved. */
 export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamera,phone:boolean){
   const {RenderPipeline,TSL}=await import('three/webgpu')
-  const {pass,shadow,renderOutput,vec3,float,luminance,mix,smoothstep,uniform,screenUV}=TSL
+  const {pass,shadow,renderOutput,vec3,float,luminance,mix,max,smoothstep,uniform,screenUV}=TSL
   // A phone gets the print curve alone. The renderer already copies its frame to the
   // screen through one tone-mapping pass, so grading there replaces that pass.
   const post=new URLSearchParams(location.search).get('finish')!=='0'
@@ -65,14 +65,21 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
       lit=raw.mul(mix(mix(float(1),occ,.95),mix(float(1),occ,.45),smoothstep(.25,1.1,light))) as typeof raw
     }
     const out=renderOutput(lit).rgb
-    // Print curve: deeper shade, cool in the dark and warm in the light, richer colour.
+    // Print curve. A humid delta afternoon: warm, a little faded, open shade.
+    // Paint and signs keep their colour; sky blue and leaf green are what
+    // turn a street into a toy. After dark the neon stays rich and cool.
     const l=luminance(out),curve=out.mul(out).mul(float(3).sub(out.mul(2)))
-    const deep=mix(out,curve,smoothstep(.04,.42,l).mul(.34)),rich=mix(vec3(luminance(deep)),deep,mood.mul(-.08).add(1.16))
-    const tone=mix(vec3(.965,.99,1.05),vec3(1.03,1.004,.965),smoothstep(.12,.72,l))
+    const deep=mix(out,curve,smoothstep(.04,.42,l).mul(mood.mul(.1).add(.24)))
+    const day=float(1).sub(mood)
+    const blue=smoothstep(.02,.3,deep.b.sub(deep.r)),green=smoothstep(.02,.22,deep.g.sub(max(deep.r,deep.b)))
+    const keep=float(1.0).sub(blue.mul(.24)).sub(green.mul(.24))
+    const rich=mix(vec3(luminance(deep)),deep,mix(keep,float(1.08),mood))
+    const tone=mix(mix(vec3(1.11,1.075,1.025),vec3(.965,.99,1.05),mood),mix(vec3(1.075,1.035,.97),vec3(1.03,1.004,.965),mood),smoothstep(.12,.72,l))
+    const lift=vec3(.022,.019,.015).mul(day).mul(float(1).sub(smoothstep(0,.5,l)))
     const edge=screenUV.sub(.5).length()
     pipeline=new RenderPipeline(renderer)
     pipeline.outputColorTransform=false
-    pipeline.outputNode=rich.mul(tone).mul(float(1).sub(smoothstep(.45,.85,edge).mul(.16)))
+    pipeline.outputNode=rich.mul(tone).add(lift).mul(float(1).sub(smoothstep(.45,.85,edge).mul(.16)))
   }
   return {
     get post(){return !!pipeline},

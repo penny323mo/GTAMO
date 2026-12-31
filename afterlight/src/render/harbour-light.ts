@@ -57,6 +57,7 @@ function highCloud(){
 }
 
 const topDay=new Color(0x286aa9),lowDay=new Color(0xd2e5ef)
+const topHaze=new Color(0x7fa6c6),lowHaze=new Color(0xe9e8e0)
 const topDusk=new Color(0x354c82),lowDusk=new Color(0xffb68d)
 const topNight=new Color(0x07132e),lowNight=new Color(0x404965)
 const topRain=new Color(0x526b82),lowRain=new Color(0xb6c5cf)
@@ -75,6 +76,8 @@ export class HarbourLight {
   readonly clouds=highCloud()
   private readonly sky=new Color()
   private stamp=-1
+  /** 1 for the milky sky of a humid afternoon over the estuary. */
+  haze=0
   constructor(){
     this.geometry.setAttribute('color',new Float32BufferAttribute(new Float32Array(this.geometry.attributes.position.count*3),3))
   }
@@ -87,8 +90,8 @@ export class HarbourLight {
     const dusk=smooth(clamp(1-Math.abs(alt)/.39,0,1))
     const {direction:d,horizon:low,zenith:high,layer,sky}=this
     d.set(Math.cos(arc),Math.max(.131,.06+.998*alt),.114+.082*alt).normalize()
-    low.copy(lowDay).lerp(lowDusk,dusk).lerp(lowNight,night).lerp(lowRain,rain*(1-night)).multiplyScalar(1-.21*rain)
-    high.copy(topDay).lerp(topDusk,dusk).lerp(topNight,night).lerp(topRain,rain*(1-night)).multiplyScalar(1-.28*rain)
+    low.copy(lowDay).lerp(lowHaze,this.haze).lerp(lowDusk,dusk).lerp(lowNight,night).lerp(lowRain,rain*(1-night)).multiplyScalar(1-.21*rain)
+    high.copy(topDay).lerp(topHaze,this.haze).lerp(topDusk,dusk).lerp(topNight,night).lerp(topRain,rain*(1-night)).multiplyScalar(1-.28*rain)
     this.sun.copy(tint).lerp(gold,clamp((.76-alt)*1.35,0,1)).lerp(damp,rain).lerp(moon,night)
     layer.copy(silver).lerp(rose,dusk).lerp(lilac,night).multiplyScalar(1-.45*rain)
     const {position:p,color:c}=this.geometry.attributes

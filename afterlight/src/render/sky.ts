@@ -38,7 +38,7 @@ export class Sky {
   private candidates:Vector3[]=[]
   private finish?:Finish
   constructor(scene:Scene,finish?:Finish){
-    this.scene=scene;this.finish=finish
+    this.scene=scene;this.finish=finish;this.light.haze=finish?.post?1:0
     scene.fog=new FogExp2(0xbfcfdb,.00112)
     this.key.castShadow=true
     this.key.shadow.mapSize.set(1536,1536)
@@ -90,7 +90,7 @@ export class Sky {
     light.paint(hour,night,rain)
     const fog=this.scene.fog as FogExp2
     fog.color.copy(light.horizon).lerp(light.zenith,.17)
-    fog.density=.00112+rain*.00194+night*.00022
+    fog.density=.00112+rain*.00194+night*.00022+(this.finish?.post?.0009*(1-night):0)
     this.dome.position.copy(camera)
     this.skyVeil.material.color.copy(light.layer)
     this.skyVeil.material.opacity=.905-.42*night
