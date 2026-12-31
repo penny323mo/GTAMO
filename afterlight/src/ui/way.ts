@@ -12,21 +12,28 @@ export function ahead(route:readonly Point[],p:Position):{line:Point[];off:numbe
   return at?{line:[[p.x,p.z],foot,...route.slice(at)],off:best}:{line:[],off:Infinity}
 }
 
+const reach=[14,34,3,58]
 /** Decides when the way to the current destination has to be worked out again. */
 export class Guide{
   route:readonly Point[]=[]
   private to?:Point
   private asked:Position={x:Infinity,z:Infinity}
   private wait=0
+  /** How many times in a row no way was found. */
+  private vain=0
   /** Returns the two ends to ask for, or nothing while the known way will do. */
   step(dt:number,car:Position&{yaw:number}|undefined,to:Point|undefined):[Point,Point]|undefined{
-    if(!car||!to){this.route=[];this.to=undefined;this.wait=0;return}
+    if(!car||!to){this.route=[];this.to=undefined;this.wait=0;this.vain=0;return}
     this.wait-=dt
     const fresh=!this.to||Math.hypot(to[0]-this.to[0],to[1]-this.to[1])>12
-    if(!fresh&&(this.wait>0||Math.hypot(car.x-this.asked.x,car.z-this.asked.z)<8||this.route.length>1&&ahead(this.route,car).off<16))return
-    if(fresh)this.route=[]
+    // The point ahead may lie on a car park's dead end beside the road. Ask again from others.
+    const none=!fresh&&this.route.length<2&&this.vain<reach.length-1
+    if(!fresh&&(this.wait>0||!none&&Math.hypot(car.x-this.asked.x,car.z-this.asked.z)<8||this.route.length>1&&ahead(this.route,car).off<16))return
+    if(fresh){this.route=[];this.vain=0}else if(none)this.vain++
+    else this.vain=0
     this.to=[...to];this.asked={x:car.x,z:car.z};this.wait=1.5
     // From a little way ahead: the node just passed is of no use on a one-way street.
-    return [[car.x+Math.sin(car.yaw)*14,car.z+Math.cos(car.yaw)*14],this.to]
+    const far=reach[this.vain]
+    return [[car.x+Math.sin(car.yaw)*far,car.z+Math.cos(car.yaw)*far],this.to]
   }
 }

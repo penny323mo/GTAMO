@@ -1,7 +1,7 @@
 import type {Position} from '../world/types.ts'
 
 export type Line=readonly [who:string,text:string]
-export type Goal='meet'|'ride'|'reach'|'fight'|'stop'|'pickup'|'lose'|'deliver'
+export type Goal='meet'|'ride'|'reach'|'fight'|'stop'|'pickup'|'lose'|'swap'|'deliver'
 export type Stage={id:string;goal:Goal;task:string;at?:Position;reach?:number;lines?:readonly Line[]
   /** Where a retry puts the player, and whether a car waits there. */
   from:Position&{yaw:number};car?:boolean}
@@ -13,8 +13,8 @@ export const failures:Record<Failure,readonly [title:string,why:string]>={
   late:['遲到','最後一班船已經開走。']
 }
 /** Seconds to bring the parcel to the pier once the pursuit is over. */
-export const lastBoat=110
-const forecourt={x:-473,z:-272,yaw:.835},depot={x:-567,z:47.4,yaw:1.57}
+export const lastBoat=170
+const forecourt={x:-473,z:-272,yaw:.835},depot={x:-567,z:47.4,yaw:1.57},kerb={x:-143.4,z:43.6,yaw:-1.2}
 export const stages:readonly Stage[]=[
   {id:'meet',goal:'meet',task:'搵阿澄傾偈',at:{x:-462.2,z:-267.2},from:forecourt,car:true,lines:[
     ['阿澄','阿朗！你嚟得啱。我個公文袋喺巴士總站畀人搶咗。'],
@@ -32,15 +32,26 @@ export const stages:readonly Stage[]=[
   {id:'bag',goal:'pickup',task:'執返公文袋',from:depot,car:true,lines:[
     ['阿朗','到手。有人報咗警，大佬架車仲插住匙，攞佢走！']]},
   {id:'heat',goal:'lose',task:'甩開警察',from:depot,car:true,lines:[
-    ['阿朗','甩咗。趕去文化中心碼頭。']]},
-  {id:'pier',goal:'deliver',task:'開船前送到澳門文化中心',at:{x:146.5,z:92},reach:8,from:{x:-143.4,z:43.6,yaw:-1.2},car:true,lines:[
+    ['阿朗','甩咗。不過架車畀人認得，要換一架。']]},
+  {id:'swap',goal:'swap',task:'換一架車',from:kerb,car:true,lines:[
+    ['阿澄','阿朗，船票喺我度！大佬啲手足搵到嚟星際，快啲返嚟！'],
+    ['阿朗','企喺度，我即刻到。']]},
+  {id:'back',goal:'reach',task:'趕返星際搵阿澄',at:{x:-462.2,z:-267.2},reach:24,from:kerb,car:true,lines:[
+    ['阿澄','阿朗！佢哋三個呀！']]},
+  {id:'guard',goal:'fight',task:'保護阿澄，打低三個手足',at:{x:-462.2,z:-267.2},from:forecourt,car:true,lines:[
+    ['阿朗','冇事喇。張船票呢？']]},
+  {id:'ticket',goal:'meet',task:'同阿澄攞船票',at:{x:-462.2,z:-267.2},from:forecourt,car:true,lines:[
+    ['阿澄','喺度。最後一班船就嚟開，快啲去文化中心碼頭！']]},
+  {id:'pier',goal:'deliver',task:'開船前送到澳門文化中心',at:{x:146.5,z:92},reach:8,from:forecourt,car:true,lines:[
     ['船務員','啱啱趕到。份文件交畀我得喇。'],
     ['阿澄','阿朗，多謝晒。人工過咗數畀你。']]}
 ]
 /** Everything the story needs to know about the street this instant. */
 export type Facts=Position&{driving:boolean;met:boolean;rivals:number;bag:boolean;stars:number;busted:boolean;beaten:boolean
   /** The car being chased: pulled over, or out of reach. */
-  stopped?:boolean;lost?:boolean}
+  stopped?:boolean;lost?:boolean
+  /** At the wheel of a car the police have not been chasing. */
+  swapped?:boolean}
 export type Outcome={passed:boolean;failure?:Failure;seconds:number;blows:number;damage:number;crimes:number;pay:number;grade:'S'|'A'|'B'|'C'}
 
 /** The courier's evening: one stage at a time, from the first word to the
@@ -80,7 +91,9 @@ export class Mission{
     switch(s.goal){
       case 'meet':return f.met
       case 'ride':return f.driving
-      case 'reach':return near
+      // Trouble with the police is not to be brought along to a friend.
+      case 'reach':return near&&!(f.stars&&s.id==='back')
+      case 'swap':return !!f.swapped
       case 'fight':return f.rivals===0
       case 'stop':return !!f.stopped
       case 'pickup':return f.bag
@@ -101,7 +114,7 @@ export class Mission{
   get outcome():Outcome{
     const passed=this.status==='passed'
     const cost=this.blows*20+Math.round(this.damage*300)+this.crimes*60+this.retries*100
-    const score=100-this.blows*3-this.damage*25-this.crimes*6-this.retries*15-Math.max(0,this.seconds-660)/12
+    const score=100-this.blows*3-this.damage*25-this.crimes*6-this.retries*15-Math.max(0,this.seconds-840)/12
     return {passed,failure:this.failure,seconds:Math.round(this.seconds),blows:this.blows,damage:this.damage,crimes:this.crimes,
       pay:passed?Math.max(200,1200-cost):0,grade:score>=88?'S':score>=70?'A':score>=45?'B':'C'}
   }

@@ -33,3 +33,13 @@ export function berth(at:Spot,open:Open,bodies:readonly Body[]):Spot{
 export const onward=<T extends Spot>(spots:readonly T[],open:Open,bodies:readonly Body[])=>spots.find(p=>free(p,-2.6,16,open,bodies))
 /** A place to stand that is clear of walls and of every car. */
 export const standing=(x:number,y:number,z:number,open:Open,bodies:readonly Body[])=>open(x,y,z)&&!bodies.some(b=>inside(b,x,z,.5))
+
+type Place={x:number;z:number}
+/** The nearest corner with the fewest vehicles about, or nothing when it is quiet enough here. */
+export function calmest(here:Place,corners:Iterable<Place>,cars:readonly Place[]){
+  const about=(p:Place)=>cars.filter(c=>Math.hypot(c.x-p.x,c.z-p.z)<26).length
+  if(about(here)<3)return
+  let best:Place|undefined,least=about(here)*40-20
+  for(const p of corners){const score=about(p)*40+Math.hypot(p.x-here.x,p.z-here.z)*.4;if(score<least){least=score;best=p}}
+  return best
+}

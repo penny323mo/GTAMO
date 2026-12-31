@@ -158,6 +158,7 @@ export class Police{
     this.onFoot(sim,me)
     this.arrest(dt,me)
   }
+  inSight(p:Position,me:Suspect){return this.world.clear(me,{...p,y:me.y})}
   private inView(p:Position&{y:number},me:Suspect,view:number){
     const dx=p.x-me.x,dz=p.z-me.z
     return dx*Math.sin(view)+dz*Math.cos(view)>-2&&this.world.clear(me,p)

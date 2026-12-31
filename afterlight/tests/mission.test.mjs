@@ -10,7 +10,7 @@ import {createEncounters} from '../src/life/encounters.ts'
 
 const calm={x:0,z:0,driving:false,met:false,rivals:3,bag:false,stars:0,busted:false,beaten:false}
 /** The facts that complete each kind of stage. */
-const deeds={meet:{met:true},ride:{driving:true},fight:{rivals:0},stop:{stopped:true},pickup:{bag:true}}
+const deeds={meet:{met:true},ride:{driving:true},fight:{rivals:0},stop:{stopped:true},pickup:{bag:true},swap:{driving:true,swapped:true}}
 function finish(m){
   const s=m.stage
   if(s.goal==='lose'){m.step(1,{...calm,stars:2});return m.step(1,calm)}
@@ -380,4 +380,14 @@ test('the robber does not set off down a street too narrow to pass anything in',
   assert.ok(tight(first));assert.ok(!tight(start(true,railed)))
   // With nowhere better he goes all the same.
   assert.ok(start(true,(x,_y,z)=>false).length)
+})
+
+test('after the police the job goes on: another car, back to the hotel without them, a fight and the ticket',()=>{
+  const m=new Mission();while(m.stage.id!=='swap')assert.ok(finish(m))
+  assert.equal(m.step(1,{...calm,driving:true}),undefined,'the same car will not do')
+  assert.equal(m.step(1,{...calm,driving:true,swapped:true}).id,'swap')
+  assert.equal(m.step(1,{...calm,...m.stage.at,stars:1}),undefined,'police in tow')
+  assert.equal(m.step(1,{...calm,...m.stage.at}).id,'back')
+  assert.equal(m.step(1,{...calm,rivals:1}),undefined);assert.equal(finish(m).id,'guard')
+  assert.equal(finish(m).id,'ticket');assert.equal(m.stage.id,'pier');assert.equal(m.left,lastBoat)
 })

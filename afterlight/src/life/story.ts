@@ -1,4 +1,4 @@
-import {berth,onward,standing} from './berth.ts'
+import {berth,calmest,onward,standing} from './berth.ts'
 import {insideVehicle} from './bodywork.ts'
 import {AdditiveBlending,BoxGeometry,CylinderGeometry,DoubleSide,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Vector3,type Camera,type Object3D} from 'three'
 import type {Motor} from '../sim/motor.ts'
@@ -13,6 +13,7 @@ import type {DamageImpact} from './encounters.ts'
 import {Mission,failures,lastBoat,stages} from './mission.ts'
 import {Police,type Offence,type Suspect,type World} from './police.ts'
 import type {Ride} from './player-fleet.ts'
+import type {Traffic} from './traffic.ts'
 import type {StreetLife} from './street-life.ts'
 import type {StreetPlay} from './street-play.ts'
 
@@ -31,6 +32,10 @@ const rivals=[{x:-554,z:47,yaw:-1.2,variant:2,figure:'dark-shirt'},{x:-551.5,z:4
 /** On the pavement side of the car waiting at the depot. */
 /** The ringleader's way out: round the square, past the MGM, along the waterfront by Kun Iam and on to the Cultural Centre. */
 export const course=[{x:-712,z:50},{x:-445,z:46},{x:-362,z:140},{x:-300,z:227},{x:-185,z:240},{x:-53,z:157},{x:98,z:156}]
+/** The ringleader's friends, round 阿澄 at the hotel. */
+const mates=[{x:-464.6,z:-270.4,yaw:.6,variant:3,figure:'black-tee'},{x:-460.2,z:-271.4,yaw:-.4,variant:5,figure:'dark-shirt'},{x:-466.4,z:-266.6,yaw:1.6,variant:8,figure:'cap'}]
+/** Stages for which 阿澄 has to be at the hotel. */
+const hosted=(id:string)=>id==='meet'||id==='ride'||id==='back'||id==='guard'||id==='ticket'
 const getaway={x:-565,z:52.3,yaw:0}
 const spare={meet:{x:-459.9,z:-263.2,yaw:2.47},depot:{x:-565,z:54.3,yaw:-1.57},pier:{x:-146.4,z:44,yaw:0}}
 
@@ -129,22 +134,45 @@ export class Story{
     const {mission,game}=this,sim=game.life.traffic
     if(!sim||this.staged===mission.index)return
     const goal=mission.stage.goal
-    if(goal==='meet'||goal==='ride'){
+    if(hosted(mission.stage.id)){
       if(!this.friend){
         this.friend=new Actor(32_000_000_001,3,{x:mission.stage.at?.x??-462.2,z:mission.stage.at?.z??-267.2,yaw:-1.2},this.room)
         sim.actors.push(this.friend)
       }
-      this.provide(spare.meet)
+      if(mission.index<2)this.provide(spare.meet)
+      if(mission.stage.id==='ticket')this.met=false
     }
-    if((goal==='reach'||mission.stage.id==='brawl')&&!this.gang.length)for(const [i,r] of rivals.entries()){
+    if(mission.stage.id==='back'||mission.stage.id==='guard'){
+      if(!this.gang.some(g=>g.id>=32_000_000_030)){
+        for(const g of this.gang)sim.take(g)
+        this.gang.length=0
+        for(const [i,r] of mates.entries()){
+          const who=new Actor(32_000_000_030+i,r.variant,r,this.room)
+          who.figure=r.figure;this.gang.push(who);sim.actors.push(who)
+        }
+      }
+    }else if((goal==='reach'||mission.stage.id==='brawl')&&!this.gang.length)for(const [i,r] of rivals.entries()){
       const who=new Actor(32_000_000_010+i,r.variant,r,this.room)
       who.figure=r.figure
       this.gang.push(who);sim.actors.push(who)
     }
+    if(goal==='swap'&&!this.standby(sim))return
     // Nowhere to pull out from yet: try again on the next frame.
     // The ringleader pulls out as the player gets in, or loses patience.
     if(goal==='stop'&&(!this.game.drive&&this.waited<14||!this.runner.start(this.me)))return
     this.staged=mission.index
+  }
+  /** Another car waits a street corner away, wherever the escape has ended. */
+  private other?:Ride
+  private standby(sim:Traffic){
+    const me=this.me,ride=[this.car,this.loot].find(r=>r&&r.motor!==this.hot&&!r.motor.seated)
+    this.other=ride
+    if(!ride||Math.hypot(ride.motor.x-me.x,ride.motor.z-me.z)<110&&ride.motor.damage<.6)return true
+    const list=[...sim.corners(me,28,140)].map(p=>{const d=Math.hypot(p.x-me.x,p.z-me.z);return {p,score:Math.abs(d-55)+(this.police.inSight(p,me)?60:0)}}).sort((a,b)=>a.score-b.score)
+    const at=list[0]?.p
+    if(!at)return false
+    this.park(ride.motor,this.onStreet({...at,yaw:0,y:walkFloor(at.x,at.z)??me.y},ride.motor))
+    return true
   }
   /** Whoever a car has run over is no longer among the actors. For the gang
    * that settles it; a friend is needed again, back at the kerb. */
@@ -156,7 +184,7 @@ export class Story{
       if(this.mission.stage.id==='boss')this.drop(g)
     }
     for(const o of this.police.officers)if(!sim.actors.includes(o.who))o.who.beaten=true
-    if(this.friend&&!sim.actors.includes(this.friend)){this.friend=undefined;if(this.mission.index<2)this.staged=-1}
+    if(this.friend&&!sim.actors.includes(this.friend)){this.friend=undefined;if(hosted(this.mission.stage.id))this.staged=-1}
   }
   private readonly room=(x:number,y:number,z:number)=>this.game.physics.isClear(x,y,z,.24)
   /** The ringleader's own car, left standing with the keys in it. By then the
@@ -209,7 +237,7 @@ export class Story{
     const ride=goal==='meet'||goal==='fight'||goal==='pickup'||this.rest?undefined:this.loot??this.car
     game.play.errand=mission.status==='running'?ride?.motor:undefined
     // The police stay out of a fight and of running a robber down: one pursuit at a time.
-    police.ceiling=this.rest||mission.status==='offered'||mission.index>=stages.findIndex(s=>s.goal==='lose')?3:goal==='fight'||goal==='stop'?0:1
+    police.ceiling=!this.rest&&mission.stage.id==='guard'?0:this.rest||mission.status==='offered'||mission.index>=stages.findIndex(s=>s.goal==='lose')?3:goal==='fight'||goal==='stop'?0:1
     police.step(dt,me,view)
     if(police.busted&&!this.ended&&this.taken(dt,me))return
     // Officers grab first. They only trade blows with someone who hit them.
@@ -221,12 +249,13 @@ export class Story{
     const bagNear=!!this.bagAt&&!me.driving&&Math.hypot(this.bagAt.x-me.x,this.bagAt.z-me.z)<(insideVehicle(this.bagAt,this.game.life.vehicles(),.3)?2.9:2.2)
     const done=mission.step(dt,{...me,met:this.met,rivals:this.gang.filter(g=>!g.beaten).length+(this.waiting?1:0),bag:bagNear,
       stars:police.stars,busted:police.busted,beaten:this.fell,
-      stopped:this.runner.stopped,lost:this.runner.lost})
+      stopped:this.runner.stopped,lost:this.runner.lost,swapped:!!game.drive&&game.drive!==this.hot})
     if(done){
       // Words meant for the stage just finished would come too late.
       this.view.hush()
       if(done.lines)this.view.say(done.lines)
       if(done.goal==='stop')this.halted()
+      if(done.goal==='lose')this.hot=game.drive
       if(done.id==='boss'&&this.arena&&this.runner.car){const c=this.runner.car;this.leave({x:c.x,y:c.y,z:c.z,yaw:c.yaw})}
       if(done.goal==='pickup'){this.bagAt=undefined;police.ceiling=3;/* Time to reach the car and pull away. */police.want(2,me,6)}
       if(done.goal==='meet'&&this.friend){this.friend.post.yaw=-.4;this.chatting=true}
@@ -293,7 +322,7 @@ export class Story{
     for(const g of [...this.gang])if(g.beaten&&Math.hypot(g.x-me.x,g.z-me.z)>60){sim.take(g);this.gang.splice(this.gang.indexOf(g),1)}
     const old=this.runner.car
     if(old&&this.mission.stage.goal!=='stop'&&Math.hypot(old.x-me.x,old.z-me.z)>75)this.runner.clear()
-    if(this.friend&&this.mission.index>2&&Math.hypot(this.friend.x-me.x,this.friend.z-me.z)>80){sim.take(this.friend);this.friend=undefined}
+    if(this.friend&&!hosted(this.mission.stage.id)&&this.mission.index>2&&Math.hypot(this.friend.x-me.x,this.friend.z-me.z)>80){sim.take(this.friend);this.friend=undefined}
   }
   private ended=false
   private finish(){
@@ -309,6 +338,8 @@ export class Story{
     const [title,why]=failures[o.failure!]
     this.view.end({title,text:why,outcome:o,choices:[{label:'由檢查點再試',run:()=>this.retry()},{label:'由頭再嚟',run:()=>this.restart()}]})
   }
+  /** The car they got away in, which every patrol now knows. */
+  private hot?:Motor
   private arrested=0
   /** Given up: out of the car, hands in the air, officers around. Then the result. */
   private taken(dt:number,me:Suspect){
@@ -342,7 +373,7 @@ export class Story{
     this.police.clear()
     this.runner.clear()
     if(sim)for(const g of this.gang)sim.take(g)
-    this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.waiting=false;this.staged=-1;this.ended=false;this.worn=0
+    this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.waiting=false;this.staged=-1;this.ended=false;this.worn=0;this.hot=this.other=undefined
     this.game.play.surrendered=this.game.life.reach=undefined;this.game.play.cuffed=0
     this.game.play.encounters.reset()
   }
@@ -352,7 +383,7 @@ export class Story{
     // So does the car the last man was driving, which has to be caught again.
     // A failed escape begins again where the parcel was picked up.
     const chased=!this.rest&&this.mission.stage.goal==='lose'&&this.loot?this.arena:undefined
-    const arena=!this.rest&&this.mission.index>=stages.findIndex(s=>s.id==='boss')&&this.mission.stage.goal!=='lose'&&this.mission.stage.goal!=='deliver'?this.arena:undefined
+    const arena=!this.rest&&(this.mission.stage.id==='boss'||this.mission.stage.id==='bag')?this.arena:undefined
     if(this.mission.stage.goal==='pickup')this.mission.index--
     if(this.mission.stage.id==='boss'&&!arena)this.mission.index--
     this.sweep()
@@ -365,7 +396,7 @@ export class Story{
     this.lull=m.stage.goal==='fight'?2.5:0
     if(arena){this.face(arena);return}
     if(chased){
-      this.face(chased);this.waiting=false
+      this.face(this.quiet(chased));this.waiting=false
       this.police.mercy=Math.min(2,mercy+1);this.police.ceiling=3
       this.police.want(2,{...chased,speed:0,driving:false},9)
       return
@@ -374,7 +405,14 @@ export class Story{
     this.police.mercy=wanted?Math.min(2,this.police.mercy+1):0
     this.police.ceiling=3
     if(wanted)this.police.want(2,{...getaway,y:0,speed:0,driving:false},9)
-    if(!this.rest&&m.index>1)this.provide(m.stage.goal==='deliver'?spare.pier:m.stage.goal==='reach'?spare.meet:spare.depot)
+    if(!this.rest&&m.index>1)this.provide(m.stage.id==='swap'||m.stage.id==='back'?spare.pier:m.stage.id==='depot'||m.index>stages.findIndex(s=>s.id==='back')?spare.meet:spare.depot)
+  }
+  /** An escape cannot begin in the queue that ended the last one: from a
+   * street close by with less on it, if this one is full. */
+  private quiet(a:Position&{yaw:number;y:number}){
+    const all=[...this.game.life.vehicles()].filter(v=>v!==this.loot?.motor&&v!==this.car?.motor)
+    const list=calmest(a,this.game.life.traffic?.corners(a,45,190)??[],all)
+    return list?{...list,yaw:a.yaw,y:walkFloor(list.x,list.z)??a.y}:a
   }
   /** Straight back to the ringleader, a few steps from him, car at hand. */
   private face(a:Position&{yaw:number;y:number}){
@@ -403,6 +441,7 @@ export class Story{
     if(this.rest||this.mission.status==='passed')return
     const s=this.mission.stage
     if(s.goal==='ride')return this.car&&{x:this.car.motor.x,y:this.car.motor.y+1.9,z:this.car.motor.z}
+    if(s.goal==='swap')return this.other&&{x:this.other.motor.x,y:this.other.motor.y+1.9,z:this.other.motor.z}
     if(s.goal==='stop'){
       const c=this.runner.car??(this.game.drive?undefined:this.car?.motor)
       return c&&{x:c.x,y:c.y+2.3,z:c.z}
@@ -422,7 +461,7 @@ export class Story{
   draw(dt:number,camera:Camera,age:number){
     this.view.tick(dt)
     const {mission,police}=this,t=this.target,me=this.me,metres=t?Math.hypot(t.x-me.x,t.z-me.z):undefined
-    const task=this.rest||mission.status==='passed'?'':mission.stage.goal==='deliver'&&police.stars?'先甩開警察，再去碼頭':mission.stage.task
+    const task=this.rest||mission.status==='passed'?'':police.stars&&mission.stage.goal==='deliver'?'先甩開警察，再去碼頭':police.stars&&mission.stage.id==='back'?'先甩開警察，再去搵阿澄':mission.stage.task
     this.view.show(task||police.stars?{task,metres:mission.stage.goal==='lose'?undefined:metres,stars:police.stars,lost:!police.seen,grip:police.grip,cooling:police.cooling,
       left:mission.status==='running'&&mission.stage.goal==='deliver'?mission.left:undefined}:undefined)
     this.view.point(t,camera,metres,this.mission.stage.goal==='fight')
