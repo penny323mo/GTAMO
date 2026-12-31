@@ -28,6 +28,7 @@ export class FigureGait{
   readonly stature:number
   private readonly set:MotionSet
   private readonly clips:Clip[]
+  private readonly drive:(readonly [number,number])[]
   /** Somebody standing about does so in a recorded way of their own. */
   stance?:{set:MotionSet;clip:Clip;offset:number}
   private stood=0
@@ -46,6 +47,7 @@ export class FigureGait{
     this.clips=[get(variant%3===1?'idle_breathe_01':'idle_neutral_01'),
       get(['walk_neutral','walk_neutral_02','walk_neutral_01'][variant%3]),get('run_neutral'),get('run_fast_01')]
     this.rotation=Array.from({length:set.body},()=>new Quaternion())
+    this.drive=([['Spine',.13],['Spine1',.11],['Spine2',.06],['Neck',-.1],['Head',-.09]] as const).flatMap(([n,a])=>set.bones.includes(n)?[[set.bones.indexOf(n),a] as const]:[])
   }
   /** Mix shares for a pace, before easing. Exposed for the measurements. */
   static shares(speed:number,walk=1.4,run=3.1,sprint=5.8){
@@ -87,6 +89,10 @@ export class FigureGait{
       this.sample(this.set,c,i?this.phase*c.frames:(time/c.seconds%1)*(c.frames-1),i>0,w/mixed)
       if(!i&&this.stance)this.stand(dt)
     }
+    // The fast take is run nearly upright on a studio floor. Somebody in a hurry
+    // drives from a lower chest, with the head still up.
+    if(this.weight[3]>.01)for(const [j,share] of this.drive)
+      this.rotation[j].multiply(q.setFromAxisAngle(z,share*this.weight[3])) // recorded bones point along x
     if(Math.abs(this.bank)+Math.abs(this.pitch)>1e-4){
       lean.setFromAxisAngle(z,-this.bank).multiply(q.setFromAxisAngle(x,this.pitch))
       this.rotation[0].premultiply(lean)

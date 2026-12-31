@@ -28,3 +28,13 @@ test('the walker uses the pace, faces its way and stays out of a wall',()=>{
  assert.ok(Math.abs(w.speed-3.4)<.05,String(w.speed));assert.equal(w.action,'run');for(let i=0;i<60;i++)w.step({yaw:0,groundResponse:'capture',pace:0},dt);assert.equal(w.speed,0);assert.equal(w.action,'idle')
  const wall=new Walker({...open,move:(p,m)=>({...m,z:Math.min(m.z,1-p.z)})},0,0);wall.yaw=0;for(let i=0;i<90;i++)wall.step({yaw:0,forward:1,groundResponse:'capture',pace:6},dt);assert.ok(wall.z<=1.0001&&wall.speed<.1)
 })
+test('a sprint is driven from a lower chest than a jog, with the head still up',async()=>{
+ const {readFile}=await import('node:fs/promises'),{readMotions}=await import('../src/actors/figure-gait.ts'),{Quaternion,Vector3}=await import('three')
+ const b=await readFile('public/assets/people-motion.bin'),set=readMotions(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))
+ const chest=speed=>{const g=new FigureGait(set,'m');let sum=0,head=0;for(let i=0;i<240;i++){g.update({time:i/60,speed,yaw:0});if(i<120)continue
+  const q=new Quaternion();for(const n of ['Hips','Spine','Spine1','Spine2'])q.multiply(g.rotation[set.bones.indexOf(n)]);const v=new Vector3(0,1,0).applyQuaternion(q);sum+=Math.atan2(v.z,v.y)
+  for(const n of ['Neck','Head'])q.multiply(g.rotation[set.bones.indexOf(n)]);const h=new Vector3(0,1,0).applyQuaternion(q);head+=Math.atan2(h.z,h.y)}return [sum/120,head/120]}
+ const jog=chest(paces.jog),sprint=chest(paces.sprint)
+ assert.ok(sprint[0]-jog[0]>.2,`chest ${jog[0].toFixed(2)} to ${sprint[0].toFixed(2)}`)
+ assert.ok(sprint[1]-jog[1]<(sprint[0]-jog[0])*.8,`head ${jog[1].toFixed(2)} to ${sprint[1].toFixed(2)}`)
+})
