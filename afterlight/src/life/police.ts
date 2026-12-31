@@ -221,7 +221,7 @@ export class Police{
     const held=me.driving?
       (Math.abs(me.speed)<1.1||this.pin.time>4)&&(this.cars.some(c=>!c.wrecked&&Math.hypot(c.x-me.x,c.z-me.z)<7.5)||this.officers.some(o=>!o.who.beaten&&Math.hypot(o.who.x-me.x,o.who.z-me.z)<2.6)):
       !this.reel&&this.officers.some(o=>!o.who.beaten&&Math.hypot(o.who.x-me.x,o.who.z-me.z)<1.5)
-    this.grip=held?Math.min(1,this.grip+(this.ceiling<3?.45:1)*dt/(me.driving?6.2:me.speed>2?6:1.9)):Math.max(0,this.grip-dt*(me.driving?1.2:.8))
+    this.grip=held?Math.min(1,this.grip+(this.ceiling<3?.45:1)*dt/(me.driving?6.2*(1+.35*this.mercy):me.speed>2?6:1.9)):Math.max(0,this.grip-dt*(me.driving?1.2:.8))
     if(this.grip>=1)this.busted=true
   }
   /** The search is over: cars drive off and vanish out of sight. */

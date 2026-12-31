@@ -391,3 +391,10 @@ test('after the police the job goes on: another car, back to the hotel without t
   assert.equal(m.step(1,{...calm,rivals:1}),undefined);assert.equal(finish(m).id,'guard')
   assert.equal(finish(m).id,'ticket');assert.equal(m.stage.id,'pier');assert.equal(m.left,lastBoat)
 })
+
+test('after a failed escape there is longer to get a stopped car moving again',()=>{
+  const held=mercy=>{const sim=grid(),p=force(sim),me=suspect({driving:true,speed:0});p.mercy=mercy;p.want(2,me)
+    const from=run(sim,p,me,60,()=>p.grip>.01),took=run(sim,p,me,60,()=>p.busted);assert.ok(from>0&&took>0);return took}
+  const first=held(0),third=held(2)
+  assert.ok(third>first*1.4,third+' after '+first);assert.ok(first>4&&third<14)
+})

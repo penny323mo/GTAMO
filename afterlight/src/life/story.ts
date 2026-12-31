@@ -240,7 +240,7 @@ export class Story{
     const ride=goal==='meet'||goal==='fight'||goal==='pickup'||this.rest?undefined:this.loot??this.car
     game.play.errand=mission.status==='running'?ride?.motor:undefined
     // The police stay out of a fight and of running a robber down: one pursuit at a time.
-    police.ceiling=!this.rest&&mission.stage.id==='guard'?0:this.rest||mission.status==='offered'||mission.index>=stages.findIndex(s=>s.goal==='lose')?3:goal==='fight'||goal==='stop'?0:1
+    police.ceiling=!this.rest&&mission.stage.id==='guard'?0:!this.rest&&goal==='lose'?2:this.rest||mission.status==='offered'||mission.index>=stages.findIndex(s=>s.goal==='lose')?3:goal==='fight'||goal==='stop'?0:1
     police.step(dt,me,view)
     if(police.busted&&!this.ended&&this.taken(dt,me))return
     // Officers grab first. They only trade blows with someone who hit them.
