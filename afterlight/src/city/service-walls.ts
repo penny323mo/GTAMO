@@ -48,6 +48,8 @@ export const groundOf=(seed:number,column:number)=>[4,2,5,6,2,5,4,6][mixed(seed*
 /** Plain render colours by kind; the four glass towers are finished all round. */
 const tones=[0xe2c3b8,0xb9ae9f,0xe8dcc0,0xe4e6e1,0xcfaea2,0xbdb1a2,0xe6cc93,0,0,0xddd3c0,0xb6b7ae,0xbcd2c3,0,0,0xc99a8a,0xcfcabd]
 export const serviceTone=(kind:number)=>tones[kind]||undefined
+/** At the pavement even a glass tower stands on stone. */
+export const groundTone=(kind:number|undefined)=>(kind===undefined?undefined:serviceTone(kind))??0xc6c7c0
 const mixed=(n:number)=>{n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=Math.imul(n^(n>>>12),0x297a2d39);return (n^(n>>>15))>>>0}
 /** Each vertical stack repeats one room, as real plumbing does. */
 export function stackOf(seed:number,column:number,columns:number){
@@ -87,5 +89,34 @@ export function serviceRelief(k:Kind,f:Side,{bottom,rows,columns,span,step}:Grid
         b.box(cx+.34,y-.22*step,.05,.03,.6*step,.03,0xc9cac3,'iron')
       }
     }
+  }
+}
+
+/** Modelled parts over the street-level paintings: what the hand could touch. */
+export function groundRelief(f:Side,low:number,top:number,columns:number,b:Batch,detail:Detail){
+  if(detail===2)return
+  const span=f.width/columns,h=top-low,trim=0x8d8a80
+  b.place(f)
+  b.box(0,top-.06,.09,f.width,.16,.2,0xb9b5aa)
+  if(detail)return
+  for(let c=0;c<columns;c++){
+    const x=(c+.5-columns/2)*span,front=groundOf(f.seed,c),at=(u:number)=>x+(u-.5)*span,y=(v:number)=>low+v*h,n=mixed(f.seed+c*53)
+    if(c)b.box(x-span/2,low+h/2,.075,.16,h,.09,0xa9a69b)
+    if(front===4){
+      // The shutter's drum box and its two guide rails.
+      b.box(x,y(.7),.17,span*.72,.3,.28,0x767d7a,'iron')
+      for(const u of [.155,.845])b.box(at(u),y(.32),.085,.09,h*.62,.11,0x6b716e,'iron')
+      b.box(x,low+.05,.16,span*.74,.1,.26,trim)
+    }else if(front===5){
+      for(const u of [.12,.42])b.box(at(u),y(.3),.08,.07,h*.57,.1,0x55574f,'iron')
+      b.box(at(.27),y(.59),.14,span*.36,.09,.24,trim)
+      b.box(at(.27),low+.05,.19,span*.36,.1,.32,trim)
+      b.box(at(.67),y(.22),.12,span*.14,h*.2,.17,0xb7b9b1)
+      b.box(at(.67),y(.37),.08,.05,h*.1,.05,0x8c8f88,'iron')
+    }else if(front===6){
+      b.box(x,y(.375),.12,span*.7,.08,.2,trim)
+      b.box(x,y(.735),.13,span*.72,.07,.22,trim)
+      for(let i=0;i<13;i++)b.box(at(.185+i*.0525),y(.55),.1,.022,h*.33,.022,0x6d7370,'iron')
+    }else if(n%3===0)b.box(at(.3+n%5*.1),low+h/2,.11,.1,h,.1,0x8c8f88,'drum')
   }
 }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {groundOf,serviceRelief,servicePaints,serviceTone,stackOf} from '../src/city/service-walls.ts'
+import {groundOf,groundRelief,groundTone,serviceRelief,servicePaints,serviceTone,stackOf} from '../src/city/service-walls.ts'
 import {KindSheets,kinds} from '../src/city/facade-kinds.ts'
 test('every room and ground-floor bay has a painting, and stacks do not change by floor',()=>{
  const seen=new Set();for(let s=1;s<60;s++)for(let c=0;c<6;c++){for(const n of [stackOf(s,c,6),groundOf(s,c)]){assert.ok(servicePaints[n]);seen.add(n)}assert.equal(stackOf(s,c,6),stackOf(s,c,6))}
@@ -18,4 +18,9 @@ test('nothing on a back wall sticks out far or hangs below the ground, and dista
 test('a sheet indexes into its own list of paintings',()=>{
  const s=new KindSheets(servicePaints,'x');s.panel({x:0,z:0,c:1,s:0,width:6,top:10,seed:4},4,2,2,c=>c+4,3,0xe8dcc0);assert.equal(s.count,12)
  assert.ok(s.uv[0]>4/7&&s.uv[8]>5/7&&s.uv.filter((_,i)=>i%2===0).every(u=>u<=1))
+})
+test('street-level relief stays on its wall and off the pavement',()=>{
+ for(let seed=1;seed<40;seed++){const run=d=>{let n=0;groundRelief({x:0,z:0,yaw:0,width:14.4,top:20,y:0,seed,street:true},0,4.1,4,{place(){},box(x,y,z,w,h,dd){n++;assert.ok(Math.abs(x)+w/2<7.3&&z+dd/2<.4&&y-h/2>=-.01&&y+h/2<4.2,[x,y,z,w,h,dd].join())}},d);return n}
+  assert.ok(run(0)>run(1)&&run(1)===1&&run(2)===0)}
+ for(let k=0;k<16;k++)assert.ok(groundTone(k));assert.ok(groundTone(undefined))
 })

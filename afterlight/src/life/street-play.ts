@@ -99,7 +99,7 @@ export class StreetPlay{
       return this.sight.sight({...a,y},{...b,y})>=Math.hypot(b.x-a.x,b.z-a.z)-.004?d:r
     }}
     this.encounters=createEncounters({physics:over,kickScale:()=>hero.root.scale.y,onDamage:hit=>{this.blood.emit(hit);this.scatter(hit)},extendedRise:extendedRise&&!recorded,
-      ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true,replyDamage:9,spacing:76,styles:true,stayDown:true}:{}})
+      ...recorded?{stepIn:.95,downTicks:226,heroDownTicks:216,allRound:true,replyDamage:9,spacing:76,styles:true,stayDown:true,warning:onPhone()?8:0}:{}})
     this.encounters.paceOf=id=>this.paces.get(id)
     life.encounters=this.encounters
     this.props=createThrowables({physics:this.sight,city:true,ground:walkFloor,onHit:this.encounters.onHit,isWater,

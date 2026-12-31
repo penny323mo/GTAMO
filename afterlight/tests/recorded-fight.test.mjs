@@ -123,3 +123,14 @@ test('a heavy kick keeps the hero off balance for longer than a fist',()=>{
  assert.ok(fist.length&&boot.length,JSON.stringify(spells))
  assert.ok(Math.min(...boot)>=Math.max(...fist)+9,JSON.stringify(spells))
 })
+test('on a phone a light blow gives half a second of warning, a heavy one no more than before',()=>{
+ // Ticks from the arm going back to the health going down, per blow.
+ const waits=warning=>{const e=make({stepIn:.95,allRound:true,replyDamage:9,spacing:76,styles:true,warning}),me=player(),foe=person(0,1.1,3),out={fist:[],boot:[]};e.provoke(me,foe)
+  let from=0,hp=e.hud.hp
+  for(let i=0;i<60*40;i++){e.hud.hp=hp=Math.max(e.hud.hp,60);e.step(dt,me,[foe])
+   if(e.npcPose(3)?.action==='strike'){from++}else from=0
+   if(from&&e.hud.hp<hp-5){out[hp-e.hud.hp===9?'fist':'boot'].push(from);from=-999}}
+  return {fist:Math.min(...out.fist.filter(n=>n>0)),boot:Math.min(...out.boot.filter(n=>n>0))}}
+ const desk=waits(0),phone=waits(8)
+ assert.ok(phone.fist>=desk.fist+7&&phone.fist>=30,JSON.stringify([desk,phone]));assert.equal(phone.boot,desk.boot)
+})

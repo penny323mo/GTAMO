@@ -18,7 +18,7 @@ export type EncounterOptions={
   downTicks?:number;heroDownTicks?:number;
   /** Turn a neutral blow to someone beside or behind when nobody is ahead. */
   /** Rivals mix jabs, quick pairs and heavy kicks. */
-  /** Beaten people wait on the ground for the fight to end. */stayDown?:boolean;styles?:boolean;spacing?:number;replyDamage?:number;allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
+  /** Beaten people wait on the ground for the fight to end. */stayDown?:boolean;styles?:boolean;/** Ticks a light blow waits drawn back, for thumbs on glass. */warning?:number;spacing?:number;replyDamage?:number;allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
 // An actual health transition. The HUD persists a single target, and
 /** Flat on the back with the hands down, before the recording stirs again. */
@@ -99,6 +99,7 @@ class Encounters{
   private readonly stepIn:number
   readonly allRound:boolean
   private readonly replyDamage:number
+  private readonly warning:number
   /** Ticks between the starts of two rivals' blows: a group takes turns, so
    * each one can be read and answered. */
   private readonly spacing:number
@@ -109,7 +110,8 @@ class Encounters{
   readonly downTicks:number
   readonly heroDownTicks:number
   private readonly damage?:EncounterOptions['onDamage']
-  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false,spacing=0,styles=false,stayDown=false,replyDamage=moves.reply[4]}:EncounterOptions){
+  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false,spacing=0,styles=false,stayDown=false,warning=0,replyDamage=moves.reply[4]}:EncounterOptions){
+    this.warning=warning
     this.spacing=spacing;this.styles=styles;this.stayDown=stayDown
     this.replyDamage=replyDamage
     this.allRound=allRound
@@ -522,6 +524,7 @@ class Encounters{
           q.thrown=(q.thrown??0)+1
           if(style==='h'){m.heavy=true;m.hold=14}else if(style==='p')m.more=true
         }
+        if(this.warning&&!m.hold)m.hold=this.warning
       }
       const hit=q.reply
       if(!hit||hit.landed)continue

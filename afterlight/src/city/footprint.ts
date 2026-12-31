@@ -7,7 +7,7 @@ import {
   ShapeUtils, Vector2,
 } from 'three';
 import {KindSheets,kindOf,kindRelief,kinds} from './facade-kinds.ts';
-import {groundOf,servicePaints,serviceRelief,serviceTone,stackOf} from './service-walls.ts';
+import {groundOf,groundRelief,groundTone,servicePaints,serviceRelief,serviceTone,stackOf} from './service-walls.ts';
 import {emitFront,emitReturn,signSize} from './shop-fronts.ts';
 import {StockFaces} from './shop-stock.ts';
 import {shopAt,type Shop} from './trades.ts';
@@ -483,9 +483,8 @@ function elevations(parcel: Parcel, envelope: Envelope, sheets: FacadeSheets, pa
     if (parcel.shops.length && !face.shop && face.y < 0.1 && face.width > 2.4) {
       const [x,z] = at(face,0,0.03);
       const ground={...face,x,z,top:shopHeight-0.12}, low=Math.max(0,parcel.solid.base), count=Math.max(1,Math.round(face.width/3.6));
-      const tone=face.street||parcel.kind===undefined?undefined:serviceTone(parcel.kind);
-      if (tone===undefined) sheets.panel(ground,low,count,1,parcel.color,'civic');
-      else plain.panel(ground,low,count,1,c=>groundOf(face.seed,c),Math.abs(parcel.solid.id),tone);
+      // The far-off sheet blurs beside somebody on the pavement.
+      plain.panel(ground,low,count,1,c=>groundOf(face.seed,c),Math.abs(parcel.solid.id),groundTone(parcel.kind));
     }
     if (face.width < 1.68 || face.top-bottom < 2.12 || face.y >= face.top - 0.25) {
       envelope.wall(at(face,-face.width/2,0),at(face,face.width/2,0),bottom,face.top,parcel.color);
@@ -521,6 +520,8 @@ function outdoorAwning(b: Batch, shop: BuildingPlacement) {
 
 function facadeDetails(parcel: Parcel, f: Face, b: Batch, detail: Detail) {
   if (detail === 2 || f.width < 1.68 || f.top-f.y < 2.12) return;
+  if (parcel.shops.length && !f.shop && f.y < 0.1 && f.width > 2.4)
+    groundRelief(f,Math.max(0,parcel.solid.base),shopHeight-0.12,Math.max(1,Math.round(f.width/3.6)),b,detail);
   const {solid,source,civic,color} = parcel;
   if (parcel.kind !== undefined) {
     for (const h of houses(parcel,f)) {
