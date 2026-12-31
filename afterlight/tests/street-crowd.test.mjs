@@ -165,3 +165,16 @@ test('people walk a narrow pavement whose houses stand at an angle to the kerb',
   assert.ok(z>124.5+.3&&z<wall(x)-.3,`in the road or the wall at ${x.toFixed(1)}`)
  }
 })
+
+test('the stretches of pavement round the player fill before the far ones, also when the new streets load first',()=>{
+ for(const first of ['streets','player']){
+  const at={x:150,z:120},from={x:60,z:60},room={cars:0,people:60,crossing:0,standing:true}
+  const t=new Traffic(district,[],new Map(),[],from,room);t.openAt=()=>true;t.inSight=(x,z)=>Math.abs(z-120)<9||Math.abs(x-150)<9
+  const me=p=>({...away,...p,y:0});for(let i=0;i<20;i++)t.step(.05,me(from))
+  if(first==='streets')t.updateDistrict(district,new Map(),[],at)
+  for(let i=0;i<20;i++)t.step(.05,me(at))
+  if(first==='player'){t.updateDistrict(district,new Map(),[],at);for(let i=0;i<20;i++)t.step(.05,me(at))}
+  const d=t.people.map(p=>Math.hypot(p.x-at.x,p.z-at.z)),near=d.filter(v=>v<30).length
+  assert.ok(near>=24,`${first} first: ${near} of ${d.length} within 30 m`);assert.ok(d.length<=60)
+ }
+})

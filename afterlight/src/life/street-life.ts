@@ -361,8 +361,11 @@ export class StreetLife {
   private hero?:{x:number;z:number}
   /** From the lens, over nothing but solid buildings in between. */
   private readonly inSight=(x:number,z:number)=>{
-    const to={x,y:this.lens.y,z},far=Math.hypot(x-this.lens.x,z-this.lens.z)
-    return !this.bodies?.sight||this.bodies.sight(this.lens,{...to,y:1.5})>=far-1.2
+    // On arrival the picture is still taken from the last place: look from
+    // where the player now stands instead.
+    const me=this.traffic?.centre,late=!!me&&Math.hypot(this.lens.x-me.x,this.lens.z-me.z)>14
+    const from=late?{x:me.x,y:1.6,z:me.z}:this.lens,far=Math.hypot(x-from.x,z-from.z)
+    return !this.bodies?.sight||this.bodies.sight(from,{x,y:1.5,z})>=far-1.2
   }
   /** Vehicles exchange momentum, crumple and throw whoever is unprotected. */
   set momentum(world:Pick<Physics,'isClear'>&Partial<Pick<Physics,'sight'>>|undefined){

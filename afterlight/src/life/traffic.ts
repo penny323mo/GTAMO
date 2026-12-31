@@ -1605,7 +1605,9 @@ export class Traffic {
 
   updateDistrict(district:District,altitude:Elevations,fixtures:readonly StreetObstacle[]=[],focus?:Position) {
     const streaming=this.cars.length>0&&!!focus&&Math.hypot(focus.x-this.focus.x,focus.z-this.focus.z)<132
+    const was=this.focus
     this.focus=focus?{x:focus.x,z:focus.z}:centre(district,this.focus)
+    if(Math.hypot(was.x-this.focus.x,was.z-this.focus.z)>40)this.settled=false
     this.district=district;this.altitude=altitude
     this.graph=new StreetNetwork({roads:district.roads,restrictions:district.restrictions??[]})
     const known=new Map(this.cars.filter(c=>!c.free).map(c=>[c.slot,c]))
@@ -1862,6 +1864,8 @@ export class Traffic {
       if(walker.visible)this.people.push(walker)
     }
     if(stubs.size)this.footways=this.footways.filter(c=>!stubs.has(c))
+    // Having just arrived, the first pavements to load were those of the last place.
+    if(this.settled&&this.time-this.arrived<4)this.settled=false
     if(this.room.people>20)this.gather(previous.size===0)
     this.people.push(...this.actors.filter(p=>p.visible))
     if(this.room.people>20)for(const p of this.residents)p.onward=this.onward
@@ -2034,16 +2038,13 @@ export class Traffic {
     const near=this.footways.map(plan=>({plan,d:this.inSight?nearest(plan,this.focus):Math.hypot(plan.x+plan.ux*plan.length/2-this.focus.x,plan.z+plan.uz*plan.length/2-this.focus.z)}))
       .filter(n=>n.d<reach).map(n=>({...n,lined:this.lined(n.plan),late:this.unseen(n.plan)||(this.room.standing&&this.inSight&&n.d<26?-3:0)}))
       .sort((a,b)=>(count.get(a.plan.id)??0)*30+a.d-a.lined*50-(count.get(b.plan.id)??0)*30-b.d+b.lined*50)
-    for(let turn=0;turn<(this.room.standing?21:6)&&left>0;turn++)for(const {plan,lined,late} of near){
-      if(left<=0)return
-      const ring=turn-late
-      if(ring<0)continue
-      if((count.get(plan.id)??0)>(this.room.standing&&lined<.5?Math.floor(ring/3):ring)||ring>=clamp(Math.round(plan.length/(lined>.5?2:this.room.standing?quiet:this.inSight?4:6)),1,lined>.5?18:quiet<9?12:6))continue
+    /** One arrival, with whoever comes along. False without a free place, undefined when nobody can be spared. */
+    const put=(plan:WalkPlan,tries:number,within:number):boolean|undefined=>{
       const id=hash(plan.id,700+ ++this.gathered)
       // Of a few places along the way, the one nearest the player: a street is
       // as busy as the stretch somebody is actually looking at.
-      let at=-1,best=Infinity
-      for(let k=0;k<(this.room.standing?4:1);k++){
+      let at=-1,best=within===46?Infinity:within
+      for(let k=0;k<tries;k++){
         const t=.04+.92*(hash(id,3+k*100)%100)/100
         const x=plan.x+plan.ux*plan.length*t,z=plan.z+plan.uz*plan.length*t,d=far({x,z})
         const front=(x-this.focus.x)*Math.sin(ahead)+(z-this.focus.z)*Math.cos(ahead)
@@ -2051,11 +2052,11 @@ export class Traffic {
         if(d>=best||d<(fresh?3:front<-.35*d||hidden?18+(this.inSight?0:2):46)||this.residents.some(p=>p.id===id||Math.hypot(p.x-x,p.z-z)<1.7))continue
         at=t;best=d
       }
-      if(at<0)continue
-      if(!spare())return
+      if(at<0)return false
+      if(!spare())return undefined
       if(this.room.standing&&hash(id,41)%10<4&&this.assemble(plan,at,id,spare)){
         count.set(plan.id,(count.get(plan.id)??0)+1);left--
-        continue
+        return true
       }
       const walker=new Resident(plan,id,at)
       walker.onward=this.onward
@@ -2068,10 +2069,29 @@ export class Traffic {
           this.residents.push(friend);this.people.push(friend);count.set(plan.id,count.get(plan.id)!+1);left--
         }
       }
+      return true
+    }
+    // The stretches in sight come first, nearest first and closer together:
+    // the street round the player is what a stranger judges the town by.
+    const close=this.room.standing&&this.inSight?near.filter(n=>n.d<30&&n.late<0).sort((a,b)=>a.d-b.d):[]
+    const here=(plan:WalkPlan)=>this.residents.reduce((n,p)=>n+(p.plan.id===plan.id&&far(p)<30?1:0),0)
+    for(let turn=0,share=left*.6;turn<(fresh?12:2)&&close.length;turn++)for(const {plan,lined} of close){
+      if(left<=(fresh?share*2/3:1))break
+      if(here(plan)<Math.min(plan.length,50)/(lined>.5?1.8:3.4)&&put(plan,8,30)===undefined)return
+    }
+    for(let turn=0;turn<(this.room.standing?21:6)&&left>0;turn++)for(const {plan,lined,late} of near){
+      if(left<=0)return
+      const ring=turn-late
+      if(ring<0)continue
+      if((count.get(plan.id)??0)>(this.room.standing&&lined<.5?Math.floor(ring/3):ring)||ring>=clamp(Math.round(plan.length/(lined>.5?2:this.room.standing?quiet:this.inSight?4:6)),1,lined>.5?18:quiet<9?12:6))continue
+      if(put(plan,this.room.standing?4:1,46)===undefined)return
     }
   }
 
   private settled=false
+  private arrived=-Infinity
+  /** Where the people of this street are gathered: the player. */
+  get centre():Readonly<Position>{return this.focus}
   private resettle(yaw:number){
     this.views.clear()
     const stay=(p:Resident)=>p.plan.kind!=='walk'||p.alarmed||!!this.encounters?.holds(p.id)
@@ -2080,12 +2100,13 @@ export class Traffic {
     this.gather(true,yaw)
   }
   private readonly views=new Map<number,number>()
-  private viewed:Position={x:Infinity,z:Infinity}
+  private viewed:Position&{at:number}={x:Infinity,z:Infinity,at:0}
   /** How long a footway waits its turn: those the player can look along are
    * peopled first, and those behind the houses after them. */
   private unseen(plan:WalkPlan){
     if(!this.room.standing||!this.inSight)return 0
-    if(Math.hypot(this.viewed.x-this.focus.x,this.viewed.z-this.focus.z)>5){this.views.clear();this.viewed={x:this.focus.x,z:this.focus.z}}
+    // The lens turns and catches up while the player stands: look again now and then.
+    if(Math.hypot(this.viewed.x-this.focus.x,this.viewed.z-this.focus.z)>5||Math.abs(this.time-this.viewed.at)>2){this.views.clear();this.viewed={x:this.focus.x,z:this.focus.z,at:this.time}}
     let late=this.views.get(plan.id)
     if(late===undefined){
       const seen=[.1,.5,.9].filter(t=>{
@@ -2354,7 +2375,7 @@ export class Traffic {
     this.focus.x=player.x;this.focus.z=player.z
     // Arriving somewhere new: nobody has been seen yet, so everybody can take
     // up a place where the player will find them.
-    if(this.room.standing&&this.inSight&&(far||!this.settled)){this.settled=true;this.resettle(player.yaw)}
+    if(this.room.standing&&this.inSight&&(far||!this.settled)){this.settled=true;if(far)this.arrived=this.time;this.resettle(player.yaw)}
     this.review-=dt
     if(this.review<=0){this.review=.5;this.circulate();if(this.room.people>20)this.gather(false,player.yaw)}
     const n=Math.ceil(dt*30)
