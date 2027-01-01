@@ -1,6 +1,7 @@
 import {InstancedMesh,Mesh,MeshStandardMaterial,Object3D,OrthographicCamera,SkinnedMesh,Vector3,
   type DirectionalLight,type PerspectiveCamera,type Scene} from 'three'
 import type {WebGPURenderer} from 'three/webgpu'
+import {keepStill} from './still-shade.ts'
 
 /** Tall, closed scenery that shades its street: walls, towers, decks. Not paving, glass or people. */
 export function shades(o:Object3D):o is Mesh{
@@ -85,11 +86,13 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
   }
   return {
     get post(){return !!pipeline},
+    kept:undefined as ReturnType<typeof keepStill>|undefined,
     /** Give the sun its second map. Must run before the first draw compiles the materials. */
     shade(light:DirectionalLight){
       key=light;far=new Far(light,size,reach)
       scene.add(far,far.target)
       const near=shadow(light),wide=shadow(far as never,far.shadow as never) as ReturnType<typeof shadow>&{renderShadow(frame:unknown):void}
+      if(new URLSearchParams(location.search).get('still')!=='0')this.kept=keepStill(near as never,light)
       const draw=wide.renderShadow.bind(wide)
       wide.renderShadow=frame=>{
         const lent:Mesh[]=[]

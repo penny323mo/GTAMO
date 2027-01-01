@@ -105,8 +105,10 @@ export class HarbourLight {
     c.needsUpdate=true
   }
   /** Snap in the two light-space axes, not the moving camera axes. */
-  aim(key:DirectionalLight,at:Vector3){
-    const d=this.direction,c=key.shadow.camera,cell=(c.right-c.left)/key.shadow.mapSize.x
+  aim(key:DirectionalLight,at:Vector3,stride=0){
+    const d=this.direction,c=key.shadow.camera,texel=(c.right-c.left)/key.shadow.mapSize.x
+    // A longer stride, always whole texels, keeps the map still while the player walks.
+    const cell=texel*Math.max(1,Math.round(stride/texel))
     right.crossVectors(up,d).normalize()
     vertical.crossVectors(d,right)
     const snap=(axis:Vector3)=>Math.round(at.dot(axis)/cell)*cell
