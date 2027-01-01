@@ -112,7 +112,7 @@ function pieces(q:Shape):Point[][]{
   for(const h of v.slice(1))if(ShapeUtils.isClockWise(h))h.reverse()
   const list=v.flat();return ShapeUtils.triangulateShape(v[0]!,v.slice(1)).map(t=>t.map(i=>[list[i]!.x,list[i]!.y] as Point))
 }
-const shown=(b:Bounds)=>shapes.filter(q=>q.x+q.r>b.x0&&q.x-q.r<b.x1&&q.z+q.r>b.z0&&q.z-q.r<b.z1&&!inSenado(q.x,q.z)&&![[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>hillHeight(q.x+u!*q.r*.7,q.z+v!*q.r*.7)>.05))
+const shown=(b:Bounds)=>shapes.filter(q=>q.g[0]!=='course'&&q.x+q.r>b.x0&&q.x-q.r<b.x1&&q.z+q.r>b.z0&&q.z-q.r<b.z1&&!inSenado(q.x,q.z)&&![[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>hillHeight(q.x+u!*q.r*.7,q.z+v!*q.r*.7)>.05))
 /** Where the ground has to be cut open for the pools. */
 export const poolHoles=(b:Bounds)=>shown(b).filter(q=>q.g[0]==='pool').flatMap(pieces)
 /** Everything that reaches into these bounds and lies on the level. */

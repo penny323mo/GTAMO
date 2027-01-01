@@ -14,7 +14,7 @@ import {
 import {KindSheets,kindOf,kindRelief,kinds,oldKind} from './facade-kinds.ts';
 import {emitArcadeRow,emitCrown,pavingMesh,setBack,type SetBack} from './arcade-row.ts';
 import {drain} from '../world/steps.ts';
-import {resortLots,tower} from '../world/resort-lots.ts';
+import {handBuilt} from '../world/resort-lots.ts';
 import {OldTown,barra,calcada,carmo,landmarks,pots,senado,senadoSquare} from './old-landmarks.ts';
 import {barraHill} from './barra-hill.ts';
 import {ponteHorta} from './ponte-horta.ts';
@@ -488,8 +488,8 @@ function crown(p: Parcel, out: Envelope, far: boolean) {
   else roofscape(out,p.roof,p.deck,id,p.deck-p.solid.base,!p.civic,p.color,p.over,far);
 }
 
-/** Drawn by resorts.ts; here only their walls stand in the way. */
-const isResort = (id: number) => id === tower || resortLots.has(id);
+/** Drawn by resorts.ts and venues.ts; here only their walls stand in the way. */
+const isResort = (id: number) => handBuilt.has(id);
 
 export function facadeStyle(source:MappedBuilding,solid:MappedCollider){
   const own = landmarks.get(solid.id);

@@ -2,8 +2,9 @@ import {inSenado} from '../city/old-landmarks.ts'
 import {postId} from '../world/open-roofs.ts'
 import {fronting} from '../world/fronting.ts'
 import {hillTrees} from '../world/hills.ts'
-import {freestanding,resortLots,tower} from '../world/resort-lots.ts'
+import {freestanding,handBuilt} from '../world/resort-lots.ts'
 import {Resorts} from '../city/resorts.ts'
+import {Venues,venueSolids} from '../city/venues.ts'
 import {measureRanges} from './draw-ranges.ts'
 import {freeGroup,Props} from './geometry.ts'
 import {Group, type Vector3} from 'three'
@@ -77,6 +78,7 @@ export class Waterfront extends Group{
   /** The rest of the town, once somebody brings it. */
   town?:FarCity
   resorts?:Resorts
+  venues?:Venues
   spread(ask:(i:number,j:number)=>void){const [wall,shell]=this.horizon.finishes;this.add(this.town=new FarCity(ask,wall,shell));return this.town}
   readonly straits:ReturnType<typeof createStraits>
   readonly motion:MarineMotion
@@ -193,7 +195,7 @@ export class Waterfront extends Group{
     const shed=special.filter(b=>lakeShell(b)==='shed')
     const shedWalls=residentWalls(shed.map(s=>({...s,height:6.97})),this.pavilions.facades)
     const stage=special.filter(b=>lakeShell(b)==='bowl').map(b=>b.id)
-    this.customFronts=new Set([...this.oneCentralDeck.facades,...this.homes.facades,...stage,...(data.resorts?[...resortLots.keys(),tower]:[])])
+    this.customFronts=new Set([...this.oneCentralDeck.facades,...this.homes.facades,...stage,...(data.resorts?[...handBuilt]:[])])
     this.homeWalls=residentWalls(data.buildings.filter(b=>this.customFronts.has(b.id)),this.homes.facades)
     this.coast=createCoastDistrict(data.buildings)
     this.xian=createXianDistrict(data.buildings)
@@ -207,7 +209,7 @@ export class Waterfront extends Group{
     this.motion=new MarineMotion(data.marine??[],data.altitude)
     // The deck has a separate far shell. Homes have their own distant LOD.
     const residentFronts=new Set([...this.claimed,...this.homes.facades])
-    if(data.resorts)this.add(this.resorts=new Resorts(data.resorts))
+    if(data.resorts)this.add(this.resorts=new Resorts(data.resorts),this.venues=new Venues())
     this.horizon=new Horizon(data,kernel,residentFronts,new Set([...this.oneCentralDeck.facades,...stage]))
     this.colliders=[...this.fronts.colliders,...this.lakeYards.colliders,...this.forum.colliders,...this.president.colliders,...this.amizadeFuel.colliders,...this.lakeview.colliders,...this.ep6.colliders,...this.artsShelters.colliders,...this.westParcel.colliders,...this.kuong.colliders,...this.clube.colliders,...this.orient.colliders,...this.court.colliders,...shedWalls.flatMap(v=>v.walls),...this.plaza.colliders,...this.coast.colliders,...this.east.colliders,...this.west.colliders,...this.seaview.colliders,...this.tower.colliders,...this.science.colliders,...this.venue.colliders,...this.lisboa.colliders,...this.covers.colliders,...this.offices.colliders,...this.amaral.colliders,...this.amaralPortals.colliders,...this.yoho.colliders,...this.yoho.approachColliders,...this.guia.colliders,...this.boc.colliders,...this.station.colliders,...this.hotel.colliders,...this.oneCentral.colliders,...this.promenade.colliders,...this.xian.colliders,
       ...(this.gardens?.colliders??[]),...this.yards.colliders,...this.gates.colliders]
@@ -215,7 +217,7 @@ export class Waterfront extends Group{
     if(this.gardens)this.add(this.gardens)
   }
   update(camera:Vector3,night:number,wet:number){
-    this.horizon.weather(night,wet);this.town?.weather(night);this.resorts?.update(camera.x,camera.z,night)
+    this.horizon.weather(night,wet);this.town?.weather(night);this.resorts?.update(camera.x,camera.z,night);this.venues?.update(camera.x,camera.z,night)
     this.bank.update(camera,night,wet)
     this.straits.update(camera,night,wet)
     this.plaza.update(camera,night,wet)
@@ -276,7 +278,7 @@ export class Waterfront extends Group{
     }
     this.reclaimed.dispose();this.yards.dispose();this.gates.dispose()
     freeGroup(this.bays);this.roma.dispose();this.town?.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose();this.straits.dispose()
-    this.fronts.dispose();this.west.dispose();this.seaview.dispose();this.tower.dispose();this.science.dispose();this.verge.dispose();this.venue.dispose();this.lisboa.dispose();this.covers.dispose();this.offices.dispose();this.amaral.dispose();this.amaralPortals.dispose();this.yoho.dispose();this.guia.dispose();this.boc.dispose();this.station.dispose();this.hotel.dispose();this.oneCentral.dispose();this.oneCentralDeck.dispose();this.homes.dispose();this.pavilions.dispose();this.lakeYards.dispose();this.forum.dispose();this.president.dispose();this.amizadeFuel.dispose();this.lakeview.dispose();this.ep6.dispose();this.artsShelters.dispose();this.westParcel.dispose();this.kuong.dispose();this.rooms?.dispose();this.clube.dispose();this.orient.dispose();this.court.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
+    this.fronts.dispose();this.west.dispose();this.seaview.dispose();this.tower.dispose();this.science.dispose();this.verge.dispose();this.venue.dispose();this.lisboa.dispose();this.covers.dispose();this.offices.dispose();this.amaral.dispose();this.amaralPortals.dispose();this.yoho.dispose();this.guia.dispose();this.boc.dispose();this.station.dispose();this.hotel.dispose();this.oneCentral.dispose();this.oneCentralDeck.dispose();this.homes.dispose();this.pavilions.dispose();this.venues?.dispose();this.lakeYards.dispose();this.forum.dispose();this.president.dispose();this.amizadeFuel.dispose();this.lakeview.dispose();this.ep6.dispose();this.artsShelters.dispose();this.westParcel.dispose();this.kuong.dispose();this.rooms?.dispose();this.clube.dispose();this.orient.dispose();this.court.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
     this.removeFromParent();this.clear()
   }
 }
@@ -313,6 +315,7 @@ function closeBlock(block:RenderBatch['block'],waterfront?:Waterfront){
 function solidsOf(view:View,street:Avenue,block:RenderBatch['block'],roma:Zone['roma'],waterfront?:Waterfront):Obstacle[]{
   const trunks=hillTrees(view.x,view.z,260).map(t=>({x:t.x,z:t.z,width:.42,depth:.42,yaw:t.turn,base:t.y-1,height:5}))
   for(const [x,z,r,h] of freestanding)if(Math.hypot(x-view.x,z-view.z)<320)trunks.push({x,z,width:2*r,depth:2*r,yaw:.422,base:0,height:h})
+  for(const o of venueSolids)if(Math.hypot(o.x-view.x,o.z-view.z)<320)trunks.push(o as typeof trunks[number])
   return [...block.colliders,...trunks,...street.obstacles,...(roma?.colliders??waterfront?.roma.parked.colliders??[]),...(waterfront?.colliders??[]),
     ...(waterfront?.motion.near(view.x,view.z)??[])]
 }

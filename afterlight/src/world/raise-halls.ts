@@ -1,3 +1,4 @@
+import {standBody} from './racecourse.ts'
 import {distance,type Building,type Point,type Road} from './types.ts'
 
 /** Clear height kept over a street that runs beneath a building. */
@@ -30,6 +31,8 @@ export function raiseHalls(data:{roads:readonly Road[];buildings:Building[]}){
     // Nothing stands behind the front of St Paul's and one walks through its doors: of its plan only the pier at the left is kept.
     // The old gate is an arch to walk through: only a core inside one pier stays on the plan.
     if(b.id===173864406)b.points=[[-4.4,-.5],[-4.4,.5],[-3.4,.5],[-3.4,-.5]].map(([u,v])=>[788.63+u!*.715-v!*.7,-2860.25+u!*.7+v!*.715] as Point)
+    // The seats of the great stand of the racecourse are walked on: what lies behind them stays.
+    if(b.id===192096021)b.points=standBody.map(p=>[...p] as Point)
     // The porches on the corners of the Red Market.
     if(b.id===306158878)b.points=[[-40.28,-1943.74],[-37.8,-1949.85],[-46.74,-1967.65],[-53.74,-1970.59],[-100.12,-1955.74],[-102.66,-1949.73],[-93.15,-1930.59],[-86.21,-1927.75]]
     // The fort on Mong Ha hill is built by hand: kept is a pier under its terrace.

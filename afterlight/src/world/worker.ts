@@ -1,6 +1,6 @@
 import {standOnHills} from './ground-height.ts'
 import {raiseHalls} from './raise-halls.ts'
-import {resortGround,resortLots,tower} from './resort-lots.ts'
+import {handBuilt,resortGround,resortLots,tower} from './resort-lots.ts'
 import type {RouteVehicle} from './carvalho-access.ts'
 import {clipNamVanBank} from './nam-van-bank.ts'
 import {attachNamVan} from './nam-van.ts'
@@ -60,7 +60,7 @@ async function load(url:string,preloadStreet:boolean){
   const preload=preloadStreet?napePreload(index,heights,data.roads.filter(isMarineRoad)):{}
   const scene=(preload as {scenery?:Scenery}).scenery
   if(scene)scene.resorts=data.buildings.filter(b=>resortLots.has(b.id)||b.id===tower)
-  if(scene)drawn=new Set([...resortLots.keys(),tower,...scene.buildings.map(b=>b.id),...(scene.taipa?.towers??[]).map(b=>b.id),...scene.roads.map(r=>-r.id)])
+  if(scene)drawn=new Set([...handBuilt,...scene.buildings.map(b=>b.id),...(scene.taipa?.towers??[]).map(b=>b.id),...scene.roads.map(r=>-r.id)])
   self.postMessage({event:'ready',...preload,circuit:graph.routeThrough(testCircuit),meta:data.meta,network,land:data.land},{transfer:[network.buffer]})
 }
 self.onmessage=async(event:MessageEvent<Ask>)=>{

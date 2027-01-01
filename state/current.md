@@ -47,6 +47,8 @@
 
 > 第 93 版：流暢度，砌街區嘅過長步驟減咗約六成，畫質冇改。全部係桌面減速模擬，iPhone 真機未量度。
 
+> 第 94 版：氹仔馬場。看台、賽事大樓、沙圈、草圈、白欄、報價牌、馬房，按地圖同公開相片起；可以行上座位、揸車入沙圈。未有馬同觀眾；報價牌內容係虛構；看台內部層數同顏色按相片估。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)
