@@ -16,6 +16,8 @@
 
 > 第 64 版：路氹金光大道。十間度假村按地圖輪廓及公開相片重砌（塔樓位置同尺寸有部分係估算），威尼斯人鐘樓、倫敦人大笨鐘、巴黎人鐵塔，87 塊空地由石地改返草地，大道兩旁 238 棵棕櫚。未做：威尼斯人貢多拉河道細節、澳門賽馬會、運動場、機場。
 
+> 第 65 版：司打口照相片重做成石平台廣場（可以行樓梯上去），下環街口嘅粉紅磚學校同下環街市有自己外牆（街市外牆係估算，未有相）。未做：內港碼頭、火船頭街鐵皮簷篷、媽閣斜巷。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

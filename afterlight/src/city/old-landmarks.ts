@@ -8,7 +8,7 @@ type Point=[number,number]
 type Fill='glass'|'shutter'|'door'|'dark'|'porch'
 export type Opening={shape:'arch'|'rect';w:number;h:number;sill:number;fill:Fill;deep?:number;frame?:number;ring?:number;hood?:'gable'|'awning'|'none';rail?:'iron'|'stone'|'box';tint?:number}
 type Storey={h:number;open?:Opening;band?:number}
-export type Front={storeys:Storey[];pitch:number;end?:number;pilasters?:number;crown?:'balustrade'|'plain';gable?:{h:number;text?:string;sub?:string;crest?:number};text?:string;under?:string;textAt?:number;balcony?:boolean}
+export type Front={storeys:Storey[];pitch:number;end?:number;pilasters?:number;crown?:'balustrade'|'plain';gable?:{h:number;text?:string;sub?:string;crest?:number};text?:string;under?:string;textAt?:number;textSize?:number;balcony?:boolean}
 export type Landmark={name:string;wall:number;trim:number;stone?:number;eave?:number;kind?:number;
   front:Front;
   /** Another front for the wall whose middle lies nearest this place. */
@@ -76,6 +76,14 @@ const aisle:Front={pitch:4.1,end:.9,storeys:[{h:5.6,open:arched(1.4,2.7,1.3,'gla
 const facade:Front={pitch:4.7,end:1,storeys:[{h:5.6,open:arched(1.9,3.9,.1,'door',{ring:0xd8b877,tint:0x5e2a22})}],pilasters:0xf1ecdc,crown:'balustrade'}
 const shore=(name:string,built:'cottage'|'veranda',near:Point):Landmark=>({name,wall:mint,trim:0xeef0e6,stone:0xa9a391,eave:5,built,front:cottage,special:[{near,front:built==='cottage'?{...cottage,gable:{h:2}}:loggia}]})
 const shrine=(name:string,near?:Point):Landmark=>({name,wall:0x86877f,trim:0xb9b4a6,stone:0x8f8b82,eave:4.4,built:'shrine',front:{pitch:99,storeys:[{h:4.4}],crown:'plain'},special:near?[{near,front:cottage}]:undefined})
+function school(text?:string):Front{
+  const row={h:3.5,band:0xc59480,open:{shape:'rect' as const,w:1.15,h:1.35,sill:1.35,fill:'glass' as const,deep:.16,frame:0xe9e2d4,tint:0x3c4a50}}
+  return {pitch:1.75,end:1.2,storeys:[{h:3.4,open:{...row.open,sill:1.5}},{h:2.4},row,row,row,row],crown:'plain',...(text?{text,textAt:3.95,textSize:1.15}:{})}
+}
+function market(text?:string):Front{
+  const row={h:4.1,band:0x8b9a92,open:{shape:'rect' as const,w:3.5,h:2.3,sill:1,fill:'glass' as const,deep:.35,frame:0xc9c4b5,tint:0x48616a}}
+  return {pitch:4.2,end:.8,storeys:[{h:5.1,open:{shape:'rect',w:3.4,h:3.9,sill:.1,fill:'dark',deep:1.2,frame:0xc9c4b5}},{h:2.3},row,row,row,row],crown:'plain',...(text?{text,textAt:5.5,textSize:1.25}:{})}
+}
 export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [192573674,{name:'市政署大樓',wall:0xdad8d0,trim:granite,stone:granite,eave:11.3,front:senadoWing,special:[{near:[-1063.7,-917.3],front:senadoHall}]}],
   [265433529,{name:'仁慈堂大樓',wall:0xd8d5cb,trim:0xe6e3da,eave:11.8,front:{...mercy,storeys:mercy.storeys.map((s,i)=>({...s,open:square(1.35,i?2.7:2.9,i?1:.4,'shutter',{frame:white,tint:0x2c4a40})}))},
@@ -89,6 +97,12 @@ export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [192187335,{name:'港務局大樓（摩爾兵營）',wall:0xd6bd88,trim:0xefe8d4,stone:0x8b867c,eave:9.6,front:barracks}],
   [206824050,{name:'海事博物館',wall:0xd9dad4,trim:0xc4cbcc,stone:0x8f9698,eave:9,front:museum,tower:'sails'}],
   [279952093,{name:'聖老楞佐堂',wall:0xe9d9a4,trim:0xf1ebd8,stone:0x9d978a,eave:12,front:nave,special:[{near:[-1455.8,-722.2],front:chapel}],tower:'church'}],
+  // The pink tiled school where Rua da Praia do Manduco begins, after an open photograph.
+  [230863154,{name:'聖瑪沙利羅學校',wall:0xb5927f,trim:0xd9cdbb,stone:0x94705f,front:school(),special:[[-1988,-685.8],[-1953.9,-685.9]].map(near=>({near:near as Point,front:school('聖瑪沙利羅學校')}))}],
+  // No photograph of the market was at hand: size and place are mapped, the front is a guess.
+  [409539178,{name:'下環街市',wall:0xd9d2c0,trim:0x8b9a92,stone:0x8d8a80,front:market(),special:[[-1619.3,-830.5],[-1656.8,-859.5]].map(near=>({near:near as Point,front:market('下環街市')}))}],
+  // The round civic information pavilion on the terrace of Ponte e Horta.
+  [866696085,{name:'公民教育資訊廊',wall:0x6f7671,trim:0xcfcabd,stone:0x4d5450,front:{pitch:2.3,end:.05,storeys:[{h:5.4,open:{shape:'rect',w:2,h:2.5,sill:1.7,fill:'glass',deep:.12,tint:0x5b7a80}}],crown:'plain'}}],
   [192187333,{name:'媽閣廟',wall:0xa9503f,trim:0xe6dcc4,stone:0x8d8a82,eave:4.4,temple:true,front:{pitch:5.4,storeys:[{h:4.4,open:arched(1.5,2.1,1.2,'dark',{deep:.35,ring:0xd9b767,tint:0x3b2a24})}],crown:'plain'}}],
   [206105227,shore('迎賓館','cottage',[-706.2,3903.8])],[206105277,shore('展覽館','cottage',[-732.7,3907.8])],
   [206105332,shore('葡萄牙地區之家','veranda',[-769.7,3911])],[206105251,shore('海島之家','veranda',[-796.7,3916.9])],[206105299,shore('土生葡人之家','veranda',[-823.7,3922.8])],
@@ -151,7 +165,7 @@ export class Stone{
     const m=new Mesh(g,material);m.name=name;m.receiveShadow=true;return m
   }
 }
-const inks=['市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟','THE VENETIAN','THE LONDONER　倫敦人','THE PARISIAN　巴黎人','STUDIO CITY　新濠影滙','GALAXY　澳門銀河','MORPHEUS','WYNN PALACE　永利皇宮','MGM 美獅美高梅','GRAND LISBOA PALACE　上葡京']
+const inks=['市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟','THE VENETIAN','THE LONDONER　倫敦人','THE PARISIAN　巴黎人','STUDIO CITY　新濠影滙','GALAXY　澳門銀河','MORPHEUS','WYNN PALACE　永利皇宮','MGM 美獅美高梅','GRAND LISBOA PALACE　上葡京','柯邦迪前地（司打口）','聖瑪沙利羅學校','下環街市','PRAÇA DE PONTE E HORTA']
 const sheetW=1024,rowH=64
 function letter(){
   const c=document.createElement('canvas');c.width=sheetW;c.height=rowH*inks.length;const g=c.getContext('2d')!;g.clearRect(0,0,c.width,c.height)
@@ -277,7 +291,8 @@ export class OldTown{
       for(let k=0;k<6;k++)s.box((k-2.5)*w/6,y+.55,w/9,.34,.9,1.16,k%2?0x3f6a3c:0xb0395f)
     }
     this.crown(len,total,f,spec)
-    if(f.text)this.text(f.text,0,f.textAt??total-.7,.72,.24,0x2f2a25,len-1.5)
+    if(f.textSize){const w=Math.min(len-1.6,f.textSize*(f.text??'').length*1.35);s.box(0,f.textAt!-f.textSize*.3,w,f.textSize*1.6,0,.2,0xe6e0d0)}
+    if(f.text)this.text(f.text,0,f.textAt??total-.7,f.textSize??.72,.24,0x2f2a25,len-1.5)
     if(f.under)this.text(f.under,0,(f.textAt??total)-.62,.5,.24,0x2f2a25,len-3)
   }
   private crown(len:number,y:number,f:Front,spec:Landmark){
@@ -518,8 +533,11 @@ function waves(fine:boolean){
   }
   const t=new CanvasTexture(c);t.name='Calçada waves';t.wrapS=t.wrapT=RepeatWrapping;t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.minFilter=LinearMipmapLinearFilter;return t
 }
-export function inSenado(x:number,z:number,room=0){
-  const p=senado.ring;let c=false,d=Infinity
+/** Squares that are laid out by hand: nothing of the ordinary street belongs on them. */
+export function inSenado(x:number,z:number,room=0){return Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):within(senado.ring,x,z,room)}
+export const ponte:readonly Point[]=[[-1440.2,-1127.3],[-1436,-1126.8],[-1386.8,-1069.1],[-1386.6,-1063],[-1398.8,-1052.1],[-1403.8,-1053.8],[-1454.4,-1111.3],[-1452.9,-1115.7]]
+function within(p:readonly Point[],x:number,z:number,room:number){
+  let c=false,d=Infinity
   for(let i=0,j=p.length-1;i<p.length;j=i++){
     const [a,b]=p[i]!,[e,f]=p[j]!;if((b>z)!==(f>z)&&x<(e-a)*(z-b)/(f-b)+a)c=!c
     if(room){const t=Math.max(0,Math.min(1,((x-a)*(e-a)+(z-b)*(f-b))/((e-a)**2+(f-b)**2)));d=Math.min(d,Math.hypot(x-a-(e-a)*t,z-b-(f-b)*t))}

@@ -17,7 +17,7 @@ function inside(p:readonly Point[],x:number,z:number){
 export function raiseHalls(data:{roads:readonly Road[];buildings:Building[]}){
   type Box={b:Building;x0:number;x1:number;z0:number;z1:number}
   // A kiosk on Senado Square whose height nobody surveyed.
-  for(const b of data.buildings)if(b.id===1279798975&&b.height===null)b.height=3.3
+  for(const b of data.buildings)if(b.id===1279798975&&b.height===null)b.height=3.3;else if(b.id===866696085)b.height=5.4
   const grid=new Map<number,Box[]>(),size=64,key=(x:number,z:number)=>Math.floor(x/size)*8192+Math.floor(z/size)
   for(const b of data.buildings){
     if(b.base>0||kept.has(b.id)||b.points.length<3)continue
