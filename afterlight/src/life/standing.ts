@@ -158,6 +158,9 @@ export function posts(line:Line,at:number,seed:number,clear:(x:number,z:number)=
 /** Broad paved places people cross every which way, with the lie of their paths. */
 export const squares:readonly {x:number;z:number;reach:number;yaw:number}[]=[
   {x:778,z:-2838,reach:74,yaw:.32},  // 關閘廣場, between the buses and the border hall
+  {x:-2174,z:-549,reach:36,yaw:.5},  // 媽閣廟前地
+  {x:-444,z:-235,reach:31,yaw:0},  // along the doors of the StarWorld
+  {x:-1735,z:336,reach:36,yaw:.62},  // before the tower's convention centre
 ]
 /** Ways over an open square: the map draws none, but that is where the crowd is.
  * One set leads to and from the doors, a thinner one goes across it. */

@@ -200,7 +200,7 @@ export class Envelope {
     geometry.setIndex(this.indices);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
-    const material = weather(new MeshStandardMaterial({vertexColors:true, roughness:0.87, metalness:0.025}));
+    const material = weather(new MeshStandardMaterial({vertexColors:true, roughness:0.87, metalness:0.025}),1,1,true);
     const mesh = new Mesh(geometry, material);
     mesh.name = 'Mapped building envelopes';
     mesh.castShadow = mesh.receiveShadow = true;

@@ -35,11 +35,12 @@ function alike<M extends MeshStandardMaterial>(m:M,kind:string,make:()=>object):
   let set=sums.get(kind);if(!set)sums.set(kind,set=make())
   return Object.assign(m,set)
 }
-/** amount: 1 for bare render, less for things that are washed. foot: how much of the splashed band it takes. */
-export function weather<M extends MeshStandardMaterial>(m:M,amount=1,foot=1):M{
+/** amount: 1 for bare render, less for things that are washed. foot: how much of the splashed band it takes.
+ * indoors: the darkest of its painted walls stand between rooms, where no rain runs down. */
+export function weather<M extends MeshStandardMaterial>(m:M,amount=1,foot=1,indoors=false):M{
   const t=nodesOf()
   if(!t||typeof document==='undefined')return m
-  return alike(m,`weather ${amount} ${foot}`,()=>{
+  return alike(m,`weather ${amount} ${foot} ${indoors}`,()=>{
   sheet??=weatherSheet()
   const p=t.positionWorld,n=t.normalWorldGeometry,flat=t.smoothstep(.55,.8,n.y.abs())
   const along=p.x.mul(n.z).sub(p.z.mul(n.x)),uv=t.mix(t.vec2(along,p.y),p.xz,flat)
@@ -48,8 +49,9 @@ export function weather<M extends MeshStandardMaterial>(m:M,amount=1,foot=1):M{
   const blotch=t.smoothstep(.46,.78,wide.mul(.72).add(near.r.mul(.28)))
   const run=t.smoothstep(.40,.86,runs).mul(upright)
   const splash=t.smoothstep(1.15,0,p.y.sub(near.r.mul(.7)).add(.15)).mul(upright).mul(foot)
+  const open=indoors?t.smoothstep(.09,.13,t.attribute<'vec3'>('color','vec3').g):t.float(1)
   const speck=t.smoothstep(.72,.9,near.b)
-  const dirt:Node<'float'>=t.min(1,blotch.mul(.34).add(run.mul(.42)).add(splash.mul(.55)).add(speck.mul(.12)).add(flat.mul(.16))).mul(amount).toVar()
+  const dirt:Node<'float'>=t.min(1,blotch.mul(.34).mul(open.mul(.7).add(.3)).add(run.mul(.42).mul(open)).add(splash.mul(.55).mul(open)).add(speck.mul(.12)).add(flat.mul(.16))).mul(amount).toVar()
   const shade=t.mix(t.vec3(1),t.vec3(.40,.36,.30),dirt).mul(t.mix(t.float(1),t.mix(t.float(.93),t.float(1.07),wide),amount))
   return {colorNode:t.materialColor.mul(shade),roughnessNode:t.min(1,t.materialRoughness.add(dirt.mul(.3)))}
   })

@@ -53,10 +53,11 @@ export function sprays(boughs:readonly Bough[],close:boolean,seed:number){
   let mx=0,mz=0,mass=0
   for(const b of boughs){const w=b.size[0]*b.size[2];mx+=b.at[0]*w;mz+=b.at[2]*w;mass+=w}
   mx/=mass;mz/=mass
-  const point=(x:number,y:number,z:number,normal:V3,shade:number,u:number,v:number)=>{
+  const point=(x:number,y:number,z:number,normal:V3,shade:number,u:number,v:number,fresh=0)=>{
     // Paler and yellower where the sky reaches, deep green underneath.
-    const up=Math.max(0,Math.min(1,(y-low)/(high-low))),l=shade*(.64+.66*up)
-    tint.setRGB(l*(.9+.1*up),l*.93,l*(.84-.08*up))
+    const up=Math.max(0,Math.min(1,(y-low)/(high-low))),l=shade<.3?shade:1.5*(shade*(.86+.5*up))**.72
+    // Daylight comes through a single leaf yellow-green; only the heart stays deep.
+    tint.setRGB(l*(.92+.1*up+.3*fresh),l*(.95+.1*fresh),l*(.8-.1*up-.16*fresh))
     p.push(x,y,z);nn.push(...normal);c.push(tint.r,tint.g,tint.b);uv.push(u,v);return p.length/3-1
   }
   for(const [k,b] of boughs.entries()){
@@ -89,10 +90,11 @@ export function sprays(boughs:readonly Bough[],close:boolean,seed:number){
       const size=(close?.36:.56)*(.7+rng()*.6)*(b.minor?.9:1)*(stray?.8:1)
       const ex:V3=[(ux*cs+vx*sn)*size,(uy*cs+vy*sn)*size,(uz*cs+vz*sn)*size],ey:V3=[(-ux*sn+vx*cs)*size,(-uy*sn+vy*cs)*size,(-uz*sn+vz*cs)*size]
       // Light the whole crown as one soft mass with a little of each bough in it.
-      const gx=(cx-mx)*.55+dir[0]*.75+fx*.35,gy=(cy-(low+(high-low)*.35))*.6+dir[1]*.75+fy*.35+.25,gz=(cz-mz)*.55+dir[2]*.75+fz*.35
+      const gx=(cx-mx)*.55+dir[0]*.75+fx*.35,gy=(cy-(low+(high-low)*.35))*.6+dir[1]*.6+fy*.35+.62,gz=(cz-mz)*.55+dir[2]*.75+fz*.35
       l=Math.hypot(gx,gy,gz)||1;const normal:V3=[gx/l,gy/l,gz/l]
       const shade=b.light*(.62+.4*Math.min(1,(out-.68)/.36)+.16*t)*(.84+rng()*.32)*open*age*1.12,q=Math.floor(rng()*4),u0=(q%2)*.5,v0=(q>>1)*.5
-      const corner=(i:number,j:number,sag:number)=>point(cx+ex[0]*i+ey[0]*j-fx*sag,cy+ex[1]*i+ey[1]*j-fy*sag-Math.abs(sag)*.3,cz+ex[2]*i+ey[2]*j-fz*sag,normal,shade,u0+(i+1)*.25,v0+(j+1)*.25)
+      const fresh=Math.max(0,Math.min(1,(out-.78)*2.6))*(.35+.65*((i*.381+k*.27)%1))
+      const corner=(i:number,j:number,sag:number)=>point(cx+ex[0]*i+ey[0]*j-fx*sag,cy+ex[1]*i+ey[1]*j-fy*sag-Math.abs(sag)*.3,cz+ex[2]*i+ey[2]*j-fz*sag,normal,shade,u0+(i+1)*.25,v0+(j+1)*.25,fresh)
       const bend=size*.3,e=[corner(-1,-1,bend),corner(1,-1,bend),corner(1,1,bend),corner(-1,1,bend)] as const
       if(close){const m=corner(0,0,0);for(let j=0;j<4;j++)index.push(m,e[(j+1)%4]!,e[j]!)}
       else index.push(e[0],e[2],e[1],e[0],e[3],e[2])
