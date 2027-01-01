@@ -7,10 +7,11 @@ import type {Building,Point} from '../world/types.ts'
 export const shade={reach:1.5,dark:.5,step:3.5,over:.014}
 const ink=new MeshBasicMaterial({color:0x17130f,transparent:true,vertexColors:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,name:'wall shade'})
 ink.userData.shared=true
-export function wallShade(buildings:readonly Pick<Building,'points'|'height'|'base'>[],lift:(x:number,z:number)=>number){
+export function wallShade(buildings:readonly Pick<Building,'points'|'height'|'base'|'kind'>[],lift:(x:number,z:number)=>number){
   const xyz:number[]=[],rgba:number[]=[],index:number[]=[]
   for(const b of buildings){
-    if((b.base??0)>.5)continue
+    // An open roof has no wall on the ground.
+    if((b.base??0)>.5||b.kind==='roof')continue
     const p=b.points.filter((q,i,l)=>{const o=l[(i+l.length-1)%l.length]!;return Math.hypot(q[0]-o[0],q[1]-o[1])>.05}),n=p.length
     if(n<3)continue
     let area=0

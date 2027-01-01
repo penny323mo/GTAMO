@@ -21,6 +21,7 @@ import {largoDeSantoAgostinho} from './santo-agostinho.ts';
 import {largoDaSe,largoDeSaoDomingos} from './church-squares.ts';
 import {largoDeSaoLourenco} from './sao-lourenco.ts';
 import {largoDeSantoAntonio} from './santo-antonio.ts';
+import {canopies,isCanopy} from './canopies.ts'
 import {redMarket} from './red-market.ts';
 import {borderGate} from './border-gate.ts';
 import {monteFort} from './monte-fort.ts';
@@ -910,9 +911,12 @@ class FootprintBlock extends Group {
     yield;
     findPodiums(this.solids);
     yield;
-    const original = new Nearby(this.solids.map(s => ({...s})));
+    // An open roof on posts hides nobody's wall.
+    const open = new Set(varied ? buildings.filter(isCanopy).map(b => b.id) : []);
+    const original = new Nearby(this.solids.filter(s => !open.has(s.id)).map(s => ({...s})));
     const streets = roadEdges(roads), parcels: Parcel[] = [];
     for (const [i,solid] of this.solids.entries()) {
+      if (open.has(solid.id)) continue;
       parcels.push(layout(buildings[i]!,solid,original,streets,
         !(customFronts?.has(solid.id) && lakeShell(buildings[i]!) === 'bowl') && !(varied && isResort(solid.id)), varied));
       yield;
@@ -972,6 +976,12 @@ class FootprintBlock extends Group {
         crown(parcel,envelope,false);
       }
       envelope.cap(solid.points, solid.base, false, 0x847567);
+    }
+    if (open.size) {
+      yield;
+      const roofs = canopies(buildings.flatMap((b,i) => open.has(b.id) ? [{...b,top:this.solids[i]!.height,ring:this.solids[i]!.points}] : []),roads);
+      this.add(roofs.group);
+      for (const b of roofs.solids) { const s = {...b,kind:'column' as const,seed:0,id:957013296+1e9,mappedBase:b.base ?? 0,heightSource:'estimated' as const}; this.colliders.push({...s,points:boxRing(s)}); }
     }
     if (!old.empty) {
       yield;
@@ -1127,7 +1137,7 @@ export function plainWalls(buildings: readonly MappedBuilding[], roads: readonly
   const streets = roadEdges(roads), original = new Nearby(solids.map(s => ({...s})));
   solids.forEach((solid, i) => {
     const source = sound[i]!;
-    if (source.kind === 'roof' || !take(source, solid) || solid.height - solid.base < .5) return;
+    if (isCanopy(source) || !take(source, solid) || solid.height - solid.base < .5) return;
     const parcel = layout(source, solid, original, streets, true, true);
     elevations(parcel, out.envelope, out.sheets, out.painted, out.plain);
     for (const f of parcel.faces) if (f.shop) {

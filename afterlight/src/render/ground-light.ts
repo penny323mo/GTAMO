@@ -280,9 +280,13 @@ export class ContactPools {
     for(const post of street.obstacles){
       if(close(post,49))this.mark(this.contact,post.x,post.base??0,post.z,post.width+1,.98+post.depth,post.yaw)
     }
+    // A round post is four boxes about one middle, and throws one shadow.
+    let last:Obstacle|undefined
     for(const wall of solids){
-      if((wall.base??0)>.1||!close(wall,36))continue
-      this.mark(this.contact,wall.x,0,wall.z,wall.width*1.45+1,wall.depth*1.43+1.15,wall.yaw)
+      const again=last&&last.x===wall.x&&last.z===wall.z;last=wall
+      if(again||(wall.base??0)>.1||!close(wall,36))continue
+      const room=Math.min(1,.3+Math.max(wall.width,wall.depth))
+      this.mark(this.contact,wall.x,0,wall.z,wall.width*1.45+room,wall.depth*1.43+room*1.15,wall.yaw)
     }
     if(this.dark<.02)return
     for(const lamp of street.lamps){
