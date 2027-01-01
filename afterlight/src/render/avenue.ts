@@ -9,7 +9,7 @@ import {roundCorners,type KerbRun} from './kerb-corners.ts'
 import {wallShade} from './wall-shade.ts'
 import {edging,lawnEdge} from './lawn-edge.ts'
 import {Tufts} from './tufts.ts'
-import {RoadWear,atKerb,busBays,busStopMarks,clearOf,laneArrows,roadMarks,type Mark} from './road-wear.ts'
+import {RoadWear,atKerb,busBays,busStopMarks,clearOf,jointMarks,laneArrows,roadMarks,type Mark} from './road-wear.ts'
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
 import {createFrancisco} from '../roma/francisco-viaduct.ts'
@@ -184,7 +184,15 @@ export class Avenue extends Group {
       const joint=(m:Mark)=>city.some(r=>r.nodes.some((id,i)=>(junctions.get(id)??0)>2&&distance(r.points[i],[m.x,m.z])<9))
       const words=busStopMarks(d.stops,city),bus=[...words,...busBays(words).filter(m=>!joint(m))]
       for(const m of bus)this.wear.mark(m)
-      for(const r of city)for(const m of laneArrows(r,d.roads))if(clearOf(m,bus))this.wear.mark(m)
+      const arrows=city.flatMap(r=>laneArrows(r,d.roads)).filter(m=>clearOf(m,bus))
+      for(const m of arrows)this.wear.mark(m)
+      const level=city.filter(r=>r.layer===0&&!r.bridge&&r.kind!=='service'),painted=[...bus,...arrows]
+      const raised=level.flatMap(r=>r.points.filter((_,i)=>Math.abs(alt.get(r.nodes[i]!)??0)>.02))
+      for(const {at,radius} of streetJoints(level)){
+        if(radius<2.6||raised.some(p=>distance(p,at)<14))continue
+        const zebras=d.crossings.map(c=>c.p).filter(p=>distance(p,at)<26),room=Math.max(4.5,radius*.9)
+        for(const m of jointMarks(at,radius,Math.round(at[0]*31+at[1]*17),(x,z)=>ways.covers(x,z)&&!zebras.some(p=>distance(p,[x,z])<room)))if(clearOf(m,painted))this.wear.mark(m)
+      }
     }
     // Rua de Roma lays its own asphalt, but the kerbs of the avenues it runs into
     // must still open for it, as wide as its flared mouths.

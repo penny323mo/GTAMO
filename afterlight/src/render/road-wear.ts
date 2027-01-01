@@ -10,7 +10,7 @@ export const cells={
   round:[400,0,128,128],cover:[400,132,128,96],grate:[400,232,128,64],
   patch0:[532,0,160,256],patch1:[696,0,160,256],patch2:[860,0,160,256],
   crack0:[532,260,160,250],crack1:[696,260,160,250],gutter:[860,260,64,250],
-  bus:[0,520,256,440],tray:[400,300,128,128],stain:[860,520,160,210],gum:[860,736,160,210],
+  bus:[0,520,256,440],tray:[400,300,128,128],turn:[928,260,94,250],stain:[860,520,160,210],gum:[860,736,160,210],
   ahead:[272,520,100,440],left:[380,520,150,440],right:[540,520,150,440],zigzag:[700,520,150,440],
 } as const
 export type Cell=keyof typeof cells
@@ -51,6 +51,24 @@ export function roadMarks(r:Road,clear:(i:number)=>[number,number]):Mark[]{
     for(let l=9+fresh()*6;l<len-6;l+=17+fresh()*6)for(const side of r.oneway&&r.width<5?[1]:[-1,1])put('grate',l,side*(r.width/2-.27),.36,.62)
     travelled+=len
   }
+  return marks
+}
+/** Where streets meet, every turning wheel scrubs the surface and every pipe has
+ * its cover. on says whether a spot is carriageway, clear of zebras and words. */
+export function jointMarks(at:Point,radius:number,seed:number,on:(x:number,z:number)=>boolean):Mark[]{
+  const random=rand(seed^0x6a01),marks:Mark[]=[]
+  const lay=(cell:Cell,far:number,across:number,along:number)=>{
+    for(let k=0;k<7;k++){
+      const a=random()*Math.PI*2,d=Math.sqrt(random())*far,m:Mark={cell,x:at[0]+Math.sin(a)*d,z:at[1]+Math.cos(a)*d,yaw:random()*Math.PI*2,across,along,flip:random()<.5}
+      const s=Math.sin(m.yaw),c=Math.cos(m.yaw),w=across/2+.25,l=along/2+.25
+      if(![[-w,-l],[w,-l],[w,l],[-w,l],[0,0],[w,0],[-w,0]].every(([u,v])=>on(m.x-u!*c+v!*s,m.z+u!*s+v!*c))||!clearOf(m,marks))continue
+      marks.push(m);return
+    }
+  }
+  const big=radius>4.5
+  for(let i=0;i<(big?3:1);i++)lay('turn',radius*1.5,2.6,7)
+  lay(random()<.6?'patch0':'patch1',radius*1.3,1.5+random(),2.4+random()*3);if(big)lay('patch2',radius*1.6,1.3,2+random()*2)
+  lay('round',radius,.78,.78);lay('cover',radius*1.5,1.05,.78);if(big){lay('round',radius*1.6,.78,.78);lay('crack0',radius*1.3,1.8,4.5)}
   return marks
 }
 const painted:ReadonlySet<Cell>=new Set(['bus','ahead','left','right','zigzag'])
@@ -181,6 +199,13 @@ function paint(){
   area('grate',(w,h)=>{
     c.fillStyle='#5e5a54';c.fillRect(1,1,w-2,h-2);c.fillStyle='#0c0c0b';c.fillRect(7,7,w-14,h-14)
     c.fillStyle='#6d6861';for(let x=14;x<w-10;x+=12)c.fillRect(x,6,5,h-12);c.fillRect(7,h/2-3,w-14,5)
+  })
+  // Two tyres swung round a corner: darkest in the middle of the turn.
+  area('turn',(w,h)=>{
+    for(const x of [.16,.62])for(let i=0;i<60;i++){
+      const t=i/59,a=Math.sin(Math.PI*t)**.8,y=6+t*(h-12),u=w*(x+.2*(4*(t-.5)**2))+4
+      c.fillStyle=`rgba(18,17,16,${(.34*a).toFixed(3)})`;c.fillRect(u,y,11,(h-12)/59+.4);c.fillStyle=`rgba(18,17,16,${(.16*a).toFixed(3)})`;c.fillRect(u-3,y,17,(h-12)/59+.4)
+    }
   })
   // A steel tray filled with the paving around it: only the rim and two lifting keys show.
   area('tray',(w,h)=>{

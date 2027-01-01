@@ -140,7 +140,7 @@ export function posts(line:Line,at:number,seed:number,clear:(x:number,z:number)=
     // Beyond the furthest line anybody walks on, plus a shoulder.
     const inner=(hand>0?line.max:-line.min)+.72
     const facing=turn(seed,3)*Math.PI*2
-    const radius=n===1?0:n===2?.42:.56,side=hand*(inner+radius)
+    const radius=n===1?0:n===2?.55:.63,side=hand*(inner+radius)
     const list:Post[]=[]
     for(let i=0;i<n;i++){
       const a=facing+i*Math.PI*2/n,along=at+Math.cos(a)*radius,off=side+Math.sin(a)*radius

@@ -152,9 +152,14 @@ for lod in(0,1,2):
     back,front=REAR-R*.6,NOSE+R*.55
     # Patches that lie on the skin: windows, rubbers, seams, mouldings.
     def patch(key,z0,z1,a0,a1,off,face,nz=0,na=0,cut=0):
-        nz=nz or max(1,round((z1-z0)/step));na=na or max(1,round((a1-a0)/[.1,.2,.4][lod]))
+        # A thin line takes the rows and columns of the skin under it, or it
+        # would sink between them wherever the side is pressed in or out.
+        thin=lod<2 and not cut and min(z1-z0,a1-a0)<.02
+        Z=[z0]+[z for z in zs if z0+.002<z<z1-.002]+[z1] if thin and z1-z0>.02 else [];A=[a0]+[a for a in lev if a0+.002<a<a1-.002]+[a1] if thin and a1-a0>.02 else []
+        if thin:off=max(off,.0026)
+        nz=len(Z)-1 if Z else nz or max(1,round((z1-z0)/step));na=len(A)-1 if A else na or max(1,round((a1-a0)/[.1,.2,.4][lod]))
         def c(i,j):
-            z=z0+(z1-z0)*i/nz;a=a0+(a1-a0)*j/na
+            z=Z[i] if Z else z0+(z1-z0)*i/nz;a=A[j] if A else a0+(a1-a0)*j/na
             if cut:
                 # Rounded corners: pull the corner points in.
                 u,v=abs(i/nz*2-1),abs(j/na*2-1);k=1-(1-.72**.5)*(u*v)**5
@@ -198,7 +203,14 @@ for lod in(0,1,2):
             patch('body:trim',DOOR[0],DOOR[1]-.1,DOOR[2]-.004,DOOR[2]+.004,.0012,face,0,1)
             if HATCH:
                 patch('body:trim',-1.204,-1.196,.80,1.44,.0012,face,1)
-                for z in(-1.5,-1.1,-.7,-.3):box('body:trim',face*.60,top(z)-.005,z,.03,.05,.42,.014)
+                # Roof rails: one bar that follows the roof and dips to meet it at both ends.
+                rail=[-1.72,-1.66]+[-1.66+1.6*i/6 for i in range(1,7)]+[0.0]
+                def roof(z):return next(p[1] for p in (point(z,HIGH+k/200) for k in range(200)) if p[0]<=.60)
+                def bar(i,x,y,n):
+                    z=rail[i];end=i in(0,len(rail)-1);return ((face*(.60+x),roof(z)+(-.02 if end else y),z),(face*n[0],n[1],0))
+                for i in range(len(rail)-1):
+                    for (x0,y0,x1,y1,n) in((-.016,-.02,-.012,.045,(-1,0)),(-.012,.045,.012,.045,(0,1)),(.012,.045,.016,-.02,(1,0))):
+                        quad('body:trim',bar(i,x0,y0,n),bar(i+1,x0,y0,n),bar(i+1,x1,y1,n),bar(i,x1,y1,n))
             else:
                 patch('body:trim',-1.324,-1.316,.86,1.72,.0012,face,1);patch('body:trim',-2.12,-1.32,.955,.972,.002,face,0,1)
                 patch('body:trim',-1.32,-.38,1.722,1.73,.0012,face,0,1)

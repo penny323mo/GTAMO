@@ -110,10 +110,33 @@ export function palm(){
  return f.geometry()
 }
 
+/** A full clump of strap leaves: many narrow blades that rise, fold along the
+ * rib and arch over, dark at the heart where they shade each other. */
+function spider(f:Form,rng:()=>number){
+ const greens=[0x2c4a1c,0x3a5f26,0x4b7030,0x35552a,0x5a7a38]
+ for(let i=0;i<62;i++){
+   const ring=i/62,a=2.39996*i+rng()*.3,u=Math.sin(a),v=Math.cos(a),long=.5+.45*rng(),lean=.35+ring*.95+rng()*.2,wide=.022+.02*rng(),sway=(rng()-.5)*.25,hex=greens[i%5]!
+   const at=(t:number,side:number):V=>{
+     // A blade bends more the further it reaches: integrate the lean in closed form.
+     const r=.03+long*(.34*t*lean+.5*t*t*lean*.8),y=long*(1.25*t-.72*t*t*lean),w=wide*Math.sin(Math.PI*Math.min(1,.12+t*.88))**.6*side,s=sway*t*t
+     return [r*u+v*(w+s),Math.max(.01,y+Math.abs(side)*wide*.45),r*v-u*(w+s)]
+   }
+   for(const side of [-1,1]){
+     let p=at(0,0),q=at(0,side)
+     for(const t of [.25,.5,.75,1]){const k=at(t,side),n=at(t,0);f.quad(p,q,k,n,hex,(side<0?.85:1.08)*(.35+t*.7));p=n;q=k}
+   }
+ }
+ for(let i=0;i<9;i++){
+   const at=(k:number,r:number,y:number):V=>{const a=k*tau/9;return [Math.sin(a)*r*(1+.16*Math.sin(k%9*2.3)),y,Math.cos(a)*r*(1+.16*Math.sin(k%9*2.3))]}
+   f.quad(at(i,.3,.004),at(i+1,.3,.004),at(i+1,.08,.05),at(i,.08,.05),0x33281c,1)
+ }
+ return f.geometry()
+}
 /** Clumps of broad, arching pond leaves. Their centre ribs curl to different
  * lengths and tilt each blade independently, including geometry below the lip. */
-export function understory(){
+export function understory(lush=typeof document!=='undefined'){
  const f=new Form(),rng=random(5515)
+ if(lush)return spider(f,rng)
  for(let i=0;i<24;i++){
    // Every third leaf lies low, so the clump spreads at its foot.
    const low=i%3===1,a=2.39996*i,u=Math.sin(a),v=Math.cos(a),h=(.38+.61*rng())*(low?.34:1),r=(.27+.48*rng())*(low?1.3:1)

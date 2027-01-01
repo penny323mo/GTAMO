@@ -11,6 +11,35 @@ export function readMotions(data:ArrayBuffer):MotionSet{
   return {bones:meta.bones,body:meta.body,hip:meta.hip,clips:new Map(meta.clips.map(c=>[c.id,c])),data:arrays.data as Int16Array}
 }
 
+const nod=new Quaternion(),hold=new Quaternion(),face=new Vector3(),side=new Vector3()
+/** Performers in a studio look at people on a balcony, or at the clock. On a
+ * pavement they look at each other: bring the head of every take to eye level,
+ * and keep three fifths of its nodding. */
+export function levelHeads(set:MotionSet,skip:readonly string[]=[]){
+  const spine=['Hips','Spine','Spine1','Spine2','Neck'].map(n=>set.bones.indexOf(n)),head=set.bones.indexOf('Head')
+  if(head<0||spine.some(j=>j<0))return set
+  const size=3+set.body*4,data=set.data.slice(),level=-.2
+  const read=(at:number,j:number,to:Quaternion)=>{const o=at+3+j*4;return to.set(data[o]!,data[o+1]!,data[o+2]!,data[o+3]!).normalize()}
+  const tilt=(at:number)=>{
+    hold.identity();for(const j of spine)hold.multiply(read(at,j,nod))
+    face.set(0,1,0).applyQuaternion(nod.copy(hold).multiply(read(at,head,q)))
+    return Math.asin(clamp(face.y,-1,1))
+  }
+  for(const c of set.clips.values()){
+    if(skip.includes(c.id))continue
+    const all=Array.from({length:c.frames},(_,i)=>tilt(c.at+i*size)),mid=[...all].sort((a,b)=>a-b)[c.frames>>1]!
+    for(let i=0;i<c.frames;i++){
+      const at=c.at+i*size,now=tilt(at),turn=clamp(level+(all[i]!-mid)*.6,-.45,-.02)-now
+      // hold is the neck in the world: turn the head about the level line through the ears.
+      side.set(-face.z,0,face.x).normalize()
+      nod.setFromAxisAngle(side,turn).multiply(hold).premultiply(hold.clone().invert()).multiply(read(at,head,q)).normalize()
+      const o=at+3+head*4
+      data[o]=Math.round(nod.x*32767);data[o+1]=Math.round(nod.y*32767);data[o+2]=Math.round(nod.z*32767);data[o+3]=Math.round(nod.w*32767)
+    }
+  }
+  return {...set,data}
+}
+
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v))
 const smooth=(t:number)=>t*t*(3-2*t)
 const x=new Vector3(1,0,0),z=new Vector3(0,0,1)

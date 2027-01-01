@@ -112,6 +112,9 @@ export class Rooms{
   }
   /** One room between two uprights of the front, from the glass inwards. */
   add(f:Frame,l:number,r:number,floor:number,ceiling:number,glass:number,depth:number,kind:Room,seed=0){
+    // The pane fills the opening. The room behind keeps off the piers beside it,
+    // whose own sides would otherwise show through its walls as a stipple.
+    const L=l,R=r;l+=.015;r-=.015
     const back=glass+depth,w=r-l,h=ceiling-floor,m=(l+r)/2
     const [x,,z]=f(m,floor,glass),key=Math.floor(x/cellSize)+','+Math.floor(z/cellSize)
     let cell=this.cells.get(key);if(!cell)this.cells.set(key,cell={at:[],uv:[],tone:[],pane:[]})
@@ -138,7 +141,7 @@ export class Rooms{
       this.quad([f(p-.05,floor+.4,g+.2),f(p+.05,floor+.4,g+.2),f(p+x+.09,floor+1.05+.1*(i%3),g+.2+z),f(p+x-.09,floor+1.12+.1*(i%3),g+.2+z)],plain.leaf,.7+.12*(i%3))
     }
     for(let i=-1;i<=1;i++){const a=m+i*w*.2;this.box(f,a-.12,a+.12,ceiling-.62,ceiling-.44,back-1.15,back-.91,plain.lamp)}
-    for(const i of [0,1,2,0,2,3])this.pane.push(...([f(l,floor,glass),f(r,floor,glass),f(r,ceiling,glass),f(l,ceiling,glass)][i]!))
+    for(const i of [0,1,2,0,2,3])this.pane.push(...([f(L,floor,glass),f(R,floor,glass),f(R,ceiling,glass),f(L,ceiling,glass)][i]!))
   }
   build(){
     const map=painted()

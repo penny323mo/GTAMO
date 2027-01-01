@@ -7,7 +7,7 @@ import {Bags,bagOf,measure,type Carrier,type Fit} from './bags.ts'
 import {clothNodes,dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf} from './dye.ts'
 import {stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
-import {FigureGait,PoseFade,readMotions,type MotionSet} from './figure-gait.ts'
+import {FigureGait,PoseFade,levelHeads,readMotions,type MotionSet} from './figure-gait.ts'
 
 export {playable,residentFigure,type FigureId} from './cast.ts'
 import {playable,residentFigure,type FigureId} from './cast.ts'
@@ -66,7 +66,7 @@ class Library{
     return p
   }
   stand(){
-    const p=this.poses??=binary('people-stand.bin').then(b=>this.stances=readMotions(b))
+    const p=this.poses??=binary('people-stand.bin').then(b=>this.stances=levelHeads(readMotions(b),['lean_a','dial_a']))
     p.catch(()=>{this.poses=undefined})
     return p
   }

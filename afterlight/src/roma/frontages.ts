@@ -189,6 +189,18 @@ export function openUp(part:Pick<Part,'o'>,g:BufferGeometry,index:Uint16Array|Ui
   }
   return index instanceof Uint32Array?new Uint32Array(left):new Uint16Array(left)
 }
+/** Pink stone as it stands in the street, not as fresh paint: strong rose tones
+ * lose two fifths of their colour and keep their brightness. */
+export function dusty(c:Uint8Array){
+  const out=c.slice()
+  for(let i=0;i<c.length;i+=4){
+    const r=c[i]!,g=c[i+1]!,b=c[i+2]!
+    if(r<60||g>r*.55||b<g*.8)continue
+    const y=.2126*r+.7152*g+.0722*b
+    for(const [k,v] of [r,g,b].entries())out[i+k]=Math.round(v+(y-v)*.4)
+  }
+  return out
+}
 export type Reach={fine:number;far:number}
 export const phoneReach:Reach={fine:62,far:420},deskReach:Reach={fine:125,far:900}
 
@@ -227,7 +239,8 @@ export class Frontages extends Group{
       const g=new BufferGeometry(),{data,at}=pack!
       g.setAttribute('position',new BufferAttribute(new Int16Array(data,at+part.p,part.n*4),4,false))
       g.setAttribute('normal',new BufferAttribute(new Int8Array(data,at+part.d,part.n*4),4,true))
-      g.setAttribute('color',new BufferAttribute(new Uint8Array(data,at+part.c,part.n*4),4,true))
+      const own=new Uint8Array(data,at+part.c,part.n*4)
+      g.setAttribute('color',new BufferAttribute(rooms&&part.m===0?dusty(own):own,4,true))
       // Housing walls carry metres, glazing one unit per bay and storey.
       if(part.u!==undefined){
         const uv=new Float32Array(data.slice(at+part.u,at+part.u+part.n*8)),[a,b]=part.m===5?[1/23,1/25.6]:part.m===7?[1,1]:[1/8,1/8]

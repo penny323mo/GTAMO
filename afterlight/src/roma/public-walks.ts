@@ -139,6 +139,8 @@ export function createPublicWalks(data:Scenery,kernel?:RoadKernel,orientClaims?:
    colliders.push(...court.colliders)
  }
  const red=finish(brickField,brick(),'藝園 · red pavers')
+ // Trodden and rained on for years: duller and browner than new clay.
+ if(typeof document!=='undefined')(red.material as MeshStandardMaterial).color.setRGB(.62,.8,.86)
  const crossingPaint=finish(stripes,new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.74}),'藝園 · crossings')
  const metal=finish(iron,new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.69,metalness:.254}),'NAPE · public railings')
  const glass=finish(light,new MeshStandardMaterial({vertexColors:true,emissive:0xffdc94,roughness:.42}),'NAPE · garden lights')
