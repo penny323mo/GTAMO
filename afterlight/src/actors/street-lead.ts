@@ -7,6 +7,7 @@ import {FigureGait,PoseFade} from './figure-gait.ts'
 import {buildFigure,dressResidents,openFigures,writeGait,type FigureId} from './figures.ts'
 import {Brace} from './brace.ts'
 import {FigureShift} from './figure-shift.ts'
+import {FigureSwim} from './figure-swim.ts'
 import {FootGround,type Ground} from './foot-ground.ts'
 import {shiftKey} from './figure-stage.ts'
 import type {Shift} from '../sim/stride-shift.ts'
@@ -28,6 +29,7 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
   const fade=new PoseFade(figure.bones.slice(0,motions.body))
   const legs=new Brace(figure.bones)
   const tread=new FootGround(figure)
+  let swim:FigureSwim|undefined
   let action:FigureAction|undefined,shift:FigureShift|undefined,floor:Ground|undefined,passed=0
   library.action().catch(()=>{})
   let last=NaN,look:Look={...baseLook},disposed=false
@@ -45,7 +47,8 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
     fade.apply(walking?'gait':act==='drive'?'drive':'act',cut?0:dt,cut||act==='drive')
     last=state.time
     // Nobody stands who is off the ground, down or in a seat.
-    floor=walking?state.ground:undefined;passed=cut?0:dt
+    if((state.swim||swim)&&library.actions)(swim??=new FigureSwim(library.actions,figure)).apply(cut?1:dt,state.swim,(state.swim?.depth??0)/root.scale.y)
+    floor=walking&&!state.swim?state.ground:undefined;passed=cut?0:dt
     if(!action?.weight)tread.apply(root,floor,passed)
     // His hair would come through the roof: settle lower and further back.
     const low=act==='drive'&&state.vehicle==='car'?1:0
@@ -70,7 +73,7 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
     feet:[rig.joints['foot.L']!,rig.joints['foot.R']!],jointCount:figure.bones.length,
     editing(){},acceptLook(){},finish:'natural' as const,hasFingers:true,partCount:1,
     dress(value:Look){look=value},get look(){return look},visibleCuts:0,
-    reset(){rig.reset();gait.reset();legs.reset();shift?.reset();tread.reset();action?.reset();fade.reset();last=NaN},
+    reset(){rig.reset();gait.reset();legs.reset();shift?.reset();swim?.reset();tread.reset();action?.reset();fade.reset();last=NaN},
     dispose(){
       if(disposed)return
       disposed=true

@@ -10,6 +10,8 @@ import { stage, type Outfit } from './figure-stage.ts'
 
 export type PersonAction = 'idle' | 'walk' | 'run' | 'jump' | 'vault' | 'drive' | 'guard' | 'strike' | 'dodge' | 'counter'
 export type PersonState = MotionInput & {
+  /** In the water: strokes swum and how hard, and metres from the root up to the surface. */
+  swim?:{stroke:number;effort:number;rise?:number;ledge?:number;depth:number}
   vaultSeconds?:number
   vaultSupport?:Readonly<{top:number;rise:number;descend:number;distance:number}>
   action?: PersonAction, vehicle?: VehicleKind, steer?: number, ready?: boolean }

@@ -150,12 +150,22 @@ export function bake(dir,entry){
   const read=reader(src,entry.stand??(calm?20:0),calmer),fps=1/src.dt,[from,to]=entry.cut??[0,src.frames-1]
   const seconds=(to-from)/fps,n=Math.max(2,Math.round(seconds*rate)),frames=[]
   for(let i=0;i<=n;i++)frames.push(read(from+(to-from)*i/n))
+  if(entry.loop){
+    // The last strokes lead into the first: ease them over to what came before the cut.
+    const k=Math.round(entry.loop/fps*rate)
+    for(let i=0;i<=k;i++){
+      const u=i/k,w=u*u*(3-2*u),f=frames[n-k+i],b=read(from-(k-i)/rate*fps)
+      f.turn.forEach((q,j)=>q.slerp(b.turn[j],w))
+      f.hips.lerp(b.hips,w);f.ankle.forEach((v,j)=>v.lerp(b.ankle[j],w));f.wrist.forEach((v,j)=>v.lerp(b.wrist[j],w))
+    }
+  }
   // Heading: the opponent's direction in the studio, or the performer's own.
   let yaw=(entry.aim??0)*Math.PI/180
   const moment=k=>frames[Math.round(((k??from)-from)/fps*rate)]
   if(entry.look){
     const f=moment(entry.face)
-    if(entry.look==='lie'){const p=skeletonPlaces(f.turn,f.hips);yaw=yawOf(f.hips.clone().sub(p[slot.get('Head')]))}
+    if(entry.look==='prone'){const p=skeletonPlaces(f.turn,f.hips);yaw=yawOf(p[slot.get('Head')].clone().sub(f.hips))}
+    else if(entry.look==='lie'){const p=skeletonPlaces(f.turn,f.hips);yaw=yawOf(f.hips.clone().sub(p[slot.get('Head')]))}
     else yaw=yawOf(ahead.clone().applyQuaternion(f.turn[slot.get(entry.look)]))
   }else yaw-=src.forward
   const square=Q().setFromAxisAngle(up,-yaw),origin=frames[Math.round(((entry.origin??from)-from)/fps*rate)].hips.clone();origin.y=0

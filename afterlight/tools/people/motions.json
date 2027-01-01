@@ -268,11 +268,106 @@
    ],
    "spot": true
   },
-  {"use": "Run, plant, go back the way they came", "licence": "CC-BY-3.0", "id": "turnback", "flat": true, "file": "accad/all/Male2_C16_RunTurnAround.bvh", "cut": [26, 84], "aim": 54.55},
-  {"use": "Run, plant, go back the way they came", "licence": "CC-BY-3.0", "id": "turnback_m", "flat": true, "file": "accad/all/Male2_C16_RunTurnAround.bvh", "cut": [26, 84], "aim": 54.55, "mirror": true},
-  {"use": "From a stand into a run", "licence": "CC-BY-3.0", "id": "setoff", "flat": true, "file": "accad/all/Male2_C1_StandToRun.bvh", "cut": [54, 92], "aim": 45.55},
-  {"use": "From a stand into a run", "licence": "CC-BY-3.0", "id": "setoff_m", "flat": true, "file": "accad/all/Male2_C1_StandToRun.bvh", "cut": [54, 92], "aim": 45.55, "mirror": true},
-  {"use": "From a run to a stand", "licence": "CC-BY-3.0", "id": "pullup", "flat": true, "file": "accad/all/Male2_C2_RunToStand.bvh", "cut": [14, 62], "aim": 52},
-  {"use": "From a run to a stand", "licence": "CC-BY-3.0", "id": "pullup_m", "flat": true, "file": "accad/all/Male2_C2_RunToStand.bvh", "cut": [14, 62], "aim": 52, "mirror": true}
+  {
+   "use": "Run, plant, go back the way they came",
+   "licence": "CC-BY-3.0",
+   "id": "turnback",
+   "flat": true,
+   "file": "accad/all/Male2_C16_RunTurnAround.bvh",
+   "cut": [
+    26,
+    84
+   ],
+   "aim": 54.55
+  },
+  {
+   "use": "Run, plant, go back the way they came",
+   "licence": "CC-BY-3.0",
+   "id": "turnback_m",
+   "flat": true,
+   "file": "accad/all/Male2_C16_RunTurnAround.bvh",
+   "cut": [
+    26,
+    84
+   ],
+   "aim": 54.55,
+   "mirror": true
+  },
+  {
+   "use": "From a stand into a run",
+   "licence": "CC-BY-3.0",
+   "id": "setoff",
+   "flat": true,
+   "file": "accad/all/Male2_C1_StandToRun.bvh",
+   "cut": [
+    54,
+    92
+   ],
+   "aim": 45.55
+  },
+  {
+   "use": "From a stand into a run",
+   "licence": "CC-BY-3.0",
+   "id": "setoff_m",
+   "flat": true,
+   "file": "accad/all/Male2_C1_StandToRun.bvh",
+   "cut": [
+    54,
+    92
+   ],
+   "aim": 45.55,
+   "mirror": true
+  },
+  {
+   "use": "From a run to a stand",
+   "licence": "CC-BY-3.0",
+   "id": "pullup",
+   "flat": true,
+   "file": "accad/all/Male2_C2_RunToStand.bvh",
+   "cut": [
+    14,
+    62
+   ],
+   "aim": 52
+  },
+  {
+   "use": "From a run to a stand",
+   "licence": "CC-BY-3.0",
+   "id": "pullup_m",
+   "flat": true,
+   "file": "accad/all/Male2_C2_RunToStand.bvh",
+   "cut": [
+    14,
+    62
+   ],
+   "aim": 52,
+   "mirror": true
+  },
+  {
+   "id": "crawl",
+   "use": "自由泳",
+   "file": "cmu/126_10.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    440,
+    680
+   ],
+   "look": "prone",
+   "loop": 24,
+   "floor": 0
+  },
+  {
+   "id": "breast",
+   "use": "蛙泳同踩水",
+   "file": "cmu/126_03.bvh",
+   "licence": "CMU-NSF-EIA-0196217",
+   "cut": [
+    936,
+    1188
+   ],
+   "look": "prone",
+   "loop": 24,
+   "floor": 0
+  }
  ]
 }

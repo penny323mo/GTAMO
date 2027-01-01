@@ -2,6 +2,8 @@ import {runDown} from './life/knock-over.ts'
 import {pavementLift} from './render/pavement-edge.ts'
 import {shiftKey,stage} from './actors/figure-stage.ts'
 import {stand} from './actors/stand.ts'
+import {Swimmer,draught} from './sim/swim.ts'
+import {WaterMarks} from './render/water-marks.ts'
 import './ui/style.css'
 import './ui/portrait.css'
 import './ui/creator.css'
@@ -756,7 +758,8 @@ class Game {
         this.stride.update(afoot?afoot.push*(this.errand?.hurry?1:.62):Math.min(1,Math.hypot(ctrl.forward,ctrl.right)),tapped,ctrl.down('ShiftLeft','ShiftRight'),dt)
       if(pace===undefined)this.stride.reset()
       if(this.latched!==this.stride.sprinting)document.querySelector('#touch .run')?.classList.toggle('latched',this.latched=this.stride.sprinting)
-      this.player.step({pace,yaw:dash??afoot?.yaw??ctrl.motionYaw,forward:locked?0:dash===undefined?afoot?.push??ctrl.forward:1,right:locked?0:ctrl.right,
+      if(this.swim.wet)this.paddle()
+      else this.player.step({pace,yaw:dash??afoot?.yaw??ctrl.motionYaw,forward:locked?0:dash===undefined?afoot?.push??ctrl.forward:1,right:locked?0:ctrl.right,
         run:dash!==undefined||ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
         pivot:profile.motion==='P',anchor:profile.motion==='T',
         bodyTravel:!!this.brakeRoom&&profile.motion==='V',strideBrake:!!this.brakeRoom&&strideBrake,
@@ -791,7 +794,9 @@ class Game {
     }
     const ground=surface(scene.district,scene.altitude,a.x,a.z,this.drive?a.y:this.player.ground)
     const h=this.waterfront?.motion.settle(a,x,z,ground)??ground
-    if(h.kind==='sea'){
+    if(!lab&&!this.drive&&this.overWater(h,x,z)){
+      // In the air over the water, or in it.
+    }else if(h.kind==='sea'){
       a.x=x;a.z=z
       if(this.drive)this.drive.speed=0
     }else if(this.drive){
@@ -847,6 +852,33 @@ class Game {
     this.age+=dt;this.hour=(this.hour+dt/110)%24
   }
   /** Bring the view round behind a hero who is finding their own way. */
+  private edge=0
+  /** Off the quay: whoever jumps, or keeps walking at it, goes in. */
+  private overWater(h:{kind:string;y:number},x:number,z:number){
+    const p=this.player,s=this.swim
+    if(s.wet)return true
+    if(h.kind!=='sea'){
+      this.edge=0
+      if(s.state==='fall'&&p.y<h.y-.35){p.x=x;p.z=z;return true}
+      if(s.state==='fall'){s.reset();p.ground=h.y;if(p.y<h.y)p.y=h.y}
+      return false
+    }
+    if(this.exiting||this.play?.locked)return false
+    const up=p.action==='jump'||p.action==='vault'
+    this.edge=up?1:this.input.forward||this.input.right?this.edge+dt:0
+    if(s.state!=='fall'&&this.edge<.35)return false
+    if(s.state!=='fall'){s.fall(h.y);this.stride.reset()}
+    p.ground=s.level-draught-.6
+    if(p.y<s.level-draught*.62){
+      const down=Math.max(0,(this.fellFrom-p.y)*3.4)
+      s.enter(p,s.level,down);this.marks.splash(p.x,s.level,p.z,down);this.stroked=0;this.fellFrom=-Infinity
+      if(!this.swam){this.swam=true;notice('推住岸邊或者撳跳，就可以爬返上岸')}
+      const {x:px,y:py,z:pz}=p;p.place(px,pz,py)
+    }else this.fellFrom=Math.max(this.fellFrom,p.y)
+    return true
+  }
+  private fellFrom=-Infinity
+  private swam=false
   private trail(yaw:number){
     const ctrl=this.input
     if(performance.now()-ctrl.lastLook<2500)return 0
@@ -864,6 +896,32 @@ class Game {
     this.life?.crashes.push({x:box.x,y:m.y+.7,z:box.z,nx:-Math.sin(yaw),nz:-Math.cos(yaw),closing:Math.abs(m.speed),kind:'bike',carId:-1,vx:0,vz:0})
   }
   private kerbRise=0
+  readonly swim=new Swimmer()
+  private readonly marks=new WaterMarks()
+  private stroked=0
+  private readonly sea={
+    floor:(x:number,z:number)=>{const s=this.zone!.data,g=surface(s.district,s.altitude,x,z,0);return g.kind==='sea'?g:{kind:g.kind,y:streetGround(x,z)??g.y}},
+    clear:(x:number,y:number,z:number)=>this.physics.isClear(x,y,z),
+    slide:(at:{x:number;y:number;z:number},x:number,z:number)=>this.physics.move(at,{x,y:0,z})
+  }
+  /** One tick in the water instead of on the street. */
+  private paddle(){
+    const ctrl=this.input,p=this.player,s=this.swim,jump=ctrl.take('Space')
+    const fast=ctrl.take('ShiftLeft')||ctrl.take('ShiftRight')
+    const pace=this.stride.update(Math.min(1,Math.hypot(ctrl.forward,ctrl.right)),fast,ctrl.down('ShiftLeft','ShiftRight'),dt)
+    for(const k of ['KeyF','KeyG','KeyC','KeyQ','KeyE','KeyR'])ctrl.take(k)
+    const at={x:p.x,y:p.y,z:p.z,yaw:p.yaw,speed:p.speed}
+    s.step(at,{yaw:ctrl.motionYaw,forward:ctrl.forward,right:ctrl.right,fast:this.stride.sprinting||pace>4,up:jump},this.sea,dt)
+    if(s.state==='dry')p.place(at.x,at.z,at.y)
+    p.x=at.x;p.y=at.y;p.z=at.z;p.yaw=at.yaw;p.speed=at.speed;p.ground=at.y;p.action='idle'
+    // Foam where the hands pull, a wider ring where the legs close.
+    if(s.state==='swim'&&s.stroke-this.stroked>(s.effort>1?.25:.5)){
+      this.stroked=s.stroke
+      const race=s.effort>1,f=.55*Math.min(1,s.effort)
+      this.marks.ring(p.x+Math.sin(p.yaw)*f,s.level,p.z+Math.cos(p.yaw)*f,.25,race?1.1:.9+.3*s.effort,1.5,race?.75:.34)
+      if(race)this.marks.throw(p.x-Math.sin(p.yaw)*.9,s.level,p.z-Math.cos(p.yaw)*.9,5,1.5,.028)
+    }
+  }
   private readonly watch=new BlackWatch()
   private poseWalker=()=>{
     if(this.drive)return
@@ -872,7 +930,9 @@ class Game {
     root.position.set(p.x,p.y+this.kerbRise,p.z);stand(root,this.exiting?p.yaw:this.play?.groundYaw??p.yaw)
     root.userData[shiftKey]=p.shift.now
     if(!lab)stage.ground=this.shoeGround
-    this.hero.pose({time:this.age,speed:p.speed,action:p.action,groundTravel:p.travel,
+    const s=this.swim
+    if(s.wet)root.position.y=p.y
+    this.hero.pose({time:this.age,speed:s.wet?0:p.speed,action:p.action,swim:s.wet?{stroke:s.stroke,effort:s.effort,rise:s.state==='climb'?s.rise:undefined,ledge:s.ledge,depth:s.level-p.y}:undefined,groundTravel:p.travel,
       vaultSeconds:vaultMotion?p.vaultLanding?.seconds:undefined,
       vaultSupport:footVault?p.vaultSupport:undefined,
       reacting:this.play?.encounters.directedYaw!==undefined,ready:this.play?.combatFootwork,ground:p.supportPlane??(lab?undefined:this.zone!.street.footGround),
@@ -983,7 +1043,7 @@ class Game {
     this.converse(camera,elapsed)
     this.pools.own=lab?undefined:this.drive;this.pools.begin(night,this.wet)
     figureLibrary()?.dusk(night)
-    if(!driving)this.pools.person(p,underfoot(this.hero.root.position.y,p.ground,lab),this.hero.feet)
+    if(!driving&&!this.swim.wet)this.pools.person(p,underfoot(this.hero.root.position.y,p.ground,lab),this.hero.feet)
     for(const c of this.cars)this.pools.atBody(c.motor,night>.32)
     if(curb)this.pools.atBody(curb.motor,night>.32)
     this.life?.draw(camera,this.age,night,this.pools)
@@ -997,6 +1057,12 @@ class Game {
     this.buses?.update(camera.position,nightFactor(this.hour),this.wet)
     if(this.star){if(!this.star.parent)this.view.finish?.refresh();this.waterfront?.west.adopt(this.star)}
     this.zone!.update(camera.position,night,this.wet)
+    if(!lab){
+      if(!this.marks.parent)scene.add(this.marks)
+      this.marks.update(Math.min(.1,elapsed),night)
+      // The view stays above the surface.
+      if(this.swim.wet&&camera.position.y<this.swim.level+.45){camera.position.y=this.swim.level+.45;camera.lookAt(this.focus.x,Math.max(this.focus.y,this.swim.level+.25),this.focus.z);camera.updateMatrixWorld()}
+    }
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
     if(!lab&&this.view.ranges)this.view.ranges.solids=this.zone!.obstacles
     const finish=this.view.finish
@@ -1143,7 +1209,7 @@ class Game {
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
     this.story?.dispose();this.guide?.dispose();this.town?.dispose();this.errandBar?.dispose();this.inspection?.();this.play?.dispose();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
     for(const c of this.cars)c.model.dispose()
-    this.zone?.dispose();this.trees.dispose();this.waterfront?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
+    this.zone?.dispose();this.trees.dispose();this.marks.dispose();this.waterfront?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
   }
 }
 
