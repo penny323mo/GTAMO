@@ -11,7 +11,8 @@ import {
 import {KindSheets,kindOf,kindRelief,kinds,oldKind} from './facade-kinds.ts';
 import {emitArcadeRow,emitCrown,pavingMesh,setBack,type SetBack} from './arcade-row.ts';
 import {drain} from '../world/steps.ts';
-import {OldTown,landmarks,senado,senadoSquare} from './old-landmarks.ts';
+import {OldTown,barra,calcada,landmarks,senado,senadoSquare} from './old-landmarks.ts';
+import {barraHill} from './barra-hill.ts';
 import {arcaded} from '../world/arcades.ts';
 import {layArcades} from '../world/arcade-floor.ts';
 import {porches} from './porches.ts';
@@ -458,6 +459,10 @@ export function facadeStyle(source:MappedBuilding,solid:MappedCollider){
   return {civic,color};
 }
 
+/** Down by the inner harbour the houses on pillars are mostly grey tenements of
+ * the sixties with a cage on every window; San Ma Lo itself is older and painted. */
+const worn = (s: MappedCollider) => s.x < -1235 && s.z > -1420;
+
 function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, streets: RoadEdge[], trade = true, varied = false): Parcel {
   const all = around.round(solid,5), roads = beside(solid,streets);
   const roof = solid.points;
@@ -530,8 +535,8 @@ function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, s
   }};
   if (arcade) { lay(roof,'over'); lay(arcade.ring,'behind'); } else lay(roof);
   solid.points = ring;
-  const kind = own?.kind ?? (varied && !civic && solid.height > 7 ? arcade && solid.height < 31 ? oldKind(solid.id) :
-    kindOf(solid.id,solid.height,source.kind==='office') : undefined);
+  const kind = own?.kind ?? (varied && !civic && solid.height > 7 ? arcade && solid.height < 31 && !(worn(solid) && Math.abs(solid.id)%5 > 0) ? oldKind(solid.id) :
+    arcade && worn(solid) ? [2,10,1,14,0][Math.abs(solid.id>>2)%5]! : kindOf(solid.id,solid.height,source.kind==='office') : undefined);
   return {own:own && own.kind===undefined,source,solid,roof,faces,shops,civic,color,deck,support,kind,lower:shops.length>0||!!arcade,arcade};
 }
 
@@ -943,6 +948,15 @@ class FootprintBlock extends Group {
       const square = senadoSquare();
       this.add(square.group); this.ours.push(square.dispose,layArcades([senado.ring],true));
       for (const s of square.solids) this.colliders.push({...s,kind:'column',seed:0,id:senado.key,points:boxRing({...s,kind:'column',seed:0}),base:0,mappedBase:0,height:0.95,heightSource:'estimated'});
+      yield;
+    }
+    if (varied && this.solids.some(s => s.id === 192187333)) {
+      const hill = barraHill(), ground = calcada(barra,.96,-.28,true);
+      this.add(hill.group,ground.floor); this.ours.push(hill.dispose,ground.drop,layArcades([barra],true));
+      const own = {kind:'column' as const,seed:0,id:192187333,mappedBase:0,heightSource:'estimated' as const};
+      for (const b of hill.blocks) this.colliders.push({...own,...b,points:boxRing({...own,...b})});
+      for (const r of hill.rocks) { const b = {...own,x:r.x,z:r.z,width:r.w*.8,depth:r.w*.8,yaw:0}; this.colliders.push({...b,points:boxRing(b),base:r.y-.4,height:r.h*.9+.4}); }
+      const night = this.night; this.night = k => { night?.(k); hill.night(k); };
       yield;
     }
     const paving = parcels.flatMap(p => p.arcade?.paving ?? []);

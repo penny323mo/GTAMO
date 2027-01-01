@@ -85,6 +85,11 @@ export class Walker {
     this.grace=this.buffered=0
     this.vx=this.vy=this.vz=this.speed=this.phase=0;this.vault=undefined;this.action='idle'
   }
+  /** On top of something climbed: the street below stays the floor to fall back to. */
+  mount(x:number,y:number,z:number){
+    const floor=this.lowerGround??this.ground,{yaw}=this
+    this.place(x,z,floor);this.y=y+.02;this.yaw=yaw
+  }
   /** Adopt a kerb or ramp after physics has resolved this frame's XZ, prior
    * to posing the feet. Only a planted person follows a short step down. */
   followGround(y:number){

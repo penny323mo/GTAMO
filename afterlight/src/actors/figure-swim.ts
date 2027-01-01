@@ -44,7 +44,7 @@ export class FigureSwim{
   /** Arms up to the edge as in the glide, then hands and a knee on it, and up. */
   private ashore(s:SwimPose,breast:Clip,depth:number){
     const u=s.rise!,{bones,into,out:after,hip}=this.part,rise=this.set.clips.get('rise_back2')??breast
-    const reach=smooth(clamp(u/.2)),kneel=smooth(clamp((u-.28)/.3)),w=1-smooth(clamp((u-.9)/.1))
+    const reach=smooth(clamp(u/.2)),kneel=smooth(clamp((u-.28)/.3)),w=(1-smooth(clamp((u-.9)/.1)))*smooth(clamp(this.weight*2.2))
     const phase=s.stroke-Math.floor(s.stroke)+(.8-(s.stroke-Math.floor(s.stroke)))*reach
     const at=(91+30*smooth(clamp((u-.56)/.44)))/(rise.frames-1),size=3+this.set.body*4,d=this.set.data
     const k=hip/stature/10000,i=rise.at+Math.round(at*(rise.frames-1))*size

@@ -13,7 +13,7 @@ export type Landmark={name:string;wall:number;trim:number;stone?:number;eave?:nu
   front:Front;
   /** Another front for the wall whose middle lies nearest this place. */
   special?:{near:Point;front:Front}[];
-  tower?:'post'|'bank';sign?:string}
+  tower?:'post'|'bank'|'church'|'sails';sign?:string;temple?:boolean}
 
 const white=0xdcd9cf,granite=0xa09685,iron=0x23302c
 const arched=(w:number,h:number,sill:number,fill:Fill,more:Partial<Opening>={}):Opening=>({shape:'arch',w,h,sill,fill,...more})
@@ -54,6 +54,19 @@ const plaza:Front={pitch:4.2,storeys:[
   {h:5.2,open:arched(2.3,4,.6,'glass',{ring:white,tint:0x26333a})},
   {h:4.6,open:square(1.5,2.6,1,'glass',{frame:white,tint:0x26333a})}],crown:'balustrade'}
 
+const barracks:Front={pitch:3.3,storeys:[
+  {h:4.9,open:arched(1.9,4,.1,'dark',{deep:1.4,ring:white})},
+  {h:4.7,open:arched(1.9,3.5,.45,'dark',{deep:1.4,ring:white,rail:'box'})}],crown:'balustrade'}
+const museum:Front={pitch:4.2,storeys:[
+  {h:4.6,open:square(3,2.7,.8,'glass',{frame:0x3f6d94,tint:0x27465c})},
+  {h:4.4,open:square(3,2.1,1,'glass',{frame:0x3f6d94,tint:0x27465c})}],crown:'plain'}
+const nave:Front={pitch:4.6,storeys:[
+  {h:6.2,open:square(1.5,3.1,1.3,'glass',{frame:white,hood:'gable',tint:0x2b4a5c})},
+  {h:5.8,open:arched(1.6,3.4,1,'glass',{ring:white,tint:0x2b4a5c})}],pilasters:white,crown:'balustrade'}
+const chapel:Front={pitch:4.2,storeys:[
+  {h:6.2,open:square(1.9,4.2,.15,'door',{frame:white,hood:'gable'})},
+  {h:5.8,open:arched(1.7,3.6,.9,'glass',{ring:white,tint:0x2b4a5c})}],pilasters:white,crown:'balustrade',gable:{h:4.8,crest:0x9c7b3a}}
+
 export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [192573674,{name:'市政署大樓',wall:0xdad8d0,trim:granite,stone:granite,eave:11.3,front:senadoWing,special:[{near:[-1063.7,-917.3],front:senadoHall}]}],
   [265433529,{name:'仁慈堂大樓',wall:0xd8d5cb,trim:0xe6e3da,eave:11.8,front:{...mercy,storeys:mercy.storeys.map((s,i)=>({...s,open:square(1.35,i?2.7:2.9,i?1:.4,'shutter',{frame:white,tint:0x2c4a40})}))},
@@ -64,6 +77,10 @@ export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [330368254,{name:'中華商業大廈',wall:0xf0e5c0,trim:0xfbf8ea,eave:21.3,front:plaza}],
   [205784429,{name:'郵政總局',wall:0xa9a69c,trim:0xc2bfb4,stone:0x8b8880,eave:17,front:post,tower:'post'}],
   [427432605,{name:'大西洋銀行',wall:0xe59a86,trim:0xf0c8b4,stone:granite,front:bank,special:[{near:[-975.1,-783],front:bankCorner},{near:[-1005,-807],front:bankCorner}],tower:'bank'}],
+  [192187335,{name:'港務局大樓（摩爾兵營）',wall:0xd6bd88,trim:0xefe8d4,stone:0x8b867c,eave:9.6,front:barracks}],
+  [206824050,{name:'海事博物館',wall:0xd9dad4,trim:0xc4cbcc,stone:0x8f9698,eave:9,front:museum,tower:'sails'}],
+  [279952093,{name:'聖老楞佐堂',wall:0xe9d9a4,trim:0xf1ebd8,stone:0x9d978a,eave:12,front:nave,special:[{near:[-1455.8,-722.2],front:chapel}],tower:'church'}],
+  [192187333,{name:'媽閣廟',wall:0xa9503f,trim:0xe6dcc4,stone:0x8d8a82,eave:4.4,temple:true,front:{pitch:5.4,storeys:[{h:4.4,open:arched(1.5,2.1,1.2,'dark',{deep:.35,ring:0xd9b767,tint:0x3b2a24})}],crown:'plain'}}],
   [397915628,{name:'新中央酒店',wall:0x93d6b6,trim:0xe8f3e6,kind:18,front:bank,sign:'新中央'}],
 ])
 
@@ -71,7 +88,7 @@ type Frame={x:number;z:number;c:number;s:number}
 const shade=(hex:number,k:number)=>{const f=(n:number)=>Math.max(0,Math.min(255,Math.round((hex>>n&255)*k)));return f(16)<<16|f(8)<<8|f(0)}
 const linear=new Float32Array(256).map((_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4})
 /** Triangles in the frame of one wall: u along it, y up, v out into the street. */
-class Stone{
+export class Stone{
   readonly at:number[]=[];readonly normal:number[]=[];readonly color:number[]=[];readonly uv:number[]=[];readonly index:number[]=[]
   f:Frame={x:0,z:0,c:1,s:0}
   face(p:readonly (readonly [number,number,number])[],hex:number,uv?:readonly (readonly [number,number])[]){
@@ -117,7 +134,7 @@ class Stone{
     const m=new Mesh(g,material);m.name=name;m.receiveShadow=true;return m
   }
 }
-const inks=['市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局']
+const inks=['市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣']
 const sheetW=1024,rowH=64
 function letter(){
   const c=document.createElement('canvas');c.width=sheetW;c.height=rowH*inks.length;const g=c.getContext('2d')!;g.clearRect(0,0,c.width,c.height)
@@ -293,6 +310,45 @@ export class OldTown{
     for(let i=0;i<5;i++){const a=-.35+i*.385,b=-.35+(i+1)*.385;turnRing(1.45*Math.cos(a),y+11.3+1.45*Math.sin(a),1.45*Math.max(0,Math.cos(b)),y+11.3+1.45*Math.sin(b),0xcfc8b6)}
     turnRing(.06,y+12.7,.03,y+14.2,0x55514a)
   }
+  /** Two square towers either side of a church front. */
+  private belfries(a:Point,b:Point,y:number,spec:Landmark){
+    const l=Math.hypot(b[0]-a[0],b[1]-a[1]),c=(b[0]-a[0])/l,si=-(b[1]-a[1])/l,t=spec.trim
+    for(const k of [-1,1]){
+      const u=k*(l/2-2.7),x=(a[0]+b[0])/2+u*c-2.7*si,z=(a[1]+b[1])/2-u*si-2.7*c
+      for(let q=0;q<4;q++){
+        const g=q*Math.PI/2;this.use({x,z,c:c*Math.cos(g)-si*Math.sin(g),s:si*Math.cos(g)+c*Math.sin(g)})
+        const s=this.stone,at=this.stone.f,lift=(f:()=>void)=>{this.use({...at,x:x+2.6*at.s,z:z+2.6*at.c});f();this.use(at)}
+        lift(()=>{this.bay(-2.6,2.6,y,y+5.6,{shape:'arch',w:1.7,h:3.7,sill:1,fill:'dark',deep:.8,ring:white,tint:0x3a3630},spec.wall,t,3)})
+        for(const e of [-1,1])s.box(e*2.35,y,.5,5.5,2.55,2.78,t)
+        s.box(0,y+5.5,5.9,.3,0,2.95,t);s.box(0,y+5.8,5.3,.5,0,2.6,t)
+        // A shallow pyramid with a ball on top.
+        s.face([[-2.6,y+6.3,2.6],[2.6,y+6.3,2.6],[0,y+8.1,0]],0xb9a98a);s.box(0,y+7.9,.35,.9,0,.18,t);s.box(0,y+8.9,.09,1,0,.045,0x4b4a44)
+      }
+    }
+  }
+  /** A tiled roof whose eaves turn up towards their ends. */
+  private tiles(u:number,y:number,w:number,d:number,h:number,hex:number,v=0){
+    const s=this.stone,n=10,p=(i:number,j:number)=>{const k=2*i/n-1,up=.75*Math.abs(k)**5;return [u+k*w/2,y+(j===1?h+up*.5:up+(j===0||j===2?0:0)),v+(j===0?d/2:j===1?0:-d/2)] as const}
+    for(let i=0;i<n;i++){
+      s.face([p(i,0),p(i+1,0),p(i+1,1),p(i,1)],i%2?hex:shade(hex,.9));s.face([p(i+1,2),p(i,2),p(i,1),p(i+1,1)],hex)
+      const a=p(i,0),b=p(i+1,0);s.face([[a[0],a[1]-.22,a[2]],[b[0],b[1]-.22,b[2]],b,a],0xc9a45c)
+      const c=p(i,1),e=p(i+1,1);for(const q of [1,-1]){const f=[[c[0],c[1],q*.14+v],[e[0],e[1],q*.14+v],[e[0],e[1]+.38,q*.14+v],[c[0],c[1]+.38,q*.14+v]] as const;s.face(q>0?f:[...f].reverse(),0x3f6f62)}
+    }
+    for(const k of [-1,1]){const g=[[u+k*w/2*.97,y-.3,v+d/2*.9],[u+k*w/2*.97,y-.3,v-d/2*.9],[u+k*w/2*.97,y+h*.98,v]] as const;s.face(k>0?g:[...g].reverse(),0xa9503f);s.face(k>0?[...g].reverse():g,0xa9503f)}
+  }
+  /** The gate, the halls behind it and the banners before it. */
+  private temple(spec:Landmark){
+    const a:Point=[-2175.26,-508.39],b:Point=[-2180.02,-492.21],l=Math.hypot(b[0]-a[0],b[1]-a[1]),c=(b[0]-a[0])/l,si=-(b[1]-a[1])/l,s=this.stone,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2
+    this.use({x,z,c,s:si})
+    s.box(0,0,5.6,5,-.2,.9,0xcfc8b8);s.box(0,0,2.3,3.1,.9,.98,0x8d8a82);s.quad(-.85,.1,.85,2.75,1,0x2a1b17);for(const k of [-1,1])s.quad(k*.45-.36,.15,k*.45+.36,2.7,1.01,0x7c2b22)
+    for(const k of [-1,1]){s.quad(k*1.72-.24,.5,k*1.72+.24,3.3,.93,0xa83228);s.box(k*2.5,0,.5,5,.9,1.08,0x8d8a82);s.box(k*2.2,0,.8,.75,1.5,2.3,0x8d8a82);s.box(k*2.2,.75,.55,.62,1.6,2.2,0xa8a498);s.box(k*2.2,1.3,.42,.45,1.75,2.3,0xb4b0a4)}
+    s.box(0,3.5,2.9,.85,.9,1.03,0x8c2a20);this.text('媽祖閣',0,3.93,.95,1.05,0xe7c25a)
+    this.tiles(0,5,7.4,3.6,1.5,0x3c5a4f,.2)
+    for(const [u,v,w,d,y] of [[-3,-8,12,7.5,5.2],[5,-9,11,7,4.9],[14,-7,10,7,5],[3,-17,14,7,5.6]] as const){s.box(u,4,w-.8,y-4+.3,v-d/2+.5,v+d/2-.5,0xb8604e,true);this.tiles(u,y,w,d,2,0x4a6056,v)}
+    // Triangular banners on leaning poles.
+    for(let i=0;i<7;i++){const u=-7.5+i*2.5+(i>2?1.5:0),v=2.6+i%2*.4,k=i%3===1?0xd9a62e:0xb92f22;s.box(u,0,.07,4.2,v,v+.07,0x7a5a36,true);for(const q of [0,1]){const f=[[u+.05,4.1,v],[u+.05,2.2,v],[u+1.9,2.5,v+.25]] as const;s.face(q?f:[...f].reverse(),k)}}
+    for(const k of [-1,1])for(let i=0;i<3;i++)s.box(k*(4.2+i*1.9),0,1.8,1.05,.9,1.15,0xa19c90,true);void spec
+  }
   /** Curved glass above the bank's old house. */
   private tower(ring:readonly Point[],y0:number,y1:number,spec:Landmark){
     const cx=ring.reduce((n,p)=>n+p[0],0)/ring.length,cz=ring.reduce((n,p)=>n+p[1],0)/ring.length,inner=ring.map(([x,z]):Point=>[cx+(x-cx)*.8,cz+(z-cz)*.84])
@@ -329,6 +385,12 @@ export class OldTown{
     const mid:Point=[ring.reduce((n,p)=>n+p[0],0)/ring.length,ring.reduce((n,p)=>n+p[1],0)/ring.length]
     if(spec.tower==='post')this.clock([-1033.3,-890.6],mid,eave,spec)
     if(spec.tower==='bank')this.tower(ring,eave,height,spec)
+    if(spec.tower==='church')this.belfries([-1465.78,-723.87],[-1445.89,-720.51],eave,spec)
+    if(spec.tower==='sails'){
+      const a:Point=[-2231,-511],b:Point=[-2214,-502.5],l=Math.hypot(b[0]-a[0],b[1]-a[1]);this.use({x:(a[0]+b[0])/2-1,z:(a[1]+b[1])/2+6,c:(b[0]-a[0])/l,s:-(b[1]-a[1])/l})
+      for(const [u,h] of [[-6,5.2],[0,7],[6,5.6]] as const)for(const back of [1,-1]){const p=[[u-2.6,eave,0],[u+2.4,eave,0],[u+1.9,eave+h*.6,0],[u+.9,eave+h,0],[u-1.4,eave+h*.55,0]] as const;this.stone.face(back>0?p:[...p].reverse(),0xe8e8e0)}
+    }
+    if(spec.temple)this.temple(spec)
   }
   group(){
     const g=new Group();g.name='Old public buildings'
@@ -345,14 +407,15 @@ export class OldTown{
 export const senado:{readonly key:number;readonly ring:readonly Point[];readonly fountain:Point}={key:391321516,fountain:[-1027.5,-936.9],ring:[
   [-1062.2,-942.6],[-1055.1,-926],[-1043.2,-898.4],[-1036.2,-882.3],[-1034.6,-886.7],[-1033.7,-890.8],[-1031.1,-894.7],[-1018.4,-899.9],[-1020.2,-922.4],[-1014.9,-931.6],[-1013.7,-932.5],[-995.3,-945.6],[-991.2,-951.6],[-982.6,-953.7],[-962.4,-966.6],[-964.5,-975],[-991.3,-964.7],[-1010.7,-957.3],[-1028,-950.5],[-1036.4,-948],[-1054,-944.8]]}
 const wave=12,bandEvery=3
-let sheet:{map:CanvasTexture;users:number}|undefined
-function waves(){
+const sheets=new Map<boolean,{map:CanvasTexture;users:number}>()
+/** Black waves on white, or the thin dark curves of Largo da Barra on cream. */
+function waves(fine:boolean){
   const w=2048,h=512,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d')!,nx=160,ny=40,q=w/nx
   let s=41;const r=()=>{s=Math.imul(s^(s>>>15),0x2c1b3c6d);s=Math.imul(s^(s>>>12),0x297a2d39);s^=s>>>15;return (s>>>0)/4294967296}
   g.fillStyle='#8b8579';g.fillRect(0,0,w,h)
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-    const u=(i+.5)/nx,v=(j+.5)/ny,a=Math.PI*2*u,t=((v+.26*Math.sin(a))%1+1)%1,dark=Math.abs(t-.5)<.19+.085*Math.sin(a+1.1),k=dark?48+r()*26:190+r()*42
-    g.fillStyle='rgb('+Math.round(k+(dark?1:4))+','+Math.round(k+1)+','+Math.round(k-(dark?-4:12))+')'
+    const u=(i+.5)/nx,v=(j+.5)/ny,a=Math.PI*2*u,t=((v+.26*Math.sin(a))%1+1)%1,dark=fine?Math.abs(t-.5)<.035||Math.abs(t-.62)<.02:Math.abs(t-.5)<.19+.085*Math.sin(a+1.1),k=dark?(fine?92:48)+r()*26:(fine?172:190)+r()*42
+    g.fillStyle='rgb('+Math.round(k+(dark?1:4))+','+Math.round(k+1)+','+Math.round(k-(dark?-4:fine?24:12))+')'
     g.save();g.translate((i+.5)*q,(j+.5)*h/ny);g.rotate((r()-.5)*.5);const m=q*(.78+r()*.15),n=q*(.78+r()*.15);g.fillRect(-m/2,-n/2,m,n);g.restore()
   }
   const t=new CanvasTexture(c);t.name='Calçada waves';t.wrapS=t.wrapT=RepeatWrapping;t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.minFilter=LinearMipmapLinearFilter;return t
@@ -365,14 +428,25 @@ export function inSenado(x:number,z:number,room=0){
   }
   return c||d<room
 }
-/** The waves of black and white stone, the fountain with its globe, and the lotus bed round it. */
-export function senadoSquare(){
-  const at:number[]=[],uv:number[]=[],index:number[]=[],s=new Stone(),[fx,fz]=senado.fountain,du=.397,dv=.918
-  for(const [x,z] of senado.ring){at.push(x,arcadeLevel,z);uv.push((x*du+z*dv)/wave,(x*dv-z*du)/bandEvery)}
-  for(const t of ShapeUtils.triangulateShape(senado.ring.map(p=>new Vector2(p[0],p[1])),[])){
-    const [a,b,c]=t as [number,number,number],A=senado.ring[a]!,B=senado.ring[b]!,C=senado.ring[c]!,up=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0])<0
+/** Before the temple gate, between the museum and the houses. */
+export const barra:readonly Point[]=[[-2175.6,-508.9],[-2180.4,-491.7],[-2183.5,-490],[-2191,-497],[-2211,-509.5],[-2211,-536],[-2198,-550],[-2182,-553],[-2171,-540],[-2164.5,-525],[-2168,-511.5]]
+/** Small stones laid in a pattern over a ring. */
+export function calcada(ring:readonly Point[],du:number,dv:number,fine:boolean){
+  const at:number[]=[],uv:number[]=[],index:number[]=[]
+  for(const [x,z] of ring){at.push(x,arcadeLevel,z);uv.push((x*du+z*dv)/wave,(x*dv-z*du)/bandEvery/(fine?1.8:1))}
+  for(const t of ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p[0],p[1])),[])){
+    const [a,b,c]=t as [number,number,number],A=ring[a]!,B=ring[b]!,C=ring[c]!,up=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0])<0
     index.push(a,up?b:c,up?c:b)
   }
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(at,3));g.setAttribute('uv',new Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();g.computeBoundingSphere()
+  let sheet:{map:CanvasTexture;users:number}|undefined
+  if(typeof document!=='undefined'){sheet=sheets.get(fine)??{map:waves(fine),users:0};sheets.set(fine,sheet);sheet.users++}
+  const floor=new Mesh(g,new MeshStandardMaterial({map:sheet?.map??null,roughness:.8}));floor.name='Calçada waves';floor.receiveShadow=true
+  return {floor,drop(){if(sheet&&!--sheet.users){sheet.map.dispose();sheets.delete(fine)}}}
+}
+/** The waves of black and white stone, the fountain with its globe, and the lotus bed round it. */
+export function senadoSquare(){
+  const s=new Stone(),[fx,fz]=senado.fountain,du=.397,dv=.918
   s.f={x:fx,z:fz,c:1,s:0}
   const ring=(r0:number,y0:number,r1:number,y1:number,hex:number,n=36)=>{for(let i=0;i<n;i++){const a=i*Math.PI*2/n,b=(i+1)*Math.PI*2/n;s.face([[r0*Math.sin(a),y0,r0*Math.cos(a)],[r0*Math.sin(b),y0,r0*Math.cos(b)],[r1*Math.sin(b),y1,r1*Math.cos(b)],[r1*Math.sin(a),y1,r1*Math.cos(a)]],hex)}}
   ring(5.6,0,5.6,.34,0xb98f78);ring(5.6,.34,5.3,.34,0xc9a48c);ring(5.3,.34,3.3,.42,0x3b4a2b)
@@ -390,11 +464,9 @@ export function senadoSquare(){
     for(let i=0;i<32;i++){const q=[p(i,-.05),p(i,.05),p(i+1,.05),p(i+1,-.05)];s.face(q,hex);s.face([...q].reverse(),hex)}}
   hoop(1.25,0,.4,0x3b4543);hoop(1.25,0,1.97,0x3b4543);hoop(1.32,Math.PI/2,0,0x4a5552);hoop(1.45,1.15,.7,0x56625e)
   ring(.16,.84,.12,1.05,0x3b4543,8)
-  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(at,3));g.setAttribute('uv',new Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();g.computeBoundingSphere()
-  const group=new Group();group.name='Senado Square';let map:CanvasTexture|undefined
-  if(typeof document!=='undefined'){sheet??={map:waves(),users:0};sheet.users++;map=sheet.map}
-  const floor=new Mesh(g,new MeshStandardMaterial({map:map??null,roughness:.8}));floor.name='Calçada waves';floor.receiveShadow=true
+  const group=new Group();group.name='Senado Square'
+  const {floor,drop}=calcada(senado.ring,du,dv,false)
   const fountain=s.mesh(new MeshStandardMaterial({vertexColors:true,roughness:.6,side:DoubleSide}),'Senado fountain');fountain.castShadow=true
   group.add(floor,fountain)
-  return {group,solids:[0,1,2].map(i=>({x:fx,z:fz,width:10.4,depth:2.9,yaw:i*Math.PI/3})),dispose(){if(map&&sheet&&!--sheet.users){sheet.map.dispose();sheet=undefined}}}
+  return {group,solids:[0,1,2].map(i=>({x:fx,z:fz,width:10.4,depth:2.9,yaw:i*Math.PI/3})),dispose:drop}
 }

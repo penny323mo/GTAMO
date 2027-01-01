@@ -212,7 +212,27 @@ export class Physics {
     const hit=this.world.castRay(ray,above+.022,true,undefined,undefined,this.person)
     if(!hit||hit.timeOfImpact<above-.001)return
     const box=this.solids.get(hit.collider.handle)
-    if(box?.vault)return (box.base??0)+(box.height??0)
+    if(box&&contactFrontHeight(box)===undefined&&(box.vault||this.everywhere))return (box.base??0)+(box.height??0)
+  }
+  /** People may stand on any flat top they get on to, not just on planters. */
+  everywhere=false
+  /** The edge of a wall within arm's reach, with room to stand on it. */
+  ledgeAhead(from:Vec3,yaw:number,low:number,high:number){
+    const dx=Math.sin(yaw),dz=Math.cos(yaw),start=from.y+high+.3
+    for(const h of [.4,.9,1.5,2]){
+      const face=this.world.castRay(new R.Ray({x:from.x,y:from.y+h,z:from.z},{x:dx,y:0,z:dz}),1.3,true,undefined,undefined,this.person)
+      if(!face)continue
+      for(const on of [.36,.12]){
+        const t=face.timeOfImpact+on,x=from.x+dx*t,z=from.z+dz*t
+        const top=this.world.castRay(new R.Ray({x,y:start,z},{x:0,y:-1,z:0}),high+.3-low,true,undefined,undefined,this.person)
+        if(!top||top.timeOfImpact<.3)continue
+        const y=start-top.timeOfImpact,box=this.solids.get(top.collider.handle)
+        if(!box||contactFrontHeight(box)!==undefined)continue
+        // Room on top, and above the head on the way up.
+        if(this.isClear(x,y+.03,z)&&this.isClear(from.x,Math.max(from.y,y-1.8)+.03,from.z))return {x,y,z,near:face.timeOfImpact}
+      }
+      return
+    }
   }
   railAhead(from:Vec3,yaw:number,speed=0,strideVault=false){
     const ray=new R.Ray({x:from.x,y:from.y+.46,z:from.z},{x:Math.sin(yaw),y:0,z:Math.cos(yaw)})

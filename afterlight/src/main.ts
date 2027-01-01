@@ -3,6 +3,7 @@ import {pavementLift} from './render/pavement-edge.ts'
 import {shiftKey,stage} from './actors/figure-stage.ts'
 import {stand} from './actors/stand.ts'
 import {Swimmer,draught} from './sim/swim.ts'
+import {WallClimb,highest,lowest} from './sim/wall-climb.ts'
 import {WaterMarks} from './render/water-marks.ts'
 import {Marina} from './life/marina.ts'
 import {berths} from './world/berths.ts'
@@ -199,7 +200,7 @@ class Game {
   private braking=false
   serviceMarker=lab?undefined:createServiceMarker(el('routeService'))
   input=new Controls(()=>{this.session?.cancel();if(!this.drive)this.player.stopOnSurfaceChange()})
-  physics=new Physics()
+  physics=Object.assign(new Physics(),{everywhere:!lab})
   private footRoom=new FootClearance(this.physics)
   private brakeRoom=(profile.motion==='V'||strideBrake)&&!lab?new BrakeRoom(this.physics):undefined
   // The walk map ends at the kerb. A carriageway has the road's own height.
@@ -766,7 +767,12 @@ class Game {
       if(pace===undefined)this.stride.reset()
       if(this.latched!==this.stride.sprinting)document.querySelector('#touch .run')?.classList.toggle('latched',this.latched=this.stride.sprinting)
       if(this.marina.helm)this.sail()
-      else if(this.swim.wet)this.paddle()
+      else if(this.swim.wet){this.scaling.reset();this.paddle()}
+      else if(!lab&&(this.scaling.rise!==undefined||jump&&!locked&&!this.play?.props.held&&this.grasp(ctrl))){
+        const p=this.player,at={x:p.x,y:p.y,z:p.z,yaw:p.yaw,speed:0}
+        if(this.scaling.step(at,dt))p.mount(at.x,at.y,at.z)
+        else{p.x=at.x;p.y=at.y;p.z=at.z;p.speed=0;p.action='idle'}
+      }
       else this.player.step({pace,yaw:dash??afoot?.yaw??ctrl.motionYaw,forward:locked?0:dash===undefined?afoot?.push??ctrl.forward:1,right:locked?0:ctrl.right,
         run:dash!==undefined||ctrl.down('ShiftLeft','ShiftRight'),jump:jump&&!locked&&!this.play?.props.held,
         pivot:profile.motion==='P',anchor:profile.motion==='T',
@@ -953,6 +959,17 @@ class Game {
   }
   private kerbRise=0
   readonly swim=new Swimmer()
+  /** Hands on the edge of a wall, if there is one in front to climb. */
+  readonly scaling=new WallClimb()
+  private grasp(ctrl:{forward:number;right:number;motionYaw:number}){
+    const p=this.player,s=Math.hypot(ctrl.forward,ctrl.right)
+    if(p.y>p.ground+.05)return false
+    const yaw=s>.09?ctrl.motionYaw-Math.atan2(ctrl.right,ctrl.forward):p.yaw
+    if(this.physics.railAhead(p,yaw,p.speed))return false
+    const top=this.physics.ledgeAhead(p,yaw,lowest,highest)
+    if(!top)return false
+    this.stride.reset();this.scaling.start(p,yaw,top);return true
+  }
   private readonly marks=new WaterMarks()
   private stroked=0
   private readonly sea={
@@ -989,6 +1006,7 @@ class Game {
     if(!lab)stage.ground=this.shoeGround
     const s=this.swim
     if(s.wet)root.position.y=p.y
+    const up=this.scaling
     const sailing=this.marina.helm
     if(sailing){
       const b=sailing.boat
@@ -996,7 +1014,7 @@ class Game {
       this.hero.pose({time:this.age,speed:0,action:'drive',vehicle:'car',steer:-b.r*.4})
       return
     }
-    this.hero.pose({time:this.age,speed:s.wet?0:p.speed,action:p.action,swim:s.wet?{stroke:s.stroke,effort:s.effort,rise:s.state==='climb'?s.rise:undefined,ledge:s.ledge,depth:s.level-p.y}:undefined,groundTravel:p.travel,
+    this.hero.pose({time:this.age,speed:s.wet?0:p.speed,action:p.action,swim:s.wet?{stroke:s.stroke,effort:s.effort,rise:s.state==='climb'?s.rise:undefined,ledge:s.ledge,depth:s.level-p.y}:up.rise!==undefined?{stroke:.8,effort:0,rise:up.rise,ledge:up.ledge,depth:1.67*root.scale.y}:undefined,groundTravel:p.travel,
       vaultSeconds:vaultMotion?p.vaultLanding?.seconds:undefined,
       vaultSupport:footVault?p.vaultSupport:undefined,
       reacting:this.play?.encounters.directedYaw!==undefined,ready:this.play?.combatFootwork,ground:p.supportPlane??(lab?undefined:this.zone!.street.footGround),
