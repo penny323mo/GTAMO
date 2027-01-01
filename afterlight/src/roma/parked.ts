@@ -5,8 +5,9 @@ import {
 } from 'three'
 import {impactBodies} from '../sim/parking-impact.ts'
 import {accessible,curbTarget,dimensions,heading,variant,type CurbTarget,type CurbRecord} from './curb-access.ts'
-import {parkedSedan,sedanReady,vanReady} from '../actors/sedan.ts'
-import {curbStyle,sedanDrive} from './sedan-drive.ts'
+import {hatchReady,parkedSedan,sedanReady,vanReady} from '../actors/sedan.ts'
+import {sedanDrive} from './sedan-drive.ts'
+import {curbStyle} from './curb-style.ts'
 import {dentedPanels} from './curb-forms.ts'
 import {driveForms} from './curb-prefabs.ts'
 import {driveModel,validPose,type CurbDrive,type CurbPose} from './curb-drive.ts'
@@ -70,8 +71,8 @@ type Ride=CurbRecord & {solid:Obstacle;matrix:Matrix4;paint:Color;bars:Float32Ar
 
 // Store the final instance format once per vehicle pose, rather than
 // converting every visible glyph again when one plate enters the view.
-function plateRows(kind:VehicleKind,seed:number,matrix:Matrix4){
- const bars=strokes(kind,seed,matrix)
+function plateRows(kind:VehicleKind,seed:number,matrix:Matrix4,style:number){
+ const bars=strokes(kind,seed,matrix,style)
  const rows=new Float32Array(bars.length*16)
  for(let i=0;i<bars.length;i++)bars[i].toArray(rows,i*16)
  return rows
@@ -131,6 +132,11 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  const modelled=sedanReady()
  // The people carrier is lower than the box van that stood here before it.
  const tall=(kind:VehicleKind)=>modelled&&kind==='van'?vanReady()?1.93:1.66:dimensions[kind][2]
+ /** The small hatchback is shorter and taller than the saloon. */
+ const sizeOf=(p:ParkedPlacement)=>{
+   const small=modelled&&p.kind==='car'&&!!variant(p)&&hatchReady()
+   return {width:dimensions[p.kind][0],depth:small?4.3:dimensions[p.kind][1],height:small?1.6:tall(p.kind)}
+ }
  const drive=(target:CurbTarget,...rest:[Parameters<typeof driveModel>[3]?,Parameters<typeof driveModel>[4]?])=>
    modelled&&target.kind!=='scooter'?sedanDrive(target,f.ink,marks.geometry):driveModel(target,f,marks.geometry,...rest)
  const prototype=(kind:VehicleKind,style:number,q:Quality)=>{
@@ -165,12 +171,12 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  }
  const rides:Ride[]=placements.map(p=>{
    const {kind,seed,x,z,yaw,y=0}=p
-   const [width,depth]=dimensions[kind],height=tall(kind),palette=colours[kind]
+   const {width,depth,height}=sizeOf(p),palette=colours[kind]
    const solid={x,z,base:y,width,depth,height,yaw}
    root.colliders.push(solid)
    const matrix=new Matrix4().makeRotationY(heading(p)).setPosition(x,y,z)
    const color=p.color??palette[hash(seed^0x279967)%palette.length],paint=new Color(color)
-   const bars=plateRows(kind,seed,matrix)
+   const bars=plateRows(kind,seed,matrix,variant(p))
    const contact=matrix.clone().scale(new Vector3(width*1.47,1,depth*1.18))
    contact.elements[13]=y+.011
    const v=variant(p)
@@ -188,7 +194,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
      r.support=undefined;last=undefined
      r.matrix.makeRotationY(heading(p)).setPosition(b.x,b.base??0,b.z)
      r.contact.copy(r.matrix).multiply(lift).scale(new Vector3(b.width*1.47,1,b.depth*1.18))
-     r.bars=plateRows(p.kind,p.seed,r.matrix)
+     r.bars=plateRows(p.kind,p.seed,r.matrix,variant(p))
      if(r.tier>=0){refresh();refreshInk(true)}
    }})
  }
@@ -243,7 +249,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  root.park=(pose,support)=>{
    if(disposed||!selected||!active||!validPose(pose)||Math.abs(pose.speed??0)>1)return false
    const r=selected,{x,y,z,yaw}=pose,p=r.vehicle
-   const [width,depth]=dimensions[p.kind],height=tall(p.kind)
+   const {width,depth,height}=sizeOf(p)
    const {position,rotation}=active.root
    if(!support&&rotation.order==='YXZ'&&synchronized(pose,position,rotation.y))
      support={pitch:rotation.x,roll:rotation.z,y:position.y}
@@ -266,7 +272,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    // Separate road-normal lift from world height. All LODs and the plate
    // strokes use the exact same rigid transform as the parked paint.
    r.contact.copy(r.matrix).multiply(lift).scale(new Vector3(width*1.47,1,depth*1.18))
-   r.bars=plateRows(p.kind,p.seed,r.matrix)
+   r.bars=plateRows(p.kind,p.seed,r.matrix,variant(p))
    active.dispose();active=undefined;selected=undefined;last=undefined
    root.update(cameraAt,sky,rain)
    return true

@@ -345,6 +345,7 @@ class Game {
         }
         this.play.fleet=new StreetFleet(this.physics,this.player,hero.root,view.scene,this.cars,this.waterfront.roma.parked,refresh)
         this.play.fleet.animateBays=true
+        this.play.fleet.narrowDoor=.4
         this.play.fleet.depot=new DepotFleet(this.waterfront.yards.buses,this.physics,refresh,this.support)
         this.play.fleet.onParking=(seed,motor)=>this.life!.parkCurb(seed,motor)
         this.play.fleet.exitFloor=(motor,point,sweep,reclaim)=>{
@@ -900,7 +901,7 @@ class Game {
     const curb=this.play?.fleet?.curb
     if(curb){
       curb.model.sync(curb.motor,this.braking)
-      curb.model.doorAngle?.(this.exiting?.door??this.boarding?.door??0)
+      curb.model.doorAngle?.(this.exiting?.door??(this.boarding?.door??0)*this.play!.fleet!.doorReach)
       this.support.apply(curb.motor,curb.model.root)
     }
     this.friend?.pose({time:this.age+.7,speed:0,action:'idle'})

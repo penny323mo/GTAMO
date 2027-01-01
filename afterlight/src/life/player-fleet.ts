@@ -23,6 +23,11 @@ export class StreetFleet{
   depot?:DepotFleet
   curb?:{motor:Motor;model:CurbDrive}
   animateBays=false
+  /** With a neighbour close by, the door opens part of the way and the driver slips in
+   * sideways, as in any car park. How far it opens, from 0 to 1; undefined asks for the full swing. */
+  narrowDoor?:number
+  /** How far the door of the car being boarded may open. */
+  doorReach=1
   entryArea?:ExitSpace
   exitArea?:ExitSpace
   private closing?:Motor
@@ -105,9 +110,11 @@ export class StreetFleet{
     const entry=this.animateBays&&(t.kind==='car'||model.seat.userData.hingedSaloon===true)?new ExitSpace(motor,this.walker):undefined
     // Test after taking back the static footprint. A failed reach must
     // restore that exact parking bay without registering a trip.
-    if((entry&&(Math.abs(this.walker.y-motor.y)>=.17||!entry.clearStatics(this.world)||
-        this.cars.some(r=>entry.vehicle(r.motor))||
-        (this.exitFloor&&!Number.isFinite(this.exitFloor(motor,this.walker,entry,t.seed)))))||!motor.enter(this.walker)){
+    const stands=(area?:ExitSpace)=>!this.exitFloor||Number.isFinite(this.exitFloor(motor,this.walker,area,t.seed))
+    const level=Math.abs(this.walker.y-motor.y)<.17
+    const swing=!entry||level&&entry.clearStatics(this.world)&&!this.cars.some(r=>entry.vehicle(r.motor))&&stands(entry)
+    this.doorReach=swing?1:this.narrowDoor??1
+    if(!swing&&!(this.narrowDoor&&level&&stands())||!motor.enter(this.walker)){
       this.parked.park(motor);this.refresh()
       return
     }
@@ -125,6 +132,7 @@ export class StreetFleet{
     const bay=this.animateBays&&!!this.curb&&(this.curb.model.target.kind==='car'||seat?.userData.hingedSaloon===true)&&this.curb.model.seat===seat
     const hinged=!owner&&motor.kind==='car'&&seat?.userData.hingedSaloon===true&&
       this.cars.some(r=>r.motor===motor&&r.model.seat===seat)
+    this.doorReach=1
     const space=bay||hinged?new ExitSpace(motor):undefined
     const at=floor||space?(p:Position)=>{
       const sweep=space?.driver(p)?space:undefined

@@ -1,16 +1,20 @@
 /** The street's cars, cut from one modelled body: aiSim Archer, an invented
  * make from the ASAM OpenMATERIAL 3D examples (MPL-2.0). tools/cars/sedan.py
- * prepares it. The people carrier is our own drawing, tools/cars/van.py. The rig, doors, damage and physics stay those of chassis.ts. */
+ * prepares it. The people carrier and the
+ * small tall hatchback are our own drawings, tools/cars/van.py. The rig, doors, damage and physics stay those of chassis.ts. */
 import {BufferGeometry,Color,DataTexture,Float32BufferAttribute,Uint16BufferAttribute} from 'three'
 import {chrome,rubber,shell,signs,trim,rail,twoDoors,type Chassis} from './chassis.ts'
 import {lettering,registration,type CarStyle} from './car-styles.ts'
 import {Surface,type Point} from './mesh.ts'
 
 type Piece={part:'body'|'door'|'doorl'|'wheel';kind:string;p:Float32Array;n:Float32Array;index:Uint16Array}
-let pack:Piece[][]|undefined,vans:Piece[][]|undefined
-const packOf=(style:CarStyle)=>style==='mpv'&&vans||pack!
+let pack:Piece[][]|undefined,vans:Piece[][]|undefined,hatches:Piece[][]|undefined
+/** A body drawn for this style alone, which needs no reshaping. */
+const ownBody=(style:CarStyle)=>style==='mpv'?vans:style==='hatch'?hatches:undefined
+const packOf=(style:CarStyle)=>ownBody(style)||pack!
 export const sedanReady=()=>!!pack
 export const vanReady=()=>!!vans
+export const hatchReady=()=>!!hatches
 export function readSedan(data:ArrayBuffer){
   twoDoors.on=true;plates.clear()
   return pack=unpack(data)
@@ -18,6 +22,10 @@ export function readSedan(data:ArrayBuffer){
 export function readVan(data:ArrayBuffer){
   plates.clear()
   return vans=unpack(data)
+}
+export function readHatch(data:ArrayBuffer){
+  plates.clear()
+  return hatches=unpack(data)
 }
 function unpack(data:ArrayBuffer){
   const size=new DataView(data).getUint32(0,true)
@@ -32,7 +40,7 @@ function unpack(data:ArrayBuffer){
 /** Without the file the cars built from code take over, so a failed download never stops a game. */
 export async function loadSedan(){
   if(pack)return
-  await Promise.all(([['sedan',readSedan],['van',readVan]] as const).map(async ([name,read])=>{
+  await Promise.all(([['sedan',readSedan],['van',readVan],['hatch',readHatch]] as const).map(async ([name,read])=>{
     try{const r=await fetch('./assets/'+name+'.bin');if(r.ok)read(await r.arrayBuffer())}catch{/* see above */}
   }))
 }
@@ -59,7 +67,7 @@ const bodies={saloon:{belt:.93,line:[[-1.98,.99],[-1.24,1.35],[-1.05,1.43],[-.87
   hatch:{belt:.93,line:[[-2.03,.99],[-1.72,1.3],[-1.5,1.42],[-.9,1.48],[-.5,1.495],[.06,1.475],[.25,1.455],[1.15,.95]]},
   mpv:{belt:.93,line:[[-2.03,1.0],[-1.93,1.35],[-1.8,1.56],[-1.5,1.6],[-.5,1.63],[.06,1.6],[.25,1.57],[1.15,.95]]}} as const
 export function reshape(style:CarStyle,[x,y,z]:Point):Point{
-  if(style==='mpv'&&vans)return [x,y,z]
+  if(ownBody(style))return [x,y,z]
   const b=bodies[style==='taxi'?'saloon':style]
   if(y<=b.belt||z>1.15||z<-2.03)return [x,y,z]
   const from=Math.max(.05,line(roof,z)-b.belt),gain=Math.max(1,(line(b.line,z)-b.belt)/from)

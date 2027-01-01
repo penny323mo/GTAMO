@@ -1,12 +1,13 @@
 import {Matrix4,Vector3} from 'three'
 import {type Loft,hash,seal,alloy,satin} from './parked-geometry.ts'
 import {plateMounts,sedanReady} from '../actors/sedan.ts'
+import {curbStyle} from './curb-style.ts'
 import type {VehicleKind} from './parked.ts'
 
 type Holder={face:number,z:number,y:number,w:number,h:number}
-function mounts(kind:VehicleKind):Holder[]{
+function mounts(kind:VehicleKind,style=0):Holder[]{
  if(kind==='scooter')return [{face:-1,z:-.929,y:.509,w:.17,h:.115}]
- if(sedanReady()){const {front,rear}=plateMounts(kind==='van'?'mpv':'saloon');return [{face:1,z:front+.008,y:.36,w:.46,h:.1},{face:-1,z:rear-.008,y:.55,w:.46,h:.1}]}
+ if(sedanReady()){const {front,rear}=plateMounts(curbStyle(kind,style));return [{face:1,z:front+.008,y:.36,w:.46,h:.1},{face:-1,z:rear-.008,y:.55,w:.46,h:.1}]}
  const van=kind==='van',h=van?2.35:2.31
  return [
    {face:1,z:h+.058,y:van?.469:.493,w:.46,h:.1},
@@ -45,9 +46,9 @@ export function identifier(seed:number){
  const n=String(10000+hash(seed+491)%10000).slice(1)
  return 'M◇-'+n.slice(0,2)+'-'+n.slice(2)
 }
-export function strokes(kind:VehicleKind,seed:number,base:Matrix4){
+export function strokes(kind:VehicleKind,seed:number,base:Matrix4,style=0){
  const chars=identifier(seed),bars:Matrix4[]=[]
- for(const {face,z,y,w} of mounts(kind)){
+ for(const {face,z,y,w} of mounts(kind,style)){
    const row=(text:string,h:number,spacing:number,offset=0)=>{
      const thick=h*.145
      for(let k=0;k<text.length;k++){
