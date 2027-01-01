@@ -115,12 +115,13 @@ export function palm(){
 export function understory(){
  const f=new Form(),rng=random(5515)
  for(let i=0;i<24;i++){
-   const a=2.39996*i,u=Math.sin(a),v=Math.cos(a),h=.38+.61*rng(),r=.27+.48*rng()
+   // Every third leaf lies low, so the clump spreads at its foot.
+   const low=i%3===1,a=2.39996*i,u=Math.sin(a),v=Math.cos(a),h=(.38+.61*rng())*(low?.34:1),r=(.27+.48*rng())*(low?1.3:1)
    const l=.073+.072*rng(),hex=[0x395920,0x4c772b,0x6b8c39,0x789143,0x497038][i%5]
    const droop=.29+rng()*.45,bend=(rng()-.5)*.466,tilt=(rng()-.5)*.16
    const at=(t:number,side:number):V=>{
      const f=Math.sin(t*Math.PI)**.73,w=(.009+l*f)*side
-     const s=r*(.61*t*t+.39*t),y=h*(1.52*t-droop*t*t)+f*.16-.027
+     const s=.05+r*(.42*t*t+.58*t),y=h*(1.52*t-droop*t*t)+f*.16-.027
      return [s*u+v*(t*t*bend+w),y-.066*f*Math.abs(side)+f*side*tilt,s*v-u*(t*t*bend+w)]
    }
    for(const side of [-1,1]){
@@ -131,6 +132,11 @@ export function understory(){
        p=n;q=k
      }
    }
+ }
+ // Turned earth about the stems.
+ for(let i=0;i<9;i++){
+   const at=(k:number,r:number,y:number):V=>{const a=k*tau/9;return [Math.sin(a)*r*(1+.16*Math.sin(k%9*2.3)),y,Math.cos(a)*r*(1+.16*Math.sin(k%9*2.3))]}
+   f.quad(at(i,.36,.004),at(i+1,.36,.004),at(i+1,.09,.075),at(i,.09,.075),0x4a3a28,1)
  }
  return f.geometry()
 }

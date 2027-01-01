@@ -41,6 +41,14 @@ export function roadMarks(r:Road,clear:(i:number)=>[number,number]):Mark[]{
       if(random()<.55)put('grate',l+3,(random()<.5?-1:1)*(r.width/2-.27),.36,.62)
       next+=7+random()*13
     }
+    // Whole lanes dug up and laid again, a shade off the rest, with a sealed edge.
+    const fresh=rand(r.id^i*0x9e37)
+    if(len>26&&r.width/lanes>2.6)for(let l=6+fresh()*16;l<len-12;l+=26+fresh()*44){
+      const k=Math.floor(fresh()*lanes),long=Math.min(7+fresh()*15,len-l-5),n=fresh()<.62?0:fresh()<.6?1:2
+      put(`patch${n as 0|1|2}`,l+long/2,(k+.5)*lane-r.width/2,lane-.24,long)
+    }
+    // Drains down both gutters at the spacing they really have.
+    for(let l=9+fresh()*6;l<len-6;l+=17+fresh()*6)for(const side of r.oneway&&r.width<5?[1]:[-1,1])put('grate',l,side*(r.width/2-.27),.36,.62)
     travelled+=len
   }
   return marks
@@ -82,6 +90,13 @@ export function laneArrows(r:Road,roads:Iterable<Road>):Mark[]{
 /** Whether a mark keeps off other paint. */
 export const clearOf=(m:Mark,others:readonly Mark[])=>others.every(o=>Math.hypot(m.x-o.x,m.z-o.z)>(m.along+o.along)/2+.3||
   Math.abs((m.x-o.x)*Math.cos(o.yaw)-(m.z-o.z)*Math.sin(o.yaw))>(m.across+o.across)/2)
+/** Two mapped ways often lie half across each other. A drain needs a real kerb
+ * beside it, and a relaid lane must not run out into the other way. */
+export function atKerb(m:Mark,other:(x:number,z:number)=>boolean){
+  if(m.cell!=='grate'&&!(m.cell.startsWith('patch')&&m.along>6))return true
+  const s=Math.sin(m.yaw),k=Math.cos(m.yaw),w=m.cell==='grate'?.6:m.across/2,d=m.along/2
+  return ![[-w,-d],[w,-d],[-w,0],[w,0],[-w,d],[w,d]].some(([a,l])=>other(m.x-a!*k+l!*s,m.z+a!*s+l!*k))
+}
 /** Yellow zigzag along the kerb where buses pull in. */
 export const busBays=(stops:readonly Mark[]):Mark[]=>stops.filter(m=>m.cell==='bus').flatMap(m=>[8,11.4,14.8].map(d=>({...m,cell:'zigzag' as const,
   x:m.x+Math.sin(m.yaw)*d,z:m.z+Math.cos(m.yaw)*d,across:2.3,along:3.4})))
@@ -128,7 +143,7 @@ function paint(){
   for(const [n,name] of (['lane0','lane1','lane2'] as const).entries())area(name,(w,h)=>{
     // Smooth bands across the lane. Nothing touches the ends, so tiles always join.
     const g=c.createLinearGradient(0,0,w,0)
-    for(const [t,a] of [[0,0],[.1,.03],[.2,.19],[.3,.23],[.4,.06],[.5,.25],[.6,.06],[.7,.23],[.8,.19],[.9,.03],[1,0]])g.addColorStop(t,`rgba(24,23,22,${a})`)
+    for(const [t,a] of [[0,0],[.08,.04],[.18,.30],[.29,.36],[.4,.09],[.5,.33],[.6,.09],[.71,.36],[.82,.30],[.92,.04],[1,0]])g.addColorStop(t,`rgba(24,23,22,${a})`)
     c.fillStyle=g;c.fillRect(0,0,w,h)
     for(let i=0;i<26;i++)blot(w*(.42+r()*.16),30+r()*(h-60),3+r()*9,'12,11,10',.1+r()*.22)
     for(let i=0;i<16;i++)blot(r()*w,50+r()*(h-100),18+r()*34,i%2?'150,146,138':'20,20,20',.05+r()*.09)
@@ -207,6 +222,16 @@ export class RoadWear{
     const s=Math.sin(m.yaw),k=Math.cos(m.yaw),y=painted.has(m.cell)?.0045:m.cell.startsWith('patch')||m.cell.startsWith('crack')?-.004:.001
     const at=(a:number,l:number)=>{const x=m.x-a*k+l*s,z=m.z+a*s+l*k;return [x,y+height(x,z),z]}
     const w=m.across/2,d=m.along/2
+    if(m.cell.startsWith('patch')&&m.along>6){
+      // A lane laid again: both ends and both sides keep a thin seal.
+      const cut=(half:number,rim:number)=>[-half,-half+rim,half-rim,half],a=cut(w,.16),l=cut(d,.22),u=[0,.1,.9,1],v=[0,.07,.93,1]
+      for(let i=1;i<4;i++)for(let j=1;j<4;j++){
+        const n=j===2?Math.max(1,Math.round((l[2]!-l[1]!)/3)):1
+        for(let q=0;q<n;q++){const p0=l[j-1]!+(l[j]!-l[j-1]!)*q/n,p1=l[j-1]!+(l[j]!-l[j-1]!)*(q+1)/n
+          this.quad(m.cell,[at(a[i-1]!,p0),at(a[i]!,p0),at(a[i]!,p1),at(a[i-1]!,p1)],v[j-1],v[j],[1,1],false,u[i-1],u[i])}
+      }
+      return
+    }
     if(m.cell.startsWith('patch')&&m.across>3){
       // A trench right across the street: keep its two sealed ends as they are
       // and repeat the middle, or the edge is smeared over half a metre.

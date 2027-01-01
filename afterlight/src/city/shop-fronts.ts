@@ -1,6 +1,6 @@
 import {condenser,type Batch,type BuildingCollider,type BuildingPlacement,type Detail} from './architecture.ts'
 import {boards,type ShopAnchor,type SignFaces} from './shop-signs.ts'
-import {backs,tiles,wallOf,type StockFaces,type Tile} from './shop-stock.ts'
+import {backs,th,tiles,tw,wallOf,type StockFaces,type Tile} from './shop-stock.ts'
 import type {Shop,Trade} from './trades.ts'
 
 const recess=2.75,lower=4.25,head=2.62
@@ -65,6 +65,13 @@ export function emitFront(p:BuildingPlacement&{shop:Shop},b:Batch,detail:Detail,
         stock.front(p,L+(k+.5)*bw,1.05+((seed>>>i)%3)*.16,glass-.035,wide,h,t)
       }
     }
+    if(!shut&&!arcade&&stocked(shop.trade)){
+      const from=islandOf(shop.trade,wall)
+      for(const [i,x] of islands(L,R,doorX).entries()){
+        const slip=(seed>>>i*2)%4*.12*tw,t:Tile=[from[0]+slip,from[1],from[2],from[3]],front=(inner+glass)/2+.36
+        stock.front(p,x,floor+.1,front,1.06,1.26,t)
+      }
+    }
     if(gate){
       const gx=side*(w/2-.2-gate/2),gz=arcade?inner+.62:front-.34
       stock.outside.front(p,gx,.12,gz,gate-.16,2.3,tiles.gate);stock.outside.front(p,gx,2.46,gz+.02,gate-.16,.42,tiles.vent)
@@ -72,7 +79,7 @@ export function emitFront(p:BuildingPlacement&{shop:Shop},b:Batch,detail:Detail,
     }
     if(open&&!shut){
       // Goods set out on the step, tilted towards the pavement.
-      const t=shop.trade==='fruit'||shop.trade==='flowers'?tiles.fruit:tiles.boxes,n=Math.max(1,Math.round(W/2.6)),k=(W-1.3)/n
+      const t:Tile=shop.trade==='flowers'?[wall[0]+tw*.04,wall[1]+th*.68,tw*.4,th*.32]:shop.trade==='fruit'?tiles.fruit:tiles.boxes,n=Math.max(1,Math.round(W/2.6)),k=(W-1.3)/n
       for(let i=0;i<n;i++){const x=L+(i+.5)*k,h=k*.46;stock.quad(p,[[x-h,.52,front+.02],[x+h,.52,front+.02],[x+h,.98,front-.78],[x-h,.98,front-.78]],t)}
     }
   }
@@ -137,6 +144,18 @@ function awning(b:Batch,cx:number,W:number,z:number,color:number){
   for(let i=0;i<n;i++){const x=cx+(i+.5-n/2)*W/n,t=i%2?color:0xefe8d6
     b.box(x,2.83,z+.72,W/n+.004,.04,1.32,t,'masonry',0,.3);b.box(x,2.56,z+1.34,W/n+.004,.2,.03,t)}
 }
+/** Trades with free-standing shelves in the middle of the floor. */
+const stocked=(t:Trade)=>!food.has(t)&&!counterTrades.has(t)&&t!=='salon'&&t!=='clothes'
+function islands(L:number,R:number,doorX:number){
+  const n=Math.max(1,Math.floor((R-L)/2.1)),out:number[]=[]
+  for(let i=0;i<n;i++){const x=L+(i+.5)*(R-L)/n;if(Math.abs(x-doorX)>=.85)out.push(x)}
+  return out
+}
+/** A piece of the shop's own wall, as wide and high as the shelves standing in front of it. */
+function islandOf(trade:Trade,[x,y]:Tile):Tile{
+  const w=.19*tw,h=.42*th
+  return trade==='flowers'?[x+tw*.02,y+th*.57,w,h]:trade==='electric'?[x+tw*.02,y+th*.60,w*1.3,h*.95]:trade==='fruit'?[x+tw*.02,y+th*.56,w,h]:trade==='hardware'?[x+tw*.51,y+th*.5,w*.7,h]:[x+tw*.02,y+th*.45,w,h]
+}
 function furnish(b:Batch,trade:Trade,L:number,R:number,inner:number,glass:number,doorX:number,seed:number,look:Look){
   const W=R-L,mid=(inner+glass)/2,y=.17
   if(food.has(trade)){
@@ -171,11 +190,9 @@ function furnish(b:Batch,trade:Trade,L:number,R:number,inner:number,glass:number
     return
   }
   // Island shelving that leaves the way in clear.
-  for(let i=0,n=Math.max(1,Math.floor(W/2.1));i<n;i++){
-    const x=L+(i+.5)*W/n;if(Math.abs(x-doorX)<.85)continue
-    b.box(x,y+.68,mid+.1,1.05,1.36,.1,0xd5d8d5);b.box(x,y+.08,mid+.1,1.1,.16,.56,0xb9bfbd)
-    for(let k=0;k<3;k++){b.box(x,y+.5+k*.4,mid+.1,1.1,.03,.5,0xe4e6e3,'iron')
-      for(let j=0;j<6;j++)b.box(x-.44+j*.176,y+.29+k*.4+.05*((seed>>>(j+k))%2),mid+.27,.14,.2+.08*((seed>>>(j+k))%3)*.5,.14,[0xd8332e,0xf1b51d,0x2c7fc4,0x2f9e5b,0xf4efe2,0xe8743b,0x7a4aa0][(seed+j*3+k*5)%7]!)}
+  for(const x of islands(L,R,doorX)){
+    b.box(x,y+.68,mid+.1,1.14,1.36,.48,0xb7ab95);b.box(x,y+1.38,mid+.1,1.18,.04,.54,0xd8d2c4)
+    b.box(x,y+.05,mid+.1,1.18,.1,.54,0x6f6a62)
   }
 }
 

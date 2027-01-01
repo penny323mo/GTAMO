@@ -9,7 +9,7 @@ import {roundCorners,type KerbRun} from './kerb-corners.ts'
 import {wallShade} from './wall-shade.ts'
 import {edging,lawnEdge} from './lawn-edge.ts'
 import {Tufts} from './tufts.ts'
-import {RoadWear,busBays,busStopMarks,clearOf,laneArrows,roadMarks,type Mark} from './road-wear.ts'
+import {RoadWear,atKerb,busBays,busStopMarks,clearOf,laneArrows,roadMarks,type Mark} from './road-wear.ts'
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
 import {createFrancisco} from '../roma/francisco-viaduct.ts'
@@ -175,7 +175,7 @@ export class Avenue extends Group {
         for(const m of roadMarks(r,i=>{
           const len=distance(r.points[i-1],r.points[i]),busy=(id:number)=>(junctions.get(id)??0)>1||crossing.has(id)?6.5:0
           return [busy(r.nodes[i-1]),len-busy(r.nodes[i])]
-        }))this.wear.mark(m)
+        }))if(atKerb(m,(x,z)=>ways.covers(x,z,r)))this.wear.mark(m)
       }
       const joint=(m:Mark)=>city.some(r=>r.nodes.some((id,i)=>(junctions.get(id)??0)>2&&distance(r.points[i],[m.x,m.z])<9))
       const words=busStopMarks(d.stops,city),bus=[...words,...busBays(words).filter(m=>!joint(m))]

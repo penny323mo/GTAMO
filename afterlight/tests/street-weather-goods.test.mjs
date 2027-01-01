@@ -37,3 +37,8 @@ test('the release seal accepts every file in the public assets',()=>{
  const seal=readFileSync(new URL('../tools/seal.mjs',import.meta.url),'utf8'),[,body]=seal.match(/if\(!\/(.+)\/\.test\(name\)\)/),rule=new RegExp(body)
  for(const f of readdirSync(new URL('../public/assets/',import.meta.url)))if(!f.startsWith('.'))assert.match('assets/'+f,rule)
 })
+test('flower and fruit trays show a part inside their own wall',()=>{
+ const calls=[],sheet={width:2736,height:1368},[u,v,a,b]=goodsAt('fruit')
+ drawGoods({drawImage:(...x)=>calls.push(x)},sheet,'fruit',0,0,256,128,[.02,.58,.5,.41])
+ const [,x,y,w,h]=calls[0];assert.ok(x>u*2736&&x+w<(u+a)*2736&&y>(v+b/2)*1368&&y+h<(v+b)*1368,calls[0].slice(1).join())
+})

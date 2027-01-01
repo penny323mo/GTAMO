@@ -1,5 +1,6 @@
 import {unlike} from '../actors/cast.ts'
 import {separation} from '../sim/parking-impact.ts'
+import {partCompany} from './shoulders.ts'
 import {frontage,leaning,posts,promenades,type Post} from './standing.ts'
 import {displace,recoverable,rejoin,slide,type Knock} from './crash.ts'
 import type {ExitSpace} from './exit-space.ts'
@@ -1125,6 +1126,18 @@ export class Resident implements Pose {
     this.give=clamp(this.give+side-(drift-this.drift),-1.3,1.3);this.drift=drift
     this.place()
   }
+  /** A side step to let somebody have their own place, feet moving. */
+  yieldGround(dx:number,dz:number,dt:number){
+    if(this.plan.kind!=='walk'||this.perch||this.fear>0||!this.open)return false
+    const d=Math.hypot(dx,dz)||1
+    if(!this.open(this.x+dx+dx/d*.22,this.z+dz+dz/d*.22))return false
+    const x=this.x,z=this.z
+    this.shove(dx,dz)
+    const went=Math.hypot(this.x-x,this.z-z)
+    if(went<d*.3)return false
+    if(this.speed<.06&&went/dt>.25){this.speed=went/dt;this.action='walk'}
+    return true
+  }
   private gaze?:Position
   private gazing=0
   /** Stop and look at what is happening over there. */
@@ -1581,6 +1594,7 @@ export class Traffic {
   readonly signals:TrafficSignal[]=[]
   readonly stops:ShuttleStop[]=[]
   readonly people:Resident[]=[]
+  private parting?:(id:number)=>boolean
   /** Set while there is a fight in the road. */
   cordon?:Cordon
   private residents:Resident[]=[]
@@ -2470,6 +2484,7 @@ export class Traffic {
         else person.advance(dt/n,this.time,player,this.cars,this.actors,this.parked)
         if(person.visible)this.people.push(person)
       }
+      if(this.room.standing)partCompany(this.residents,dt/n,this.parting??=id=>!!this.encounters?.holds(id))
       if(this.openAt){
         this.bodies.length=0
         for(const p of this.people)if(this.actors.includes(p)||this.encounters?.holds(p.id))this.bodies.push(p)

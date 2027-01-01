@@ -5,7 +5,8 @@ import {BufferGeometry,CanvasTexture,DoubleSide,Float32BufferAttribute,Mesh,Mesh
 import type {Trade} from './trades.ts'
 import {drawGoods,withGoods,type Goods} from './goods-picture.ts'
 
-const W=2048,H=2048,tw=512,th=256
+const W=2048,H=2048
+export const tw=512,th=256
 export type Tile=readonly [x:number,y:number,w:number,h:number]
 const order:Trade[]=['cafe','noodles','pharmacy','grocer','bakery','books','clothes','shoes','electric','phones',
   'hardware','property','salon','flowers','optician','pawn','fruit','tea','toys','laundry']
@@ -245,7 +246,8 @@ function sheet(){
     const c=canvas.getContext('2d');if(!c)return
     order.forEach((t,i)=>small(c,[(i%4)*tw,(i>>2)*th,tw,th],c=>paint[t](c,dice(i+5))));extras(c);backs.forEach((t,i)=>small(c,t,(c,w,h)=>walls[i]!(c,dice(i+61),w,h)))
     shared=new CanvasTexture(canvas);shared.colorSpace=SRGBColorSpace;shared.anisotropy=4;shared.name='Painted shop stock'
-    const t=shared;forget=withGoods(s=>{order.forEach((k,i)=>{const g=modelled[k];if(g)drawGoods(c,s,g,(i%4)*tw,(i>>2)*th,tw,th)});t.needsUpdate=true})
+    const t=shared;forget=withGoods(s=>{order.forEach((k,i)=>{const g=modelled[k];if(g)drawGoods(c,s,g,(i%4)*tw,(i>>2)*th,tw,th)});
+      drawGoods(c,s,'fruit',...tiles.fruit,[.02,.58,.5,.41]);drawGoods(c,s,'grocer',...tiles.boxes,[.34,.34,.32,.32]);t.needsUpdate=true})
   }
   users++
   return shared

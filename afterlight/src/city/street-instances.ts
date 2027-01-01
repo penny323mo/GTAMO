@@ -79,6 +79,12 @@ export class StreetInstances extends Group {
       const m=matrix.elements;
       m[0]*=t.w;m[2]*=t.w;m[5]=t.h;m[8]*=t.d;m[10]*=t.d;
     }
+    if(align) {
+      // Low, and lying with the fall of the pavement rather than level.
+      const m=matrix.elements,c=Math.cos(t.at.yaw)*.5,s=Math.sin(t.at.yaw)*.5,{x,z}=t.at,up=(a:number,b:number)=>pavementLift(x+a,z+b);
+      const rise=(a:number,b:number)=>{const p=up(a,b),q=up(-a,-b);return p>0&&q>0?p-q:0;};
+      m[5]=.5;m[1]=rise(c,-s);m[9]=rise(s,c);
+    }
     if(t.down){
       const f=Math.min(1,(performance.now()-t.down.since)/520);
       matrix.premultiply(tilt.makeRotationAxis(axis.set(Math.cos(t.down.yaw),0,-Math.sin(t.down.yaw)),1.53*f*f));

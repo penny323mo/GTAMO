@@ -17,7 +17,7 @@ export function withGoods(use:(s:ImageBitmap)=>void){
   if(sheet)use(sheet);else waiting.add(use)
   return ()=>{waiting.delete(use)}
 }
-export function drawGoods(c:CanvasRenderingContext2D,s:ImageBitmap,g:Goods,x:number,y:number,w:number,h:number){
-  const [u,v,a,b]=goodsAt(g)
+export function drawGoods(c:CanvasRenderingContext2D,s:ImageBitmap,g:Goods,x:number,y:number,w:number,h:number,part:readonly [number,number,number,number]=[0,0,1,1]){
+  const at=goodsAt(g),u=at[0]+part[0]*at[2],v=at[1]+part[1]*at[3],a=at[2]*part[2],b=at[3]*part[3]
   c.drawImage(s,u*s.width+1,v*s.height+1,a*s.width-2,b*s.height-2,x,y,w,h)
 }

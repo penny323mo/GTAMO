@@ -167,9 +167,20 @@ for lod in(0,1,2):
         patch(side+':trim',-.365,.85,.52,.60,.012,face,0,1);patch('body:trim',1.74,2.2,.42,.50,.01,face,0,1)
         patch('body:trim',-.93,.96,.28,.355,.006,face,0,1)
         # Mirrors on short arms.
-        box(side+':trim',face*.93,1.12,.76,.12,.035,.05,.012);box(side+':trim',face*1.0,1.17,.76,.13,.22,.085,.03)
-        if lod<2:
-            quad(side+':chrome',*[((face*(1.0+a*.052),1.17+b*.09,.716),(0,0,-1)) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))])
+        box(side+':trim',face*.93,1.12,.76,.12,.035,.05,.012);
+        # A rounded shell, its open end to the rear with the glass just inside.
+        m,k=[(20,5),(12,3),(6,1)][lod];hx,hy,deep=.076,.104,.105
+        def shell(i,j):
+            a=2*math.pi*i/m;t=j/k;f=(1-t**2.2)**.5 if t<1 else 0;e=2/3.4
+            c,s=math.cos(a),math.sin(a);X=math.copysign(abs(c)**e,c);Y=math.copysign(abs(s)**e,s)
+            n=(face*c*(1-t*.8),s*(1-t*.8),.15+t);l=math.sqrt(sum(q*q for q in n))
+            return ((face*(1.0+X*hx*f),1.17+Y*hy*f,.722+deep*t),tuple(q/l for q in n))
+        def rim(i,f,z):
+            p=shell(i,0)[0];return ((face*1.0+(p[0]-face*1.0)*f,1.17+(p[1]-1.17)*f,z),(0,0,-1))
+        for i in range(m):
+            for j in range(k):quad(side+':trim',shell(i,j),shell(i+1,j),shell(i+1,j+1),shell(i,j+1))
+            quad(side+':trim',rim(i,1,.722),rim(i+1,1,.722),rim(i+1,.9,.728),rim(i,.9,.728))
+            put(side+':chrome',[(rim(i,.9,.728),rim(i+1,.9,.728),((face*1.0,1.17,.728),(0,0,-1)))] if face<0 else [(rim(i+1,.9,.728),rim(i,.9,.728),((face*1.0,1.17,.728),(0,0,-1)))])
         # Arch lips and wells.
         for cz in(1.35,-1.304):
             m=[14,8,5][lod];arc=[]
