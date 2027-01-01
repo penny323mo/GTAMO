@@ -14,7 +14,7 @@ function inside(p:readonly Point[],x:number,z:number){
 /** Old public buildings, as tall as their drawn walls. Round Lilau the survey counted the hill under the houses as part of them, so
  * that two storeys stood as high as eight. Storeys as the photographs show them. */
 const storeyed:Record<number,number>={659329411:8.5,761767138:7.9,761767139:7.9,761767146:9.4,761767148:13.1,761767149:3.1,761767153:10.7,848078997:9.3,848078996:6.5,848078999:7.7,
-  192573674:11.6,265433529:12.1,391321516:15,391321519:15,205784527:15,330368254:21.6,205784429:17.3,192187335:9.9,279952093:12.3,319660137:12.6,543839830:8.6,192183185:19.2,205784451:9.6,46510080:9,389129453:9.7,389129455:8.5,279957436:13.1,192573688:13,330368426:12,657637979:9.4,330368587:9.2}
+  192573674:11.6,265433529:12.1,391321516:15,391321519:15,205784527:15,330368254:21.6,205784429:17.3,192187335:9.9,279952093:12.3,319660137:12.6,543839830:8.6,192183185:19.2,205784451:9.6,46510080:9,306158878:10.6,138665744:11,173864406:4,389129453:9.7,389129455:8.5,279957436:13.1,192573688:13,330368426:12,657637979:9.4,330368587:9.2}
 /** The survey gives stations, canopies and customs halls that stand over a
  * street no height of their base, so they were walls across the road. Put them
  * up on legs. Returns the ones that were raised. */
@@ -27,6 +27,10 @@ export function raiseHalls(data:{roads:readonly Road[];buildings:Building[]}){
     // The museum stands on the top of the fort.
     if(b.id===319660138){b.base=9.1;b.height=14.3}
     // Nothing stands behind the front of St Paul's and one walks through its doors: of its plan only the pier at the left is kept.
+    // The old gate is an arch to walk through: only a core inside one pier stays on the plan.
+    if(b.id===173864406)b.points=[[-4.4,-.5],[-4.4,.5],[-3.4,.5],[-3.4,-.5]].map(([u,v])=>[788.63+u!*.715-v!*.7,-2860.25+u!*.7+v!*.715] as Point)
+    // The porches on the corners of the Red Market.
+    if(b.id===306158878)b.points=[[-40.28,-1943.74],[-37.8,-1949.85],[-46.74,-1967.65],[-53.74,-1970.59],[-100.12,-1955.74],[-102.66,-1949.73],[-93.15,-1930.59],[-86.21,-1927.75]]
     if(b.id===192183185)b.points=[[-10.6,-1.5],[-10.6,-.8],[-9.4,-.8],[-9.4,-1.5]].map(([u,v])=>[-778+u!*.9285-v!*.3714,-1286+u!*.3714+v!*.9285] as Point)
     // A round gate leads from one court of the Mandarin's House to the other.
     if(b.id===848078999){const q=b.points.filter(p=>p[1]<-629),i=q.reduce((m,p,k)=>p[1]>q[m]![1]?k:m,0);b.points=[...q.slice(0,i+1),[-1764.9,-630],...q.slice(i+1)]}
