@@ -14,6 +14,8 @@
 
 > 第 63 版：氹仔舊城區：官也街兩邊有舖；龍環葡韻五間屋、嘉模聖母堂同前地、婚姻註冊處、北帝廟照相片起返。
 
+> 第 64 版：路氹金光大道。十間度假村按地圖輪廓及公開相片重砌（塔樓位置同尺寸有部分係估算），威尼斯人鐘樓、倫敦人大笨鐘、巴黎人鐵塔，87 塊空地由石地改返草地，大道兩旁 238 棵棕櫚。未做：威尼斯人貢多拉河道細節、澳門賽馬會、運動場、機場。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

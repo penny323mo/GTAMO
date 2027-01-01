@@ -11,6 +11,7 @@ import {
 import {KindSheets,kindOf,kindRelief,kinds,oldKind} from './facade-kinds.ts';
 import {emitArcadeRow,emitCrown,pavingMesh,setBack,type SetBack} from './arcade-row.ts';
 import {drain} from '../world/steps.ts';
+import {resortLots,tower} from '../world/resort-lots.ts';
 import {OldTown,barra,calcada,carmo,landmarks,pots,senado,senadoSquare} from './old-landmarks.ts';
 import {barraHill} from './barra-hill.ts';
 import {tradingLanes} from '../world/fronting.ts';
@@ -451,6 +452,9 @@ function roofPlant(parcel: Parcel, b: Batch) {
   }
 }
 
+/** Drawn by resorts.ts; here only their walls stand in the way. */
+const isResort = (id: number) => id === tower || resortLots.has(id);
+
 export function facadeStyle(source:MappedBuilding,solid:MappedCollider){
   const own = landmarks.get(solid.id);
   if (own && own.kind === undefined) return {civic:true,color:own.wall};
@@ -881,7 +885,7 @@ class FootprintBlock extends Group {
     const streets = roadEdges(roads), parcels: Parcel[] = [];
     for (const [i,solid] of this.solids.entries()) {
       parcels.push(layout(buildings[i]!,solid,original,streets,
-        !(customFronts?.has(solid.id) && lakeShell(buildings[i]!) === 'bowl'), varied));
+        !(customFronts?.has(solid.id) && lakeShell(buildings[i]!) === 'bowl') && !(varied && isResort(solid.id)), varied));
       yield;
     }
     this.atlas = new SignAtlas(parcels.flatMap(p => p.shops), varied ? 0.375 : 1, true);
@@ -897,6 +901,7 @@ class FootprintBlock extends Group {
       const {solid,roof,shops} = parcel;
       // Keep this podium in the support pass and collision map. The resident
       // frontage supplies its own roof and walls, but no interactive shops.
+      if (varied && isResort(solid.id)) { collisionWalls(this.colliders, solid, roof, solid.base, solid.height); continue; }
       if (!shops.length && customFronts?.has(solid.id)) {
         if (lakeShell(parcel.source) === 'bowl') addBowl(envelope,roof);
         collisionWalls(this.colliders, solid, roof, solid.base, solid.height);

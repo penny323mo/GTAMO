@@ -27,7 +27,7 @@ export function romaEnvelope(index:CityIndex,heights:Elevations):View{
 export type Coverage={west:number;east:number;north:number;south:number}
 export type TaipaBackdrop={towers:Building[];shoreline:Point[]}
 export type GroundMap=Pick<District,'parks'|'land'|'paths'|'water'>
-export type Scenery={buildings:Building[];roads:Road[];altitude:Elevations;marine?:Road[];taipa?:TaipaBackdrop;ground?:GroundMap}
+export type Scenery={buildings:Building[];roads:Road[];altitude:Elevations;marine?:Road[];taipa?:TaipaBackdrop;ground?:GroundMap;resorts?:Building[]}
 /** Keep the world-scale query separate from the simulation radius. No
  * extra parcels are admitted to the walkable district by the backdrop. */
 export function taipaBackdrop(index:CityIndex):TaipaBackdrop{

@@ -6,9 +6,9 @@ import {arcadeLevel} from '../world/arcade-floor.ts'
 
 type Point=[number,number]
 type Fill='glass'|'shutter'|'door'|'dark'|'porch'
-type Opening={shape:'arch'|'rect';w:number;h:number;sill:number;fill:Fill;deep?:number;frame?:number;ring?:number;hood?:'gable'|'awning'|'none';rail?:'iron'|'stone'|'box';tint?:number}
+export type Opening={shape:'arch'|'rect';w:number;h:number;sill:number;fill:Fill;deep?:number;frame?:number;ring?:number;hood?:'gable'|'awning'|'none';rail?:'iron'|'stone'|'box';tint?:number}
 type Storey={h:number;open?:Opening;band?:number}
-type Front={storeys:Storey[];pitch:number;end?:number;pilasters?:number;crown?:'balustrade'|'plain';gable?:{h:number;text?:string;sub?:string;crest?:number};text?:string;under?:string;textAt?:number;balcony?:boolean}
+export type Front={storeys:Storey[];pitch:number;end?:number;pilasters?:number;crown?:'balustrade'|'plain';gable?:{h:number;text?:string;sub?:string;crest?:number};text?:string;under?:string;textAt?:number;balcony?:boolean}
 export type Landmark={name:string;wall:number;trim:number;stone?:number;eave?:number;kind?:number;
   front:Front;
   /** Another front for the wall whose middle lies nearest this place. */
@@ -151,7 +151,7 @@ export class Stone{
     const m=new Mesh(g,material);m.name=name;m.receiveShadow=true;return m
   }
 }
-const inks=['市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟']
+const inks=['市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟','THE VENETIAN','THE LONDONER　倫敦人','THE PARISIAN　巴黎人','STUDIO CITY　新濠影滙','GALAXY　澳門銀河','MORPHEUS','WYNN PALACE　永利皇宮','MGM 美獅美高梅','GRAND LISBOA PALACE　上葡京']
 const sheetW=1024,rowH=64
 function letter(){
   const c=document.createElement('canvas');c.width=sheetW;c.height=rowH*inks.length;const g=c.getContext('2d')!;g.clearRect(0,0,c.width,c.height)
@@ -168,8 +168,10 @@ export class OldTown{
   get empty(){return !this.stone.index.length}
   /** Walls on a back lane keep their windows and lose the carving. */
   private fine=true
-  private use(f:Frame){this.stone.f=this.glass.f=this.ink.f=f}
-  private text(t:string,u:number,y:number,h:number,v:number,hex:number,most=99){
+  /** Long fronts of the big resorts do without the carving too. */
+  set plainer(k:boolean){this.fine=!k}
+  use(f:Frame){this.stone.f=this.glass.f=this.ink.f=f}
+  text(t:string,u:number,y:number,h:number,v:number,hex:number,most=99){
     const i=inks.indexOf(t),k=share(t);if(i<0)return
     let w=h*sheetW/rowH*k;if(w>most){h*=most/w;w=most}
     const a=.5-k/2,b=.5+k/2,n=inks.length,y0=1-(i+1)/n,y1=1-i/n
@@ -207,7 +209,7 @@ export class OldTown{
       if(lit%4===0)this.glass.quad(u-rad*.86,sill+2.45,u+rad*.86,sill+2.95,dv+.02,[0xb23a32,0xe8d9ae,0x2f6f63][lit%3]!)
     }
     if(o.ring!==undefined&&arch){
-      const m=.17,f=.07
+      const m=Math.max(.17,w*.075),f=.07
       for(let i=1;i<=n;i++){
         const a=top[i-1]!,b=top[i]!,out=(p:[number,number]):[number,number]=>[u+(p[0]-u)*(1+m/rad),spring+(p[1]-spring)*(1+m/rad)],A=out(a),B=out(b)
         s.face([[a[0],a[1],f],[b[0],b[1],f],[B[0],B[1],f],[A[0],A[1],f]],o.ring);s.face([[A[0],A[1],f],[B[0],B[1],f],[B[0],B[1],0],[A[0],A[1],0]],o.ring)
@@ -256,7 +258,7 @@ export class OldTown{
           let o=q.open
           // Only the middle bay of a hall has the door.
           if(o.fill==='door'&&(i!==(n-1)/2))o={...o,fill:'glass',sill:1.05,h:2.5,tint:0x2c3633}
-          if(!this.fine)o={...o,rail:undefined,hood:undefined,ring:undefined}
+          if(!this.fine)o={...o,rail:undefined,hood:undefined}
           this.bay(l,l+pitch,y,top,o,spec.wall,spec.trim,seed+i*5+row*3)
         }
       }

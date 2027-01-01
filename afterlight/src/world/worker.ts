@@ -1,4 +1,5 @@
 import {raiseHalls} from './raise-halls.ts'
+import {resortGround,resortLots,tower} from './resort-lots.ts'
 import type {RouteVehicle} from './carvalho-access.ts'
 import {clipNamVanBank} from './nam-van-bank.ts'
 import {attachNamVan} from './nam-van.ts'
@@ -45,7 +46,7 @@ async function load(url:string,preloadStreet:boolean){
   await attachNamVan(data)
   await clipNamVanBank(data)
   attachCrossingTags(data)
-  if(preloadStreet){data.roads=refineAmaralApproach(refineMarineRoads(data.roads));easeStreets(data);addInfill(data);raiseHalls(data);data.roads=jointed(data.roads)}
+  if(preloadStreet){data.roads=refineAmaralApproach(refineMarineRoads(data.roads));easeStreets(data);addInfill(data);raiseHalls(data);resortGround(data);data.roads=jointed(data.roads)}
   index=new CityIndex(data)
   graph=new StreetNetwork(data);town=data
   heights=gradedRoads(data.roads)
@@ -57,7 +58,8 @@ async function load(url:string,preloadStreet:boolean){
   const network=new Float32Array(lines)
   const preload=preloadStreet?napePreload(index,heights,data.roads.filter(isMarineRoad)):{}
   const scene=(preload as {scenery?:Scenery}).scenery
-  if(scene)drawn=new Set([...scene.buildings.map(b=>b.id),...(scene.taipa?.towers??[]).map(b=>b.id),...scene.roads.map(r=>-r.id)])
+  if(scene)scene.resorts=data.buildings.filter(b=>resortLots.has(b.id)||b.id===tower)
+  if(scene)drawn=new Set([...resortLots.keys(),tower,...scene.buildings.map(b=>b.id),...(scene.taipa?.towers??[]).map(b=>b.id),...scene.roads.map(r=>-r.id)])
   self.postMessage({event:'ready',...preload,circuit:graph.routeThrough(testCircuit),meta:data.meta,network,land:data.land},{transfer:[network.buffer]})
 }
 self.onmessage=async(event:MessageEvent<Ask>)=>{
