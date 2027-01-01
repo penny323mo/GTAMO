@@ -220,3 +220,20 @@ test('whoever is knocked senseless goes over backwards and does not sit down upr
  assert.ok(half>45,'leans back '+half.toFixed(0)+' degrees with the hips half way down')
  assert.ok(worst<45,'never sits: '+worst.toFixed(0)+' degrees above the ground with the hips down')
 })
+test('a kick in the belt bends a body over for a good half second, a fist to the head does not',async()=>{
+ const {FigureAction}=await import('../src/actors/figure-action.ts'),{buildFigure}=await import('../src/actors/figures.ts')
+ const open=async n=>{const b=await readFile('public/assets/'+n);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
+ const {unpack}=await import('../src/actors/figure-pack.ts'),{BufferGeometry,MeshStandardMaterial,Sphere,Vector3}=await import('three')
+ const {meta}=unpack(await open('person-male-10.bin')),s=new BufferGeometry();s.boundingSphere=new Sphere()
+ const run=pose=>{
+  const f=buildFigure({id:'male-10',sex:'m',bones:meta.bones,height:meta.height,levels:[s,s,s],material:new MeshStandardMaterial()})
+  const a=new FigureAction(readMotions(set),f),at=n=>f.bones[f.rest.findIndex(b=>b[0]===n)].getWorldPosition(new Vector3())
+  let bent=0
+  for(let i=0;i<30;i++)a.apply(dt,{pose:{action:'guard',phase:0},foe:true})
+  f.root.updateMatrixWorld(true);const tall=at('Head').y
+  for(let i=0;i<80;i++){a.apply(dt,{pose:i<40?{action:'hit',phase:i/40,...pose}:{action:'guard',phase:0},foe:true});f.root.updateMatrixWorld(true);if(at('Head').y<tall-.2)bent++}
+  return [bent,a.bent]
+ }
+ const set=await open('people-action.bin'),[kick,left]=run({blow:{damage:22,gap:1,yaw:0}}),[fist]=run({blow:{damage:14,gap:1,yaw:0}})
+ assert.ok(kick>=27,'bent over for '+kick+' ticks');assert.ok(left<.05,'straightens up again');assert.ok(fist<6,'fist '+fist)
+})

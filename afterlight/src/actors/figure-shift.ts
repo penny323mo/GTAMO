@@ -1,11 +1,12 @@
-import {Quaternion,Vector3} from 'three'
+import {Quaternion,Vector3,type Bone} from 'three'
+import {buckle} from './foot-ground.ts'
 import type {Clip,FigureGait,MotionSet} from './figure-gait.ts'
 import type {Shift} from '../sim/stride-shift.ts'
 
 const clamp=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v))
 const smooth=(t:number)=>t*t*(3-2*t)
 const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
-const sway=new Vector3(),up=new Vector3(0,1,0),/** Recorded bones point along x. */ahead=new Vector3(0,0,1),q=new Quaternion(),spin=new Quaternion()
+const aside=new Vector3(),sway=new Vector3(),up=new Vector3(0,1,0),/** Recorded bones point along x. */ahead=new Vector3(0,0,1),q=new Quaternion(),spin=new Quaternion()
 type Take={clip:Clip;/** Metres along the line, frame by frame. */way:number[];/** Frame of the turning point, or of standing still. */still:number;/** Where the hips were, forward and to the left. */z:number[];x:number[]}
 
 /** Shows a recorded start, stop or turn over the stride. The recording is not
@@ -44,7 +45,20 @@ export class FigureShift{
     this.back=['Spine','Spine1','Spine2'].map(n=>set.bones.indexOf(n))
     this.legs=['LeftUpLeg','LeftLeg','RightUpLeg','RightLeg'].map(n=>set.bones.indexOf(n))
   }
-  reset(){this.take=undefined;this.weight=0;this.serial=-1;this.handed=true}
+  /** How far into the turn the body is thrown, 0 to 1, and which way that is for the person. */
+  private dig=0
+  private toward=0
+  /** Nobody stops dead from a sprint on straight legs: sink over the planted shoe and throw the
+   * weight to where the run goes next. Called once the pose is on the bones. */
+  settle(bones:readonly Bone[]){
+    const g=smooth(this.dig)
+    if(g<.01)return
+    const s=Math.sin(this.toward),c=Math.cos(this.toward)
+    buckle(bones,this.hip*.17*g,[0,0],aside.set(s,0,c).multiplyScalar(this.hip*.1*g))
+    const pelvis=bones[0]!.quaternion,lean=spin.setFromAxisAngle(aside.set(c,0,-s),.2*g)
+    bones.find(b=>b.name==='Spine')?.quaternion.premultiply(q.copy(pelvis).invert().multiply(lean).multiply(pelvis))
+  }
+  reset(){this.dig=0;this.take=undefined;this.weight=0;this.serial=-1;this.handed=true}
   private get(id:string){
     let t=this.takes.get(id)
     if(!t){
@@ -96,7 +110,9 @@ export class FigureShift{
       }else this.take=undefined
       this.turning=s.kind==='turnback'
     }
-    const t=this.take
+    const t=this.take,deep=s?.kind==='turnback'&&t?s.left>0?clamp(1.15-s.left/1.5):clamp(1-s.gone/.3)*.8:0
+    this.dig+=(deep-this.dig)*(1-Math.exp(-dt*16))
+    if(s?.kind==='turnback')this.toward=s.to-yaw
     if(!t)return
     if(s){
       const aim=this.place(t,s)

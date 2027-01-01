@@ -338,7 +338,7 @@ export class ResidentFigure{
       if(fighting&&pose)speed=0
       this.gait.update({time,speed,yaw})
       if(actions&&(shift||this.shift))(this.shift??=new FigureShift(actions,f.hip)).apply(this.gait,fighting?undefined:shift,yaw,speed,cut?0:dt)
-      writeGait(f,this.gait)
+      writeGait(f,this.gait);this.shift?.settle(f.bones)
     }else{this.gait.reset();this.shift?.reset();this.follow()}
     this.fade.apply(walking||fighting?'gait':'act',cut?0:dt,cut)
     if(fighting)(this.action??=new FigureAction(actions,f)).apply(cut?0:dt,fight??{})

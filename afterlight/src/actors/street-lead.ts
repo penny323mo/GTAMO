@@ -41,7 +41,7 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
     if(walking){
       gait.update({time:state.time,speed:pace,yaw:root.rotation.y})
       if(library.actions)(shift??=new FigureShift(library.actions,figure.hip)).apply(gait,root.userData[shiftKey] as Shift|undefined,root.rotation.y,pace,cut?0:dt)
-      writeGait(figure,gait)
+      writeGait(figure,gait);shift?.settle(figure.bones)
       legs.feel(state.time,pace,root.rotation.y);legs.apply(root,1-(shift?.shown??0)*((root.userData[shiftKey] as Shift|undefined)?.kind==='pullup'?.4:1))
     }else{gait.reset();legs.reset();shift?.reset()}
     fade.apply(walking?'gait':act==='drive'?'drive':'act',cut?0:dt,cut||act==='drive')

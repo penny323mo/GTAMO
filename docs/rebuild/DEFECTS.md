@@ -382,3 +382,7 @@
 |P1|玫瑰堂同大堂都係普通唐樓，大堂前地得一片灰磚|按公開相片重做：玫瑰堂三層黃色立面連白色灰塑、綠門綠窗、甕形飾同十字架，門前波浪地連棕櫚；大堂雙鐘樓、三道拱門、露台、鐘面；大堂前地噴水池、石十字架、同心圓地紋；主教公署同辦公室|`src/city/church-fronts.ts`、`src/city/church-squares.ts`、`tests/church-squares.test.mjs` 3 項；教堂內部、玫瑰堂右邊拱門側翼、主教公署細節未做，兩座教堂背面係估|
 |P1|被打暈嘅人直直咁坐低，先至瞓落地|跌落途中盆骨連上身一齊向後翻、大腿拖後，背脊先着地；盆骨跌到一半時上身後仰由 24 度加到 45 度以上|`src/actors/figure-action.ts`、`tests/recorded-fight.test.mjs`；未再做獨立動作評審|
 |P2|舊城地標喺最密嗰區超出手機三角形預算（10.5 萬，上限 9 萬）|冇街望到嘅牆，窗框同拱改用平面同較少段數，返到 8.7 萬|`src/city/old-landmarks.ts`、`tests/senado-square.test.mjs`|
+|P1|跑步急轉向時兩腳直直企住，冇重量|煞停時屈膝沉低，盆骨同上身偏向新方向，鞋留喺原位|`src/actors/figure-shift.ts`、`foot-ground.ts`、`tests/street-shift-body.test.mjs`|
+|P1|捱腳同打肚之後幾乎冇反應|彎腰、膝頭軟、雙手收埋，約一秒先企返直；打頭照舊後仰|`src/actors/figure-action.ts`、`tests/recorded-fight.test.mjs`|
+|P1|跑跳時前腳成程鎖喺腰高|過咗最高點就張開大腿、伸腳搵地|`src/actors/figure-action.ts`；只用側面連續圖核對|
+|P1|動作獨立評審第三次：54%（49–59），上次 52%，視為冇實質進步|急轉向第一版側得過火（45%），收細後先發佈，未重新評分；下一步換做法：捱打時逐步踏地、落地緩衝、暈低後雙腳放軟|評審對象係修正前嘅片段|

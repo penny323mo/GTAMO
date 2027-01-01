@@ -29,6 +29,7 @@ const mix=(a:number,b:number,t:number)=>a+(b-a)*t
 const stature=.9
 const x=new Vector3(1,0,0),y=new Vector3(0,1,0),z=new Vector3(0,0,1)
 const q=new Quaternion(),e=new Quaternion(),turned=new Quaternion()
+const belt=new Vector3()
 /** How far a body struck senseless has gone over backwards beyond the recorded one, radians, by the second of the recording. */
 export const toppled=(at:number)=>.5*Math.sin(Math.PI*clamp((at-.1)/.74)**1.05)
 /** Seconds it takes to come back up from a standing jump. */
@@ -217,10 +218,19 @@ export class FigureAction{
     this.pitch.speed+=(low?13:-15)*force
     this.twist.speed+=turn*(low?5:14)*force
     this.back.speed-=(low?3.4:2)*force
-    this.loose.speed+=(foe?21:16)*force
+    // Whoever takes a shoe in the belt holds on to it: no arms in the air.
+    const shoe=low&&!last
+    this.loose.speed+=(foe?21:16)*force*(shoe?.25:1)
+    if(shoe){this.winded=.06;this.gut=p.bodyHook?.7:1}
     // The picture stops on the contact: show the blow already going in.
     for(const [g,stiff,damp] of [[this.pitch,11,.5],[this.twist,11,.55],[this.back,8,.7],[this.loose,9,.95]] as const)g.step(last?.07:.045,stiff,damp)
   }
+  /** Seconds since a kick took the wind out of the body, 0 when it has it back. */
+  private winded=0
+  /** A fist there does less than a shoe. */
+  private gut=1
+  /** How far somebody is bent over a kick in the belt, 0 to 1. */
+  get bent(){const t=this.winded;return t?this.gut*smooth(clamp(t/.15))*(1-smooth(clamp((t-.34)/.62))):0}
   /** Weight of the last fist to the head, 0 after any other blow. */
   private rocked=0
   /** The recorded quick retreat ducks forward. Nobody ducks into a fist: straighten it. */
@@ -268,20 +278,23 @@ export class FigureAction{
     }
     this.pitch.step(dt,11,.5);this.twist.step(dt,11,.55);this.back.step(dt,8,.7);this.loose.step(dt,9,.95);this.bounce.step(dt,13,.32)
     this.upright+=((this.rocked&&this.clip==='stagger'?.55*this.rocked:0)-this.upright)*(1-Math.exp(-dt*22))
+    if(this.winded)this.winded=this.winded>.96||input.pose?.action==='down'?0:this.winded+dt
     this.fling()
-    if(input.leap&&this.tuck>0&&this.clip==='leap')this.fold()
+    if(input.leap&&this.tuck>0&&this.clip.startsWith('leap'))this.fold(input.leap.phase)
     this.throwArms(input,dt)
     this.spring(input)
     this.write()
     return this.weight
   }
   /** Knees come up under the body at the top of a jump, as deep as they bent for the take-off. */
-  private fold(){
+  private fold(phase:number){
     const {data,body}=this.set,c=this.get('leap'),at=c.at+Math.round(this.deepest/c.seconds*(c.frames-1))*(3+body*4)+3
     // From a run one knee leads and the other leg trails: fold the two alike and he sits in the air.
     const [left,right]=this.clip==='leap_run'?[.22,.7] as const:[1,.72] as const
     for(const [i,j] of this.legs.entries())if(j>=0)
       this.rotation[j].slerp(q.set(data[at+j*4],data[at+j*4+1],data[at+j*4+2],data[at+j*4+3]).normalize(),this.tuck*(i<3?left:right))
+    // Nobody hangs in the air like over a hurdle: past the top the front leg reaches for the ground.
+    if(this.clip==='leap_run'&&this.legs[0]!>=0){const at=c.at+3,o=smooth(clamp((phase-.3)/.5))*.7;for(const j of this.legs.slice(0,2))if(j>=0)this.rotation[j].slerp(q.set(data[at+j*4],data[at+j*4+1],data[at+j*4+2],data[at+j*4+3]).normalize(),o)}
   }
   /** The man on the recording hops with his hands at his sides and lands on a mat.
    * Anyone who means to get off the ground swings both arms back as they sink and
@@ -357,6 +370,7 @@ export class FigureAction{
     // senseless loses the knees, goes over backwards from the hips, and lands on the shoulders.
     const limp=this.clip==='fallback'&&this.at<this.ground?Math.sin(Math.PI*clamp(this.at/this.ground))*w:0
     const topple=this.clip==='fallback'?toppled(this.at)*w:0
+    const doubled=this.bent*w
     const stride=this.clip==='leap_run'
     const turn=this.drive*this.driveSide*.26,lean=this.drive*(this.driveKick?-.13:.12)
     bones[0].position.lerp(place,w)
@@ -379,6 +393,7 @@ export class FigureAction{
         else if(i===this.legs[0]||i===this.legs[3])q.premultiply(turned.copy(bones[0]!.quaternion).invert().multiply(e.setFromAxisAngle(x,topple*(i===this.legs[0]?.95:1))).multiply(bones[0]!.quaternion))
         else if(s>=0)q.multiply(e.setFromAxisAngle(x,topple*[-.12,-.14,-.1,.1,.2][s]))
       }
+      if(doubled&&s>=0)q.multiply(e.setFromAxisAngle(x,doubled*[.24,.24,.2,.1,.02][s]))
       // Chest over the knees, or whoever sinks this far sits down backwards.
       if(s>=0&&s<3&&this.sink+this.raise[0]>.002)q.multiply(e.setFromAxisAngle(x,(this.sink*1.5+this.raise[0]*.8)*[.4,.35,.25][s]))
       // The recording throws both arms out over a sandpit. Over a street they keep running.
@@ -393,6 +408,7 @@ export class FigureAction{
       if(!lower)q.premultiply(turned.setFromAxisAngle(z,(n<3?1:-1)*this.swing[2]!*w))
       bone.quaternion.premultiply(e).premultiply(q).premultiply(e.invert())
     }
+    if(doubled>.01)buckle(bones,doubled*.15*k,[0,0],belt.set(0,0,-.13*doubled*k))
     if(limp>.01)buckle(bones,limp*.17*k,[limp*.09*k,0])
     if(this.sink+this.raise[0]>.002)buckle(bones,this.sink*w*k,[this.raise[0]*w*k,this.raise[1]*w*k])
     const down=this.clip==='fallback'||this.clip.startsWith('rise')||this.clip.startsWith('leap')

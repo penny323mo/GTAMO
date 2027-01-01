@@ -53,11 +53,11 @@ export class FootGround{
   private bend(l:Leg,rise:number){bendLeg(this.f.bones,l,rise)}
 }
 const names=['UpLeg','Leg','Foot'],pair=['Left','Right'].map(()=>({bones:[0,0,0],hip:new Vector3(),knee:new Vector3(),ankle:new Vector3(),thigh:new Quaternion(),shin:new Quaternion(),foot:new Quaternion(),lift:0}))
-/** Knees give way: the hips drop by so many metres over shoes that stay, or come up by lift, left and right. */
-export function buckle(bones:readonly Bone[],drop:number,lift:readonly [number,number]){
+/** Knees give way: the hips drop by so many metres over shoes that stay, or come up by lift, left and right. Aside moves the hips over the same shoes. */
+export function buckle(bones:readonly Bone[],drop:number,lift:readonly [number,number],aside?:Vector3){
   pair.forEach((l,i)=>{names.forEach((n,k)=>{l.bones[k]=bones.findIndex(b=>b.name===(i?'Right':'Left')+n)});locate(bones,l)})
-  bones[0]!.position.y-=drop
-  pair.forEach((l,i)=>bendLeg(bones,l,drop+lift[i]!))
+  bones[0]!.position.y-=drop;if(aside)bones[0]!.position.add(aside)
+  pair.forEach((l,i)=>bendLeg(bones,l,drop+lift[i]!,aside))
 }
 function locate(bones:readonly Bone[],l:Omit<Leg,'down'>){
   const [a,b,e]=l.bones as [number,number,number],pelvis=bones[0]!.quaternion
@@ -68,10 +68,12 @@ function locate(bones:readonly Bone[],l:Omit<Leg,'down'>){
   l.ankle.copy(bones[e]!.position).applyQuaternion(l.shin).add(l.knee)
   l.foot.copy(l.shin).multiply(bones[e]!.quaternion)
 }
-function bendLeg(bones:readonly Bone[],l:Omit<Leg,'down'>,rise:number){
+function bendLeg(bones:readonly Bone[],l:Omit<Leg,'down'>,rise:number,aside?:Vector3){
     const [a,b,e]=l.bones as [number,number,number]
     const one=bones[b]!.position.length(),two=bones[e]!.position.length()
-    const now=u.copy(l.ankle).sub(l.hip).length(),to=v.copy(l.ankle).addScaledVector(up,rise).sub(l.hip),far=Math.min(to.length(),(one+two)*.998)
+    const now=u.copy(l.ankle).sub(l.hip).length(),to=v.copy(l.ankle).addScaledVector(up,rise).sub(l.hip)
+    if(aside)to.sub(aside)
+    const far=Math.min(to.length(),(one+two)*.998)
     const open=(d:number)=>Math.acos(clamp((one*one+two*two-d*d)/(2*one*two),-1,1))
     axis.copy(l.knee).sub(l.hip).cross(spot.copy(l.ankle).sub(l.knee))
     // A straight leg bends forward like any other.

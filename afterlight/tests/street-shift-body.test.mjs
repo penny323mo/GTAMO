@@ -67,3 +67,23 @@ test('a wall, a new thought or a let-go stick ends the deed',()=>{
   const r=run([[70,0,paces.jog],[6,Math.PI,paces.jog],[30,0,paces.jog]])
   assert.ok(Math.abs(r.at(-1).yaw)<.05&&r.at(-1).v>3)
 })
+test('a runner who turns back sinks over bent knees and throws the weight to where the run goes next',async()=>{
+ const {Bone,Quaternion,Vector3}=await import('three'),{FigureShift}=await import('../src/actors/figure-shift.ts')
+ const names=['Hips','Spine','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot'],at=[[0,.92,0],[0,.1,0],[.1,0,0],[0,-.42,0],[0,-.42,0],[-.1,0,0],[0,-.42,0],[0,-.42,0]],parent=[-1,0,0,2,3,0,5,6]
+ const bones=names.map((n,i)=>{const b=new Bone();b.name=n;b.position.set(...at[i]);return b});bones.forEach((b,i)=>parent[i]>=0&&bones[parent[i]].add(b))
+ const turn=Object.assign(Object.create(FigureShift.prototype),{hip:.92,dig:1,toward:0}),where=n=>bones[names.indexOf(n)].getWorldPosition(new Vector3())
+ bones[0].updateMatrixWorld(true);const before=['LeftFoot','RightFoot'].map(where),hips=where('Hips')
+ turn.settle(bones);bones[0].updateMatrixWorld(true)
+ ;['LeftFoot','RightFoot'].forEach((n,i)=>assert.ok(where(n).distanceTo(before[i])<.01,n+' stays '+where(n).distanceTo(before[i]).toFixed(3)))
+ const now=where('Hips');assert.ok(hips.y-now.y>.1,'sinks');assert.ok(now.z-hips.z>.07,'moves over')
+ const back=new Vector3(0,1,0).applyQuaternion(bones[1].getWorldQuaternion(new Quaternion()));assert.ok(back.z>.15,'leans '+back.z.toFixed(2))
+})
+test('the throw of a turn is over within the first step out, not carried into the run',async()=>{
+ const {FigureShift}=await import('../src/actors/figure-shift.ts'),{FigureGait,readMotions}=await import('../src/actors/figure-gait.ts'),{readFile}=await import('node:fs/promises')
+ const open=async n=>{const b=await readFile('public/assets/'+n);return readMotions(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))}
+ const gait=new FigureGait(await open('people-motion.bin'),'m'),show=new FigureShift(await open('people-action.bin'),.92)
+ const s={kind:'turnback',serial:1,gone:0,left:1.3,rest:0,from:0,to:Math.PI,side:1};let time=0,most=0
+ const go=n=>{for(let i=0;i<n;i++){time+=1/60;gait.update({time,speed:3,yaw:0});show.apply(gait,s,0,3,1/60);most=Math.max(most,show.dig)}}
+ for(let i=0;i<24;i++){s.left=1.3*(1-i/24)**2;go(1)}s.left=0;go(4);assert.ok(most>.5)
+ for(let i=0;i<20;i++){s.gone=.6*i/20;go(1)}assert.ok(show.dig<.25,'still thrown '+show.dig.toFixed(2))
+})

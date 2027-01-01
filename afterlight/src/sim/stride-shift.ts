@@ -17,7 +17,7 @@ export type Shift={
   /** Turns to the left, 1, or to the right, -1. */
   side:1|-1
 }
-const brakeTurn=13,footDown=.1
+const brakeTurn=13,footDown=.05
 /** Metres a body still covers once the stick is let go. */
 export const restIn=(v:number)=>v>1.2?(v*v-1.44)/22+1.44/14:v*v/14
 
