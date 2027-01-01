@@ -76,3 +76,38 @@ export function rolled<M extends MeshStandardMaterial>(m:M):M{
   Object.assign(m,{colorNode:t.materialColor.mul(shade)})
   return m
 }
+/** Mown grass from above: thousands of short blades lying every way over dark
+ * soil. Red is how light a blade is, green how dry. */
+export function bladeSheet(){
+  const n=chips,data=new Uint8Array(n*n*4);let k=311;const r=()=>(k=k*16807%2147483647)/2147483647
+  for(let i=0;i<n*n;i++)data.set([46+r()*26,70,0,255],i*4)
+  for(let b=0;b<8200;b++){
+    // Blades laid down later lie on top and catch more light.
+    const late=b/8200,a=r()*6.283,long=7+r()*13,c=Math.cos(a),s=Math.sin(a),x=r()*n,y=r()*n,tone=52+late*96+r()*52,dry=r()<.13?150+r()*90:40+r()*60,bend=(r()-.5)*.09
+    for(let t=0;t<long;t++){
+      const u=Math.round(x+c*t-s*bend*t*t/2+n*2)%n,v=Math.round(y+s*t+c*bend*t*t/2+n*2)%n,o=(v*n+u)*4,l=tone*(.66+.5*t/long)
+      data[o]=Math.min(255,l);data[o+1]=dry
+      if(t<long*.7){const w=((u+1)%n+v*n)*4;data[w]=Math.min(255,l*.8);data[w+1]=dry}
+    }
+  }
+  const t=new DataTexture(data,n,n);t.wrapS=t.wrapT=RepeatWrapping;t.magFilter=LinearFilter;t.minFilter=LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8
+  t.name='city turf';t.needsUpdate=true;return t
+}
+let blades:DataTexture|undefined
+/** A lawn in a hot town is patched: lush here, straw there, bare where people cut across. */
+export function turf<M extends MeshStandardMaterial>(m:M):M{
+  const t=nodesOf()
+  if(!t||typeof document==='undefined')return m
+  sheet??=weatherSheet();blades??=bladeSheet()
+  const p=t.positionWorld.xz,turned=t.vec2(p.x.mul(.8).sub(p.y.mul(.6)),p.x.mul(.6).add(p.y.mul(.8)))
+  const fine=t.texture(blades,p.mul(1/1.27)),coarse=t.texture(blades,turned.mul(1/2.03))
+  const light=fine.r.mul(.58).add(coarse.r.mul(.42)).sub(.47).mul(2.3).add(.42).clamp(0,1),dryBlade=fine.g
+  const broad=t.texture(sheet,turned.mul(1/23)).r,near=t.texture(sheet,p.mul(1/4.1)).r,mixed=broad.mul(.62).add(near.mul(.38))
+  const straw=t.smoothstep(.5,.72,mixed),bare=t.smoothstep(.62,.74,mixed.sub(light.mul(.07)))
+  const green=t.mix(t.vec3(.026,.045,.012),t.vec3(.155,.205,.052),light)
+  const hay=t.mix(t.vec3(.06,.05,.022),t.vec3(.285,.24,.105),light)
+  const grass=t.mix(green,hay,t.min(1,straw.mul(.5).add(t.smoothstep(.5,.8,dryBlade).mul(.45))))
+  const soil=t.vec3(.155,.12,.082).mul(near.mul(.5).add(.75))
+  Object.assign(m,{colorNode:t.mix(grass,soil,bare.mul(.8)).mul(t.mix(t.float(.86),t.float(1.14),near))})
+  return m
+}

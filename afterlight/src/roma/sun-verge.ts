@@ -8,6 +8,7 @@ import {contains} from '../world/index.ts'
 import {projectToSegment,type Feature,type Point,type Road} from '../world/types.ts'
 import {Form,random,tau,type V} from './furnish-form.ts'
 import {lawnTile} from './plaza-stone.ts'
+import {turf} from '../render/weathering.ts'
 import {zoneB} from './zone-b-data.ts'
 
 // Coordinates of the sources used to cut the three beds. Never draw this version
@@ -176,8 +177,8 @@ export function createSunVerge(data:Scenery,materials:Surfaces){
   const faces=new Faces()
   for(const ring of beds)faces.polygon(ring,-.019,1)
   const tile=materials.grass??lawnTile()
-  const grass=new MeshStandardMaterial({map:tile,bumpMap:tile,bumpScale:.029,
-    roughness:.98,polygonOffset:true,polygonOffsetFactor:-.3,polygonOffsetUnits:-1})
+  const grass=turf(new MeshStandardMaterial({map:tile,bumpMap:tile,bumpScale:.029,
+    roughness:.98,polygonOffset:true,polygonOffsetFactor:-.3,polygonOffsetUnits:-1}))
   faces.addTo(root,grass).name='Sun Yat Sen · planted verge'
   const rim=channel(root,materials),leaves=planting(faces)
   root.add(leaves)

@@ -12,6 +12,8 @@ export interface ShopAnchor extends ShopName {
   z: number;
   yaw: number;
   seed: number;
+  /** What it sells and the clear places against its front, away from the door. */
+  front?: {trade:string; shut:boolean; spots:{x:number;z:number}[]};
 }
 const shopNames: ShopName[] = [
   { zh: '潮聲茶行', pt: 'CHÁ DA MARÉ' },

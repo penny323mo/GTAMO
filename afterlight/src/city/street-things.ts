@@ -11,6 +11,8 @@ export const things={
   bins:{u:1.36,v:.66,h:1.08},crates:{u:1.5,v:.56,h:.95},gas:{u:1.2,v:.38,h:1.28},units:{u:1.9,v:.46,h:1.36},
   // Seats, trees and trade on the squares.
   bench:{u:1.8,v:.62,h:.86},planter:{u:2.6,v:2.6,h:.62},stall:{u:2.3,v:1.5,h:2.35},
+  // What shops put out in front of their own wall.
+  cartons:{u:1.3,v:.62,h:1.2},easel:{u:.62,v:.56,h:1.06},table:{u:1.36,v:.62,h:.98},stools:{u:1.5,v:.66,h:.78},pots:{u:1.4,v:.6,h:.9},
 } as const
 export type ThingKind=keyof typeof things
 export type Thing={kind:ThingKind;x:number;z:number;yaw:number;seed:number}
@@ -132,6 +134,55 @@ export function drawThing(p:Pen,t:Thing){
       for(let i=0;i<8;i++)box(-1.0+i*.286,2.1,-.72,.286,.2,.03,i%2?0xf1ece0:cloth)
       box(0,1.86,.6,1.7,.26,.03,0xf3e4b6);box(0,1.86,.58,1.2,.08,.012,0xa8301f)
       for(let i=0;i<12;i++){const u=-.84+(i%6)*.335,v=i<6?-.25:.12;box(u,1.0,v,.28,.1,.3,0xb98d57);for(let k=0;k<3;k++)p.leaf(X(u-.07+k*.07,v+(k%2-.5)*.1),1.08,Z(u-.07+k*.07,v+(k%2-.5)*.1),.06,.055,.06,[0xe0702b,0xd8b83a,0x7fa540,0xc93f35,0xe7d9b0,0x9c4a78][(n+i)%6]!,k)}
+      break
+    }
+    case 'cartons':{
+      // A delivery not yet carried in: taped boxes, some on a folding trolley.
+      const brown=[0xb58a5a,0xa67a4c,0xc39c6c,0x9c7347],trolley=n%2===0
+      if(trolley){box(-.3,.1,0,.6,.03,.5,0x2c5c8f);for(const e of [-.24,.24])for(const k of [-.52,-.08])pole(k,.04,e,.045,.05,0x1c1f21);pole(-.58,.6,-.18,.014,1,0x9aa2a5);pole(-.58,.6,.18,.014,1,0x9aa2a5);box(-.58,1.09,0,.028,.028,.38,0x9aa2a5)}
+      for(const [i,u] of [-.3,.32].entries()){
+        let y=i||!trolley?0:.115
+        for(let k=0,high=1+((n>>>i*3+2)%3);k<high&&y<.95;k++){
+          const h=.22+r(i*5+k)*.13,w=.46+r(i*7+k)*.1,d=.38+r(i*3+k)*.12,c=brown[(n+i*3+k)%4]!,du=(r(i+k*9)-.5)*.05
+          box(u+du,y+h/2,0,w,h,d,c);box(u+du,y+h+.001,0,w+.002,.004,.05,0xd9c49a);box(u+du,y+h*.55,-d/2-.002,.05,h*.9,.004,0xd9c49a)
+          if(k%2)box(u+du+.12,y+h*.45,-d/2-.003,.14,.09,.004,0xefe9da)
+          y+=h+.004
+        }
+      }
+      break
+    }
+    case 'easel':{
+      const wood=[0x6b4226,0x2b2f31,0xa3271f][n%3]!,face=[0x22312b,0xf3ead2,0xf2c53d][(n>>>2)%3]!,ink=face===0x22312b?0xe9e4d2:0x8d231c
+      for(const v of [-.13,.13]){box(0,.52,v,.56,.98,.03,wood);box(0,.56,v*1.14,.47,.8,.012,face)}
+      for(let i=0;i<5;i++)box(-.02+(r(i)-.5)*.06,.86-i*.14,-.158,.34-(i?r(i+5)*.14:0),i?.035:.075,.004,i===2?0xd08a24:ink)
+      box(0,1.02,0,.5,.03,.22,wood)
+      break
+    }
+    case 'table':{
+      // Folded bargains in piles on a trestle with a price card.
+      const cloth=[0xa3271f,0x2d5f8a,0xe4ddcc][n%3]!
+      box(0,.66,0,1.3,.04,.58,0xe6e0d2);box(0,.44,-.28,1.3,.42,.012,cloth);for(const u of [-.58,.58])for(const v of [-.24,.24])pole(u,.32,v,.016,.64,0x7c8488)
+      const dye=[0x3c5a78,0xc9b79a,0x8f3a35,0x56695a,0xd9d4c8,0x2c2f35,0xc97f8d,0xd3a13b]
+      for(let i=0;i<8;i++){const u=-.48+(i%4)*.32,v=i<4?-.14:.14;for(let k=0,m=2+Math.floor(r(i)*4);k<m;k++)box(u+(r(i+k*8)-.5)*.02,.7+k*.034,v,.25,.03,.23,dye[(n+i*3+k)%8]!)}
+      box(.12,.88,.26,.34,.22,.012,0xf6e04b);box(.12,.9,.252,.22,.07,.006,0xb4231c)
+      break
+    }
+    case 'stools':{
+      // Somewhere to eat outside: a small folding table and plastic stools, two of them stacked.
+      const red=[0xb92c24,0xc9382c,0x2b6aa0][n%3]!
+      pole(0,.7,0,.3,.03,0xe9e5da);pole(0,.35,0,.022,.68,0x8b9296);pole(0,.02,0,.17,.03,0x6b7276)
+      for(const [u,v,m] of [[-.56,-.08,1],[.56,.06,1+n%3]] as const)for(let k=0;k<m;k++){
+        const y=.43+k*.08;box(u,y,v,.29,.03,.29,red);if(!k)for(const a of [-.12,.12])for(const e of [-.12,.12])box(u+a*1.1,.21,v+e*1.1,.03,.42,.03,red)
+      }
+      box(.05,.76,.06,.07,.1,.07,0xc43a2c);box(-.07,.745,.08,.05,.07,.05,0xe8dfc9)
+      break
+    }
+    case 'pots':{
+      // Buckets and crates of whatever is fresh, stepped up towards the wall.
+      box(0,.17,.16,1.34,.34,.26,0x8a5b38)
+      for(let i=0;i<8;i++){const back=i>3,u=-.5+(i%4)*.335,y=back?.34:0,v=back?.15:-.15,c=blooms[(n+i)%4]!
+        pole(u,y+.11,v,.11,.22,[0x3d4a45,0x8d5a3b,0xd6d1c2][(n+i)%3]!)
+        p.leaf(X(u,v),y+.3,Z(u,v),.15,.13,.13,leaves[(n+i)%4]!,i);for(let k=0;k<4;k++)p.leaf(X(u+(r(i*4+k)-.5)*.2,v+(r(i*4+k+40)-.5)*.16),y+.4+r(i+k)*.07,Z(u+(r(i*4+k)-.5)*.2,v+(r(i*4+k+40)-.5)*.16),.045,.045,.045,c,k)}
       break
     }
     case 'sign':{

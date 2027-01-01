@@ -1,7 +1,7 @@
 /** Blades of grass near the viewer. Further off the lawn's own picture is enough. */
 import {BufferGeometry,Color,DynamicDrawUsage,Float32BufferAttribute,InstancedMesh,Matrix4,MeshStandardMaterial} from 'three'
 
-export const tufts={reach:11,cell:.36,most:3000}
+export const tufts={reach:11,cell:.3,most:4200}
 type Free=(x:number,z:number)=>boolean
 /** A fixed scatter: the same place always grows the same tuft. */
 const hash=(i:number,j:number,k:number)=>{let h=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul(k,1442695041);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}

@@ -1,3 +1,4 @@
+import {turf} from '../render/weathering.ts'
 /** Irregular hand-set calçada. UVs are expressed in local metres on all park footways. */
 import {
  BufferGeometry,DataTexture,DoubleSide,Float32BufferAttribute,LinearFilter,LinearMipmapLinearFilter,
@@ -99,8 +100,8 @@ export function lawnMaterial(planting:Patch){
  shadeMap.offset.set(220/70,150/380);shadeMap.repeat.set(1/70,1/380)
  shadeMap.generateMipmaps=true;shadeMap.minFilter=LinearMipmapLinearFilter;shadeMap.magFilter=LinearFilter
  shadeMap.name='Jardim · roots and canopy';shadeMap.needsUpdate=true
- return new MeshStandardMaterial({vertexColors:true,map:green,bumpMap:green,bumpScale:.025,
-    aoMap:shadeMap,aoMapIntensity:1,side:DoubleSide,roughness:1})
+ return turf(new MeshStandardMaterial({vertexColors:true,map:green,bumpMap:green,bumpScale:.025,
+    aoMap:shadeMap,aoMapIntensity:1,side:DoubleSide,roughness:1}))
 }
 export function lagoon(){
  const n=256,pixels=new Uint8Array(n*n*4),rng=random(692801651)

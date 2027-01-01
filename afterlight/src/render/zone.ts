@@ -301,7 +301,7 @@ export function* stageOutside(view:View,kernel:RoadKernel,materials:Surfaces,wat
   let block:RenderBatch['block']|undefined,attached=false
   try{
     yield
-    block=makeBlock(view,view,roma,waterfront)
+    block=makeBlock(view,view,roma,waterfront);street.goods(block.shops)
     yield
     const next=new Zone(view,kernel,materials,true,undefined,waterfront,{street,block})
     attached=true
@@ -329,9 +329,11 @@ export class Zone extends Group {
       this.waterfront=waterfront
       if(roads.some(r=>r.id===romaWay))this.roma=waterfront.roma
     }else if(street&&roads.some(r=>r.id===romaWay))this.roma=createRomaSection(buildings,materials)
-    const build=():RenderBatch=>prepared??{
-      street:makeStreet(source,kernel,materials,this.roma,!!this.resident,this.waterfront),
-      block:makeBlock(source,view,this.roma,this.waterfront)
+    const build=():RenderBatch=>{
+      if(prepared)return prepared
+      const street=makeStreet(source,kernel,materials,this.roma,!!this.resident,this.waterfront),block=makeBlock(source,view,this.roma,this.waterfront)
+      street.goods(block.shops)
+      return {street,block}
     }
     const batch=this.waterfront&&this.resident?this.waterfront.residentBatch(source,build):build()
     this.street=batch.street;this.block=batch.block

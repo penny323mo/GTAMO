@@ -32,7 +32,9 @@ import {estuary} from './estuary.ts'
 import {surveyedMultiLane,isAmaralRing} from '../world/lane-position.ts'
 import {carvalhoArm,meetingStreets,streetsAround,streetJoints,roundJoint,forkSpans} from './fork-edges.ts'
 import {Streetscape} from '../city/streetscape.ts'
-import {kerbPattern,things,type Thing} from '../city/street-things.ts'
+import {kerbPattern,things,type Thing,KerbFittings} from '../city/street-things.ts'
+import {goodsOut} from '../city/shop-goods-out.ts'
+import type {ShopAnchor} from '../city/shop-signs.ts'
 import {squares} from '../city/squares.ts'
 import {serviceBays} from '../city/footprint.ts'
 import {shoreline} from '../city/shore.ts'
@@ -45,6 +47,7 @@ import {ribbonData, surface, type RoadKernel} from '../world/street.ts'
 import {distance,mix,type Feature,type Point,type Road} from '../world/types.ts'
 import {Faces,freeGroup,Props} from './geometry.ts'
 import {carvalhoJoints} from './carvalho-joints.ts'
+import {turf as grassy} from './weathering.ts'
 import {asphaltMaterial,bleached,pavementMaterial,type Surfaces} from './materials.ts'
 import type {Obstacle} from '../sim/physics.ts'
 
@@ -220,8 +223,8 @@ export class Avenue extends Group {
     if(this.granite)border.addTo(this,this.granite)
     water.addTo(this,this.sea.material)
     const turf=materials.grass??lawnTile()
-    parks.addTo(this,new MeshStandardMaterial({map:turf,bumpMap:turf,bumpScale:.024,
-      color:0xd0c6a1,side:DoubleSide,roughness:1})).name='NAPE · planted ground'
+    parks.addTo(this,grassy(new MeshStandardMaterial({map:turf,bumpMap:turf,bumpScale:.024,
+      color:0xd0c6a1,side:DoubleSide,roughness:1}))).name='NAPE · planted ground'
     streets.addTo(this,this.asphalt)
     const margins=createNamVanCrossing(d.roads,alt,kernel,replacedWay)
     if(margins)this.add(margins)
@@ -477,7 +480,7 @@ export class Avenue extends Group {
   weather(wet:number,night:number,camera?:Vector3){
     this.squareLights?.(night,wet)
     this.dressing.update(camera??this.view,night,wet)
-    if(camera)this.blades?.look(camera.x,camera.z)
+    if(camera){this.blades?.look(camera.x,camera.z);this.clutter?.update(camera.x,camera.z)}
     this.presidente?.update(camera??this.view,night,wet)
     this.reclaimed?.update(camera??this.view,wet)
     this.asphalt.roughness=1-.62*wet
@@ -503,5 +506,14 @@ export class Avenue extends Group {
       const i=(list as unknown[]).indexOf(item);if(i>=0)list.splice(i,1)
     }
   }
-  dispose(){this.pavement?.dispose();if(!this.wear.material.map)this.wear.material.dispose();this.dressing.dispose();freeGroup(this)}
+  private clutter?:KerbFittings
+  /** Cartons, boards, stools and bargain tables in front of the shops of this district. */
+  goods(shops:readonly ShopAnchor[]){
+    if(!this.dressed||this.clutter)return
+    const list=goodsOut(shops,this.obstacles)
+    if(!list.length)return
+    this.add(this.clutter=new KerbFittings(list));this.clutter.name='Shop goods outside';this.clutter.update(this.view.x,this.view.z)
+    for(const t of list)this.obstacles.push({x:t.x,z:t.z,yaw:t.yaw,width:things[t.kind].u,depth:things[t.kind].v,height:things[t.kind].h})
+  }
+  dispose(){this.clutter?.dispose();this.pavement?.dispose();if(!this.wear.material.map)this.wear.material.dispose();this.dressing.dispose();freeGroup(this)}
 }

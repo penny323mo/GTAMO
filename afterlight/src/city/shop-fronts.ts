@@ -24,7 +24,8 @@ export function emitFront(p:BuildingPlacement&{shop:Shop},b:Batch,detail:Detail,
   const bays=Math.max(2,Math.round(W/1.6)),bw=W/bays,door=Math.min(bays-1,1+(seed>>>4)%Math.max(1,bays-1))
   const shut=shop.front==='shut',open=shop.front==='open',floor=.17
   const doorX=L+(door+.5)*bw
-  anchors?.push({zh:shop.zh,pt:shop.pt,...b.point(doorX,arcade?inner+1.2:front+.7),yaw:p.yaw,seed})
+  const spots=arcade?[]:Array.from({length:bays},(_,i)=>i).filter(i=>i!==door).map(i=>b.point(L+(i+.5)*bw,front+.42))
+  anchors?.push({zh:shop.zh,pt:shop.pt,...b.point(doorX,arcade?inner+1.2:front+.7),yaw:p.yaw,seed,front:{trade:shop.trade,shut,spots}})
   if(colliders){
     if(arcade){
       const n=Math.max(1,Math.round((w-.44)/4.2))
