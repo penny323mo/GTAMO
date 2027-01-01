@@ -6,6 +6,7 @@ import {contains} from '../world/index.ts'
 import {sealedTunnel,type Elevations} from '../world/street.ts'
 import type {District,Point,Position,Road} from '../world/types.ts'
 import {walkFloor} from '../world/walks.ts'
+import {hillHeight} from '../world/hills.ts'
 import {pavementLift} from '../render/pavement-edge.ts'
 
 type Patch={points:Point[];height:number}
@@ -63,6 +64,8 @@ export function pedestrianFloor({district:d,altitude,x,z}:Position&{district:Dis
   const sample=(x:number,z:number)=>{
     const laid=arcadeFloor(x,z)
     if(laid!==undefined)return laid
+    const hill=hillHeight(x,z)
+    if(hill>0)return hill
     let level=junction&&onSunJunction(x,z)?-.009:-.024
     const list=grid.get(key(cell(x),cell(z)))
     if(list)for(const patch of list)

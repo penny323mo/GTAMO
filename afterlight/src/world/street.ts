@@ -1,3 +1,4 @@
+import {hillHeight} from './hills.ts'
 import {basement,cutting,mouth,rampLevels,shallow,trenches} from './cuts.ts'
 import {laneOffset} from './lane-position.ts'
 import {xianDeck} from '../roma/xian-waterfront-profile.ts'
@@ -116,6 +117,8 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>&Partial<Pick<Dis
   if(Math.abs(y)<1.25&&onSunJunction(x,z)&&sunJunction(d.roads,alt))return {kind:'road',y:0}
   const deck=xianDeck(x,z)??plazaDeck(x,z)??coastSurface(x,z)??guiaDeck(x,z)??lisboaApron(x,z)
   if(deck!==undefined)return {kind:'land',y:deck}
+  const hill=hillHeight(x,z)
+  if(hill>0)return {kind:'land',y:hill}
   if(inBasin(x,z))return {kind:'sea',y:-.18}
   // The mapped shoreline is older than the gardens laid out on newer ground
   // beyond it. Lawn that is drawn must also carry a car.

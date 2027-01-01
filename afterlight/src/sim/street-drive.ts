@@ -1,3 +1,4 @@
+import {hillHeight} from '../world/hills.ts'
 import {CageRails} from './cage-rails.ts'
 import {ParkingImpact,skinOnly} from './parking-impact.ts'
 import {CompliantContact} from './compliant-contact.ts'
@@ -153,7 +154,7 @@ export class StreetDrive {
     b.cage?.beginStep()
     this.exchange?.advance(physics,m,dt,clamp(this.wet,0,1))
     this.support.tyreHeights(m,view,b)
-    const max=.59/(1+.071*Math.abs(b.u)),mu=1.04-.49*clamp(this.wet,0,1)
+    const max=.59/(1+.071*Math.abs(b.u)),earth=hillHeight(m.x,m.z)>.05,mu=(1.04-.49*clamp(this.wet,0,1))*(earth?.7:1)
     const request=shaft(b,cmd,dt,m.damage,m.limping,this.touring&&m.kind==='car',m.wear)
     if((m.limping&&m.impact>0||this.exchange?.recovering)&&!cmd.forward)request.braking=true
     if(b.cage?.loading){request.torque=0;request.braking=true}
@@ -176,7 +177,7 @@ export class StreetDrive {
     const right=cmd.right??0
     const recover=this.rack&&!b.normalImpulse&&b.contact?.diagnostics.phase==='free'&&
       !this.exchange?.recovering?clamp((.18+right*Math.sign(b.r))/.12,0,1):0
-    const grade=racing?b.carry(slope=>this.touge!.step(b,m.yaw,cmd,dt,slope,mu/1.04,m.wear.power(m.damage),m.wear.top(m.damage)),dt):
+    const grade=racing?b.carry(slope=>this.touge!.step(b,m.yaw,cmd,dt,slope,mu/1.04,m.wear.power(m.damage)*(earth?.72:1),m.wear.top(m.damage)*(earth?.5:1)),dt):
       b.advance(request,mu,dt,recover)
     if(racing){
       m.steer=b.steer

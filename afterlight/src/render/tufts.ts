@@ -23,9 +23,10 @@ export class Tufts extends InstancedMesh<BufferGeometry,MeshStandardMaterial>{
   private readonly grows:Free
   private lastX=Infinity
   private lastZ=Infinity
-  constructor(grows:Free){
+  private readonly lie?:(x:number,z:number)=>number
+  constructor(grows:Free,lie?:(x:number,z:number)=>number){
     super(tuft(),new MeshStandardMaterial({vertexColors:true,roughness:1}),tufts.most)
-    this.grows=grows;this.name='lawn blades';this.receiveShadow=true;this.frustumCulled=false;this.count=0;this.visible=false
+    this.grows=grows;this.lie=lie;this.name='lawn blades';this.receiveShadow=true;this.frustumCulled=false;this.count=0;this.visible=false
     this.setColorAt(0,ink)
   }
   look(x:number,z:number){
@@ -41,7 +42,7 @@ export class Tufts extends InstancedMesh<BufferGeometry,MeshStandardMaterial>{
       if(good===undefined)this.known.set(key,good=hash(a,b,3)<.86&&this.grows(px,pz))
       if(!good)continue
       const s=(.7+hash(a,b,4)*.75),h=s*Math.min(1,(1-d)*2.6),turn=hash(a,b,5)*6.283,c=Math.cos(turn)*s,q=Math.sin(turn)*s,k=.78+hash(a,b,6)*.42
-      this.setMatrixAt(count,place.set(c,0,q,px,0,h,0,0,-q,0,c,pz,0,0,0,1));this.setColorAt(count++,ink.setRGB(k*(.92+hash(a,b,7)*.3),k,k*.9))
+      this.setMatrixAt(count,place.set(c,0,q,px,0,h,0,this.lie?.(px,pz)??0,-q,0,c,pz,0,0,0,1));this.setColorAt(count++,ink.setRGB(k*(.92+hash(a,b,7)*.3),k,k*.9))
     }
     this.count=count;this.visible=count>0
     for(const t of [this.instanceMatrix,this.instanceColor!]){t.clearUpdateRanges();t.addUpdateRange(0,count*t.itemSize);t.needsUpdate=true}

@@ -58,6 +58,8 @@ import {placeAt} from './roma/south-layout.ts'
 import {entryPoint,findWalk,walkAt,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
 import {receive} from './render/finish.ts'
 import {loadFrontages,type FrontagePack} from './roma/frontages.ts'
+import {hillHeight,loadHills} from './world/hills.ts'
+import {Hills} from './render/hills.ts'
 import {loadStar,type StarModel} from './roma/star-model.ts'
 import {loadBuses,type TerminusBuses} from './roma/terminus-buses.ts'
 import {Waterfront,Zone,stageOutside} from './render/zone.ts'
@@ -971,6 +973,7 @@ class Game {
     this.stride.reset();this.scaling.start(p,yaw,top);return true
   }
   private readonly marks=new WaterMarks()
+  private hills?:Hills;private trod?:View
   private stroked=0
   private readonly sea={
     floor:(x:number,z:number)=>{const s=this.zone!.data,g=surface(s.district,s.altitude,x,z,0);return g.kind==='sea'?g:{kind:g.kind,y:streetGround(x,z)??g.y}},
@@ -1145,7 +1148,10 @@ class Game {
       this.marina.show(a.x,a.z)
       if(this.marina.helm)this.marina.camera(camera,this.focus,ctrl,Math.min(.1,elapsed))
       this.marks.update(Math.min(.1,elapsed),night)
+      if(!lab){if(!this.hills){this.hills=new Hills();scene.add(this.hills);if(this.view.finish)receive(this.hills)}if(this.zone&&this.trod!==this.zone.data){this.trod=this.zone.data;this.hills.trails(this.trod.district.paths)}this.hills.update(camera.position.x,camera.position.z,night)}
       // The view stays above the surface.
+      // Going downhill the slope behind would swallow the camera: it rises over the grass.
+      const bank=hillHeight(camera.position.x,camera.position.z);if(bank>0&&camera.position.y<bank+.95){camera.position.y=bank+.95;camera.lookAt(this.focus);camera.updateMatrixWorld()}
       if(this.swim.wet&&camera.position.y<this.swim.level+.45){camera.position.y=this.swim.level+.45;camera.lookAt(this.focus.x,Math.max(this.focus.y,this.swim.level+.25),this.focus.z);camera.updateMatrixWorld()}
     }
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
@@ -1294,7 +1300,7 @@ class Game {
     cancelAnimationFrame(this.request);this.stream.dispose();this.input.dispose()
     this.story?.dispose();this.guide?.dispose();this.town?.dispose();this.errandBar?.dispose();this.inspection?.();this.play?.dispose();this.life?.dispose();this.pools.dispose();this.hero.dispose();this.friend?.dispose()
     for(const c of this.cars)c.model.dispose()
-    this.zone?.dispose();this.trees.dispose();this.marks.dispose();this.marina.dispose();this.waterfront?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
+    this.zone?.dispose();this.trees.dispose();this.hills?.dispose();this.marks.dispose();this.marina.dispose();this.waterfront?.dispose();this.materials.dispose();this.sky.dispose();this.physics.dispose();this.view.dispose()
   }
 }
 
@@ -1347,7 +1353,9 @@ async function boot(){
       rendering.then(v=>prepareTreeSight(v.renderer,!lab)),
       opening.wait('physics',Physics.init()),
       // Without this file the same plots keep their plain buildings.
-      lab?undefined:loadFrontages(assets.signal).catch(e=>{console.warn('Street frontages',e);return undefined})
+      lab?undefined:loadFrontages(assets.signal).catch(e=>{console.warn('Street frontages',e);return undefined}),
+      // Without this one the hills are lawns.
+      lab?undefined:loadHills(assets.signal).catch(e=>{console.warn('Hills',e)})
     ])
     assets.signal.throwIfAborted()
     const first=fresh&&start?freshProgress(start):undefined

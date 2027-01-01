@@ -1,3 +1,4 @@
+import {hillTrees} from '../world/hills.ts'
 import {measureRanges} from './draw-ranges.ts'
 import {freeGroup,Props} from './geometry.ts'
 import {Group, type Vector3} from 'three'
@@ -303,7 +304,8 @@ function closeBlock(block:RenderBatch['block'],waterfront?:Waterfront){
 }
 
 function solidsOf(view:View,street:Avenue,block:RenderBatch['block'],roma:Zone['roma'],waterfront?:Waterfront):Obstacle[]{
-  return [...block.colliders,...street.obstacles,...(roma?.colliders??waterfront?.roma.parked.colliders??[]),...(waterfront?.colliders??[]),
+  const trunks=hillTrees(view.x,view.z,260).map(t=>({x:t.x,z:t.z,width:.42,depth:.42,yaw:t.turn,base:t.y-1,height:5}))
+  return [...block.colliders,...trunks,...street.obstacles,...(roma?.colliders??waterfront?.roma.parked.colliders??[]),...(waterfront?.colliders??[]),
     ...(waterfront?.motion.near(view.x,view.z)??[])]
 }
 
