@@ -134,7 +134,11 @@ class Skin{
   }
 }
 /** The cream roof of a Macau taxi: a smooth sheet laid over the painted one. */
+/** The sheet fits every taxi alike, and measuring the roof under it is slow. */
+const roofs=new WeakMap<Piece,{p:number[];n:ArrayLike<number>;index:number[]}>()
 function creamRoof(body:Skin,piece:Piece,level:number,fit:(p:Point)=>Point){
+  const made=roofs.get(piece)
+  if(made){body.add(made as never,'paint',0xf1ead6,0);return}
   const s={p:piece.p.slice(),index:piece.index}
   for(let i=0;i<s.p.length;i+=3)s.p.set(fit([s.p[i]!,s.p[i+1]!,s.p[i+2]!]),i)
   const height=(x:number,z:number)=>{
@@ -160,7 +164,8 @@ function creamRoof(body:Skin,piece:Piece,level:number,fit:(p:Point)=>Point){
   }
   for(let k=1;k<p.length;k+=3)p[k]!+=level?.02:.015
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals()
-  body.add({p,n:g.getAttribute('normal').array,index},'paint',0xf1ead6,0);g.dispose()
+  const sheet={p,n:g.getAttribute('normal').array,index};roofs.set(piece,sheet)
+  body.add(sheet,'paint',0xf1ead6,0);g.dispose()
 }
 /** Body, glass and lamps for one paint and body style. Level 1 is for cars some way off. */
 export function sedan(level:Level,rig:Chassis,paint:number,style:CarStyle,blank=false){

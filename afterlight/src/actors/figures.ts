@@ -151,6 +151,20 @@ export function openFigures(renderer:Parameters<KTX2Loader['detectSupport']>[0])
 }
 export const figureLibrary=()=>library
 
+const walkTree=Bone.prototype.updateMatrixWorld
+/** Bones are not drawn, yet the renderer looks at each of them in every pass:
+ * seventy to a person, two thousand in a busy street. Hide the tree from it
+ * unless somebody holds something. */
+export function quietBones(top:Object3D,bones:readonly Object3D[],still?:{still:boolean}){
+  let held=0
+  for(const b of bones)for(const c of b.children)if(!(c as Bone).isBone)held++
+  const show=()=>{top.visible=held>0}
+  const added=(e:{child:Object3D})=>{if(!(e.child as Bone).isBone){held++;show()}},gone=(e:{child:Object3D})=>{if(!(e.child as Bone).isBone){held--;show()}}
+  for(const b of bones){b.addEventListener('childadded',added);b.addEventListener('childremoved',gone)}
+  // A body that keeps its pose for this picture needs no new matrices either.
+  if(still)top.updateMatrixWorld=function(force){if(!still.still)walkTree.call(this,force)}
+  show()
+}
 /** The source bones each have their own roll. Every pose layer in the game
  * expects a joint at rest to share the body's axes, so the skeleton is built
  * that way and the recordings are converted once per joint. */
@@ -176,6 +190,7 @@ export function buildFigure(t:Template){
   mesh.bind(skeleton,new Matrix4())
   mesh.boundingSphere=t.levels[0].boundingSphere!.clone()
   root.name='figure-'+t.id
+  if(typeof document!=='undefined')quietBones(bones[0]!,bones,held)
   return {root,mesh,bones,held,rest:t.bones,at,into,out,hip:at[0].y,
     detail(level:number){const g=t.levels[level];if(mesh.geometry!==g)mesh.geometry=g},
     dispose(){root.removeFromParent();mesh.skeleton.dispose()}}
@@ -266,6 +281,7 @@ export class ResidentFigure{
     }
     for(const name of Object.keys(joints))this.control.set(name,new Quaternion())
     body.layers.disableAll()
+    if(typeof document!=='undefined')quietBones(joints.pelvis!,Object.values(joints))
     body.parent!.add(f.root)
   }
   private follow(){

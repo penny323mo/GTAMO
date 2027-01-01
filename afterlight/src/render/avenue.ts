@@ -16,6 +16,7 @@ import {RoadWear,atKerb,busBays,busStopMarks,clearOf,jointMarks,laneArrows,roadM
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
 import {createFrancisco} from '../roma/francisco-viaduct.ts'
+import {createViaducts} from './viaducts.ts'
 import {createNamVanCrossing} from '../roma/nam-van-crossing.ts'
 import {sunApproach} from '../roma/sun-traffic.ts'
 import {paintSunStop,walkLine,walkLines,type WalkLines,type SunStop} from '../roma/sun-stop.ts'
@@ -56,6 +57,8 @@ import {asphaltMaterial,bleached,pavementMaterial,type Surfaces} from './materia
 import type {Obstacle} from '../sim/physics.ts'
 
 export const practiceRail:Obstacle={x:72,z:-5.45,width:2.7,depth:.12,height:.86,yaw:Math.PI/2,vault:true}
+/** Flyovers modelled one by one: the lake crossing and the One Central ramps. */
+const ownDeck=new Set([138279930,138279927,1249374778,1205115421,1249374782])
 type Lamp={x:number;z:number;y:number;deck?:import('../roma/straits-light.ts').DeckLamp['deck']}
 /** How far each kerb of Rua de Roma stands back where it turns into an avenue. */
 const romaFlare=4.72
@@ -87,6 +90,8 @@ export class Avenue extends Group {
   private reclaimed?:ReturnType<typeof createReclaimedLanes>
   private presidente?:ReturnType<typeof presidenteStop>
   private francisco?:ReturnType<typeof createFrancisco>
+  /** Raised roads have parapets of their own. */
+  private decks?:ReturnType<typeof createViaducts>
   private hasWestRefuge=false
   private reserved?:number
   private fullStreet:boolean
@@ -174,6 +179,10 @@ export class Avenue extends Group {
     }
     this.francisco=createFrancisco(d.roads,d.paths,alt,kernel,replacedWay)
     if(this.francisco){this.add(this.francisco.mesh);this.obstacles.push(...this.francisco.obstacles)}
+    if(materials.pavers){
+      const decks=createViaducts(d.roads,alt,r=>ownDeck.has(r.id)||r.id===replacedWay||isGardenPath(r.id)||!!this.francisco?.owns(r))
+      if(decks){this.decks=decks;this.add(decks.mesh);this.obstacles.push(...decks.obstacles)}
+    }
     if(materials.pavers){
       const city=[...flat.keys()].filter(r=>!isMarineRoad(r)&&!isGardenPath(r.id))
       const ways=this.ways=new Carriageways(d.roads.filter(r=>!r.bridge&&!r.tunnel&&r.layer===0))
@@ -294,7 +303,7 @@ export class Avenue extends Group {
     const edge=r.width/2
     let travelled=0
     const alameda=this.hasWestRefuge&&r.id===alamedaWay&&r.oneway&&r.lanes===3&&r.width===10.1
-    const clearMedian=(x:number,z:number)=>!this.francisco?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z)&&
+    const clearMedian=(x:number,z:number)=>!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z)&&
       !(alameda&&x> -146&&z>=alamedaMin&&z<=alamedaMax))
     const furniture=r.kind!=='service' && !r.tunnel
     // A bus lane mapped beside a street is part of it, and has the outer kerb.
@@ -356,6 +365,7 @@ export class Avenue extends Group {
             if(span<=(whole?.12:.4))continue
             const yellow=s<0||this.reserved===undefined||!kerbWays.has(r.id),side=s*(edge+kerb.half)
             const upstand=(centre:number,span:number)=>{
+              if(r.bridge&&this.decks&&!ownDeck.has(r.id))return
               if(yellow)place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
               place(centre,side,span,kerb.height,kerb.half*2,0xb0ada5,kerb.centre)
               if(!r.bridge&&!y0&&!y1)this.steps.add(...at(centre,side),u,v,span)
@@ -372,7 +382,7 @@ export class Avenue extends Group {
                 this.pavement?.add(r,a,u,v,s,edge,q.from,q.to,q.ta,q.tb)
               }})
             }
-            if(r.bridge)place(centre,s*(edge+.03),span,.91,.21,0x9a9da2,.46)
+            if(r.bridge&&(!this.decks||ownDeck.has(r.id)))place(centre,s*(edge+.03),span,.91,.21,0x9a9da2,.46)
           }
         }
       }
@@ -458,7 +468,7 @@ export class Avenue extends Group {
     const box=b?{x0:b.west-20,x1:b.east+20,z0:b.north-20,z1:b.south+20}:{x0:cx-130,x1:cx+130,z0:cz-130,z1:cz+130}
     const near=(x:number,z:number)=>x>box.x0&&x<box.x1&&z>box.z0&&z<box.z1
     // Only plain ground at street level: decks, steps and gardens have their own things.
-    const flat=(x:number,z:number)=>!this.francisco?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02)
+    const flat=(x:number,z:number)=>!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02)
     const laid=squares(d,near,flat,-.162,box)
     for(const item of laid)this.dressing.thing(item)
     const wide=wideWalks(d,near,flat,[...laid,...this.obstacles])

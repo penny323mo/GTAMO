@@ -78,6 +78,7 @@ import {Motor,type VehicleKind} from './sim/motor.ts'
 import {Controls,clearTakeover,el,takesOver} from './ui/input.ts'
 import {radar} from './ui/radar.ts'
 import {Guide} from './ui/way.ts'
+import {Meter} from './ui/meter.ts'
 import {StreetRadar} from './ui/street-radar.ts'
 import {Pedals,sidewaysThumb} from './ui/pedals.ts'
 import {DriveAssist} from './sim/drive-assist.ts'
@@ -183,6 +184,7 @@ class Game {
   view:Display
   session?:StreetSession
   private way=new Guide()
+  private meter=new URLSearchParams(location.search).get('fps')==='1'?new Meter(()=>{const r=this.view.renderer,i=r.info.render;return '畫質 '+r.getPixelRatio().toFixed(1)+' · '+('drawCalls'in i?i.drawCalls:i.calls)+' 批 · '+this.view.backend}):undefined
   private mini=lab?undefined:new StreetRadar(el<HTMLCanvasElement>('radar'),true)
   private helm=new DriveAssist()
   private pedals=new Pedals(steering==='lane')
@@ -1103,7 +1105,7 @@ class Game {
     if(this.input.take('KeyM'))if(this.town)this.openTown();else this.openGuide()
     if(this.input.take('Escape') || this.paused && this.input.take('Enter'))this.pause(!this.paused)
     if(!this.paused){
-      if(this.frames&&!document.hidden)this.view.trackFrame(now)
+      if(this.frames&&!document.hidden){this.view.trackFrame(now);this.meter?.tick(now)}
       this.accumulator=presentSteps(this.accumulator+elapsed,dt,this.advanceFrame,this.poseWalker,elapsed,this.lastInterval)
       this.lastInterval=elapsed
       // Repaint the finished transfer on high-refresh displays. Reapplying
