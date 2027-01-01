@@ -7,7 +7,7 @@ import { motorcycle } from './motorcycle.ts'
 import { transit } from './transit.ts'
 import { saloon } from './saloon.ts'
 import { dent } from './dent.ts'
-import { lacquer, mirror } from '../render/reflections.ts'
+import { glaze, lacquer, mirror } from '../render/reflections.ts'
 import type { CarStyle } from './car-styles.ts'
 import { finishPicture, sedan, sedanReady } from './sedan.ts'
 
@@ -22,7 +22,7 @@ function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number, style: Car
     const finish = new MeshStandardMaterial({ vertexColors:true, roughness:1, metalness:1, roughnessMap:picture, metalnessMap:picture })
     const glazing = new MeshStandardMaterial({ vertexColors:true, roughness:.06, metalness:.2, transparent:true, opacity:.6, depthWrite:false, side:FrontSide })
     if (mirror.map) finish.envMap = glazing.envMap = mirror.map
-    lacquer(finish)
+    lacquer(finish);glaze(glazing)
     return { ...near, far: far as Shape | undefined, finish, glazing, users: 0 }
   }
   const parts: Assembly = { body: new Surface(), windows: new Surface(), lamps: new Surface(), rig, paint, style }

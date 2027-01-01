@@ -1,4 +1,4 @@
-import {lacquer,mirror} from '../render/reflections.ts'
+import {glaze,lacquer,mirror} from '../render/reflections.ts'
 import {
  BufferGeometry,Color,DataTexture,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,
  MeshPhysicalMaterial,MeshStandardMaterial,PlaneGeometry,Vector3,LinearFilter,NearestFilter,type Material,
@@ -51,7 +51,7 @@ function finishes(){
  if(lacquer(coat))coat.clearcoat=0
  const trim=new MeshStandardMaterial({...common,roughness:1,metalness:1,roughnessMap:rom,metalnessMap:rom})
  const glass=new MeshStandardMaterial({...common,metalness:.32,roughness:.097,envMap:mirror.map??null,envMapIntensity:1.38,transparent:true,opacity:.65,depthWrite:false})
- glass.forceSinglePass=true
+ glass.forceSinglePass=true;glaze(glass)
  const data=new Uint8Array(32*64*4)
  for(let j=0;j<64;j++)for(let i=0;i<32;i++){
    const v=Math.abs((j+.5)/32-1),u=Math.abs((i+.5)/16-1),d=(u**4+v**4)**.25

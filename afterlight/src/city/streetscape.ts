@@ -33,6 +33,7 @@ export class Streetscape extends Group {
   lamp(x:number,z:number,yaw:number,road:Light['road']){this.lights.push({x,z,yaw,road});}
   tree(x:number,z:number,yaw:number,seed:number){this.plants.push({x,z,yaw,seed});}
   thing(item:Thing){this.fittings.push(item);}
+  get placed():readonly Thing[]{return this.fittings;}
   rail(item:Obstacle){this.guards.push(item);}
   finish(){
     if(this.built)return;

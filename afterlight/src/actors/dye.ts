@@ -7,7 +7,7 @@ const wardrobes:Record<string,Wardrobe>={
   'auntie':{top:.464,bottom:.084},'black-tee':{top:.014,bottom:.13},'brown-dress':{top:.012},'cap':{top:.5,bottom:.034},
   'cardigan':{top:.21,bottom:.014},'clerk':{top:.67},'dark-shirt':{top:.021,bottom:.115},'female-08':{top:.204,bottom:.054,arms:false},
   'tee-jeans':{top:.204,bottom:.054,arms:false},'male-08':{top:.315,bottom:.015},'uncle':{top:.315,bottom:.015},'pink-jacket':{bottom:.068},
-  'polo':{top:.457},'purple':{top:.088,arms:false},'sporty':{top:.26,arms:false},'suit':{top:.02,bottom:.012,suit:true},'office':{top:.015,bottom:.006,suit:true}}
+  'grandpa':{top:.048,bottom:.008},'polo':{top:.457},'purple':{top:.088,arms:false},'sporty':{top:.26,arms:false},'suit':{top:.02,bottom:.012,suit:true},'office':{top:.015,bottom:.006,suit:true}}
 /** Everyday colours, sRGB. Mostly quiet, as a real pavement is. */
 const tops=[0xe6e4de,0x8f9498,0x2e3338,0x2c3a50,0x86a3bd,0x6d7558,0xb9a688,0x7c2f35,0xc39a45,0x4f7a78,0xd3a9a4,0x5b4a6b]
 const bottoms=[0x26282c,0x2b3546,0x5f7891,0x8c8069,0x5a5d61]
@@ -17,6 +17,23 @@ export type Dye={top?:number;bottom?:number}
 export const looks=6
 const mix=(n:number)=>{n=Math.imul(n^n>>>16,0x45d9f3b);n=Math.imul(n^n>>>16,0x45d9f3b);return (n^n>>>16)>>>0}
 export const lookOf=(seed:number)=>mix(Math.trunc(seed)|0)%looks
+/** With node materials a colour costs nothing but a number, so a crowd gets
+ * many more ways to dress. The sheet as it came is then one in twenty-four. */
+export const manyLooks=24
+export const wideLookOf=(seed:number)=>mix(Math.trunc(seed)|0)%manyLooks
+/** Stripes, checks and small prints on half of the tops: kind, repeats to the
+ * metre, strength, and whether the second colour is lighter or darker. */
+export function weaveFor(id:string,seed:number):[number,number,number,number]{
+  const w=wardrobes[id],n=mix(Math.trunc(seed)*31+7|0)
+  if(!w?.top||w.suit||n%100>=46)return [0,0,0,0]
+  const kind=1+(n>>>8)%4,each=[0,15,11,46,31][kind]!*(.85+(n>>>12)%7*.06)
+  return id==='grandpa'?[0,0,0,0]:[kind,each,.5+(n>>>16)%4*.12,(n>>>20)%3?1:-1]
+}
+/** Nobody is built quite like the next person: height first, then girth. */
+export function buildOf(seed:number):{tall:number;wide:number}{
+  const n=mix(Math.trunc(seed)*17+3|0),bell=(a:number,b:number)=>((n>>>a)%16+(n>>>b)%16)/15-1
+  return {tall:1+bell(2,9)*.05,wide:1+bell(14,20)*.075+.015}
+}
 export function dyeFor(id:string,look:number):Dye|undefined{
   const w=wardrobes[id]
   if(!w||!look)return
@@ -74,11 +91,12 @@ vec3 dyed(vec3 c){
 }
 `
 /** What one wearer's garments are painted with. */
-export type Paint={top:Vector4;bottom:Vector4}
+export type Paint={top:Vector4;bottom:Vector4;weave?:Vector4}
 export const paintOf=(id:string,dye:Dye|undefined):Paint=>
   ({top:new Vector4(...paint(dye?.top,wardrobes[id]?.top)),bottom:new Vector4(...paint(dye?.bottom,wardrobes[id]?.bottom))})
 /** Undyed. A bare Vector4 would carry 1 in its last place and paint black. */
 export const plain=paintOf('',undefined)
+const unwoven=new Vector4(0,0,0,0)
 const worn=(o?:Object3D|null)=>(o?.userData.dye as Paint|undefined)??plain
 
 /** WebGPU: one material for a figure, whoever wears it. The colours travel
@@ -87,10 +105,20 @@ export function dyeNodes(m:MeshStandardMaterial,t:Nodes,lift:object){
   const top=t.uniform(new Vector4()).onObjectUpdate(({object})=>worn(object).top)
   const bottom=t.uniform(new Vector4()).onObjectUpdate(({object})=>worn(object).bottom)
   const at=t.varying(t.attribute<'float'>('dye','float')),d=t.select(at.greaterThan(1.5),bottom,top)
+  const weave=t.uniform(new Vector4()).onObjectUpdate(({object})=>worn(object).weave??unwoven)
   const s=t.texture(m.map!),c=s.rgb,r=t.dot(c,t.vec3(.2126,.7152,.0722)).mul(d.a)
   const skin=t.smoothstep(.36,.48,c.r.sub(c.b).div(t.max(c.r,.001))).mul(t.smoothstep(.09,.2,c.r))
   const amount=t.step(.5,at).mul(t.step(.001,d.a)).mul(skin.oneMinus()).mul(t.smoothstep(4,8,r).oneMinus())
-  const cloth=t.mix(c,t.min(d.rgb.mul(t.min(r,1.7)),t.vec3(.9)),amount)
+  // The pattern is measured on the body at rest, so it bends with the cloth, and
+  // melts to an even tone before its lines are finer than the picture can show.
+  const g=t.positionGeometry,line=(v:typeof r,thick:number)=>t.smoothstep(thick-.1,thick+.1,t.abs(v.fract().sub(.5)).mul(2))
+  const across=g.y.mul(weave.y),along=g.x.add(g.z.mul(.5)).mul(weave.y),row=across.floor()
+  const dot=t.smoothstep(.5,.32,t.length(t.vec2(along.add(row.mul(.5)).fract().sub(.5),across.fract().sub(.5))))
+  const is=(k:number)=>t.step(t.abs(weave.x.sub(k)),.5)
+  const lines=is(1).mul(line(across,.5)).add(is(2).mul(line(across,.55).add(line(along,.55)).mul(.5))).add(is(3).mul(line(along,.62))).add(is(4).mul(dot))
+  const shown=t.smoothstep(.7,.3,t.max(t.fwidth(across),t.fwidth(along))),print=t.mix(t.float(.4),lines,shown).mul(weave.z).mul(t.step(.5,weave.x)).mul(t.step(at,1.5))
+  const second=t.mix(d.rgb.mul(.28),t.mix(d.rgb,t.vec3(.72,.7,.65),.75),t.step(0,weave.w)),hue=t.mix(d.rgb,second,print)
+  const cloth=t.mix(c,t.min(hue.mul(t.min(r,1.7)),t.vec3(.9)),amount)
   const glow=t.vec3(m.emissive.r,m.emissive.g,m.emissive.b).mul(lift as ReturnType<Nodes['float']>)
   Object.assign(m,{colorNode:t.vec4(cloth,s.a),emissiveNode:cloth.mul(glow)})
 }

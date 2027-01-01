@@ -268,8 +268,7 @@ export class Waterfront extends Group{
   }
 }
 function makeStreet(source:View,kernel:RoadKernel,materials:Surfaces,roma:Zone['roma'],resident:boolean,waterfront?:Waterfront){
-  const street=new Avenue(source,kernel,materials,roma?romaWay:undefined,resident,waterfront?.islets,!!roma?.west)
-  street.laid=waterfront?.gardens?.paved
+  const street=new Avenue(source,kernel,materials,roma?romaWay:undefined,resident,waterfront?.islets,!!roma?.west,waterfront?.gardens?.paved)
   if(waterfront)for(const lamp of waterfront.straits.lamps){
     if(Math.abs(lamp.x-source.x)<226&&Math.abs(lamp.z-source.z)<226)street.lamps.push(lamp)
   }

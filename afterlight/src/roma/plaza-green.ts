@@ -132,6 +132,13 @@ function spider(f:Form,rng:()=>number){
  }
  return f.geometry()
 }
+/** The same clump set down wherever a street wants it. */
+export function leafClumps(list:readonly {x:number;z:number;yaw:number;size:number}[]){
+ const m=new InstancedMesh(spider(new Form(),random(5515)),new MeshStandardMaterial({vertexColors:true,roughness:.8,side:DoubleSide}),list.length),at=new Matrix4()
+ m.name='lawn clumps';m.receiveShadow=true
+ for(const [i,p] of list.entries())m.setMatrixAt(i,at.makeRotationY(p.yaw).scale(new Vector3(p.size,p.size,p.size)).setPosition(p.x,0,p.z))
+ m.computeBoundingSphere();return m
+}
 /** Clumps of broad, arching pond leaves. Their centre ribs curl to different
  * lengths and tilt each blade independently, including geometry below the lip. */
 export function understory(lush=typeof document!=='undefined'){

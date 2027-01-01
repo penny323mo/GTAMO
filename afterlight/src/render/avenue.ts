@@ -7,7 +7,9 @@ import {kerb,KerbSteps} from './kerb-step.ts'
 import {Carriageways,PavementEdge,pavement,pavementLift} from './pavement-edge.ts'
 import {roundCorners,type KerbRun} from './kerb-corners.ts'
 import {wallShade} from './wall-shade.ts'
-import {edging,lawnEdge} from './lawn-edge.ts'
+import {edging,lawnEdge,lawnRuns} from './lawn-edge.ts'
+import {lawnBeds} from '../city/lawn-beds.ts'
+import {leafClumps} from '../roma/plaza-green.ts'
 import {Tufts} from './tufts.ts'
 import {RoadWear,atKerb,busBays,busStopMarks,clearOf,jointMarks,laneArrows,roadMarks,type Mark} from './road-wear.ts'
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
@@ -86,8 +88,9 @@ export class Avenue extends Group {
   private reserved?:number
   private fullStreet:boolean
   private dressed:boolean
-  constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false,islets:Feature[]=[],romaWest=false){
+  constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false,islets:Feature[]=[],romaWest=false,laid?:(x:number,z:number)=>boolean){
     super()
+    this.laid=laid
     this.view=view;this.dressed=Boolean(materials.pavers);this.fullStreet=fullStreet;this.reserved=replacedWay
     this.dressing=new Streetscape({...view,district:{...view.district,stops:[]}})
     this.asphalt=asphaltMaterial(materials.road)
@@ -246,8 +249,13 @@ export class Avenue extends Group {
     if(edges&&typeof document!=='undefined'){const band=wallShade(d.buildings,(x,z)=>edges.lift(x,z));if(band)this.add(band)
       const lawns=d.parks.filter(p=>isLawn(p.id)),inside=lawns.map(landTest),lakes=d.water.map(landTest),deck=new Carriageways([...d.roads,...d.paths as unknown as Road[]].filter(r=>r.width>0)),b=this.view.coverage
       const open=(x:number,z:number)=>edges.lift(x,z)===0&&!deck.covers(x,z)&&walkFloor(x,z)===undefined&&!lakes.some(t=>t(x,z))
-      const turned=lawnEdge(lawns.map(p=>p.points),open,
-        (x,z)=>Math.hypot(x-this.view.x,z-this.view.z)<edging.reach||!!b&&x>b.west&&x<b.east&&z>b.north&&z<b.south,(x,z)=>inside.some(t=>t(x,z)))
+      const close=(x:number,z:number)=>Math.hypot(x-this.view.x,z-this.view.z)<edging.reach||!!b&&x>b.west&&x<b.east&&z>b.north&&z<b.south,grass=(x:number,z:number)=>inside.some(t=>t(x,z))
+      const turned=lawnEdge(lawns.map(p=>p.points),open,close,grass)
+      if(this.dressed){
+        const beds=lawnBeds(lawnRuns(lawns.map(p=>p.points),open,close,grass),(x,z)=>grass(x,z)&&open(x,z)&&!this.laid?.(x,z),d.paths,[...this.obstacles,...this.dressing.placed])
+        for(const h of beds.hedges)this.dressing.thing(h)
+        if(beds.clumps.length)this.add(leafClumps(beds.clumps))
+      }
       if(turned)this.add(turned)
       if(lawns.length)this.add(this.blades=new Tufts((x,z)=>inside.some(t=>t(x,z))&&open(x,z)&&!this.laid?.(x,z)))}
     this.reclaimed=createReclaimedLanes(view,materials)

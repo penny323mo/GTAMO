@@ -1,10 +1,10 @@
 import {reachFor,type Reach} from './surrender.ts'
 import {Bone,BufferAttribute,BufferGeometry,Group,Matrix4,MeshStandardMaterial,NoColorSpace,Quaternion,SRGBColorSpace,
-  Skeleton,SkinnedMesh,Mesh,BoxGeometry,Sphere,Vector3,DoubleSide,type Camera,type Object3D,type Texture} from 'three'
+  Skeleton,SkinnedMesh,Mesh,BoxGeometry,Sphere,Vector3,DoubleSide,type Camera,type Object3D,type Texture,Vector4} from 'three'
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {unpack} from './figure-pack.ts'
 import {Bags,bagOf,measure,type Carrier,type Fit} from './bags.ts'
-import {clothNodes,dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf} from './dye.ts'
+import {buildOf,clothNodes,dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf,weaveFor,wideLookOf} from './dye.ts'
 import {stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
 import {FigureGait,PoseFade,levelHeads,readMotions,type MotionSet} from './figure-gait.ts'
@@ -46,9 +46,9 @@ class Library{
   peek(id:FigureId){return this.ready.get(id)}
   /** Put this person's colours on the same clothes. */
   dress(mesh:SkinnedMesh,t:Template,seed?:number){
-    const look=seed===undefined?0:lookOf(seed),dye=dyeFor(t.id,look)
+    const look=seed===undefined?0:this.nodes?wideLookOf(seed):lookOf(seed),dye=dyeFor(t.id,look)
     if(!dye)return
-    if(this.nodes){mesh.userData.dye=paintOf(t.id,dye);return}
+    if(this.nodes){mesh.userData.dye={...paintOf(t.id,dye),weave:new Vector4(...weaveFor(t.id,seed!))};return}
     let m=t.looks!.get(look)
     if(!m){
       m=t.material.clone();m.emissiveIntensity=this.lift
@@ -354,6 +354,7 @@ export function dressResidents(l:Library){
       if(ended)return
       worn=new ResidentFigure(t,l.motions!,body,joints,variant)
       if(dyed)l.dress(worn.figure.mesh,t,seed)
+      if(dyed&&seed&&!figure&&typeof document!=='undefined'){const {tall,wide}=buildOf(seed);worn.figure.root.scale.set(wide*tall,tall,wide*tall)}
       const bag=dyed&&!figure&&t.fit&&root.userData.role!=='driver'?bagOf(seed,t.sex):undefined
       if(bag)carrier={root,bones:worn.figure.bones,at:worn.figure.at,bag,fit:t.fit!}
     }).catch(()=>{if(!ended)body.layers.set(0)})

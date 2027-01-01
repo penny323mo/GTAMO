@@ -41,3 +41,16 @@ export function lacquer(m:MeshStandardMaterial,strength=1){
   m.vertexColors=false
   return true
 }
+/** Car windows. Looked at squarely they let the cabin through under a faint
+ * street; along the side of a car they turn into a mirror of it. No pane is quite
+ * flat, so the houses in it bend a little. */
+export function glaze(m:MeshStandardMaterial){
+  const t=nodesOf()
+  if(!t||!mirror.map||typeof document==='undefined')return false
+  const level=t.uniform(1).onRenderUpdate(()=>mirror.level)
+  const away=t.normalView.dot(t.positionViewDirection).clamp(0,1).oneMinus(),clear=away.pow(3).mul(.6).add(.15)
+  const p=t.positionWorld,bend=t.vec3(t.sin(p.y.mul(5.1)).mul(.035),t.sin(p.x.add(p.z).mul(3.3)).mul(.03),t.sin(p.y.mul(4.3).add(1)).mul(.035))
+  const street=t.texture(mirror.map,t.equirectUV(t.reflectVector.add(bend).normalize())).rgb.pow(1.3).mul(1.9)
+  Object.assign(m,{emissiveNode:t.materialEmissive.add(street.mul(clear).mul(t.smoothstep(.75,1.65,p.y).mul(1.25).add(.2)).mul(level))})
+  return true
+}
