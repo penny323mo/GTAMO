@@ -29,7 +29,9 @@ const rear=Array.from({length:count-1},(_,i)=>({y:paulTop-rise*(i+1),v1:back.v-b
 const piers:readonly Point[]=[[-11.6,-8.05],[-5.75,-1.35],[1.35,5.75],[8.05,11.6]]
 const wallBox=(a:Point,b:Point,d:number,h:number,base=0)=>{const p=at(...a),q=at(...b);return box((p[0]+q[0])/2,(p[1]+q[1])/2,Math.hypot(q[0]-p[0],q[1]-p[1]),d,h,Math.atan2(-(q[1]-p[1]),q[0]-p[0]),base)}
 const lamps:readonly Point[]=[[-9.6,brow+.9],[-9.6,foot-.6]],studs=[-7,-4.6,-2.2,.2,2.6].map(u=>at(u,86))
+const pots:readonly Point[]=[[-11.5,-17],[10.5,-17],[-11.6,16.6],[10.6,16.6]]
 export const paulSolids:readonly Solid[]=[
+  ...pots.map(([u,v])=>box(...at(u,v),2.1,2.1,paulTop+.5,yaw,paulTop)),
   ...walls.map(([a,b])=>wallBox(a,b,.5,paulTop+.95)),...falls.map(f=>wallBox([f.u,f.v0],[f.u,f.v1],.5,f.y+.75)),
   ...[back.u0-.25,back.u1+.25].flatMap(u=>Array.from({length:6},(_,i)=>{const n=rear.length/6,a=rear[Math.floor(i*n)]!,b=rear[Math.min(rear.length-1,Math.floor((i+1)*n)-1)]!;return wallBox([u,a.v1],[u,b.v0],.4,a.y+.8)})),
   ...piers.map(([a,b])=>wallBox([a,-1],[b,-1],2.4,paulTop+9,paulTop)),
@@ -123,7 +125,7 @@ export function largoDeSaoPaulo(){
   for(let i=0;i<4;i++){const v=brow+4.3+i*(foot-brow-8)/3;loop(v,2.9,1.15,.5,.34,0x41611f);loop(v,2,1.15,.45,.28,0x4b1f2a);loop(v,1.1,1.15,.5,.34,0x4c7024)}
   for(const k of [-1,1])row(Array.from({length:12},(_,i)=>[c+k*(b1-b0-.5)/2,brow+.4+(foot-brow-1)*i/11] as Point),.5,.42,0x35541c)
   const leaves:Bough[]=[];for(let i=0;i<7;i++){const v=brow+2+i*(foot-brow-4)/6;for(const u of [b0+.9,b1-.9]){const p=at(u,v);leaves.push({at:[p[0],earth(v)+.55,p[1]],size:[.6,.62,.6],light:1,minor:true})}}
-  for(const [u,v] of [[-11.5,-17],[10.5,-17],[-11.6,16.6],[10.6,16.6]] as const){const p=at(u,v);kit.put(p[0],p[1],yaw);s.box(0,paulTop,2.1,.5,-1.05,1.05,pale,true);leaves.push(...bedOf(p[0],p[1],paulTop+.75,.6,6))}
+  for(const [u,v] of pots){const p=at(u,v);kit.put(p[0],p[1],yaw);s.box(0,paulTop,2.1,.5,-1.05,1.05,pale,true);leaves.push(...bedOf(p[0],p[1],paulTop+.75,.6,6))}
   for(const [u,v] of lamps){const p=at(u,v);kit.put(p[0],p[1]);if(v<foot-2){const lift=new Furniture(paulTop);lift.lamp(p[0],p[1],yaw);merge(s,lift.s)}else kit.lamp(p[0],p[1],yaw)}
   for(const [x,z] of studs)kit.bollard(x,z)
   // The name of the square in blue on white, low on the wall beside the steps.

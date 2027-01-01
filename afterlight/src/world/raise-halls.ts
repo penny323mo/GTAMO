@@ -14,7 +14,7 @@ function inside(p:readonly Point[],x:number,z:number){
 /** Old public buildings, as tall as their drawn walls. Round Lilau the survey counted the hill under the houses as part of them, so
  * that two storeys stood as high as eight. Storeys as the photographs show them. */
 const storeyed:Record<number,number>={659329411:8.5,761767138:7.9,761767139:7.9,761767146:9.4,761767148:13.1,761767149:3.1,761767153:10.7,848078997:9.3,848078996:6.5,848078999:7.7,
-  192573674:11.6,265433529:12.1,391321516:15,391321519:15,205784527:15,330368254:21.6,205784429:17.3,192187335:9.9,279952093:12.3,319660137:12.6,543839830:8.6,192183185:19.2,205784451:9.6,46510080:12,319660138:16,389129453:9.7,389129455:8.5,279957436:13.1,192573688:13,330368426:12,657637979:9.4,330368587:9.2}
+  192573674:11.6,265433529:12.1,391321516:15,391321519:15,205784527:15,330368254:21.6,205784429:17.3,192187335:9.9,279952093:12.3,319660137:12.6,543839830:8.6,192183185:19.2,205784451:9.6,46510080:9,389129453:9.7,389129455:8.5,279957436:13.1,192573688:13,330368426:12,657637979:9.4,330368587:9.2}
 /** The survey gives stations, canopies and customs halls that stand over a
  * street no height of their base, so they were walls across the road. Put them
  * up on legs. Returns the ones that were raised. */
@@ -24,6 +24,8 @@ export function raiseHalls(data:{roads:readonly Road[];buildings:Building[]}){
   for(const b of data.buildings)if(b.id===1279798975&&b.height===null)b.height=3.3;else if(b.id===866696085)b.height=5.4
   for(const b of data.buildings){
     const h=storeyed[b.id];if(h)b.height=h
+    // The museum stands on the top of the fort.
+    if(b.id===319660138){b.base=9.1;b.height=14.3}
     // Nothing stands behind the front of St Paul's and one walks through its doors: of its plan only the pier at the left is kept.
     if(b.id===192183185)b.points=[[-10.6,-1.5],[-10.6,-.8],[-9.4,-.8],[-9.4,-1.5]].map(([u,v])=>[-778+u!*.9285-v!*.3714,-1286+u!*.3714+v!*.9285] as Point)
     // A round gate leads from one court of the Mandarin's House to the other.

@@ -106,6 +106,8 @@ const palaceOffice:Front={pitch:4.1,end:.9,storeys:[{h:4.5,open:square(1.25,2.2,
 const casaGarden:Front={pitch:3.3,end:.9,plinth:.5,storeys:[{h:2.7,open:square(1,.9,1.1,'shutter',{frame:0xd98a80,tint:0x1f5a4a})},{h:5.5,open:arched(1.6,3.3,.5,'shutter',{ring:0xd98a80,tint:0x1f5a4a})}],pilasters:0xeeebe4,crown:'balustrade'}
 const paulShops:Front={pitch:3.1,end:.7,plinth:.5,storeys:[{h:4.6,open:arched(2.1,3.5,.1,'glass',{ring:0xf3efe2,tint:0x33302a})},{h:4.5,open:arched(1.9,3.2,.5,'glass',{ring:0xf3efe2,rail:'stone',tint:0x2c3633})}],pilasters:0xf3efe2,crown:'balustrade'}
 const paulGable:Front={pitch:3.3,end:1.2,plinth:.5,storeys:[{h:4.6,open:square(1.1,2.1,1.2,'glass',{frame:0xf3efe2,tint:0x2c3633})},{h:4.5,open:square(1.1,2.1,1,'glass',{frame:0xf3efe2,tint:0x2c3633})}],crown:'plain',gable:{h:2.6}}
+/** A landmark is drawn from the street up: the first storey stays inside the fort. */
+const monteHouse:Front={pitch:3.6,end:1,storeys:[{h:9.1},{h:5.2,open:arched(1.7,3.5,.3,'glass',{ring:0xefe9da,tint:0x2c3633})}],pilasters:0xefe9da,crown:'plain'}
 const antonioSide:Front={pitch:4.6,end:1.1,storeys:[{h:7.2},{h:5.1,open:square(1.3,2.2,1.3,'shutter',{frame:0xaeaca1,tint:0x0f4a30})}],pilasters:0xaeaca1,crown:'plain'}
 const seSide:Front={pitch:5.4,end:1.2,storeys:[{h:6.8,open:square(1.3,2.7,1.9,'dark',{frame:0xcfcbc0,tint:0x26312f})},{h:4.8,open:arched(1.4,2.5,1,'glass',{ring:0xcfcbc0,tint:0x26312f})}],pilasters:0xcfcbc0,crown:'balustrade'}
 export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
@@ -133,6 +135,9 @@ export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [192183185,{name:'大三巴牌坊',wall:0x8f8b81,trim:0xaaa69b,stone:0x74716a,eave:12,front:bare(12)}],
   // Yellow arcades on two floors at the foot of the steps, after open photographs of 2009 and 2026.
   [205784451,{name:'耶穌會紀念廣場商舖',wall:0xd9b768,trim:0xece8db,stone:0x8a877e,eave:9.1,front:paulShops,special:[{near:[-790.5,-1223.8],front:paulGable}]}],
+  // Walls, guns and steps of the fort are drawn in monte-fort.ts; the museum is one storey above its lawn.
+  [46510080,{name:'大炮台',wall:0x6a675f,trim:0xaba699,stone:0x57554e,eave:8.9,front:bare(8.9)}],
+  [319660138,{name:'澳門博物館',wall:0xe3d3a4,trim:0xefe9da,stone:0x8b877c,eave:14.3,front:monteHouse,ridges:[{a:[-681,-1209],b:[-637,-1203],half:8.6,h:3,hex:0x8f5d48}]}],
   // White and rose over its lawn, after open photographs of 2023.
   [543839830,{name:'東方基金會',wall:0xeeebe4,trim:0xd98a80,stone:0xcfc9bb,eave:8.2,front:casaGarden}],
   // Its front, terrace and steps are drawn in santo-antonio.ts.
@@ -574,7 +579,7 @@ export class OldTown{
     const nearest=new Map<number,Front>()
     for(const p of spec.special??[])nearest.set(edges.reduce((m,e)=>{const d=(q:typeof e)=>Math.hypot((q.a[0]+q.b[0])/2-p.near[0],(q.a[1]+q.b[1])/2-p.near[1]);return d(e)<d(m)?e:m}).i,p.front)
     const face=spec.built?(spec.special?edges.find(e=>nearest.has(e.i))!:edges.reduce((m,e)=>{const w=(q:typeof e)=>Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1])*(street(q.i)&&open(q.i)<1?1:.3);return w(e)>w(m)?e:m})):undefined
-    for(const e of edges){const l=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),out=(k:number)=>inSenado((e.a[0]+e.b[0])/2-(e.b[1]-e.a[1])/l*k,(e.a[1]+e.b[1])/2+(e.b[0]-e.a[0])/l*k);this.fine=nearest.has(e.i)||street(e.i)||spec.front.crown==='eaves'||id===761767153||out(2.5)||out(6)
+    for(const e of edges){const l=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),out=(k:number)=>inSenado((e.a[0]+e.b[0])/2-(e.b[1]-e.a[1])/l*k,(e.a[1]+e.b[1])/2+(e.b[0]-e.a[0])/l*k);this.fine=nearest.has(e.i)||street(e.i)||spec.front.crown==='eaves'||id===761767153||id===319660138||out(2.5)||out(6)
       if(spec.built!=='shrine'&&spec.built!=='colonnade'||e!==face)this.wall(e.a,e.b,spec,nearest.get(e.i)??spec.front,Math.abs(id)%97+e.i*7,open(e.i))}
     this.fine=true
     if(spec.built){
@@ -631,8 +636,11 @@ function waves(fine:Sheet){
   const t=new CanvasTexture(c);t.name='Calçada waves';t.wrapS=t.wrapT=RepeatWrapping;t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.minFilter=LinearMipmapLinearFilter;return t
 }
 /** Squares that are laid out by hand: nothing of the ordinary street belongs on them. */
-export function inSenado(x:number,z:number,room=0){return Math.abs(x+792)<36&&Math.abs(z+1258)<66?within(paulYard,x,z,room):Math.abs(x+824)<36&&Math.abs(z+1553)<23?within(camoesRing,x,z,room):Math.abs(x+870)<22&&Math.abs(z+1494)<18?within(antonioYard,x,z,room)||Math.hypot(x+886.26,z+1493.62)<3.3+room:Math.abs(x+1457)<32&&Math.abs(z+726)<30?within(laurenceYard,x,z,room):Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):Math.abs(x+905)<24&&Math.abs(z+896)<22?within(seSquare,x,z,room):within(senado.ring,x,z,room)||Math.abs(x+944)<24&&Math.abs(z+990)<26&&within(dominicSquare,x,z,room)}
+export function inSenado(x:number,z:number,room=0){return x>monteStairs.x-26&&x<monteStairs.x+2?z>monteStairs.z0-1-room&&z<monteStairs.z1+1+room:Math.abs(x+792)<36&&Math.abs(z+1258)<66?within(paulYard,x,z,room):Math.abs(x+824)<36&&Math.abs(z+1553)<23?within(camoesRing,x,z,room):Math.abs(x+870)<22&&Math.abs(z+1494)<18?within(antonioYard,x,z,room)||Math.hypot(x+886.26,z+1493.62)<3.3+room:Math.abs(x+1457)<32&&Math.abs(z+726)<30?within(laurenceYard,x,z,room):Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):Math.abs(x+905)<24&&Math.abs(z+896)<22?within(seSquare,x,z,room):within(senado.ring,x,z,room)||Math.abs(x+944)<24&&Math.abs(z+990)<26&&within(dominicSquare,x,z,room)}
 /** Before St Dominic's, where the waves of Senado Square run on between the shops. */
+/** The wall of the Monte Fort, and its steps: where they meet it and how wide they are. */
+export const monteRing:readonly Point[]=[[-698.2,-1229],[-700.9,-1165],[-707.7,-1165.3],[-711.5,-1151.8],[-697.9,-1145.1],[-696.4,-1154.2],[-627.3,-1141.1],[-630,-1131.9],[-597.2,-1124.4],[-607.6,-1151.7],[-612.5,-1150.8],[-610.4,-1146.5],[-618.3,-1145],[-628.6,-1208.2],[-623.4,-1208],[-618.8,-1205.8],[-610,-1226.1],[-633.8,-1227.7],[-635,-1224.5],[-636.2,-1224.9],[-671.4,-1234],[-682.9,-1237],[-684.4,-1241.6],[-703.1,-1247.3],[-703.8,-1229.9]]
+export const monteStairs={x:-700,z0:-1193.4,z1:-1189.4}
 /** The foot of the middle door of St Paul's, and along and out from its front. */
 export const paulFrame={x:-778,z:-1286,c:.9285,s:-.3714}
 export const paulAt=(u:number,v:number):Point=>[paulFrame.x+u*paulFrame.c+v*paulFrame.s,paulFrame.z-u*paulFrame.s+v*paulFrame.c]

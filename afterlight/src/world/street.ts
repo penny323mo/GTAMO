@@ -1,3 +1,4 @@
+import {arcadeFloor} from './arcade-floor.ts'
 import {hillHeight} from './hills.ts'
 import {basement,cutting,mouth,rampLevels,shallow,trenches} from './cuts.ts'
 import {laneOffset} from './lane-position.ts'
@@ -124,7 +125,8 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>&Partial<Pick<Dis
   // beyond it. Lawn that is drawn must also carry a car.
   const dry=d.land.some(p=>contains(x,z,p.points))||!!d.parks?.some(p=>contains(x,z,p.points))
   const pond=d.water.some(p=>contains(x,z,p.points))
-  if(dry&&!pond)return {kind:'land',y:0}
+  // Paving of ours over a mapped pond, as on top of the Monte Fort, keeps shoes dry.
+  if(dry&&(!pond||arcadeFloor(x,z)!==undefined))return {kind:'land',y:0}
   // Water inside the land is drawn level with its banks, the open sea below its quays.
   if(dry)return {kind:'sea',y:-.05}
   return {kind:'sea',y:-1.5}
