@@ -26,13 +26,13 @@ export function sprayMap(tile=256){
     const r=tile*.5
     // The twigs start off centre and reach mostly one way, or every spray reads as a flower.
     // Three passes from the shaded back of the spray to its lit front.
-    for(let pass=0;pass<3;pass++)for(let t=0;t<15;t++){
-      const a=tau*(t+rng()*.8)/15,far=r*(pass===0?.8:pass===1?.66:.46)*(.72+rng()*.32)
-      for(let m=0;m<6;m++){
-        const d=far*(.3+m*.14),bend=a+(rng()-.5)*.34
-        const down=Math.sin(bend),x=r+Math.cos(bend)*d*.92,y=r*.7+down*d*(down>0?1.42:.62),side=m===5?0:(m%2?1:-1)*(.5+rng()*.6)
-        const length=tile*(.1+rng()*.05),fit=Math.max(0,r*.97-Math.hypot(x-r,y-r))
-        leaf(x,y,bend+side,Math.min(length,fit+6),tile*(.019+rng()*.011),[.5,.78,1.05][pass]!*(.82+rng()*.36),rng()**2*(pass===2?1:.6))
+    for(let pass=0;pass<3;pass++)for(let t=0;t<21;t++){
+      const a=tau*(t+rng()*.8)/21,far=r*(pass===0?.8:pass===1?.66:.46)*(.72+rng()*.32)
+      for(let m=0;m<11;m++){
+        const d=far*(.05+m*.095),bend=a+(rng()-.5)*.42
+        const down=Math.sin(bend),x=r+Math.cos(bend)*d*.92,y=r*.7+down*d*(down>0?1.42:.62),side=m===10?0:(m%2?1:-1)*(.5+rng()*.6)
+        const length=tile*(.064+rng()*.034),fit=Math.max(0,r*.97-Math.hypot(x-r,y-r))
+        leaf(x,y,bend+side,Math.min(length,fit+6),tile*(.0145+rng()*.0085),[.5,.78,1.05][pass]!*(.82+rng()*.36),rng()**2*(pass===2?1:.6))
       }
     }
   }
@@ -54,37 +54,42 @@ export function sprays(boughs:readonly Bough[],close:boolean,seed:number){
   const point=(x:number,y:number,z:number,normal:V3,shade:number,u:number,v:number)=>{
     // Paler and yellower where the sky reaches, deep green underneath.
     const up=Math.max(0,Math.min(1,(y-low)/(high-low))),l=shade*(.64+.66*up)
-    tint.setRGB(l*(.86+.2*up),l,l*(.92-.16*up))
+    tint.setRGB(l*(.93+.2*up),l*.93,l*(.84-.14*up))
     p.push(x,y,z);nn.push(...normal);c.push(tint.r,tint.g,tint.b);uv.push(u,v);return p.length/3-1
   }
   for(const [k,b] of boughs.entries()){
     const [x,y,z]=b.at,[w,h,d]=b.size
     // The heart: a small closed solid that keeps daylight out of the middle.
     const sides=close?6:5,rows:number[][]=[]
-    for(const [lift,wide] of [[-.62,.12],[-.3,.56],[.22,.6],[.6,.14]] as const)rows.push(Array.from({length:sides+1},(_,i)=>{
+    for(const [lift,wide] of [[-.62,.12],[-.3,.56],[.18,.56],[.5,.14]] as const)rows.push(Array.from({length:sides+1},(_,i)=>{
       const a=tau*i/sides,q=1+.14*Math.sin(a*2+k)
-      return point(x+Math.cos(a)*w*wide*q,y+h*lift,z+Math.sin(a)*d*wide*q,[Math.cos(a)*.8,lift>0?.6:-.6,Math.sin(a)*.8],.34*b.light,.25,.25)
+      return point(x+Math.cos(a)*w*wide*q,y+h*lift,z+Math.sin(a)*d*wide*q,[Math.cos(a)*.8,lift>0?.6:-.6,Math.sin(a)*.8],.2*b.light,.07+.36*i/sides,.09+.3*(lift+.62)/1.22)
     }))
     for(let j=1;j<rows.length;j++)for(let i=0;i<sides;i++){const a=rows[j-1]![i]!,q=rows[j-1]![i+1]!,r=rows[j]![i]!,s=rows[j]![i+1]!;index.push(a,r,q,q,r,s)}
+    // No two boughs stand in quite the same light, nor are their leaves of one age.
+    const age=.84+.3*((k*.618+seed*.0137)%1)
     const count=Math.round((close?21:9)*(w*d+w*h+h*d)/(b.minor?1.25:1.75))
     for(let i=0;i<count;i++){
       // Even over the bough by the golden angle, thinner below.
-      const t=1-(i+.5)/count*1.72,ring=Math.sqrt(Math.max(0,1-t*t)),a=i*2.39996+k*1.7+rng()*.5
-      const dir:V3=[Math.cos(a)*ring,t,Math.sin(a)*ring],out=.74+rng()*.34
+      const t=1-(i+.5)/count*1.72,ring=Math.sqrt(Math.max(0,1-t*t)),a=i*2.39996+k*1.7+rng()*.5,stray=i%5===2
+      const dir:V3=[Math.cos(a)*ring,t,Math.sin(a)*ring],out=stray?.98+rng()*.17:.68+rng()*.32
       const cx=x+dir[0]*w*out,cy=y+dir[1]*h*out,cz=z+dir[2]*d*out
-      if(boughs.some((o,j)=>j!==k&&Math.hypot((cx-o.at[0])/o.size[0],(cy-o.at[1])/o.size[1],(cz-o.at[2])/o.size[2])<.62))continue
+      // Where two boughs meet there is a dark cleft; that is what parts one from the next.
+      let cleft=9;for(const [j,o] of boughs.entries())if(j!==k)cleft=Math.min(cleft,Math.hypot((cx-o.at[0])/o.size[0],(cy-o.at[1])/o.size[1],(cz-o.at[2])/o.size[2]))
+      if(cleft<.66)continue
+      const open=Math.min(1,.42+Math.max(0,cleft-.66)*1.25)
       // The spray looks outwards, tipped a little at random, and hangs from its twig.
       let fx=dir[0]/w+(rng()-.5)*.95,fy=dir[1]/h+.22+(rng()-.5)*.7,fz=dir[2]/d+(rng()-.5)*.95
       let l=Math.hypot(fx,fy,fz)||1;fx/=l;fy/=l;fz/=l
       const turn=rng()*tau,flat=Math.hypot(fx,fz)>.12
       let ux=flat?-fz:1,uy=0,uz=flat?fx:0;l=Math.hypot(ux,uz);ux/=l;uz/=l
       const vx=uy*fz-uz*fy,vy=uz*fx-ux*fz,vz=ux*fy-uy*fx,cs=Math.cos(turn),sn=Math.sin(turn)
-      const size=(close?.36:.56)*(.8+rng()*.5)*(b.minor?.9:1)
+      const size=(close?.36:.56)*(.8+rng()*.5)*(b.minor?.9:1)*(stray?.72:1)
       const ex:V3=[(ux*cs+vx*sn)*size,(uy*cs+vy*sn)*size,(uz*cs+vz*sn)*size],ey:V3=[(-ux*sn+vx*cs)*size,(-uy*sn+vy*cs)*size,(-uz*sn+vz*cs)*size]
       // Light the whole crown as one soft mass with a little of each bough in it.
       const gx=(cx-mx)*.55+dir[0]*.75+fx*.35,gy=(cy-(low+(high-low)*.35))*.6+dir[1]*.75+fy*.35+.25,gz=(cz-mz)*.55+dir[2]*.75+fz*.35
       l=Math.hypot(gx,gy,gz)||1;const normal:V3=[gx/l,gy/l,gz/l]
-      const shade=b.light*(.62+.4*(out-.74)/.34+.16*t)*(.86+rng()*.28),q=Math.floor(rng()*4),u0=(q%2)*.5,v0=(q>>1)*.5
+      const shade=b.light*(.62+.4*Math.min(1,(out-.68)/.36)+.16*t)*(.84+rng()*.32)*open*age*1.12,q=Math.floor(rng()*4),u0=(q%2)*.5,v0=(q>>1)*.5
       const corner=(i:number,j:number,sag:number)=>point(cx+ex[0]*i+ey[0]*j-fx*sag,cy+ex[1]*i+ey[1]*j-fy*sag-Math.abs(sag)*.3,cz+ex[2]*i+ey[2]*j-fz*sag,normal,shade,u0+(i+1)*.25,v0+(j+1)*.25)
       const bend=size*.3,e=[corner(-1,-1,bend),corner(1,-1,bend),corner(1,1,bend),corner(-1,1,bend)] as const
       if(close){const m=corner(0,0,0);for(let j=0;j<4;j++)index.push(m,e[(j+1)%4]!,e[j]!)}

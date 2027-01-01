@@ -54,7 +54,7 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
     if(!phone){
       const {ao}=await import('three/examples/jsm/tsl/display/GTAONode.js')
       const shade=ao(view.getTextureNode('depth'),null as never,camera)
-      shade.resolutionScale=.5;shade.radius.value=.9;shade.thickness.value=1.2;shade.samples.value=12
+      shade.resolutionScale=.5;shade.radius.value=1.5;shade.thickness.value=1.2;shade.samples.value=12
       // Twelve samples leave a grain that reads as frost on pale cars. Smooth it along each surface.
       const {denoise}=await import('three/examples/jsm/tsl/display/DenoiseNode.js')
       const smooth=denoise(shade.getTextureNode(),{depth:view.getTextureNode('depth'),camera})
@@ -72,10 +72,11 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
     const deep=mix(out,curve,smoothstep(.04,.42,l).mul(mood.mul(.02).add(.32)))
     const day=float(1).sub(mood)
     const blue=smoothstep(.02,.3,deep.b.sub(deep.r)),green=smoothstep(.02,.22,deep.g.sub(max(deep.r,deep.b)))
-    const keep=float(1.0).sub(blue.mul(.24)).sub(green.mul(.24))
+    const red=smoothstep(.16,.5,deep.r.sub(max(deep.g,deep.b)))
+    const keep=float(1.0).sub(blue.mul(.24)).sub(green.mul(.24)).sub(red.mul(.16))
     const rich=mix(vec3(luminance(deep)),deep,mix(keep,float(1.08),mood))
     // Shade in these streets is lit by warm walls, not by blue sky. Rain takes that away.
-    const tone=mix(mix(mix(vec3(1.4,1.215,1.18),vec3(.98,1.01,1.04),damp),vec3(.965,.99,1.05),mood),mix(mix(vec3(1.045,.995,.945),vec3(.93,.96,.985),damp),vec3(1.03,1.004,.965),mood),smoothstep(.12,.72,l))
+    const tone=mix(mix(mix(vec3(1.42,1.2,1.07),vec3(.98,1.01,1.04),damp),vec3(.965,.99,1.05),mood),mix(mix(vec3(1.06,.995,.905),vec3(.93,.96,.985),damp),vec3(1.03,1.004,.965),mood),smoothstep(.12,.72,l))
     const lift=vec3(.012,.0115,.012).mul(day).mul(float(1).sub(smoothstep(0,.5,l)))
     const edge=screenUV.sub(.5).length()
     pipeline=new RenderPipeline(renderer)

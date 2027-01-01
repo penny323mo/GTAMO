@@ -29,3 +29,10 @@ test('lawn planting stays on the grass, off the paths and leaves ways through',(
  const xs=hedges.map(h=>h.x).sort((a,b)=>a-b);assert.ok(xs.some((x,i)=>i&&x-xs[i-1]>8),'a gap to walk through')
  assert.equal(lawnBeds([run],()=>false,paths,[]).hedges.length,0)
 })
+test('grass keeps off whatever is laid over a lawn, rounded corners included',async()=>{
+ const {laidOver}=await import('../src/render/laid-over.ts')
+ const disc={at:[0,0,0],index:[]};for(let i=0;i<20;i++){disc.at.push(5*Math.cos(i*Math.PI/10),0,5*Math.sin(i*Math.PI/10));disc.index.push(0,1+i,1+(i+1)%20)}
+ const lawn=[[-10,-10],[10,-10],[10,10],[-10,10]],over=laidOver([disc],[lawn])
+ for(let x=-9;x<=9;x+=.5)for(let z=-9;z<=9;z+=.5){const d=Math.hypot(x,z);if(d<4.8)assert.ok(over(x,z),x+','+z);if(d>5.1)assert.ok(!over(x,z),x+','+z)}
+ const low={at:disc.at.map((v,i)=>i%3===1?-.1:v),index:disc.index};assert.ok(!laidOver([low],[lawn])(0,1),'ground under the turf does not count')
+})

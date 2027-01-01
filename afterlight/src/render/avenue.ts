@@ -8,6 +8,7 @@ import {Carriageways,PavementEdge,pavement,pavementLift} from './pavement-edge.t
 import {roundCorners,type KerbRun} from './kerb-corners.ts'
 import {wallShade} from './wall-shade.ts'
 import {edging,lawnEdge,lawnRuns} from './lawn-edge.ts'
+import {laidOver} from './laid-over.ts'
 import {lawnBeds} from '../city/lawn-beds.ts'
 import {leafClumps} from '../roma/plaza-green.ts'
 import {Tufts} from './tufts.ts'
@@ -41,7 +42,7 @@ import type {ShopAnchor} from '../city/shop-signs.ts'
 import {squares} from '../city/squares.ts'
 import {serviceBays} from '../city/footprint.ts'
 import {shoreline} from '../city/shore.ts'
-import {DoubleSide,Group,MeshStandardMaterial,type Vector3} from 'three'
+import {DoubleSide,Group,MeshStandardMaterial,type Vector3,Mesh} from 'three'
 import type {View} from '../world/stream.ts'
 import {landTest} from '../city/street-placement.ts'
 import {walkFloor} from '../world/walks.ts'
@@ -248,7 +249,11 @@ export class Avenue extends Group {
     const edges=this.pavement
     if(edges&&typeof document!=='undefined'){const band=wallShade(d.buildings,(x,z)=>edges.lift(x,z));if(band)this.add(band)
       const lawns=d.parks.filter(p=>isLawn(p.id)),inside=lawns.map(landTest),lakes=d.water.map(landTest),deck=new Carriageways([...d.roads,...d.paths as unknown as Road[]].filter(r=>r.width>0)),b=this.view.coverage
-      const open=(x:number,z:number)=>edges.lift(x,z)===0&&!deck.covers(x,z)&&walkFloor(x,z)===undefined&&!lakes.some(t=>t(x,z))
+      const began=performance.now(),skins=[streets,border].map(f=>({at:f.xyz as ArrayLike<number>,index:f.indices as ArrayLike<number>}))
+      this.traverse(o=>{if(o instanceof Mesh&&/^raised (kerb|pavement)$/.test(o.name)&&o.geometry.index)skins.push({at:o.geometry.getAttribute('position').array,index:o.geometry.index.array})})
+      const over=laidOver(skins,lawns.map(p=>p.points))
+      performance.measure('laid over',{start:began})
+      const open=(x:number,z:number)=>!over(x,z)&&edges.lift(x,z)===0&&!deck.covers(x,z)&&walkFloor(x,z)===undefined&&!lakes.some(t=>t(x,z))
       const close=(x:number,z:number)=>Math.hypot(x-this.view.x,z-this.view.z)<edging.reach||!!b&&x>b.west&&x<b.east&&z>b.north&&z<b.south,grass=(x:number,z:number)=>inside.some(t=>t(x,z))
       const turned=lawnEdge(lawns.map(p=>p.points),open,close,grass)
       if(this.dressed){
