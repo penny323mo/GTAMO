@@ -9,7 +9,7 @@ const waiting=new Set<(s:ImageBitmap)=>void>()
 export function loadGoods(){
   return asked??=(async()=>{
     if(typeof createImageBitmap==='undefined')return
-    try{const r=await fetch('./assets/goods.jpg');if(!r.ok)return;sheet=await createImageBitmap(await r.blob());for(const w of waiting)w(sheet);waiting.clear()}catch{/* the drawn walls stay */}
+    try{const r=await fetch('./assets/goods.webp');if(!r.ok)return;sheet=await createImageBitmap(await r.blob());for(const w of waiting)w(sheet);waiting.clear()}catch{/* the drawn walls stay */}
   })()
 }
 /** Calls back at once when the sheet is here, otherwise when it lands. Gives back a way to stop waiting. */

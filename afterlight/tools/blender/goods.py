@@ -1,5 +1,5 @@
 """Shop walls full of goods, modelled and lit here, then photographed straight on.
-Blender -b --python tools/blender/goods.py -- outdir [kind ...], then tools/blender/goods-pack.sh outdir public/assets/goods.jpg
+Blender -b --python tools/blender/goods.py -- outdir [kind ...], then node tools/blender/goods-pack.mjs outdir public/assets/goods.webp
 Everything is built from plain shapes in this file: no outside model, photograph or brand.
 Each picture is a wall 6 m wide and 3 m high, seen from the door."""
 import bpy,sys,math,random

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 import {MeshStandardMaterial} from 'three'
 import * as THREE from 'three/webgpu'
 import {seamless,weather} from '../src/render/weathering.ts'
@@ -21,7 +21,7 @@ test('only a renderer with node materials gets weathered walls',()=>{
 test('every modelled wall has its own place on the sheet',()=>{
  const seen=new Set();for(const g of goodsOrder){const [x,y,w,h]=goodsAt(g);assert.ok(x>=0&&y>=0&&x+w<=1&&y+h<=1);seen.add(x+','+y)}
  assert.equal(seen.size,goodsOrder.length)
- const d=readFileSync(new URL('../public/assets/goods.jpg',import.meta.url));assert.equal(d.readUInt16BE(0),0xffd8);assert.ok(d.length<1e6,'sheet too heavy for a phone')
+ const d=readFileSync(new URL('../public/assets/goods.webp',import.meta.url));assert.equal(d.toString('ascii',8,12),'WEBP');assert.ok(d.length<1e6,'sheet too heavy for a phone')
 })
 test('a shop painted before the sheet lands is painted again, a closed one is not',async()=>{
  const f=globalThis.fetch,b=globalThis.createImageBitmap,sheet={width:2736,height:1368};let open=0,closed=0
@@ -32,4 +32,8 @@ test('a shop painted before the sheet lands is painted again, a closed one is no
   const calls=[];drawGoods({drawImage:(...a)=>calls.push(a)},sheet,'watches',0,0,512,256)
   const [,x,y,w,h]=calls[0];assert.ok(x>2052&&x+w<2736&&y>1026&&y+h<1368)
  }finally{globalThis.fetch=f;globalThis.createImageBitmap=b}
+})
+test('the release seal accepts every file in the public assets',()=>{
+ const seal=readFileSync(new URL('../tools/seal.mjs',import.meta.url),'utf8'),[,body]=seal.match(/if\(!\/(.+)\/\.test\(name\)\)/),rule=new RegExp(body)
+ for(const f of readdirSync(new URL('../public/assets/',import.meta.url)))if(!f.startsWith('.'))assert.match('assets/'+f,rule)
 })
