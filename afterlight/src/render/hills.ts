@@ -1,5 +1,5 @@
 import {BufferGeometry,Color,DoubleSide,Float32BufferAttribute,Group,IcosahedronGeometry,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial} from 'three'
-import {hillHeight,hillPieces,hillScrub,hillTrees,trodden} from '../world/hills.ts'
+import {hillHeight,hillPieces,hillScrub,hillTrees,inWood,trodden,woodPieces} from '../world/hills.ts'
 import type {Point} from '../world/types.ts'
 import {Tufts} from './tufts.ts'
 import {turf,wooded} from './weathering.ts'
@@ -14,7 +14,7 @@ const shade=(x:number,z:number)=>{const n=Math.sin(x*.071)*Math.cos(z*.063)+.6*M
 const heap=(x:number,z:number)=>{const n=Math.sin(x*12.9898+z*78.233)*43758.5453;return n-Math.floor(n)}
 /** A square of hillside. `lift` raises it to the top of the trees where none are drawn. */
 function ground(x:number,z:number,size:number,step:number,lift:number){
-  const n=size/step,at:number[]=[],tint:number[]=[],index:number[]=[],top=(a:number,b:number)=>{const h=hillHeight(a,b);return h>0?h+lift*Math.min(1,h/9):0}
+  const n=size/step,at:number[]=[],tint:number[]=[],index:number[]=[],top=(a:number,b:number)=>{const h=hillHeight(a,b);return h>.9?h+lift*Math.min(1,h/9):lift&&inWood(a,b)?lift:h>0?h+lift*Math.min(1,h/9):0}
   let any=false
   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
     const a=x+i*step,b=z+j*step,u=lift?heap(a,b):.5,h0=top(a,b),h=h0>0&&lift?Math.max(.05,h0+(u-.6)*4.6*Math.min(1,h0/12)):h0,k=shade(a,b)*(lift?.62+.72*u:1);any||=h0>0
@@ -41,14 +41,17 @@ export class Hills extends Group{
   static readonly size=256
   constructor(){
     super();this.name='Hills'
-    const size=Hills.size,seen=new Set<string>()
+    const size=Hills.size,seen=new Set<string>(),lay=(a:number,b:number)=>{
+      const k=a+','+b;if(seen.has(k))return;seen.add(k)
+      const g=ground(a*size,b*size,size,size/24,canopy);if(!g)return
+      const far=new Mesh(g,this.earth);far.name='Hill · far';far.receiveShadow=true;far.matrixAutoUpdate=false
+      this.blocks.set(k,{x:a*size,z:b*size,far});this.add(far)
+    }
+    for(const k of woodPieces(size)){const [a,b]=k.split(',').map(Number);lay(a!,b!)}
     for(const p of hillPieces()){
       const i=Math.floor(p.x/size),j=Math.floor(p.z/size)
       for(const [a,b] of [[i,j],[i+1,j],[i,j+1],[i+1,j+1]] as const){
-        const k=a+','+b;if(seen.has(k))continue;seen.add(k)
-        const g=ground(a*size,b*size,size,size/24,canopy);if(!g)continue
-        const far=new Mesh(g,this.earth);far.name='Hill · far';far.receiveShadow=true;far.matrixAutoUpdate=false
-        this.blocks.set(k,{x:a*size,z:b*size,far});this.add(far)
+        lay(a,b)
       }
     }
     const drawn=typeof document!=='undefined',boughs:Bough[]=[],tree=streetTree(false,0,boughs)
@@ -100,7 +103,7 @@ export class Hills extends Group{
     wood.count=leaf.count=n;n=0
     for(const t of hillTrees(x,z,hillReach.clump,hillReach.tree)){
       if(n>=clumps)break
-      m.makeRotationY(t.turn);const e=m.elements,w=4.1*t.size;for(const k of [0,2,8,10])e[k]!*=w;e[5]=2.9*t.size;m.setPosition(t.x,t.y+3.4*t.size,t.z)
+      m.makeRotationY(t.turn);const e=m.elements,w=5*t.size;for(const k of [0,2,8,10])e[k]!*=w;e[5]=2.9*t.size;m.setPosition(t.x,t.y+3.4*t.size,t.z)
       clump.setMatrixAt(n,m);clump.setColorAt(n++,c.setRGB(.6+t.tone*.3,.72+t.tone*.2,.52+t.tone*.2))
     }
     clump.count=n;n=0
@@ -108,7 +111,7 @@ export class Hills extends Group{
     if(all.length>crowns)all.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))
     for(const t of all){
       if(n>=crowns)break
-      m.makeRotationY(t.turn);const e=m.elements,w=4.1*t.size;for(const k of [0,2,8,10])e[k]!*=w;e[5]=2.7*t.size;m.setPosition(t.x,t.y+3.3*t.size,t.z)
+      m.makeRotationY(t.turn);const e=m.elements,w=5*t.size;for(const k of [0,2,8,10])e[k]!*=w;e[5]=2.7*t.size;m.setPosition(t.x,t.y+3.3*t.size,t.z)
       crown.setMatrixAt(n,m);crown.setColorAt(n++,c.setRGB(.72+t.tone*.34,.86+t.tone*.24,.6+t.tone*.22))
     }
     crown.count=n

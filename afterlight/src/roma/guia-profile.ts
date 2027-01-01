@@ -1,6 +1,7 @@
 /** The renderer, walk support and road sampler must agree on the same triangle.
  * No camera-relative vertical scaling. See design/roma/guia.md for the limits
  * of the local relief where surrounding roads still use the game's flat datum. */
+import {hillHeight} from '../world/hills.ts'
 import {contains} from '../world/index.ts'
 import {clamp,mix,projectToSegment,type Point} from '../world/types.ts'
 import {rampart,trails} from './guia-survey.ts'
@@ -97,6 +98,8 @@ function gradeWalk(){
 gradeWalk()
 export const nodeHeight=(i:number,j:number)=>field[j*(n+1)+i]
 
+/** The fort's own ground, or the ridge where that stands higher. */
+export function guiaGround(x:number,z:number){const y=guiaDeck(x,z);return y===undefined?undefined:Math.max(y,hillHeight(x,z))}
 export function guiaDeck(x:number,z:number):number|undefined{
   if(!(x>=x0&&x<x0+n*pitch&&z>=z0&&z<z0+m*pitch))return
   if(x>=2.54&&x<=5.72&&z>=-857.99&&z<=-850.91)return entryLevel(z)

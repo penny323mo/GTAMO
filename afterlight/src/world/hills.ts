@@ -1,5 +1,7 @@
 /** The height of the hills over the flat town, from public/assets/hills.bin.
  * Derived from Copernicus WorldDEM-30, see public/GEODATA.txt and tools/gis/hills.mjs. */
+import {woodRows} from './wood-squares.ts'
+
 type Field={x0:number;z0:number;step:number;n:number;chunks:Map<number,Uint16Array>}
 let field:Field|undefined
 const key=(i:number,j:number)=>i*4096+j
@@ -48,14 +50,28 @@ export function hillScrub(x:number,z:number,reach:number){
   }
   return out
 }
+/** Where the one tree of a square stands. */
+export const treeIn=(i:number,j:number)=>({x:(i+.15+.7*chance(i,j,2))*8,z:(j+.15+.7*chance(i,j,3))*8})
+/** Squares of the mapped woods down on the flat. */
+let flat:Set<number>|undefined
+const square=(i:number,j:number)=>(j+1000)*4096+i+1000
+const woods=()=>{
+  if(flat)return flat
+  flat=new Set()
+  for(const row of woodRows.split(';')){const [j,...l]=row.split(' ').map(v=>parseInt(v,36));let i=-1000;for(let k=0;k<l.length;k+=2){i+=l[k]!;for(let n=l[k+1]!;n>0;n--,i++)flat.add(square(i,j!-1000))}}
+  return flat
+}
+export const inWood=(x:number,z:number)=>woods().has(square(Math.floor(x/8),Math.floor(z/8)))
+/** Corners of the large squares that hold some of it. */
+export const woodPieces=(size:number)=>{const s=new Set<string>();for(const k of woods())s.add(Math.floor((k%4096-1000)*8/size)+','+Math.floor((Math.floor(k/4096)-1000)*8/size));return s}
 export type HillTree={x:number;y:number;z:number;size:number;turn:number;tone:number}
 /** One tree to most squares of eight metres, always the same ones. */
 export function hillTrees(x:number,z:number,reach:number,from=0){
-  const out:HillTree[]=[],f=field;if(!f)return out
+  const out:HillTree[]=[],low=woods()
   for(let i=Math.floor((x-reach)/8);i<=(x+reach)/8;i++)for(let j=Math.floor((z-reach)/8);j<=(z+reach)/8;j++){
     if(chance(i,j,1)>.72)continue
-    const a=(i+.15+.7*chance(i,j,2))*8,b=(j+.15+.7*chance(i,j,3))*8,d=Math.hypot(a-x,b-z);if(d>reach||d<from)continue
-    const y=hillHeight(a,b);if(y<.9||trodden(a,b))continue
+    const {x:a,z:b}=treeIn(i,j),d=Math.hypot(a-x,b-z);if(d>reach||d<from)continue
+    const y=hillHeight(a,b);if(y<.9?!low.has(square(i,j)):trodden(a,b))continue
     out.push({x:a,y,z:b,size:1.15+.95*chance(i,j,4),turn:6.28*chance(i,j,5),tone:chance(i,j,6)})
   }
   return out

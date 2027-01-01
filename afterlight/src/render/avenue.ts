@@ -22,7 +22,7 @@ import {scienceSquare} from '../roma/science-square.ts'
 import {createFrancisco} from '../roma/francisco-viaduct.ts'
 import {createViaducts} from './viaducts.ts'
 import {createTunnels} from './tunnels.ts'
-import {basement,excavate,outline} from '../world/cuts.ts'
+import {basement,excavate,outline,trenches} from '../world/cuts.ts'
 import {createNamVanCrossing} from '../roma/nam-van-crossing.ts'
 import {sunApproach} from '../roma/sun-traffic.ts'
 import {paintSunStop,walkLine,walkLines,type WalkLines,type SunStop} from '../roma/sun-stop.ts'
@@ -272,7 +272,9 @@ export class Avenue extends Group {
     yield
     const area=this.view.coverage,span=area?{x0:area.west,x1:area.east,z0:area.north,z1:area.south}:{x0:this.view.x-130,x1:this.view.x+130,z0:this.view.z-130,z1:this.view.z+130}
     const holes=[...(this.tunnels?.open??[]).map(t=>outline(t,.02)),...this.dressed?poolHoles(span):[]]
-    for(const f of [ground,parks,paths,border,water])excavate(f,holes)
+    for(const f of [ground,parks,paths,border])excavate(f,holes)
+    // The sea lies under the land as well. Inside a tunnel it would run across below the roof.
+    excavate(water,[...holes,...trenches(d.roads,alt).filter(q=>!q.open&&q.a[0]>span.x0-120&&q.a[0]<span.x1+120&&q.a[1]>span.z0-120&&q.a[1]<span.z1+120).map(q=>outline(q,.02))])
     this.pavement?.open(holes)
     yield
     ground.addTo(this,this.sidewalk)

@@ -1,3 +1,4 @@
+import {ridgeHouses} from './ridge-houses.ts'
 import type {Building} from './types.ts'
 import {groundAreas,groundStep} from './ground-table.ts'
 
@@ -24,7 +25,9 @@ export const settled=new Set<number>([192179930,328757037,230576210,230576208,32
  * storeys on a hill stood as tall as eight and its lane became a gorge. */
 export function standOnHills(data:{buildings:Building[]}){
   let n=0
+  const ridge=new Map(ridgeHouses.map(([id,base,own])=>[id,{base,own}]))
   for(const b of data.buildings){
+    const up=ridge.get(b.id);if(up){b.base=up.base;b.height=up.base+up.own;b.levels=null;n++;continue}
     if(b.height===null||b.heightSource!=='height'||b.base>0||settled.has(b.id)||b.points.length<3)continue
     const x=b.points.reduce((s,p)=>s+p[0],0)/b.points.length,z=b.points.reduce((s,p)=>s+p[1],0)/b.points.length,off=hillShare(x,z);if(off<.5)continue
     // Nothing goes below its own storeys, or below two where nobody counted them.

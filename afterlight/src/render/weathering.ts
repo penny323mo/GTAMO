@@ -88,7 +88,8 @@ export function rolled<M extends MeshStandardMaterial>(m:M):M{
   })
 }
 /** A wood seen from afar: one coat over the tree tops, heaped and hollowed like crowns.
- * Within `reach` of the eye, where single trees stand, it sinks below the ground. */
+ * Within `reach` of the eye, where single trees stand, it sinks below the ground,
+ * though no deeper: tunnels run there. */
 export function wooded<M extends MeshStandardMaterial>(m:M,reach:number):M{
   const t=nodesOf()
   if(!t||typeof document==='undefined')return m
@@ -97,7 +98,7 @@ export function wooded<M extends MeshStandardMaterial>(m:M,reach:number):M{
   const at=t.positionLocal,away=t.length(at.xz.sub(t.cameraPosition.xz)),sunk=t.smoothstep(reach-34,reach,away).oneMinus().mul(11)
   const p=t.positionWorld,turned=t.vec2(p.x.mul(.8).sub(p.z.mul(.6)),p.x.mul(.6).add(p.z.mul(.8)))
   const crowns=t.texture(sheet,turned.mul(1/118)).r.mul(.35).add(t.texture(sheet,p.xz.mul(1/34)).r.mul(.65)),shade=t.smoothstep(.36,.64,crowns)
-  return {positionNode:t.vec3(at.x,at.y.sub(sunk),at.z),colorNode:t.mix(t.vec3(.15,.19,.19),t.vec3(.56,.66,.44),shade)}
+  return {positionNode:t.vec3(at.x,t.max(at.y.sub(sunk),at.y.min(-.28)),at.z),colorNode:t.mix(t.vec3(.15,.19,.19),t.vec3(.56,.66,.44),shade)}
   })
 }
 /** Mown grass from above: thousands of short blades lying every way over dark

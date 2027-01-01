@@ -72,7 +72,7 @@ export function createGuia(data:Scenery){
     textures.push(plaster,mask)
     stone=new MeshStandardMaterial({...opts,roughness:.85,map:plaster,bumpMap:plaster,bumpScale:.027})
     const slope=new MeshStandardMaterial({...opts,map:plaster,roughness:.95})
-    const foliage=new MeshStandardMaterial({...opts,roughness:.96,map:mask,color:0xc9d2bf,alphaTest:.31,alphaToCoverage:true})
+    const foliage=new MeshStandardMaterial({...opts,roughness:.96,map:mask,color:0x8f9a76,alphaTest:.31,alphaToCoverage:true})
     const lens=new MeshBasicMaterial({...opts,toneMapped:false})
     materials.push(stone,slope,foliage,lens)
     function add<T extends MeshStandardMaterial|MeshBasicMaterial>(layer:Group,f:Form,m:T,name:string){

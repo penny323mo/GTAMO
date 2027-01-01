@@ -4,11 +4,16 @@ import test from 'node:test'
 import {gunzipSync} from 'node:zlib'
 import {Mesh} from 'three'
 import {hillHeight,hillTrees,raiseHills,readHills,trodden} from '../src/world/hills.ts'
-import {surface} from '../src/world/street.ts'
+import {gradedRoads,surface} from '../src/world/street.ts'
+import {jointed,trenches} from '../src/world/cuts.ts'
+import {refineMarineRoads} from '../src/world/marine-roads.ts'
+import {guiaDeck} from '../src/roma/guia-profile.ts'
+import {contains} from '../src/world/index.ts'
 import {Hills} from '../src/render/hills.ts'
 
 const raw=gunzipSync(readFileSync('public/assets/hills.bin')),city=JSON.parse(gunzipSync(readFileSync('public/macao.json.gz')))
 raiseHills(readHills(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length)))
+const roads=jointed(refineMarineRoads(city.roads))
 const top=(x,z,r)=>{let m=0;for(let a=x-r;a<=x+r;a+=8)for(let b=z-r;b<=z+r;b+=8)m=Math.max(m,hillHeight(a,b));return m}
 
 test('the two hills of Taipa and the ridge of Coloane stand over the town',()=>{
@@ -19,7 +24,19 @@ test('the two hills of Taipa and the ridge of Coloane stand over the town',()=>{
 })
 test('no street or house is buried',()=>{
   for(const r of city.roads)if(!r.tunnel)for(const [x,z] of r.points)assert.ok(hillHeight(x,z)<.05,`road ${r.id}`)
-  for(const b of city.buildings)for(const [x,z] of b.points)assert.ok(hillHeight(x,z)<.05,`house ${b.id}`)
+  // The tanks and pavilions on top of Guia stand in its ground, their tops mapped over the sea.
+  const ridge=city.parks.find(p=>p.id===170004499).points,upon=b=>b.points.reduce((a,q)=>a+q[1],0)/b.points.length<-800&&contains(b.points.reduce((a,q)=>a+q[0],0)/b.points.length,b.points.reduce((a,q)=>a+q[1],0)/b.points.length,ridge)
+  for(const b of city.buildings)if(!upon(b))for(const [x,z] of b.points)assert.ok(hillHeight(x,z)<.05,`house ${b.id}`)
+  assert.ok(city.buildings.filter(upon).length<40)
+})
+test('Guia is a ridge of two tops, the fort stands clear of it and the tunnel stays open',()=>{
+  assert.ok(top(320,-930,60)>70&&top(480,-1080,60)>60);assert.ok(hillHeight(204,-884)>40,'joined to the fort')
+  for(let x=-45;x<110;x+=3)for(let z=-920;z<-780;z+=3){const y=guiaDeck(x,z);if(y>=83.9)assert.ok(hillHeight(x,z)<y+.01,[x,z]+'')}
+  for(const t of trenches(roads,gradedRoads(roads)))if(t.open)for(const k of [.1,.5,.9])assert.ok(hillHeight(t.a[0]+(t.b[0]-t.a[0])*k,t.a[1]+(t.b[1]-t.a[1])*k)<.05,'ramp of '+t.road.id)
+})
+test('mapped woods on the flat have their trees, and none on a street',()=>{
+  const list=hillTrees(-560,4090,60);assert.ok(list.length>60&&list.every(t=>t.y<1||hillHeight(t.x,t.z)>.9))
+  for(const r of city.roads)if(!r.tunnel&&!r.bridge)for(const [x,z] of r.points)if(Math.abs(x+640)<300&&Math.abs(z-4000)<300)assert.ok(!hillTrees(x,z,r.width/2+2).length,`road ${r.id}`)
 })
 test('every slope can be walked, and shoes stand on what is drawn',()=>{
   for(let x=-800;x<400;x+=7)for(let z=3500;z<4200;z+=7){const h=hillHeight(x,z);assert.ok(Math.abs(hillHeight(x+1,z)-h)<1.15&&Math.abs(hillHeight(x,z+1)-h)<1.15)}

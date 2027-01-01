@@ -9,7 +9,7 @@ import {distance, mix, projectToSegment,type District, type Road} from './types.
 import {contains} from './index.ts'
 import {marineHeight,isMarineRoad} from './marine-roads.ts'
 import {lisboaApron} from '../roma/lisboa-arrival-profile.ts'
-import {guiaDeck} from '../roma/guia-profile.ts'
+import {guiaGround} from '../roma/guia-profile.ts'
 import {coastSurface} from '../roma/coast-surface.ts'
 import {plazaDeck,inBasin} from '../roma/plaza-profile.ts'
 
@@ -117,7 +117,7 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>&Partial<Pick<Dis
   // The gap between the four one-way ribbons is part of the junction.
   // It does not add a new road or an extra navigable edge.
   if(Math.abs(y)<1.25&&onSunJunction(x,z)&&sunJunction(d.roads,alt))return {kind:'road',y:0}
-  const deck=xianDeck(x,z)??plazaDeck(x,z)??coastSurface(x,z)??guiaDeck(x,z)??lisboaApron(x,z)
+  const deck=xianDeck(x,z)??plazaDeck(x,z)??coastSurface(x,z)??guiaGround(x,z)??lisboaApron(x,z)
   if(deck!==undefined)return {kind:'land',y:deck}
   const hill=hillHeight(x,z)
   if(hill>0)return {kind:'land',y:hill}

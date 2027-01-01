@@ -5,6 +5,12 @@
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {gunzipSync,gzipSync,inflateSync} from 'node:zlib'
+import {jointed,trenches} from '../../src/world/cuts.ts'
+import {refineMarineRoads} from '../../src/world/marine-roads.ts'
+import {hillHeight,raiseHills,readHills} from '../../src/world/hills.ts'
+import {gradedRoads} from '../../src/world/street.ts'
+import {guiaDeck,toe} from '../../src/roma/guia-profile.ts'
+import {trails} from '../../src/roma/guia-survey.ts'
 const [tif,map,out]=process.argv.slice(2),b=readFileSync(tif)
 if(createHash('sha256').update(b).digest('hex')!=='074e13244e6da6745bcf76150fdc6e06f774140a7aac796785922fce962eacbb')throw Error('Check the source version before refreshing')
 const size=3600,tile=1024,tag={};{let o=b.readUInt32LE(4);const n=b.readUInt16LE(o);for(let i=0;i<n;i++){const q=o+2+i*12;tag[b.readUInt16LE(q)]=[b.readUInt32LE(q+4),b.readUInt32LE(q+8)]}}
@@ -28,10 +34,17 @@ const line=(p,half,closed)=>{for(let i=closed?0:1;i<p.length;i++){const a=p[(i+p
 flat.fill(1);for(const p of [...city.land,...city.parks])fill(p.points,0)
 for(const p of city.land)line(p.points,2,true)
 for(const p of city.water){fill(p.points,1);line(p.points,2,true)}
-for(const p of city.buildings){fill(p.points,1);line(p.points,1,true)}
+// The fort on Guia stands on a knoll built by hand; the ridge runs on under it.
+const inside=(x,z,p)=>{let a=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if(p[i][1]>z!==p[j][1]>z&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])a=!a;return a}
+// On the ridge itself the tanks and pavilions are mapped with the height of their tops over the sea:
+// the ground goes up to them instead of staying down for them. At the foot of it houses keep their room.
+const ridge=city.parks.find(p=>p.id===170004499).points,upon=p=>{const n=p.points.length,x=p.points.reduce((a,q)=>a+q[0],0)/n,z=p.points.reduce((a,q)=>a+q[1],0)/n;return z<-800&&inside(x,z,ridge)}
+for(const p of city.buildings)if(!upon(p)){fill(p.points,1);line(p.points,1,true)}
 for(const r of city.roads)if(!r.tunnel)line(r.points,r.width/2+1)
-// Built by hand already: Guia and the slope behind the A-Ma Temple.
-for(const p of city.parks)if(p.id===170004499||p.id===206824413)fill(p.points,1)
+// Nor may it close the open ramp that leads down into a tunnel.
+{const roads=jointed(refineMarineRoads(city.roads));for(const q of trenches(roads,gradedRoads(roads)))if(q.open)line([q.a,q.b],q.road.width/2+4)}
+// Built by hand already: the slope behind the A-Ma Temple.
+for(const p of city.parks)if(p.id===206824413)fill(p.points,1)
 // The lakeside by the Wynn is level ground: there the survey took the towers for a hill.
 {const p=[[-770,-210],[-480,-210],[-480,30],[-770,30]];fill(p,1);line(p,1,true)}
 // Camões Square lies level before its hill.
@@ -39,10 +52,11 @@ for(const p of city.parks)if(p.id===170004499||p.id===206824413)fill(p.points,1)
 const d=new Float32Array(NX*NZ);for(let i=0;i<d.length;i++)d[i]=flat[i]?0:1e6
 const q=Math.SQRT2;for(const s of [1,-1])for(let j0=0;j0<NZ;j0++)for(let i0=0;i0<NX;i0++){const j=s>0?j0:NZ-1-j0,i=s>0?i0:NX-1-i0,k=j*NX+i;let m=d[k];if(!m)continue
   for(const [a,c,w] of [[-s,0,1],[0,-s,1],[-s,-s,q],[s,-s,q]]){const u=i+a,v=j+c;if(u>=0&&v>=0&&u<NX&&v<NZ)m=Math.min(m,d[v*NX+u]+w)}d[k]=m}
+const steep=new Uint8Array(nx*nz);for(let j=280;j<370;j++)for(let i=640;i<740;i++)steep[j*nx+i]=inside(x0+i*step,z0+j*step,ridge)?1:0
 const slope=.62,clear=step*q+3,h=new Float32Array(nx*nz)
-for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const m=d[j*f*NX+i*f]*g-clear;if(m>0){const y=height(x0+i*step,z0+j*step),c=slope*m;if(y>0)h[j*nx+i]=y*c/Math.pow(y**4+c**4,.25)}}
+for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const m=d[j*f*NX+i*f]*g-clear;if(m>0){const X=x0+i*step,Z=z0+j*step,y=height(X,Z),c=(steep[j*nx+i]?1.35:slope)*m;if(y>0)h[j*nx+i]=y*c/Math.pow(y**4+c**4,.25)}}
 // One pass of smoothing that never lifts a node that has to stay down.
-const s=h.slice();for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(h[k])s[k]=Math.min(slope*(d[j*f*NX+i*f]*g-clear),.5*h[k]+.125*(h[k-1]+h[k+1]+h[k-nx]+h[k+nx]))}
+const s=h.slice();for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(h[k])s[k]=Math.min((steep[k]?1.35:slope)*(d[j*f*NX+i*f]*g-clear),.5*h[k]+.125*(h[k-1]+h[k+1]+h[k-nx]+h[k+nx]))}
 // Only real hills: each piece of high ground that reaches fourteen metres somewhere, and
 // three lower ones looked up on the map: Camões Garden, the slope by Montanha Russa, the reservoir walk.
 const named=[[-784,-1680],[504,-1632],[712,-1272]]
@@ -50,9 +64,24 @@ const seen=new Uint8Array(nx*nz),keep=new Uint8Array(nx*nz),list=[]
 for(let k=0;k<s.length;k++)if(s[k]>.05&&!seen[k]){const stack=[k],part=[];seen[k]=1;let top=0,at=k;while(stack.length){const c=stack.pop();part.push(c);if(s[c]>top){top=s[c];at=c}for(const e of [c-1,c+1,c-nx,c+nx])if(e>=0&&e<s.length&&!seen[e]&&s[e]>.05){seen[e]=1;stack.push(e)}}
   const px=x0+at%nx*step,pz=z0+Math.floor(at/nx)*step,across=px<-4000||pz<-3200||px<-2600&&pz<0
   if((top>=14&&part.length>60||named.some(n=>Math.hypot(n[0]-px,n[1]-pz)<40))&&!across){for(const c of part)keep[c]=1;list.push([Math.round(top),part.length,x0+at%nx*step,z0+Math.floor(at/nx)*step])}}
+// Round the fort its own slope, steps and trees show wherever they stand higher; its walks stay clear.
+const apart=(x,z,[a,b],[c,e])=>{const u=c-a,v=e-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));return Math.hypot(x-a-t*u,z-b-t*v)},ours=new Set()
+for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+  const x=x0+i*step,z=z0+j*step,k=j*nx+i,deck=guiaDeck(x,z);if(deck===undefined||!s[k])continue
+  if(Object.values(trails).some(p=>p.some((q,n)=>n&&apart(x,z,p[n-1],q)<11)))s[k]=Math.min(s[k],Math.max(0,deck-4))
+  if(deck>s[k]-3)ours.add(k)
+}
 // The top bit marks nodes a footpath passes, so that no tree grows on it.
 const trod=new Uint8Array(nx*nz);for(const p of city.paths)for(let i=1;i<p.points.length;i++){const [a,c]=p.points[i-1],[e,g1]=p.points[i],m=Math.ceil(Math.hypot(e-a,g1-c)/2)+1;for(let k=0;k<=m;k++){const u=Math.round((a+(e-a)*k/m-x0)/step),v=Math.round((c+(g1-c)*k/m-z0)/step);if(u>=0&&v>=0&&u<nx&&v<nz)trod[v*nx+u]=1}}
+for(const k of ours)trod[k]=1
+// Nor does one grow through a roof up there.
+for(const b of city.buildings)if(upon(b))for(const k of trod.keys()){const i=k%nx,j=Math.floor(k/nx),x=x0+i*step,z=z0+j*step;if(Math.abs(x-b.points[0][0])<90&&Math.abs(z-b.points[0][1])<90&&(inside(x,z,b.points)||b.points.some((q,n)=>apart(x,z,q,b.points[(n+1)%b.points.length])<7)))trod[k]=1}
 const n=16,chunks=[];for(let J=0;J<nz/n;J++)for(let I=0;I<nx/n;I++){const c=new Uint16Array(n*n);let any=false;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=(J*n+j)*nx+I*n+i;if(keep[k]){c[j*n+i]=Math.round(s[k]*20);any||=c[j*n+i]>0;if(c[j*n+i]&&trod[k])c[j*n+i]|=0x8000}}if(any)chunks.push([I,J,c])}
 const head=new Int32Array([0x4c4c4948,x0,z0,step,n,chunks.length]),body=chunks.map(([I,J,c])=>Buffer.concat([Buffer.from(new Uint16Array([I,J]).buffer),Buffer.from(c.buffer)]))
 writeFileSync(out,gzipSync(Buffer.concat([Buffer.from(head.buffer),...body]),{level:9,mtime:0}))
 console.log(chunks.length,'chunks',list.length,'hills');console.log(list.sort((a,c)=>c[0]-a[0]).slice(0,30).map(l=>l.join(' ')).join('\n'))
+// Houses, tanks and pavilions on the ridge: the lowest ground under each, and how high it stands over that.
+const raised=readHills(new Uint8Array(gunzipSync(readFileSync(out))).buffer);raiseHills(raised)
+const houses=city.buildings.filter(b=>upon(b)&&!inside(...b.points[0],toe)).map(b=>{const at=b.points.map(p=>hillHeight(...p)),low=Math.min(...at),top=Math.max(...at),own=(b.height??0)-low;if(top-low>20)return [b.id,Math.round(low*10)/10,Math.round(top-low+4)];return [b.id,Math.round(low*10)/10,Math.round((own>2.6&&own<9?own:b.height?5.5:3.6)*10)/10]}).filter(r=>r[1]>1.5||r[2]>20)
+writeFileSync(new URL('../../src/world/ridge-houses.ts',import.meta.url),`/** What stands on Guia: id, the ground under it, its own height. From tools/gis/hills.mjs. */\nexport const ridgeHouses:readonly (readonly [number,number,number])[]=${JSON.stringify(houses)}\n`)
+console.log(houses.length,'houses on the ridge')
