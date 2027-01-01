@@ -8,7 +8,8 @@ import {buildFigure,dressResidents,openFigures,writeGait,type FigureId} from './
 import {Brace} from './brace.ts'
 import {FigureShift} from './figure-shift.ts'
 import {FigureSwim} from './figure-swim.ts'
-import {FootGround,type Ground} from './foot-ground.ts'
+import {FootPlant} from './foot-plant.ts'
+import {buckle,FootGround,type Ground} from './foot-ground.ts'
 import {shiftKey} from './figure-stage.ts'
 import type {Shift} from '../sim/stride-shift.ts'
 import type {Lead} from './lead.ts'
@@ -28,7 +29,8 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
   const rig=bindHumanoid(root),gait=new FigureGait(motions,template.sex)
   const fade=new PoseFade(figure.bones.slice(0,motions.body))
   const legs=new Brace(figure.bones)
-  const tread=new FootGround(figure)
+  const tread=new FootGround(figure),plant=new FootPlant(figure)
+  let flight=0,ran=false,absorb=0
   let swim:FigureSwim|undefined
   let action:FigureAction|undefined,shift:FigureShift|undefined,floor:Ground|undefined,passed=0
   library.action().catch(()=>{})
@@ -65,6 +67,11 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
     }
     action.apply(dt,input)
     // Called twice a picture: the second time, without time, is the one that stays.
+    // Coming down from a run the front knee takes the weight before the next stride.
+    if(input.leap){if(dt){flight=input.leap.phase>0?flight+dt:0;ran=input.leap.speed>1.6}}
+    else if(flight){absorb=ran&&flight>.2?.24:0;flight=0}
+    if(absorb>0){if(dt)absorb=Math.max(0,absorb-dt);else{const u=1-absorb/.24;buckle(figure.bones,figure.hip*.13*Math.sin(Math.PI*u**.7),[0,0])}}
+    if(!dt)plant.apply(root,action.weight>.5&&!!input.pose&&!input.leap&&input.pose.action!=='down',passed)
     if(!dt&&action.weight)tread.apply(root,input.leap||input.pose?.action==='down'?undefined:floor,passed)
     root.updateMatrixWorld(true)
     return true

@@ -386,3 +386,6 @@
 |P1|捱腳同打肚之後幾乎冇反應|彎腰、膝頭軟、雙手收埋，約一秒先企返直；打頭照舊後仰|`src/actors/figure-action.ts`、`tests/recorded-fight.test.mjs`|
 |P1|跑跳時前腳成程鎖喺腰高|過咗最高點就張開大腿、伸腳搵地|`src/actors/figure-action.ts`；只用側面連續圖核對|
 |P1|動作獨立評審第三次：54%（49–59），上次 52%，視為冇實質進步|急轉向第一版側得過火（45%），收細後先發佈，未重新評分；下一步換做法：捱打時逐步踏地、落地緩衝、暈低後雙腳放軟|評審對象係修正前嘅片段|
+|P1|捱打退後時鞋喺地上拖行|打鬥時每隻鞋釘喺地面，離身太遠先逐步踏過去；腳唔夠長就沉低盆骨。街坊同主角共用|`src/actors/foot-plant.ts`、`tests/street-foot-plant.test.mjs`（冇呢套時拖行超過 0.4 米，有就少過 0.07 米）|
+|P2|暈低嘅人雙膝一直屈起|約兩秒內雙腳滑低放平，起身前再收返|`src/actors/figure-action.ts`、`tests/recorded-fight.test.mjs`|
+|P2|原地跳喺空中定格；跑跳落地冇緩衝|起跳蹬直、最高點先收腳；跑跳落地盆骨沉低|`figure-action.ts`、`street-lead.ts`；只用側面連續圖核對|

@@ -1,7 +1,7 @@
 import {Quaternion,Vector3,type Bone} from 'three'
 import type {EncounterPose} from '../life/encounters-pose.ts'
 import type {Clip,MotionSet} from './figure-gait.ts'
-import {buckle} from './foot-ground.ts'
+import {ankleOf,buckle,reachFoot} from './foot-ground.ts'
 
 /** Whole-body recorded fighting. The encounter rules own what happens and on
  * which tick; this only finds the recorded moment that shows it. */
@@ -29,7 +29,7 @@ const mix=(a:number,b:number,t:number)=>a+(b-a)*t
 const stature=.9
 const x=new Vector3(1,0,0),y=new Vector3(0,1,0),z=new Vector3(0,0,1)
 const q=new Quaternion(),e=new Quaternion(),turned=new Quaternion()
-const belt=new Vector3()
+const belt=new Vector3(),sag=new Vector3()
 /** How far a body struck senseless has gone over backwards beyond the recorded one, radians, by the second of the recording. */
 export const toppled=(at:number)=>.5*Math.sin(Math.PI*clamp((at-.1)/.74)**1.05)
 /** Seconds it takes to come back up from a standing jump. */
@@ -139,7 +139,8 @@ export class FigureAction{
       // The runner on the recording reaches for a sandpit, heels first and leaning back.
       // On a pavement the feet stay under him and he runs on.
       const t=input.leap.phase
-      this.tuck=t>0?Math.sqrt(Math.sin(Math.PI*Math.min(1,t*1.08))):0
+      // From the spot the legs push off straight, fold for a moment at the top and reach down again.
+      this.tuck=t>0?Math.sin(Math.PI*Math.min(1,t*1.08))**(use==='leap'?1.5:.5):0
       return {id:use,at:t<0?Math.max(0,this.deepest-.05+(a-this.deepest)*(1+t)*.5):a+(b-a)*(use==='leap_run'?t*.42:t),fade:.08}
     }
     if(this.landing>0&&!p)return {id:'leap',at:Math.min(this.get('leap').seconds,this.at+dt),fade:.08}
@@ -183,6 +184,7 @@ export class FigureAction{
       // Legs give at once; the back meets the ground, gives, and comes to rest.
       const at=Math.min(fall.seconds,.1+t*1.05+.05*smooth(clamp(t/.3)))
       if(!this.landed&&at>=this.ground){this.landed=true;this.bounce.speed=1;this.pitch.speed+=3.4;this.twist.speed*=.3}
+      this.lying=t>1.25&&t<begin?begin-t:0
       // Then the limbs go slack: the recorded rise opens with the man lying at rest.
       if(t<begin&&at>this.ground+.3&&begin-t>.1)return {id,at:start,fade:.75}
       return t<begin&&this.clip!==id?{id:'fallback',at,fade:.1}:{id,at:Math.min(end,start+(t-begin)*rate),fade:.38}
@@ -227,6 +229,9 @@ export class FigureAction{
   }
   /** Seconds since a kick took the wind out of the body, 0 when it has it back. */
   private winded=0
+  /** Seconds left to lie still, and how far the legs have slid out straight since. */
+  private lying=0
+  private slack=0
   /** A fist there does less than a shoe. */
   private gut=1
   /** How far somebody is bent over a kick in the belt, 0 to 1. */
@@ -279,6 +284,8 @@ export class FigureAction{
     this.pitch.step(dt,11,.5);this.twist.step(dt,11,.55);this.back.step(dt,8,.7);this.loose.step(dt,9,.95);this.bounce.step(dt,13,.32)
     this.upright+=((this.rocked&&this.clip==='stagger'?.55*this.rocked:0)-this.upright)*(1-Math.exp(-dt*22))
     if(this.winded)this.winded=this.winded>.96||input.pose?.action==='down'?0:this.winded+dt
+    if(input.pose?.action!=='down')this.lying=0
+    this.slack=clamp(this.slack+(this.lying>.55?dt/.8:-dt/.45))
     this.fling()
     if(input.leap&&this.tuck>0&&this.clip.startsWith('leap'))this.fold(input.leap.phase)
     this.throwArms(input,dt)
@@ -303,8 +310,8 @@ export class FigureAction{
     const to=[0,0,0],t=input.leap?.phase??0
     if(input.leap&&t<0){to[0]=-1.05*smooth(clamp((1+t)*2))+.95*smooth(clamp((t+.4)/.4));to[1]=.2+.5*smooth(clamp((t+.4)/.4))}
     else if(input.leap&&this.clip==='leap'){
-      const up=smooth(clamp(t/.16)),down=smooth(clamp((t-.34)/.56))
-      to[0]=-.1+.5*up-.35*down;to[1]=.7+.3*up-.6*down;to[2]=.3*up+.3*down
+      const up=smooth(clamp(t/.16)),down=smooth(clamp((t-.3)/.6))
+      to[0]=-.1+.6*up-.75*down;to[1]=.7+.3*up-.6*down;to[2]=.3*up+.3*down
     }else if(this.landing>0&&this.clip==='leap'){
       const u=landingTime-this.landing,hard=clamp(this.aloft/.34),sink=smooth(clamp(u/.1)),rise=smooth(clamp((u-.13)/(landingTime-.15)))
       to[0]=(.05-.6*sink)*(1-rise)*hard;to[1]=(.6-.25*sink)*(1-rise)*hard;to[2]=.4*(1-rise)*hard
@@ -411,6 +418,14 @@ export class FigureAction{
     if(doubled>.01)buckle(bones,doubled*.15*k,[0,0],belt.set(0,0,-.13*doubled*k))
     if(limp>.01)buckle(bones,limp*.17*k,[limp*.09*k,0])
     if(this.sink+this.raise[0]>.002)buckle(bones,this.sink*w*k,[this.raise[0]*w*k,this.raise[1]*w*k])
+    // Knees do not stay up by themselves on somebody out cold: one leg slides out, the other follows half way.
+    if(this.slack>.005)for(const i of [0,1]){
+      ankleOf(bones,i,belt);const a=bones[this.legs[i*3]!],l=bones[this.legs[i*3+1]!],o=bones[this.legs[i*3+2]!]
+      if(!a||!l||!o)continue
+      const hipAt=sag.copy(a.position).applyQuaternion(bones[0]!.quaternion).add(bones[0]!.position),long=(l.position.length()+o.position.length())*(i?.97:.86)
+      const ax=belt.x-hipAt.x,az=belt.z-hipAt.z,d=Math.hypot(ax,az)||1,low=.07*k,flat=Math.sqrt(Math.max(.01,long*long-(hipAt.y-low)**2)),s=smooth(this.slack)*w
+      reachFoot(bones,i,belt.set((ax/d*flat-ax)*s,(low-belt.y)*s,(az/d*flat-az)*s))
+    }
     const down=this.clip==='fallback'||this.clip.startsWith('rise')||this.clip.startsWith('leap')
     for(const c of this.curl)c.bone.quaternion.copy(c.rest).slerp(c.turn,down?w*.35:w)
   }

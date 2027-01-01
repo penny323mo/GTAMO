@@ -8,6 +8,7 @@ import {buildOf,clothNodes,dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf,weav
 import {shiftKey,stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
 import {FootGround,type Ground} from './foot-ground.ts'
+import {FootPlant} from './foot-plant.ts'
 import {FigureShift} from './figure-shift.ts'
 import type {Shift} from '../sim/stride-shift.ts'
 import {FigureGait,PoseFade,levelHeads,mannerOf,readMotions,type MotionSet} from './figure-gait.ts'
@@ -313,10 +314,14 @@ export class ResidentFigure{
     bones[0].position.copy(j.pelvis.position).multiplyScalar(hip/.93)
   }
   private tread?:FootGround
+  private plant?:FootPlant
+  private fought=false
   private upright=false
   private passed=0
   /** Every shoe on its own piece of ground: a kerb, a step, a slope. */
-  stepOn(root:Object3D,ground:Ground|undefined){(this.tread??=new FootGround(this.figure)).apply(root,this.upright?ground:undefined,this.passed)}
+  stepOn(root:Object3D,ground:Ground|undefined){
+    if(this.fought||this.plant)(this.plant??=new FootPlant(this.figure)).apply(root,this.fought&&this.upright,this.passed);
+    (this.tread??=new FootGround(this.figure)).apply(root,this.upright?ground:undefined,this.passed)}
   private readonly under=[0,0,0,0,0,0,0,0]
   private feet?:Bone[]
   /** Middle of each shoe and its heading, in the space of the person: x, y, z, yaw. */
@@ -344,6 +349,7 @@ export class ResidentFigure{
     if(fighting)(this.action??=new FigureAction(actions,f)).apply(cut?0:dt,fight??{})
     else{this.action?.reset();if(walking&&this.gait.stance&&Math.abs(speed)<.08)settleStance(f)}
     // Nobody stands who is off the ground, on the ground or in a seat.
+    this.fought=fighting&&!!pose
     this.upright=(walking||fighting)&&!fight?.leap&&pose?.action!=='down';this.passed=cut?0:dt
     f.detail(level)
     f.mesh.castShadow=this.body.castShadow

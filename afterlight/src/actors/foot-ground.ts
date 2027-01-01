@@ -87,3 +87,19 @@ function bendLeg(bones:readonly Bone[],l:Omit<Leg,'down'>,rise:number,aside?:Vec
     bones[b]!.quaternion.copy(l.thigh).invert().multiply(l.shin)
     bones[e]!.quaternion.copy(l.shin).invert().multiply(l.foot)
 }
+/** Where an ankle is on the posed body, in the space of the bones. 0 is the left one. */
+export function ankleOf(bones:readonly Bone[],side:number,out:Vector3){return out.copy(find(bones,side).ankle)}
+/** Takes one shoe this far from where the pose has it; hip stays, knee follows. */
+export function reachFoot(bones:readonly Bone[],side:number,by:Vector3){bendLeg(bones,find(bones,side),0,away.copy(by).negate())}
+/** How much lower the hips must be for a shoe to get this far from where the pose has it. */
+export function shortBy(bones:readonly Bone[],side:number,by:Vector3){
+  const l=find(bones,side),long=(bones[l.bones[1]!]!.position.length()+bones[l.bones[2]!]!.position.length())*.99
+  const dx=l.ankle.x+by.x-l.hip.x,dz=l.ankle.z+by.z-l.hip.z,down=l.hip.y-l.ankle.y-by.y
+  return Math.max(0,down-Math.sqrt(Math.max(0,long*long-dx*dx-dz*dz)))
+}
+const away=new Vector3()
+function find(bones:readonly Bone[],side:number){
+  const l=pair[side]!
+  names.forEach((n,k)=>{l.bones[k]=bones.findIndex(b=>b.name===(side?'Right':'Left')+n)});locate(bones,l)
+  return l
+}

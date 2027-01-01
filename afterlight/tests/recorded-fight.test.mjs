@@ -237,3 +237,15 @@ test('a kick in the belt bends a body over for a good half second, a fist to the
  const set=await open('people-action.bin'),[kick,left]=run({blow:{damage:22,gap:1,yaw:0}}),[fist]=run({blow:{damage:14,gap:1,yaw:0}})
  assert.ok(kick>=27,'bent over for '+kick+' ticks');assert.ok(left<.05,'straightens up again');assert.ok(fist<6,'fist '+fist)
 })
+test('the knees of somebody out cold sink down, and come up again before he rises',async()=>{
+ const {FigureAction}=await import('../src/actors/figure-action.ts'),{buildFigure}=await import('../src/actors/figures.ts')
+ const open=async n=>{const b=await readFile('public/assets/'+n);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
+ const {unpack}=await import('../src/actors/figure-pack.ts'),{BufferGeometry,MeshStandardMaterial,Sphere,Vector3}=await import('three')
+ const {meta}=unpack(await open('person-male-10.bin')),s=new BufferGeometry();s.boundingSphere=new Sphere()
+ const f=buildFigure({id:'male-10',sex:'m',bones:meta.bones,height:meta.height,levels:[s,s,s],material:new MeshStandardMaterial()})
+ const a=new FigureAction(readMotions(await open('people-action.bin')),f),y=n=>f.bones[f.rest.findIndex(b=>b[0]===n)].getWorldPosition(new Vector3()).y
+ const at={};let jump=0,last
+ for(let i=0;i<600;i++){a.apply(dt,{pose:{action:'down',phase:i/600},downSeconds:10,foe:true});f.root.updateMatrixWorld(true)
+  const k=[y('LeftLeg'),y('RightLeg')];if(last&&i>90&&i<480)jump=Math.max(jump,...k.map((v,j)=>Math.abs(v-last[j])));last=k;if(i===300)at.lying=[...k,y('LeftFoot'),y('RightFoot')]}
+ assert.ok(Math.max(...at.lying)<.32,'knees and heels down: '+at.lying.map(v=>v.toFixed(2)));assert.ok(Math.min(...at.lying)>.02,'not in the ground');assert.ok(jump<.03,'no jump '+jump.toFixed(3))
+})
