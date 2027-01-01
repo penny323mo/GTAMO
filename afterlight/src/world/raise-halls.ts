@@ -11,6 +11,9 @@ function inside(p:readonly Point[],x:number,z:number){
   for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i]!,[e,f]=p[j]!;if((b>z)!==(f>z)&&x<(e-a)*(z-b)/(f-b)+a)c=!c}
   return c
 }
+/** Round Lilau the survey counted the hill under the houses as part of them, so
+ * that two storeys stood as high as eight. Storeys as the photographs show them. */
+const storeyed:Record<number,number>={659329411:8.5,761767138:7.9,761767139:7.9,761767146:9.4,761767148:13.1,761767149:3.1,761767153:10.7,848078997:9.3,848078996:6.5,848078999:7.7}
 /** The survey gives stations, canopies and customs halls that stand over a
  * street no height of their base, so they were walls across the road. Put them
  * up on legs. Returns the ones that were raised. */
@@ -18,6 +21,11 @@ export function raiseHalls(data:{roads:readonly Road[];buildings:Building[]}){
   type Box={b:Building;x0:number;x1:number;z0:number;z1:number}
   // A kiosk on Senado Square whose height nobody surveyed.
   for(const b of data.buildings)if(b.id===1279798975&&b.height===null)b.height=3.3;else if(b.id===866696085)b.height=5.4
+  for(const b of data.buildings){
+    const h=storeyed[b.id];if(h)b.height=h
+    // A round gate leads from one court of the Mandarin's House to the other.
+    if(b.id===848078999){const q=b.points.filter(p=>p[1]<-629),i=q.reduce((m,p,k)=>p[1]>q[m]![1]?k:m,0);b.points=[...q.slice(0,i+1),[-1764.9,-630],...q.slice(i+1)]}
+  }
   const grid=new Map<number,Box[]>(),size=64,key=(x:number,z:number)=>Math.floor(x/size)*8192+Math.floor(z/size)
   for(const b of data.buildings){
     if(b.base>0||kept.has(b.id)||b.points.length<3)continue

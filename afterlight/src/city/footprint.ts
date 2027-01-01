@@ -15,6 +15,7 @@ import {resortLots,tower} from '../world/resort-lots.ts';
 import {OldTown,barra,calcada,carmo,landmarks,pots,senado,senadoSquare} from './old-landmarks.ts';
 import {barraHill} from './barra-hill.ts';
 import {ponteHorta} from './ponte-horta.ts';
+import {largoDoLilau} from './lilau.ts';
 import {tradingLanes} from '../world/fronting.ts';
 import {arcaded} from '../world/arcades.ts';
 import {layArcades} from '../world/arcade-floor.ts';
@@ -961,6 +962,12 @@ class FootprintBlock extends Group {
       const ground = calcada(carmo.ring,.42,.907,true);
       this.add(ground.floor,pots(carmo.pots)); this.ours.push(ground.drop,layArcades([carmo.ring],true));
       for (const [x,z] of carmo.pots) { const b = {x,z,width:1,depth:1,yaw:0,kind:'column' as const,seed:0}; this.colliders.push({...b,id:carmo.key,points:boxRing(b),base:0,mappedBase:0,height:.7,heightSource:'estimated'}); }
+      yield;
+    }
+    if (varied && this.solids.some(s => s.id === 761767148)) {
+      const square = largoDoLilau(), own = {kind:'column' as const,seed:0,id:231345560,mappedBase:0,heightSource:'estimated' as const};
+      this.add(square.group); this.ours.push(square.dispose);
+      for (const b of square.solids) this.colliders.push({...own,...b,points:boxRing({...own,...b})});
       yield;
     }
     if (varied && this.solids.some(s => s.id === 866696085)) {
