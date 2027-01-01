@@ -47,3 +47,11 @@ test('piers keep out of the streets below and rails stop a car',()=>{
   }
   assert.ok(mesh.geometry.getAttribute('position').array.every(Number.isFinite))
 })
+test('a bridge laid level over the sea has rails from shore to shore, a street on land has none',()=>{
+ const way=(id,x,bridge)=>({id,kind:'primary',points:[[x,-60],[x,60]],nodes:[id*10,id*10+1],width:7,layer:0,bridge,tunnel:false,zh:'',pt:''})
+ const roads=[way(1,0,true),way(2,80,false)],alt=new Map(roads.flatMap(r=>r.nodes.map(n=>[n,0]))),sea=(x,z)=>Math.abs(z)<40
+ assert.equal(parapetRuns(roads,alt).length,0)
+ const runs=parapetRuns(roads,alt,()=>false,undefined,sea)
+ assert.ok(runs.length>=2&&runs.every(r=>r.road.id===1&&Math.abs(r.a[1])<=42&&Math.abs(r.b[1])<=42))
+ for(const side of [-1,1])assert.ok(runs.filter(r=>r.side===side).reduce((s,r)=>s+Math.abs(r.a[1]-r.b[1]),0)>76)
+})

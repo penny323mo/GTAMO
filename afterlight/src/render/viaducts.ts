@@ -1,5 +1,5 @@
 import {BufferAttribute,BufferGeometry,Color,DoubleSide,Mesh,MeshStandardMaterial} from 'three'
-import {distance,mix,type Point,type Road} from '../world/types.ts'
+import {distance,mix,type Building,type Point,type Road} from '../world/types.ts'
 import {marinePart} from '../world/marine-roads.ts'
 import type {Elevations} from '../world/street.ts'
 import type {Obstacle} from '../sim/physics.ts'
@@ -46,6 +46,11 @@ class Near{
     return false
   }
 }
+function within(p:readonly Point[],x:number,z:number){
+  let c=false
+  for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i]!,[e,f]=p[j]!;if((b>z)!==(f>z)&&x<(e-a)*(z-b)/(f-b)+a)c=!c}
+  return c
+}
 /** Sideways step at each node of a way, lengthened so that the pieces of a bend meet. */
 function mitres(p:readonly Point[]):Point[]{
   const n=p.slice(1).map((b,i):Point=>{const a=p[i]!,l=distance(a,b)||1;return [-(b[1]-a[1])/l,(b[0]-a[0])/l]})
@@ -56,14 +61,16 @@ function mitres(p:readonly Point[]):Point[]{
 }
 /** The open edges of raised roads: everywhere but at street level and where
  * another carriageway joins at the same height. */
-export function parapetRuns(roads:readonly Road[],alt:Elevations,skip:(r:Road)=>boolean=()=>false,near=new Near(roads,alt)){
+export function parapetRuns(roads:readonly Road[],alt:Elevations,skip:(r:Road)=>boolean=()=>false,near=new Near(roads,alt),sea?:(x:number,z:number)=>boolean){
   const out:ParapetRun[]=[]
   for(const r of roads){
     if(r.tunnel||skip(r)||r.points.length<2)continue
     const step=mitres(r.points)
     for(let i=1;i<r.points.length;i++){
       const a=r.points[i-1]!,b=r.points[i]!,len=distance(a,b),y0=alt.get(r.nodes[i-1]!)??0,y1=alt.get(r.nodes[i]!)??0
-      if(len<.05||Math.max(y0,y1)<=raised)continue
+      const wet=!!sea&&r.bridge&&r.kind!=='service'
+      // A causeway at the level of the land is open water on both sides.
+      if(len<.05||Math.max(y0,y1)<=raised&&!wet)continue
       const n=Math.max(1,Math.ceil(len/1.5))
       for(const side of [-1,1] as const){
         const e=side*r.width/2,A:Point=[a[0]+step[i-1]![0]*e,a[1]+step[i-1]![1]*e],B:Point=[b[0]+step[i]![0]*e,b[1]+step[i]![1]*e]
@@ -75,7 +82,7 @@ export function parapetRuns(roads:readonly Road[],alt:Elevations,skip:(r:Road)=>
         }
         for(let k=0;k<n;k++){
           const t=(k+.5)/n,y=mix(y0,y1,t),[x,z]=at(t)
-          if(y<=raised||!openMarine(r,z)||near.covers(x,z,y-1.1,y+1.1,.12,r))end(k)
+          if(y<=raised&&!(wet&&sea!(x+step[i]![0]*side*2,z+step[i]![1]*side*2))||!openMarine(r,z)||near.covers(x,z,y-1.1,y+1.1,.12,r))end(k)
           else if(from<0)from=k
         }
         end(n)
@@ -102,9 +109,9 @@ class Skin{
 }
 /** Parapets, edges, underside, abutments and piers for every raised road that
  * has no body of its own. Without them a flyover is a sheet of asphalt in the air. */
-export function createViaducts(roads:readonly Road[],alt:Elevations,skip:(r:Road)=>boolean=()=>false){
-  const near=new Near(roads,alt),skin=new Skin(),obstacles:Obstacle[]=[]
-  for(const {road,side,a,b,y0,y1} of parapetRuns(roads,alt,skip,near)){
+export function createViaducts(roads:readonly Road[],alt:Elevations,skip:(r:Road)=>boolean=()=>false,buildings:readonly Building[]=[],sea?:(x:number,z:number)=>boolean){
+  const near=new Near(roads,alt),halls=buildings.filter(b=>b.lifted),skin=new Skin(),obstacles:Obstacle[]=[]
+  for(const {road,side,a,b,y0,y1} of parapetRuns(roads,alt,skip,near,sea)){
     const len=distance(a,b),u=(b[0]-a[0])/len,v=(b[1]-a[1])/len
     const spot=(t:number,out:number,h:number)=>[mix(a[0],b[0],t)-v*side*out,mix(y0,y1,t)+h,mix(a[1],b[1],t)+u*side*out]
     const strip=(p:number,q:number,o0:number,h0:number,o1:number,h1:number,ink:number,gain=1)=>skin.quad([spot(p,o0,h0),spot(q,o0,h0),spot(q,o1,h1),spot(p,o1,h1)],ink,gain)
@@ -114,7 +121,7 @@ export function createViaducts(roads:readonly Road[],alt:Elevations,skip:(r:Road
     const cut=(filled-y0)/(y1-y0||1e-9),parts=cut>0&&cut<1?[0,cut,1]:[0,1]
     if(!marinePart(road))for(let i=1;i<parts.length;i++){
       const p=parts[i-1]!,q=parts[i]!,solid=mix(y0,y1,(p+q)/2)<filled,o=thick+.07
-      const foot=(t:number)=>{const s=spot(t,o,0);s[1]=solid?-.05:s[1]!-slab;return s}
+      const foot=(t:number)=>{const s=spot(t,o,0);s[1]=solid?sea&&road.bridge?-1.6:-.05:s[1]!-slab;return s}
       skin.quad([spot(p,o,-.1),spot(q,o,-.1),foot(q),foot(p)],concrete,solid?.86:.8)
     }
     // A steel hand rail on short posts.
@@ -160,9 +167,27 @@ export function createViaducts(roads:readonly Road[],alt:Elevations,skip:(r:Road
       }
     }
   }
+  // Halls over a street stand on round-shouldered legs, set in from their edge.
+  for(const h of halls){
+    let turn=0;h.points.forEach((p,i)=>{const q=h.points[(i+1)%h.points.length]!;turn+=p[0]*q[1]-q[0]*p[1]})
+    const way=turn>0?1:-1,w=.42
+    for(let i=0;i<h.points.length;i++){
+      const a=h.points[i]!,b=h.points[(i+1)%h.points.length]!,len=distance(a,b)
+      if(len<5)continue
+      const u=(b[0]-a[0])/len,v=(b[1]-a[1])/len,count=Math.max(1,Math.round(len/9))
+      for(let k=0;k<count;k++){
+        const s=(k+.5)/count*len,x=a[0]+u*s-v*way*.9,z=a[1]+v*s+u*way*.9
+        if([[0,0],[.5,.5],[-.5,.5],[.5,-.5],[-.5,-.5]].some(([i,j])=>near.covers(x+i!,z+j!,-9,h.base,.7)))continue
+        const ring=(y:number,w:number)=>[[-w,-w],[w,-w],[w,w],[-w,w]].map(([d,e])=>[x+u*d!-v*e!,y,z+v*d!+u*e!])
+        const rows=[ring(-.05,w),ring(h.base-.7,w),ring(h.base,w*1.5)]
+        for(let k=1;k<3;k++)for(let e=0;e<4;e++){const f=(e+1)%4;skin.quad([rows[k-1]![e]!,rows[k]![e]!,rows[k]![f]!,rows[k-1]![f]!],concrete,k===1?.95:.8)}
+        obstacles.push({x,z,yaw:Math.atan2(u,v),width:w*2,depth:w*2,height:h.base})
+      }
+    }
+  }
   if(!skin.index.length)return
   const mesh=new Mesh(skin.geometry(),new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.86,metalness:.04}))
   mesh.name='Viaducts · bodies';mesh.castShadow=mesh.receiveShadow=true
   return {mesh,obstacles,/** Where a tree or a lamp would stand in a ramp or grow through a deck. */
-    under:(x:number,z:number)=>near.covers(x,z,.05,40,2.2)}
+    under:(x:number,z:number)=>near.covers(x,z,.05,40,2.2)||halls.some(h=>within(h.points,x,z))}
 }

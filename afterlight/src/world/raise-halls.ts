@@ -1,0 +1,52 @@
+import {distance,type Building,type Point,type Road} from './types.ts'
+
+/** Clear height kept over a street that runs beneath a building. */
+const clear=5.3
+/** Halls entered by ramps of their own, or modelled by hand. */
+const kept=new Set([709157095,709236761,422413329])
+const open=/^(trunk|primary|secondary|tertiary|residential|unclassified|living_street)/
+
+function inside(p:readonly Point[],x:number,z:number){
+  let c=false
+  for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i]!,[e,f]=p[j]!;if((b>z)!==(f>z)&&x<(e-a)*(z-b)/(f-b)+a)c=!c}
+  return c
+}
+/** The survey gives stations, canopies and customs halls that stand over a
+ * street no height of their base, so they were walls across the road. Put them
+ * up on legs. Returns the ones that were raised. */
+export function raiseHalls(data:{roads:readonly Road[];buildings:Building[]}){
+  type Box={b:Building;x0:number;x1:number;z0:number;z1:number}
+  const grid=new Map<number,Box[]>(),size=64,key=(x:number,z:number)=>Math.floor(x/size)*8192+Math.floor(z/size)
+  for(const b of data.buildings){
+    if(b.base>0||kept.has(b.id)||b.points.length<3)continue
+    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity
+    for(const [x,z] of b.points){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
+    for(let x=Math.floor(x0/size);x<=Math.floor(x1/size);x++)for(let z=Math.floor(z0/size);z<=Math.floor(z1/size);z++){
+      const k=x*8192+z,l=grid.get(k),box={b,x0,x1,z0,z1};if(l)l.push(box);else grid.set(k,[box])
+    }
+  }
+  const under=new Map<Building,number>()
+  for(const r of data.roads){
+    if(r.tunnel||r.bridge||r.layer>0)continue
+    const street=open.test(r.kind),yard=r.kind==='service'
+    if(!street&&!yard)continue
+    for(let i=1;i<r.points.length;i++){
+      const a=r.points[i-1]!,b=r.points[i]!,len=distance(a,b),n=Math.ceil(len/3)
+      for(let k=0;k<n;k++){
+        const t=(k+.5)/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t
+        const near=grid.get(key(x,z))
+        if(near)for(const {b:h,x0,x1,z0,z1} of near)
+          if(x>x0&&x<x1&&z>z0&&z<z1&&(street||h.kind==='roof')&&inside(h.points,x,z))under.set(h,(under.get(h)??0)+len/n)
+      }
+    }
+  }
+  const out:Building[]=[]
+  for(const [b,m] of under){
+    // A corner clipped by the centre line of a lane is a slip of the survey.
+    const thin=b.kind==='roof',tall=(b.height??0)>=15
+    if(m<9||thin&&tall||!thin&&b.kind!=='train_station'&&m<18)continue
+    b.height=Math.max(b.height??0,clear+(thin?.9:b.kind==='train_station'?7.5:6.8));b.heightSource='height'
+    b.base=clear;b.lifted=true;out.push(b)
+  }
+  return out
+}

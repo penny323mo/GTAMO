@@ -180,7 +180,8 @@ export class Avenue extends Group {
     this.francisco=createFrancisco(d.roads,d.paths,alt,kernel,replacedWay)
     if(this.francisco){this.add(this.francisco.mesh);this.obstacles.push(...this.francisco.obstacles)}
     if(materials.pavers){
-      const decks=createViaducts(d.roads,alt,r=>ownDeck.has(r.id)||r.id===replacedWay||isGardenPath(r.id)||!!this.francisco?.owns(r))
+      const firm=[...d.land,...d.parks].map(landTest),sea=(x:number,z:number)=>!firm.some(t=>t(x,z))
+      const decks=createViaducts(d.roads,alt,r=>ownDeck.has(r.id)||r.id===replacedWay||isGardenPath(r.id)||!!this.francisco?.owns(r),d.buildings,firm.length?sea:undefined)
       if(decks){this.decks=decks;this.add(decks.mesh);this.obstacles.push(...decks.obstacles)}
     }
     if(materials.pavers){

@@ -1,3 +1,4 @@
+import {raiseHalls} from './raise-halls.ts'
 import type {RouteVehicle} from './carvalho-access.ts'
 import {clipNamVanBank} from './nam-van-bank.ts'
 import {attachNamVan} from './nam-van.ts'
@@ -40,7 +41,7 @@ async function load(url:string,preloadStreet:boolean){
   await attachNamVan(data)
   await clipNamVanBank(data)
   attachCrossingTags(data)
-  if(preloadStreet){data.roads=refineAmaralApproach(refineMarineRoads(data.roads));easeStreets(data);addInfill(data)}
+  if(preloadStreet){data.roads=refineAmaralApproach(refineMarineRoads(data.roads));easeStreets(data);addInfill(data);raiseHalls(data)}
   index=new CityIndex(data)
   graph=new StreetNetwork(data);town=data
   heights=gradedRoads(data.roads)

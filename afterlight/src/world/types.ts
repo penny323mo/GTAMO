@@ -11,6 +11,8 @@ export interface Road extends Feature, Label {
 export interface Building extends Feature,Label {
   height:number|null; base:number; levels:number|null; kind:string
   heightSource:'height'|'levels'|'unknown'
+  /** Stands on legs over a street. */
+  lifted?:boolean
 }
 export interface Marker extends Label { id:number;p:Point;crossing?:'traffic_signals'|'marked' }
 export interface Restriction { id:number;rule:string;except:string;members:[string,string,number][] }

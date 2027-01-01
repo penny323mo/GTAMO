@@ -124,14 +124,23 @@ export class PavementEdge{
       const l=e?to:from,q=(d:number,y:number)=>{const [x,z]=at(l,d);return [x,y,z]}
       this.kerb.add([q(-.012,-.03),q(pavement.cap,-.03),q(pavement.cap,pavement.top),q(-.012,pavement.top-.01)],[[0,0],[.2,0],[.2,.3],[0,.3]],s>0===!!e)
     }
-    const room=stops.map(l=>{
+    const meets=new Set<number>(),room=stops.map(l=>{
       const free=(d:number)=>{const [x,z]=at(l,d);return walkFloor(x,z)===undefined&&!this.ways.covers(x,z,road)}
-      for(let d=.7;d<=pavement.reach*2;d+=.4)if(!free(d))return Math.max(pavement.cap,Math.min(most,pavement.reach-.01,(d-.4)/2+.2))
+      for(let d=.7;d<=pavement.reach*2;d+=.4)if(!free(d)){
+        // Another street takes its half of the ground. Paving already laid is met edge to edge.
+        const [x,z]=at(l,d)
+        if(d<pavement.reach+.4&&walkFloor(x,z)!==undefined&&!this.ways.covers(x,z,road)){
+          let e=d;while(e>d-.4&&e>pavement.cap&&!free(e))e-=.05
+          if(e<most){meets.add(l);return Math.max(pavement.cap,Math.min(most,pavement.reach-.01,e+.06))}
+        }
+        return Math.max(pavement.cap,Math.min(most,pavement.reach-.01,(d-.4)/2+.2))
+      }
       return most
     })
     for(let i=1;i<stops.length;i++){
       const l0=stops[i-1],l1=stops[i],k0=raise(i-1),k1=raise(i)
-      const depth=Math.min(room[i-1],room[i])
+      const least=Math.min(room[i-1],room[i]),joined=meets.has(l0)&&meets.has(l1)
+      const e0=joined?room[i-1]:least,e1=joined?room[i]:least,depth=joined?Math.max(e0,e1):least
       const spread=(l:number,d:number)=>l===from&&ta!==undefined?l-s*(edge+d)*ta:l===to&&tb!==undefined?l-s*(edge+d)*tb:l
       const p=(l:number,d:number,y:number)=>{const [x,z]=at(spread(l,d),d);return [x,y,z]}
       const y0=pavement.top*k0,y1=pavement.top*k1,cap=pavement.cap
@@ -139,7 +148,7 @@ export class PavementEdge{
       this.kerb.add([p(l0,-.012,y0-.014),p(l1,-.012,y1-.014),p(l1,.006,y1),p(l0,.006,y0)],[[l0/2,.3],[l1/2,.3],[l1/2,.34],[l0/2,.34]],s>0)
       this.kerb.add([p(l0,.006,y0),p(l1,.006,y1),p(l1,cap,y1),p(l0,cap,y0)],[[l0/2,.34],[l1/2,.34],[l1/2,.98],[l0/2,.98]],s>0)
       if(depth>cap+.05){
-        const q=[p(l0,cap,y0-.004),p(l1,cap,y1-.004),p(l1,depth,pavementHeight(depth,depth,k1)),p(l0,depth,pavementHeight(depth,depth,k0))]
+        const q=[p(l0,cap,y0-.004),p(l1,cap,y1-.004),p(l1,e1,pavementHeight(e1,e1,k1)),p(l0,e0,pavementHeight(e0,e0,k0))]
         this.walk.add(q,q.map(([x,,z])=>[x/2.001,-z/2.001]),s>0)
       }
       const slice={x:a[0],z:a[1],u,v,s,l0,l1,d0:edge,d1:depth,k0,k1}
