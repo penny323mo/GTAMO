@@ -1,7 +1,7 @@
 import {unlike} from '../actors/cast.ts'
 import {separation} from '../sim/parking-impact.ts'
 import {partCompany} from './shoulders.ts'
-import {frontage,leaning,posts,promenades,type Post} from './standing.ts'
+import {frontage,leaning,posts,queue,promenades,type Post} from './standing.ts'
 import {displace,recoverable,rejoin,slide,type Knock} from './crash.ts'
 import type {ExitSpace} from './exit-space.ts'
 import {cidadeApproach,cidadeDriver,cidadeGap,cidadeLeg,cidadeLimits,cidadeNext,cidadeNode,cidadePickup,
@@ -2174,7 +2174,8 @@ export class Traffic {
   /** Put one group on the pavement beside a footway. */
   private assemble(plan:WalkPlan,at:number,id:number,spare:()=>boolean){
     const lean=this.rails.length?leaning(plan,plan.length*at,id,this.rails,this.passable!):[]
-    const group=lean.length?lean:posts(plan,plan.length*at,id,this.passable!)
+    const line=!lean.length&&this.lined(plan)>.5&&hash(id,77)%100<24?queue(plan,plan.length*at,id,this.passable!):[]
+    const group=lean.length?lean:line.length?line:posts(plan,plan.length*at,id,this.passable!)
     const spot=(p:Post)=>({x:plan.x+plan.ux*p.along+p.side*plan.uz,z:plan.z+plan.uz*p.along-p.side*plan.ux})
     if(!group.length||group.some(p=>{const q=spot(p);return Math.hypot(q.x-this.focus.x,q.z-this.focus.z)<3||this.residents.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<1.7)}))return false
     for(const [i,post] of group.entries()){

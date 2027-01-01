@@ -90,6 +90,29 @@ export function leaning(line:Line,at:number,seed:number,rails:readonly {x:number
   }
   return []
 }
+/** A line of people waiting outside a shop: one behind the other along the
+ * wall, the first by the door, out of the way of whoever walks past. */
+export function queue(line:Line,at:number,seed:number,clear:(x:number,z:number)=>boolean):Post[]{
+  const free=(along:number,side:number)=>along>.5&&along<line.length-.5&&clear(line.x+line.ux*along+side*line.uz,line.z+line.uz*along-side*line.ux)
+  const head=Math.atan2(line.ux,line.uz),way=turn(seed,22)<.5?1:-1,count=4+Math.floor(turn(seed,23)*4)
+  for(const hand of [1,-1]){
+    // The wall of the shop: the first place nobody can stand, going outwards.
+    const inner=(hand>0?line.max:-line.min)+.66
+    let wall=0
+    for(let d=inner+.3;d<inner+3.4;d+=.2)if(!free(at,hand*d)){wall=d;break}
+    if(!wall)continue
+    const side=hand*Math.max(inner,wall-.62),list:Post[]=[]
+    for(let i=0,back=0;i<count;i++){
+      if(i)back+=.76+turn(seed,30+i)*.24
+      const along=at-way*back,off=side+(turn(seed,40+i)-.5)*.2
+      if(![[0,0],[.28,0],[-.28,0],[0,.3*hand],[0,-.3*hand]].every(([a,b])=>free(along+a!,off+b!)))break
+      const pick=turn(seed,50+i),to=head+(way>0?0:Math.PI)+(turn(seed,60+i)-.5)*.5
+      list.push({along,side:off,yaw:Math.atan2(Math.sin(to),Math.cos(to)),stance:pick<.46?'dial_a':pick<.62?'phone_a':pick<.76?'wait_b':pick<.9?'rest':'hips_a'})
+    }
+    if(list.length>3)return list
+  }
+  return []
+}
 /** A place off the walking line for one to three people, or nothing where the
  * pavement is too narrow to leave passers-by their way. */
 export function posts(line:Line,at:number,seed:number,clear:(x:number,z:number)=>boolean):Post[]{

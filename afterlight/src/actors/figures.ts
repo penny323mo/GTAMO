@@ -3,6 +3,7 @@ import {Bone,BufferAttribute,BufferGeometry,Group,Matrix4,MeshStandardMaterial,N
   Skeleton,SkinnedMesh,Mesh,BoxGeometry,Sphere,Vector3,DoubleSide,type Camera,type Object3D,type Texture} from 'three'
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {unpack} from './figure-pack.ts'
+import {Bags,bagOf,measure,type Carrier,type Fit} from './bags.ts'
 import {dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf} from './dye.ts'
 import {stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
@@ -11,7 +12,7 @@ import {FigureGait,PoseFade,readMotions,type MotionSet} from './figure-gait.ts'
 export {playable,residentFigure,type FigureId} from './cast.ts'
 import {playable,residentFigure,type FigureId} from './cast.ts'
 type BoneRow=[string,number,number,number,number,number,number,number,number]
-type Template={id:FigureId;sex:'m'|'f';bones:BoneRow[];height:number;levels:BufferGeometry[];material:MeshStandardMaterial;looks?:Map<number,MeshStandardMaterial>}
+type Template={id:FigureId;sex:'m'|'f';bones:BoneRow[];height:number;levels:BufferGeometry[];material:MeshStandardMaterial;fit?:Fit;looks?:Map<number,MeshStandardMaterial>}
 
 class Library{
   motions?:MotionSet
@@ -28,6 +29,9 @@ class Library{
   disposed=false
   private readonly gpu:boolean
   private nodes?:typeof import('three/webgpu').TSL
+  private held?:Bags
+  /** The bags of everybody in the street. */
+  get bags(){return this.held??=new Bags(m=>{if(this.nodes)clearLens(m,this.nodes)})}
   constructor(renderer:Parameters<KTX2Loader['detectSupport']>[0]){
     this.loader.detectSupport(renderer);this.gpu=!!(renderer as {isWebGPURenderer?:boolean}).isWebGPURenderer
   }
@@ -111,13 +115,13 @@ class Library{
     material.emissive.set(0xc9d2f0);material.emissiveMap=map;material.emissiveIntensity=this.lift
     if(this.nodes){clearLens(material,this.nodes);if(!shell.userData.clears){shell.userData.clears=true;clearLens(shell,this.nodes)}}
     if(this.nodes&&this.glow&&dyeFor(id,1))dyeNodes(material,this.nodes,this.glow)
-    const made={id,sex:meta.sex??(id.includes('female')?'f' as const:'m' as const),bones:meta.bones,height:meta.height,levels,material,looks:new Map<number,MeshStandardMaterial>()}
+    const made={id,sex:meta.sex??(id.includes('female')?'f' as const:'m' as const),bones:meta.bones,height:meta.height,levels,material,fit:measure(arrays.position,meta.height),looks:new Map<number,MeshStandardMaterial>()}
     if(this.disposed)throw Error('Figures were released')
     this.ready.set(id,made)
     return made
   }
   dispose(){
-    this.disposed=true;this.loader.dispose()
+    this.disposed=true;this.loader.dispose();this.held?.dispose()
     for(const t of this.ready.values()){for(const g of t.levels)g.dispose();t.material.dispose();for(const m of t.looks!.values())m.dispose()}
     for(const t of this.textures)t.dispose()
     this.ready.clear()
@@ -292,19 +296,24 @@ function controlRest(a:string,b:string){
   return at(b).sub(at(a)).normalize()
 }
 
-type Dressed={root:Object3D;draw:(time:number,level:number)=>void}
+type Dressed={root:Object3D;draw:(time:number,level:number)=>void;carries?:()=>Carrier|undefined}
 const dressed=new Set<Dressed>()
 export const enrol=(d:Dressed)=>{dressed.add(d);return()=>{dressed.delete(d)}}
 const at=new Vector3()
 /** Last step before the picture: every pose, response and door is settled. */
 export function drawFigures(camera:Camera,time:number){
-  const e=camera.matrixWorld.elements
+  const e=camera.matrixWorld.elements,bags=library?.bags
+  let scene:Object3D|undefined
+  bags?.begin()
   for(const d of dressed){
     if(!d.root.parent)continue
     d.root.getWorldPosition(at)
     const r=(at.x-e[12])**2+(at.y-e[13])**2+(at.z-e[14])**2
     d.draw(time,r<81?0:r<26*26?1:2)
+    const held=bags&&r<48*48?d.carries?.():undefined
+    if(held){bags!.add(held);if(!scene)for(scene=d.root;scene.parent;)scene=scene.parent}
   }
+  if(scene)bags!.end(scene)
 }
 
 const gaits=new Set(['idle','walk','run'])
@@ -312,7 +321,7 @@ const gaits=new Set(['idle','walk','run'])
  * unless the download failed. */
 export function dressResidents(l:Library){
   stage.dress=({root,body,joints,variant,figure,seed,dyed})=>{
-    let worn:ResidentFigure|undefined,ended=false,speed=0,action='idle',fight:ActionInput|undefined
+    let worn:ResidentFigure|undefined,carrier:Carrier|undefined,ended=false,speed=0,action='idle',fight:ActionInput|undefined
     const names=Object.values(joints),shot=names.map(b=>b.quaternion.clone()),hips=new Vector3()
     const settle=()=>{for(let i=0;i<names.length;i++)shot[i].copy(names[i].quaternion);hips.copy(joints.pelvis.position)}
     // A response, a door or a fall writes over the settled stride.
@@ -322,8 +331,11 @@ export function dressResidents(l:Library){
       if(ended)return
       worn=new ResidentFigure(t,l.motions!,body,joints,variant)
       if(dyed)l.dress(worn.figure.mesh,t,seed)
+      const bag=dyed&&!figure&&t.fit?bagOf(seed,t.sex):undefined
+      if(bag)carrier={root,bones:worn.figure.bones,at:worn.figure.at,bag,fit:t.fit!}
     }).catch(()=>{if(!ended)body.layers.set(0)})
-    const leave=enrol({root,draw:(time,level)=>{
+    // Shopping is dropped by whoever runs or fights.
+    const leave=enrol({root,carries:()=>carrier&&root.visible&&(carrier.bag.kind!=='shopper'||!fight&&speed<2.2)?carrier:undefined,draw:(time,level)=>{
       const stance=root.userData[stanceKey] as string|undefined
       if(stance&&!l.stances)l.stand().catch(()=>{})
       worn?.stand(stance,l.stances,seed?Math.abs(seed)%977*.13:0)
