@@ -65,6 +65,10 @@ export class FigureAction{
   private fadeTime=1
   private at=0
   private lunge=0
+  /** The body behind a blow: drawn back first, thrown into it, and settling after. */
+  private drive=0
+  private driveSide=0
+  private driveKick=false
   private side=0
   private clock=0
   /** Seconds of a standing landing still to be absorbed. */
@@ -82,6 +86,10 @@ export class FigureAction{
   /** The low point of the crouch before the recorded jump, and how much of it is folded into the flight. */
   private readonly deepest:number
   private tuck=0
+  /** When the hips of the recorded fall reach the ground. */
+  private readonly ground:number
+  private landed=false
+  private readonly bounce=new Give()
   private readonly spine:number[]
   private readonly curl:{bone:Bone;turn:Quaternion;rest:Quaternion}[]
   constructor(set:MotionSet,part:Part){
@@ -95,13 +103,17 @@ export class FigureAction{
     if(jump?.air)for(let i=1,size=3+set.body*4;i/(jump.frames-1)*jump.seconds<jump.air[0];i++)
       if(set.data[jump.at+i*size+1]<set.data[jump.at+low*size+1])low=i
     this.deepest=jump?low/(jump.frames-1)*jump.seconds:0
+    const fall=set.clips.get('fallback') as ActionClip|undefined;let least=Infinity,drop=0
+    if(fall)for(let i=0,size=3+set.body*4;i<fall.frames;i++)least=Math.min(least,set.data[fall.at+i*size+1])
+    if(fall)while(drop<fall.frames-1&&set.data[fall.at+drop*(3+set.body*4)+1]>least+500)drop++
+    this.ground=fall?drop/(fall.frames-1)*fall.seconds:Infinity
     this.curl=part.bones.slice(set.body).map(bone=>{
       const side=bone.name.startsWith('Left')?-1:1,thumb=bone.name.includes('Thumb')
       const turn=thumb?new Quaternion().setFromAxisAngle(new Vector3(.3,-.7*side,0).normalize(),.5):new Quaternion().setFromAxisAngle(z,side*1.35)
       return {bone,turn,rest:bone.quaternion.clone()}
     })
   }
-  reset(){this.landing=0;this.weight=this.fade=this.lunge=this.side=0;this.clip='';this.last=undefined;for(const g of [this.pitch,this.twist,this.back,this.loose])g.value=g.speed=0;this.upright=0}
+  reset(){this.landing=0;this.weight=this.fade=this.lunge=this.side=this.drive=0;this.clip='';this.last=undefined;for(const g of [this.pitch,this.twist,this.back,this.loose,this.bounce])g.value=g.speed=0;this.upright=0}
   private get(id:string){
     const c=this.set.clips.get(id) as ActionClip|undefined
     if(!c)throw Error('Missing action '+id)
@@ -121,6 +133,7 @@ export class FigureAction{
     if(this.landing>0&&!p)return {id:'leap',at:Math.min(this.get('leap').seconds,this.at+dt),fade:.08}
     const fresh=p&&(p.action!==this.last?.action||p.phase<this.last.phase-1e-6)
     if(p?.action==='hit'&&fresh)this.struck(p,!!input.foe)
+    if(p?.action==='down'&&fresh){this.landed=p.phase>.2;if(!this.landed&&p.phase<.02)this.struck(p,!!input.foe)}
     if(fresh){this.clock=0;this.rounds++}
     else this.clock+=dt
     this.last=p
@@ -131,9 +144,15 @@ export class FigureAction{
       if(p.stage==='windup'){
         const lead=Math.min(hit,kick?.36:.21)
         // A rival gathers visibly before the hand leaves the guard.
-        at=input.foe?f<.5?hit-lead-.14*(1-f*2):hit-lead*(1-(f-.5)*2):hit-lead*(1-f)
-      }else if(p.stage==='active')at=hit+f*.07
-      else at=hit+.07+f*(kick?.52:input.foe?.46:.36)
+        // It starts slowly and lands at full speed.
+        at=input.foe?f<.5?hit-lead-.14*(1-f*2):hit-lead*(1-((f-.5)*2)**1.5):hit-lead*(1-f**1.35)
+      // Two ticks of bite on the target, and the limb is already on its way back.
+      }else if(p.stage==='active')at=hit+(f<.4?f*.03:.012+(f-.4)*.147)
+      else at=hit+.1+(kick?.49:input.foe?.43:.33)*(1-(1-f)**1.7)
+      // The left shoulder leads a jab and both hooks, the right one a cross.
+      const side=/^(jab|hook|bodyhook)/.test(id)?-1:/^(cross|uppercut)/.test(id)?1:id==='roundhouse'?-.7:0
+      const push=p.stage==='windup'?f<.55?-.42*Math.sin(Math.PI*f/.55):smooth((f-.55)/.45):p.stage==='active'?1:(1-f)**2*(1-3*f)
+      this.drive=push*(id==='jab'?.75:1);this.driveSide=side;this.driveKick=kick
       const gap=p.contact?.gap
       const hold=p.stage==='windup'?smooth(f):p.stage==='active'?1:1-smooth(f)
       if(gap!==undefined&&c.reach){
@@ -148,7 +167,12 @@ export class FigureAction{
       const span=input.downSeconds??2.83,t=p.phase*span
       const fall=this.get('fallback'),id=v%2?'rise_back2':'rise_back',rise=this.get(id)
       const start=.25,end=rise.seconds-.3,rate=clamp((end-start)/Math.max(.6,span-1.35),1,1.9),begin=span-(end-start)/rate
-      return t<begin?{id:'fallback',at:Math.min(fall.seconds,.06+t*1.05),fade:.1}:{id,at:Math.min(end,start+(t-begin)*rate),fade:.38}
+      // Legs give at once; the back meets the ground, gives, and comes to rest.
+      const at=Math.min(fall.seconds,.1+t*1.05+.05*smooth(clamp(t/.3)))
+      if(!this.landed&&at>=this.ground){this.landed=true;this.bounce.speed=1;this.pitch.speed+=3.4;this.twist.speed*=.3}
+      // Then the limbs go slack: the recorded rise opens with the man lying at rest.
+      if(t<begin&&at>this.ground+.3&&begin-t>.1)return {id,at:start,fade:.75}
+      return t<begin&&this.clip!==id?{id:'fallback',at,fade:.1}:{id,at:Math.min(end,start+(t-begin)*rate),fade:.38}
     }
     if(p?.action==='dodge'){
       const id=this.rounds%2?'dodge':'duck',c=this.get(id)
@@ -173,6 +197,8 @@ export class FigureAction{
     // Blows to the hero are counted smaller, for the balance of the fight only.
     // A fist to the jaw rocks the whole upper body of whoever takes it; the rear hand more than the jab.
     this.rocked=!foe||p.blow||p.bodyHook?0:p.recoil===-1?1.25:.95
+    // The blow that ends it throws the head and chest furthest.
+    const last=p.action==='down';if(last&&this.rocked)this.rocked=1.45
     const force=this.rocked?this.rocked:foe?clamp((p.blow?.damage??14)/22,.55,1.3):clamp((p.blow?.damage??9)/11,.75,1.5),turn=p.recoil??(this.rounds%2?1:-1)
     // A blow to the belt folds the body over it; one to the head snaps it back.
     const low=p.bodyHook||(p.blow?.damage??0)===22
@@ -180,6 +206,8 @@ export class FigureAction{
     this.twist.speed+=turn*(low?5:14)*force
     this.back.speed-=(low?3.4:2)*force
     this.loose.speed+=(foe?21:16)*force
+    // The picture stops on the contact: show the blow already going in.
+    for(const [g,stiff,damp] of [[this.pitch,11,.5],[this.twist,11,.55],[this.back,8,.7],[this.loose,9,.95]] as const)g.step(last?.07:.045,stiff,damp)
   }
   /** Weight of the last fist to the head, 0 after any other blow. */
   private rocked=0
@@ -205,6 +233,7 @@ export class FigureAction{
     const rate=wanted?input.leap?18:input.pose?.action==='down'||input.pose?.action==='hit'?16:13:5.5
     this.weight=clamp(this.weight+(wanted?1:-1)*dt*rate)
     if(!this.weight&&!wanted){this.clip='';this.last=undefined;this.lunge=this.side=0;return 0}
+    this.drive=0
     const next=wanted?this.choose(input,dt):{id:this.clip||'guard',at:this.at,fade:.2}
     if(next.id!==this.clip||next.at<this.at-.05&&next.id!=='block'){
       if(this.clip&&this.weight>.02){
@@ -222,7 +251,7 @@ export class FigureAction{
       for(let i=0;i<this.rotation.length;i++)this.rotation[i].slerp(this.from[i],w)
       this.hips.lerp(this.fromHips,w)
     }
-    this.pitch.step(dt,11,.5);this.twist.step(dt,11,.55);this.back.step(dt,8,.7);this.loose.step(dt,9,.95)
+    this.pitch.step(dt,11,.5);this.twist.step(dt,11,.55);this.back.step(dt,8,.7);this.loose.step(dt,9,.95);this.bounce.step(dt,13,.32)
     this.upright+=((this.rocked&&this.clip==='stagger'?.55*this.rocked:0)-this.upright)*(1-Math.exp(-dt*22))
     this.fling()
     if(input.leap&&this.tuck>0)this.fold()
@@ -261,6 +290,10 @@ export class FigureAction{
     const place=this.place.copy(this.hips).multiplyScalar(k)
     place.z+=this.lunge+this.back.value;place.x+=this.side
     place.y-=Math.abs(this.back.value)*.22
+    // Only ever up off the ground, never into it.
+    if(this.clip==='fallback')place.y+=Math.max(0,this.bounce.value)*.75
+    place.z+=this.drive*(this.driveKick?.02:.05)
+    const turn=this.drive*this.driveSide*.26,lean=this.drive*(this.driveKick?-.13:.12)
     bones[0].position.lerp(place,w)
     for(let i=0;i<this.rotation.length;i++){
       q.copy(into[i]).multiply(this.rotation[i]).multiply(out[i])
@@ -269,6 +302,11 @@ export class FigureAction{
         const pitch=this.pitch.value-this.upright,low=pitch>0
         q.multiply(e.setFromAxisAngle(x,pitch*(low?[.32,.3,.24,.05,.1]:this.rocked?[.2,.24,.26,.2,.26]:[.1,.13,.2,.3,.42])[s]))
         q.multiply(e.setFromAxisAngle(y,this.twist.value*[.12,.16,.2,.22,.36][s]))
+      }
+      if(this.drive){
+        // Shoulders and waist turn into the blow. Eyes and both fists stay on the target.
+        if(s>=0)q.multiply(e.setFromAxisAngle(y,turn*[.3,.35,.35,-.45,-.5][s])).multiply(e.setFromAxisAngle(x,lean*[.35,.35,.3,-.3,-.35][s]))
+        else if(i===this.arms[0]||i===this.arms[3])q.premultiply(e.setFromAxisAngle(y,-turn)).premultiply(e.setFromAxisAngle(x,-lean))
       }
       bones[i].quaternion.slerp(q,w)
     }
