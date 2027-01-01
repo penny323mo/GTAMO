@@ -5,7 +5,7 @@ import {weather} from '../render/weathering.ts'
 import {arcadeLevel} from '../world/arcade-floor.ts'
 
 type Point=[number,number]
-type Fill='glass'|'shutter'|'door'|'dark'
+type Fill='glass'|'shutter'|'door'|'dark'|'porch'
 type Opening={shape:'arch'|'rect';w:number;h:number;sill:number;fill:Fill;deep?:number;frame?:number;ring?:number;hood?:'gable'|'awning'|'none';rail?:'iron'|'stone'|'box';tint?:number}
 type Storey={h:number;open?:Opening;band?:number}
 type Front={storeys:Storey[];pitch:number;end?:number;pilasters?:number;crown?:'balustrade'|'plain';gable?:{h:number;text?:string;sub?:string;crest?:number};text?:string;under?:string;textAt?:number;balcony?:boolean}
@@ -13,7 +13,9 @@ export type Landmark={name:string;wall:number;trim:number;stone?:number;eave?:nu
   front:Front;
   /** Another front for the wall whose middle lies nearest this place. */
   special?:{near:Point;front:Front}[];
-  tower?:'post'|'bank'|'church'|'sails';sign?:string;temple?:boolean}
+  tower?:'post'|'bank'|'church'|'sails';sign?:string;temple?:boolean
+  /** A house of the Taipa shore, a village temple, or the church above it. */
+  built?:'cottage'|'veranda'|'shrine'|'carmo'|'colonnade'|'kiosk'}
 
 const white=0xdcd9cf,granite=0xa09685,iron=0x23302c
 const arched=(w:number,h:number,sill:number,fill:Fill,more:Partial<Opening>={}):Opening=>({shape:'arch',w,h,sill,fill,...more})
@@ -67,6 +69,13 @@ const chapel:Front={pitch:4.2,storeys:[
   {h:6.2,open:square(1.9,4.2,.15,'door',{frame:white,hood:'gable'})},
   {h:5.8,open:arched(1.7,3.6,.9,'glass',{ring:white,tint:0x2b4a5c})}],pilasters:white,crown:'balustrade',gable:{h:4.8,crest:0x9c7b3a}}
 
+const mint=0xa9d9c6,cream=0xe9d49c,louvred=0xe4e6df
+const cottage:Front={pitch:2.9,end:.7,storeys:[{h:.8},{h:4.3,open:arched(1.25,2.9,.45,'shutter',{ring:white,tint:louvred})}],pilasters:white,crown:'plain'}
+const loggia:Front={pitch:4.9,end:.35,storeys:[{h:.8},{h:4.2,open:arched(4.3,3.75,.05,'porch',{deep:2.3,ring:white,rail:'stone'})}],pilasters:white,crown:'balustrade'}
+const aisle:Front={pitch:4.1,end:.9,storeys:[{h:5.6,open:arched(1.4,2.7,1.3,'glass',{ring:0xd8b877,tint:0x4a3a33})}],pilasters:0xf1ecdc,crown:'balustrade'}
+const facade:Front={pitch:4.7,end:1,storeys:[{h:5.6,open:arched(1.9,3.9,.1,'door',{ring:0xd8b877,tint:0x5e2a22})}],pilasters:0xf1ecdc,crown:'balustrade'}
+const shore=(name:string,built:'cottage'|'veranda',near:Point):Landmark=>({name,wall:mint,trim:0xeef0e6,stone:0xa9a391,eave:5,built,front:cottage,special:[{near,front:built==='cottage'?{...cottage,gable:{h:2}}:loggia}]})
+const shrine=(name:string,near?:Point):Landmark=>({name,wall:0x86877f,trim:0xb9b4a6,stone:0x8f8b82,eave:4.4,built:'shrine',front:{pitch:99,storeys:[{h:4.4}],crown:'plain'},special:near?[{near,front:cottage}]:undefined})
 export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [192573674,{name:'市政署大樓',wall:0xdad8d0,trim:granite,stone:granite,eave:11.3,front:senadoWing,special:[{near:[-1063.7,-917.3],front:senadoHall}]}],
   [265433529,{name:'仁慈堂大樓',wall:0xd8d5cb,trim:0xe6e3da,eave:11.8,front:{...mercy,storeys:mercy.storeys.map((s,i)=>({...s,open:square(1.35,i?2.7:2.9,i?1:.4,'shutter',{frame:white,tint:0x2c4a40})}))},
@@ -81,6 +90,12 @@ export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [206824050,{name:'海事博物館',wall:0xd9dad4,trim:0xc4cbcc,stone:0x8f9698,eave:9,front:museum,tower:'sails'}],
   [279952093,{name:'聖老楞佐堂',wall:0xe9d9a4,trim:0xf1ebd8,stone:0x9d978a,eave:12,front:nave,special:[{near:[-1455.8,-722.2],front:chapel}],tower:'church'}],
   [192187333,{name:'媽閣廟',wall:0xa9503f,trim:0xe6dcc4,stone:0x8d8a82,eave:4.4,temple:true,front:{pitch:5.4,storeys:[{h:4.4,open:arched(1.5,2.1,1.2,'dark',{deep:.35,ring:0xd9b767,tint:0x3b2a24})}],crown:'plain'}}],
+  [206105227,shore('迎賓館','cottage',[-706.2,3903.8])],[206105277,shore('展覽館','cottage',[-732.7,3907.8])],
+  [206105332,shore('葡萄牙地區之家','veranda',[-769.7,3911])],[206105251,shore('海島之家','veranda',[-796.7,3916.9])],[206105299,shore('土生葡人之家','veranda',[-823.7,3922.8])],
+  [331666100,{name:'嘉模聖母堂',wall:cream,trim:0xf1ecdc,stone:0xb5ad9a,eave:5.6,built:'carmo',front:aisle,special:[{near:[-879.2,3911.5],front:facade}]}],
+  [653294898,{name:'民事登記局氹仔婚禮室',wall:0xe9dcae,trim:0xf1ecdc,stone:0xcfcabb,eave:4.5,built:'colonnade',front:{pitch:3.1,end:.8,storeys:[{h:4.5,open:square(1.15,2.5,.9,'shutter',{frame:white,tint:0x2f4038})}],crown:'plain'},special:[{near:[-859,3900.9],front:cottage}]}],
+  [1279798976,{name:'嘉模前地涼亭',wall:0x2f5d4a,trim:0x2b5243,stone:0x8d897e,eave:3.1,built:'kiosk',front:{pitch:3,end:.2,storeys:[{h:3.1,open:square(2.1,1.7,.95,'glass',{tint:0x8fa39a})}],crown:'plain'}}],
+  [206105309,shrine('北帝古廟',[-1228.4,3876.8])],[322228650,shrine('三婆廟')],[322228684,shrine('觀音堂')],[322228685,shrine('醫靈廟')],[542809864,shrine('天后宮')],[322228686,shrine('關帝廟')],
   [397915628,{name:'新中央酒店',wall:0x93d6b6,trim:0xe8f3e6,kind:18,front:bank,sign:'新中央'}],
 ])
 
@@ -91,6 +106,8 @@ const linear=new Float32Array(256).map((_,i)=>{const v=i/255;return v<=.04045?v/
 export class Stone{
   readonly at:number[]=[];readonly normal:number[]=[];readonly color:number[]=[];readonly uv:number[]=[];readonly index:number[]=[]
   f:Frame={x:0,z:0,c:1,s:0}
+  /** Metres by which an upper storey is lifted. */
+  up=0
   face(p:readonly (readonly [number,number,number])[],hex:number,uv?:readonly (readonly [number,number])[]){
     const {x,z,c,s}=this.f,first=this.at.length/3,n=[0,0,0]
     // Newell's sum, which a corner folded onto its neighbour does not upset.
@@ -99,7 +116,7 @@ export class Stone{
     const nx=(n[0]!*c+n[2]!*s)/l,nz=(n[2]!*c-n[0]!*s)/l
     for(let i=0;i<p.length;i++){
       const [u,y,v]=p[i]!
-      this.at.push(x+u*c+v*s,y,z-u*s+v*c);this.normal.push(nx,n[1]!/l,nz)
+      this.at.push(x+u*c+v*s,y+this.up,z-u*s+v*c);this.normal.push(nx,n[1]!/l,nz)
       this.color.push(linear[hex>>16&255]!,linear[hex>>8&255]!,linear[hex&255]!);this.uv.push(...(uv?.[i]??[0,0]))
       if(i>1)this.index.push(first,first+i-1,first+i)
     }
@@ -134,7 +151,7 @@ export class Stone{
     const m=new Mesh(g,material);m.name=name;m.receiveShadow=true;return m
   }
 }
-const inks=['市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣']
+const inks=['市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟']
 const sheetW=1024,rowH=64
 function letter(){
   const c=document.createElement('canvas');c.width=sheetW;c.height=rowH*inks.length;const g=c.getContext('2d')!;g.clearRect(0,0,c.width,c.height)
@@ -172,9 +189,10 @@ export class OldTown{
     }
     s.face([[u-rad,sill,0],[u-rad,sill,d],[u-rad,spring,d],[u-rad,spring,0]],inner);s.face([[u+rad,sill,d],[u+rad,sill,0],[u+rad,spring,0],[u+rad,spring,d]],inner)
     s.face([[u-rad,sill,0],[u+rad,sill,0],[u+rad,sill,d],[u-rad,sill,d]],inner)
-    const back=o.fill==='glass'?this.glass:s,tone=o.tint??(o.fill==='door'?0x33251c:o.fill==='dark'?(lit%3?0x5c5044:0x473f38):0x35504a)
+    const back=o.fill==='glass'?this.glass:s,tone=o.tint??(o.fill==='porch'?shade(wall,.93):o.fill==='door'?0x33251c:o.fill==='dark'?(lit%3?0x5c5044:0x473f38):0x35504a)
     back.face([[u-rad,sill,d],[u+rad,sill,d],[u+rad,spring,d],...(arch?top.slice(1,-1).reverse().map(p=>[p[0],p[1],d] as const):[]),[u-rad,spring,d]],tone)
     // Sash bars, slats or the leaves of a door.
+    if(o.fill==='porch'){s.box(u,sill,1.5,2.7,d,d+.06,louvred);s.quad(u-.02,sill,u+.02,sill+2.7,d+.07,0xb9bdb2);for(const k of [-1,1])s.box(u+k*1.55,sill+.9,.95,1.6,d,d+.05,louvred);for(let y=.2;y<2.6;y+=.3)s.quad(u-.66,sill+y,u+.66,sill+y+.04,d+.07,0xc3c7bb);s.quad(u-rad,sill,u+rad,sill+.5,d+.03,0xe9ece2)}
     const bar=o.fill==='glass'?0xd8d2c2:shade(tone,1.5),dv=d+.05
     if(o.fill==='glass'||o.fill==='door'){
       s.quad(u-.03,sill,u+.03,spring+(arch?rad*.96:0),dv,o.fill==='glass'&&o.tint===0x2c3633?0x1b2320:bar)
@@ -183,7 +201,7 @@ export class OldTown{
     }else if(o.fill==='shutter'){
       s.quad(u-.02,sill,u+.02,spring,dv,shade(tone,.5))
       if(this.fine)for(let y=sill+.16;y<spring-.05;y+=.34)for(const k of [-1,1])s.quad(u+k*rad/2-rad*.4,y,u+k*rad/2+rad*.4,y+.05,dv,shade(tone,1.45))
-    }else{
+    }else if(o.fill==='dark'){
       // A lit room behind the pillars: a counter, a doorway and a sign.
       s.quad(u-rad*.42,sill,u+rad*.3,sill+Math.min(2.3,(spring-sill)*.8),dv,lit%2?0x2c2723:0x6b5a46)
       if(lit%4===0)this.glass.quad(u-rad*.86,sill+2.45,u+rad*.86,sill+2.95,dv+.02,[0xb23a32,0xe8d9ae,0x2f6f63][lit%3]!)
@@ -311,9 +329,9 @@ export class OldTown{
     turnRing(.06,y+12.7,.03,y+14.2,0x55514a)
   }
   /** Two square towers either side of a church front. */
-  private belfries(a:Point,b:Point,y:number,spec:Landmark){
+  private belfries(a:Point,b:Point,y:number,spec:Landmark,sides=[-1,1]){
     const l=Math.hypot(b[0]-a[0],b[1]-a[1]),c=(b[0]-a[0])/l,si=-(b[1]-a[1])/l,t=spec.trim
-    for(const k of [-1,1]){
+    for(const k of sides){
       const u=k*(l/2-2.7),x=(a[0]+b[0])/2+u*c-2.7*si,z=(a[1]+b[1])/2-u*si-2.7*c
       for(let q=0;q<4;q++){
         const g=q*Math.PI/2;this.use({x,z,c:c*Math.cos(g)-si*Math.sin(g),s:si*Math.cos(g)+c*Math.sin(g)})
@@ -327,14 +345,14 @@ export class OldTown{
     }
   }
   /** A tiled roof whose eaves turn up towards their ends. */
-  private tiles(u:number,y:number,w:number,d:number,h:number,hex:number,v=0){
+  private tiles(u:number,y:number,w:number,d:number,h:number,hex:number,v=0,end=0xa9503f){
     const s=this.stone,n=10,p=(i:number,j:number)=>{const k=2*i/n-1,up=.75*Math.abs(k)**5;return [u+k*w/2,y+(j===1?h+up*.5:up+(j===0||j===2?0:0)),v+(j===0?d/2:j===1?0:-d/2)] as const}
     for(let i=0;i<n;i++){
       s.face([p(i,0),p(i+1,0),p(i+1,1),p(i,1)],i%2?hex:shade(hex,.9));s.face([p(i+1,2),p(i,2),p(i,1),p(i+1,1)],hex)
       const a=p(i,0),b=p(i+1,0);s.face([[a[0],a[1]-.22,a[2]],[b[0],b[1]-.22,b[2]],b,a],0xc9a45c)
       const c=p(i,1),e=p(i+1,1);for(const q of [1,-1]){const f=[[c[0],c[1],q*.14+v],[e[0],e[1],q*.14+v],[e[0],e[1]+.38,q*.14+v],[c[0],c[1]+.38,q*.14+v]] as const;s.face(q>0?f:[...f].reverse(),0x3f6f62)}
     }
-    for(const k of [-1,1]){const g=[[u+k*w/2*.97,y-.3,v+d/2*.9],[u+k*w/2*.97,y-.3,v-d/2*.9],[u+k*w/2*.97,y+h*.98,v]] as const;s.face(k>0?g:[...g].reverse(),0xa9503f);s.face(k>0?[...g].reverse():g,0xa9503f)}
+    for(const k of [-1,1]){const g=[[u+k*w/2*.97,y-.3,v+d/2*.9],[u+k*w/2*.97,y-.3,v-d/2*.9],[u+k*w/2*.97,y+h*.98,v]] as const;s.face(k>0?g:[...g].reverse(),end);s.face(k>0?[...g].reverse():g,end)}
   }
   /** The gate, the halls behind it and the banners before it. */
   private temple(spec:Landmark){
@@ -348,6 +366,74 @@ export class OldTown{
     // Triangular banners on leaning poles.
     for(let i=0;i<7;i++){const u=-7.5+i*2.5+(i>2?1.5:0),v=2.6+i%2*.4,k=i%3===1?0xd9a62e:0xb92f22;s.box(u,0,.07,4.2,v,v+.07,0x7a5a36,true);for(const q of [0,1]){const f=[[u+.05,4.1,v],[u+.05,2.2,v],[u+1.9,2.5,v+.25]] as const;s.face(q?f:[...f].reverse(),k)}}
     for(const k of [-1,1])for(let i=0;i<3;i++)s.box(k*(4.2+i*1.9),0,1.8,1.05,.9,1.15,0xa19c90,true);void spec
+  }
+  private lift(y:number){this.stone.up=this.glass.up=this.ink.up=y}
+  /** Four slopes of red tiles up to a ridge along the longer side. */
+  private hipped(ring:readonly Point[],y:number,h:number,hex=0x9c4c30){
+    // The four corners of a house whose outline may have a fifth point along a wall.
+    const o=ring[0]!,e=ring.map((a,i)=>({a,b:ring[(i+1)%ring.length]!})).reduce((m,q)=>Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1])>Math.hypot(m.b[0]-m.a[0],m.b[1]-m.a[1])?q:m),L=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),c=(e.b[0]-e.a[0])/L,si=-(e.b[1]-e.a[1])/L
+    const us=ring.map(p=>(p[0]-o[0])*c-(p[1]-o[1])*si),vs=ring.map(p=>(p[0]-o[0])*si+(p[1]-o[1])*c),u0=(Math.min(...us)+Math.max(...us))/2,v0=(Math.min(...vs)+Math.max(...vs))/2,l=Math.max(...us)-Math.min(...us),w=Math.max(...vs)-Math.min(...vs)
+    this.use({x:o[0]+u0*c+v0*si,z:o[1]-u0*si+v0*c,c,s:si})
+    const s=this.stone,r=Math.max(0,l-w)/2,q=Math.max(0,w-l)/2,A=l/2-.35,B=w/2-.35
+    s.face([[-A,y,B],[A,y,B],[r,y+h,q],[-r,y+h,q]],hex);s.face([[A,y,-B],[-A,y,-B],[-r,y+h,-q],[r,y+h,-q]],shade(hex,.94))
+    s.face([[A,y,B],[A,y,-B],[r,y+h,-q],[r,y+h,q]],shade(hex,.9));s.face([[-A,y,-B],[-A,y,B],[-r,y+h,q],[-r,y+h,-q]],shade(hex,.9))
+  }
+  private frame(a:Point,b:Point){const l=Math.hypot(b[0]-a[0],b[1]-a[1]);this.use({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,c:(b[0]-a[0])/l,s:-(b[1]-a[1])/l});return l}
+  /** What stands on the lower walls of a house by the Taipa shore. */
+  private cottage(ring:readonly Point[],e:{a:Point;b:Point},y:number,spec:Landmark){
+    const l=this.frame(e.a,e.b),s=this.stone,{c,s:si}=s.f
+    // Steps up to the door, and hedges under the windows either side.
+    for(let i=0;i<4;i++)s.box(0,0,2.6,.8-i*.2,.1+i*.34,.1+(i+1)*.34,spec.trim,true)
+    for(const k of [-1,1]){s.box(k*(l/4+.9),0,l/2-2.6,.6,1,1.8,0x44622f);s.box(k*(l/4+.9),.6,l/2-2.9,.16,1.1,1.7,0x56783a)}
+    if(spec.built==='cottage'){this.hipped(ring,y+.3,2.3);return}
+    const back=(p:Point):Point=>[p[0]-si*2.7,p[1]-c*2.7],upper=ring.map(p=>p===e.a||p===e.b?back(p):p)
+    this.lift(y)
+    upper.forEach((a,i)=>{const b=upper[(i+1)%upper.length]!,front=ring[i]===e.a;this.wall(a,b,{...spec,stone:spec.wall},{pitch:3.4,end:.5,storeys:[{h:3.7,open:square(1.45,2,.95,'shutter',{frame:white,tint:louvred})}],pilasters:front?white:undefined,crown:'plain',gable:front?{h:1.3}:undefined},i)})
+    this.roof(upper,3.72);this.hipped(upper,3.75,1.9);this.lift(0)
+  }
+  /** The nave over the aisles, with one square belfry behind its pediment. */
+  private carmo(ring:readonly Point[],e:{a:Point;b:Point},spec:Landmark){
+    const y=5.6,h=5.6,l=this.frame(e.a,e.b),{c,s:si}=this.stone.f,m=2.9,deep=Math.hypot(ring[(ring.indexOf(e.b)+1)%ring.length]![0]-e.b[0],ring[(ring.indexOf(e.b)+1)%ring.length]![1]-e.b[1])
+    const at=(u:number,v:number):Point=>[(e.a[0]+e.b[0])/2+u*c+v*si,(e.a[1]+e.b[1])/2-u*si+v*c],w=l/2-m,nave=[at(-w,-.05),at(w,-.05),at(w,-deep),at(-w,-deep)] as const
+    const f:Front={pitch:3.3,end:.7,storeys:[{h,open:arched(1.5,2.9,1.2,'glass',{ring:0xd8b877,tint:0x4a3a33})}],pilasters:0xf1ecdc,crown:'plain'}
+    this.lift(y);nave.forEach((a,i)=>this.wall(a,nave[(i+1)%4]!,{...spec,stone:spec.trim},i?{...f,pitch:4.1}:{...f,gable:{h:3.2}},i*3))
+    this.lift(0);this.frame(e.a,e.b)
+    const s=this.stone,t=y+h+.4,W=w+.5,r=t+2.3
+    s.face([[-W,t,-deep-.3],[-W,t,-.3],[0,r,-.3],[0,r,-deep-.3]],0x8f7f6a);s.face([[W,t,-.3],[W,t,-deep-.3],[0,r,-deep-.3],[0,r,-.3]],0x877763);s.face([[W-.4,t-.3,-deep],[-W+.4,t-.3,-deep],[0,r-.1,-deep]],spec.wall)
+    this.belfries(at(-3,-.6),at(3,-.6),y+h+1.4,spec,[0])
+  }
+  /** A low yellow house behind a row of round pillars. */
+  private colonnade(ring:readonly Point[],e:{a:Point;b:Point},spec:Landmark){
+    const l=this.frame(e.a,e.b),s=this.stone,y=4.5,d=-2.1
+    s.quad(-l/2,0,l/2,y,d,spec.wall);s.face([[-l/2,.3,0],[l/2,.3,0],[l/2,.3,d],[-l/2,.3,d]],0xb9b3a4);s.box(0,0,l,.3,-.2,0,0xb9b3a4);s.box(0,y-.75,l,.75,-.45,.02,spec.wall);s.box(0,y-.12,l+.4,.3,-.5,.3,spec.trim);s.face([[-l/2,y-.7,d],[l/2,y-.7,d],[l/2,y-.7,0],[-l/2,y-.7,0]],0xd8cfae)
+    for(let i=0;i<5;i++){const u=(i-2)*l/5;s.box(u,.3,1.4,2.7,d,d+.05,white);s.quad(u-.58,.32,u+.58,2.9,d+.07,0x25352f);s.quad(u-.02,.32,u+.02,2.9,d+.08,0x4c5f57)}
+    for(let i=0;i<6;i++){const u=-l/2+.45+(l-.9)*i/5;s.box(u,.3,.85,.28,-.72,.06,spec.trim,true)
+      for(let k=0;k<10;k++){const q=k*Math.PI/5,p=q+Math.PI/5,at=(r:number,t:number,h:number)=>[u+r*Math.sin(t),h,-.33+r*Math.cos(t)] as const;s.face([at(.33,q,.58),at(.33,p,.58),at(.28,p,y-.95),at(.28,q,y-.95)],k%2?0xefe6c4:0xe6dcb8)}
+      s.box(u,y-.97,.8,.24,-.7,.05,spec.trim,true)}
+    this.hipped(ring,y+.15,2.1,0xb9786a)
+  }
+  /** An iron kiosk with one green roof over another. */
+  private kiosk(ring:readonly Point[],y:number){
+    const x=ring.reduce((n,p)=>n+p[0],0)/ring.length,z=ring.reduce((n,p)=>n+p[1],0)/ring.length,R=Math.max(...ring.map(p=>Math.hypot(p[0]-x,p[1]-z)));this.use({x,z,c:1,s:0})
+    const skirt=(r0:number,y0:number,r1:number,y1:number,hex:number)=>{for(let i=0;i<8;i++){const a=i*Math.PI/4+.39,b=a+Math.PI/4;this.stone.face([[r0*Math.sin(a),y0,r0*Math.cos(a)],[r0*Math.sin(b),y0,r0*Math.cos(b)],[r1*Math.sin(b),y1,r1*Math.cos(b)],[r1*Math.sin(a),y1,r1*Math.cos(a)]],i%2?hex:shade(hex,.9))}}
+    skirt(R+1,y-.35,R+1,y-.15,0x24493a);skirt(R+1,y-.15,R*.62,y+.8,0x2f6b52);skirt(R*.62,y+.8,R*.62,y+1.3,0x3a7a60);skirt(R*.78,y+1.25,R*.3,y+2,0x2f6b52);skirt(R*.3,y+2,.12,y+3.1,0x2f6b52);skirt(.12,y+3.1,.03,y+4,0xb7a468)
+  }
+  /** Grey brick, a porch on two granite pillars, and tiled roofs one behind the other. */
+  private shrine(ring:readonly Point[],e:{a:Point;b:Point},spec:Landmark){
+    const l=this.frame(e.a,e.b),s=this.stone,y=4.4,w=Math.min(l,11),d=-1.5,{c,s:si,x,z}=s.f,stone=0xa8a395
+    const depth=Math.max(...ring.map(p=>-((p[0]-x)*si+(p[1]-z)*c)))
+    for(const k of [-1,1]){s.quad(k>0?w/2-.9:-l/2,0,k>0?l/2:-w/2+.9,y,0,spec.wall);s.face(k>0?[[w/2-.9,0,0],[w/2-.9,y,0],[w/2-.9,y,d],[w/2-.9,0,d]]:[[-w/2+.9,0,d],[-w/2+.9,y,d],[-w/2+.9,y,0],[-w/2+.9,0,0]],spec.wall)}
+    s.quad(-w/2+.9,0,w/2-.9,y,d,shade(spec.wall,.92));s.face([[-w/2+.9,.32,0],[w/2-.9,.32,0],[w/2-.9,.32,d],[-w/2+.9,.32,d]],stone)
+    s.box(0,0,w-1.8,.32,-.3,0,stone);for(let i=0;i<2;i++)s.box(0,0,3.4,.32-i*.16,.05+i*.34,.05+(i+1)*.34,stone,true)
+    s.box(0,.32,2.3,3,d,d+.14,stone);s.quad(-.8,.34,.8,3.05,d+.16,0x1f1713);for(const k of [-1,1]){s.quad(k*.62-.2,.34,k*.62+.2,3,d+.17,0x6b231b);s.box(k*1.75,.9,.42,2.2,d,d+.07,0xa82f25);s.box(k*2.05,.32,.34,y-.32,-.3,.04,stone,true);s.box(k*2.05,1.1,.2,2.3,.04,.07,0x3a2d22);s.box(k*3.2,1,.9,1.4,d,d+.06,0xb4322a)
+      // A paper lantern under the eaves.
+      for(let i=0;i<8;i++){const q=i*Math.PI/4,p=(i+1)*Math.PI/4,u=k*3.1,at=(r:number,t:number,h:number)=>[u+r*Math.sin(t),h,-.6+r*Math.cos(t)] as const;for(const [r0,h0,r1,h1,hex] of [[.16,2.7,.36,2.9,0xb33a2c],[.36,2.9,.36,3.3,0xe6ddc8],[.36,3.3,.16,3.5,0xb33a2c]] as const)s.face([at(r0,q,h0),at(r0,p,h0),at(r1,p,h1),at(r1,q,h1)],hex)}
+    }
+    s.box(0,y-.55,w-1.8,.4,-.28,.02,0x5b3326);this.text(spec.name,0,3.45,.62,d+.2,0xd9b45a,2.2)
+    const n=Math.max(1,Math.round((depth-1)/7)),step=depth/n
+    for(let i=0;i<n;i++){const v=-step*(i+.5);this.tiles(0,y+i*.35,l+.5,step+(i?0:.9),2,0x55605a,v+(i?0:.45),0x777a74)
+      // Painted figures along the front ridge.
+      if(!i)for(let k=0;k<13;k++)s.box((k-6)*l/15,y+2.3,l/19,.42+.22*((k*5)%3),v+.35,v+.6,[0x4f7f73,0xb98d4a,0x8f4a38,0xc9c2ae][k%4]!,true)}
   }
   /** Curved glass above the bank's old house. */
   private tower(ring:readonly Point[],y0:number,y1:number,spec:Landmark){
@@ -377,9 +463,19 @@ export class OldTown{
     }
     const nearest=new Map<number,Front>()
     for(const p of spec.special??[])nearest.set(edges.reduce((m,e)=>{const d=(q:typeof e)=>Math.hypot((q.a[0]+q.b[0])/2-p.near[0],(q.a[1]+q.b[1])/2-p.near[1]);return d(e)<d(m)?e:m}).i,p.front)
+    const face=spec.built?(spec.special?edges.find(e=>nearest.has(e.i))!:edges.reduce((m,e)=>{const w=(q:typeof e)=>Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1])*(street(q.i)&&open(q.i)<1?1:.3);return w(e)>w(m)?e:m})):undefined
     for(const e of edges){const l=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),out=(k:number)=>inSenado((e.a[0]+e.b[0])/2-(e.b[1]-e.a[1])/l*k,(e.a[1]+e.b[1])/2+(e.b[0]-e.a[0])/l*k);this.fine=nearest.has(e.i)||street(e.i)||out(2.5)||out(6)
-      this.wall(e.a,e.b,spec,nearest.get(e.i)??spec.front,Math.abs(id)%97+e.i*7,open(e.i))}
+      if(spec.built!=='shrine'&&spec.built!=='colonnade'||e!==face)this.wall(e.a,e.b,spec,nearest.get(e.i)??spec.front,Math.abs(id)%97+e.i*7,open(e.i))}
     this.fine=true
+    if(spec.built){
+      const front=face!
+      this.fine=true
+      if(spec.built==='carmo')this.carmo(ring,front,spec)
+      else if(spec.built==='shrine')this.shrine(ring,front,spec)
+      else if(spec.built==='colonnade')this.colonnade(ring,front,spec)
+      else if(spec.built==='kiosk')this.kiosk(ring,3.3)
+      else this.cottage(ring,front,spec.front.storeys.reduce((n,q)=>n+q.h,0),spec)
+    }
     const eave=spec.front.storeys.reduce((n,q)=>n+q.h,0)
     this.roof(ring,eave+.02)
     const mid:Point=[ring.reduce((n,p)=>n+p[0],0)/ring.length,ring.reduce((n,p)=>n+p[1],0)/ring.length]
@@ -430,6 +526,14 @@ export function inSenado(x:number,z:number,room=0){
 }
 /** Before the temple gate, between the museum and the houses. */
 export const barra:readonly Point[]=[[-2175.6,-508.9],[-2180.4,-491.7],[-2183.5,-490],[-2191,-497],[-2211,-509.5],[-2211,-536],[-2198,-550],[-2182,-553],[-2171,-540],[-2164.5,-525],[-2168,-511.5]]
+/** Before the church on the hill in Taipa. */
+export const carmo:{readonly key:number;readonly ring:readonly Point[];readonly pots:readonly Point[]}={key:331666100,ring:[[-880.5,3905],[-871,3908],[-861,3914],[-857,3921],[-858,3928],[-866,3933],[-875,3936],[-881,3928],[-876,3918.9]],
+  pots:[[-874,3910.2],[-870,3912.2],[-866.3,3915],[-864,3918.6],[-863.6,3922.8],[-865.2,3926.8],[-868.6,3929.8],[-872.6,3931]]}
+/** Granite boxes of flowers in a row. */
+export function pots(at:readonly Point[]){
+  const s=new Stone();at.forEach(([x,z],i)=>{s.f={x,z,c:Math.cos(i*.4),s:Math.sin(i*.4)};s.box(0,0,1.05,.1,-.52,.52,0x8e8a80,true);s.box(0,.1,.95,.5,-.47,.47,0xa7a398,true);s.box(0,.6,1.1,.1,-.55,.55,0xb2aea3,true);for(let k=0;k<46;k++){const a=k*2.4,r=.07*Math.sqrt(k),u=r*Math.sin(a),v=r*Math.cos(a),y=.72+.1*((k*7)%5)/2,bloom=k%4===1,w=bloom?.07:.1,o=.16;const q=[[u-w*Math.cos(a),y,v+w*Math.sin(a)],[u+w*Math.cos(a),y,v-w*Math.sin(a)],[u+o*Math.sin(a)+w*Math.cos(a),y+(bloom?.1:.17),v+o*Math.cos(a)-w*Math.sin(a)],[u+o*Math.sin(a)-w*Math.cos(a),y+(bloom?.1:.17),v+o*Math.cos(a)+w*Math.sin(a)]] as const,hex=bloom?[0xc43a32,0xd8673c,0xd9a33a][k%3]!:[0x4d7336,0x5d8540,0x3f6330][k%3]!;s.face(q,hex);s.face([...q].reverse(),shade(hex,.85))}})
+  const m=s.mesh(new MeshStandardMaterial({vertexColors:true,roughness:.9}),'Flower boxes');m.castShadow=true;return m
+}
 /** Small stones laid in a pattern over a ring. */
 export function calcada(ring:readonly Point[],du:number,dv:number,fine:boolean){
   const at:number[]=[],uv:number[]=[],index:number[]=[]

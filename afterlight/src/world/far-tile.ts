@@ -1,3 +1,4 @@
+import {fronting} from './fronting.ts'
 /** The far side of the town, a square at a time: walls with their windows, roofs
  * and roads. OSM contributors, ODbL 1.0. Written on the map thread as plain
  * arrays, so the picture only has to take them over. */
@@ -21,7 +22,7 @@ export function farTile(index:CityIndex,heights:Elevations,i:number,j:number,dra
   const all=index.select(x,z,farSize/2+40),shell=new Envelope(),sheets=new FacadeSheets(),painted=new KindSheets(),plain=new KindSheets(servicePaints)
   const set={shell,sheets,painted,plain},spans:Record<string,FarSpan[]>={},begun:Record<string,number>={}
   const close=(id:number)=>{for(const k of farLayers){const a=begun[k]??0,b=set[k].count;if(b>a)(spans[k]??=[]).push([id,a,b]);begun[k]=b}}
-  plainWalls(all.buildings,all.roads,b=>!drawn.has(b.id)&&here(...middle(b)),{envelope:shell,sheets,painted,plain},close)
+  plainWalls(all.buildings,fronting(all),b=>!drawn.has(b.id)&&here(...middle(b)),{envelope:shell,sheets,painted,plain},close)
   for(const r of all.roads){
     const p=r.points[r.points.length>>1]!
     if(drawn.has(-r.id)||r.kind==='service'||!here(p[0],p[1]))continue

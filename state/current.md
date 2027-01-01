@@ -12,6 +12,8 @@
 
 > 第 62 版：氹仔大潭山、小潭山同路環啲山用公開地形資料起返，有樹林同步行徑，行得上、揸得上。
 
+> 第 63 版：氹仔舊城區：官也街兩邊有舖；龍環葡韻五間屋、嘉模聖母堂同前地、婚姻註冊處、北帝廟照相片起返。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

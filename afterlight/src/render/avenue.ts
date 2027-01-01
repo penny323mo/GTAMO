@@ -1,3 +1,4 @@
+import {fronting} from '../world/fronting.ts'
 import {inSenado} from '../city/old-landmarks.ts'
 import type {Light} from '../city/street-placement.ts'
 import {kerbWays} from '../roma/kerbside.ts'
@@ -522,7 +523,7 @@ export class Avenue extends Group {
     const {district:d,x:cx,z:cz,coverage:b}=this.view
     const near=(x:number,z:number)=>b?x>b.west-40&&x<b.east+40&&z>b.north-40&&z<b.south+40:Math.hypot(x-cx,z-cz)<150
     const reach=b?undefined:{x0:cx-160,x1:cx+160,z0:cz-160,z1:cz+160}
-    for(const p of yield* serviceBaySteps(d.buildings,d.roads,reach)){
+    for(const p of yield* serviceBaySteps(d.buildings,fronting(d),reach)){
       const kind=(['bins','crates','gas','units','crates','bins'] as const)[(p.seed>>>4)%6]!,out=things[kind].v/2+.14
       const x=p.x+Math.sin(p.yaw)*out,z=p.z+Math.cos(p.yaw)*out
       if(near(x,z))this.dressing.thing({kind,x,z,yaw:p.yaw+Math.PI,seed:p.seed})

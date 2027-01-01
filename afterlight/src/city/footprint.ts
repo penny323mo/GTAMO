@@ -11,8 +11,9 @@ import {
 import {KindSheets,kindOf,kindRelief,kinds,oldKind} from './facade-kinds.ts';
 import {emitArcadeRow,emitCrown,pavingMesh,setBack,type SetBack} from './arcade-row.ts';
 import {drain} from '../world/steps.ts';
-import {OldTown,barra,calcada,landmarks,senado,senadoSquare} from './old-landmarks.ts';
+import {OldTown,barra,calcada,carmo,landmarks,pots,senado,senadoSquare} from './old-landmarks.ts';
 import {barraHill} from './barra-hill.ts';
+import {tradingLanes} from '../world/fronting.ts';
 import {arcaded} from '../world/arcades.ts';
 import {layArcades} from '../world/arcade-floor.ts';
 import {porches} from './porches.ts';
@@ -222,7 +223,7 @@ function roadEdges(roads: readonly MappedRoad[]): RoadEdge[] {
       const [ax, az] = road.points[i-1]!, [bx,bz] = road.points[i]!;
       const dx=bx-ax, dz=bz-az, length=Math.hypot(dx,dz);
       if (length < 0.02) continue;
-      edges.push({ax,az,dx:dx/length,dz:dz/length,length,half:(road.width??6)/2,arcade:arcaded.has(road.zh??''),busy:/^(primary|secondary|tertiary)/.test(road.kind??'')});
+      edges.push({ax,az,dx:dx/length,dz:dz/length,length,half:road.kind==='pedestrian'?Math.max(.6,(road.width??4)/2-1.6):(road.width??6)/2,arcade:arcaded.has(road.zh??''),busy:/^(primary|secondary|tertiary)/.test(road.kind??'')||tradingLanes.has(road.zh??'')});
     }
   }
   return edges;
@@ -948,6 +949,12 @@ class FootprintBlock extends Group {
       const square = senadoSquare();
       this.add(square.group); this.ours.push(square.dispose,layArcades([senado.ring],true));
       for (const s of square.solids) this.colliders.push({...s,kind:'column',seed:0,id:senado.key,points:boxRing({...s,kind:'column',seed:0}),base:0,mappedBase:0,height:0.95,heightSource:'estimated'});
+      yield;
+    }
+    if (varied && this.solids.some(s => s.id === carmo.key)) {
+      const ground = calcada(carmo.ring,.42,.907,true);
+      this.add(ground.floor,pots(carmo.pots)); this.ours.push(ground.drop,layArcades([carmo.ring],true));
+      for (const [x,z] of carmo.pots) { const b = {x,z,width:1,depth:1,yaw:0,kind:'column' as const,seed:0}; this.colliders.push({...b,id:carmo.key,points:boxRing(b),base:0,mappedBase:0,height:.7,heightSource:'estimated'}); }
       yield;
     }
     if (varied && this.solids.some(s => s.id === 192187333)) {

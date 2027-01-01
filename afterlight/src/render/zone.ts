@@ -1,3 +1,4 @@
+import {fronting} from '../world/fronting.ts'
 import {hillTrees} from '../world/hills.ts'
 import {measureRanges} from './draw-ranges.ts'
 import {freeGroup,Props} from './geometry.ts'
@@ -289,7 +290,7 @@ function lightStreet(street:Avenue,source:View,roma:Zone['roma'],waterfront?:Wat
 function makeBlock(source:View,view:View,roma:Zone['roma'],waterfront?:Waterfront,staged=false){
   const {buildings,roads}=source.district
   const ordinary=waterfront?buildings.filter(b=>!waterfront.claimed.has(b.id)):roma?.ordinary??buildings
-  const block=createFootprintBlock(ordinary,roads,{x:view.x,z:view.z},waterfront?.customFronts,true,staged)
+  const block=createFootprintBlock(ordinary,roads===view.district.roads?fronting(view.district):[...roads,...fronting({...view.district,roads:[]})],{x:view.x,z:view.z},waterfront?.customFronts,true,staged)
   return block
 }
 function closeBlock(block:RenderBatch['block'],waterfront?:Waterfront){
