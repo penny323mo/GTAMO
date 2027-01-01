@@ -1,15 +1,15 @@
 /** Blades of grass near the viewer. Further off the lawn's own picture is enough. */
 import {BufferGeometry,Color,DynamicDrawUsage,Float32BufferAttribute,InstancedMesh,Matrix4,MeshStandardMaterial} from 'three'
 
-export const tufts={reach:11,cell:.3,most:4200}
+export const tufts={reach:11,cell:.235,most:6800}
 type Free=(x:number,z:number)=>boolean
 /** A fixed scatter: the same place always grows the same tuft. */
 const hash=(i:number,j:number,k:number)=>{let h=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul(k,1442695041);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
 function tuft(){
   const at:number[]=[],ink:number[]=[]
   for(let b=0;b<5;b++){
-    const a=b*2.4+.3,h=.05+.014*((b*7)%4),x=Math.cos(a)*.05*(b%3),z=Math.sin(a)*.05*(b%3),u=-Math.sin(a+b)*.011,v=Math.cos(a+b)*.011
-    const p=[x-u,-.012,z-v],q=[x+u,-.012,z+v],e=[x+Math.cos(a)*h*.55,h,z+Math.sin(a)*h*.55],root=[.17,.22,.06],tip=[.36,.43,.13]
+    const a=b*2.4+.3,h=.034+.011*((b*7)%4),x=Math.cos(a)*.05*(b%3),z=Math.sin(a)*.05*(b%3),u=-Math.sin(a+b)*.011,v=Math.cos(a+b)*.011
+    const p=[x-u,-.012,z-v],q=[x+u,-.012,z+v],e=[x+Math.cos(a)*h*.55,h,z+Math.sin(a)*h*.55],root=[.1,.135,.04],tip=[.225,.275,.085]
     // Both faces are drawn as fronts: a flipped back face would be lit from below, black.
     at.push(...p,...q,...e,...q,...p,...e);ink.push(...root,...root,...tip,...root,...root,...tip)
   }

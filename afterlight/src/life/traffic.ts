@@ -1,7 +1,7 @@
 import {unlike} from '../actors/cast.ts'
 import {separation} from '../sim/parking-impact.ts'
 import {partCompany} from './shoulders.ts'
-import {frontage,leaning,posts,queue,promenades,type Post} from './standing.ts'
+import {frontage,leaning,posts,queue,queueDoor,type Door,promenades,type Post} from './standing.ts'
 import {displace,recoverable,rejoin,slide,type Knock} from './crash.ts'
 import type {ExitSpace} from './exit-space.ts'
 import {cidadeApproach,cidadeDriver,cidadeGap,cidadeLeg,cidadeLimits,cidadeNext,cidadeNode,cidadePickup,
@@ -2040,6 +2040,8 @@ export class Traffic {
   /** Whether the player could see somebody at this spot. Known only where the
    * buildings are: without it, new arrivals simply keep their distance. */
   inSight?:(x:number,z:number)=>boolean
+  /** Shop doors nearby. People queue for something to eat or collect, not along a closed shutter. */
+  doors?:readonly Door[]
   /** Railings along the water, for people to lean on. */
   rails:readonly {x:number;z:number;yaw:number}[]=[]
   /** Keep the pavements around the player peopled. Those left far behind come
@@ -2174,7 +2176,8 @@ export class Traffic {
   /** Put one group on the pavement beside a footway. */
   private assemble(plan:WalkPlan,at:number,id:number,spare:()=>boolean){
     const lean=this.rails.length?leaning(plan,plan.length*at,id,this.rails,this.passable!):[]
-    const line=!lean.length&&this.lined(plan)>.5&&hash(id,77)%100<24?queue(plan,plan.length*at,id,this.passable!):[]
+    const door=!lean.length&&this.lined(plan)>.5&&hash(id,77)%100<24?this.doors?queueDoor(plan,plan.length*at,this.doors):plan.length*at:undefined
+    const line=door===undefined?[]:queue(plan,door,id,this.passable!)
     const group=lean.length?lean:line.length?line:posts(plan,plan.length*at,id,this.passable!)
     const spot=(p:Post)=>({x:plan.x+plan.ux*p.along+p.side*plan.uz,z:plan.z+plan.uz*p.along-p.side*plan.ux})
     if(!group.length||group.some(p=>{const q=spot(p);return Math.hypot(q.x-this.focus.x,q.z-this.focus.z)<3||this.residents.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<1.7)}))return false

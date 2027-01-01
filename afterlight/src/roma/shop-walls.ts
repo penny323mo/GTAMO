@@ -8,7 +8,7 @@ import type {RoomKind} from './shop-rooms.ts'
 export const wallSheet={w:2048,h:1842,across:3,down:6} as const
 const cw=wallSheet.w/wallSheet.across,ch=wallSheet.h/wallSheet.down
 type C=CanvasRenderingContext2D
-const {box,shelves,text,room,screen,carton,garment}=wares
+const {box,shelves,text,room,screen,carton}=wares
 /** Cell of a wall in the sheet's own units, 0 to 1 with v upwards. */
 export const wallCell=(i:number)=>{const x=i%wallSheet.across,y=Math.floor(i/wallSheet.across);return [x/wallSheet.across,1-(y+1)/wallSheet.down] as const}
 
@@ -47,6 +47,6 @@ export function paintWalls(c:C,kinds:readonly RoomKind[]){
     box(c,0,0,128,256,'#d8231d',.03);text(c,'大減價',64,66,34,'#ffe24d');text(c,'5折',64,140,60,'#fff');text(c,'最後三日',64,210,22,'#ffe24d')
     box(c,128,0,128,256,'#fffbe8',.03);text(c,'營業時間',192,40,25,'#26343c');['10:30','│','20:30'].forEach((s,i)=>text(c,s,192,92+i*36,27,'#26343c'));text(c,'星期三休息',192,220,19,'#b3261e')
     box(c,256,0,128,256,'#f4d34a',.03);text(c,'請人',320,70,46,'#7a1d14');for(let y=120;y<230;y+=16){c.fillStyle='#5b4a1c';c.fillRect(270,y,100-y%5*9,5)}
-    c.fillStyle='#f6d9df';c.fillRect(384,0,128,256);garment(c,dice(9),400,30,96,130);text(c,'新到',448,206,34,'#a03355')
+    box(c,384,0,128,256,'#f6ece0',.03);text(c,'歡迎',448,74,44,'#a03355');text(c,'參觀',448,128,44,'#a03355');text(c,'新貨到',448,206,28,'#26343c')
   })
 }

@@ -116,7 +116,11 @@ export function clothNodes(m:MeshStandardMaterial,t:Nodes){
   const fold=t.texture(m.normalMap!).xyz.mul(2).sub(1),sunk=t.smoothstep(.02,.5,t.length(fold.xy))
   const facing=t.normalView.dot(t.positionViewDirection).clamp(0,1),edge=facing.oneMinus().pow(3)
   const cloth=skin.oneMinus()
-  const rgb=c.rgb.mul(sunk.mul(cloth).mul(.34).oneMinus()).mul(edge.mul(cloth).mul(.7).add(1)).add(edge.mul(cloth).mul(.035))
+  // Warm street light on top of warm paint turns faces orange. Skin keeps its own
+  // depth of colour and loses only the excess, unevenly: cheeks and hands are never one flat tone.
+  const blotch=t.sin(t.positionGeometry.x.mul(61).add(t.sin(t.positionGeometry.y.mul(47)))).mul(t.sin(t.positionGeometry.y.mul(53).add(t.positionGeometry.z.mul(39)))).mul(.05)
+  const own3=t.mix(c.rgb,t.vec3(t.luminance(c.rgb)).mul(t.vec3(1.06,.985,.96)),skin.mul(.3)).mul(blotch.mul(skin).add(1))
+  const rgb=own3.mul(sunk.mul(cloth).mul(.34).oneMinus()).mul(edge.mul(cloth).mul(.7).add(1)).add(edge.mul(cloth).mul(.035))
   Object.assign(m,{colorNode:t.vec4(rgb,s.a),roughnessNode:t.mix(t.float(.94),t.float(.56),skin)})
   m.normalScale.setScalar(1.45)
 }

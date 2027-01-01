@@ -90,6 +90,18 @@ export function leaning(line:Line,at:number,seed:number,rails:readonly {x:number
   }
   return []
 }
+export type Door={x:number;z:number;front?:{trade:string;shut:boolean}}
+const worthIt=new Set(['cafe','noodles','bakery','tea','pharmacy','fruit'])
+/** How far along the footway the nearest shop worth queueing for has its door. */
+export function queueDoor(line:Line,at:number,doors:readonly Door[]){
+  let best:number|undefined,gap=14
+  for(const d of doors){
+    if(!d.front||d.front.shut||!worthIt.has(d.front.trade))continue
+    const x=d.x-line.x,z=d.z-line.z,along=x*line.ux+z*line.uz,off=Math.abs(x*line.uz-z*line.ux)
+    if(off<9&&along>1&&along<line.length-1&&Math.abs(along-at)<gap){gap=Math.abs(along-at);best=along}
+  }
+  return best
+}
 /** A line of people waiting outside a shop: one behind the other along the
  * wall, the first by the door, out of the way of whoever walks past. */
 export function queue(line:Line,at:number,seed:number,clear:(x:number,z:number)=>boolean):Post[]{

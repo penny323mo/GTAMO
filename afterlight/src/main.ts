@@ -967,6 +967,7 @@ class Game {
     const projectile=this.play?.props.presentImpact()
     this.trees.driving(!!driving||!!this.exiting,elapsed)
     this.play?.blood.draw(elapsed,projectile)
+    if(!lab&&this.life?.traffic)this.life.traffic.doors=this.zone!.block.shops
     this.pools.street(this.zone!.street,this.zone!.block.shops,this.zone!.block.colliders,this.focus)
     this.pools.end()
     this.buses?.update(camera.position,nightFactor(this.hour),this.wet)

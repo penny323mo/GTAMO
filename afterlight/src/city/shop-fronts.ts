@@ -3,6 +3,7 @@ import {boards,type ShopAnchor,type SignFaces} from './shop-signs.ts'
 import {backs,th,tiles,tw,wallOf,type StockFaces,type Tile} from './shop-stock.ts'
 import type {Shop,Trade} from './trades.ts'
 
+const eats=new Set(['cafe','noodles','bakery','tea']),wears=new Set(['clothes','shoes'])
 const recess=2.75,lower=4.25,head=2.62
 /** The sign over a shop: how wide it is and how high. */
 export const signSize=(w:number)=>({w:Math.min(w-.12,8.4),h:1.04})
@@ -62,7 +63,9 @@ export function emitFront(p:BuildingPlacement&{shop:Shop},b:Batch,detail:Detail,
       stock.quad(p,[[L,floor,glass],[R,floor,glass],[R,floor,z],[L,floor,z]],tiles.floor,1,1)
       if(!open)for(let i=0,n=seed%4;i<n;i++){
         const k=(seed>>>(3+i*3))%bays;if(k===door)continue
-        const t=[tiles.notice,tiles.offer,tiles.poster,tiles.poster2,tiles.price,tiles.menu][(seed>>>(i*4+5))%6]!,h=.62,wide=Math.min(bw*.8,h*t[2]/t[3])
+        // A chemist does not put up a menu, nor a noodle shop a picture of a summer dress.
+        const own=eats.has(shop.trade)?tiles.menu:wears.has(shop.trade)?tiles.poster2:tiles.offer
+        const t=[tiles.notice,tiles.offer,tiles.poster,own,tiles.price,own][(seed>>>(i*4+5))%6]!,h=.62,wide=Math.min(bw*.8,h*t[2]/t[3])
         stock.front(p,L+(k+.5)*bw,1.05+((seed>>>i)%3)*.16,glass-.035,wide,h,t)
       }
     }

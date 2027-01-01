@@ -227,9 +227,20 @@ function settle(geo:BufferGeometry,leafy:boolean,young:boolean){
     p.setY(i,p.getY(i)+d*d*.071)
   }
 }
+/** With a wall behind it a crown still has a round back. Each mass of leaves is
+ * brought forward and made shallower before any leaf grows, so no shoot is
+ * pressed flat and from the side nothing looks cut with a knife. */
+function forward(boughs:readonly Bough[]):Bough[]{
+  return boughs.map((b,i)=>{
+    const [x,y,z]=b.at,[w,h,d]=b.size,back=-.12+.5*((i*.618)%1),front=z+d
+    if(z-d>=back)return b
+    const deep=Math.max(Math.min(d,.62),(front-back)/2)
+    return {...b,at:[x,y,back+deep],size:[w,h,deep]}
+  })
+}
 /** The crown in the sprays every other street of the city wears, hung on this tree's own boughs. */
 export function leafCrown(boughs:readonly Bough[],young:boolean,close:boolean,seed:number){
-  const g=sprays(boughs,close,seed)
+  const g=sprays(forward(boughs),close,seed)
   settle(g,true,young);g.computeBoundingBox();g.computeBoundingSphere()
   return g
 }

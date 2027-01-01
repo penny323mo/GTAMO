@@ -146,7 +146,25 @@ def drum():
         ring(y, h, d, c, a)
         for s, e in zip(np.linspace(a0, a1, n+1)[:-1], np.linspace(a0, a1, n+1)[1:]):
             for q, k in ((y, -1), (h, 1)): quad([P(s, q, -.2), P(e, q, -.2), P(e, q, d), P(s, q, d)], (0, k, 0), c, a)
-    ring(.4, 5.2, -.1, (.50, .40, .29), LOBBY); ring(0, .4, 0, 0x4a4136, STONE); ledge(5.2, 6.1, .5, 0xb58b52, METAL)
+    # Street level after photographs of the podium: pale stone piers, dark bronze panels in courses with
+    # shadowed joints between them, and a few glazed doorways. Every bay is six facets wide.
+    ring(0, .4, .04, 0x3a3530, STONE); ledge(5.2, 6.1, .5, 0xb58b52, METAL)
+    e = np.linspace(a0, a1, n+1)
+    for i in range(n):
+        l, q, k = e[i], e[i+1], i % 6; at = lambda y, h, d, c, f, l=l, q=q: quad([P(l, y, d), P(q, y, d), P(q, h, d), P(l, h, d)], D(l), c, f)
+        if k == 0:
+            at(.4, 5.2, .3, 0xb9ad98, STONE)
+            for t_ in (l, q): quad([P(t_, .0, -.14), P(t_, .0, .3), P(t_, 5.2, .3), P(t_, 5.2, -.14)], (-math.sin(t_)*(1 if t_ == q else -1), 0, math.cos(t_)*(1 if t_ == q else -1)), 0xa2967f, STONE)
+            at(0, .4, .33, 0x3a3530, STONE)
+            quad([P(l+.03, 2.5, .36), P(q-.03, 2.5, .36), P(q-.03, 3.25, .36), P(l+.03, 3.25, .36)], D(l), 0xffd796, SIGN)
+            for y, h in ((2.38, 2.5), (3.25, 3.37)): at(y, h, .4, 0x4a3a26, METAL)
+        elif (i//6) % 2 and k in (2, 3, 4):
+            at(.1, 3.1, -.1, 0x35444a, GLASS); at(3.25, 5.2, -.1, 0x46575c, GLASS); at(3.1, 3.25, .02, 0x8a6a3c, METAL)
+            for t_ in (l, q) if k == 4 else (l,): quad([P(t_-.005, .1, .0), P(t_+.005, .1, .0), P(t_+.005, 5.2, .0), P(t_-.005, 5.2, .0)], D(t_), 0x8a6a3c, METAL)
+            quad([P(q-.016, .95, .05), P(q-.012, .95, .05), P(q-.012, 1.75, .05), P(q-.016, 1.75, .05)], D(q), 0xd8b36a, METAL)
+        else:
+            at(.4, 5.2, -.06, 0x191411, STONE)
+            for y in (.44, 1.64, 2.84, 4.04): at(y, y+1.11, .05, tint(0x5f4636, .88+.2*rng.random()), METAL); at(y+1.11, y+1.16, .0, 0x120e0c, STONE)
     t = np.linspace(a1, a0, n+1); u = np.linspace(0, 1, n+1)
     for i in range(n): quad([P(t[i], 6.3, .22), P(t[i+1], 6.3, .22), P(t[i+1], 15.3, .22), P(t[i], 15.3, .22)], D(t[i]), (1, 1, 1), SCREEN, ((u[i], 0), (u[i+1], 0), (u[i+1], 1), (u[i], 1)))
     ledge(6.1, 6.3, .3, 0x2c2a28, METAL); ledge(15.3, 15.6, .34, 0x2c2a28, METAL)
@@ -154,7 +172,7 @@ def drum():
         for y in (15.6, 18.3, 21.):
             quad([P(t[i], y), P(t[i+1], y), P(t[i+1], y+2.62), P(t[i], y+2.62)], D(t[i]), tint(0x92816a, .92+.14*rng.random()), METAL)
         if i % 3 == 0:
-            quad([P(t[i]-.004, 15.6, .03), P(t[i]+.004, 15.6, .03), P(t[i]+.004, 23.6, .03), P(t[i]-.004, 23.6, .03)], D(t[i]), 0x4e4539, METAL); beam(P(t[i], 0, -.06), P(t[i], 5.2, -.06), .14, 0xb58b52, METAL)
+            quad([P(t[i]-.004, 15.6, .03), P(t[i]+.004, 15.6, .03), P(t[i]+.004, 23.6, .03), P(t[i]-.004, 23.6, .03)], D(t[i]), 0x4e4539, METAL)
     ledge(23.6, 24.1, .3, 0xb58b52, METAL)
     cap([P(s, 0)[::2] for s in np.linspace(a0, a1, n+1)], 23.8, 0x77706a, STONE)
     for m in (-100, 5):
