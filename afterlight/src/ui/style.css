@@ -24,7 +24,7 @@ a{color:inherit}
 #world{touch-action:none;cursor:grab;outline:0;object-fit:cover;object-position:50% 62%}
 #world:active{cursor:grabbing}
 #shade,#hud{pointer-events:none}
-#shade{background:linear-gradient(180deg,#090f226b,transparent 19%,transparent 70%,#080e215c),radial-gradient(ellipse at center,transparent 54%,#070f2126)}
+#shade{background:linear-gradient(180deg,#090f2248,transparent 9%,transparent 88%,#080e2124)}
 #hud{font-variant-numeric:tabular-nums;text-shadow:0 2px 5px #091323ab}
 #hud button,#hud a,#pad{pointer-events:auto}
 .location,#status,#objective,#compass,#driving,#heat,#toast,#credit,#keyboard,#context,#waypoint{position:absolute}

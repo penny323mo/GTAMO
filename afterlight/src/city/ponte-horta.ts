@@ -46,7 +46,9 @@ export function ponteHorta(){
   for(const b of ponteSolids.slice(7+trees.length,7+trees.length+benches.length)){wall({...b,base:b.base+.36,height:.1},0xb9b5a9);for(const q of [-.7,.7]){const c=Math.cos(yaw),n=Math.sin(yaw);wall({...b,x:b.x+q*c,z:b.z-q*n,width:.28,height:.36},paler)}}
   for(const [u,v] of posts){const n=8,r=.15,ring=(q:number,y:number)=>(i:number)=>[u+q*Math.sin(i*Math.PI*2/n),y,v+q*Math.cos(i*Math.PI*2/n)] as const;for(const [q0,y0,q1,y1] of [[r,.1,r,.68],[r*.8,.68,r*.8,.74],[r,.74,r,.84],[r,.84,.03,.94]] as const){const a=ring(q0,y0),b=ring(q1,y1);for(let i=0;i<n;i++)s.face([a(i),a(i+1),b(i+1),b(i)],0x9b978c)}}
   // Hedges behind a low lattice of brown wood, and the soft red floor of the playground.
-  for(const q of [-1,1])for(let u=front+1;u<back-1;u+=.9)for(const k of [-1,1]){const y=top+.35;s.face([[u,y+(k>0?0:.6),q*6.42],[u+.05,y+(k>0?0:.6),q*6.42],[u+.95,y+(k>0?.6:0),q*6.42],[u+.9,y+(k>0?.6:0),q*6.42]],0x6c4630);s.face([[u+.9,y+(k>0?.6:0),q*6.42],[u+.95,y+(k>0?.6:0),q*6.42],[u+.05,y+(k>0?0:.6),q*6.42],[u,y+(k>0?0:.6),q*6.42]],0x6c4630)}
+  for(const q of [-1,1])for(let u=front+1;u<back-1;u+=.9)s.box(u+.45,top,.07,.86,q*6.42-.035,q*6.42+.035,0x6c4630,true);
+  for(const q of [-1,1])for(const h of [.3,.8])s.box((front+back)/2,top+h,back-front-2,.06,q*6.42-.03,q*6.42+.03,0x6c4630,true);
+  for(const q of [-1,1])for(let u=front+1;u<back-1;u+=.45)for(const k of [-1,1]){const y=top+.3;s.face([[u,y+(k>0?0:.5),q*6.42],[u+.05,y+(k>0?0:.5),q*6.42],[u+.95,y+(k>0?.5:0),q*6.42],[u+.9,y+(k>0?.5:0),q*6.42]],0x6c4630);s.face([[u+.9,y+(k>0?.5:0),q*6.42],[u+.95,y+(k>0?.5:0),q*6.42],[u+.05,y+(k>0?0:.5),q*6.42],[u,y+(k>0?0:.5),q*6.42]],0x6c4630)}
   s.face([[47.5,top+.012,4.4],[57,top+.012,4.4],[57,top+.012,-4.6],[47.5,top+.012,-4.6]],0xa85a45)
   play.forEach(([u,v],i)=>{const roof=[0xe7b52e,0x2f62a8][i]!,green=0x2c6a45
     for(const a of [-1,1])for(const b of [-1,1])s.box(u+a*.9,top,.1,2.6,v+b*.9-.05,v+b*.9+.05,green,true)

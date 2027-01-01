@@ -486,7 +486,7 @@ export class StreetLife {
   }
   /** Cars taken over that carry a taxi's sign. */
   readonly taxis=new WeakSet<Motor>()
-  private forHire(c:TrafficCar){return c.kind==='car'&&this.localCars&&!(c instanceof Patrol)&&localCars[c.id%localCars.length][1]==='taxi'}
+  forHire(c:TrafficCar){return c.kind==='car'&&this.localCars&&!(c instanceof Patrol)&&localCars[c.id%localCars.length][1]==='taxi'}
   private claim(c:TrafficCar,model:Vehicle,physics:Physics,motor=this.motor(c,physics)){
     this.cancelHail()
     this.cars.get(c.id)?.sight?.release()

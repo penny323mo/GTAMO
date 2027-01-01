@@ -111,6 +111,8 @@ export const kinds:Kind[]=[
   {win:[.24,.12,.76,.84],trim:0xfdf3d6,rail:0x40534c,accent:0x7a3f2c,ac:.2,deck:.25,cage:0,rib:.1,sill:true,hood:true,paint(p,r){p.rect(0,0,1,1,'#e7bb58');p.rect(0,.93,1,1,'#fbf1d5',195);p.rect(.18,.08,.82,.88,'#fbf1d5',190);louvres(p,r,this.win,'#7a3f2c')}},
   {win:[.08,.34,.92,.82],trim:0xd9d6cb,rail:0x6b7370,accent:0x8b9a93,ac:.5,deck:.1,cage:.1,band:.34,paint(p,r){p.rect(0,0,1,1,'#cfcabd');p.rect(0,.1,1,.3,'#dfdacd',180);window(p,r,this.win,green,'#dfe2dc',4,.66);p.weather(r,1.6,.34)}},
 ]
+/** Schools, clinics and government houses: long bands of glass between plain piers. */
+export const publicKind=(id:number)=>{let n=Math.abs(id|0);n=Math.imul(n^(n>>>16),0x45d9f3b)>>>0;return [5,15,9,3,21][(n^(n>>>15))%5]!}
 /** Which finishes suit a building of this use and height. */
 export function kindOf(id:number,height:number,office:boolean,house=0){
   const list=height>43?office?[7,8,12,13]:[7,9,12,13,3,15,8]:office?[4,5,8,12,7]:height>24?[0,1,2,3,9,11,14,15,5]:[0,1,2,6,10,11,14,4,15]

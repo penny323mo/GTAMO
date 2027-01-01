@@ -11,7 +11,7 @@ import {
   BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardMaterial,
   ShapeUtils, Vector2,
 } from 'three';
-import {KindSheets,kindOf,kindRelief,kinds,oldKind} from './facade-kinds.ts';
+import {publicKind, KindSheets,kindOf,kindRelief,kinds,oldKind} from './facade-kinds.ts';
 import {emitArcadeRow,emitCrown,pavingMesh,setBack,type SetBack} from './arcade-row.ts';
 import {drain} from '../world/steps.ts';
 import {handBuilt} from '../world/resort-lots.ts';
@@ -594,7 +594,7 @@ function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, s
   }};
   if (arcade) { lay(roof,'over'); lay(arcade.ring,'behind'); } else lay(roof);
   solid.points = ring;
-  const kind = own?.kind ?? (varied && !civic && solid.height > 7 ? arcade && solid.height < 31 && !(worn(solid) && Math.abs(solid.id)%5 > 0) ? oldKind(solid.id) :
+  const kind = own?.kind ?? (varied && civic && !own && solid.height > 5 ? publicKind(solid.id) : varied && !civic && solid.height > 7 ? arcade && solid.height < 31 && !(worn(solid) && Math.abs(solid.id)%5 > 0) ? oldKind(solid.id) :
     arcade && worn(solid) ? [2,10,1,14,0][Math.abs(solid.id>>2)%5]! : kindOf(solid.id,solid.height,source.kind==='office') : undefined);
   const higher=neighbors.filter(o=>o.height>deck+.6&&o.base<deck+3);
   return {over:(x,z)=>higher.some(o=>insideOrNear([x,z],o.points,1.5)),own:own && own.kind===undefined,source,solid,roof,faces,shops,civic,color,deck,support,kind,lower:shops.length>0||!!arcade,arcade};
