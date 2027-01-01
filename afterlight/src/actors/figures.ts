@@ -4,7 +4,7 @@ import {Bone,BufferAttribute,BufferGeometry,Group,Matrix4,MeshStandardMaterial,N
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {unpack} from './figure-pack.ts'
 import {Bags,bagOf,measure,type Carrier,type Fit} from './bags.ts'
-import {buildOf,clothNodes,dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf,weaveFor,wideLookOf,lookAmong,type Seen} from './dye.ts'
+import {buildOf,clothNodes,dyeCloth,dyeFor,dyeable,dyeNodes,garments,lookOf,paintOf,weaveFor,wideLookOf,lookAmong,type Dye,type Seen} from './dye.ts'
 import {shiftKey,stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
 import {FootGround,type Ground} from './foot-ground.ts'
@@ -60,6 +60,14 @@ class Library{
     }
     mesh.material=m
     return look
+  }
+  /** One wearer in colours of their own choosing, or as the figure came. */
+  wear(mesh:SkinnedMesh,t:Template,dye?:Dye){
+    if(this.nodes){mesh.userData.dye=dye&&paintOf(t.id,dye);return}
+    const old=mesh.material as MeshStandardMaterial
+    if(old!==t.material&&old.name==='Chosen cloth')old.dispose()
+    if(!dye){mesh.material=t.material;return}
+    const m=t.material.clone();m.name='Chosen cloth';m.emissiveIntensity=this.lift;dyeCloth(m,paintOf(t.id,dye));mesh.material=m
   }
   motion(){
     return this.moves??=binary('people-motion.bin').then(b=>this.motions=readMotions(b))
@@ -119,7 +127,7 @@ class Library{
     // three real lamps can show. The figure's own colours carry the rest.
     material.emissive.set(0xc9d2f0);material.emissiveMap=map;material.emissiveIntensity=this.lift
     if(this.nodes){clearLens(material,this.nodes);if(!shell.userData.clears){shell.userData.clears=true;clearLens(shell,this.nodes)}}
-    if(this.nodes&&this.glow&&dyeFor(id,1))dyeNodes(material,this.nodes,this.glow)
+    if(this.nodes&&this.glow&&(w=>w.top||w.bottom)(dyeable(id)))dyeNodes(material,this.nodes,this.glow)
     if(this.nodes){const t=this.nodes;clothNodes(material,t);stage.clear??=m=>{clearLens(m,t);m.needsUpdate=true}}
     const made={id,sex:meta.sex??(id.includes('female')?'f' as const:'m' as const),bones:meta.bones,height:meta.height,levels,material,fit:measure(arrays.position,meta.height),looks:new Map<number,MeshStandardMaterial>()}
     if(this.disposed)throw Error('Figures were released')

@@ -395,6 +395,7 @@ class Game {
       this.story=new Story({player:this.player,physics:this.physics,life:this.life,play:this.play,scene:view.scene,
         get drive(){return game.drive},travel:w=>this.travel(w),earn:n=>this.session?.earn(n),
         get cash(){return game.session?.cash??0},get carts(){return game.zone?.street.carts??[]},
+        get doors(){return game.zone?.block.shops??[]},wear:dye=>{(game.hero as {wear?(d?:typeof dye):void}).wear?.(dye)},
         dry:(x,z)=>{const s=game.zone?.data;return !s||surface(s.district,s.altitude,x,z,0).kind!=='sea'},
         paved:(x,z)=>{const s=game.zone?.data;return !!s&&surface(s.district,s.altitude,x,z,0).kind==='land'},note:notice,
         get cabin(){return game.cars.find(c=>c.motor===game.drive)?.model},
@@ -517,6 +518,10 @@ class Game {
     },edit)
   }
   private town?:ReturnType<typeof makeTownMap>
+  /** Clothes shops that are open, in the streets now built. */
+  private get clothes(){const from=this.zone?.block.shops;if(from!==this.wearFrom){this.wearFrom=from;this.wearAt=(from??[]).filter(s=>s.front?.trade==='clothes'&&!s.front.shut).map(({x,z})=>({x,z}))}return this.wearAt}
+  private wearFrom?:Zone['block']['shops']
+  private wearAt:{x:number;z:number}[]=[]
   private errandBar?:ReturnType<typeof makeErrandBar>
   private marker?:Point
   /** The hero on their own way to the marker. */
@@ -528,7 +533,8 @@ class Game {
     this.input.reset();this.input.active=false
     this.paused=true;this.accumulator=0
     const {x,z,yaw}=this.current
-    this.town.open({player:{x,z,yaw},driving:!!this.drive,going:!!this.errand,route:this.errand?.route??[],
+    this.town.open({places:[...stations.map(s=>({x:s.x,z:s.z,kind:'spray' as const})),...(this.zone?.street.carts??[]).map(c=>({x:c.x,z:c.z,kind:'food' as const})),...this.clothes.map(c=>({...c,kind:'wear' as const})),{x:grid.x,z:grid.z,kind:'race' as const}],
+      player:{x,z,yaw},driving:!!this.drive,going:!!this.errand,route:this.errand?.route??[],
       ...(this.marker?{marker:this.marker}:{}),...(this.story?.chart?{task:this.story.chart}:{})})
   }
   private sendTo(to:Point){
@@ -1260,7 +1266,7 @@ class Game {
     if(this.mini){
       const bearing=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
       this.mini.draw(this.zone!.data.district,a,a.yaw,bearing,!!driving,performance.now(),
-        this.marker??this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.chase,this.errand?.route.length?this.errand.route:this.story?.lap.line??this.way.route,this.zone!.street.carts,lab?undefined:stations,lab||this.story?.lap.active?undefined:grid)
+        this.marker??this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.chase,this.errand?.route.length?this.errand.route:this.story?.lap.line??this.way.route,this.zone!.street.carts,lab?undefined:stations,lab||this.story?.lap.active?undefined:grid,lab?undefined:this.clothes)
       const e=this.errand
       if(e&&this.frames%12===0)this.errandBar?.show((e.drive?'自動揸車':'自動行路')+(e.pilot?' · 仲有 '+metres(e.pilot.left):' · 搵緊路…'),e.drive?undefined:e.hurry)
     }

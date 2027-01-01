@@ -55,6 +55,8 @@
 
 > 第 97 版：起街長步驟再拆細（合計少約四成），但模擬 p95 幀時間未見改善；餘下慢幀主要係畫面繪製本身。
 
+> 第 98 版：服裝店買衫換造型（七套配色），換衫可甩通緝。大小地圖加店舖標記；新隨機事件「偷車賊」。首次發佈被測試擋下，修正後重發。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

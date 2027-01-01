@@ -83,6 +83,8 @@ test('pools have live water below the coping instead of museum window material a
  const water=get('冼星海 · reflection pools'),plant=get('文化廣場 · planters')
  const map=water.material.map
  assert.ok(map?.isTexture&&water.material.bumpMap?.isTexture)
+ // From a known moment: the clock of the test run may stand at any.
+ zone.getObjectByName('NAPE · public promenades').update(eye,1,.5,0)
  const current=map.offset.clone()
  for(const z of [-20,-8,4,28.52,43,61,75.4]){
    for(const x of [154,155.6,157]){

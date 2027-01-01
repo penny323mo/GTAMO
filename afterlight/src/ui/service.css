@@ -18,3 +18,4 @@
 /* The spray shop works behind a curtain of paint mist. */
 html::after{content:'';position:fixed;inset:0;z-index:6;pointer-events:none;background:#12171b;opacity:0;transition:opacity .5s}
 html[data-spray=yes]::after{opacity:1}
+html[data-fitting=yes]::after{opacity:1;background:#14161a}

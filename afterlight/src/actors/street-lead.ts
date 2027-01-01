@@ -4,6 +4,7 @@ import type {PersonState} from './person.ts'
 import {bindHumanoid} from './humanoid.ts'
 import {baseLook,proportions,type Look} from './appearance.ts'
 import {FigureGait,PoseFade} from './figure-gait.ts'
+import type {Dye} from './dye.ts'
 import {buildFigure,dressResidents,openFigures,writeGait,type FigureId} from './figures.ts'
 import {Brace} from './brace.ts'
 import {FigureShift} from './figure-shift.ts'
@@ -79,6 +80,8 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
   const lead={...rig,pose,gait,fight,get acting(){return action},
     feet:[rig.joints['foot.L']!,rig.joints['foot.R']!],jointCount:figure.bones.length,
     editing(){},acceptLook(){},finish:'natural' as const,hasFingers:true,partCount:1,
+    /** Jacket and trousers of another colour. */
+    wear(dye?:Dye){library.wear(figure.mesh,template,dye)},
     dress(value:Look){look=value},get look(){return look},visibleCuts:0,
     reset(){rig.reset();gait.reset();legs.reset();shift?.reset();swim?.reset();tread.reset();action?.reset();fade.reset();last=NaN},
     dispose(){

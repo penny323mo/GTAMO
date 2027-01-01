@@ -38,8 +38,10 @@ export class Getaway{
   private get spent(){return this.course.length>0&&this.leg>=this.course.length}
   /** Only somebody close by makes him stop. Followed from afar he tires and slows instead. */
   private readonly near:boolean
-  constructor(world:World,near=false){
-    this.world=world;this.near=near
+  /** Keeps two runaways on the same streets apart. */
+  private readonly id:number
+  constructor(world:World,near=false,id=33_000_000_001){
+    this.world=world;this.near=near;this.id=id
     const run=this
     this.orders={at:{x:0,y:0,z:0,yaw:0,speed:0,driving:false},seen:false,
       // Top speed eases with the distance, so that a mistake can be made good:
@@ -81,7 +83,7 @@ export class Getaway{
   }
   private off(sim:Traffic,lane:Lane,goal:Position){
     Object.assign(this.orders.at,goal)
-    this.car=new Patrol(33_000_000_001,lane,this.orders)
+    this.car=new Patrol(this.id,lane,this.orders)
     this.car.livery='plain';this.car.siren=false
     sim.enter(this.car)
     return true
@@ -96,7 +98,7 @@ export class Getaway{
       if(!goal||!lane||lane.metres<60)continue
       Object.assign(this.orders.at,goal)
       sim.leave(old)
-      this.car=new Patrol(33_000_000_001+this.turn,lane,this.orders)
+      this.car=new Patrol(this.id+this.turn,lane,this.orders)
       this.car.livery='plain';this.car.siren=false;this.worn=0
       sim.enter(this.car);this.pen.time=0
       return true

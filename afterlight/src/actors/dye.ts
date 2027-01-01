@@ -3,8 +3,9 @@ import {Vector4,type MeshStandardMaterial,type Object3D} from 'three'
 
 /** Mean brightness of each garment on its sheet. `arms:false` where the arms
  * are bare, `suit` where jacket and trousers belong together. */
-type Wardrobe={top?:number;bottom?:number;arms?:false;suit?:true}
+type Wardrobe={top?:number;bottom?:number;arms?:false;suit?:true;/** The player's own clothes: dyed by choice, never by chance. Red as skin, so trust the sleeve, not the colour. */own?:true}
 const wardrobes:Record<string,Wardrobe>={
+  'male-10':{top:.06,bottom:.02,own:true},
   'auntie':{top:.464,bottom:.084},'black-tee':{top:.014,bottom:.13},'brown-dress':{top:.012},'cap':{top:.5,bottom:.034},
   'cardigan':{top:.21,bottom:.014},'clerk':{top:.67},'dark-shirt':{top:.021,bottom:.115},'female-08':{top:.204,bottom:.054,arms:false},
   'tee-jeans':{top:.204,bottom:.054,arms:false},'male-08':{top:.315,bottom:.015},'uncle':{top:.315,bottom:.015},'pink-jacket':{bottom:.068},
@@ -26,7 +27,7 @@ export const wideLookOf=(seed:number)=>mix(Math.trunc(seed)|0)%manyLooks
  * metre, strength, and whether the second colour is lighter or darker. */
 export function weaveFor(id:string,seed:number):[number,number,number,number]{
   const w=wardrobes[id],n=mix(Math.trunc(seed)*31+7|0)
-  if(!w?.top||w.suit||n%100>=46)return [0,0,0,0]
+  if(!w?.top||w.own||w.suit||n%100>=46)return [0,0,0,0]
   // Dots are for blouses and frocks.
   const women=/auntie|dress|purple|sporty|cardigan|tee-jeans|female/.test(id),kind=1+(n>>>8)%(women?4:3),each=[0,15,11,46,31][kind]!*(.85+(n>>>12)%7*.06)
   return id==='grandpa'?[0,0,0,0]:[kind,each,.5+(n>>>16)%4*.12,(n>>>20)%3?1:-1]
@@ -36,9 +37,11 @@ export function buildOf(seed:number):{tall:number;wide:number}{
   const n=mix(Math.trunc(seed)*17+3|0),bell=(a:number,b:number)=>((n>>>a)%16+(n>>>b)%16)/15-1
   return {tall:1+bell(2,9)*.05,wide:1+bell(14,20)*.075+.015}
 }
+/** Which garments of a figure can take another colour. */
+export const dyeable=(id:string)=>({top:!!wardrobes[id]?.top,bottom:!!wardrobes[id]?.bottom})
 export function dyeFor(id:string,look:number):Dye|undefined{
   const w=wardrobes[id]
-  if(!w||!look)return
+  if(!w||w.own||!look)return
   let h=0;for(const c of id)h=h*31+c.charCodeAt(0)|0
   // Steps that share no factor with the list, so no look repeats another.
   const pick=(list:number[],by:number)=>list[(mix(h+by)+look*(list.length%5?5:2))%list.length]
@@ -71,7 +74,7 @@ export function garments(id:string,g:{index:ArrayLike<number>;uv:ArrayLike<numbe
       // A short sleeve shares its island with the bare arm below it.
       if(s[1]>.6*all){let low=0;for(let k=0;k<4;k++)if(kind[g.joint[i*4+k]]<3)low+=g.weight[i*4+k];if(low>127)continue}
     }
-    if(w.top)out[i]=1
+    if(w.top)out[i]=w.own?1.25:1
   }
   return out
 }
@@ -88,6 +91,7 @@ vec3 dyed(vec3 c){
   vec4 d=vDye>1.5?dyeBottom:dyeTop;
   float r=dot(c,vec3(.2126,.7152,.0722))*d.a;
   float skin=smoothstep(.36,.48,(c.r-c.b)/max(c.r,.001))*smoothstep(.09,.2,c.r);
+  skin*=1.-step(1.1,vDye)*step(vDye,1.5);
   float w=step(.5,vDye)*step(.001,d.a)*(1.-skin)*(1.-smoothstep(4.,8.,r));
   return mix(c,min(d.rgb*min(r,1.7),vec3(.9)),w);
 }
@@ -139,7 +143,7 @@ function dyeing(m:MeshStandardMaterial,t:Nodes,lift:object){
   const at=t.varying(t.attribute<'float'>('dye','float')),d=t.select(at.greaterThan(1.5),bottom,top)
   const weave=t.uniform(new Vector4()).onObjectUpdate(({object})=>worn(object).weave??unwoven)
   const s=sheetOf(m,t,'map'),c=s.rgb,r=t.dot(c,t.vec3(.2126,.7152,.0722)).mul(d.a)
-  const skin=t.smoothstep(.36,.48,c.r.sub(c.b).div(t.max(c.r,.001))).mul(t.smoothstep(.09,.2,c.r))
+  const skin=t.smoothstep(.36,.48,c.r.sub(c.b).div(t.max(c.r,.001))).mul(t.smoothstep(.09,.2,c.r)).mul(t.step(1.1,at).mul(t.step(at,1.5)).oneMinus())
   const amount=t.step(.5,at).mul(t.step(.001,d.a)).mul(skin.oneMinus()).mul(t.smoothstep(4,8,r).oneMinus())
   // The pattern is measured on the body at rest, so it bends with the cloth, and
   // melts to an even tone before its lines are finer than the picture can show.
@@ -157,7 +161,7 @@ function dyeing(m:MeshStandardMaterial,t:Nodes,lift:object){
 /** WebGL: a material per look, all on one program. The weave, folds and
  * prints stay: only the brightness of the sheet is kept. */
 export function dyeCloth(m:MeshStandardMaterial,{top,bottom}:Paint){
-  m.customProgramCacheKey=()=>'dyed-cloth-1'
+  m.customProgramCacheKey=()=>'dyed-cloth-2'
   m.onBeforeCompile=shader=>{
     shader.uniforms.dyeTop={value:top};shader.uniforms.dyeBottom={value:bottom}
     shader.vertexShader='attribute float dye;varying float vDye;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vDye=dye;')

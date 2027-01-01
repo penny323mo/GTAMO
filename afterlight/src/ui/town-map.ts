@@ -1,3 +1,4 @@
+import {badge,titles,type Place} from './map-badges.ts'
 import './town-map.css'
 import {AtlasPlane} from '../world/atlas.ts'
 import {clamp,type Point,type Position} from '../world/types.ts'
@@ -6,7 +7,7 @@ import {MapNames} from './map-names.ts'
 
 /** The small map opened out over the whole town. Tap to drop a marker, then
  * let the hero make their own way there. */
-export type TownMapState={player:Position&{yaw:number};marker?:Point;route:readonly Point[];task?:Point;driving:boolean;going:boolean}
+export type TownMapState={player:Position&{yaw:number};marker?:Point;route:readonly Point[];task?:Point;driving:boolean;going:boolean;places?:readonly Place[]}
 export type TownMapActions={go(to:Point):void;mark(to:Point|undefined):void;stop():void;guide():void;close():void}
 
 const node=<K extends keyof HTMLElementTagNameMap>(tag:K,id:string,text='')=>{
@@ -78,6 +79,11 @@ export function makeTownMap(data:MapData,act:TownMapActions){
       g.lineWidth=3.6;g.strokeStyle='#172431e6';g.strokeText(n.text,0,0)
       g.fillStyle=n.kind==='place'?'#ffd79a':'#eaf2f5';g.fillText(n.text,0,0);g.restore()
     }
+    // What can be had where: paint, food, clothes, a race.
+    for(const q of state.places??[]){
+      const [x,y]=plane.screen([q.x,q.z]);if(x<-20||y<-20||x>w+20||y>h+20||k<.3&&(q.kind==='food'||q.kind==='wear'))continue
+      const z=q.kind==='food'?2.4:2;g.save();g.translate(x,y);g.scale(z,z);badge(g,q.kind);g.restore()
+    }
     const pin=(p:Point,ink:string,edge:string)=>{
       const [x,y]=plane.screen(p)
       g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x-4,y-12,x-13,y-17,x-13,y-27);g.arc(x,y-27,13,Math.PI,0);g.bezierCurveTo(x+13,y-17,x+4,y-12,x,y)
@@ -101,11 +107,21 @@ export function makeTownMap(data:MapData,act:TownMapActions){
     if(!state)return
     const {player,driving,going}=state
     const far=marker&&Math.hypot(marker[0]-player.x,marker[1]-player.z)
-    hint.textContent=far===undefined?'喺地圖上輕按，放低標記':'標記 · 直線 '+metres(far)
+    const at=marker&&state.places?.find(q=>q.x===marker![0]&&q.z===marker![1])
+    hint.textContent=far===undefined?'喺地圖上輕按，放低標記':(at?titles[at.kind]:'標記')+' · 直線 '+metres(far)
     go.textContent=going?'停止自動前往':driving?'自動揸去呢度':'自動行去呢度'
     go.disabled=!marker&&!going
     clear.hidden=!marker||going;task.hidden=!state.task
     paint()
+  }
+  /** A badge under the finger: the marker goes to the very place. */
+  function near([x,y]:Point):Point|undefined{
+    let best:Point|undefined,least=18
+    for(const q of state?.places??[]){
+      if(plane.scale<.3&&(q.kind==='food'||q.kind==='wear'))continue
+      const [u,v]=plane.screen([q.x,q.z]),d=Math.hypot(u-x,v-y);if(d<least){least=d;best=[q.x,q.z]}
+    }
+    return best
   }
   function place(p:Point|undefined){
     if(state?.going)act.stop()
@@ -138,7 +154,7 @@ export function makeTownMap(data:MapData,act:TownMapActions){
   }
   const lift=(e:PointerEvent,tap:boolean)=>{
     if(!fingers.delete(e.pointerId)||fingers.size)return
-    if(tap&&!many&&travel<=9)place(plane.metric(spot(e)))
+    if(tap&&!many&&travel<=9)place(near(spot(e))??plane.metric(spot(e)))
   }
   canvas.onpointerup=e=>lift(e,true);canvas.onpointercancel=e=>lift(e,false)
   canvas.onwheel=e=>{e.preventDefault();plane.zoom(Math.exp(-clamp(e.deltaY,-120,120)*.0035),spot(e));paint()}

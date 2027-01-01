@@ -81,3 +81,7 @@ body.talk #speech:not([hidden]){left:0;right:0;bottom:0;height:15vh;width:auto;m
 @media(max-height:480px){body.talk #speech{font-size:15px}}
 @media(orientation:portrait){body.talk #speech{font-size:16px}}
 @media(prefers-reduced-motion:reduce){body::before,body::after,#hud>*{transition:none}}
+/* A message waits below the stars instead of lying across them. */
+body[data-focus=street]:has(#quest:not([hidden]) .stars:not([hidden])) #play:not(.in-car) #toast{translate:0 44px}
+/* A long Portuguese street name ends before the task in the middle. */
+body[data-focus=street] #guidePin #street small{display:block;max-width:calc(50vw - 190px);min-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

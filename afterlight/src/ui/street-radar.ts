@@ -1,3 +1,4 @@
+import {badge} from './map-badges.ts'
 import {romaRadar} from './street-radar-roma.ts'
 import {AtlasPlane} from '../world/atlas.ts'
 import {isGardenPath,isLawn} from '../world/ground-cover.ts'
@@ -151,7 +152,7 @@ export class StreetRadar {
     this.canvas=canvas
     this.base=canvas.ownerDocument.createElement('canvas')
   }
-  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:Chase|readonly Position[],way?:readonly Point[],food?:readonly Position[],shops?:readonly Position[],flag?:Position){
+  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:Chase|readonly Position[],way?:readonly Point[],food?:readonly Position[],shops?:readonly Position[],flag?:Position,wear?:readonly Position[]){
     if(this.disposed)return
     const {canvas,base,turning}=this,units=chase&&('units'in chase?chase.units:chase),search=chase&&'units'in chase?chase.search:undefined,busy=!!(units?.length||search)
     const css=Math.min(canvas.clientWidth,canvas.clientHeight)
@@ -212,19 +213,22 @@ export class StreetRadar {
       if(d<42||busy&&drive){
         if(d>40){a*=40/d;b*=40/d}
         g.save();g.translate(a,b);if(turning)g.rotate(-spin)
-        g.beginPath();g.arc(0,0,5.2,0,tau);g.fillStyle='#37b9a0';g.fill();g.lineWidth=1.2;g.strokeStyle='#fff';g.stroke()
-        g.fillStyle='#fff';g.fillRect(-2.4,-1.4,3,4.2);g.fillRect(-1.8,-2.9,1.8,1);for(const [q,w] of [[1.4,-3],[2.6,-2],[2.6,-3.8]])g.fillRect(q!,w!,.9,.9)
-        g.restore()
+        badge(g,'spray');g.restore()
       }
     }
     if(flag){
       // The chequered flag of the circuit's line.
       const [u,v]=this.plane.screen([flag.x,flag.z]),a=(u-x)*48/r,b=(v-y)*48/r
       if(Math.hypot(a,b)<42){
-        g.save();g.translate(a,b);if(turning)g.rotate(-spin);g.fillStyle='#fff';g.fillRect(-4.6,-4.6,9.2,9.2);g.fillStyle='#14181c'
-        for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(!((i+j)%2))g.fillRect(-3.9+i*2.6,-3.9+j*2.6,2.6,2.6)
+        g.save();g.translate(a,b);if(turning)g.rotate(-spin);badge(g,'race')
         g.restore()
       }
+    }
+    // The two nearest clothes shops, for somebody on foot.
+    if(wear&&!drive)for(const c of [...wear].sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,2)){
+      const [u,v]=this.plane.screen([c.x,c.z]),a=(u-x)*48/r,b=(v-y)*48/r
+      if(Math.hypot(a,b)>41)continue
+      g.save();g.translate(a,b);if(turning)g.rotate(-spin);badge(g,'wear');g.restore()
     }
     const closest=food&&food.length>3?[...food].sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,3):food
     for(const f of closest??[]){
