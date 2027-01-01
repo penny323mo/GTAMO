@@ -14,7 +14,7 @@ function inside(p:readonly Point[],x:number,z:number){
 /** Old public buildings, as tall as their drawn walls. Round Lilau the survey counted the hill under the houses as part of them, so
  * that two storeys stood as high as eight. Storeys as the photographs show them. */
 const storeyed:Record<number,number>={659329411:8.5,761767138:7.9,761767139:7.9,761767146:9.4,761767148:13.1,761767149:3.1,761767153:10.7,848078997:9.3,848078996:6.5,848078999:7.7,
-  192573674:11.6,265433529:12.1,391321516:15,391321519:15,205784527:15,330368254:21.6,205784429:17.3,192187335:9.9,279952093:12.3,389129453:9.7,389129455:8.5,279957436:13.1,192573688:13,330368426:12,657637979:9.4,330368587:9.2}
+  192573674:11.6,265433529:12.1,391321516:15,391321519:15,205784527:15,330368254:21.6,205784429:17.3,192187335:9.9,279952093:12.3,319660137:12.6,389129453:9.7,389129455:8.5,279957436:13.1,192573688:13,330368426:12,657637979:9.4,330368587:9.2}
 /** The survey gives stations, canopies and customs halls that stand over a
  * street no height of their base, so they were walls across the road. Put them
  * up on legs. Returns the ones that were raised. */

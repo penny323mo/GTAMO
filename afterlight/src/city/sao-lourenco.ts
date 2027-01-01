@@ -78,10 +78,18 @@ function wall(s:Stone,a:Point,b:Point){
 /** Kneels with folded hands on a cream block, wings up behind. */
 function angel(kit:Furniture,x:number,z:number,turn:number){
   const s=kit.s,m=0xf1efe8;kit.put(x,z,turn);s.box(0,y0,1,.16,-.5,.5,white,true);s.box(0,y0+.16,.84,.86,-.42,.42,cream,true);s.box(0,y0+1.02,1,.14,-.5,.5,white,true)
-  const ring=(...a:Parameters<Furniture['ring']>)=>kit.ring(...a),b=y0+1.16
-  ring(.4,b,.34,b+.3,m,10);ring(.34,b+.3,.22,b+.62,m,10);ring(.22,b+.62,.25,b+.86,m,10);ring(.25,b+.86,.08,b+1,m,10);ring(.08,b+1,.13,b+1.08,m,10);ring(.13,b+1.08,.14,b+1.2,m,10);ring(.14,b+1.2,.02,b+1.31,m,10)
-  s.box(0,b,.5,.24,.1,.44,m,true);for(const k of [-1,1]){s.box(k*.12,b+.62,.1,.1,.1,.36,m,true)
-    const w=[[k*.06,b+.5,-.2],[k*.34,b+.34,-.34],[k*.5,b+.85,-.44],[k*.42,b+1.3,-.46],[k*.16,b+1,-.28]] as const;s.face(w,m);s.face([...w].reverse(),m)}
+  const b=y0+1.16,f={...s.f}
+  // Rounded limbs, shaded smoothly: each face is turned to the outward line of its egg.
+  const egg=(c:readonly [number,number,number],r:readonly [number,number,number],lean=0,rows=8,n=14)=>{
+    const cl=Math.cos(lean),sl=Math.sin(lean),p=(j:number,i:number)=>{const a=Math.PI*j/rows,q=i*Math.PI*2/n,x=r[0]*Math.sin(a)*Math.sin(q),y=-r[1]*Math.cos(a),z=r[2]*Math.sin(a)*Math.cos(q);return [c[0]+x,c[1]+y*cl-z*sl,c[2]+y*sl+z*cl] as const}
+    for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const k=s.normal.length,q=[p(j,i),p(j,i+1),p(j+1,i+1),p(j+1,i)];s.face(q,m);for(let v=0;v*3+k<s.normal.length;v++){const w=q[v]!,y=(w[1]-c[1])*cl+(w[2]-c[2])*sl,z=(w[2]-c[2])*cl-(w[1]-c[1])*sl,g=[(w[0]-c[0])/r[0]**2,y/r[1]**2,z/r[2]**2] as const,h=[g[0],g[1]*cl-g[2]*sl,g[1]*sl+g[2]*cl] as const,o=1/Math.hypot(...h);s.normal.splice(k+v*3,3,(h[0]*f.c+h[2]*f.s)*o,h[1]*o,(h[2]*f.c-h[0]*f.s)*o)}}
+  }
+  // Robe over folded legs, trunk, shoulders, bowed head with its hair, praying arms.
+  egg([0,b+.14,-.04],[.34,.2,.42]);egg([0,b+.16,.2],[.26,.17,.26]);egg([0,b+.45,-.08],[.21,.4,.19],.12);egg([0,b+.72,-.02],[.24,.16,.16]);egg([0,b+1,.07],[.1,.135,.12],.35);egg([0,b+1.04,.03],[.12,.13,.13]);egg([0,b+.88,.03],[.065,.1,.065])
+  for(const k of [-1,1]){egg([k*.22,b+.62,.06],[.07,.19,.08],-.5);egg([k*.11,b+.6,.24],[.06,.06,.17],-.35);egg([k*.025,b+.72,.37],[.03,.12,.04],.15)
+    // A wing of three rows of feathers, folded high behind the shoulder.
+    for(const [row,count,long] of [[0,7,.62],[1,6,.42],[2,4,.24]] as const)for(let i=0;i<count;i++){const t=i/(count-1),x=k*(.1+.3*t),y=b+.72+.34*Math.sin(t*2.2),z=-.2-.1*t+row*.018,d=long*(1-.25*t),e=k*.1*(1-t),w=.055;const q=[[x-w,y,z],[x+w,y,z],[x+e+w*.9,y-d*.8,z-.05],[x+e,y-d,z-.06],[x+e-w*.9,y-d*.8,z-.05]] as const;s.face(q,i%2?0xe6e3da:m);s.face([...q].reverse(),0xe0ddd4)}
+  }
 }
 export function largoDeSaoLourenco(){
   const kit=new Furniture(y0),s=kit.s,group=new Group();group.name='St Lawrence’s garden'

@@ -46,7 +46,7 @@ export function cornice(s:Stone,l:number,y:number,hex:number,out:readonly number
   for(const [d,h,v] of [[0,.16,.18],[.16,.3,.1],[.46,.14,.3],[.6,.16,.44]] as const){s.box(0,y+d,l+v,h,-.02,v,d===.16?shade(hex,.95):hex);for(const u of out)s.box(u,y+d,.86,h,0,v+.24,d===.16?shade(hex,.95):hex)}
 }
 export function cross(s:Stone,u:number,y:number,h:number,v:number,hex:number){s.box(u,y,.12,h,v-.06,v+.06,hex,true);s.box(u,y+h*.62,h*.55,.12,v-.06,v+.06,hex,true)}
-function urn(s:Stone,u:number,y:number,hex:number){
+export function urn(s:Stone,u:number,y:number,hex:number){
   const f=s.f,c={...f,x:f.x+u*f.c-.1*f.s,z:f.z-u*f.s-.1*f.c};s.f=c
   const P=[[.24,0],[.24,.16],[.1,.24],[.14,.4],[.33,.72],[.34,.98],[.2,1.12],[.24,1.2],[.08,1.34],[.1,1.46],[.01,1.56]] as const
   for(let k=1;k<P.length;k++)for(let i=0;i<10;i++){const a=i*Math.PI/5,b=a+Math.PI/5,[r,y0]=P[k-1]!,[q,y1]=P[k]!;s.face([[r*Math.sin(a),y+y0,r*Math.cos(a)],[r*Math.sin(b),y+y0,r*Math.cos(b)],[q*Math.sin(b),y+y1,q*Math.cos(b)],[q*Math.sin(a),y+y1,q*Math.cos(a)]],hex)}

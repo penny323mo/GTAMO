@@ -103,6 +103,7 @@ const bare=(h:number):Front=>({pitch:99,storeys:[{h}],crown:'plain'})
 const dominicSide:Front={pitch:4.3,end:1,storeys:[{h:6.1,open:square(1.2,1.9,2.4,'shutter',{frame:0xefeadb,tint:0x1f5a48})},{h:6.5,open:square(1.3,2.6,1.2,'shutter',{frame:0xefeadb,tint:0x1f5a48})}],pilasters:0xefeadb,crown:'plain'}
 const palace:Front={pitch:3.3,end:1,storeys:[{h:4.6,open:square(1.1,2.2,1.1,'glass',{frame:0xefeadb,tint:0x33403b})},{h:4.4,open:square(1.1,2,1.1,'glass',{frame:0xefeadb,tint:0x33403b})}],crown:'plain'}
 const palaceOffice:Front={pitch:4.1,end:.9,storeys:[{h:4.5,open:square(1.25,2.2,1.2,'glass',{frame:0xf0ebdd,tint:0x2c3633})},{h:4.3,open:square(1.25,2.1,1,'glass',{frame:0xf0ebdd,tint:0x2c3633})}],pilasters:0xf0ebdd,crown:'balustrade'}
+const antonioSide:Front={pitch:4.6,end:1.1,storeys:[{h:7.2},{h:5.1,open:square(1.3,2.2,1.3,'shutter',{frame:0xaeaca1,tint:0x0f4a30})}],pilasters:0xaeaca1,crown:'plain'}
 const seSide:Front={pitch:5.4,end:1.2,storeys:[{h:6.8,open:square(1.3,2.7,1.9,'dark',{frame:0xcfcbc0,tint:0x26312f})},{h:4.8,open:arched(1.4,2.5,1,'glass',{ring:0xcfcbc0,tint:0x26312f})}],pilasters:0xcfcbc0,crown:'balustrade'}
 export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [192573674,{name:'市政署大樓',wall:0xdad8d0,trim:granite,stone:granite,eave:11.3,front:senadoWing,special:[{near:[-1063.7,-917.3],front:senadoHall}]}],
@@ -125,6 +126,8 @@ export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [389129453,{name:'聖奧斯定教堂',wall:0xdcc794,trim:0xe9e2cf,stone:0xa39079,eave:9.4,front:aguSide,special:[{near:[-1244,-836.4],front:aguFront}],ridges:[{a:[-1243.4,-837],b:[-1214.5,-869.2],half:10.6,h:4.6,hex:0x8f6a52}]}],
   [389129455,{name:'伯多祿五世劇院',wall:0x9fb8a2,trim:0xe4e6dc,stone:0x8ea891,eave:8.2,front:theatreSide,special:[{near:[-1251.2,-808],front:theatrePorch}],ridges:[{a:[-1252.6,-810.4],b:[-1275,-842.4],half:7,h:3.4,hex:0x9a5f4b}]}],
   [279957436,{name:'何東圖書館',wall:0xdcb35c,trim:0xe6e4da,stone:0xbdb097,eave:12.8,front:hotung}],
+  // Its front, terrace and steps are drawn in santo-antonio.ts.
+  [319660137,{name:'聖安多尼堂',wall:0x98968d,trim:0xaeaca1,stone:0x7b7972,eave:12.3,front:antonioSide,special:[{near:[-854.3,-1493.4],front:bare(12.3)}],ridges:[{a:[-853.9,-1497],b:[-827,-1499.6],half:7.3,h:3.4,hex:0x8a6a55}]}],
   // The fronts of these two churches are drawn in church-fronts.ts.
   [192573688,{name:'玫瑰堂',wall:0xe3c472,trim:0xefeadb,stone:0xa39b8b,eave:12.6,front:dominicSide,special:[{near:[-939,-1009.8],front:bare(12.6)}],ridges:[{a:[-938.6,-1012.4],b:[-930.2,-1060.2],half:8.2,h:4.2,hex:0x8f6a52}]}],
   [330368426,{name:'澳門主教座堂',wall:0xa8a59b,trim:0xbab6ab,stone:0x8f8b81,eave:11.6,front:seSide,special:[{near:[-875,-879.6],front:bare(11.6)}],ridges:[{a:[-875.2,-880.8],b:[-879.9,-827.6],half:8.3,h:3.6,hex:0x8a6a55}]}],
@@ -205,7 +208,7 @@ export class Stone{
     const m=new Mesh(g,material);m.name=name;m.receiveShadow=true;return m
   }
 }
-const inks=['SEMINÁRIO DE S. JOSÉ','聖','若','瑟','修','院','榮禄第','通奉第','鄭家大屋','市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟','THE VENETIAN','THE LONDONER　倫敦人','THE PARISIAN　巴黎人','STUDIO CITY　新濠影滙','GALAXY　澳門銀河','MORPHEUS','WYNN PALACE　永利皇宮','MGM 美獅美高梅','GRAND LISBOA PALACE　上葡京','柯邦迪前地（司打口）','聖瑪沙利羅學校','下環街市','PRAÇA DE PONTE E HORTA']
+const inks=['SEMINÁRIO DE S. JOSÉ','聖','若','瑟','修','院','榮禄第','通奉第','鄭家大屋','市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟','THE VENETIAN','THE LONDONER　倫敦人','THE PARISIAN　巴黎人','STUDIO CITY　新濠影滙','GALAXY　澳門銀河','MORPHEUS','WYNN PALACE　永利皇宮','MGM 美獅美高梅','GRAND LISBOA PALACE　上葡京','柯邦迪前地（司打口）','聖瑪沙利羅學校','下環街市','PRAÇA DE PONTE E HORTA','花王堂前地','LARGO DE SANTO ANTÓNIO']
 const sheetW=1024,rowH=64
 function letter(){
   const c=document.createElement('canvas');c.width=sheetW;c.height=rowH*inks.length;const g=c.getContext('2d')!;g.clearRect(0,0,c.width,c.height)
@@ -619,8 +622,11 @@ function waves(fine:Sheet){
   const t=new CanvasTexture(c);t.name='Calçada waves';t.wrapS=t.wrapT=RepeatWrapping;t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.minFilter=LinearMipmapLinearFilter;return t
 }
 /** Squares that are laid out by hand: nothing of the ordinary street belongs on them. */
-export function inSenado(x:number,z:number,room=0){return Math.abs(x+1457)<32&&Math.abs(z+726)<30?within(laurenceYard,x,z,room):Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):Math.abs(x+905)<24&&Math.abs(z+896)<22?within(seSquare,x,z,room):within(senado.ring,x,z,room)||Math.abs(x+944)<24&&Math.abs(z+990)<26&&within(dominicSquare,x,z,room)}
+export function inSenado(x:number,z:number,room=0){return Math.abs(x+870)<22&&Math.abs(z+1494)<18?within(antonioYard,x,z,room)||Math.hypot(x+886.26,z+1493.62)<3.3+room:Math.abs(x+1457)<32&&Math.abs(z+726)<30?within(laurenceYard,x,z,room):Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):Math.abs(x+905)<24&&Math.abs(z+896)<22?within(seSquare,x,z,room):within(senado.ring,x,z,room)||Math.abs(x+944)<24&&Math.abs(z+990)<26&&within(dominicSquare,x,z,room)}
 /** Before St Dominic's, where the waves of Senado Square run on between the shops. */
+/** Along and out from the front wall of St Anthony's, to the map. */
+export const antonioAt=(u:number,v:number):Point=>[-854.3+u*.1061-v*.9944,-1493.45+u*.9944+v*.1061]
+export const antonioYard:readonly Point[]=([[-11.8,0],[-11.8,10.2],[-10,12.3],[-9.9,15.4],[2.8,15.4],[2.8,12.3],[4.8,12.3],[6.6,8.3],[11.8,7.3],[11.8,0]] as const).map(([u,v])=>antonioAt(u,v))
 export const dominicSquare:readonly Point[]=[[-956.5,-1008.6],[-951,-1012.4],[-948.9,-1011.4],[-929.2,-1008.2],[-925.6,-1007.8],[-925.4,-999.1],[-930.9,-999.8],[-932.9,-985.4],[-943,-979.2],[-953.5,-973.5],[-962.4,-966.6],[-964.5,-975],[-949.6,-986.2],[-956.2,-1005.4]]
 /** Largo da Sé, inside the two lanes that turn round it. */
 export const seSquare:readonly Point[]=[[-926.4,-912.2],[-900.3,-915.7],[-893.9,-915.2],[-893.1,-901.3],[-886,-899.8],[-886,-895.2],[-889.9,-894],[-893,-891.2],[-894.9,-887.6],[-896.1,-883.6],[-898,-881.9],[-904.3,-880.5],[-919.9,-877],[-921.2,-877],[-924.9,-893],[-926.4,-900.8]]

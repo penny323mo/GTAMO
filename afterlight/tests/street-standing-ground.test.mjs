@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
-import {BufferGeometry,MeshStandardMaterial,Sphere} from 'three'
+import {BufferGeometry,MeshStandardMaterial,Sphere,Vector3} from 'three'
 import {buildFigure,settleStance,soleGap,writeGait} from '../src/actors/figures.ts'
 import {FigureGait,readMotions} from '../src/actors/figure-gait.ts'
 import {unpack} from '../src/actors/figure-pack.ts'
@@ -28,4 +28,20 @@ test('the stones in the asphalt tile without a seam and keep the middle grey',()
  const t=aggregateSheet(),{data,width:n}=t.image;let sum=0,step=0,seam=0
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=data[(j*n+i)*4];sum+=v;step+=Math.abs(v-data[(j*n+(i+1)%n)*4]);if(i===n-1)seam+=Math.abs(v-data[j*n*4])}
  const mean=sum/n/n/255;assert.ok(mean>.42&&mean<.56,'mean '+mean);assert.ok(seam/n<step/n/n*1.6,'seam')
+})
+test('whoever stands and listens stands up straight, over their own feet, all through the take',()=>{
+ const {meta}=unpack(read(people[0])),g=new BufferGeometry();g.boundingSphere=new Sphere()
+ const f=buildFigure({id:people[0].slice(7,-4),sex:'m',bones:meta.bones,height:meta.height,levels:[g,g,g],material:new MeshStandardMaterial()}),root=f.root??f.group??f
+ const at=n=>root.getObjectByName(n).getWorldPosition(new Vector3())
+ for(const [id,clip] of poses.clips){
+  if(id==='lean_a')continue
+  const gait=new FigureGait(walk,'m',0);gait.stance={set:poses,clip,offset:0}
+  for(let i=0;i<clip.seconds*10;i++){
+   gait.update({time:i/10,speed:0,yaw:0});if(i%3)continue
+   writeGait(f,gait);root.updateWorldMatrix(true,true)
+   const h=at('Hips'),n=at('Neck'),l=at('LeftFoot'),r=at('RightFoot'),tilt=Math.atan2(Math.hypot(n.x-h.x,n.z-h.z),n.y-h.y)*180/Math.PI
+   assert.ok(tilt<15,`${id} leans ${tilt.toFixed(0)} degrees at ${i/10} s`)
+   assert.ok(Math.hypot(h.x-(l.x+r.x)/2,h.z-(l.z+r.z)/2)<.17,`${id} hangs beside its feet at ${i/10} s`)
+  }
+ }
 })

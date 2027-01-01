@@ -19,6 +19,7 @@ import {largoDoLilau} from './lilau.ts';
 import {largoDeSantoAgostinho} from './santo-agostinho.ts';
 import {largoDaSe,largoDeSaoDomingos} from './church-squares.ts';
 import {largoDeSaoLourenco} from './sao-lourenco.ts';
+import {largoDeSantoAntonio} from './santo-antonio.ts';
 import {tradingLanes} from '../world/fronting.ts';
 import {arcaded} from '../world/arcades.ts';
 import {layArcades} from '../world/arcade-floor.ts';
@@ -967,7 +968,7 @@ class FootprintBlock extends Group {
       for (const [x,z] of carmo.pots) { const b = {x,z,width:1,depth:1,yaw:0,kind:'column' as const,seed:0}; this.colliders.push({...b,id:carmo.key,points:boxRing(b),base:0,mappedBase:0,height:.7,heightSource:'estimated'}); }
       yield;
     }
-    for (const [id,lay] of [[192573688,largoDeSaoDomingos],[330368426,largoDaSe],[279952093,largoDeSaoLourenco]] as const) if (varied && this.solids.some(s => s.id === id)) {
+    for (const [id,lay] of [[192573688,largoDeSaoDomingos],[330368426,largoDaSe],[279952093,largoDeSaoLourenco],[319660137,largoDeSantoAntonio]] as const) if (varied && this.solids.some(s => s.id === id)) {
       const square = lay(), own = {kind:'column' as const,seed:0,id:id+1e9,mappedBase:0,heightSource:'estimated' as const};
       this.add(square.group); this.ours.push(square.dispose);
       for (const b of square.solids) this.colliders.push({...own,...b,points:boxRing({...own,...b})});
