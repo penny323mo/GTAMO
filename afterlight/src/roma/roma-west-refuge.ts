@@ -1,6 +1,7 @@
 import {Mesh,MeshStandardMaterial} from 'three'
 import {Form,random,type V} from './furnish-form.ts'
 import {mappedWest} from './roma-west-profile.ts'
+import {hedgeLeaves,type Clipped} from '../city/leaf-sprays.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import type {Road} from '../world/types.ts'
 
@@ -13,14 +14,14 @@ export function inWestMedian(x:number,z:number){
 }
 
 function clipped(f:Form,x:number,z:number,length:number,random:()=>number){
- const h=.721
+ const h=.721,leafy=typeof document!=='undefined'
  f.casting(x,z,[[-.027,2.66,length,.63],[.19,2.66,length,.63],[.242,2.59,length-.066,.61]],0x76746b)
  f.casting(x,z,[[.236,2.45,length-.16,.57],[.28,2.43,length-.18,.56]],0x463628)
- f.casting(x,z,[[.261,2.38,length-.28,.57],[.468,2.28,length-.39,.53],[.503,2.19,length-.47,.50]],0x22431e)
- f.casting(x,z,[[.474,1.86,length-.74,.5],[h-.041,1.79,length-.79,.48],[h,1.65,length-.86,.45]],0x366523)
+ f.casting(x,z,[[.261,2.38,length-.28,.57],[.468,2.28,length-.39,.53],[.503,2.19,length-.47,.50]],leafy?0x16260f:0x22431e)
+ f.casting(x,z,[[.474,1.86,length-.74,.5],[h-.041,1.79,length-.79,.48],[h,1.65,length-.86,.45]],leafy?0x1d3112:0x366523)
  // Groups of sprigs along the crown and shoulders of the clipped hedge.
  // Each bears two folded, two-tone leaves. A narrower end follows the kerb.
- for(let i=0;i<length*19;i++){
+ if(!leafy)for(let i=0;i<length*19;i++){
    const u=(random()-.5)*(length-.91),v=length*.5-.455-Math.abs(u)
    const lateral=(random()-.5)*2.19*Math.min(1,.53+v*1.54)
    const step=Math.abs(lateral)>.876||v<.024
@@ -57,5 +58,9 @@ export function createWestRefuge(roads:Road[]){
  const mesh=new Mesh(f.geometry(),new MeshStandardMaterial({vertexColors:true,roughness:.91}))
  mesh.name='Marques · planted crossing islands'
  mesh.castShadow=mesh.receiveShadow=true
+ if(typeof document!=='undefined'){
+   const shapes:Clipped[]=beds.flatMap(([a,b])=>{const at={x:westAxis((a+b)/2),z:(a+b)/2,yaw:Math.atan(.00432)};return [{...at,run:(b-a)/2-.19,half:1.22,low:.25,high:.5,under:.93},{...at,run:(b-a)/2-.4,half:.975,low:.5,high:.72}]})
+   mesh.add(hedgeLeaves(shapes,90211,32))
+ }
  return {mesh,colliders}
 }

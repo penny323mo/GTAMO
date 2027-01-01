@@ -115,8 +115,15 @@ export class PavementEdge{
     for(let i=1;i<count;i++){const l=from+length*i/count;if(l>from+fall+.4&&l<to-fall-.4)stops.push(l)}
     if(tb===undefined)stops.push(to-fall)
     stops.push(to)
-    const raise=(i:number)=>i===0&&ta===undefined||i===stops.length-1&&tb===undefined?.12:1
     const at=(l:number,d:number):Point=>[a[0]+l*u-s*(edge+d)*v,a[1]+l*v+s*(edge+d)*u]
+    // Where the next street's own paving begins the stone stays up and is cut square.
+    const met=(i:number)=>{const l=stops[i]!,[x,z]=at(l+(i?-.05:.05),.62);return walkFloor(x,z)!==undefined}
+    const open=[ta===undefined,tb===undefined],square=[open[0]&&met(0),open[1]&&met(stops.length-1)]
+    const raise=(i:number)=>i===0&&open[0]&&!square[0]||i===stops.length-1&&open[1]&&!square[1]?.12:1
+    for(const e of [0,1])if(square[e]){
+      const l=e?to:from,q=(d:number,y:number)=>{const [x,z]=at(l,d);return [x,y,z]}
+      this.kerb.add([q(-.012,-.03),q(pavement.cap,-.03),q(pavement.cap,pavement.top),q(-.012,pavement.top-.01)],[[0,0],[.2,0],[.2,.3],[0,.3]],s>0===!!e)
+    }
     const room=stops.map(l=>{
       const free=(d:number)=>{const [x,z]=at(l,d);return walkFloor(x,z)===undefined&&!this.ways.covers(x,z,road)}
       for(let d=.7;d<=pavement.reach*2;d+=.4)if(!free(d))return Math.max(pavement.cap,Math.min(most,pavement.reach-.01,(d-.4)/2+.2))

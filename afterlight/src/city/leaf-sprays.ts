@@ -1,7 +1,7 @@
 /** Finished street-tree crowns. Each bough carries a few dozen sprays of leaves
  * facing outwards round a dark heart, so the outline is ragged, the sky shows at
  * the edges and no leaf is stretched over a dome. */
-import {BufferGeometry,Color,DataTexture,Float32BufferAttribute,LinearFilter,LinearMipmapLinearFilter,SRGBColorSpace} from 'three'
+import {BufferGeometry,Color,DataTexture,DoubleSide,Float32BufferAttribute,LinearFilter,LinearMipmapLinearFilter,Mesh,MeshStandardMaterial,SRGBColorSpace} from 'three'
 import {rand} from '../render/geometry.ts'
 import type {V3} from './street-form.ts'
 
@@ -95,4 +95,46 @@ export function sprays(boughs:readonly Bough[],close:boolean,seed:number){
   for(const [name,v,n] of [['position',p,3],['normal',nn,3],['color',c,3],['uv',uv,2]] as const)g.setAttribute(name,new Float32BufferAttribute(v,n))
   g.setIndex(index);g.computeBoundingBox();g.computeBoundingSphere()
   return g
+}
+/** A hedge cut with shears: flat on top and steep at the sides, but still made of leaves.
+ * Laid over a dark core. x, z the middle; run its half length along yaw, half its half width. */
+export type Clipped={x:number;z:number;yaw:number;run:number;half:number;low:number;high:number;/** Half width hidden under another tier. */under?:number}
+export function hedgeCoat(hedges:readonly Clipped[],seed:number,density=27){
+  const p:number[]=[],nn:number[]=[],c:number[]=[],uv:number[]=[],index:number[]=[],rng=rand(seed)
+  for(const h of hedges){
+    const sin=Math.sin(h.yaw),cos=Math.cos(h.yaw),tall=h.high-h.low
+    // Across the top, down both flanks and both ends, in proportion to their size.
+    const faces=[[2*h.half*2*h.run,0,1,0],[2*h.run*tall,1,0,0],[2*h.run*tall,-1,0,0],[2*h.half*tall,0,0,1],[2*h.half*tall,0,0,-1]] as const
+    for(const [area,fx,fy,fz] of faces)for(let i=0,n=Math.round(area*density);i<n;i++){
+      const s=rng()*2-1,t=rng(),top=fy>0,cut=.03
+      const a=fx?fx*(h.half-cut):s*(h.half-cut),l=fz?fz*(h.run-cut):(top?t*2-1:fx?s:0)*(h.run-cut),y=top?h.high+.005+rng()*.035:h.low+.05+t*(tall-.08)
+      if(top&&h.under&&Math.abs(a)<h.under)continue
+      // Each spray leans a little its own way; the shears keep them all to one plane.
+      let gx=fx+(rng()-.5)*.55,gy=fy+(rng()-.5)*.4+(top?0:.3),gz=fz+(rng()-.5)*.55,k=Math.hypot(gx,gy,gz);gx/=k;gy/=k;gz/=k
+      const turn=rng()*tau,size=.12+rng()*.06
+      let ux=gy,uy=-gx,uz=0;if(Math.hypot(ux,uy)<.2){ux=0;uy=gz;uz=-gy}
+      k=Math.hypot(ux,uy,uz);ux/=k;uy/=k;uz/=k
+      const vx=gy*uz-gz*uy,vy=gz*ux-gx*uz,vz=gx*uy-gy*ux,cs=Math.cos(turn)*size,sn=Math.sin(turn)*size
+      const shade=(top?.78:.42+.3*t)*(.7+rng()*.5),warm=rng()*.16
+      // Lit as the face it belongs to, so the cut shape still reads.
+      const mx=fx*.8+gx*.35,my=fy+gy*.35+.15,mz=fz*.8+gz*.35,m=Math.hypot(mx,my,mz),q=Math.floor(rng()*4),base=p.length/3
+      for(const [e,f] of [[-1,-1],[1,-1],[1,1],[-1,1]] as const){
+        const ox=a+(ux*cs+vx*sn)*e+(vx*cs-ux*sn)*f,oz=l+(uz*cs+vz*sn)*e+(vz*cs-uz*sn)*f
+        p.push(h.x+ox*cos+oz*sin,y+(uy*cs+vy*sn)*e+(vy*cs-uy*sn)*f,h.z-ox*sin+oz*cos)
+        nn.push((mx*cos+mz*sin)/m,my/m,(mz*cos-mx*sin)/m)
+        c.push(shade*(.86+warm),shade,shade*(.84-warm*.5));uv.push((q%2)*.5+(e+1)*.25,(q>>1)*.5+(f+1)*.25)
+      }
+      index.push(base,base+1,base+2,base,base+2,base+3)
+    }
+  }
+  const g=new BufferGeometry()
+  for(const [name,v,n] of [['position',p,3],['normal',nn,3],['color',c,3],['uv',uv,2]] as const)g.setAttribute(name,new Float32BufferAttribute(v,n))
+  g.setIndex(index);g.computeBoundingBox();g.computeBoundingSphere()
+  return g
+}
+/** The leaves of hedgeCoat as they are drawn in the finished street. */
+export function hedgeLeaves(hedges:readonly Clipped[],seed:number,density?:number){
+  const m=new Mesh(hedgeCoat(hedges,seed,density),new MeshStandardMaterial({map:sharedSprays(),vertexColors:true,side:DoubleSide,roughness:.9,alphaTest:.36,alphaToCoverage:true}))
+  m.name='clipped hedge';m.receiveShadow=true
+  return m
 }

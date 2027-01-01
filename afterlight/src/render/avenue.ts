@@ -51,7 +51,7 @@ import type {Obstacle} from '../sim/physics.ts'
 export const practiceRail:Obstacle={x:72,z:-5.45,width:2.7,depth:.12,height:.86,yaw:Math.PI/2,vault:true}
 type Lamp={x:number;z:number;y:number;deck?:import('../roma/straits-light.ts').DeckLamp['deck']}
 /** How far each kerb of Rua de Roma stands back where it turns into an avenue. */
-const romaFlare=3
+const romaFlare=4.72
 export class Avenue extends Group {
   private steps=new KerbSteps()
   /** Raised pavements stand over the flat land, so a foot takes whichever is higher. */

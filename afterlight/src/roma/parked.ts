@@ -1,4 +1,4 @@
-import {mirror} from '../render/reflections.ts'
+import {lacquer,mirror} from '../render/reflections.ts'
 import {
  BufferGeometry,Color,DataTexture,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,
  MeshPhysicalMaterial,MeshStandardMaterial,PlaneGeometry,Vector3,LinearFilter,NearestFilter,type Material,
@@ -48,6 +48,7 @@ function finishes(){
  rom.magFilter=rom.minFilter=NearestFilter;rom.needsUpdate=true
  const common={vertexColors:true,side:DoubleSide}
  const coat=new MeshPhysicalMaterial({...common,metalness:.32,roughness:.304,clearcoat:.82,clearcoatRoughness:.116,envMap:mirror.map??null,envMapIntensity:1.2})
+ if(lacquer(coat))coat.clearcoat=0
  const trim=new MeshStandardMaterial({...common,roughness:1,metalness:1,roughnessMap:rom,metalnessMap:rom})
  const glass=new MeshStandardMaterial({...common,metalness:.32,roughness:.097,envMap:mirror.map??null,envMapIntensity:1.38,transparent:true,opacity:.65,depthWrite:false})
  glass.forceSinglePass=true

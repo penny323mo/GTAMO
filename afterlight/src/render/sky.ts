@@ -1,4 +1,4 @@
-import {closeMirror,openMirror} from './reflections.ts'
+import {closeMirror,mirror,openMirror} from './reflections.ts'
 import {
   AdditiveBlending,BackSide,BufferGeometry,Color,DirectionalLight,EquirectangularReflectionMapping,
   Float32BufferAttribute,FogExp2,Group,HemisphereLight,LineBasicMaterial,LineSegments,Mesh,MeshBasicMaterial,
@@ -90,6 +90,7 @@ export class Sky {
   update(camera:Vector3,focus:Vector3,hour:number,rain:number,dt:number){
     const night=nightFactor(hour),light=this.light
     light.paint(hour,night,rain)
+    mirror.level=(1-.86*night)*(1-.35*rain)
     const fog=this.scene.fog as FogExp2
     fog.color.copy(light.horizon).lerp(light.zenith,.17)
     fog.density=.00112+rain*.00194+night*.00022+(this.finish?.post?.0009*(1-night):0)
