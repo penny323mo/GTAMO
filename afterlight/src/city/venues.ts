@@ -1,18 +1,19 @@
 /** Open grounds of Taipa that are seen from one end to the other, so that near and far
  * are the same model. After open photographs of 2007 to 2026 and the mapped outlines. */
-import {CanvasTexture,Group,Mesh,MeshStandardMaterial,SRGBColorSpace,ShapeUtils,Vector2} from 'three'
+import {CanvasTexture,DoubleSide,Group,Mesh,MeshStandardMaterial,SRGBColorSpace,ShapeUtils,Vector2} from 'three'
 import type {Point} from '../world/types.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import {layArcades} from '../world/arcade-floor.ts'
-import {grassTrack,ponds0,ponds1,sandInner,sandOuter,ringInner,ringOuter,stand,standAt,standBody,stables,apron,venueLots,yardInner,yardOuter} from '../world/racecourse.ts'
+import {grassTrack,ponds0,ponds1,sandInner,sandOuter,ringInner,ringOuter,stand,standAt,standBody,stables,apron,yardInner,yardOuter} from '../world/racecourse.ts'
 import {turf,weather} from '../render/weathering.ts'
 import {Stone} from './old-landmarks.ts'
 import {Works} from './resorts.ts'
+import {stadium,stadiumFeet,stadiumSolids} from './stadium.ts'
 
-type Ring=readonly Point[]
-const white=0xd8d5ca,shade=0xb9b6ab,dark=0x2b3236,steel=0x8f9698
+export type Ring=readonly Point[]
+export const white=0xd8d5ca,shade=0xb9b6ab,dark=0x2b3236,steel=0x8f9698
 const areaOf=(r:Ring)=>r.reduce((t,p,i)=>{const q=r[(i+1)%r.length]!;return t+p[0]*q[1]-q[0]*p[1]},0)/2
-const outward=(r:Ring):Point[]=>areaOf(r)>0?[...r].reverse():[...r]
+export const outward=(r:Ring):Point[]=>areaOf(r)>0?[...r].reverse():[...r]
 /** The corners of a mapped ring taken off twice, the long straights left as they are. */
 export function eased(r:Ring,most=9):Point[]{
   let out=[...r]
@@ -25,7 +26,7 @@ export function paces(r:Ring,step:number){
   r.forEach((a,i)=>{const b=r[(i+1)%r.length]!,l=Math.hypot(b[0]-a[0],b[1]-a[1]);let t=left;for(;t<l;t+=step)out.push([a[0]+(b[0]-a[0])*t/l,a[1]+(b[1]-a[1])*t/l]);left=t-l})
   return out
 }
-function spread(s:Stone,outer:Ring,holes:readonly Ring[],y:number,hex:number){
+export function spread(s:Stone,outer:Ring,holes:readonly Ring[],y:number,hex:number){
   const v=[outer,...holes].map(r=>r.map(p=>new Vector2(p[0],p[1])));if(!ShapeUtils.isClockWise(v[0]!))v[0]!.reverse()
   for(const h of v.slice(1))if(ShapeUtils.isClockWise(h))h.reverse()
   const all=v.flat();s.f={x:0,z:0,c:1,s:0}
@@ -57,8 +58,8 @@ const middle:Point=[-1905,3382]
 export const masts=paces(track.inner,76).filter(p=>open(...p)).map(([x,z])=>{const l=Math.hypot(middle[0]-x,middle[1]-z);return {x:x+(middle[0]-x)/l*5,z:z+(middle[1]-z)/l*5,to:[(x-middle[0])/l,(z-middle[1])/l] as Point}})
 const board={at:[-1766,3338.6] as Point,half:50,c:-.931,s:.3649}
 const complex:Ring=[[-1720.5,3217.3],[-1650.8,3245.1],[-1639.2,3216.1],[-1709,3188.3]]
-const wallBox=(a:Point,b:Point,depth:number,height:number,base=0):Obstacle=>({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,yaw:Math.atan2(-(b[1]-a[1]),b[0]-a[0]),width:Math.hypot(b[0]-a[0],b[1]-a[1]),depth,base,height})
-export const venueSolids:readonly Obstacle[]=(()=>{
+export const wallBox=(a:Point,b:Point,depth:number,height:number,base=0):Obstacle=>({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,yaw:Math.atan2(-(b[1]-a[1]),b[0]-a[0]),width:Math.hypot(b[0]-a[0],b[1]-a[1]),depth,base,height})
+export const courseSolids:readonly Obstacle[]=(()=>{
   const out:Obstacle[]=[]
   for(const {posts,closed} of rails){
     const p=closed?[...posts,posts[0]!]:posts;let from=0
@@ -74,6 +75,19 @@ export const venueSolids:readonly Obstacle[]=(()=>{
 export const standSteps=Array.from({length:2*stand.rows},(_,i)=>{const row=i>>1,half=i%2===0,v1=-row*stand.tread+(half?.36:0),v0=half?v1-.4:-(row+1)*stand.tread-.1;return {y:stand.rise*row+(half?stand.rise/2:stand.rise),ring:[standAt(-stand.half,v0),standAt(stand.half,v0),standAt(stand.half,v1),standAt(-stand.half,v1)] as Point[]}})
 
 /** A flat piece of wall across the building, seen from both sides. */
+/** Names on the walls. */
+const names=['澳門賽馬會','澳門賽馬會　MACAU JOCKEY CLUB','澳門賽馬會賽事大樓　RACING COMPLEX','澳門賽馬會行政大樓','奧林匹克體育中心－游泳館','Centro Desportivo Olímpico - Piscina Olímpica','澳門運動場　ESTÁDIO DE MACAU','室內體育館　PAVILHÃO DESPORTIVO']
+const width=(t:string)=>Math.min(1000,Array.from(t).reduce((n,c)=>n+(c.charCodeAt(0)>0x2e80?46:25),20))
+/** Writes a name into the frame that the walls stand in just now. */
+export function write(p:Parts,t:string,u:number,y:number,h:number,v:number,hex:number){
+  const i=names.indexOf(t),w=width(t),n=names.length,a=.5-w/2048,b=.5+w/2048,k=h*w/64/2;if(i<0)return
+  p.ink.f=p.w.solid.f;p.ink.face([[u-k,y-h/2,v],[u+k,y-h/2,v],[u+k,y+h/2,v],[u-k,y+h/2,v]],hex,[[a,1-(i+1)/n],[b,1-(i+1)/n],[b,1-i/n],[a,1-i/n]])
+}
+function lettering(){
+  const c=document.createElement('canvas');c.width=1024;c.height=64*names.length;const g=c.getContext('2d')!;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle'
+  names.forEach((t,i)=>{g.font='600 44px "Heiti TC","Noto Sans TC",Arial,sans-serif';g.fillText(t,512,64*(i+.5),width(t)-8)})
+  const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.anisotropy=8;return t
+}
 function plate(s:Stone,u:number,thick:number,p:readonly (readonly [number,number])[],hex:number){
   for(const k of [-1,1]){const q=p.map(([v,y])=>[u+k*thick/2,y,v] as const);s.face(q,hex)}
   for(const k of [-1,1])s.face([...p].reverse().map(([v,y])=>[u+k*thick/2,y,v] as const),hex)
@@ -81,7 +95,8 @@ function plate(s:Stone,u:number,thick:number,p:readonly (readonly [number,number
 }
 const seats=[0x2f7a58,0xcf9f36,0xbf5a30,0x2f7a58,0xcf9f36] as const
 const section=stand.half*2/17
-type Parts={w:Works;lawn:Stone;sand:Stone;water:Stone;lamp:Stone;fine:Stone;strip:Stone;chairs:Stone}
+/** One open ground while it is being built. `chairs` are the seats close by, `strip` the same from afar. */
+export type Parts={w:Works;ink:Stone;lawn:Stone;sand:Stone;water:Stone;lamp:Stone;fine:Stone;strip:Stone;chairs:Stone}
 function* grounds(p:Parts):Generator<void,void>{
   spread(p.lawn,eased(outward(grassTrack)),[],-.006,0xffffff);yield
   spread(p.lawn,track.inner,[eased(ponds0,3),eased(ponds1,3)],-.006,0xe6e2c4);yield
@@ -122,25 +137,25 @@ function* greatStand(p:Parts):Generator<void,void>{
     // Half steps in the gangways between the blocks.
     if(k)for(let i=1;i<stand.rows;i++)s.box(u-section/2,stand.rise*i,1,.2,-i*stand.tread,-i*stand.tread+.36,0xc8c5ba)
     for(let i=0;i<stand.rows;i++){const y=stand.rise*(i+1),v=-i*stand.tread-.62;if(k===8&&i<5)continue
-      for(const [t,only] of [[p.strip,false],[p.chairs,true]] as const){const n=only?Math.floor(2*m/.52):1,q=2*m/n,e=only?.05:0;for(let j=0;j<n;j++){const a=u-m+j*q+e,b=u-m+(j+1)*q-e;t.face([[a,y+.42,v+.36],[b,y+.42,v+.36],[b,y+.42,v],[a,y+.42,v]],hex);t.quad(a,y+.42,b,y+.82,v,hex);if(only){t.face([[b,y+.42,v-.04],[a,y+.42,v-.04],[a,y+.82,v-.04],[b,y+.82,v-.04]],hex);t.quad(a,y+.3,b,y+.42,v+.36,hex)}}}}
+      for(const [t,only] of [[p.strip,false],[p.chairs,true]] as const){const n=only?Math.floor(2*m/.52):1,q=2*m/n,e=only?.05:0;for(let j=0;j<n;j++){const a=u-m+j*q+e,b=u-m+(j+1)*q-e;t.face([[a,y+.42,v+.36],[b,y+.42,v+.36],[b,y+.42,v],[a,y+.42,v]],hex);t.quad(a,y+.42,b,y+.82,v,hex);}}}
     yield}
   f()
   // Three balconies that step back, dark boxes behind them, and the long roof.
   for(const [y,v,d] of [[9.3,-5,8],[15.6,-7,7.5],[21.9,-9,7]] as const){
-    s.face([[-h,y,v],[h,y,v],[h,y-.6,v-13],[-h,y-.6,v-13]].reverse() as [number,number,number][],0xdbe6f0)
+    s.face([[-h,y,v],[h,y,v],[h,y-.6,v-13],[-h,y-.6,v-13]].reverse() as [number,number,number][],0xc4d6ea)
     s.box(0,y,2*h,1.5,v-.25,v,white,true);s.face([[-h,y+.3,v-.2],[h,y+.3,v-.2],[h,y+.9,v-d],[-h,y+.9,v-d]],0x8c8a81)
     w.glass.face([[-h,y+.9,v-d],[h,y+.9,v-d],[h,y+5.7,v-d],[-h,y+5.7,v-d]],0x6a787e,[[0,0],[9,0],[9,.25],[0,.25]])
     for(let k=1;k<17;k++)s.box(-h+k*section,y+.5,.34,5.4,v-d,v-d+.4,white)
     for(let k=1;k<6;k++)s.box(-h+k*2*h/6,y+1.4,.22,4.8,v-1,v-.7,white)
     yield
   }
-  f();s.box(0,28.2,2*h+1,1.5,-34,-2,white,true);s.box(0,27.8,2*h,.4,-3,-2.2,0xa29f95,true);s.face([[-h,28.18,-16.5],[h,28.18,-16.5],[h,28.18,-3],[-h,28.18,-3]],0xdbe6f0)
+  f();s.box(0,28.2,2*h+1,1.5,-34,-2,white,true);s.box(0,27.8,2*h,.4,-3,-2.2,0xa29f95,true);s.face([[-h,28.18,-16.5],[h,28.18,-16.5],[h,28.18,-3],[-h,28.18,-3]],0xc4d6ea)
   for(const k of [-1,1]){plate(s,k*(h+.1),.5,[[.9,0],[-12.4,0],[-12.4,9],[-4.6,9],[.9,1.6]],white);plate(s,k*(h+.1),.5,[[-4.6,9],[-15,9],[-15,28.4],[-2,28.4],[-7,20]],white)}
   // On the roof: domes of the cameras and the lamps that light the straight.
   for(const u of [-38,-26,-19,10,33])w.turned(...standAt(u,-20),[[1.5,29.7,0],[1.5,30.4,0xdedcd4],[1.1,31.3,0xdedcd4],[.05,31.8,0xdedcd4]],10)
   f();p.lamp.f=s.f;for(let u=-h+4;u<h;u+=5.6){s.box(u,29.7,.9,.7,-2.6,-2.1,0x4c5254,true);p.lamp.quad(u-.38,29.8,u+.38,30.3,-2.08,0xffffff)}
-  w.letters.text('澳門賽馬會',0,28.95,1.5,-1.94,0x27406f)
-  const [a,b]=[standBody[5]!,standBody[4]!];w.sign('澳門賽馬會　MACAU JOCKEY CLUB',b,a,27,1.5,0x27406f,40,.35)
+  write(p,'澳門賽馬會',0,28.95,1.5,-1.9,0x27406f)
+  const [a,b]=[standBody[4]!,standBody[5]!];w.frame(a,b);write(p,'澳門賽馬會　MACAU JOCKEY CLUB',0,26.9,2,.4,0x27406f)
   yield
 }
 function* houses(p:Parts):Generator<void,void>{
@@ -155,10 +170,10 @@ function* houses(p:Parts):Generator<void,void>{
   // The covered stairs before it, and the way in under them.
   s.box(-9,0,26,.5,0,7,shade,true);s.box(-9,4.3,27,.5,0,7.6,white,true);for(const u of [-21,-15,-9,-3,3])s.box(u,.5,.5,3.8,6.4,6.9,white,true);w.glass.quad(-21,.5,3,4.2,.1,0x4b5960)
   for(const k of [-1,1]){const u=-9+k*13.5;s.face([[u,5.2,3],[u+k*9,.6,3],[u+k*9,.6,6],[u,5.2,6]],0x3b4042);s.face([[u,5.2,6],[u+k*9,.6,6],[u+k*9,.6,3],[u,5.2,3]],0x3b4042);for(const v of [3,6]){const q=[[u,4.9,v],[u+k*9,.3,v],[u+k*9,1,v],[u,5.6,v]] as const;s.face(q,0x2f3436);s.face([...q].reverse(),0x2f3436)}}
-  w.letters.text('澳門賽馬會賽事大樓　RACING COMPLEX',-9,5.35,.85,7.75,0x27406f,24);yield
+  w.frame(a,b);write(p,'澳門賽馬會賽事大樓　RACING COMPLEX',-9,4.55,.5,7.66,0x27406f);yield
   // The offices: a white block with small windows.
   const office=outward([[-1542.3,3293.6],[-1528.9,3257.1],[-1486.4,3274.5],[-1501.4,3311.2]]);office.forEach((q,i)=>{const e=office[(i+1)%4]!,l=w.frame(q,e);s.quad(-l/2,0,l/2,23.3,0,white);s.box(0,22.9,l,1.2,-.3,.3,white,true);for(let y=5;y<21;y+=4.6)for(let u=-l/2+3.5;u<l/2-2;u+=5.5){s.box(u,y-.14,2.7,.14,0,.2,shade);w.glass.quad(u-1.2,y,u+1.2,y+1.5,.05,0x39444a)}for(let u=-l/2+4;u<l/2-3;u+=7.5)w.glass.quad(u-2.7,.2,u+2.7,3.4,.05,0x36444a)});w.flat(office,23.2,0x8b8c86)
-  w.sign('澳門賽馬會行政大樓',office[0]!,office[1]!,21.6,1.3,0x27406f,22)
+  w.frame(office[0]!,office[1]!);write(p,'澳門賽馬會行政大樓',0,21.9,1.3,.1,0x27406f)
   const club=outward([[-1516.9,3337.3],[-1486.5,3349.4],[-1492.6,3364.7],[-1518,3354.6],[-1514.1,3344.8],[-1519.1,3342.8]]);w.walls(w.hotel,club,0,7.2,0xd9d0bd,3.6,3.6);w.band(club,7,1,.9,0x6f4034);w.flat(club,7.9,0x7a4a3d);yield
   // Long stables: pink walls, rust-brown eaves, a door to every box.
   for(const r of stables){
@@ -169,11 +184,11 @@ function* houses(p:Parts):Generator<void,void>{
 function* course(p:Parts):Generator<void,void>{
   const {w}=p,s=w.solid
   // The great board by the pond: a screen in the middle, the odds on both sides.
-  const [x,z]=board.at;s.f=w.glass.f=p.lamp.f={x,z,c:board.c,s:board.s};w.letters.use(s.f)
+  const [x,z]=board.at;s.f=w.glass.f=p.lamp.f={x,z,c:board.c,s:board.s};
   s.box(0,2.4,2*board.half,10.6,-.9,.5,0xd2d0c8,true);s.box(0,12.9,2*board.half+.6,.5,-1.1,.8,0x4b5a6d,true)
   for(let k=0;k<17;k++){const u=-board.half+2+k*6;s.box(u,0,.5,2.5,-.6,.2,steel,true);s.face([[u-.1,0,-3.4],[u+.1,0,-3.4],[u+.1,9,-.9],[u-.1,9,-.9]],steel);s.face([[u-.1,9,-.9],[u+.1,9,-.9],[u+.1,0,-3.4],[u-.1,0,-3.4]],steel)}
   s.quad(-31,3.2,31,11.9,.53,0x15191b);for(const k of [-1,1])for(let i=0;i<2;i++)for(let j=0;j<5;j++)s.box(k*(35.5+i*8.2),3.3+j*1.75,7.4,1.5,.5,.56,[0xc9c6bb,0xbfc8c4][(i+j)%2]!)
-  w.letters.text('澳門賽馬會',0,10.7,1.6,.6,0xe9d9a2);yield
+  write(p,'澳門賽馬會',0,10.75,1.6,.62,0xe9d9a2);yield
   // The winning post, red and white, on both sides of the sand.
   for(const v of [52,90]){const [px,pz]=standAt(20,v);s.f={x:px,z:pz,c:stand.c,s:stand.s};for(let k=0;k<8;k++)s.box(0,k*.9,.24,.9,-.12,.12,k%2?white:0xb02c2a,true);w.turned(px,pz,[[.02,7.2,0],[.6,7.6,0xb02c2a],[.75,8.1,0xb02c2a],[.6,8.6,0xb02c2a],[.02,9,0xb02c2a]],12)}
   yield
@@ -189,49 +204,56 @@ function tote(){
   for(let i=0;i<5;i++){const x=390+i*52,y=150+(i%3)*10;g.fillStyle=['#4a2c1c','#6b4024','#2a1d18','#7d5433','#3a2418'][i]!;g.beginPath();g.ellipse(x,y,20,8,0,0,7);g.fill();g.fillRect(x-16,y,4,20);g.fillRect(x-6,y,4,18);g.fillRect(x+8,y,4,20);g.fillRect(x+15,y-16,7,14);g.fillRect(x+18,y-18,13,6);g.fillStyle=['#d33','#3a7bd5','#f2c230','#37a05a','#e9e9e9'][i]!;g.fillRect(x-4,y-20,9,13)}
   const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.anisotropy=8;return t
 }
-type Works2={mass:Group;fine:Group;strip:Mesh;chairs:Mesh;drop:()=>void}
-/** Raised piece by piece when somebody comes near enough to see it. */
+type Built={mass:Group;fine:Group;strip?:Mesh;chairs?:Mesh;drop:()=>void}
+type Site={name:string;at:Point;far:number;detail:number;seats:readonly [x:number,z:number,within:number];build:(p:Parts)=>Generator<void,void>;feet:readonly {y:number;ring:Point[]}[];board?:boolean;work?:Generator<void,void>;done?:Built}
+function* racecourse(p:Parts){yield* grounds(p);yield* lights(p);yield* greatStand(p);yield* houses(p);yield* course(p)}
+export const venueSolids:readonly Obstacle[]=[...courseSolids,...stadiumSolids]
+/** Raised piece by piece when somebody comes near enough to see them. */
 export class Venues extends Group{
-  private work?:Generator<void,void>
-  private done?:Works2
+  readonly sites:Site[]=[
+    {name:'Taipa racecourse',at:[-1850,3350],far:2100,detail:950,seats:[stand.x,stand.z,150],build:racecourse,feet:standSteps,board:true},
+    {name:'Olympic centre',at:[-1430,3620],far:1800,detail:420,seats:[-1355,3598,150],build:stadium,feet:stadiumFeet},
+  ]
   private readonly lamp=new MeshStandardMaterial({color:0xe9ecec,roughness:.3,emissive:0xfff1d6,emissiveIntensity:0})
   private screen?:MeshStandardMaterial
-  static readonly at:Point=[-1850,3350]
+  private ink?:MeshStandardMaterial
   constructor(){super();this.name='Open grounds of Taipa'}
-  get ready(){return !!this.done}
-  private *raise():Generator<void,void>{
-    const p:Parts={w:new Works(),lawn:new Stone(),sand:new Stone(),water:new Stone(),lamp:new Stone(),fine:new Stone(),strip:new Stone(),chairs:new Stone()}
-    yield* grounds(p);yield* lights(p);yield* greatStand(p);yield* houses(p);yield* course(p)
-    const mass=new Group(),fine=new Group();mass.name='Taipa racecourse';fine.name='Taipa racecourse · rails and seats'
-    const put=(s:Stone,m:MeshStandardMaterial,name:string,to:Group,shadow=true)=>{const o=s.mesh(m,name,true);o.castShadow=shadow;to.add(o);return o}
+  get ready(){return this.sites.every(s=>s.done)}
+  private *raise(site:Site):Generator<void,void>{
+    const p:Parts={w:new Works(),ink:new Stone(),lawn:new Stone(),sand:new Stone(),water:new Stone(),lamp:new Stone(),fine:new Stone(),strip:new Stone(),chairs:new Stone()}
+    yield* site.build(p)
+    const mass=new Group(),fine=new Group(),n=site.name;mass.name=n;fine.name=n+' · close by'
+    const put=(s:Stone,m:MeshStandardMaterial,name:string,to:Group,shadow=true)=>{if(!s.index.length)return;const o=s.mesh(m,n+' · '+name,true);o.castShadow=shadow;to.add(o);return o}
     const flat=(k:number)=>({vertexColors:true,roughness:1,polygonOffset:true,polygonOffsetFactor:-k,polygonOffsetUnits:-2*k})
-    put(p.lawn,turf(new MeshStandardMaterial(flat(1))),'Racecourse · grass',mass,false);yield
-    put(p.sand,weather(new MeshStandardMaterial(flat(2)),.7,0),'Racecourse · sand',mass,false)
-    put(p.water,new MeshStandardMaterial({color:0x3c4a40,roughness:.2,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),'Racecourse · ponds',mass,false).position.y=.026;yield
-    const windows=new MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.25})
-    put(p.w.solid,weather(new MeshStandardMaterial({vertexColors:true,roughness:.85}),.45),'Racecourse · walls',mass);yield
-    put(p.w.hotel,panes(.8),'Racecourse · windows',mass);put(p.w.glass,windows,'Racecourse · glass',mass,false);put(p.lamp,this.lamp,'Racecourse · lamps',mass,false)
+    put(p.lawn,turf(new MeshStandardMaterial(flat(1))),'grass',mass,false);yield
+    put(p.sand,weather(new MeshStandardMaterial(flat(2)),.7,0),'sand',mass,false)
+    const pond=put(p.water,new MeshStandardMaterial({color:0x3c4a40,roughness:.2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),'ponds',mass,false);if(pond)pond.position.y=.026;yield
+    put(p.w.solid,weather(new MeshStandardMaterial({vertexColors:true,roughness:.85}),.45),'walls',mass);yield
+    put(p.w.hotel,panes(.8),'windows',mass);put(p.w.glass,new MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.25}),'glass',mass,false);put(p.lamp,this.lamp,'lamps',mass,false)
     if(typeof document!=='undefined'){
-      mass.add(p.w.letters.group().group)
-      const s=new Stone(),t=tote();s.f={x:board.at[0],z:board.at[1],c:board.c,s:board.s};s.face([[-29.6,3.2,.62],[29.6,3.2,.62],[29.6,9.6,.62],[-29.6,9.6,.62]],0xffffff,[[0,0],[1,0],[1,1],[0,1]])
-      this.screen=new MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.5,roughness:.5});put(s,this.screen,'Racecourse · board',mass,false)
+      this.ink??=new MeshStandardMaterial({map:lettering(),vertexColors:true,transparent:true,alphaTest:.3,roughness:.6});put(p.ink,this.ink,'names',mass,false)
+      if(site.board){const s=new Stone(),t=tote();s.f={x:board.at[0],z:board.at[1],c:board.c,s:board.s};s.face([[-29.6,3.2,.62],[29.6,3.2,.62],[29.6,9.6,.62],[-29.6,9.6,.62]],0xffffff,[[0,0],[1,0],[1,1],[0,1]])
+        this.screen=new MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.5,roughness:.5});put(s,this.screen,'board',mass,false)}
     }
     yield
-    const thin=new MeshStandardMaterial({vertexColors:true,roughness:.6});put(p.fine,thin,'Racecourse · rails',fine);yield
-    const strip=put(p.strip,thin,'Racecourse · seats afar',mass,false),chairs=put(p.chairs,thin,'Racecourse · seats',fine,false);yield
-    const feet=standSteps.map(q=>layArcades([q.ring],true,q.y))
+    const thin=new MeshStandardMaterial({vertexColors:true,roughness:.6});put(p.fine,thin,'rails',fine);yield
+    const strip=put(p.strip,thin,'seats afar',mass,false),chairs=put(p.chairs,new MeshStandardMaterial({vertexColors:true,roughness:.6,side:DoubleSide}),'seats',fine,false);yield
+    const feet:(()=>void)[]=[];for(let i=0;i<site.feet.length;i++){feet.push(layArcades([site.feet[i]!.ring],true,site.feet[i]!.y));if(i%40===39)yield}
     for(const g of [mass,fine]){g.updateMatrixWorld(true);g.traverse(o=>{o.matrixAutoUpdate=false});this.add(g)}
-    this.done={mass,fine,strip,chairs,drop:()=>{for(const f of feet)f()}}
+    site.done={mass,fine,strip,chairs,drop:()=>{for(const f of feet)f()}}
   }
   /** Once a picture: at most one small step of building. */
   update(x:number,z:number,night=0){
     this.lamp.emissiveIntensity=5*night;if(this.screen)this.screen.emissiveIntensity=.45+.7*night
-    const d=Math.hypot(x-Venues.at[0],z-Venues.at[1])
-    if(!this.done){if(d<1900){this.work??=this.raise();const until=performance.now()+2.5;while(performance.now()<until)if(this.work.next().done)break}return}
-    const {mass,fine,strip,chairs}=this.done,near=Math.hypot(x-stand.x,z-stand.z)<150
-    mass.visible=d<2100;fine.visible=d<950;strip.visible=!near;chairs.visible=near
+    let busy=false
+    for(const s of this.sites){
+      const d=Math.hypot(x-s.at[0],z-s.at[1])
+      if(!s.done){if(!busy&&d<s.far-200){busy=true;s.work??=this.raise(s);const until=performance.now()+2.5;while(performance.now()<until)if(s.work.next().done){s.work=undefined;break}}continue}
+      const {mass,fine,strip,chairs}=s.done,near=Math.hypot(x-s.seats[0],z-s.seats[1])<s.seats[2]
+      mass.visible=d<s.far;fine.visible=d<s.detail;if(strip)strip.visible=!near;if(chairs)chairs.visible=near
+    }
   }
-  dispose(){this.done?.drop();this.traverse(o=>{if(o instanceof Mesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}});this.removeFromParent()}
+  dispose(){for(const s of this.sites)s.done?.drop();this.traverse(o=>{if(o instanceof Mesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}});this.removeFromParent()}
 }
 /** Plain rows of windows in a pale wall, four by four to the sheet. */
 function panes(roughness:number){
@@ -243,4 +265,3 @@ function panes(roughness:number){
   }
   return weather(new MeshStandardMaterial({vertexColors:true,roughness,map}),.45)
 }
-export const isVenue=(id:number)=>venueLots.has(id)

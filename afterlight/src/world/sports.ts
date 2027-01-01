@@ -1,12 +1,14 @@
 import type {Point} from './types.ts'
 import {grounds,type Court,type Plot} from './sports-table.ts'
 import {apron,sands} from './racecourse.ts'
+import {behind,poolAt,terraces} from './stadium.ts'
 
 /** Where the sports grounds of the map lie. */
 export const court=(g:Court|Plot):g is Court=>typeof g[3]==='number'
 const ringsOf=(g:Plot)=>g[3].map(r=>Array.from({length:r.length/2},(_,i)=>[r[2*i]!,r[2*i+1]!] as Point))
 /** The tracks of the racecourse are drawn by venues.ts; here they only keep grass and trees off. */
-const courses=[...sands,[apron,[]] as const].map(([o,i]):Plot=>['course',(Math.min(...o.map(p=>p[0]))+Math.max(...o.map(p=>p[0])))/2,(Math.min(...o.map(p=>p[1]))+Math.max(...o.map(p=>p[1])))/2,i.length?[o.flat(),i.flat()]:[o.flat()]])
+const bare:Point[][]=[[...apron],[poolAt(-63.8,0),poolAt(63.8,0),poolAt(63.8,-21),poolAt(-63.8,-21)],...terraces.map(t=>[...t.line,...t.line.map((_,i)=>behind(t,i,t.deep)).reverse()])]
+const courses=[...sands,...bare.map(p=>[p,[]] as const)].map(([o,i]):Plot=>['course',(Math.min(...o.map(p=>p[0]))+Math.max(...o.map(p=>p[0])))/2,(Math.min(...o.map(p=>p[1]))+Math.max(...o.map(p=>p[1])))/2,i.length?[o.flat(),i.flat()]:[o.flat()]])
 export const shapes=[...grounds,...courses].map(g=>{
   if(court(g)){const [,x,z,l,w,t]=g;return {g,x,z,r:Math.hypot(l,w)/2,c:Math.cos(t),s:Math.sin(t),rings:[] as Point[][]}}
   const rings=ringsOf(g);return {g,x:g[1],z:g[2],r:Math.max(...rings[0]!.map(p=>Math.hypot(p[0]-g[1],p[1]-g[2]))),c:1,s:0,rings}

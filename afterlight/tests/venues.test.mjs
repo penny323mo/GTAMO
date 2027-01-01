@@ -4,8 +4,9 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {Venues,masts,rails,standSteps,venueSolids} from '../src/city/venues.ts'
 import {resorts} from '../src/city/resorts.ts'
-import {sandInner,sandOuter,stand,standAt,standBody,venueLots} from '../src/world/racecourse.ts'
-import {handBuilt,resortGround} from '../src/world/resort-lots.ts'
+import {sandInner,sandOuter,stand,standAt,standBody} from '../src/world/racecourse.ts'
+import {behind,terraces} from '../src/world/stadium.ts'
+import {handBuilt,resortGround,venueLots} from '../src/world/resort-lots.ts'
 import {raiseHalls} from '../src/world/raise-halls.ts'
 import {onSports,within} from '../src/world/sports.ts'
 import {arcadeFloor} from '../src/world/arcade-floor.ts'
@@ -19,12 +20,14 @@ test('the racecourse is drawn once, in its own place and height, near and far',(
   assert.deepEqual(d.buildings.find(b=>b.id===192096021).points,standBody.map(p=>[...p]))
 })
 test('the course goes up piece by piece and stays within its budget',()=>{
-  const g=new Venues();for(let i=0;i<4000&&!g.ready;i++)g.update(-1850,3000);assert.ok(g.ready)
+  const g=new Venues();for(let i=0;i<4000&&!g.ready;i++)g.update(-1700,3300);assert.ok(g.ready)
   let all=0;g.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position.array;assert.ok(p.every(Number.isFinite),o.name);all+=o.geometry.index.count/3})
-  assert.ok(all>20000&&all<90000,'triangles '+all)
+  assert.ok(all>40000&&all<150000,'triangles '+all)
   // Somebody walks up through the seats, a low step at a time.
   let last=0;for(let v=.6;v>-11.9;v-=.05){const [x,z]=standAt(3.5,v),y=arcadeFloor(x,z)??0;assert.ok(y>=last-.001&&y-last<=.2001,`step of ${y-last} at ${v}`);last=y}
-  assert.ok(Math.abs(last-stand.rows*stand.rise)<.01);g.dispose();assert.equal(arcadeFloor(...standAt(3.5,-6)),undefined)
+  assert.ok(Math.abs(last-stand.rows*stand.rise)<.01)
+  for(const t of terraces){const i=t.line.length>>1;let was=0;for(let d=-.5;d<t.rows*.8+1;d+=.05){const y=arcadeFloor(...behind(t,i,d))??0;assert.ok(y>=was-.001&&y-was<=.2001,`step of ${y-was} at ${d}`);was=y}assert.ok(Math.abs(was-t.rows*.4)<.01)}
+  g.dispose();assert.equal(arcadeFloor(...standAt(3.5,-6)),undefined)
 })
 test('rails line the sand without standing on it, and open for who wants to cross',()=>{
   let on=0,n=0;for(const r of rails.slice(0,4))for(const [x,z] of r.posts){n++;for(const [a,b] of [[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]])if(inSand(x+a,z+b)){on++;break}}

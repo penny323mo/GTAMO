@@ -49,6 +49,10 @@
 
 > 第 94 版：氹仔馬場。看台、賽事大樓、沙圈、草圈、白欄、報價牌、馬房，按地圖同公開相片起；可以行上座位、揸車入沙圈。未有馬同觀眾；報價牌內容係虛構；看台內部層數同顏色按相片估。
 
+> 第 95 版：澳門運動場、奧林匹克游泳館、室內體育館。泳館照相片；運動場內部冇搵到公開相，座位顏色、主看台頂同燈柱位置係估。泳館坡道未行得，入唔到館內。
+
+> 第 96 版：街頭隨機事件「收數佬恐嚇街坊」，可以幫、可以唔理。頻率同獎金未經真人試玩調整。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

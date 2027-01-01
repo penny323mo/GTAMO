@@ -1,6 +1,9 @@
 import type {Building,Feature} from './types.ts'
 import {vacantLots} from './vacant-lots.ts'
-import {venueLots} from './racecourse.ts'
+import {venueLots as courseLots} from './racecourse.ts'
+import {stadiumLots} from './stadium.ts'
+/** Blocks of the open grounds that venues.ts draws. */
+export const venueLots:ReadonlyMap<number,number>=new Map([...courseLots,...stadiumLots])
 /** The blocks of the Cotai resorts that resorts.ts draws, and the height of their lower
  * part. The survey gives half of them no height; they were ten metres high. */
 export const resortLots:ReadonlyMap<number,number>=new Map([
