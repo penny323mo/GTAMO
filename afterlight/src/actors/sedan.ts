@@ -46,7 +46,7 @@ export async function loadSedan(){
 }
 
 /** Finish by strip of one small picture: green is roughness, blue is metal. */
-const finishes:Record<string,[rough:number,metal:number]>={paint:[.27,.3],trim:[.62,0],chrome:[.24,.9],rubber:[.92,0],cabin:[.85,0],reflector:[.18,.9],rail:[.5,.1]}
+const finishes:Record<string,[rough:number,metal:number]>={paint:[.27,.3],trim:[.62,0],chrome:[.24,.9],rubber:[.92,0],cabin:[.85,0],reflector:[.18,.9],rail:[.5,.1],garnet:[.16,.25]}
 const strips=Object.keys(finishes)
 export function finishPicture(){
   const data=new Uint8Array(strips.length*4)
@@ -54,7 +54,7 @@ export function finishPicture(){
   const t=new DataTexture(data,strips.length,1);t.name='car:finish';t.needsUpdate=true
   return t
 }
-const colours:Record<string,number>={trim:0x15181c,chrome:0xb4bcc2,rubber:0x131416,cabin:0x24262a,reflector:0xa9b3ba,glass:0x16242c,cover:0x9fb2bd,front:0xf0f4f6,rear:0xe02418,amber:0xb8661c}
+const colours:Record<string,number>={trim:0x15181c,chrome:0xb4bcc2,rubber:0x131416,cabin:0x24262a,reflector:0xa9b3ba,glass:0x16242c,cover:0x9fb2bd,front:0xf0f4f6,rear:0xe02418,amber:0xb8661c,garnet:0x5a0b09}
 
 /** The saloon's wheels have two dozen thin blades: in pale metal they read as a white fan. */
 const rim=(style:CarStyle,kind:string)=>kind==='chrome'&&!ownBody(style)?0x5e646a:colours[kind]!
@@ -192,7 +192,7 @@ export function sedan(level:Level,rig:Chassis,paint:number,style:CarStyle,blank=
 }
 
 // The kerbside material picture has eight strips of its own.
-const kerb:Record<string,number>={paint:1,trim:0,chrome:1,rubber:3,cabin:3,reflector:1,rail:0,glass:4,cover:4,front:7,rear:5,amber:6}
+const kerb:Record<string,number>={paint:1,trim:0,chrome:1,rubber:3,cabin:3,reflector:1,garnet:1,rail:0,glass:4,cover:4,front:7,rear:5,amber:6}
 /** The same car standing at the kerb: paint, fittings and glass for the shared parked batches. */
 export function parkedSedan(quality:0|1|2,style:CarStyle){
   const pieces=packOf(style)[2-quality]!,coat=new Skin(),trims=new Skin(),glass=new Skin(),fit=(p:Point)=>reshape(style,p),{front,rear}=plateMounts(style)

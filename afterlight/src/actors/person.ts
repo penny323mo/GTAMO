@@ -341,9 +341,10 @@ function mounted(rig: Rig, kind: VehicleKind, steer: number) {
   }
 }
 
-function riderHelmet() {
+const helmetPaint = [0xe0e5df,0x23272b,0x9c2a25,0x2f5479,0xd8b33a,0x8f979b] as const
+function riderHelmet(paint = 0) {
   const g = new Surface()
-  g.profile(0xe0e5df,[[.043,.089,.102,0],[.076,.109,.123,.005],[.188,.113,.134,.005],
+  g.profile(helmetPaint[paint]!,[[.043,.089,.102,0],[.076,.109,.123,.005],[.188,.113,.134,.005],
     [.241,.096,.118],[.276,.061,.078],[.286,.022,.033]],18)
   g.profile(0x122b37,[[.088,.109,.119,.021],[.103,.117,.132,.022],[.177,.116,.135,.019],[.19,.107,.129,.013]],18)
   g.profile(0xf7a637,[[.069,.109,.122,.006],[.08,.112,.126,.007]],18)
@@ -551,9 +552,12 @@ export function createPerson(options: PersonOptions = {}) {
       outfit?.pose(state)
       const riding = state.action === 'drive' && state.vehicle === 'bike'
       if (riding && !helmet) {
-        gear = acquire('rider-helmet', riderHelmet, () => new MeshStandardMaterial({ vertexColors:true, roughness:.32 }))
+        const paint = outfit ? Math.abs(options.seed ?? 0) % 7 % 6 : 0
+        gear = acquire('rider-helmet' + (paint || ''), () => riderHelmet(paint), () => new MeshStandardMaterial({ vertexColors:true, roughness:.32 }))
         helmet = new Mesh(gear.geometry,gear.material)
         helmet.name = 'helmet'
+        // The recorded people have fuller heads than the drawn one it was made for.
+        if (outfit) { helmet.scale.setScalar(1.13); helmet.position.z -= .012 }
         helmet.castShadow = true
       }
       if (helmet && riding && !helmet.parent) rig.head.add(helmet)

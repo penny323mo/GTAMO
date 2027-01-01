@@ -354,7 +354,7 @@ export function dressResidents(l:Library){
       if(ended)return
       worn=new ResidentFigure(t,l.motions!,body,joints,variant)
       if(dyed)l.dress(worn.figure.mesh,t,seed)
-      const bag=dyed&&!figure&&t.fit?bagOf(seed,t.sex):undefined
+      const bag=dyed&&!figure&&t.fit&&root.userData.role!=='driver'?bagOf(seed,t.sex):undefined
       if(bag)carrier={root,bones:worn.figure.bones,at:worn.figure.at,bag,fit:t.fit!}
     }).catch(()=>{if(!ended)body.layers.set(0)})
     // Shopping is dropped by whoever runs or fights.

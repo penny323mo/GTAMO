@@ -55,6 +55,9 @@ const paint={
   bike:[0xf3ca72,0x245c7f,0xbe493b,0x95b3a4],
   bus:[0x287e78]
 }
+const shortHair=[4,2]
+/** Which of the cast is at the wheel. A bun or long hair would come through a helmet. */
+export const driverLook=(c:{id:number;kind:string})=>c.kind==='bike'?shortHair[Math.abs(c.id)%3%2]!:(c.id%8+3)%8
 /** What drives past on a Macau street: many white, silver and black cars, tall hatchbacks, people carriers and black taxis. */
 const localCars:readonly (readonly [number,CarStyle])[]=[
   [0xe9ebea,'hatch'],[0x15181c,'taxi'],[0x1b1f25,'mpv'],[0xc0c8c4,'saloon'],[0x973e31,'hatch'],[0xe6e4de,'mpv'],[0x15181c,'taxi'],[0x304b69,'saloon'],[0x6d7479,'hatch'],
@@ -628,8 +631,8 @@ export class StreetLife {
     let entry=this.cars.get(c.id)
     if(!entry){
       const model=this.makeCar(c)
-      const person=createPerson({variant:(c.id%8+3)%8,lod:near?'high':'low',figure:c instanceof Patrol&&c.livery==='police'?'police-male-05':undefined,seed:c.id})
-      Object.assign(person.root.userData,{role:'driver',id:c.id,variant:(c.id%8+3)%8})
+      const person=createPerson({variant:driverLook(c),lod:near?'high':'low',figure:c instanceof Patrol&&c.livery==='police'?'police-male-05':undefined,seed:c.id,dyed:c.kind==='bike'&&!(c instanceof Patrol)})
+      Object.assign(person.root.userData,{role:'driver',id:c.id,variant:driverLook(c)})
       model.seat.add(person.root)
       entry={model,person,near,last:-Infinity,steer:0}
       this.cars.set(c.id,entry)
