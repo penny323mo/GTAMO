@@ -27,7 +27,9 @@ const smooth=(t:number)=>t*t*(3-2*t)
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t
 const stature=.9
 const x=new Vector3(1,0,0),y=new Vector3(0,1,0),z=new Vector3(0,0,1)
-const q=new Quaternion(),e=new Quaternion()
+const q=new Quaternion(),e=new Quaternion(),turned=new Quaternion()
+/** Seconds it takes to come back up from a standing jump. */
+const landingTime=.5
 
 /** Damped spring for the give of a body that was struck. */
 class Give{
@@ -74,6 +76,10 @@ export class FigureAction{
   /** Seconds of a standing landing still to be absorbed. */
   private landing=0
   private flown=0
+  /** Seconds spent off the ground: a step off a kerb is not a leap. */
+  private aloft=0
+  /** Both upper arms forward of the recorded take, the bend added at the elbow, and out to the sides, radians. */
+  private readonly swing=[0,0,0]
   private rounds=0
   private last?:EncounterPose
   private readonly pitch=new Give()
@@ -113,7 +119,7 @@ export class FigureAction{
       return {bone,turn,rest:bone.quaternion.clone()}
     })
   }
-  reset(){this.landing=0;this.weight=this.fade=this.lunge=this.side=this.drive=0;this.clip='';this.last=undefined;for(const g of [this.pitch,this.twist,this.back,this.loose,this.bounce])g.value=g.speed=0;this.upright=0}
+  reset(){this.landing=this.aloft=0;this.swing.fill(0);this.weight=this.fade=this.lunge=this.side=this.drive=0;this.clip='';this.last=undefined;for(const g of [this.pitch,this.twist,this.back,this.loose,this.bounce])g.value=g.speed=0;this.upright=0}
   private get(id:string){
     const c=this.set.clips.get(id) as ActionClip|undefined
     if(!c)throw Error('Missing action '+id)
@@ -126,9 +132,11 @@ export class FigureAction{
       const id=input.leap.speed>1.6?'leap_run':'leap'
       const use=this.clip==='leap'||this.clip==='leap_run'?this.clip:id,c=this.get(use),[a,b]=c.air!
       this.last=undefined
+      // The runner on the recording reaches for a sandpit, heels first and leaning back.
+      // On a pavement the feet stay under him and he runs on.
       const t=input.leap.phase
       this.tuck=t>0?Math.sqrt(Math.sin(Math.PI*Math.min(1,t*1.08))):0
-      return {id:use,at:t<0?Math.max(0,this.deepest-.05+(a-this.deepest)*(1+t)*.5):a+(b-a)*t,fade:.08}
+      return {id:use,at:t<0?Math.max(0,this.deepest-.05+(a-this.deepest)*(1+t)*.5):a+(b-a)*(use==='leap_run'&&t>.62?.62+(t-.62)*.3:t),fade:.08}
     }
     if(this.landing>0&&!p)return {id:'leap',at:Math.min(this.get('leap').seconds,this.at+dt),fade:.08}
     const fresh=p&&(p.action!==this.last?.action||p.phase<this.last.phase-1e-6)
@@ -227,12 +235,12 @@ export class FigureAction{
   }
   /** Draw over a figure already posed by its gait. Returns the share shown. */
   apply(dt:number,input:ActionInput){
-    if(input.leap){this.flown=input.leap.speed;this.landing=.36}
+    if(input.leap){this.flown=input.leap.speed;this.landing=landingTime;this.aloft=input.leap.phase<0?0:this.aloft+dt}
     else if(this.landing>0)this.landing=this.clip==='leap'&&this.flown<.6&&!input.pose&&!input.moving?this.landing-dt:0
     const wanted=!!(input.pose&&input.pose.action!=='talk')||!!input.alert||!!input.leap||this.landing>0
     const rate=wanted?input.leap?18:input.pose?.action==='down'||input.pose?.action==='hit'?16:13:5.5
     this.weight=clamp(this.weight+(wanted?1:-1)*dt*rate)
-    if(!this.weight&&!wanted){this.clip='';this.last=undefined;this.lunge=this.side=0;return 0}
+    if(!this.weight&&!wanted){this.clip='';this.last=undefined;this.lunge=this.side=0;this.swing.fill(0);return 0}
     this.drive=0
     const next=wanted?this.choose(input,dt):{id:this.clip||'guard',at:this.at,fade:.2}
     if(next.id!==this.clip||next.at<this.at-.05&&next.id!=='block'){
@@ -245,6 +253,7 @@ export class FigureAction{
     this.read(this.get(next.id),next.at)
     this.beat+=dt
     if(next.id==='guard'||next.id==='advance'||next.id==='retreat')this.cover()
+    else if(next.id==='dodge'||next.id==='duck')this.cover(.8)
     this.fade=Math.max(0,this.fade-dt)
     if(this.fade>0){
       const w=smooth(this.fade/this.fadeTime)
@@ -255,23 +264,49 @@ export class FigureAction{
     this.upright+=((this.rocked&&this.clip==='stagger'?.55*this.rocked:0)-this.upright)*(1-Math.exp(-dt*22))
     this.fling()
     if(input.leap&&this.tuck>0)this.fold()
+    this.throwArms(input,dt)
     this.write()
     return this.weight
   }
   /** Knees come up under the body at the top of a jump, as deep as they bent for the take-off. */
   private fold(){
     const {data,body}=this.set,c=this.get('leap'),at=c.at+Math.round(this.deepest/c.seconds*(c.frames-1))*(3+body*4)+3
+    // From a run one knee leads and the other leg trails: fold the two alike and he sits in the air.
+    const [left,right]=this.clip==='leap_run'?[.22,.7] as const:[1,.72] as const
     for(const [i,j] of this.legs.entries())if(j>=0)
-      this.rotation[j].slerp(q.set(data[at+j*4],data[at+j*4+1],data[at+j*4+2],data[at+j*4+3]).normalize(),this.tuck*(i<3?1:.72))
+      this.rotation[j].slerp(q.set(data[at+j*4],data[at+j*4+1],data[at+j*4+2],data[at+j*4+3]).normalize(),this.tuck*(i<3?left:right))
+  }
+  /** The man on the recording hops with his hands at his sides and lands on a mat.
+   * Anyone who means to get off the ground swings both arms back as they sink and
+   * throws them up; coming down, they spread, drop, and the knees take the weight. */
+  private throwArms(input:ActionInput,dt:number){
+    const to=[0,0,0],t=input.leap?.phase??0
+    if(input.leap&&this.clip==='leap_run'){const k=smooth(clamp(t/.22))*(1-smooth(clamp((t-.8)/.2)));to[0]=-.72*k;to[1]=.25*k;to[2]=.2*k}
+    else if(input.leap&&t<0){to[0]=-1.05*smooth(clamp((1+t)*2))+.95*smooth(clamp((t+.4)/.4));to[1]=.2+.5*smooth(clamp((t+.4)/.4))}
+    else if(input.leap){
+      const up=smooth(clamp(t/.16)),down=smooth(clamp((t-.34)/.56))
+      to[0]=-.1+.5*up-.35*down;to[1]=.7+.3*up-.6*down;to[2]=.3*up+.3*down
+    }else if(this.landing>0&&this.clip==='leap'){
+      const u=landingTime-this.landing,hard=clamp(this.aloft/.34),sink=smooth(clamp(u/.1)),rise=smooth(clamp((u-.13)/(landingTime-.15)))
+      to[0]=(.05-.6*sink)*(1-rise)*hard;to[1]=(.6-.25*sink)*(1-rise)*hard;to[2]=.4*(1-rise)*hard
+      const w=(.3+.62*sink-.92*rise)*hard,{data,body}=this.set,c=this.get('leap'),at=c.at+Math.round(this.deepest/c.seconds*(c.frames-1))*(3+body*4)
+      if(w>0){
+        this.hips.y=mix(this.hips.y,data[at+1]/10000,w)
+        for(let j=0;j<body;j++)if(!this.arms.includes(j)){const i=at+3+j*4;this.rotation[j].slerp(q.set(data[i],data[i+1],data[i+2],data[i+3]).normalize(),w)}
+      }
+    }
+    const k=1-Math.exp(-dt*34);for(let i=0;i<3;i++)this.swing[i]!+=(to[i]!-this.swing[i]!)*k
   }
   /** The boxer on the recording holds the lead arm out half a metre, which reads
    * as a blow stuck in the air. The hook sets off from fists held by the jaw:
    * take the arms from there, and the bounce from the recorded guard. */
-  private cover(){
+  private cover(only=0){
     const {data,body}=this.set,c=this.get('guard'),k=this.beat%c.seconds/c.seconds*(c.frames-1),f=Math.floor(k),n=Math.min(c.frames-1,f+1)
     const size=3+body*4,A=c.at+f*size+3,B=c.at+n*size+3,rest=c.at+3,tight=this.get('hook').at+3
     const read=(out:Quaternion,i:number)=>out.set(data[i],data[i+1],data[i+2],data[i+3]).normalize()
     for(const j of this.arms)if(j>=0){
+      // Slipping a fist, the recording leaves a hand out there; the head needs it.
+      if(only){this.rotation[j].slerp(read(q,tight+j*4),only);continue}
       const i=j*4,now=read(this.rotation[j],A+i).slerp(read(q,B+i),k-f)
       now.premultiply(read(q,rest+i).invert()).premultiply(read(q,tight+i))
     }
@@ -309,6 +344,14 @@ export class FigureAction{
         else if(i===this.arms[0]||i===this.arms[3])q.premultiply(e.setFromAxisAngle(y,-turn)).premultiply(e.setFromAxisAngle(x,-lean))
       }
       bones[i].quaternion.slerp(q,w)
+    }
+    if(Math.abs(this.swing[0]!)+this.swing[1]!>.01)for(const [n,lower] of [[0,false],[1,true],[3,false],[4,true]] as const){
+      // Turned about the line through the shoulders, whatever way the bone itself points.
+      const bone=bones[this.arms[n]!];if(!bone)continue
+      e.identity();for(let o=bone.parent;o&&o!==bones[0]!.parent;o=o.parent)e.premultiply(o.quaternion)
+      q.setFromAxisAngle(x,-this.swing[lower?1:0]!*w*(n<3?1:this.swing[0]!>0?.78:.92))
+      if(!lower)q.premultiply(turned.setFromAxisAngle(z,(n<3?1:-1)*this.swing[2]!*w))
+      bone.quaternion.premultiply(e).premultiply(q).premultiply(e.invert())
     }
     const down=this.clip==='fallback'||this.clip.startsWith('rise')||this.clip.startsWith('leap')
     for(const c of this.curl)c.bone.quaternion.copy(c.rest).slerp(c.turn,down?w*.35:w)
