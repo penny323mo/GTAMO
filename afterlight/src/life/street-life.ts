@@ -60,7 +60,7 @@ const shortHair=[4,2]
 export const driverLook=(c:{id:number;kind:string})=>c.kind==='bike'?shortHair[Math.abs(c.id)%3%2]!:(c.id%8+3)%8
 /** What drives past on a Macau street: many white, silver and black cars, tall hatchbacks, people carriers and black taxis. */
 const localCars:readonly (readonly [number,CarStyle])[]=[
-  [0xe9ebea,'hatch'],[0x15181c,'taxi'],[0x1b1f25,'mpv'],[0xc0c8c4,'saloon'],[0x973e31,'hatch'],[0xe6e4de,'mpv'],[0x15181c,'taxi'],[0x304b69,'saloon'],[0x6d7479,'hatch'],
+  [0xe9ebea,'hatch'],[0x15181c,'taxi'],[0x1b1f25,'mpv'],[0xc0c8c4,'saloon'],[0x973e31,'hatch'],[0xe6e4de,'mpv'],[0x15181c,'taxi'],[0x304b69,'electric'],[0x6d7479,'hatch'],
 ]
 function shadows(person:Person,enabled:boolean) {
   person.root.children[0].castShadow=enabled

@@ -1,16 +1,16 @@
 /** The street's cars, cut from one modelled body: aiSim Archer, an invented
  * make from the ASAM OpenMATERIAL 3D examples (MPL-2.0). tools/cars/sedan.py
  * prepares it. The people carrier and the
- * small tall hatchback are our own drawings, tools/cars/van.py. The rig, doors, damage and physics stay those of chassis.ts. */
+ * small tall hatchback and the three-box saloon are our own drawings, tools/cars/van.py. The rig, doors, damage and physics stay those of chassis.ts. */
 import {BufferGeometry,Color,DataTexture,Float32BufferAttribute,Uint16BufferAttribute} from 'three'
 import {chrome,rubber,shell,signs,trim,rail,twoDoors,type Chassis} from './chassis.ts'
 import {lettering,registration,type CarStyle} from './car-styles.ts'
 import {Surface,type Point} from './mesh.ts'
 
 type Piece={part:'body'|'door'|'doorl'|'wheel';kind:string;p:Float32Array;n:Float32Array;index:Uint16Array}
-let pack:Piece[][]|undefined,vans:Piece[][]|undefined,hatches:Piece[][]|undefined
+let pack:Piece[][]|undefined,vans:Piece[][]|undefined,hatches:Piece[][]|undefined,saloons:Piece[][]|undefined
 /** A body drawn for this style alone, which needs no reshaping. */
-const ownBody=(style:CarStyle)=>style==='mpv'?vans:style==='hatch'?hatches:undefined
+const ownBody=(style:CarStyle)=>style==='mpv'?vans:style==='hatch'?hatches:style==='saloon'||style==='taxi'?saloons:undefined
 const packOf=(style:CarStyle)=>ownBody(style)||pack!
 export const sedanReady=()=>!!pack
 export const vanReady=()=>!!vans
@@ -27,6 +27,11 @@ export function readHatch(data:ArrayBuffer){
   plates.clear()
   return hatches=unpack(data)
 }
+/** An everyday three-box saloon, also the city's taxi. Arrow-shaped cars stay, as the 'electric' few. */
+export function readSaloon(data:ArrayBuffer){
+  plates.clear()
+  return saloons=unpack(data)
+}
 function unpack(data:ArrayBuffer){
   const size=new DataView(data).getUint32(0,true)
   const head=JSON.parse(new TextDecoder().decode(new Uint8Array(data,4,size))) as Record<string,[number,number,number,number]>[]
@@ -40,7 +45,7 @@ function unpack(data:ArrayBuffer){
 /** Without the file the cars built from code take over, so a failed download never stops a game. */
 export async function loadSedan(){
   if(pack)return
-  await Promise.all(([['sedan',readSedan],['van',readVan],['hatch',readHatch]] as const).map(async ([name,read])=>{
+  await Promise.all(([['sedan',readSedan],['van',readVan],['hatch',readHatch],['saloon',readSaloon]] as const).map(async ([name,read])=>{
     try{const r=await fetch('./assets/'+name+'.bin');if(r.ok)read(await r.arrayBuffer())}catch{/* see above */}
   }))
 }
@@ -70,7 +75,7 @@ const bodies={saloon:{belt:.93,line:[[-1.98,.99],[-1.24,1.35],[-1.05,1.43],[-.87
   mpv:{belt:.93,line:[[-2.03,1.0],[-1.93,1.35],[-1.8,1.56],[-1.5,1.6],[-.5,1.63],[.06,1.6],[.25,1.57],[1.15,.95]]}} as const
 export function reshape(style:CarStyle,[x,y,z]:Point):Point{
   if(ownBody(style))return [x,y,z]
-  const b=bodies[style==='taxi'?'saloon':style]
+  const b=bodies[style==='taxi'||style==='electric'?'saloon':style]
   if(y<=b.belt||z>1.15||z<-2.03)return [x,y,z]
   const from=Math.max(.05,line(roof,z)-b.belt),gain=Math.max(1,(line(b.line,z)-b.belt)/from)
   return [x,b.belt+(y-b.belt)*gain,z]
@@ -182,10 +187,10 @@ export function sedan(level:Level,rig:Chassis,paint:number,style:CarStyle,blank=
   const at=body.surface(tags)
   body.mounted=at
   if(style==='taxi'){
-    const box=new Surface(),sign=new Surface()
-    shell(box,chrome,[0,1.492,-.36],[.62,.04,.2],.012);body.surface(box)
-    shell(sign,0xd9c98f,[0,1.569,-.36],[.58,.13,.15],.02)
-    for(const end of signs)lettering(sign,'TAXI',0x14100a,[0,1.569,-.36+end*.079],end,.112,.078,.0085)
+    const box=new Surface(),sign=new Surface(),low=ownBody(style)?.018:0
+    shell(box,chrome,[0,1.492-low,-.36],[.62,.04,.2],.012);body.surface(box)
+    shell(sign,0xd9c98f,[0,1.569-low,-.36],[.58,.13,.15],.02)
+    for(const end of signs)lettering(sign,'TAXI',0x14100a,[0,1.569-low,-.36+end*.079],end,.112,.078,.0085)
     lamps.surface(sign,0)
   }
   return {body:body.geometry(),windows:glass.geometry(),lamps:lamps.geometry()}

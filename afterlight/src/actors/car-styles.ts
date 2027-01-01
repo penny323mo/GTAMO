@@ -1,6 +1,6 @@
 import type {Surface,Point} from './mesh.ts'
 
-export type CarStyle='saloon'|'hatch'|'mpv'|'taxi'
+export type CarStyle='saloon'|'hatch'|'mpv'|'taxi'|'electric'
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t,clamp=(v:number)=>Math.max(0,Math.min(1,v))
 /** Where the tailgate stands at the waistline and at the roof, and how much taller the cabin is. */
 const bodies={hatch:{waist:-1.93,roof:-1.5,rise:.07},mpv:{waist:-2.02,roof:-1.86,rise:.27}}
@@ -28,7 +28,7 @@ const glyph:Record<string,string>={
 const letters='ABCDMNPRSTXY'
 /** An invented registration in the local pattern, two letters and four figures. */
 export function registration(paint:number,style:CarStyle){
-  let h=(paint^0x5f3a91)+{saloon:0,hatch:7919,mpv:15373,taxi:28657}[style]
+  let h=(paint^0x5f3a91)+{saloon:0,hatch:7919,mpv:15373,taxi:28657,electric:39119}[style]
   const next=(n:number)=>{h=Math.imul(h^h>>>15,0x2c1b3c6d)+0x9e3779b9|0;return (h>>>0)%n}
   const d=()=>String(next(10))
   return (next(3)?'M':'A')+letters[next(letters.length)]+'-'+d()+d()+'-'+d()+d()

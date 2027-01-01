@@ -1,9 +1,10 @@
 """A people-and-parcels van and a small tall hatchback of no particular make, drawn here from curves. No outside model is used.
 python3 tools/cars/van.py -- public/assets/van.bin
 python3 tools/cars/van.py hatch -- public/assets/hatch.bin
+python3 tools/cars/van.py saloon -- public/assets/saloon.bin
 Same file layout, axes and door hinge as sedan.py: x left, y up, z forward, metres."""
 import sys,json,struct,math
-out=sys.argv[-1];HATCH='hatch' in sys.argv[1:-1]
+out=sys.argv[-1];SAL='saloon' in sys.argv[1:-1];HATCH=SAL or 'hatch' in sys.argv[1:-1]
 def curve(rows):
     """Smooth curve through the rows that never overshoots them."""
     xs=[r[0] for r in rows];ys=[r[1] for r in rows];n=len(xs)
@@ -15,7 +16,14 @@ def curve(rows):
         i=next(i for i in range(n-1) if x<=xs[i+1]);h=xs[i+1]-xs[i];t=(x-xs[i])/h
         return ys[i]*(1+2*t)*(1-t)**2+h*m[i]*t*(1-t)**2+ys[i+1]*t*t*(3-2*t)+h*m[i+1]*t*t*(t-1)
     return f
-if HATCH:
+if SAL:
+    # Three boxes: bonnet, cabin, boot.
+    REAR,NOSE=-2.14,2.24
+    top=curve([(-2.14,.99),(-1.95,1.03),(-1.66,1.055),(-1.5,1.085),(-1.2,1.235),(-.88,1.385),(-.5,1.45),(0,1.465),(.3,1.44),(.62,1.315),(1.0,1.115),(1.16,1.045),(1.6,1.0),(1.95,.935),(2.24,.85)])
+    drop=curve([(-2.14,.06),(-1.5,.065),(-1.0,.115),(-.3,.13),(.3,.125),(.8,.09),(1.2,.06),(2.24,.085)])
+    wide=curve([(-2.14,.80),(-1.6,.852),(-.6,.866),(.9,.866),(1.5,.86),(1.85,.835),(2.24,.745)])
+    BELT,HIGH,TURN=.94,1.32,.97
+elif HATCH:
     REAR,NOSE=-2.0,2.17
     top=curve([(-2.0,1.475),(-1.8,1.515),(-1.3,1.57),(-.5,1.60),(.08,1.585),(.36,1.53),(.7,1.36),(1.05,1.13),(1.22,1.065),(1.6,1.02),(1.92,.955),(2.17,.85)])
     drop=curve([(-2.0,.13),(.1,.13),(.8,.09),(1.3,.065),(2.17,.085)])
@@ -37,7 +45,7 @@ def level(z,a):
 RELIEF=True
 def girth(y,a):
     f=1-.055*max(0,(.52-y)/.24)**1.7-.02*max(0,(y-.78)/.3)**2*(y<TURN)
-    if y>=TURN:f-=.02+.13*((y-TURN)/.72)**1.35
+    if y>=TURN:f-=.02+(.34 if SAL else .13)*((y-TURN)/.72)**1.35
     # A line pressed along the side below the windows, and a hollow under it that holds shade.
     if RELIEF and y<TURN:f+=.010*max(0,1-abs(y-.84)/.07)-.022*max(0,1-abs(y-.64)/.17)**2*(3-2*max(0,1-abs(y-.64)/.17))
     return f
@@ -59,14 +67,14 @@ def normal(z,a,face=1):
     n=(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]);l=math.sqrt(sum(q*q for q in n)) or 1
     s=1 if n[0]*p[0]+n[1]*(p[1]-.8)>0 else -1
     return (face*s*n[0]/l,s*n[1]/l,s*n[2]/l)
-DOOR=(-.372,.857,.36,1.41 if HATCH else 1.70)
-WIN=(-.29,.80,1.02,1.40) if HATCH else (-.29,.80,1.10,1.69)
+DOOR=(-.372,.857,.36,1.29 if SAL else 1.41 if HATCH else 1.70)
+WIN=(-.29,.80,.985,1.28) if SAL else (-.29,.80,1.02,1.40) if HATCH else (-.29,.80,1.10,1.69)
 # The windscreen from its head to its foot, and the front of its black band.
-HEAD,FOOT,BAND=(.28,1.06,1.16) if HATCH else (.62,1.34,1.45)
+HEAD,FOOT,BAND=(.34,1.07,1.15) if SAL else (.28,1.06,1.16) if HATCH else (.62,1.34,1.45)
 def lean(p,n):
     """The hatchback's tail rakes forward above the waist."""
     k=min(1,max(0,(-1.35-p[2])/.5))*max(0,p[1]-1.0)
-    if not HATCH or not k:return p,n
+    if SAL or not HATCH or not k:return p,n
     m=(n[0],n[1]+.55*max(0,-n[2]),n[2]);l=math.sqrt(sum(v*v for v in m)) or 1
     return (p[0],p[1],p[2]+.62*k),tuple(v/l for v in m)
 def BOW(x,lod):return .025*max(0,1-(x/.74)**2) if HATCH and lod<2 else 0
@@ -195,13 +203,14 @@ for lod in(0,1,2):
         patch(side+':glass',WIN[0],WIN[1],WIN[2],WIN[3],-.006,face)
         frame(side+':trim',WIN[0],WIN[1],WIN[2],WIN[3],.022,.003,face)
         # Dark privacy glass behind the front doors, in its own rubber.
-        for z0,z1 in((-1.15,-.47),(-1.72,-1.25)) if HATCH else((-1.27,-.47),(-2.06,-1.37)):
-            lo,hi=(1.02,1.40) if HATCH else (1.11,1.67)
+        for z0,z1 in((-1.12,-.47),) if SAL else((-1.15,-.47),(-1.72,-1.25)) if HATCH else((-1.27,-.47),(-2.06,-1.37)):
+            lo,hi=(.985,1.28) if SAL else (1.02,1.40) if HATCH else (1.11,1.67)
             patch('body:trim',z0-.03,z1+.03,lo-.03,hi+.03,.003,face,cut=.09);patch('body:glass',z0,z1,lo,hi,.007,face,cut=.09)
         if lod<2:
             for z in(DOOR[0],DOOR[1]):patch('body:trim',z-.004,z+.004,DOOR[2] if z<0 else .70,DOOR[3] if z<0 else DOOR[3]-.1,.0012,face,1)
             patch('body:trim',DOOR[0],DOOR[1]-.1,DOOR[2]-.004,DOOR[2]+.004,.0012,face,0,1)
-            if HATCH:
+            if SAL:patch('body:trim',-1.184,-1.176,.74,1.27,.0012,face,1)
+            elif HATCH:
                 patch('body:trim',-1.204,-1.196,.80,1.44,.0012,face,1)
                 # Roof rails: one bar that follows the roof and dips to meet it at both ends.
                 rail=[-1.72,-1.66]+[-1.66+1.6*i/6 for i in range(1,7)]+[0.0]
@@ -214,15 +223,16 @@ for lod in(0,1,2):
             else:
                 patch('body:trim',-1.324,-1.316,.86,1.72,.0012,face,1);patch('body:trim',-2.12,-1.32,.955,.972,.002,face,0,1)
                 patch('body:trim',-1.32,-.38,1.722,1.73,.0012,face,0,1)
-            grip=.90 if HATCH else .965;box(side+':trim',face*(point(-.26,.97)[0]+.012),grip,-.27,.028,.03,.15,.012)
+            grip=.865 if SAL else .90 if HATCH else .965;box(side+':trim',face*(point(-.26,.97)[0]+.012),grip,-.27,.028,.03,.15,.012)
             box('body:trim',face*(point(-.46,.97)[0]+.012),grip,-.49,.028,.03,.13,.012)
-        if HATCH:patch('body:trim',-.90,.93,.28,.43,.008,face,0,1);patch(side+':chrome',-.36,.84,.985,1.0,.006,face,0,1);patch('body:chrome',-1.72,-.38,.985,1.0,.006,face,0,1)
+        if SAL:patch('body:trim',-.92,.95,.28,.325,.006,face,0,1);patch(side+':chrome',-.36,.84,.952,.964,.006,face,0,1);patch('body:chrome',-1.2,-.38,.952,.964,.006,face,0,1)
+        elif HATCH:patch('body:trim',-.90,.93,.28,.43,.008,face,0,1);patch(side+':chrome',-.36,.84,.985,1.0,.006,face,0,1);patch('body:chrome',-1.72,-.38,.985,1.0,.006,face,0,1)
         else:
             patch('body:trim',-1.90+.0,-1.69,.52,.60,.012,face,0,1);patch('body:trim',-.93,-.38,.52,.60,.012,face,0,1)
             patch(side+':trim',-.365,.85,.52,.60,.012,face,0,1);patch('body:trim',1.74,2.2,.42,.50,.01,face,0,1)
             patch('body:trim',-.93,.96,.28,.355,.006,face,0,1)
         # Mirrors on short arms.
-        MY=1.08 if HATCH else 1.17;box(side+':trim',face*.93,MY-.05,.76,.12,.035,.05,.012);
+        MY=1.045 if SAL else 1.08 if HATCH else 1.17;box(side+':trim',face*.93,MY-.05,.76,.12,.035,.05,.012);
         # A rounded shell, its open end to the rear with the glass just inside.
         m,k=[(20,5),(12,3),(6,1)][lod];hx,hy,deep=.076,.104,.105
         def shell(i,j):
@@ -237,7 +247,7 @@ for lod in(0,1,2):
             quad(side+':trim',rim(i,1,.722),rim(i+1,1,.722),rim(i+1,.9,.728),rim(i,.9,.728))
             put(side+':chrome',[(rim(i,.9,.728),rim(i+1,.9,.728),((face*1.0,MY,.728),(0,0,-1)))] if face<0 else [(rim(i+1,.9,.728),rim(i,.9,.728),((face*1.0,MY,.728),(0,0,-1)))])
         # Arch lips and wells.
-        LIP=.07 if HATCH else .042
+        LIP=.016 if SAL else .07 if HATCH else .042
         for cz in(1.35,-1.304):
             m=[20,6,5][lod];arc=[]
             for i in range(m+1):
@@ -263,16 +273,34 @@ for lod in(0,1,2):
                     return ((p[0]+q[0]*off,p[1]+q[1]*off,REAR-.13*.6*math.sin(w)+q[2]*off),q)
                 for k in range(m):
                     u,v=t0+(t1-t0)*k/m,t0+(t1-t0)*(k+1)/m;quad(key,c(u,a0),c(v,a0),c(v,a1),c(u,a1))
-            patch('body:trim',REAR,REAR+.26,.80,1.0,.004,face);patch('body:garnet',REAR,REAR+.24,.865,.99,.009,face);patch('body:amber',REAR,REAR+.16,.815,.855,.009,face)
-            corner('body:trim',.80,1.0,.004);corner('body:garnet',.865,.99,.009);corner('body:amber',.815,.855,.009)
-            patch('body:rear',REAR,REAR+.22,.962,.980,.013,face,0,1);corner('body:rear',.962,.980,.013)
+            if SAL:
+                # A wide lamp that turns the corner: red, a white reversing window, amber at the outer end.
+                patch('body:trim',REAR,REAR+.20,.735,.905,.004,face);patch('body:garnet',REAR,REAR+.185,.75,.892,.009,face)
+                corner('body:trim',.735,.905,.004);corner('body:garnet',.75,.892,.009);corner('body:rear',.80,.84,.013,.25,1)
+            else:patch('body:trim',REAR,REAR+.26,.80,1.0,.004,face);patch('body:garnet',REAR,REAR+.24,.865,.99,.009,face);patch('body:amber',REAR,REAR+.16,.815,.855,.009,face);corner('body:trim',.80,1.0,.004);corner('body:garnet',.865,.99,.009);corner('body:amber',.815,.855,.009);patch('body:rear',REAR,REAR+.22,.962,.980,.013,face,0,1);corner('body:rear',.962,.980,.013)
         else:
             patch('body:trim',REAR+.0,REAR+.10,.84,1.34,.004,face,1);patch('body:garnet',REAR,REAR+.085,1.0,1.32,.009,face,1);patch('body:amber',REAR,REAR+.085,.86,.985,.009,face,1)
         def nose(key,x0,x1,y0,y1,z,lift=0):
             f=(0,0,1);quad(key,((face*x0,y0,z),f),((face*x1,y0+lift,z),f),((face*x1,y1+lift,z),f),((face*x0,y1,z),f))
-        patch('body:trim',NOSE-.25,NOSE,.665,.86,.003,face);patch('body:cover',NOSE-.23,NOSE,.68,.845,.0075,face)
+        if SAL:patch('body:trim',NOSE-.19,NOSE,.685,.85,.003,face);patch('body:reflector',NOSE-.175,NOSE,.70,.838,.006,face);patch('body:front',NOSE-.15,NOSE,.806,.824,.010,face,0,1)
+        else:patch('body:trim',NOSE-.25,NOSE,.665,.86,.003,face);patch('body:cover',NOSE-.23,NOSE,.68,.845,.0075,face)
+        if SAL:
+            # The same lamp carried round the corner of the nose.
+            def turn(key,a0,a1,off,t0=0,t1=1):
+                m=[5,3,1][lod]
+                def c(t,a):
+                    w=math.pi/2*t;p=point(NOSE,a,.13*(1-math.cos(w)),face);q=normal(NOSE,a,face)
+                    q=(q[0]*math.cos(w),q[1]*math.cos(w),math.sin(w));l=math.sqrt(sum(v*v for v in q));q=tuple(v/l for v in q)
+                    return ((p[0]+q[0]*off,p[1]+q[1]*off,NOSE+.13*.55*math.sin(w)+q[2]*off),q)
+                for k in range(m):
+                    u,v=t0+(t1-t0)*k/m,t0+(t1-t0)*(k+1)/m;quad(key,c(u,a0),c(v,a0),c(v,a1),c(u,a1))
+            turn('body:trim',.685,.85,.003);turn('body:reflector',.70,.838,.006);turn('body:amber',.70,.735,.0085,0,.55);turn('body:front',.806,.824,.010)
         sweep=lambda key,pts,e:quad(key,*[((face*x,y,front+e),(0,0,1)) for x,y in pts])
-        if HATCH:
+        if SAL:
+            E=.637;sweep('body:trim',[(.385,.678),(E,.665),(E,.7787),(.40,.775)],.003);sweep('body:reflector',[(.405,.686),(E,.675),(E,.7704),(.415,.767)],.006)
+            sweep('body:front',[(.42,.748),(E,.748),(E,.7608),(.42,.7608)],.010);sweep('body:front',[(.47,.69),(.56,.686),(.56,.74),(.47,.74)],.010)
+            sweep('body:trim',[(.50,.44),(.63,.45),(.63,.55),(.50,.54)],.0045);sweep('body:front',[(.535,.465),(.59,.465),(.59,.52),(.535,.52)],.010)
+        elif HATCH:
             # Narrow lamps above, round ones low in the bumper.
             sweep('body:trim',[(.36,.70),(.665,.675),(.665,.785),(.40,.775)],.003);sweep('body:reflector',[(.39,.709),(.655,.688),(.655,.775),(.415,.766)],.006)
             sweep('body:front',[(.40,.712),(.655,.692),(.655,.712),(.404,.731)],.010);sweep('body:front',[(.50,.735),(.60,.728),(.60,.764),(.51,.762)],.010)
@@ -289,9 +317,14 @@ for lod in(0,1,2):
                 m=[5,3,1][lod]
                 def c(t,y):q=face*(x0+(x1-x0)*t);return ((q,y,back-e-BOW(q,lod)),bowed(q,lod))
                 for k in range(m):quad(key,c(k/m,y0),c((k+1)/m,y0),c((k+1)/m,y1),c(k/m,y1))
-            strip('body:trim',.38,E,.80,1.0,.004);strip('body:garnet',.395,E,.865,.99,.009);strip('body:amber',.56,E,.815,.855,.009);strip('body:reflector',.395,.55,.815,.855,.009)
-            strip('body:rear',.41,E,.962,.980,.013);strip('body:rear',.41,.43,.882,.962,.013)
-            if lod<2:
+            if SAL:
+                at=lambda a:.62+(level(REAR,a)-.62)*(1-.13/.85);E=.68
+                strip('body:trim',.36,E,at(.735),at(.905),.004);strip('body:garnet',.50,E,at(.75),at(.892),.009);strip('body:rear',.515,E,at(.80),at(.84),.013)
+                strip('body:reflector',.375,.492,at(.80),at(.892),.009);strip('body:amber',.375,.492,at(.75),at(.795),.009)
+            else:
+              strip('body:trim',.38,E,.80,1.0,.004);strip('body:garnet',.395,E,.865,.99,.009);strip('body:amber',.56,E,.815,.855,.009);strip('body:reflector',.395,.55,.815,.855,.009)
+              strip('body:rear',.41,E,.962,.980,.013);strip('body:rear',.41,.43,.882,.962,.013)
+              if lod<2:
                 for x in(.50,.58,.66):strip('body:rear',x,x+.045,.895,.935,.012)
             # Reflector low in the bumper.
             strip('body:trim',.50,.70,.445,.50,.004);strip('body:garnet',.515,.685,.455,.49,.009)
@@ -331,7 +364,27 @@ for lod in(0,1,2):
             quad('body:trim',c(p,out,y0+.018,0),c(q,out,y0+.018,0),c(q,out,y1-.018,.1),c(p,out,y1-.018,.1))
             quad('body:trim',c(p,out,y1-.018,.5),c(q,out,y1-.018,.5),c(q,-.02,y1,.99),c(p,-.02,y1,.99))
     # Front: grille with bars, bumper. Back: window, tailgate seam, bumper.
-    if HATCH:
+    if SAL:
+        # A wider grille with chrome bars, painted bumpers and a low dark intake.
+        plane('body:trim',1,-.36,.36,.675,.765,.004,(-.39,.39));plane('body:trim',1,-.50,.50,.42,.53,.004,(-.46,.46))
+        if lod<2:
+            for y in(.69,.716,.742):box('body:chrome',0,y,front+.008,.70+(y-.69)*.9,.009,.012,.003)
+            box('body:chrome',0,.722,front+.015,.10,.055,.014,.014)
+            for y in(.455,.49):box('body:trim',0,y,front+.008,.92,.01,.014,.003)
+            plane('body:trim',-1,-.64,.64,.655,.662,.002)
+            for x in(-.345,.338):plane('body:trim',-1,x,x+.007,.662,.90,.002)
+            plane('body:trim',-1,-.34,.34,.48,.625,.004,(-.31,.31));box('body:chrome',0,.648,back-.014-BOW(0,lod),.58,.026,.022,.008)
+            box('body:chrome',0,.80,back-.01-BOW(0,lod),.10,.05,.014,.014)
+            # Fuel flap.
+            for q in((-1.72,-1.713,.70,.85),(-1.56,-1.553,.70,.85)):patch('body:trim',*q,.0015,1,1)
+            patch('body:trim',-1.72,-1.553,.70,.707,.0015,1,0,1);patch('body:trim',-1.72,-1.553,.843,.85,.0015,1,0,1)
+        bumper(1,.255,.335,.03,.25);bumper(-1,.26,.345,.03,.18)
+        box('body:trim',0,.36,front+.036,.46,.10,.02,.006);box('body:trim',0,.55,back-.012-BOW(0,lod),.46,.13,.03,.006)
+        # The rear screen lies on the skin: a black surround and dark glass, with the boot's shut line behind it.
+        for face in(1,-1):
+            patch('body:trim',-1.50,-.96,HIGH+.26,HIGH+1,.003,face);patch('body:glass',-1.455,-.995,HIGH+.31,HIGH+1,.008,face)
+            if lod<2:patch('body:trim',-1.60,-1.592,HIGH+.05,HIGH+1,.002,face,1)
+    elif HATCH:
         plane('body:trim',1,-.36,.36,.715,.765,.004,(-.39,.39));plane('body:trim',1,-.34,.34,.44,.64,.004,(-.42,.42))
         if lod<2:
             box('body:chrome',0,.708,front+.006,.72,.01,.012,.003);box('body:chrome',0,.74,front+.012,.10,.045,.014,.012)
@@ -366,16 +419,16 @@ for lod in(0,1,2):
         patch('body:trim',HEAD-.035,HEAD+.02,HIGH+.27,HIGH+1,.002,face,1);patch('body:trim',FOOT-.04,BAND,HIGH+.27,HIGH+1,.002,face,1)
         if lod<2:patch('body:trim',BAND+.07,BAND+.078,HIGH+.05,HIGH+1,.001,face,1)
     # Cabin: floor, bulkhead, dash, seats, lining. Nothing behind the seats is ever seen.
-    k='body:cabin';up=(0,1,0);CEIL=1.515 if HATCH else 1.79
+    k='body:cabin';up=(0,1,0);CEIL=1.35 if SAL else 1.515 if HATCH else 1.79
     quad(k,((-.80,.40,-.5),up),((.80,.40,-.5),up),((.80,.40,1.3),up),((-.80,.40,1.3),up))
-    quad(k,*[((x,y,-.46),(0,0,1)) for x,y in((-.82,.38),(.82,.38),(.62 if HATCH else .70,CEIL+.05),(-.62 if HATCH else -.70,CEIL+.05))])
-    w,b,g=(.60,CEIL-.02,.24) if HATCH else (.66,1.72,.55);o=(0,-1,0);quad(k,((-(w+.02),CEIL,-.46),o),((w+.02,CEIL,-.46),o),((w,b,g),o),((-w,b,g),o))
-    box(k,0,.82 if HATCH else .86,1.0 if HATCH else 1.12,1.60,.34,.52,.08)
+    quad(k,*[((x,y,-.46),(0,0,1)) for x,y in((-.82,.38),(.82,.38),(.52 if SAL else .62 if HATCH else .70,CEIL+.05),(-.52 if SAL else -.62 if HATCH else -.70,CEIL+.05))])
+    w,b,g=(.54,CEIL-.02,.28) if SAL else (.60,CEIL-.02,.24) if HATCH else (.66,1.72,.55);o=(0,-1,0);quad(k,((-(w+.02),CEIL,-.46),o),((w+.02,CEIL,-.46),o),((w,b,g),o),((-w,b,g),o))
+    box(k,0,.79 if SAL else .82 if HATCH else .86,1.0 if HATCH else 1.12,1.60,.34,.52,.08)
     for face in(1,-1):
         o=(-face,0,0);side='doorl' if face>0 else 'door'
         quad(side+':cabin',((face*.80,.40,-.36),o),((face*.80,.40,.85),o),((face*.80,WIN[2]-.03,.85),o),((face*.80,WIN[2]-.03,-.36),o))
     if lod<2:
-        for x in(-.394,.394):box(k,x,.60,.14,.50,.16,.50,.05);box(k,x,.98,-.16,.48,.66,.13,.05);box(k,x,1.35 if HATCH else 1.40,-.17,.26,.18,.10,.04)
+        for x in(-.394,.394):box(k,x,.60,.14,.50,.16,.50,.05);box(k,x,.92 if SAL else .98,-.16,.48,.54 if SAL else .66,.13,.05);box(k,x,1.235 if SAL else 1.35 if HATCH else 1.40,-.17,.26,.18,.10,.04)
     quad('body:trim',*[((x,.285,z),(0,-1,0)) for x,z in((-.5,-2.2),(.5,-2.2),(.5,2.2),(-.5,2.2))])
     # Wheel: tyre and a plain pressed steel disc with ten holes.
     m=[28,16,9][lod];r=.353

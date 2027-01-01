@@ -29,14 +29,20 @@ export function lacquer(m:MeshStandardMaterial,strength=1){
   if(!t||!mirror.map||typeof document==='undefined')return false
   const level=t.uniform(1).onRenderUpdate(()=>mirror.level)
   const away=t.normalView.dot(t.positionViewDirection).clamp(0,1).oneMinus()
-  const varnish=away.pow(4).mul(.55).add(.075),painted=t.smoothstep(.5,.36,t.materialRoughness).mul(strength)
+  const varnish=away.pow(4).mul(.5).add(.05),painted=t.smoothstep(.5,.36,t.materialRoughness).mul(strength)
   // A picture stops at white, but open sky is several times brighter than a wall.
   const street=t.texture(mirror.map,t.equirectUV(t.reflectVector)).rgb.pow(1.35).mul(2.6)
   // Nothing bright is mirrored from below: the road under a car is in its own shade.
-  const low=t.smoothstep(.72,.16,t.positionWorld.y),dust=low.mul(painted).mul(.42)
+  const low=t.smoothstep(.72,.16,t.positionWorld.y),g=t.positionGeometry
+  // Road film: thrown up from the wheels in uneven drifts, thin lower down the doors,
+  // and a little settled on whatever lies flat. It is matt, so the varnish dies in it.
+  const drift=t.sin(g.z.mul(6.3).add(t.sin(g.y.mul(11)).mul(1.1))).mul(t.sin(g.z.mul(2.1).add(g.x.mul(3.7)))).mul(.5).add(.5)
+  const streak=t.sin(g.z.mul(47).add(t.sin(g.y.mul(3)).mul(2))).mul(t.sin(g.z.mul(29))).mul(.5).add(.5)
+  const spray=t.smoothstep(1.0,.22,t.positionWorld.y.add(drift.mul(.34))),flat=t.smoothstep(.72,.98,t.normalWorld.y)
+  const film=spray.mul(.33).add(flat.mul(drift.mul(.045).add(.025))).add(streak.mul(.05)).mul(painted).clamp(0,.6)
   Object.assign(m,{
-    colorNode:t.mix(t.materialColor.rgb.mul(t.vertexColor().rgb),t.vec3(.16,.145,.125),dust),
-    emissiveNode:t.materialEmissive.add(street.mul(varnish).mul(painted).mul(low.mul(.7).oneMinus()).mul(level)),
+    colorNode:t.mix(t.materialColor.rgb.mul(t.vertexColor().rgb),t.mix(t.vec3(.2,.185,.163),t.vec3(.115,.103,.09),low),film),
+    emissiveNode:t.materialEmissive.add(street.mul(varnish).mul(painted).mul(low.mul(.7).oneMinus()).mul(film.mul(1.5).oneMinus()).mul(level)),
   })
   m.vertexColors=false
   return true

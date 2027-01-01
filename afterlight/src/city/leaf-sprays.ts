@@ -25,14 +25,16 @@ export function sprayMap(tile=256){
     }
     const r=tile*.5
     // The twigs start off centre and reach mostly one way, or every spray reads as a flower.
-    // Three passes from the shaded back of the spray to its lit front.
+    // Three passes from the shaded back of the spray to its lit front. Light falls on whole
+    // twigs, here and there; a bright middle would make a rosette of every spray.
     for(let pass=0;pass<3;pass++)for(let t=0;t<21;t++){
-      const a=tau*(t+rng()*.8)/21,far=r*(pass===0?.8:pass===1?.66:.46)*(.72+rng()*.32)
+      const a=tau*(t+rng()*.8)/21,far=r*(pass===0?.84:pass===1?.86:.9)*(.6+rng()*.4),lit=.74+rng()*.46
+      if(pass===2&&rng()<.45)continue
       for(let m=0;m<11;m++){
         const d=far*(.05+m*.095),bend=a+(rng()-.5)*.42
         const down=Math.sin(bend),x=r+Math.cos(bend)*d*.92,y=r*.7+down*d*(down>0?1.42:.62),side=m===10?0:(m%2?1:-1)*(.5+rng()*.6)
         const length=tile*(.064+rng()*.034),fit=Math.max(0,r*.97-Math.hypot(x-r,y-r))
-        leaf(x,y,bend+side,Math.min(length,fit+6),tile*(.0145+rng()*.0085),[.5,.78,1.05][pass]!*(.82+rng()*.36),rng()**2*(pass===2?1:.6))
+        leaf(x,y,bend+side,Math.min(length,fit+6),tile*(.0145+rng()*.0085),[.46,.66,.84][pass]!*lit*(.84+rng()*.32),rng()**2*(pass===2?1:.6))
       }
     }
   }
@@ -54,7 +56,7 @@ export function sprays(boughs:readonly Bough[],close:boolean,seed:number){
   const point=(x:number,y:number,z:number,normal:V3,shade:number,u:number,v:number)=>{
     // Paler and yellower where the sky reaches, deep green underneath.
     const up=Math.max(0,Math.min(1,(y-low)/(high-low))),l=shade*(.64+.66*up)
-    tint.setRGB(l*(.93+.2*up),l*.93,l*(.84-.14*up))
+    tint.setRGB(l*(.9+.1*up),l*.93,l*(.84-.08*up))
     p.push(x,y,z);nn.push(...normal);c.push(tint.r,tint.g,tint.b);uv.push(u,v);return p.length/3-1
   }
   for(const [k,b] of boughs.entries()){
@@ -68,12 +70,12 @@ export function sprays(boughs:readonly Bough[],close:boolean,seed:number){
     for(let j=1;j<rows.length;j++)for(let i=0;i<sides;i++){const a=rows[j-1]![i]!,q=rows[j-1]![i+1]!,r=rows[j]![i]!,s=rows[j]![i+1]!;index.push(a,r,q,q,r,s)}
     // No two boughs stand in quite the same light, nor are their leaves of one age.
     const age=.84+.3*((k*.618+seed*.0137)%1)
-    const count=Math.round((close?21:9)*(w*d+w*h+h*d)/(b.minor?1.25:1.75))
+    const count=Math.round((close?19:8.5)*(w*d+w*h+h*d)/(b.minor?1.25:1.75))
     for(let i=0;i<count;i++){
       // Even over the bough by the golden angle, thinner below.
       const t=1-(i+.5)/count*1.72,ring=Math.sqrt(Math.max(0,1-t*t)),a=i*2.39996+k*1.7+rng()*.5,stray=i%5===2
-      const dir:V3=[Math.cos(a)*ring,t,Math.sin(a)*ring],out=stray?.98+rng()*.17:.68+rng()*.32
-      const cx=x+dir[0]*w*out,cy=y+dir[1]*h*out,cz=z+dir[2]*d*out
+      const dir:V3=[Math.cos(a)*ring,t,Math.sin(a)*ring],out=stray?.96+rng()*(t>.3?.06:.2):.62+rng()*.38,hang=stray&&t<.45?h*(.1+rng()*.34):0
+      const cx=x+dir[0]*w*out,cy=y+dir[1]*h*out-hang,cz=z+dir[2]*d*out
       // Where two boughs meet there is a dark cleft; that is what parts one from the next.
       let cleft=9;for(const [j,o] of boughs.entries())if(j!==k)cleft=Math.min(cleft,Math.hypot((cx-o.at[0])/o.size[0],(cy-o.at[1])/o.size[1],(cz-o.at[2])/o.size[2]))
       if(cleft<.66)continue
@@ -84,7 +86,7 @@ export function sprays(boughs:readonly Bough[],close:boolean,seed:number){
       const turn=rng()*tau,flat=Math.hypot(fx,fz)>.12
       let ux=flat?-fz:1,uy=0,uz=flat?fx:0;l=Math.hypot(ux,uz);ux/=l;uz/=l
       const vx=uy*fz-uz*fy,vy=uz*fx-ux*fz,vz=ux*fy-uy*fx,cs=Math.cos(turn),sn=Math.sin(turn)
-      const size=(close?.36:.56)*(.8+rng()*.5)*(b.minor?.9:1)*(stray?.72:1)
+      const size=(close?.36:.56)*(.7+rng()*.6)*(b.minor?.9:1)*(stray?.8:1)
       const ex:V3=[(ux*cs+vx*sn)*size,(uy*cs+vy*sn)*size,(uz*cs+vz*sn)*size],ey:V3=[(-ux*sn+vx*cs)*size,(-uy*sn+vy*cs)*size,(-uz*sn+vz*cs)*size]
       // Light the whole crown as one soft mass with a little of each bough in it.
       const gx=(cx-mx)*.55+dir[0]*.75+fx*.35,gy=(cy-(low+(high-low)*.35))*.6+dir[1]*.75+fy*.35+.25,gz=(cz-mz)*.55+dir[2]*.75+fz*.35
