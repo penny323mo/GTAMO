@@ -59,7 +59,7 @@ export class Snacks{
     }
     const at={x:next.x-Math.sin(next.yaw)*1.25,z:next.z-Math.cos(next.yaw)*1.25},y=this.counter.floor(at.x,at.z)
     if(!this.counter.room(at.x,y,at.z)){this.shut.set(this.key(next),this.time+60);return}
-    const who=new Actor(33_000_000_000+this.serial++,Math.abs(next.seed)%9,{...at,y,yaw:next.yaw},this.counter.room)
+    const who=new Actor(36_000_000_000+this.serial++,Math.abs(next.seed)%9,{...at,y,yaw:next.yaw},this.counter.room)
     who.figure=sellers[Math.abs(Math.round(next.seed/4))%sellers.length]!
     sim.actors.push(who);this.manned.push({seller:who,cart:next})
   }

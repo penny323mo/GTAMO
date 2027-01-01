@@ -77,6 +77,7 @@ const loggia:Front={pitch:4.9,end:.35,storeys:[{h:.8},{h:4.2,open:arched(4.3,3.7
 const aisle:Front={pitch:4.1,end:.9,storeys:[{h:5.6,open:arched(1.4,2.7,1.3,'glass',{ring:0xd8b877,tint:0x4a3a33})}],pilasters:0xf1ecdc,crown:'balustrade'}
 const facade:Front={pitch:4.7,end:1,storeys:[{h:5.6,open:arched(1.9,3.9,.1,'door',{ring:0xd8b877,tint:0x5e2a22})}],pilasters:0xf1ecdc,crown:'balustrade'}
 const shore=(name:string,built:'cottage'|'veranda',near:Point):Landmark=>({name,wall:mint,trim:0xeef0e6,stone:0xa9a391,eave:5,built,front:cottage,special:[{near,front:built==='cottage'?{...cottage,gable:{h:2}}:loggia}]})
+export const temple=(name:string)=>shrine(name)
 const shrine=(name:string,near?:Point):Landmark=>({name,wall:0x86877f,trim:0xb9b4a6,stone:0x8f8b82,eave:4.4,built:'shrine',front:{pitch:99,storeys:[{h:4.4}],crown:'plain'},special:near?[{near,front:cottage}]:undefined})
 function school(text?:string):Front{
   const row={h:3.5,band:0xc59480,open:{shape:'rect' as const,w:1.15,h:1.35,sill:1.35,fill:'glass' as const,deep:.16,frame:0xe9e2d4,tint:0x3c4a50}}
@@ -198,6 +199,8 @@ export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [331666100,{name:'嘉模聖母堂',wall:cream,trim:0xf1ecdc,stone:0xb5ad9a,eave:5.6,built:'carmo',front:aisle,special:[{near:[-879.2,3911.5],front:facade}]}],
   [653294898,{name:'民事登記局氹仔婚禮室',wall:0xe9dcae,trim:0xf1ecdc,stone:0xcfcabb,eave:4.5,built:'colonnade',front:{pitch:3.1,end:.8,storeys:[{h:4.5,open:square(1.15,2.5,.9,'shutter',{frame:white,tint:0x2f4038})}],crown:'plain'},special:[{near:[-859,3900.9],front:cottage}]}],
   [1279798976,{name:'嘉模前地涼亭',wall:0x2f5d4a,trim:0x2b5243,stone:0x8d897e,eave:3.1,built:'kiosk',front:{pitch:3,end:.2,storeys:[{h:3.1,open:square(2.1,1.7,.95,'glass',{tint:0x8fa39a})}],crown:'plain'}}],
+  [1111251972,shrine('大雄寶殿',[405.5,-1627])],[1111251971,shrine('長壽殿',[420.5,-1635.5])],[1111251969,shrine('觀音殿',[436,-1643.5])],[1111251970,shrine('天后殿',[398.5,-1640])],[1111251968,shrine('祖師堂',[424,-1653])],[1323083729,shrine('地藏殿',[414,-1648])],[1323083730,shrine('關帝殿',[412,-1616])],
+  [1111251973,{name:'普濟禪院齋堂',wall:0xbdb9ad,trim:0x3f4642,stone:0x8f8b82,eave:6.6,built:'tiled',front:{pitch:3.6,end:.8,plinth:.8,crown:'eaves',storeys:[{h:3.5,open:square(1.1,1.4,1,'shutter',{tint:0x3d4f46})},{h:3.1,open:square(1,1.2,.9,'shutter',{tint:0x3d4f46})}]}}],[1111251974,{name:'普濟禪院廂房',wall:0xc9a63c,trim:0x3f4642,stone:0x8f8b82,eave:4.2,built:'tiled',front:{pitch:3.6,end:.8,plinth:.6,crown:'eaves',storeys:[{h:4.2,open:square(1.1,1.5,1.1,'shutter',{tint:0x3d4f46})}]}}],[241618691,{name:'澳門林則徐紀念館',wall:0xc9c5ba,trim:0x54594f,stone:0x9b978c,eave:7.2,built:'tiled',front:{pitch:3.4,end:1,plinth:1,crown:'eaves',storeys:[{h:3.8,open:square(1.5,1.7,1.1,'glass',{frame:0x6b231b})},{h:3.4,open:square(1.5,1.4,1,'glass',{frame:0x6b231b})}]}}],
   [206105309,shrine('北帝古廟',[-1228.4,3876.8])],[322228650,shrine('三婆廟')],[322228684,shrine('觀音堂')],[322228685,shrine('醫靈廟')],[542809864,shrine('天后宮')],[322228686,shrine('關帝廟')],
   [397915628,{name:'新中央酒店',wall:0x93d6b6,trim:0xe8f3e6,kind:18,front:bank,sign:'新中央'}],
 ])
@@ -254,7 +257,7 @@ export class Stone{
     const m=new Mesh(g,material);m.name=name;m.receiveShadow=true;return m
   }
 }
-const inks=['漁人碼頭','勵庭海景酒店','巴比倫娛樂場','萊斯酒店','SEMINÁRIO DE S. JOSÉ','聖','若','瑟','修','院','榮禄第','通奉第','鄭家大屋','市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟','THE VENETIAN','THE LONDONER　倫敦人','THE PARISIAN　巴黎人','STUDIO CITY　新濠影滙','GALAXY　澳門銀河','MORPHEUS','WYNN PALACE　永利皇宮','MGM 美獅美高梅','GRAND LISBOA PALACE　上葡京','柯邦迪前地（司打口）','聖瑪沙利羅學校','下環街市','PRAÇA DE PONTE E HORTA','花王堂前地','LARGO DE SANTO ANTÓNIO','白鴿巢前地','PRAÇA DE LUÍS DE CAMÕES','FUNDAÇÃO　ORIENTE','東方基金會','耶穌會紀念廣場','LARGO DA COMPANHIA DE JESUS']
+const inks=['漁人碼頭','勵庭海景酒店','巴比倫娛樂場','萊斯酒店','SEMINÁRIO DE S. JOSÉ','聖','若','瑟','修','院','榮禄第','通奉第','鄭家大屋','市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','蓮峯廟','觀音殿','關帝殿','天后殿','大雄寶殿','長壽殿','祖師堂','地藏殿','普濟禪院','天后宮','關帝廟','THE VENETIAN','THE LONDONER　倫敦人','THE PARISIAN　巴黎人','STUDIO CITY　新濠影滙','GALAXY　澳門銀河','MORPHEUS','WYNN PALACE　永利皇宮','MGM 美獅美高梅','GRAND LISBOA PALACE　上葡京','柯邦迪前地（司打口）','聖瑪沙利羅學校','下環街市','PRAÇA DE PONTE E HORTA','花王堂前地','LARGO DE SANTO ANTÓNIO','白鴿巢前地','PRAÇA DE LUÍS DE CAMÕES','FUNDAÇÃO　ORIENTE','東方基金會','耶穌會紀念廣場','LARGO DA COMPANHIA DE JESUS']
 const sheetW=1024,rowH=64
 function letter(){
   const c=document.createElement('canvas');c.width=sheetW;c.height=rowH*inks.length;const g=c.getContext('2d')!;g.clearRect(0,0,c.width,c.height)
@@ -492,10 +495,10 @@ export class OldTown{
     }
   }
   /** A tiled roof whose eaves turn up towards their ends. */
-  private tiles(u:number,y:number,w:number,d:number,h:number,hex:number,v=0,end=0xa9503f){
-    const s=this.stone,n=10,p=(i:number,j:number)=>{const k=2*i/n-1,up=.75*Math.abs(k)**5;return [u+k*w/2,y+(j===1?h+up*.5:up+(j===0||j===2?0:0)),v+(j===0?d/2:j===1?0:-d/2)] as const}
+  tiles(u:number,y:number,w:number,d:number,h:number,hex:number,v=0,end=0xa9503f){
+    const s=this.stone,n=2*Math.max(5,Math.round(w/1.1)),p=(i:number,j:number)=>{const k=2*i/n-1,up=.75*Math.abs(k)**5;return [u+k*w/2,y+(j===1?h+up*.5:up+(j===0||j===2?0:0)),v+(j===0?d/2:j===1?0:-d/2)] as const}
     for(let i=0;i<n;i++){
-      s.face([p(i,0),p(i+1,0),p(i+1,1),p(i,1)],i%2?hex:shade(hex,.9));s.face([p(i+1,2),p(i,2),p(i,1),p(i+1,1)],hex)
+      s.face([p(i,0),p(i+1,0),p(i+1,1),p(i,1)],i%2?hex:shade(hex,.8));s.face([p(i+1,2),p(i,2),p(i,1),p(i+1,1)],i%2?hex:shade(hex,.8))
       const a=p(i,0),b=p(i+1,0);s.face([[a[0],a[1]-.22,a[2]],[b[0],b[1]-.22,b[2]],b,a],0xc9a45c)
       const c=p(i,1),e=p(i+1,1);for(const q of [1,-1]){const f=[[c[0],c[1],q*.14+v],[e[0],e[1],q*.14+v],[e[0],e[1]+.38,q*.14+v],[c[0],c[1]+.38,q*.14+v]] as const;s.face(q>0?f:[...f].reverse(),0x3f6f62)}
     }
@@ -565,6 +568,11 @@ export class OldTown{
     const skirt=(r0:number,y0:number,r1:number,y1:number,hex:number)=>{for(let i=0;i<8;i++){const a=i*Math.PI/4+.39,b=a+Math.PI/4;this.stone.face([[r0*Math.sin(a),y0,r0*Math.cos(a)],[r0*Math.sin(b),y0,r0*Math.cos(b)],[r1*Math.sin(b),y1,r1*Math.cos(b)],[r1*Math.sin(a),y1,r1*Math.cos(a)]],i%2?hex:shade(hex,.9))}}
     skirt(R+1,y-.35,R+1,y-.15,0x24493a);skirt(R+1,y-.15,R*.62,y+.8,0x2f6b52);skirt(R*.62,y+.8,R*.62,y+1.3,0x3a7a60);skirt(R*.78,y+1.25,R*.3,y+2,0x2f6b52);skirt(R*.3,y+2,.12,y+3.1,0x2f6b52);skirt(.12,y+3.1,.03,y+4,0xb7a468)
   }
+  /** One such temple on ground laid out by hand, its front along the first edge. */
+  hall(ring:readonly Point[],spec:Landmark){
+    for(let i=1;i<ring.length;i++)this.wall(ring[i]!,ring[(i+1)%ring.length]!,spec,spec.front,i*7,0)
+    this.shrine(ring,{a:ring[0]!,b:ring[1]!},spec);this.roof(ring,spec.eave!+.02)
+  }
   /** Grey brick, a porch on two granite pillars, and tiled roofs one behind the other. */
   private shrine(ring:readonly Point[],e:{a:Point;b:Point},spec:Landmark){
     const l=this.frame(e.a,e.b),s=this.stone,y=4.4,w=Math.min(l,11),d=-1.5,{c,s:si,x,z}=s.f,stone=0xa8a395
@@ -572,6 +580,8 @@ export class OldTown{
     for(const k of [-1,1]){s.quad(k>0?w/2-.9:-l/2,0,k>0?l/2:-w/2+.9,y,0,spec.wall);s.face(k>0?[[w/2-.9,0,0],[w/2-.9,y,0],[w/2-.9,y,d],[w/2-.9,0,d]]:[[-w/2+.9,0,d],[-w/2+.9,y,d],[-w/2+.9,y,0],[-w/2+.9,0,0]],spec.wall)}
     s.quad(-w/2+.9,0,w/2-.9,y,d,shade(spec.wall,.92));s.face([[-w/2+.9,.32,0],[w/2-.9,.32,0],[w/2-.9,.32,d],[-w/2+.9,.32,d]],stone)
     s.box(0,0,w-1.8,.32,-.3,0,stone);for(let i=0;i<2;i++)s.box(0,0,3.4,.32-i*.16,.05+i*.34,.05+(i+1)*.34,stone,true)
+    // Courses of brick.
+    for(let j=0;j<12;j++)for(const [a,b,q] of [[-l/2,-w/2+.9,.006],[w/2-.9,l/2,.006],[-w/2+.9,w/2-.9,d+.006]] as const)s.quad(a,.7+j*.3,b,.725+j*.3,q,shade(spec.wall,1.14))
     s.box(0,.32,2.3,3,d,d+.14,stone);s.quad(-.8,.34,.8,3.05,d+.16,0x1f1713);for(const k of [-1,1]){s.quad(k*.62-.2,.34,k*.62+.2,3,d+.17,0x6b231b);s.box(k*1.75,.9,.42,2.2,d,d+.07,0xa82f25);s.box(k*2.05,.32,.34,y-.32,-.3,.04,stone,true);s.box(k*2.05,1.1,.2,2.3,.04,.07,0x3a2d22);s.box(k*3.2,1,.9,1.4,d,d+.06,0xb4322a)
       // A paper lantern under the eaves.
       for(let i=0;i<8;i++){const q=i*Math.PI/4,p=(i+1)*Math.PI/4,u=k*3.1,at=(r:number,t:number,h:number)=>[u+r*Math.sin(t),h,-.6+r*Math.cos(t)] as const;for(const [r0,h0,r1,h1,hex] of [[.16,2.7,.36,2.9,0xb33a2c],[.36,2.9,.36,3.3,0xe6ddc8],[.36,3.3,.16,3.5,0xb33a2c]] as const)s.face([at(r0,q,h0),at(r0,p,h0),at(r1,p,h1),at(r1,q,h1)],hex)}
@@ -580,7 +590,13 @@ export class OldTown{
     const n=Math.max(1,Math.round((depth-1)/7)),step=depth/n
     for(let i=0;i<n;i++){const v=-step*(i+.5);this.tiles(0,y+i*.35,l+.5,step+(i?0:.9),2,0x55605a,v+(i?0:.45),0x777a74)
       // Painted figures along the front ridge.
-      if(!i)for(let k=0;k<13;k++)s.box((k-6)*l/15,y+2.3,l/19,.42+.22*((k*5)%3),v+.35,v+.6,[0x4f7f73,0xb98d4a,0x8f4a38,0xc9c2ae][k%4]!,true)}
+      if(!i){
+        const q=v+.45,a=y+2.25,g=l*.4;s.box(0,a,g*2,.5,q-.12,q+.12,0x6c7a70,true);s.box(0,a+.5,g*2+.2,.08,q-.18,q+.18,0x3c5a50,true)
+        for(let k=0,m=Math.round(g*2/.42);k<m;k++){const x=-g+(k+.5)*g*2/m,h=.14+.07*((k*5)%4),hex=[0x54655c,0x7a6747,0x66463a,0x83806f][k%4]!;s.box(x,a+.08,.24,.34,q+.12,q+.16,hex);s.box(x,a+.58,.16,h,q-.07,q+.07,hex,true);s.box(x+.03,a+.58+h,.08,.1,q-.05,q+.05,hex,true)}
+        // A pearl between two fishes, their tails in the air.
+        s.box(0,a+.58,.34,.3,q-.14,q+.14,0x3c5a50,true);s.box(0,a+.88,.44,.4,q-.2,q+.2,0x8a6a3a,true)
+        for(const k of [-1,1])for(const [x,h,w,e] of [[.62,0,.5,.3],[.5,.28,.34,.3],[.62,.55,.22,.3],[.78,.8,.34,.16]] as const)s.box(k*(g*.62+(x-.62)*1.5),a+.58+h,w,e,q-.1,q+.1,0x3a5f5a,true)
+      }}
   }
   /** Curved glass above the bank's old house. */
   private tower(ring:readonly Point[],y0:number,y1:number,spec:Landmark){
@@ -672,7 +688,13 @@ function waves(fine:Sheet){
 export const gateAt={x:788.63,z:-2860.25,turn:Math.atan2(-.7,.715)}
 /** The stage of the Roman arena, its column, and the street under the sails at Fisherman's Wharf. */
 const atWharf=(x:number,z:number,room:number)=>Math.hypot(x-496,z+310)<48+room&&z>-318||Math.hypot(x-436,z+268)<5+room||x>494-room&&x<511+room&&z>-221&&z<34
-export function inSenado(x:number,z:number,room=0){if(x>420&&x<560&&z>-330&&z<40)return atWharf(x,z,room);return x>700&&z<-2800?Math.hypot(x-gateAt.x,z-gateAt.z)<22+room:x>monteStairs.x-26&&x<monteStairs.x+2?z>monteStairs.z0-1-room&&z<monteStairs.z1+1+room:Math.abs(x+792)<36&&Math.abs(z+1258)<66?within(paulYard,x,z,room):Math.abs(x+824)<36&&Math.abs(z+1553)<23?within(camoesRing,x,z,room):Math.abs(x+870)<22&&Math.abs(z+1494)<18?within(antonioYard,x,z,room)||Math.hypot(x+886.26,z+1493.62)<3.3+room:Math.abs(x+1457)<32&&Math.abs(z+726)<30?within(laurenceYard,x,z,room):Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):Math.abs(x+905)<24&&Math.abs(z+896)<22?within(seSquare,x,z,room):within(senado.ring,x,z,room)||Math.abs(x+944)<24&&Math.abs(z+990)<26&&within(dominicSquare,x,z,room)}
+/** Along and out from the fronts of Lin Fung temple and of the great hall of Kun Iam Tong. */
+const along=(a:Point,b:Point)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),c=(b[0]-a[0])/l,s=-(b[1]-a[1])/l,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;return (u:number,v:number):Point=>[x+u*c+v*s,z-u*s+v*c]}
+export const fungAt=along([408,-2328],[371,-2286]),kunAt=along([403,-1633],[408,-1621])
+export const fungYard:readonly Point[]=[fungAt(-23,0),fungAt(23,0),fungAt(23,18.2),fungAt(-23,18.2)]
+export const kunYard:readonly Point[]=[kunAt(-15,0),kunAt(15,0),kunAt(15,29.6),kunAt(-15,29.6)]
+const temples=(x:number,z:number,room:number)=>within(fungYard,x,z,room)||within(kunYard,x,z,room)
+export function inSenado(x:number,z:number,room=0){if(x>330&&x<450&&z<-1580&&z>-2360)return temples(x,z,room);if(x>420&&x<560&&z>-330&&z<40)return atWharf(x,z,room);return x>700&&z<-2800?Math.hypot(x-gateAt.x,z-gateAt.z)<22+room:x>monteStairs.x-26&&x<monteStairs.x+2?z>monteStairs.z0-1-room&&z<monteStairs.z1+1+room:Math.abs(x+792)<36&&Math.abs(z+1258)<66?within(paulYard,x,z,room):Math.abs(x+824)<36&&Math.abs(z+1553)<23?within(camoesRing,x,z,room):Math.abs(x+870)<22&&Math.abs(z+1494)<18?within(antonioYard,x,z,room)||Math.hypot(x+886.26,z+1493.62)<3.3+room:Math.abs(x+1457)<32&&Math.abs(z+726)<30?within(laurenceYard,x,z,room):Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):Math.abs(x+905)<24&&Math.abs(z+896)<22?within(seSquare,x,z,room):within(senado.ring,x,z,room)||Math.abs(x+944)<24&&Math.abs(z+990)<26&&within(dominicSquare,x,z,room)}
 /** Before St Dominic's, where the waves of Senado Square run on between the shops. */
 /** The wall of the Monte Fort, and its steps: where they meet it and how wide they are. */
 export const monteRing:readonly Point[]=[[-698.2,-1229],[-700.9,-1165],[-707.7,-1165.3],[-711.5,-1151.8],[-697.9,-1145.1],[-696.4,-1154.2],[-627.3,-1141.1],[-630,-1131.9],[-597.2,-1124.4],[-607.6,-1151.7],[-612.5,-1150.8],[-610.4,-1146.5],[-618.3,-1145],[-628.6,-1208.2],[-623.4,-1208],[-618.8,-1205.8],[-610,-1226.1],[-633.8,-1227.7],[-635,-1224.5],[-636.2,-1224.9],[-671.4,-1234],[-682.9,-1237],[-684.4,-1241.6],[-703.1,-1247.3],[-703.8,-1229.9]]

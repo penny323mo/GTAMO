@@ -47,6 +47,8 @@ for(const r of city.roads)if(!r.tunnel)line(r.points,r.width/2+1)
 for(const p of city.parks)if(p.id===206824413)fill(p.points,1)
 // The lakeside by the Wynn is level ground: there the survey took the towers for a hill.
 {const p=[[-770,-210],[-480,-210],[-480,30],[-770,30]];fill(p,1);line(p,1,true)}
+// Lin Fung temple, whose roofs and old trees the survey took for ground.
+{const p=[[408,-2336],[372,-2338],[350,-2303],[374,-2284],[424,-2256],[452,-2300]];fill(p,1);line(p,1,true)}
 // Camões Square lies level before its hill.
 {const p=[[-855,-1530],[-795,-1530],[-786,-1560],[-788,-1572],[-816,-1575.5],[-846,-1577]];fill(p,1);line(p,1,true)}
 const d=new Float32Array(NX*NZ);for(let i=0;i<d.length;i++)d[i]=flat[i]?0:1e6

@@ -13,6 +13,7 @@ import {Actor} from './actor.ts'
 import {Getaway} from './getaway.ts'
 import {Fares} from './fares.ts'
 import {Robbery} from './robbery.ts'
+import {Delivery,MealBox} from './delivery.ts'
 import {BackSeat} from './back-seat.ts'
 import type {DamageImpact} from './encounters.ts'
 import {Mission,failures,lastBoat,stages,type Line} from './mission.ts'
@@ -64,6 +65,8 @@ export class Story{
   readonly view=new MissionView()
   readonly fares:Fares
   readonly robbery:Robbery
+  readonly delivery:Delivery
+  private readonly box=new MealBox()
   readonly snacks:Snacks
   readonly respray:Respray
   private switched=0
@@ -100,7 +103,7 @@ export class Story{
     this.runner.course=course
     const folk={room:this.room,paved:(x:number,z:number)=>game.paved(x,z),floor:street.floor,clear:street.clear,
       say:(l:readonly Line[])=>this.view.say(l),earn:(n:number)=>game.earn(n),note:(t:string)=>game.note(t),report:()=>this.police.want(1,this.me,6)}
-    this.fares=new Fares(folk);this.robbery=new Robbery(folk)
+    this.fares=new Fares(folk);this.delivery=new Delivery(folk);this.robbery=new Robbery(folk)
     const fight=game.play.encounters
     this.snacks=new Snacks({room:this.room,floor:street.floor,cash:()=>game.cash,pay:n=>game.earn(-n),health:()=>fight.hud,feed:m=>fight.feed(m),
       away:id=>fight.npcPose(id)?.action==='down',note:t=>game.note(t)})
@@ -332,11 +335,13 @@ export class Story{
     if(mission.status==='passed'&&!this.view.speaking||mission.status==='failed')this.finish()
     else if(police.busted)this.caught()
     this.fell=false
-    this.robbery.step(dt,game.life.traffic,me,this.free&&!police.stars&&this.fares.phase==='idle')
+    this.robbery.step(dt,game.life.traffic,me,this.free&&!police.stars&&this.fares.phase==='idle'&&this.delivery.phase==='idle')
     const cab=game.drive&&!this.robbery.active&&this.free&&game.life.taxis.has(game.drive)?game.drive:undefined
     if(this.free||this.fares.phase!=='idle')this.fares.step(dt,game.life.traffic,cab,me,police.stars)
     this.respray.step(dt,game.drive)
     if(police.switched!==this.switched){this.switched=police.switched;game.note('換咗車，警察暫時認唔出。')}
+    const bike=game.drive?.kind==='bike'&&!this.robbery.active&&this.free?game.drive:undefined
+    if(this.free||this.delivery.phase!=='idle')this.delivery.step(dt,game.life.traffic,bike,me,police.stars)
     this.beckon()
     this.snacks.step(dt,game.life.traffic,game.carts,me)
     this.tidy(me)
@@ -344,7 +349,7 @@ export class Story{
   private raised=0
   /** An arm up at the kerb, so that the driver sees who it is. */
   private beckon(){
-    const {life}=this.game,who=this.fares.phase==='waiting'?this.fares.caller:undefined
+    const {life}=this.game,who=this.fares.phase==='waiting'?this.fares.caller:this.delivery.who
     if(life.reach?.id===this.raised&&life.reach?.id!==who?.id)life.reach=undefined
     if(!who||life.reach&&life.reach.id!==who.id)return
     this.raised=who.id
@@ -468,7 +473,7 @@ export class Story{
     const sim=this.game.life.traffic
     this.police.clear()
     this.runner.clear()
-    this.fares.clear(sim);this.robbery.clear(sim)
+    this.fares.clear(sim);this.delivery.clear(sim);this.robbery.clear(sim)
     this.snatch.reset()
     if(sim)for(const g of this.gang)sim.take(g)
     this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.waiting=false;this.staged=-1;this.ended=false;this.worn=0;this.hot=this.other=undefined
@@ -538,7 +543,7 @@ export class Story{
   private get free(){return this.rest||this.mission.status==='offered'||this.mission.status==='passed'}
   /** Where the current task leads, for the marker and the small map. */
   get target():(Position&{y:number})|undefined{
-    const fare=this.fares.target??this.robbery.target
+    const fare=this.fares.target??this.delivery.target??this.robbery.target
     if(fare)return {x:fare.x,y:(walkFloor(fare.x,fare.z)??0)+2.3,z:fare.z}
     if(this.rest||this.mission.status==='passed')return
     const s=this.mission.stage
@@ -558,7 +563,7 @@ export class Story{
   }
   get chart():Point|undefined{const t=this.target;return t&&[t.x,t.z]}
   /** A fixed place to drive to, for the guidance on the map. */
-  get destination(){if(this.fares.phase==='riding')return this.chart;const g=this.mission.stage.goal;return !this.rest&&this.mission.status==='running'&&(g==='reach'||g==='deliver')?this.chart:undefined}
+  get destination(){if(this.fares.phase==='riding'||this.delivery.phase==='carry')return this.chart;const g=this.mission.stage.goal;return !this.rest&&this.mission.status==='running'&&(g==='reach'||g==='deliver')?this.chart:undefined}
   get pursuers(){return this.police.cars.filter(c=>!c.wrecked)}
   private heard=0
   private freed=0
@@ -575,13 +580,14 @@ export class Story{
     else if(police.evaded>this.freed)this.game.play.radio('clear')
     this.heard=police.stars;this.freed=police.evaded
     const t=this.target,me=this.me,metres=t?Math.hypot(t.x-me.x,t.z-me.z):undefined
-    const fare=police.stars?'':this.fares.task||this.robbery.task
+    const fare=police.stars?'':this.fares.task||this.delivery.task||this.robbery.task
     const task=fare?fare:this.rest||mission.status==='passed'?'':police.stars&&mission.stage.goal==='deliver'?'先甩開警察，再去碼頭':police.stars&&mission.stage.id==='back'?'先甩開警察，再去搵阿澄':this.snatch.held?'阿澄俾人拉走緊，快啲打到佢放手':mission.stage.task
     this.view.show(this.view.relieved(police.evaded)||task||police.stars?{task,metres:mission.stage.goal==='lose'?undefined:metres,stars:police.stars,lost:!police.seen,found:police.found,held:police.busted,grip:police.grip,cooling:police.cooling,
-      left:this.fares.aboard&&!police.stars?this.fares.aboard.left||undefined:mission.status==='running'&&mission.stage.goal==='deliver'?mission.left:undefined}:undefined)
+      left:(this.fares.aboard??this.delivery.carried)&&!police.stars?(this.fares.aboard??this.delivery.carried)!.left||undefined:mission.status==='running'&&mission.stage.goal==='deliver'?mission.left:undefined}:undefined)
     this.view.point(t,camera,metres,this.robbery.phase==='flight'||!this.robbery.active&&mission.stage.goal==='fight')
     this.seat.show(this.fares.aboard,this.game.cabin,age)
-    const place=t&&(this.fares.phase==='riding'||this.fares.phase==='idle'&&!this.robbery.active&&mission.stage.at&&(mission.stage.goal==='reach'||mission.stage.goal==='deliver'))
+    this.box.show(!!this.delivery.carried&&this.game.drive?.kind==='bike',this.game.cabin)
+    const place=t&&(this.fares.phase==='riding'||this.delivery.phase==='carry'&&!this.delivery.who||this.fares.phase==='idle'&&this.delivery.phase==='idle'&&!this.robbery.active&&mission.stage.at&&(mission.stage.goal==='reach'||mission.stage.goal==='deliver'))
     this.beam.visible=!!place
     if(place){
       this.beam.position.set(t.x,(walkFloor(t.x,t.z)??0)+4.5,t.z)
@@ -592,7 +598,7 @@ export class Story{
     if(lies)this.bag.position.set(lies.x,(walkFloor(lies.x,lies.z)??0)+.02,lies.z)
   }
   dispose(){
-    this.fares.clear(this.game.life.traffic);this.robbery.clear(this.game.life.traffic);this.snacks.clear(this.game.life.traffic);this.seat.dispose();this.police.clear();this.runner.clear();this.view.dispose();this.props.removeFromParent()
+    this.fares.clear(this.game.life.traffic);this.robbery.clear(this.game.life.traffic);this.snacks.clear(this.game.life.traffic);this.seat.dispose();this.delivery.clear(this.game.life.traffic);this.box.dispose();this.police.clear();this.runner.clear();this.view.dispose();this.props.removeFromParent()
     this.props.traverse(o=>{if(o instanceof Mesh){o.geometry.dispose();(o.material as MeshBasicMaterial).dispose()}})
   }
 }
