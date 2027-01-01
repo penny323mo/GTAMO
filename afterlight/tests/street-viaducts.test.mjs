@@ -38,8 +38,8 @@ for(const r of roads)if(!r.tunnel)for(let i=1;i<r.points.length;i++){
 }
 function near(x,z){return tiles.get(Math.floor(x/40)+','+Math.floor(z/40))??[]}
 test('piers keep out of the streets below and rails stop a car',()=>{
-  const {obstacles,mesh}=createViaducts(roads,alt),piers=obstacles.filter(o=>o.base===undefined),rails=obstacles.filter(o=>o.base!==undefined)
-  assert.ok(piers.length>300,String(piers.length));assert.ok(rails.every(o=>o.height>1.2&&o.width<.3))
+  const {obstacles,mesh}=createViaducts(roads,alt),piers=obstacles.filter(o=>o.base===undefined),rails=obstacles.filter(o=>o.rail)
+  assert.ok(piers.length>300,String(piers.length));assert.ok(rails.length&&rails.every(o=>o.height>1.04&&o.width<.3))
   for(const o of piers)for(const q of near(o.x,o.z)){
     const dx=q.b[0]-q.a[0],dz=q.b[1]-q.a[1],l=dx*dx+dz*dz;if(l<1)continue
     const k=((o.x-q.a[0])*dx+(o.z-q.a[1])*dz)/l;if(k<0||k>1||q.y0+(q.y1-q.y0)*k>o.height-1.2)continue

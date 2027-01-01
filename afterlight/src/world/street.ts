@@ -1,3 +1,4 @@
+import {basement,cutting,mouth,rampLevels,shallow,trenches} from './cuts.ts'
 import {laneOffset} from './lane-position.ts'
 import {xianDeck} from '../roma/xian-waterfront-profile.ts'
 import {onSunJunction,sunJunction} from '../roma/sun-yat-sen.ts'
@@ -11,14 +12,20 @@ import {plazaDeck,inBasin} from '../roma/plaza-profile.ts'
 
 export type Elevations=Map<number,number>
 export function gradedRoads(roads:Road[]):Elevations {
+  const first=graded(roads),level=new Set(shallow(roads,first).map(r=>r.id))
+  return level.size?graded(roads,level):first
+}
+function graded(roads:Road[],level?:ReadonlySet<number>):Elevations {
   const alt=new Map<number,number>(), segments:[number,number,number][]=[]
+  const {want,flat}=rampLevels(roads,level)
   for(const r of roads){
-    const ordinaryDeck=r.bridge?Math.max(1,r.layer)*5.2:r.tunnel?Math.min(-1,r.layer)*4.5:0
+    const ordinaryDeck=r.bridge?Math.max(1,r.layer)*5.2:r.tunnel&&!flat.has(r)?Math.min(-1,r.layer)*(r.nodes.some(n=>want.has(n))?mouth:4.5):0
+    const ramp=r.nodes.some(n=>want.has(n))
     for(let i=0;i<r.nodes.length;i++){
-      const deck=marineHeight(r,i,ordinaryDeck)
-      const n=r.nodes[i],old=alt.get(n)
+      const n=r.nodes[i],old=alt.get(n),low=want.get(n)
+      const deck=low??marineHeight(r,i,ordinaryDeck)
       if(old===undefined || Math.abs(deck)<Math.abs(old))alt.set(n,deck)
-      if(i && ordinaryDeck)segments.push([r.nodes[i-1],n,.105*distance(r.points[i-1],r.points[i])])
+      if(i && (ordinaryDeck||ramp))segments.push([r.nodes[i-1],n,.105*distance(r.points[i-1],r.points[i])])
     }
   }
   // Only reduce the absolute elevation. At mixed-use shared nodes the surface is fixed at zero.
@@ -49,7 +56,7 @@ export function closedServiceTunnel(r:Road,alt?:Elevations){
 // A service tunnel nobody may enter passes under other ground. Its ramp must
 // not pull a walker down through the park above it.
 export function sealedTunnel(r:Road,alt?:Elevations){
-  return closedServiceTunnel(r,alt)||r.tunnel&&!r.bridge&&r.layer<0&&r.kind==='service'&&r.access==='no'&&
+  return basement(r)||closedServiceTunnel(r,alt)||r.tunnel&&!r.bridge&&r.layer<0&&r.kind==='service'&&r.access==='no'&&
     !['yes','designated','permissive'].includes(r.foot??'')
 }
 
@@ -68,7 +75,7 @@ export function roadAt(d:Pick<District,'roads'>,x:number,z:number){
 }
 export type Ground={kind:'road'|'land'|'sea';y:number;road?:Road}
 export function surface(d:Pick<District,'roads'|'water'|'land'>&Partial<Pick<District,'parks'>>,alt:Elevations,x:number,z:number,y:number):Ground{
-  let ground:Ground|undefined,score=Infinity
+  let ground:Ground|undefined,score=Infinity,under:Ground|undefined
   for(const road of d.roads){
     if(sealedTunnel(road,alt))continue
     const half=road.width/2
@@ -80,6 +87,8 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>&Partial<Pick<Dis
       if(p.distance>half)continue
       const h=mix(alt.get(road.nodes[i-1])??0,alt.get(road.nodes[i])??0,p.t)
       const delta=Math.abs(h-y)
+      // Whoever is above a deck comes down on it, not on the street beneath it.
+      if(h>.5&&h<y-1.2&&(!under||h>under.y))under={kind:'road',y:h,road}
       if(delta>=1.25)continue
       let lateral=p.distance,penalty=0
       if(!isMarineRoad(road)){
@@ -99,6 +108,9 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>&Partial<Pick<Dis
     }
   }
   if(ground)return ground
+  if(under)return under
+  const low=y>-9?cutting(trenches(d.roads,alt),x,z):undefined
+  if(low)return {kind:'road',y:low.y,road:low.road}
   // The gap between the four one-way ribbons is part of the junction.
   // It does not add a new road or an extra navigable edge.
   if(Math.abs(y)<1.25&&onSunJunction(x,z)&&sunJunction(d.roads,alt))return {kind:'road',y:0}
@@ -108,7 +120,10 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>&Partial<Pick<Dis
   // The mapped shoreline is older than the gardens laid out on newer ground
   // beyond it. Lawn that is drawn must also carry a car.
   const dry=d.land.some(p=>contains(x,z,p.points))||!!d.parks?.some(p=>contains(x,z,p.points))
-  if(dry&&!d.water.some(p=>contains(x,z,p.points)))return {kind:'land',y:0}
+  const pond=d.water.some(p=>contains(x,z,p.points))
+  if(dry&&!pond)return {kind:'land',y:0}
+  // Water inside the land is drawn level with its banks, the open sea below its quays.
+  if(dry)return {kind:'sea',y:-.05}
   return {kind:'sea',y:-1.5}
 }
 

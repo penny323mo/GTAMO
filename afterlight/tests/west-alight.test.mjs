@@ -66,7 +66,9 @@ const data=JSON.parse(gunzipSync(loadAsset('macao.json.gz')))
 await attachNamVan(data)
 await clipNamVanBank(data)
 attachCrossingTags(data)
-data.roads=refineMarineRoads(data.roads)
+// The capture was taken before this stretch ran down to its underpass. Keep the
+// street level here: what is under test is the walk, not the ramp.
+data.roads=refineMarineRoads(data.roads).map(r=>r.id===138279928||r.id===138279934?{...r,tunnel:false,layer:0}:r)
 const index=new CityIndex(data),heights=gradedRoads(data.roads)
 const kernel=await makeKernel(loadAsset('ribbon.wasm'))
 const {resident,scenery}=napePreload(index,heights,data.roads.filter(isMarineRoad))

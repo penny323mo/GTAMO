@@ -6,6 +6,7 @@ import {attachCrossingTags} from './crossing-tags.ts'
 import type {City,Point} from './types.ts'
 import {routePoints} from './atlas.ts'
 import {isMarineRoad,refineAmaralApproach,refineMarineRoads} from './marine-roads.ts'
+import {jointed} from './cuts.ts'
 import {easeStreets} from './ease.ts'
 import {addInfill} from './infill.ts'
 import {CityIndex} from './index.ts'
@@ -44,7 +45,7 @@ async function load(url:string,preloadStreet:boolean){
   await attachNamVan(data)
   await clipNamVanBank(data)
   attachCrossingTags(data)
-  if(preloadStreet){data.roads=refineAmaralApproach(refineMarineRoads(data.roads));easeStreets(data);addInfill(data);raiseHalls(data)}
+  if(preloadStreet){data.roads=refineAmaralApproach(refineMarineRoads(data.roads));easeStreets(data);addInfill(data);raiseHalls(data);data.roads=jointed(data.roads)}
   index=new CityIndex(data)
   graph=new StreetNetwork(data);town=data
   heights=gradedRoads(data.roads)

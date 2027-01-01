@@ -1,3 +1,4 @@
+import {excavate} from '../world/cuts.ts'
 import {BufferGeometry,DataTexture,DoubleSide,Float32BufferAttribute,Group,LinearFilter,LinearMipmapLinearFilter,Mesh,
   MeshStandardMaterial,RepeatWrapping,SRGBColorSpace,type Material} from 'three'
 import {projectToSegment,type Point,type Road} from '../world/types.ts'
@@ -81,6 +82,11 @@ function granite(){
   map.minFilter=LinearMipmapLinearFilter;map.magFilter=LinearFilter;map.generateMipmaps=true;map.anisotropy=8;map.needsUpdate=true
   return map
 }
+function inside(p:readonly Point[],x:number,z:number){
+  let c=false
+  for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i]!,[e,f]=p[j]!;if((b>z)!==(f>z)&&x<(e-a)*(z-b)/(f-b)+a)c=!c}
+  return c
+}
 class Quads{
   xyz:number[]=[];uv:number[]=[];index:number[]=[]
   /** turn reverses the winding, so that quads on either side of a street face up. */
@@ -162,12 +168,19 @@ export class PavementEdge{
   }
   lift(x:number,z:number){
     let best=0
+    if(this.holes.some(h=>inside(h,x,z)))return 0
     for(const c of this.slices.get(cell(x)+','+cell(z))??[]){
       const dx=x-c.x,dz=z-c.z,l=dx*c.u+dz*c.v,d=c.s*(dz*c.u-dx*c.v)-c.d0
       if(l<c.l0||l>c.l1||d<0||d>c.d1)continue
       best=Math.max(best,pavementHeight(d,c.d1,c.k0+(c.k1-c.k0)*(l-c.l0)/(c.l1-c.l0||1)))
     }
     return best
+  }
+  private holes:readonly Point[][]=[]
+  /** Nothing is paved over an open cutting. */
+  open(holes:readonly Point[][]){
+    this.holes=holes
+    for(const q of [this.kerb,this.walk]){const f={xyz:q.xyz,uv:q.uv,indices:q.index};excavate(f,holes);q.index=f.indices}
   }
   emit(group:Group,pavers:Material){
     if(this.kerb.index.length)group.add(this.kerb.mesh(this.stone,'raised kerb'))

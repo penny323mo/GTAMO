@@ -9,7 +9,7 @@ export function crossing(from:Vec3,yaw:number,b:Obstacle,entry:number,radius:num
  const edge=(offset:number,dir:number,half:number)=>Math.abs(dir)<1e-8?Infinity:(Math.sign(dir)*half-offset)/dir
  const exit=Math.min(edge(u,du,b.width/2),edge(v,dv,b.depth/2))
  const span=exit-entry,top=(b.base??0)+(b.height??0)-from.y
- if(span<-.001||span>3.85||top>1.1)return
+ if(span<-.001||span>3.85||top>(b.rail?1.25:1.1))return
  const dist=exit+.82
  if(span<.65)return {dist}
  const margin=radius+.035

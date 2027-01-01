@@ -276,6 +276,21 @@ class Encounters{
       offhand:kind==='counter'||kind!=='throw'&&!toHero&&!!this.move?.offhand,
       bodyHook:kind==='strike'&&!!this.move?.bodyHook})
   }
+  /** Killed by the last fall, until somebody has dealt with it. */
+  fatal=false
+  /** A hard landing. A long enough drop leaves nobody standing. */
+  landed(p:Player,damage:number){
+    if(this.hud.hp<=0||damage<=0)return
+    const whole=Math.round(damage),heavy=whole>=22
+    this.hud.hp=Math.max(0,this.hud.hp-whole);this.quiet=0
+    if(!heavy&&this.hud.hp)return
+    for(const other of this.others.values())if(other.hostile&&!this.hud.hp)this.release(other)
+    this.counter=undefined;this.focus=undefined;this.last=undefined;this.buffered=undefined
+    this.move=start('down',p.yaw);if(this.heroDownTicks!==114)this.move.extra=this.heroDownTicks-114
+    this.playerPose=sample(this.move)
+    this.fatal=!this.hud.hp
+    this.say(this.hud.hp?'跌得好重，起返身先。':'由高處跌落，重傷！',114)
+  }
   private hurt(p:Player,n:Person,damage:number,kind:HitKind,point?:Vec3){
     const old=this.others.get(n.id)
     if(old?.hp===0)return

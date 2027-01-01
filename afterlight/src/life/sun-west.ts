@@ -25,7 +25,8 @@ export function westRuns(d:District,alt:ReadonlyMap<number,number>,excluded:Set<
     if(!r||excluded.has(id)||!r.oneway||r.kind!=='primary'||r.layer!==layer||
        r.bridge!==(layer===1)||r.tunnel!==(layer===-2)||r.width!==(id===488299629?10.1:6.95)||
        r.nodes[0]!==start||r.nodes.at(-1)!==end||r.nodes.length!==r.points.length||
-       r.nodes.some(n=>alt.get(n)!==0)||r.points.some(([x,z],i)=>!Number.isFinite(x+z)||i>0&&x>=r.points[i-1][0]))return
+       // Only the underpass and the ramps at its ends lie below the street.
+       r.nodes.some(n=>{const y=alt.get(n);return y===undefined||y>0||y<0&&layer>=0&&id!==321628431&&id!==377881820})||r.points.some(([x,z],i)=>!Number.isFinite(x+z)||i>0&&x>=r.points[i-1][0]))return
     return r
   })
   const network=new StreetNetwork({roads:roads.filter((r):r is Road=>!!r),restrictions:d.restrictions})

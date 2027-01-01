@@ -180,7 +180,7 @@ export class Physics {
     const hit=this.world.castRay(ray,1.35,true,undefined,undefined,this.person)
     if(!hit)return
     const b=this.solids.get(hit.collider.handle)
-    if(!b?.vault || (b.height??999)>1.1)return
+    if(!b?.vault || (b.rail?(b.base??0)+(b.height??999)-from.y>1.25:(b.height??999)>1.1))return
     const path=crossing(from,yaw,b,hit.timeOfImpact,this.radius)
     if(!path)return
     const {dist}=path

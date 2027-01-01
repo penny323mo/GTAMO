@@ -104,7 +104,7 @@ export class MarineMotion {
   }
   /** Called once after Rapier movement, before the ordinary sea/ground
    * response. Retain the actor's own contact only across consecutive ticks. */
-  settle(body:Body,oldX:number,oldZ:number,ground:Ground):Ground{
+  settle(body:Body,oldX:number,oldZ:number,ground:Ground,free=false):Ground{
     const {x,z,yaw}=body
     const old=this.last.get(body)
     const previous=old&&Math.hypot(old.x-oldX,old.z-oldZ)<.01?old:undefined
@@ -120,7 +120,7 @@ export class MarineMotion {
       this.last.set(body,{...support,x,z,yaw,distance:'distance' in body?body.distance:0})
       return support.floor
     }
-    if(previous&&(submerged||ground.kind==='sea'||Math.abs(ground.y-y)>1.25)){
+    if(!free&&previous&&(submerged||ground.kind==='sea'||Math.abs(ground.y-y)>1.25)){
       if('ground' in body)body.place(previous.x,previous.z,y)
       else{
         body.x=previous.x;body.z=previous.z;body.y=y

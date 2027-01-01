@@ -1,6 +1,6 @@
 import {BufferAttribute,BufferGeometry,Color,DoubleSide,Mesh,MeshStandardMaterial} from 'three'
 import {distance,mix,type Building,type Point,type Road} from '../world/types.ts'
-import {marinePart} from '../world/marine-roads.ts'
+import {marinePart,saiVanMiddle} from '../world/marine-roads.ts'
 import type {Elevations} from '../world/street.ts'
 import type {Obstacle} from '../sim/physics.ts'
 
@@ -8,7 +8,7 @@ import type {Obstacle} from '../sim/physics.ts'
 const filled=2.2
 /** Lowest carriageway that needs a parapet. */
 const raised=.35
-const slab=.62,parapet=.78,thick=.24,guard=1.24
+const slab=.62,parapet=.78,thick=.24,guard=1.04
 const concrete=0xaaa69c,lip=0xc9c5ba,under=0x85827b,steel=0x9ba5aa,paint=0xe9e5d8
 type Seg={r:Road;a:Point;b:Point;y0:number;y1:number}
 export type ParapetRun={road:Road;side:-1|1;a:Point;b:Point;y0:number;y1:number}
@@ -19,6 +19,11 @@ export function openMarine(r:Road,z:number){
   const part=marinePart(r)
   if(!part)return true
   return part.role==='links'||part.role==='main'&&(part.bridge==='saiVan'?z>355&&z<555:part.bridge==='macau'&&z>420&&z<930)
+}
+/** The two halves of the Sai Van ramp climb apart, with open ground between them. */
+export function rampGap(r:Road,z:number){
+  const part=marinePart(r)
+  return !!part&&part.bridge==='saiVan'&&part.role!=='lower'&&z>-40&&z<140
 }
 /** Every other carriageway near a point, looked up by tiles. */
 class Near{
@@ -81,8 +86,8 @@ export function parapetRuns(roads:readonly Road[],alt:Elevations,skip:(r:Road)=>
           from=-1
         }
         for(let k=0;k<n;k++){
-          const t=(k+.5)/n,y=mix(y0,y1,t),[x,z]=at(t)
-          if(y<=raised&&!(wet&&sea!(x+step[i]![0]*side*2,z+step[i]![1]*side*2))||!openMarine(r,z)||near.covers(x,z,y-1.1,y+1.1,.12,r))end(k)
+          const t=(k+.5)/n,y=mix(y0,y1,t),[x,z]=at(t),mid=mix(a[0],b[0],t),gap=rampGap(r,z)&&Math.abs(x-saiVanMiddle(z))<Math.abs(mid-saiVanMiddle(z))
+          if(y<=raised&&!(wet&&sea!(x+step[i]![0]*side*2,z+step[i]![1]*side*2))||!gap&&!openMarine(r,z)||near.covers(x,z,y-1.1,y+1.1,.12,r))end(k)
           else if(from<0)from=k
         }
         end(n)
@@ -119,8 +124,9 @@ export function createViaducts(roads:readonly Road[],alt:Elevations,skip:(r:Road
     strip(0,1,thick,-.1,thick+.07,-.1,lip);strip(0,1,-.28,.018,-.16,.018,paint)
     // The face of the deck: to its underside, or to the ground beside a ramp.
     const cut=(filled-y0)/(y1-y0||1e-9),parts=cut>0&&cut<1?[0,cut,1]:[0,1]
-    if(!marinePart(road))for(let i=1;i<parts.length;i++){
-      const p=parts[i-1]!,q=parts[i]!,solid=mix(y0,y1,(p+q)/2)<filled,o=thick+.07
+    const gap=rampGap(road,a[1])
+    if(!marinePart(road)||gap)for(let i=1;i<parts.length;i++){
+      const p=parts[i-1]!,q=parts[i]!,solid=gap||mix(y0,y1,(p+q)/2)<filled,o=thick+.07
       const foot=(t:number)=>{const s=spot(t,o,0);s[1]=solid?sea&&road.bridge?-1.6:-.05:s[1]!-slab;return s}
       skin.quad([spot(p,o,-.1),spot(q,o,-.1),foot(q),foot(p)],concrete,solid?.86:.8)
     }
@@ -134,7 +140,9 @@ export function createViaducts(roads:readonly Road[],alt:Elevations,skip:(r:Road
     const n=Math.max(1,Math.ceil(Math.abs(y1-y0)/.42)),yaw=Math.atan2(u,v)
     for(let i=0;i<n;i++){
       const [x,y,z]=spot((i+.5)/n,thick/2+.02,0) as [number,number,number],drop=Math.abs(y1-y0)/(2*n)
-      obstacles.push({x,z,yaw,width:thick,depth:len/n+.04,base:y-drop-.1,height:guard+2*drop+.1})
+      obstacles.push({x,z,yaw,width:thick,depth:len/n+.04,base:y-drop-.1,height:guard+2*drop+.1,rail:true,vault:true})
+      // The flank of a ramp is solid down to the street.
+      if((gap||!marinePart(road)&&y<filled)&&y-drop-.1>.1)obstacles.push({x,z,yaw,width:thick,depth:len/n+.04,base:sea&&road.bridge?-1.6:-.1,height:y-drop-.1+(sea&&road.bridge?1.6:.1)})
     }
   }
   for(const r of roads){

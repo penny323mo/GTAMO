@@ -128,7 +128,8 @@ test('each westbound join uses legal directed edges and preserves the deck, moti
       const prev=point(driver)
       sim.step(1/30,focus)
       assert.ok(Math.hypot(driver.x-prev[2],driver.z-prev[4])<.36)
-      assert.equal(driver.y,0)
+      // Level with the street, or on the way down to the underpass: never a step.
+      assert.ok(driver.y<=0&&driver.y>-11&&Math.abs(driver.y-prev[3])<.06,'step '+driver.y+' after '+prev[3])
       assert.ok(driver.distance>=prev[7])
     }
     assert.equal(driver.roadId,ways[i+1],'blocked '+r.id+' for '+driver.stoppedFor)

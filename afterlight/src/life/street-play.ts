@@ -27,7 +27,7 @@ import type {Resident,TrafficCar} from './traffic.ts'
 import type {DriverEscape} from './driver-escape.ts'
 import {createThrowables,type ThrowOptions} from './throwable-street.ts'
 
-type Use='exit'|'talk'|'throw'|'pick'|'board'|'take'|'hail'|'jack'|'none'
+type Use='sail'|'exit'|'talk'|'throw'|'pick'|'board'|'take'|'hail'|'jack'|'none'
 type Door=NonNullable<ReturnType<StreetFleet['nearest']>>
 type Focus={action:Use;prompt:string;near?:string;door?:Door;car?:TrafficCar}
 /** A takeover in progress. `direct` skips the driver's door when it is blocked. */
@@ -386,10 +386,14 @@ export class StreetPlay{
     this.rested-=whole;h.hp=Math.min(h.maxHp,h.hp+whole)
   }
   private rested=0
+  /** What can be done by the water: a prompt, nothing (''), or not by the water at all. */
+  afloat?:()=>string|undefined
   private focus(drive?:Motor):Focus{
     const p=this.player,life=this.life,h=this.encounters.hud
     if(drive)return drive.stoppedForExit?{action:'exit',prompt:'落車'}:{action:'none',prompt:''}
     if(this.life.pulling||this.action.throwing||h.locked||p.action==='jump'||p.action==='vault')return {action:'none',prompt:''}
+    const afloat=this.afloat?.()
+    if(afloat!==undefined)return {action:afloat?'sail':'none',prompt:afloat}
     const held=this.props.held
     if(held)return {action:'throw',prompt:'掟出',near:held.id}
     const door=this.fleet?.nearest()

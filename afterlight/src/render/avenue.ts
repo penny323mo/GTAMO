@@ -17,6 +17,8 @@ import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
 import {createFrancisco} from '../roma/francisco-viaduct.ts'
 import {createViaducts} from './viaducts.ts'
+import {createTunnels} from './tunnels.ts'
+import {basement,excavate,outline} from '../world/cuts.ts'
 import {createNamVanCrossing} from '../roma/nam-van-crossing.ts'
 import {sunApproach} from '../roma/sun-traffic.ts'
 import {paintSunStop,walkLine,walkLines,type WalkLines,type SunStop} from '../roma/sun-stop.ts'
@@ -92,6 +94,8 @@ export class Avenue extends Group {
   private francisco?:ReturnType<typeof createFrancisco>
   /** Raised roads have parapets of their own. */
   private decks?:ReturnType<typeof createViaducts>
+  /** Roads below the ground, and the cuttings that lead to them. */
+  private tunnels?:ReturnType<typeof createTunnels>
   private hasWestRefuge=false
   private reserved?:number
   private fullStreet:boolean
@@ -155,6 +159,7 @@ export class Avenue extends Group {
         }
         continue
       }
+      if(r.tunnel&&materials.pavers&&basement(r))continue
       const half=r.width/2
       const strip=ribbonData(kernel,r,alt,-half,half)
       if(isGardenPath(r.id)){
@@ -183,6 +188,8 @@ export class Avenue extends Group {
       const firm=[...d.land,...d.parks].map(landTest),sea=(x:number,z:number)=>!firm.some(t=>t(x,z))
       const decks=createViaducts(d.roads,alt,r=>ownDeck.has(r.id)||r.id===replacedWay||isGardenPath(r.id)||!!this.francisco?.owns(r),d.buildings,firm.length?sea:undefined)
       if(decks){this.decks=decks;this.add(decks.mesh);this.obstacles.push(...decks.obstacles)}
+      const low=this.tunnels=createTunnels(d.roads,alt)
+      if(low){this.add(low.root);this.obstacles.push(...low.obstacles)}
     }
     if(materials.pavers){
       const city=[...flat.keys()].filter(r=>!isMarineRoad(r)&&!isGardenPath(r.id))
@@ -243,6 +250,9 @@ export class Avenue extends Group {
     for(const run of this.runs)run.lay(run)
     this.runs.length=0
     openPlazaDrives(ground,water,d.roads,alt,replacedWay,streets)
+    const holes=(this.tunnels?.open??[]).map(t=>outline(t,.02))
+    for(const f of [ground,parks,paths,border,water])excavate(f,holes)
+    this.pavement?.open(holes)
     ground.addTo(this,this.sidewalk)
     paths.addTo(this,this.walk)
     if(this.granite)border.addTo(this,this.granite)
@@ -304,7 +314,7 @@ export class Avenue extends Group {
     const edge=r.width/2
     let travelled=0
     const alameda=this.hasWestRefuge&&r.id===alamedaWay&&r.oneway&&r.lanes===3&&r.width===10.1
-    const clearMedian=(x:number,z:number)=>!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z)&&
+    const clearMedian=(x:number,z:number)=>!this.tunnels?.over(x,z)&&!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z)&&
       !(alameda&&x> -146&&z>=alamedaMin&&z<=alamedaMax))
     const furniture=r.kind!=='service' && !r.tunnel
     // A bus lane mapped beside a street is part of it, and has the outer kerb.
@@ -469,7 +479,7 @@ export class Avenue extends Group {
     const box=b?{x0:b.west-20,x1:b.east+20,z0:b.north-20,z1:b.south+20}:{x0:cx-130,x1:cx+130,z0:cz-130,z1:cz+130}
     const near=(x:number,z:number)=>x>box.x0&&x<box.x1&&z>box.z0&&z<box.z1
     // Only plain ground at street level: decks, steps and gardens have their own things.
-    const flat=(x:number,z:number)=>!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02)
+    const flat=(x:number,z:number)=>!this.tunnels?.over(x,z)&&!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02)
     const laid=squares(d,near,flat,-.162,box)
     for(const item of laid)this.dressing.thing(item)
     const wide=wideWalks(d,near,flat,[...laid,...this.obstacles])

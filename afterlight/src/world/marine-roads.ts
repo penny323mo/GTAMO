@@ -116,6 +116,8 @@ const levels={
 // between the two original carriageways, tapering onto the straight section.
 const bend=curve([[-55,-2470],[-20,-2451.8],[0,-2441.48],[20,-2430.93],[40,-2417.82],[60,-2401.36],
   [80,-2380.33],[96,-2363.08],[110,-2350.23],[130,-2336.7],[160,-2324.22],[180,-2319.61],[230,-2316.33]])
+/** East-west place of the middle of the Sai Van ramp, between its two carriageways. */
+export const saiVanMiddle=(z:number)=>bend(z)
 function station(x:number,z:number){
   if(z>=224||z<=-32)return z
   const descent=(bend(z+4)-bend(z-4))/8

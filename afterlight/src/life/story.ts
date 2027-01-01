@@ -260,6 +260,7 @@ export class Story{
     police.ceiling=!this.rest&&mission.stage.id==='guard'?0:!this.rest&&goal==='lose'?2:this.rest||mission.status==='offered'||mission.index>=stages.findIndex(s=>s.goal==='lose')?3:goal==='fight'||goal==='stop'?0:1
     police.step(dt,me,view)
     if(police.busted&&!this.ended&&this.taken(dt,me))return
+    if(game.play.encounters.fatal&&!this.ended){if((this.broken+=dt)>1.7)this.killed();return}
     // Officers grab first. They only trade blows with someone who hit them.
     if(game.drive){
       const d=game.drive.damage
@@ -382,6 +383,13 @@ export class Story{
     player.yaw+=clamp(off,-3.4*dt,3.4*dt)
     if(Math.hypot(who.x-me.x,who.z-me.z)<.8&&Math.abs(off)<.2)play.cuffed+=dt
     return play.cuffed<2.2&&this.arrested<8
+  }
+  private broken=0
+  /** A fall nobody gets up from. */
+  private killed(){
+    this.broken=0;this.ended=true;this.game.play.encounters.fatal=false
+    this.game.hold(true);this.view.hush()
+    this.view.end({title:'跌死咗',text:'由太高跌落嚟。醫藥費 MOP 200。',choices:[{label:'再嚟過',run:()=>{this.game.earn(-200);this.retry()}}]})
   }
   /** Arrested on one's own account, outside the job. */
   private caught(){
