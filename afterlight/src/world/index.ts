@@ -1,3 +1,4 @@
+import {isCanopy} from './open-roofs.ts'
 import type {City,District,Feature,Marker,Point} from './types.ts'
 
 // A shoreline has thousands of corners, and a point only ever asks about the
@@ -81,7 +82,7 @@ export class CityIndex{
   /** Nowhere to stand: in a building, in the water or off the land. */
   solid(x:number,z:number){
     const d=this.select(x,z,3),inside=(list:readonly Feature[])=>list.some(f=>contains(x,z,f.points))
-    return d.buildings.some(b=>b.base<2.1&&contains(x,z,b.points))||inside(d.water)||!inside(d.land)
+    return d.buildings.some(b=>b.base<2.1&&!isCanopy(b)&&contains(x,z,b.points))||inside(d.water)||!inside(d.land)
   }
   select(x:number,z:number,r:number,rz=r):District{
     if(!Number.isFinite(x+z+r+rz) || r<0 || rz<0 || r>1500 || rz>1500)throw Error('Invalid view')

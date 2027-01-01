@@ -1,3 +1,4 @@
+import {isCanopy} from '../world/open-roofs.ts'
 import {arcadeFloor} from '../world/arcade-floor.ts'
 import {drain} from '../world/steps.ts'
 import {unlike} from '../actors/cast.ts'
@@ -734,7 +735,7 @@ function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,a
       list.push(blocked)
     }
   }
-  for(const b of [...d.buildings.filter(b=>b.base<2.1),...d.water]) {
+  for(const b of [...d.buildings.filter(b=>b.base<2.1&&!isCanopy(b)),...d.water]) {
     let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity
     for(const [x,z] of b.points){x0=Math.min(x,x0);x1=Math.max(x,x1);z0=Math.min(z,z0);z1=Math.max(z,z1)}
     add(x0-.39,z0-.39,x1+.39,z1+.39,(x,z)=>{
@@ -849,7 +850,7 @@ function* plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Pos
   const clear=walkable(d,fixtures,focus,alt), routes:WalkPlan[]=[]
   keep?.(clear)
   const crossingIds=new Map(d.crossings.map(c=>[c.id,c]))
-  const homes=peopled?d.buildings.filter(b=>b.points.some(p=>Math.hypot(p[0]-focus.x,p[1]-focus.z)<190)).map(b=>{const xs=b.points.map(p=>p[0]),zs=b.points.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs)
+  const homes=peopled?d.buildings.filter(b=>!isCanopy(b)&&b.points.some(p=>Math.hypot(p[0]-focus.x,p[1]-focus.z)<190)).map(b=>{const xs=b.points.map(p=>p[0]),zs=b.points.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs)
     return (x:number,z:number)=>x>x0&&x<x1&&z>z0&&z<z1&&contains(x,z,b.points)}):[]
   const housed=(x:number,z:number)=>homes.some(t=>t(x,z))
   const found=new Set<number>()

@@ -21,9 +21,12 @@ import {largoDeSantoAgostinho} from './santo-agostinho.ts';
 import {largoDaSe,largoDeSaoDomingos} from './church-squares.ts';
 import {largoDeSaoLourenco} from './sao-lourenco.ts';
 import {largoDeSantoAntonio} from './santo-antonio.ts';
-import {canopies,isCanopy} from './canopies.ts'
+import {edge,within} from '../world/sports.ts'
+import {canopies} from './canopies.ts'
+import {isCanopy,postId} from '../world/open-roofs.ts'
 import {redMarket} from './red-market.ts';
 import {borderGate} from './border-gate.ts';
+import {babylonFront,boulevardSails,dutchRow,harbourFronts,romanArena,venetianTower} from './fishermans-wharf.ts';
 import {monteFort} from './monte-fort.ts';
 import {largoDeSaoPaulo} from './sao-paulo.ts';
 import {pracaDeCamoes} from './camoes.ts';
@@ -879,6 +882,7 @@ export function* serviceBaySteps(buildings: readonly MappedBuilding[], roads: re
   return list;
 }
 
+const nearRing=(x:number,z:number,ring:readonly [number,number][])=>within(x,z,ring)||edge(x,z,ring)<.6;
 type Luminaire = {material: MeshStandardMaterial; power: number; base?: number};
 class FootprintBlock extends Group {
   readonly colliders: MappedCollider[] = [];
@@ -979,9 +983,9 @@ class FootprintBlock extends Group {
     }
     if (open.size) {
       yield;
-      const roofs = canopies(buildings.flatMap((b,i) => open.has(b.id) ? [{...b,top:this.solids[i]!.height,ring:this.solids[i]!.points}] : []),roads);
+      const roofs = canopies(buildings.flatMap((b,i) => open.has(b.id) && b.id !== 1194065806 ? [{...b,top:this.solids[i]!.height,ring:this.solids[i]!.points}] : []),roads);
       this.add(roofs.group);
-      for (const b of roofs.solids) { const s = {...b,kind:'column' as const,seed:0,id:957013296+1e9,mappedBase:b.base ?? 0,heightSource:'estimated' as const}; this.colliders.push({...s,points:boxRing(s)}); }
+      for (const b of roofs.solids) { const s = {...b,kind:'column' as const,seed:0,id:postId,mappedBase:b.base ?? 0,heightSource:'estimated' as const}; this.colliders.push({...s,points:boxRing(s)}); }
     }
     if (!old.empty) {
       yield;
@@ -1001,7 +1005,7 @@ class FootprintBlock extends Group {
       for (const [x,z] of carmo.pots) { const b = {x,z,width:1,depth:1,yaw:0,kind:'column' as const,seed:0}; this.colliders.push({...b,id:carmo.key,points:boxRing(b),base:0,mappedBase:0,height:.7,heightSource:'estimated'}); }
       yield;
     }
-    for (const [id,lay] of [[192573688,largoDeSaoDomingos],[330368426,largoDaSe],[279952093,largoDeSaoLourenco],[319660137,largoDeSantoAntonio],[543839830,pracaDeCamoes],[192183185,largoDeSaoPaulo],[46510080,monteFort],[306158878,redMarket],[173864406,borderGate]] as const) if (varied && this.solids.some(s => s.id === id)) {
+    for (const [id,lay] of [[192573688,largoDeSaoDomingos],[330368426,largoDaSe],[279952093,largoDeSaoLourenco],[319660137,largoDeSantoAntonio],[543839830,pracaDeCamoes],[192183185,largoDeSaoPaulo],[46510080,monteFort],[306158878,redMarket],[173864406,borderGate],[192180012,romanArena],[192179932,dutchRow],[192179965,babylonFront],[192180007,venetianTower],[327578499,harbourFronts],[1194065806,()=>boulevardSails((x,z)=>!this.solids.some(s=>s.id!==1194065806&&!open.has(s.id)&&nearRing(x,z,s.points as [number,number][])))]] as const) if (varied && this.solids.some(s => s.id === id)) {
       const square = lay(), own = {kind:'column' as const,seed:0,id:id+1e9,mappedBase:0,heightSource:'estimated' as const};
       this.add(square.group); this.ours.push(square.dispose);
       for (const b of square.solids) this.colliders.push({...own,...b,points:boxRing({...own,...b})});

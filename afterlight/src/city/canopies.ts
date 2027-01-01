@@ -4,11 +4,8 @@ import {edge,within} from '../world/sports.ts'
 import {Stone} from './old-landmarks.ts'
 import {round} from './square-kit.ts'
 
-/** Roofs of the map that stand on posts with nothing but air below: taxi ranks,
- * bus stations, covered walks, petrol stations. A roof over a tower is none of these. */
 type Roof={id:number;kind?:string;points:readonly (readonly [number,number])[];base?:number;height:number|null;lifted?:boolean}
 type Way={points:readonly (readonly [number,number])[];width?:number}
-export const isCanopy=(b:Roof)=>b.kind==='roof'&&(b.height===null||b.height-(b.base??0)<=12)
 const thick=.14,skirt=.3
 /** Posts along the eaves and, under a wide roof, in rows between them. None stands in a street. */
 export function posts(ring:readonly Point[],ways:readonly Way[]=[]):Point[]{

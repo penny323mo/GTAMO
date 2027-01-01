@@ -112,7 +112,33 @@ const marketDoor:Front={pitch:9,end:.4,storeys:[{h:4.1,open:square(4.2,3.35,.06,
 const monteHouse:Front={pitch:3.6,end:1,storeys:[{h:9.1},{h:5.2,open:arched(1.7,3.5,.3,'glass',{ring:0xefe9da,tint:0x2c3633})}],pilasters:0xefe9da,crown:'plain'}
 const antonioSide:Front={pitch:4.6,end:1.1,storeys:[{h:7.2},{h:5.1,open:square(1.3,2.2,1.3,'shutter',{frame:0xaeaca1,tint:0x0f4a30})}],pilasters:0xaeaca1,crown:'plain'}
 const seSide:Front={pitch:5.4,end:1.2,storeys:[{h:6.8,open:square(1.3,2.7,1.9,'dark',{frame:0xcfcbc0,tint:0x26312f})},{h:4.8,open:arched(1.4,2.5,1,'glass',{ring:0xcfcbc0,tint:0x26312f})}],pilasters:0xcfcbc0,crown:'balustrade'}
+// Fisherman's Wharf, after open photographs. Only the palace, the Dutch row, the casino and the hotel were seen
+// front on; the others follow the style of the country the map names them for.
+const wharf=(h:readonly number[],pitch:number,frame:number,tint:number,more:Partial<Front>={},arches=1,rail?:Opening['rail']):Front=>({pitch,end:.7,plinth:.5,crown:'balustrade',...more,storeys:h.map((q,i)=>({h:q,open:i<arches?arched(pitch*.56,q*.76,.1,i?'glass':'dark',{deep:i?undefined:.8,ring:frame,tint,rail:i?rail:undefined}):square(1.15,q*.55,q*.22,'glass',{frame,tint,rail})}))})
+const palaceArches=wharf([5.7,5.6,5.7],3.9,0xf0f0ea,0x26302f,{pilasters:0xf0f0ea},3,'stone')
+const lisbon=wharf([5.2,4.6,4.4],3.5,0xb9ae9a,0x2e3a3c,{crown:'plain'},1)
+const lisbonRoof=(a:Point,b:Point,half:number)=>({a,b,half,h:2.6,hex:0xa8603f})
+const orleans=wharf([4.9,4.9,4.6],3.1,0xf1eee4,0x274a45,{balcony:true},1,'iron')
+const harbour=(frame:number,tint:number,text?:string):Front=>({pitch:3.9,end:1.1,plinth:.9,crown:'plain',storeys:[{h:6.6,open:arched(2.5,5,.1,'dark',{deep:.9,ring:frame})},{h:4,band:frame,open:square(1.5,2.3,.8,'glass',{frame,tint})},...Array.from({length:10},()=>({h:3.6,open:square(1.3,2,.8,'glass',{frame,tint})}))],...(text?{text,textAt:43.2,textSize:2.2}:{})})
 export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
+  [192180007,{name:'皇宮大樓',wall:0xdfe0da,trim:0xf0f0ea,stone:0xa9a79c,eave:17,front:palaceArches,special:[{near:[545,-188.8],front:{...palaceArches,text:'漁人碼頭',textAt:16.6,textSize:1.5}}]}],
+  [192179933,{name:'意大利館',wall:0xe6d6a8,trim:0xf3ecd8,stone:0xb5a888,eave:15,front:wharf([5.3,4.9,4.8],3.4,0xf3ecd8,0x2f3a3c,{},2)}],
+  [192179932,{name:'阿姆斯特丹館',wall:0x6b3b2c,trim:0xe9e6da,stone:0x7d776b,eave:13.2,front:bare(13.2)}],
+  [192180009,{name:'里斯本館',wall:0xeae7dd,trim:0xcfa238,stone:0xb9ae9a,eave:14.2,front:lisbon,ridges:[lisbonRoof([469.5,-102.2],[493.5,-103.2],10.5)]}],
+  [192179993,{name:'里斯本館',wall:0xe7dfc6,trim:0xcfa238,stone:0xb9ae9a,eave:14.2,front:lisbon,ridges:[lisbonRoof([469.5,-63.4],[470.1,-38.5],9.4)]}],
+  [192179986,{name:'里斯本館',wall:0xeae7dd,trim:0xcfa238,stone:0xb9ae9a,eave:14.2,front:lisbon,ridges:[lisbonRoof([485.2,-34.6],[485.2,-16.9],9.2)]}],
+  [192180005,{name:'西班牙館',wall:0xe3e1d8,trim:0xd6cab0,stone:0xb0a78f,eave:14.9,front:wharf([5.3,4.9,4.7],4.3,0xcdbf9f,0x2d3434,{pilasters:0xe9e5d8},2)}],
+  [192180006,{name:'西班牙館',wall:0xd9a878,trim:0xefe4cb,stone:0xb0a78f,eave:14.6,front:wharf([5.3,4.8,4.5],3.7,0xefe4cb,0x33403b,{},1,'iron')}],
+  [814827826,{name:'羅馬及英國館',wall:0xd8cbae,trim:0xe6dcc4,stone:0xa89b80,eave:11.4,front:wharf([6.1,5.3],4.4,0xe6dcc4,0x2c3130,{pilasters:0xe6dcc4},2)}],
+  [1418312722,{name:'開普敦館',wall:0xefede5,trim:0xfaf8f0,stone:0xa9a79c,eave:12.2,front:wharf([4.4,4,3.8],3.3,0x3f5a4a,0x24302b,{crown:'plain'},0),special:[[553.4,-51.2],[517.9,-51.2]].map(near=>({near:near as Point,front:wharf([4.4,4,3.8],3.3,0x3f5a4a,0x24302b,{crown:'plain',gable:{h:4.4}},0)}))}],
+  [192180001,{name:'新奧爾良館',wall:0xa9d0c0,trim:0xf1eee4,stone:0x9c9a90,eave:13.2,front:wharf([4.9,4.3,4],3,0xf1eee4,0x274a45,{},1,'iron')}],
+  [192180003,{name:'新奧爾良館',wall:0xe0b9a2,trim:0xf1eee4,stone:0x9c9a90,eave:14.4,front:orleans}],
+  [192179975,{name:'新奧爾良館',wall:0xc7c9dc,trim:0xf1eee4,stone:0x9c9a90,eave:14.4,front:orleans}],
+  [192179935,{name:'邁亞米館',wall:0xe9ebe6,trim:0xa9d6cf,stone:0xb7bab5,eave:15.2,front:wharf([4.7,3.6,3.5,3.4],3.6,0xa9d6cf,0x2f5a5c,{crown:'plain'},0)}],
+  [192180015,{name:'邁亞米館',wall:0xf0ded6,trim:0xe59c94,stone:0xb7bab5,eave:14.2,front:wharf([4.4,3.3,3.3,3.2],3.3,0xe59c94,0x2f5a5c,{crown:'plain'},0)}],
+  [192179965,{name:'巴比倫娛樂場',wall:0x33221b,trim:0x5c4133,stone:0x2a1c16,eave:22,front:bare(22)}],
+  [192179925,{name:'萊斯酒店',wall:0xe9e4d3,trim:0xf7f4ea,stone:0xa9a79c,eave:22.9,front:{...wharf([4.9,3.6,3.6,3.6,3.6,3.6],3.2,0xf7f4ea,0x2b4444,{},1,'iron'),text:'萊斯酒店',textAt:5.1,textSize:1.1}}],
+  [327578499,{name:'勵庭海景酒店',wall:0xa4a9b9,trim:0xe3dfd2,stone:0x9fa1a6,eave:46.6,front:harbour(0xe6e3da,0x26303a),special:[{near:[372.9,9],front:harbour(0xe6e3da,0x26303a,'勵庭海景酒店')},...[[382,-51.8],[389.7,-76.9],[397,-65.8]].map(near=>({near:near as Point,front:harbour(0xa8796a,0x26303a)}))]}],
   [192573674,{name:'市政署大樓',wall:0xdad8d0,trim:granite,stone:granite,eave:11.3,front:senadoWing,special:[{near:[-1063.7,-917.3],front:senadoHall}]}],
   [265433529,{name:'仁慈堂大樓',wall:0xd8d5cb,trim:0xe6e3da,eave:11.8,front:{...mercy,storeys:mercy.storeys.map((s,i)=>({...s,open:square(1.35,i?2.7:2.9,i?1:.4,'shutter',{frame:white,tint:0x2c4a40})}))},
     special:[{near:[-1005,-938.9],front:{...mercy,gable:{h:4.5,text:'SANTA CASA DA MISERICORDIA',sub:'仁慈堂',crest:0x2b6a55}}},{near:[-1008.5,-925],front:{...mercy,pitch:4.2}}]}],
@@ -228,7 +254,7 @@ export class Stone{
     const m=new Mesh(g,material);m.name=name;m.receiveShadow=true;return m
   }
 }
-const inks=['SEMINÁRIO DE S. JOSÉ','聖','若','瑟','修','院','榮禄第','通奉第','鄭家大屋','市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟','THE VENETIAN','THE LONDONER　倫敦人','THE PARISIAN　巴黎人','STUDIO CITY　新濠影滙','GALAXY　澳門銀河','MORPHEUS','WYNN PALACE　永利皇宮','MGM 美獅美高梅','GRAND LISBOA PALACE　上葡京','柯邦迪前地（司打口）','聖瑪沙利羅學校','下環街市','PRAÇA DE PONTE E HORTA','花王堂前地','LARGO DE SANTO ANTÓNIO','白鴿巢前地','PRAÇA DE LUÍS DE CAMÕES','FUNDAÇÃO　ORIENTE','東方基金會','耶穌會紀念廣場','LARGO DA COMPANHIA DE JESUS']
+const inks=['漁人碼頭','勵庭海景酒店','巴比倫娛樂場','萊斯酒店','SEMINÁRIO DE S. JOSÉ','聖','若','瑟','修','院','榮禄第','通奉第','鄭家大屋','市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟','THE VENETIAN','THE LONDONER　倫敦人','THE PARISIAN　巴黎人','STUDIO CITY　新濠影滙','GALAXY　澳門銀河','MORPHEUS','WYNN PALACE　永利皇宮','MGM 美獅美高梅','GRAND LISBOA PALACE　上葡京','柯邦迪前地（司打口）','聖瑪沙利羅學校','下環街市','PRAÇA DE PONTE E HORTA','花王堂前地','LARGO DE SANTO ANTÓNIO','白鴿巢前地','PRAÇA DE LUÍS DE CAMÕES','FUNDAÇÃO　ORIENTE','東方基金會','耶穌會紀念廣場','LARGO DA COMPANHIA DE JESUS']
 const sheetW=1024,rowH=64
 function letter(){
   const c=document.createElement('canvas');c.width=sheetW;c.height=rowH*inks.length;const g=c.getContext('2d')!;g.clearRect(0,0,c.width,c.height)
@@ -644,7 +670,9 @@ function waves(fine:Sheet){
 /** Squares that are laid out by hand: nothing of the ordinary street belongs on them. */
 /** The old arch at the border, its front towards the town. */
 export const gateAt={x:788.63,z:-2860.25,turn:Math.atan2(-.7,.715)}
-export function inSenado(x:number,z:number,room=0){return x>700&&z<-2800?Math.hypot(x-gateAt.x,z-gateAt.z)<22+room:x>monteStairs.x-26&&x<monteStairs.x+2?z>monteStairs.z0-1-room&&z<monteStairs.z1+1+room:Math.abs(x+792)<36&&Math.abs(z+1258)<66?within(paulYard,x,z,room):Math.abs(x+824)<36&&Math.abs(z+1553)<23?within(camoesRing,x,z,room):Math.abs(x+870)<22&&Math.abs(z+1494)<18?within(antonioYard,x,z,room)||Math.hypot(x+886.26,z+1493.62)<3.3+room:Math.abs(x+1457)<32&&Math.abs(z+726)<30?within(laurenceYard,x,z,room):Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):Math.abs(x+905)<24&&Math.abs(z+896)<22?within(seSquare,x,z,room):within(senado.ring,x,z,room)||Math.abs(x+944)<24&&Math.abs(z+990)<26&&within(dominicSquare,x,z,room)}
+/** The stage of the Roman arena, its column, and the street under the sails at Fisherman's Wharf. */
+const atWharf=(x:number,z:number,room:number)=>Math.hypot(x-496,z+310)<48+room&&z>-318||Math.hypot(x-436,z+268)<5+room||x>494-room&&x<511+room&&z>-221&&z<34
+export function inSenado(x:number,z:number,room=0){if(x>420&&x<560&&z>-330&&z<40)return atWharf(x,z,room);return x>700&&z<-2800?Math.hypot(x-gateAt.x,z-gateAt.z)<22+room:x>monteStairs.x-26&&x<monteStairs.x+2?z>monteStairs.z0-1-room&&z<monteStairs.z1+1+room:Math.abs(x+792)<36&&Math.abs(z+1258)<66?within(paulYard,x,z,room):Math.abs(x+824)<36&&Math.abs(z+1553)<23?within(camoesRing,x,z,room):Math.abs(x+870)<22&&Math.abs(z+1494)<18?within(antonioYard,x,z,room)||Math.hypot(x+886.26,z+1493.62)<3.3+room:Math.abs(x+1457)<32&&Math.abs(z+726)<30?within(laurenceYard,x,z,room):Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):Math.abs(x+905)<24&&Math.abs(z+896)<22?within(seSquare,x,z,room):within(senado.ring,x,z,room)||Math.abs(x+944)<24&&Math.abs(z+990)<26&&within(dominicSquare,x,z,room)}
 /** Before St Dominic's, where the waves of Senado Square run on between the shops. */
 /** The wall of the Monte Fort, and its steps: where they meet it and how wide they are. */
 export const monteRing:readonly Point[]=[[-698.2,-1229],[-700.9,-1165],[-707.7,-1165.3],[-711.5,-1151.8],[-697.9,-1145.1],[-696.4,-1154.2],[-627.3,-1141.1],[-630,-1131.9],[-597.2,-1124.4],[-607.6,-1151.7],[-612.5,-1150.8],[-610.4,-1146.5],[-618.3,-1145],[-628.6,-1208.2],[-623.4,-1208],[-618.8,-1205.8],[-610,-1226.1],[-633.8,-1227.7],[-635,-1224.5],[-636.2,-1224.9],[-671.4,-1234],[-682.9,-1237],[-684.4,-1241.6],[-703.1,-1247.3],[-703.8,-1229.9]]

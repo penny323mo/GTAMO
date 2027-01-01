@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {canopies,isCanopy,posts} from '../src/city/canopies.ts'
+import {canopies,posts} from '../src/city/canopies.ts'
+import {isCanopy,postId} from '../src/world/open-roofs.ts'
+import {standingInSquares} from '../src/render/zone.ts'
 import {createFootprintBlock} from '../src/city/footprint.ts'
 
 // Clockwise in plan, as the block hands them over.
@@ -17,5 +19,7 @@ test('people walk under it: nothing but posts is solid, and the roof faces up',(
   const b={id:957013296,kind:'roof',points:ring,height:null,base:0,levels:null},block=createFootprintBlock([b],[],undefined,undefined,true)
   assert.ok(block.colliders.length>10&&block.colliders.every(c=>Math.max(c.width,c.depth)<.4))
   let up=0;block.traverse(m=>{if(!m.name.startsWith('Canopies · glass'))return;const n=m.geometry.attributes.normal;for(let i=0;i<n.count;i++)if(n.getY(i)>.9)up++;m.geometry.computeBoundingBox();assert.ok(Math.abs(m.geometry.boundingBox.max.y-4.2)<.01)});assert.ok(up>=4)
+  // Residents walk round the posts.
+  assert.ok(block.colliders.every(c=>c.id===postId)&&standingInSquares(block.colliders).length===block.colliders.length)
   block.dispose()
 })

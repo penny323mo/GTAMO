@@ -411,3 +411,5 @@
 |P1|隧道入面見到海水做天花、遠處有塊綠色塞住|海面喺隧道位置挖空；遠景樹冠唔再沉到地底。只影過松山隧道|`src/render/avenue.ts`、`src/render/weathering.ts`|
 |P2|地圖標明係「頂棚」嘅 83 個位多數畫成實心唐樓，行唔入|12 米以下嘅改成有柱上蓋，闊身同長身用玻璃頂，柱避開車路；關閘的士站按相做綠玻璃，其餘款式係推算。機械人由側面穿過再沿住行，冇卡|`src/city/canopies.ts`、`tests/canopies.test.mjs`|
 |P3|圓柱腳黑影疊咗四次，變黑圈|同一中心只畫一次，幼柱影細啲|`src/render/ground-light.ts`、`src/render/wall-shade.ts`|
+|P1|漁人碼頭 18 座樓全部係唐樓樣|按公開相重做：鬥獸場（行得上 15 級座位）、紀念圓柱、荷蘭尖頂屋、白塔、帆布頂大街、巴比倫娛樂場、勵庭海景酒店；里斯本、西班牙、新奧爾良、邁亞米、開普敦各館冇正面相，只按名推斷風格。高度、圓柱位置係估算；勵宮酒店、會展中心、恐龍／火山區未做|`src/city/fishermans-wharf.ts`、`tests/fishermans-wharf.test.mjs`|
+|P2|居民避開頂棚，上蓋底下冇人|頂棚唔再當實心樓，居民行得入，柱會避開|`src/world/open-roofs.ts`、`src/life/traffic.ts`|

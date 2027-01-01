@@ -14,7 +14,8 @@ function inside(p:readonly Point[],x:number,z:number){
 /** Old public buildings, as tall as their drawn walls. Round Lilau the survey counted the hill under the houses as part of them, so
  * that two storeys stood as high as eight. Storeys as the photographs show them. */
 const storeyed:Record<number,number>={659329411:8.5,761767138:7.9,761767139:7.9,761767146:9.4,761767148:13.1,761767149:3.1,761767153:10.7,848078997:9.3,848078996:6.5,848078999:7.7,
-  192573674:11.6,265433529:12.1,391321516:15,391321519:15,205784527:15,330368254:21.6,205784429:17.3,192187335:9.9,279952093:12.3,319660137:12.6,543839830:8.6,192183185:19.2,205784451:9.6,46510080:9,306158878:10.6,138665744:11,173864406:4,389129453:9.7,389129455:8.5,279957436:13.1,192573688:13,330368426:12,657637979:9.4,330368587:9.2}
+  192573674:11.6,265433529:12.1,391321516:15,391321519:15,205784527:15,330368254:21.6,205784429:17.3,192187335:9.9,279952093:12.3,319660137:12.6,543839830:8.6,192183185:19.2,205784451:9.6,46510080:9,306158878:10.6,138665744:11,173864406:4,389129453:9.7,389129455:8.5,279957436:13.1,192573688:13,330368426:12,657637979:9.4,330368587:9.2,
+  192180007:18,192179933:16,192179932:13.4,192180009:14.5,192179993:14.5,192179986:14.5,192180005:15.9,192180006:15.6,814827826:12.4,1418312722:12.5,192180001:14.2,192180003:15.4,192179975:15.4,192179935:15.5,192180015:14.5,192179965:22.2,192179925:23.9,327578499:46.9}
 /** The survey gives stations, canopies and customs halls that stand over a
  * street no height of their base, so they were walls across the road. Put them
  * up on legs. Returns the ones that were raised. */
@@ -32,6 +33,8 @@ export function raiseHalls(data:{roads:readonly Road[];buildings:Building[]}){
     // The porches on the corners of the Red Market.
     if(b.id===306158878)b.points=[[-40.28,-1943.74],[-37.8,-1949.85],[-46.74,-1967.65],[-53.74,-1970.59],[-100.12,-1955.74],[-102.66,-1949.73],[-93.15,-1930.59],[-86.21,-1927.75]]
     if(b.id===192183185)b.points=[[-10.6,-1.5],[-10.6,-.8],[-9.4,-.8],[-9.4,-1.5]].map(([u,v])=>[-778+u!*.9285-v!*.3714,-1286+u!*.3714+v!*.9285] as Point)
+    // One walks in the arena of Fisherman's Wharf: only a core inside its rim stays on the plan.
+    if(b.id===192180012){b.points=[[-20.3,42.6],[-20.3,43.2],[-19.7,43.2],[-19.7,42.6]].map(([x,z])=>[496+x!,-310+z!] as Point);b.height=5}
     // A round gate leads from one court of the Mandarin's House to the other.
     if(b.id===848078999){const q=b.points.filter(p=>p[1]<-629),i=q.reduce((m,p,k)=>p[1]>q[m]![1]?k:m,0);b.points=[...q.slice(0,i+1),[-1764.9,-630],...q.slice(i+1)]}
   }

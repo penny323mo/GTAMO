@@ -1,3 +1,4 @@
+import {isCanopy} from './open-roofs.ts'
 import {clamp,type District,type Point,type Edge} from './types.ts'
 import {contains} from './index.ts'
 import {surface,type Elevations} from './street.ts'
@@ -52,7 +53,7 @@ export function landing(d:Pick<District,'roads'|'land'|'water'|'buildings'>,heig
     for(let i=0;i<count;i++){
       const a=i*2*Math.PI/count,x=p[0]+radius*Math.sin(a),z=p[1]+radius*Math.cos(a)
       if(!clear(x,z)||surface(d,heights,x,z,0).kind!=='land')continue
-      if(d.buildings.some(b=>b.base<2.1 && contains(x,z,b.points)))continue
+      if(d.buildings.some(b=>b.base<2.1 && !isCanopy(b) && contains(x,z,b.points)))continue
       return [x,z]
     }
   }
