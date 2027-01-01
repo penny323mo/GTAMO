@@ -50,6 +50,9 @@ export class DriverEscape{
   private lastPose=-Infinity
   x:number;y:number;z:number;yaw:number
   speed=0;distance=0
+  /** Way chosen at the last look round, and the time until the next. */
+  private bearing?:number
+  private glance=0
   private readonly heading:number
   private readonly car:ParkedVehicle
   private readonly world:Pick<Physics,'isClear'>
@@ -137,7 +140,11 @@ export class DriverEscape{
         crowd.some(q=>near2(x,z,.62,q))||player&&('kind'in player?carBlocks(player,x,y,z):near2(x,z,.62,player)))return
       return y
     }
-    let best:number|undefined,score=-Infinity
+    // Look round ten times a second, and at once when the way is barred.
+    let best=this.bearing,score=-Infinity
+    this.glance-=dt
+    if(this.glance<=0||best===undefined){
+    best=undefined;this.glance=.1
     for(let i=0;i<24;i++){
       const yaw=i*Math.PI/12,sx=Math.sin(yaw),sz=Math.cos(yaw)
       let reach=0,y=0
@@ -152,6 +159,8 @@ export class DriverEscape{
       const value=Math.min(reach,2.6)*1.1+reach*.2+Math.cos(yaw-away)*1.5+Math.cos(yaw-this.yaw)*1.3+(y>.05?.8:0)
       if(value>score){score=value;best=yaw}
     }
+    this.bearing=best
+    }
     if(best===undefined){this.speed=0;return}
     const turn=Math.atan2(Math.sin(best-this.yaw),Math.cos(best-this.yaw))
     this.yaw+=Math.max(-7.5*dt,Math.min(7.5*dt,turn))
@@ -160,7 +169,7 @@ export class DriverEscape{
     const step=this.speed*dt
     // Turn on the spot while the present heading leads into something.
     const x=this.x+Math.sin(this.yaw)*step,z=this.z+Math.cos(this.yaw)*step,y=free(x,z)
-    if(y===undefined){this.speed=Math.min(this.speed,.6);return}
+    if(y===undefined){this.speed=Math.min(this.speed,.6);this.glance=Math.min(this.glance,.03);return}
     this.x=x;this.y=y;this.z=z;this.distance+=step
     if(this.settled)this.speed=0
   }

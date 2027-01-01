@@ -48,3 +48,9 @@ test('the street is drawn with depth counted backwards, so far windows stay in f
  const n=.055,f=6200,z=480,w=480.1,ahead=d=>Math.round((f/(f-n))*(1-n/d)*2**24),back=d=>Math.fround(n*(f-d)/(d*(f-n)))
  assert.equal(ahead(z)===ahead(w)||Math.abs(ahead(z)-ahead(w))<2,true);assert.ok(back(z)>back(w))
 })
+test('nobody is dressed in the same top as the person beside them while there is another',()=>{
+ const gap=(a,b)=>Math.hypot(...[16,8,0].map(k=>(a>>k&255)-(b>>k&255)))
+ for(const who of ['polo','auntie','cap','tee-jeans']){const near=[];let plain=0
+  for(const {id} of people.slice(0,6)){const look=dye.lookAmong(who,id,near),top=dye.dyeFor(who,look)?.top;for(const o of near)assert.ok(top!==o.top&&(top===undefined||o.top===undefined||gap(top,o.top)>58),who+' '+near.length);near.push({who,top});if(look===dye.wideLookOf(id))plain++}
+  assert.ok(plain>0);assert.equal(dye.lookAmong(who,77,[]),dye.wideLookOf(77))}
+})

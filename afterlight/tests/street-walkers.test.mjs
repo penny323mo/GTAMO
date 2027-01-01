@@ -21,3 +21,8 @@ test('a telephone is held while walking and put away to run',()=>{
   const g=new FigureGait(moves,'m',0);g.manner={phase:0,calm:0,lean:0,bow:0,phone:'phone_a'};g.call={set:stands,clip:stands.clips.get('phone_a'),offset:0}
   walk(g,2);assert.equal(g.calling,true);for(let t=2;t<4;t+=1/30)g.update({time:t,speed:5,yaw:0});assert.equal(g.calling,false)
 })
+test('far people take turns to move, and nobody misses a turn after being out of sight',async()=>{
+  const {rested}=await import('../src/actors/figures.ts'),people=Array.from({length:40},()=>({})),seen=people.map(()=>0)
+  for(let f=1;f<=60;f++){let now=0;people.forEach((p,i)=>{if(rested(p,f)){seen[i]++;now++}});if(f>2)assert.ok(now>=15&&now<=25,f+': '+now)}
+  assert.ok(seen.every(n=>n>=30&&n<=32),seen.join());assert.ok(rested(people[0],90)&&rested(people[1],90),'back in view')
+})

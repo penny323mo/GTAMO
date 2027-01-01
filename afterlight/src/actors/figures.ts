@@ -4,7 +4,7 @@ import {Bone,BufferAttribute,BufferGeometry,Group,Matrix4,MeshStandardMaterial,N
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {unpack} from './figure-pack.ts'
 import {Bags,bagOf,measure,type Carrier,type Fit} from './bags.ts'
-import {buildOf,clothNodes,dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf,weaveFor,wideLookOf} from './dye.ts'
+import {buildOf,clothNodes,dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf,weaveFor,wideLookOf,lookAmong,type Seen} from './dye.ts'
 import {stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
 import {FigureGait,PoseFade,levelHeads,mannerOf,readMotions,type MotionSet} from './figure-gait.ts'
@@ -45,16 +45,17 @@ class Library{
   }
   peek(id:FigureId){return this.ready.get(id)}
   /** Put this person's colours on the same clothes. */
-  dress(mesh:SkinnedMesh,t:Template,seed?:number){
-    const look=seed===undefined?0:this.nodes?wideLookOf(seed):lookOf(seed),dye=dyeFor(t.id,look)
-    if(!dye)return
-    if(this.nodes){mesh.userData.dye={...paintOf(t.id,dye),weave:new Vector4(...weaveFor(t.id,seed!))};return}
+  dress(mesh:SkinnedMesh,t:Template,seed?:number,near?:readonly Seen[]){
+    const look=seed===undefined?0:this.nodes?near?lookAmong(t.id,seed,near):wideLookOf(seed):lookOf(seed),dye=dyeFor(t.id,look)
+    if(!dye)return look
+    if(this.nodes){mesh.userData.dye={...paintOf(t.id,dye),weave:new Vector4(...weaveFor(t.id,seed!))};return look}
     let m=t.looks!.get(look)
     if(!m){
       m=t.material.clone();m.emissiveIntensity=this.lift
       dyeCloth(m,paintOf(t.id,dye));t.looks!.set(look,m)
     }
     mesh.material=m
+    return look
   }
   motion(){
     return this.moves??=binary('people-motion.bin').then(b=>this.motions=readMotions(b))
@@ -168,10 +169,14 @@ export function buildFigure(t:Template){
   const mesh=new SkinnedMesh(t.levels[0],t.material)
   mesh.name='StreetBody';mesh.castShadow=mesh.receiveShadow=true
   root.add(mesh);root.updateMatrixWorld(true)
-  mesh.bind(new Skeleton(bones),new Matrix4())
+  const skeleton=new Skeleton(bones),refresh=skeleton.update.bind(skeleton)
+  /** Set while this body keeps the pose of the picture before. */
+  const held={still:false}
+  skeleton.update=()=>{if(!held.still)refresh()}
+  mesh.bind(skeleton,new Matrix4())
   mesh.boundingSphere=t.levels[0].boundingSphere!.clone()
   root.name='figure-'+t.id
-  return {root,mesh,bones,rest:t.bones,at,into,out,hip:at[0].y,
+  return {root,mesh,bones,held,rest:t.bones,at,into,out,hip:at[0].y,
     detail(level:number){const g=t.levels[level];if(mesh.geometry!==g)mesh.geometry=g},
     dispose(){root.removeFromParent();mesh.skeleton.dispose()}}
 }
@@ -323,32 +328,47 @@ function controlRest(a:string,b:string){
   return at(b).sub(at(a)).normalize()
 }
 
-type Dressed={root:Object3D;draw:(time:number,level:number)=>void;carries?:()=>Carrier|undefined}
+type Dressed={root:Object3D;hold?:(still:boolean)=>void;draw:(time:number,level:number)=>void;carries?:()=>Carrier|undefined}
 const dressed=new Set<Dressed>()
 export const enrol=(d:Dressed)=>{dressed.add(d);return()=>{dressed.delete(d)}}
 const at=new Vector3()
+let beat=0,joined=0
+const turns=new WeakMap<object,{turn:number;last:number}>()
+/** True when it is this far figure's turn, or it has not been drawn just before. */
+export function rested(who:object,now:number){
+  let t=turns.get(who)
+  if(!t)turns.set(who,t={turn:joined++&1,last:-9})
+  if((now&1)!==t.turn&&now-t.last<2)return false
+  t.last=now
+  return true
+}
 /** Last step before the picture: every pose, response and door is settled. */
 export function drawFigures(camera:Camera,time:number){
   const e=camera.matrixWorld.elements,bags=library?.bags
   let scene:Object3D|undefined
   bags?.begin()
+  beat++
   for(const d of dressed){
-    if(!d.root.parent)continue
+    if(!d.root.parent||!d.root.visible)continue
     d.root.getWorldPosition(at)
     const r=(at.x-e[12])**2+(at.y-e[13])**2+(at.z-e[14])**2
-    d.draw(time,r<81?0:r<26*26?1:2)
+    // Far off, each person moves on every other picture: half of them on this one.
+    const moves=r<26*26||rested(d,beat)
+    d.hold?.(!moves)
+    if(moves)d.draw(time,r<81?0:r<26*26?1:2)
     const held=bags&&r<48*48?d.carries?.():undefined
     if(held){bags!.add(held);if(!scene)for(scene=d.root;scene.parent;)scene=scene.parent}
   }
   if(scene)bags!.end(scene)
 }
 
+const wardrobe=new Set<Seen&{root:Object3D}>()
 const gaits=new Set(['idle','walk','run'])
 /** Dress residents from now on. Nobody is drawn with the old generated body
  * unless the download failed. */
 export function dressResidents(l:Library){
   stage.dress=({root,body,joints,variant,figure,seed,dyed})=>{
-    let worn:ResidentFigure|undefined,carrier:Carrier|undefined,ended=false,speed=0,action='idle',fight:ActionInput|undefined
+    let seen:Seen&{root:Object3D}|undefined,worn:ResidentFigure|undefined,carrier:Carrier|undefined,ended=false,speed=0,action='idle',fight:ActionInput|undefined
     const names=Object.values(joints),shot=names.map(b=>b.quaternion.clone()),hips=new Vector3()
     const settle=()=>{for(let i=0;i<names.length;i++)shot[i].copy(names[i].quaternion);hips.copy(joints.pelvis.position)}
     // A response, a door or a fall writes over the settled stride.
@@ -357,14 +377,18 @@ export function dressResidents(l:Library){
     l.load(playable.find(id=>id===figure)??residentFigure(variant,seed)).then(t=>{
       if(ended)return
       worn=new ResidentFigure(t,l.motions!,body,joints,variant)
-      if(dyed)l.dress(worn.figure.mesh,t,seed)
+      if(dyed){
+        // Two alike side by side give a crowd away, so look round before dressing.
+        const here=root.position,near=seed&&!figure?[...wardrobe].filter(o=>o.root!==root&&o.root.position.distanceToSquared(here)<20*20):undefined
+        const look=l.dress(worn.figure.mesh,t,seed,near);wardrobe.add(seen={root,who:t.id,top:dyeFor(t.id,look)?.top})
+      }
       if(dyed&&seed&&!figure&&typeof document!=='undefined'){const {tall,wide}=buildOf(seed);worn.figure.root.scale.set(wide*tall,tall,wide*tall)}
       if(seed&&!figure&&typeof document!=='undefined'&&worn.walkLike(seed)&&!l.stances)l.stand().catch(()=>{})
       const bag=dyed&&!figure&&t.fit&&root.userData.role!=='driver'?bagOf(seed,t.sex):undefined
       if(bag)carrier={root,bones:worn.figure.bones,at:worn.figure.at,bag,fit:t.fit!}
     }).catch(()=>{if(!ended)body.layers.set(0)})
     // Shopping is dropped by whoever runs or fights.
-    const leave=enrol({root,carries:()=>carrier&&root.visible&&(carrier.bag.kind!=='shopper'||!fight&&speed<2.2)?carrier:undefined,draw:(time,level)=>{
+    const leave=enrol({root,hold:still=>{if(worn)worn.figure.held.still=still},carries:()=>carrier&&root.visible&&(carrier.bag.kind!=='shopper'||!fight&&speed<2.2)?carrier:undefined,draw:(time,level)=>{
       const stance=root.userData[stanceKey] as string|undefined
       if(stance&&!l.stances)l.stand().catch(()=>{})
       worn?.stand(stance,l.stances,seed?Math.abs(seed)%977*.13:0)
@@ -376,7 +400,7 @@ export function dressResidents(l:Library){
     return {
       pose(state){speed=state.speed;action=state.action??(Math.abs(speed)>2.6?'run':Math.abs(speed)>.08?'walk':'idle');settle()},
       act(value){fight=value;if(value&&!l.actions)l.action().catch(()=>{})},
-      settle,dispose(){ended=true;leave();worn?.dispose()}
+      settle,dispose(){ended=true;leave();if(seen)wardrobe.delete(seen);worn?.dispose()}
     }
   }
 }

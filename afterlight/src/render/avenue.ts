@@ -59,6 +59,8 @@ export const practiceRail:Obstacle={x:72,z:-5.45,width:2.7,depth:.12,height:.86,
 type Lamp={x:number;z:number;y:number;deck?:import('../roma/straits-light.ts').DeckLamp['deck']}
 /** How far each kerb of Rua de Roma stands back where it turns into an avenue. */
 const romaFlare=4.72
+/** The book shops' deep canopy on 馬濟時總督大馬路 reaches over the whole kerb. */
+const underCanopy=(x:number,z:number)=>x>-15.5&&x<-13.4&&z>46&&z<68
 export class Avenue extends Group {
   private steps=new KerbSteps()
   /** Raised pavements stand over the flat land, so a foot takes whichever is higher. */
@@ -419,7 +421,7 @@ export class Avenue extends Group {
       if(!r.bridge && !r.tunnel && room>11 && !carvalhoArm(r) && r.id!==1463993665){
         for(let j=start+6;j<end-1.5;j+=21){
           const [x,z]=at(j,-edge-.83)
-          if(range(x,z)<148&&clearMedian(x,z))this.dressing.lamp(x,z,yaw,r)
+          if(range(x,z)<148&&clearMedian(x,z)&&!underCanopy(x,z))this.dressing.lamp(x,z,yaw,r)
           if(j+7.8<end){
             const [x,z]=at(j+7.8,-edge-1.04)
             if(range(x,z)<136&&clearMedian(x,z))this.dressing.tree(x,z,yaw,r.id+i*11+Math.round(j))

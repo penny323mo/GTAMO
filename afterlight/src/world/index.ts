@@ -1,7 +1,36 @@
 import type {City,District,Feature,Marker,Point} from './types.ts'
 
+// A shoreline has thousands of corners, and a point only ever asks about the
+// few edges that cross its own latitude. Sort them into bands once.
+type Bands={n:number;low:number;high:number;size:number;rows:Int32Array[]}
+const banded=new WeakMap<Point[],Bands>(),large=48
+function bandsOf(p:Point[]){
+  const known=banded.get(p)
+  if(known?.n===p.length)return known
+  let low=Infinity,high=-Infinity
+  for(const [,z] of p){if(z<low)low=z;if(z>high)high=z}
+  const count=Math.min(512,Math.ceil(p.length/4)),size=(high-low)/count||1,lists:number[][]=Array.from({length:count},()=>[])
+  const row=(z:number)=>Math.min(count-1,Math.max(0,Math.floor((z-low)/size)))
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const a=p[i][1],b=p[j][1]
+    if(a===b)continue
+    for(let k=row(Math.min(a,b)),end=row(Math.max(a,b));k<=end;k++)lists[k].push(i)
+  }
+  const bands={n:p.length,low,high,size,rows:lists.map(l=>Int32Array.from(l))}
+  banded.set(p,bands)
+  return bands
+}
 export function contains(x:number,z:number,p:Point[]){
   let inside=false
+  if(p.length>large){
+    const b=bandsOf(p)
+    if(!(z>=b.low&&z<=b.high))return false
+    for(const i of b.rows[Math.min(b.rows.length-1,Math.floor((z-b.low)/b.size))]){
+      const [ax,az]=p[i],[bx,bz]=p[i?i-1:p.length-1]
+      if((az>z)!==(bz>z) && x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside
+    }
+    return inside
+  }
   for(let i=0,j=p.length-1;i<p.length;j=i++){
     const [ax,az]=p[i], [bx,bz]=p[j]
     if((az>z)!==(bz>z) && x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside

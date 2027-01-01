@@ -92,6 +92,22 @@ vec3 dyed(vec3 c){
 }
 `
 /** What one wearer's garments are painted with. */
+/** Colour of somebody's top as others see it, or the garment itself where it is undyed. */
+export type Seen={who:string;top?:number}
+const apart=(a:number,b:number)=>{let s=0;for(const k of [16,8,0])s+=((a>>k&255)-(b>>k&255))**2;return Math.sqrt(s)}
+/** The look to wear among these people: their own where nobody near has much the same top on, else the first that stands apart. */
+export function lookAmong(id:string,seed:number,near:readonly Seen[]){
+  const own=wideLookOf(seed)
+  let best=own,far=-1
+  for(let k=0;k<manyLooks;k++){
+    const look=(own+k*7)%manyLooks,top=dyeFor(id,look)?.top
+    let gap=442
+    for(const o of near)gap=Math.min(gap,top!==undefined&&o.top!==undefined?apart(top,o.top):o.who===id&&top===o.top?0:442)
+    if(gap>58)return look
+    if(gap>far){far=gap;best=look}
+  }
+  return best
+}
 export type Paint={top:Vector4;bottom:Vector4;weave?:Vector4}
 export const paintOf=(id:string,dye:Dye|undefined):Paint=>
   ({top:new Vector4(...paint(dye?.top,wardrobes[id]?.top)),bottom:new Vector4(...paint(dye?.bottom,wardrobes[id]?.bottom))})
