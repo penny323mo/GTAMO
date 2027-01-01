@@ -51,6 +51,7 @@ import {DoubleSide,Group,MeshStandardMaterial,type Vector3,Mesh} from 'three'
 import type {View} from '../world/stream.ts'
 import {landTest} from '../city/street-placement.ts'
 import {walkFloor} from '../world/walks.ts'
+import {hillHeight} from '../world/hills.ts'
 import {arcaded} from '../world/arcades.ts'
 import {romaDistance} from '../world/district.ts'
 import {ribbonData, surface, type RoadKernel} from '../world/street.ts'
@@ -535,7 +536,7 @@ export class Avenue extends Group {
     const box=b?{x0:b.west-20,x1:b.east+20,z0:b.north-20,z1:b.south+20}:{x0:cx-130,x1:cx+130,z0:cz-130,z1:cz+130}
     const near=(x:number,z:number)=>x>box.x0&&x<box.x1&&z>box.z0&&z<box.z1
     // Only plain ground at street level: decks, steps and gardens have their own things.
-    const flat=(x:number,z:number)=>!inSenado(x,z,1)&&!this.tunnels?.over(x,z)&&!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02)
+    const flat=(x:number,z:number)=>!inSenado(x,z,1)&&!this.tunnels?.over(x,z)&&!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02&&hillHeight(x+u!*1.7,z+v!*1.7)<.05)
     const laid=yield* squareSteps(d,near,flat,-.162,box)
     for(const item of laid)this.dressing.thing(item)
     const wide=yield* wideWalkSteps(d,near,flat,[...laid,...this.obstacles])

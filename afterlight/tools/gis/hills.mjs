@@ -32,6 +32,8 @@ for(const p of city.buildings){fill(p.points,1);line(p.points,1,true)}
 for(const r of city.roads)if(!r.tunnel)line(r.points,r.width/2+1)
 // Built by hand already: Guia and the slope behind the A-Ma Temple.
 for(const p of city.parks)if(p.id===170004499||p.id===206824413)fill(p.points,1)
+// Camões Square lies level before its hill.
+{const p=[[-855,-1530],[-795,-1530],[-786,-1560],[-788,-1572],[-816,-1575.5],[-846,-1577]];fill(p,1);line(p,1,true)}
 const d=new Float32Array(NX*NZ);for(let i=0;i<d.length;i++)d[i]=flat[i]?0:1e6
 const q=Math.SQRT2;for(const s of [1,-1])for(let j0=0;j0<NZ;j0++)for(let i0=0;i0<NX;i0++){const j=s>0?j0:NZ-1-j0,i=s>0?i0:NX-1-i0,k=j*NX+i;let m=d[k];if(!m)continue
   for(const [a,c,w] of [[-s,0,1],[0,-s,1],[-s,-s,q],[s,-s,q]]){const u=i+a,v=j+c;if(u>=0&&v>=0&&u<NX&&v<NZ)m=Math.min(m,d[v*NX+u]+w)}d[k]=m}
@@ -39,11 +41,13 @@ const slope=.62,clear=step*q+3,h=new Float32Array(nx*nz)
 for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const m=d[j*f*NX+i*f]*g-clear;if(m>0){const y=height(x0+i*step,z0+j*step),c=slope*m;if(y>0)h[j*nx+i]=y*c/Math.pow(y**4+c**4,.25)}}
 // One pass of smoothing that never lifts a node that has to stay down.
 const s=h.slice();for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(h[k])s[k]=Math.min(slope*(d[j*f*NX+i*f]*g-clear),.5*h[k]+.125*(h[k-1]+h[k+1]+h[k-nx]+h[k+nx]))}
-// Only real hills: each piece of high ground that reaches eighteen metres somewhere.
+// Only real hills: each piece of high ground that reaches fourteen metres somewhere, and
+// three lower ones looked up on the map: Camões Garden, the slope by Montanha Russa, the reservoir walk.
+const named=[[-784,-1680],[504,-1632],[712,-1272]]
 const seen=new Uint8Array(nx*nz),keep=new Uint8Array(nx*nz),list=[]
 for(let k=0;k<s.length;k++)if(s[k]>.05&&!seen[k]){const stack=[k],part=[];seen[k]=1;let top=0,at=k;while(stack.length){const c=stack.pop();part.push(c);if(s[c]>top){top=s[c];at=c}for(const e of [c-1,c+1,c-nx,c+nx])if(e>=0&&e<s.length&&!seen[e]&&s[e]>.05){seen[e]=1;stack.push(e)}}
   const px=x0+at%nx*step,pz=z0+Math.floor(at/nx)*step,across=px<-4000||pz<-3200||px<-2600&&pz<0
-  if(top>=14&&part.length>60&&!across){for(const c of part)keep[c]=1;list.push([Math.round(top),part.length,x0+at%nx*step,z0+Math.floor(at/nx)*step])}}
+  if((top>=14&&part.length>60||named.some(n=>Math.hypot(n[0]-px,n[1]-pz)<40))&&!across){for(const c of part)keep[c]=1;list.push([Math.round(top),part.length,x0+at%nx*step,z0+Math.floor(at/nx)*step])}}
 // The top bit marks nodes a footpath passes, so that no tree grows on it.
 const trod=new Uint8Array(nx*nz);for(const p of city.paths)for(let i=1;i<p.points.length;i++){const [a,c]=p.points[i-1],[e,g1]=p.points[i],m=Math.ceil(Math.hypot(e-a,g1-c)/2)+1;for(let k=0;k<=m;k++){const u=Math.round((a+(e-a)*k/m-x0)/step),v=Math.round((c+(g1-c)*k/m-z0)/step);if(u>=0&&v>=0&&u<nx&&v<nz)trod[v*nx+u]=1}}
 const n=16,chunks=[];for(let J=0;J<nz/n;J++)for(let I=0;I<nx/n;I++){const c=new Uint16Array(n*n);let any=false;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=(J*n+j)*nx+I*n+i;if(keep[k]){c[j*n+i]=Math.round(s[k]*20);any||=c[j*n+i]>0;if(c[j*n+i]&&trod[k])c[j*n+i]|=0x8000}}if(any)chunks.push([I,J,c])}
