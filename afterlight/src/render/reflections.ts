@@ -39,7 +39,7 @@ export function lacquer(m:MeshStandardMaterial,strength=1){
   const drift=t.sin(g.z.mul(6.3).add(t.sin(g.y.mul(11)).mul(1.1))).mul(t.sin(g.z.mul(2.1).add(g.x.mul(3.7)))).mul(.5).add(.5)
   const streak=t.sin(g.z.mul(47).add(t.sin(g.y.mul(3)).mul(2))).mul(t.sin(g.z.mul(29))).mul(.5).add(.5)
   const spray=t.smoothstep(1.0,.22,t.positionWorld.y.add(drift.mul(.34))),flat=t.smoothstep(.72,.98,t.normalWorld.y)
-  const film=spray.mul(.33).add(flat.mul(drift.mul(.045).add(.025))).add(streak.mul(.05)).mul(painted).clamp(0,.6)
+  const film=spray.mul(.33).add(flat.mul(drift.mul(.045).add(.025))).add(streak.mul(.018)).mul(painted).clamp(0,.6)
   Object.assign(m,{
     colorNode:t.mix(t.materialColor.rgb.mul(t.vertexColor().rgb),t.mix(t.vec3(.2,.185,.163),t.vec3(.115,.103,.09),low),film),
     emissiveNode:t.materialEmissive.add(street.mul(varnish).mul(painted).mul(low.mul(.7).oneMinus()).mul(film.mul(1.5).oneMinus()).mul(level)),

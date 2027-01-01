@@ -45,6 +45,13 @@ const smooth=(t:number)=>t*t*(3-2*t)
 const x=new Vector3(1,0,0),z=new Vector3(0,0,1)
 const q=new Quaternion(),lean=new Quaternion()
 
+/** What tells one walker from the next when both wear the same recorded stride. */
+export type Manner={/** Where in the stride they start. */phase:number;/** How little the arms swing, 0 to 1. */calm:number;/** Chest forward, head down, radians. */lean:number;bow:number;/** Uses a telephone on the move. */phone?:'phone_a'|'dial_a'}
+export function mannerOf(seed:number):Manner{
+  const r=(k:number)=>((Math.imul((seed|0)^k*0x9e3779b1,0x85ebca6b)>>>7)%4096)/4096
+  const p=r(5)
+  return {phase:r(1),calm:r(2)**1.6*.72,lean:-.035+r(3)*.12,bow:-.03+r(4)*.13,phone:p<.05?'phone_a':p<.15?'dial_a':undefined}
+}
 export type GaitInput={time:number;speed:number;yaw:number}
 /** Advance one figure's stride by the ground it actually covered. */
 export class FigureGait{
@@ -60,6 +67,14 @@ export class FigureGait{
   private readonly drive:(readonly [number,number])[]
   /** Somebody standing about does so in a recorded way of their own. */
   stance?:{set:MotionSet;clip:Clip;offset:number}
+  /** Set only in the street; the measurements walk the plain take. */
+  manner?:Manner
+  /** A telephone held while walking: the left arm and the look of a recorded call. */
+  call?:{set:MotionSet;clip:Clip;offset:number}
+  private called=0
+  private readonly arms:number[]
+  private readonly holds:number[]
+  private readonly rest:Quaternion[]
   private stood=0
   private time=NaN
   private yaw=0
@@ -76,6 +91,9 @@ export class FigureGait{
     this.clips=[get(variant%3===1?'idle_breathe_01':'idle_neutral_01'),
       get(['walk_neutral','walk_neutral_02','walk_neutral_01'][variant%3]),get('run_neutral'),get('run_fast_01')]
     this.rotation=Array.from({length:set.body},()=>new Quaternion())
+    const find=(...names:string[])=>names.map(n=>set.bones.indexOf(n)).filter(i=>i>=0&&i<set.body)
+    this.arms=find('LeftArm','LeftForeArm','RightArm','RightForeArm');this.holds=find('LeftShoulder','LeftArm','LeftForeArm','LeftHand','Neck','Head')
+    this.rest=this.arms.map(()=>new Quaternion())
     this.drive=([['Spine',.13],['Spine1',.11],['Spine2',.06],['Neck',-.1],['Head',-.09]] as const).flatMap(([n,a])=>set.bones.includes(n)?[[set.bones.indexOf(n),a] as const]:[])
   }
   /** Mix shares for a pace, before easing. Exposed for the measurements. */
@@ -122,12 +140,34 @@ export class FigureGait{
     // drives from a lower chest, with the head still up.
     if(this.weight[3]>.01)for(const [j,share] of this.drive)
       this.rotation[j].multiply(q.setFromAxisAngle(z,share*this.weight[3])) // recorded bones point along x
+    if(this.manner)this.personal(this.manner,time,dt)
     if(Math.abs(this.bank)+Math.abs(this.pitch)>1e-4){
       lean.setFromAxisAngle(z,-this.bank).multiply(q.setFromAxisAngle(x,this.pitch))
       this.rotation[0].premultiply(lean)
       this.hips.applyQuaternion(lean)
     }
   }
+  private joint(set:MotionSet,c:Clip,at:number,j:number,out:Quaternion){
+    const size=3+set.body*4,a=Math.min(c.frames-1,Math.floor(at)),b=Math.min(c.frames-1,a+1),t=at-a,d=set.data,i=c.at+a*size+3+j*4,k=c.at+b*size+3+j*4
+    const s=d[i]!*d[k]!+d[i+1]!*d[k+1]!+d[i+2]!*d[k+2]!+d[i+3]!*d[k+3]!<0?-1:1
+    return out.set(d[i]!*(1-t)+d[k]!*t*s,d[i+1]!*(1-t)+d[k+1]!*t*s,d[i+2]!*(1-t)+d[k+2]!*t*s,d[i+3]!*(1-t)+d[k+3]!*t*s).normalize()
+  }
+  /** The same stride, carried by somebody else. Running brings everyone back to the take. */
+  private personal(m:Manner,time:number,dt:number){
+    const walk=this.weight[1]!,idle=this.clips[0]!
+    if(walk>.01){
+      const at=(time/idle.seconds%1)*(idle.frames-1)
+      for(let i=0;i<this.arms.length;i++){const j=this.arms[i]!;this.rotation[j]!.slerp(this.joint(this.set,idle,at,j,this.rest[i]!),m.calm*walk)}
+      for(const [j,share] of this.drive){const a=share<0?m.bow*.5*walk:m.lean*.33*walk;this.rotation[j]!.multiply(q.setFromAxisAngle(z,a))}
+    }
+    const wanted=this.call&&walk>.6?1:0
+    this.called+=Math.max(-dt*2.4,Math.min(dt*2.4,wanted-this.called))
+    if(this.call&&this.called>.01){
+      const {set,clip,offset}=this.call,t=((time+offset)/clip.seconds)%2,at=(t<1?t:2-t)*(clip.frames-1),k=smooth(this.called)
+      for(const j of this.holds)this.rotation[j]!.slerp(this.joint(set,clip,at,j,q),k*(set.bones[j]==='Neck'?.7:1))
+    }
+  }
+  get calling(){return this.called>.5}
   /** There and back again: the take has no seam to hide. */
   private stand(dt:number){
     const {set,clip,offset}=this.stance!

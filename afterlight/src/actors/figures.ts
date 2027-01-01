@@ -7,7 +7,7 @@ import {Bags,bagOf,measure,type Carrier,type Fit} from './bags.ts'
 import {buildOf,clothNodes,dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf,weaveFor,wideLookOf} from './dye.ts'
 import {stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
-import {FigureGait,PoseFade,levelHeads,readMotions,type MotionSet} from './figure-gait.ts'
+import {FigureGait,PoseFade,levelHeads,mannerOf,readMotions,type MotionSet} from './figure-gait.ts'
 
 export {playable,residentFigure,type FigureId} from './cast.ts'
 import {playable,residentFigure,type FigureId} from './cast.ts'
@@ -219,12 +219,16 @@ export class ResidentFigure{
   private readonly joints:Joints
   private action?:FigureAction
   private phone?:Mesh
+  /** Walk in a way of their own. */
+  walkLike(seed:number){const m=mannerOf(seed);this.gait.manner=m;this.gait.phase=m.phase;return !!m.phone}
   /** Take up a recorded way of standing, with the telephone it needs. */
   stand(id:string|undefined,set:MotionSet|undefined,offset:number){
     const clip=id&&set?.clips.get(id)
     if(!clip)this.gait.stance=undefined
     else if(this.gait.stance?.clip!==clip)this.gait.stance={set:set!,clip,offset}
-    const holds=!!clip&&(id==='phone_a'||id==='dial_a')
+    const way=this.gait.manner?.phone,call=way&&set?.clips.get(way)
+    this.gait.call=call&&!this.gait.stance?{set:set!,clip:call,offset}:undefined
+    const holds=!!clip&&(id==='phone_a'||id==='dial_a')||this.gait.calling
     if(holds&&!this.phone){
       this.phone=new Mesh(handset,shell);this.phone.position.set(.085,.022,-.004)
       this.figure.bones.find(b=>b.name==='LeftHand')!.add(this.phone)
@@ -355,6 +359,7 @@ export function dressResidents(l:Library){
       worn=new ResidentFigure(t,l.motions!,body,joints,variant)
       if(dyed)l.dress(worn.figure.mesh,t,seed)
       if(dyed&&seed&&!figure&&typeof document!=='undefined'){const {tall,wide}=buildOf(seed);worn.figure.root.scale.set(wide*tall,tall,wide*tall)}
+      if(seed&&!figure&&typeof document!=='undefined'&&worn.walkLike(seed)&&!l.stances)l.stand().catch(()=>{})
       const bag=dyed&&!figure&&t.fit&&root.userData.role!=='driver'?bagOf(seed,t.sex):undefined
       if(bag)carrier={root,bones:worn.figure.bones,at:worn.figure.at,bag,fit:t.fit!}
     }).catch(()=>{if(!ended)body.layers.set(0)})

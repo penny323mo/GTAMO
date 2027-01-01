@@ -48,6 +48,7 @@ def girth(y,a):
     if y>=TURN:f-=.02+(.34 if SAL else .13)*((y-TURN)/.72)**1.35
     # A line pressed along the side below the windows, and a hollow under it that holds shade.
     if RELIEF and y<TURN:f+=.010*max(0,1-abs(y-.84)/.07)-.022*max(0,1-abs(y-.64)/.17)**2*(3-2*max(0,1-abs(y-.64)/.17))
+    if SAL and RELIEF and y<TURN:f+=.016*max(0,1-abs(y-.868)/.035)-.016*max(0,1-abs(y-.60)/.2)**2
     return f
 def point(z,a,inset=0,face=1):
     """a up to HIGH climbs the side; HIGH+0..1 goes over the roof to the middle."""
@@ -81,7 +82,7 @@ def BOW(x,lod):return .025*max(0,1-(x/.74)**2) if HATCH and lod<2 else 0
 def bowed(x,lod):
     if not(HATCH and lod<2):return (0,0,-1)
     k=.025*2*x/.74**2;l=math.hypot(1,k);return (k/l,0,-1/l)
-levels=[]
+levels=[];LOW=.215 if SAL else .28;ARCH=.356 if SAL else .375
 for lod in(0,1,2):
     RELIEF=lod<2;groups={}
     def put(key,tris):
@@ -109,14 +110,14 @@ for lod in(0,1,2):
             n=max(1,round((b-a)/step));o+=[a+(b-a)*i/n for i in range(n)]
         return o+[hi]
     step=[.075,.16,.42][lod]
-    zs=fine(REAR,NOSE,step,(DOOR[0],DOOR[1],WIN[0],WIN[1],HEAD,FOOT)+(() if lod==2 or HATCH else (1.42,))+tuple(c+.375*math.cos(math.pi*k/[10,6,5][lod]) for c in(1.35,-1.304) for k in range([10,6,5][lod]+1)))
-    ups=fine(.28,HIGH,[.07,.14,.3][lod],(DOOR[2],DOOR[3],WIN[2],WIN[3],.5)+((.64,.77,.84,.91) if lod<2 else ()))
+    zs=fine(REAR,NOSE,step,(DOOR[0],DOOR[1],WIN[0],WIN[1],HEAD,FOOT)+(() if lod==2 or HATCH else (1.42,))+tuple(c+ARCH*math.cos(math.pi*k/[10,6,5][lod]) for c in(1.35,-1.304) for k in range([10,6,5][lod]+1)))
+    ups=fine(LOW,HIGH,[.07,.14,.3][lod],(DOOR[2],DOOR[3],WIN[2],WIN[3],.5)+((.64,.77,.84,.91)+((.833,.868,.903) if SAL else ()) if lod<2 else ()))
     over=[HIGH+i/[10,6,3][lod] for i in range([10,6,3][lod]+1)]
     lev=ups+over[1:]
     # Arches are cut by moving the lowest rows of the side up round the wheel.
     def arch(z,a):
         for c in(1.35,-1.304):
-            r=.375;d=abs(z-c)
+            r=ARCH;d=abs(z-c)
             if d<r-1e-6:
                 h=.316+math.sqrt(r*r-d*d)
                 if h>a:return h
@@ -206,10 +207,16 @@ for lod in(0,1,2):
         for z0,z1 in((-1.12,-.47),) if SAL else((-1.15,-.47),(-1.72,-1.25)) if HATCH else((-1.27,-.47),(-2.06,-1.37)):
             lo,hi=(.985,1.28) if SAL else (1.02,1.40) if HATCH else (1.11,1.67)
             patch('body:trim',z0-.03,z1+.03,lo-.03,hi+.03,.003,face,cut=.09);patch('body:glass',z0,z1,lo,hi,.007,face,cut=.09)
+        if SAL:
+            patch('body:trim',-.50,DOOR[0]-.004,.97,1.285,.0045,face,1);patch(side+':trim',DOOR[0]+.004,-.27,.97,1.285,.0045,face,1)
+            # Door handles in body colour over a dark scoop.
+            for key,z in((side,-.235),('body',-1.03)):
+                if lod<1:patch(key+':trim',z-.085,z+.085,.845,.90,.003,face,cut=.05);box(key+':paint',face*(point(z,.875)[0]+.020),.882,z,.026,.022,.17,.009)
         if lod<2:
-            for z in(DOOR[0],DOOR[1]):patch('body:trim',z-.004,z+.004,DOOR[2] if z<0 else .70,DOOR[3] if z<0 else DOOR[3]-.1,.0012,face,1)
-            patch('body:trim',DOOR[0],DOOR[1]-.1,DOOR[2]-.004,DOOR[2]+.004,.0012,face,0,1)
-            if SAL:patch('body:trim',-1.184,-1.176,.74,1.27,.0012,face,1)
+            for z in(DOOR[0],DOOR[1]):patch('body:trim',z-.004,z+.004,DOOR[2] if z<0 or SAL else .70,DOOR[3] if z<0 else DOOR[3]-.1,.0012,face,1)
+            patch('body:trim',DOOR[0],DOOR[1]-(0 if SAL else .1),DOOR[2]-.004,DOOR[2]+.004,.0012,face,0,1)
+            if SAL:
+                patch('body:trim',-1.1825,-1.1775,.70,1.27,.0012,face,1)
             elif HATCH:
                 patch('body:trim',-1.204,-1.196,.80,1.44,.0012,face,1)
                 # Roof rails: one bar that follows the roof and dips to meet it at both ends.
@@ -223,16 +230,17 @@ for lod in(0,1,2):
             else:
                 patch('body:trim',-1.324,-1.316,.86,1.72,.0012,face,1);patch('body:trim',-2.12,-1.32,.955,.972,.002,face,0,1)
                 patch('body:trim',-1.32,-.38,1.722,1.73,.0012,face,0,1)
-            grip=.865 if SAL else .90 if HATCH else .965;box(side+':trim',face*(point(-.26,.97)[0]+.012),grip,-.27,.028,.03,.15,.012)
-            box('body:trim',face*(point(-.46,.97)[0]+.012),grip,-.49,.028,.03,.13,.012)
-        if SAL:patch('body:trim',-.92,.95,.28,.325,.006,face,0,1);patch(side+':chrome',-.36,.84,.952,.964,.006,face,0,1);patch('body:chrome',-1.2,-.38,.952,.964,.006,face,0,1)
+            grip=.90 if HATCH else .965
+            if not SAL:box(side+':trim',face*(point(-.26,.97)[0]+.012),grip,-.27,.028,.03,.15,.012)
+            if not SAL:box('body:trim',face*(point(-.46,.97)[0]+.012),grip,-.49,.028,.03,.13,.012)
+        if SAL:patch('body:trim',-.92,.95,.215,.262,.006,face,0,1);patch(side+':chrome',-.36,.84,.952,.964,.006,face,0,1);patch('body:chrome',-1.2,-.38,.952,.964,.006,face,0,1)
         elif HATCH:patch('body:trim',-.90,.93,.28,.43,.008,face,0,1);patch(side+':chrome',-.36,.84,.985,1.0,.006,face,0,1);patch('body:chrome',-1.72,-.38,.985,1.0,.006,face,0,1)
         else:
             patch('body:trim',-1.90+.0,-1.69,.52,.60,.012,face,0,1);patch('body:trim',-.93,-.38,.52,.60,.012,face,0,1)
             patch(side+':trim',-.365,.85,.52,.60,.012,face,0,1);patch('body:trim',1.74,2.2,.42,.50,.01,face,0,1)
             patch('body:trim',-.93,.96,.28,.355,.006,face,0,1)
         # Mirrors on short arms.
-        MY=1.045 if SAL else 1.08 if HATCH else 1.17;box(side+':trim',face*.93,MY-.05,.76,.12,.035,.05,.012);
+        MY=1.045 if SAL else 1.08 if HATCH else 1.17;(lod<1 or not SAL) and box(side+':trim',face*.93,MY-.05,.76,.12,.035,.05,.012);
         # A rounded shell, its open end to the rear with the glass just inside.
         m,k=[(20,5),(12,3),(6,1)][lod];hx,hy,deep=.076,.104,.105
         def shell(i,j):
@@ -243,7 +251,7 @@ for lod in(0,1,2):
         def rim(i,f,z):
             p=shell(i,0)[0];return ((face*1.0+(p[0]-face*1.0)*f,MY+(p[1]-MY)*f,z),(0,0,-1))
         for i in range(m):
-            for j in range(k):quad(side+':trim',shell(i,j),shell(i+1,j),shell(i+1,j+1),shell(i,j+1))
+            for j in range(k):quad(side+(':paint' if SAL else ':trim'),shell(i,j),shell(i+1,j),shell(i+1,j+1),shell(i,j+1))
             quad(side+':trim',rim(i,1,.722),rim(i+1,1,.722),rim(i+1,.9,.728),rim(i,.9,.728))
             put(side+':chrome',[(rim(i,.9,.728),rim(i+1,.9,.728),((face*1.0,MY,.728),(0,0,-1)))] if face<0 else [(rim(i+1,.9,.728),rim(i,.9,.728),((face*1.0,MY,.728),(0,0,-1)))])
         # Arch lips and wells.
@@ -251,7 +259,7 @@ for lod in(0,1,2):
         for cz in(1.35,-1.304):
             m=[20,6,5][lod];arc=[]
             for i in range(m+1):
-                t=math.pi*(.0+i/m);r=.375;y=.316+r*math.sin(t);z=cz+r*math.cos(t);y=max(y,.29)
+                t=math.pi*(.0+i/m);r=ARCH;y=.316+r*math.sin(t);z=cz+r*math.cos(t);y=max(y,.29)
                 arc.append((z,y,t))
             for (z,y,t),(Z,Y,T) in zip(arc,arc[1:]):
                 def lip(z,y,t,r,off):
@@ -298,7 +306,7 @@ for lod in(0,1,2):
         sweep=lambda key,pts,e:quad(key,*[((face*x,y,front+e),(0,0,1)) for x,y in pts])
         if SAL:
             E=.637;sweep('body:trim',[(.385,.678),(E,.665),(E,.7787),(.40,.775)],.003);sweep('body:reflector',[(.405,.686),(E,.675),(E,.7704),(.415,.767)],.006)
-            sweep('body:front',[(.42,.748),(E,.748),(E,.7608),(.42,.7608)],.010);sweep('body:front',[(.47,.69),(.56,.686),(.56,.74),(.47,.74)],.010)
+            sweep('body:front',[(.42,.748),(E,.748),(E,.7608),(.42,.7608)],.010);[sweep('body:'+k,[(x+R*math.cos(math.pi/4*q),.715+R*math.sin(math.pi/4*q)) for q in Q],e) for x in(.475,.575) for k,R,e in(('chrome',.030,.009),('front',.019,.011)) for Q in((0,1,2,3),(3,4,7,0),(4,5,6,7)) if lod<1]
             sweep('body:trim',[(.50,.44),(.63,.45),(.63,.55),(.50,.54)],.0045);sweep('body:front',[(.535,.465),(.59,.465),(.59,.52),(.535,.52)],.010)
         elif HATCH:
             # Narrow lamps above, round ones low in the bumper.
@@ -376,8 +384,10 @@ for lod in(0,1,2):
             plane('body:trim',-1,-.34,.34,.48,.625,.004,(-.31,.31));box('body:chrome',0,.648,back-.014-BOW(0,lod),.58,.026,.022,.008)
             box('body:chrome',0,.80,back-.01-BOW(0,lod),.10,.05,.014,.014)
             # Fuel flap.
-            for q in((-1.72,-1.713,.70,.85),(-1.56,-1.553,.70,.85)):patch('body:trim',*q,.0015,1,1)
-            patch('body:trim',-1.72,-1.553,.70,.707,.0015,1,0,1);patch('body:trim',-1.72,-1.553,.843,.85,.0015,1,0,1)
+            if lod<1:
+                for q in((-1.70,-1.697,.71,.82),(-1.58,-1.577,.71,.82)):patch('body:trim',*q,.0015,1,1)
+            if lod<1:
+                patch('body:trim',-1.70,-1.577,.71,.713,.0015,1,0,1);patch('body:trim',-1.70,-1.577,.817,.82,.0015,1,0,1)
         bumper(1,.255,.335,.03,.25);bumper(-1,.26,.345,.03,.18)
         box('body:trim',0,.36,front+.036,.46,.10,.02,.006);box('body:trim',0,.55,back-.012-BOW(0,lod),.46,.13,.03,.006)
         # The rear screen lies on the skin: a black surround and dark glass, with the boot's shut line behind it.
@@ -431,7 +441,7 @@ for lod in(0,1,2):
         for x in(-.394,.394):box(k,x,.60,.14,.50,.16,.50,.05);box(k,x,.92 if SAL else .98,-.16,.48,.54 if SAL else .66,.13,.05);box(k,x,1.235 if SAL else 1.35 if HATCH else 1.40,-.17,.26,.18,.10,.04)
     quad('body:trim',*[((x,.285,z),(0,-1,0)) for x,z in((-.5,-2.2),(.5,-2.2),(.5,2.2),(-.5,2.2))])
     # Wheel: tyre and a plain pressed steel disc with ten holes.
-    m=[28,16,9][lod];r=.353
+    m=[28,16,9][lod];r=.344 if SAL else .353
     def lathe(key,prof):
         for (x0,r0),(x1,r1) in zip(prof,prof[1:]):
             l=math.hypot(x1-x0,r1-r0) or 1;nx,nr=(-(r1-r0)/l,(x1-x0)/l)
