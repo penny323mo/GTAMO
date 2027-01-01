@@ -99,6 +99,11 @@ const aguFront:Front={pitch:4.2,end:1,storeys:[{h:4.8,open:square(1.9,3.7,.1,'do
 const theatreSide:Front={pitch:3.7,end:.7,storeys:[{h:8.2,open:arched(1.75,4.6,1,'shutter',{ring:0xe4e6dc,tint:0x2b5646})}],pilasters:0xe4e6dc,crown:'plain'}
 const theatrePorch:Front={pitch:4.7,end:.8,storeys:[{h:8.2,open:arched(3.1,6.1,.2,'dark',{deep:2,ring:0xe4e6dc,tint:0x27342d})}],pilasters:0xe9eae2,crown:'plain',gable:{h:4,crest:0xe4e6dc}}
 const hotung:Front={pitch:3.5,end:.8,storeys:[{h:4.3,open:arched(2.1,3.5,.1,'dark',{deep:1,ring:0xe6e4da})},{h:4.3,open:arched(2,3.3,.4,'glass',{ring:0xe6e4da,tint:0x2a5552})},{h:4.2,open:arched(1.8,3,.5,'glass',{ring:0xe6e4da,tint:0x2a5552})}],pilasters:0xe6e4da,crown:'balustrade'}
+const bare=(h:number):Front=>({pitch:99,storeys:[{h}],crown:'plain'})
+const dominicSide:Front={pitch:4.3,end:1,storeys:[{h:6.1,open:square(1.2,1.9,2.4,'shutter',{frame:0xefeadb,tint:0x1f5a48})},{h:6.5,open:square(1.3,2.6,1.2,'shutter',{frame:0xefeadb,tint:0x1f5a48})}],pilasters:0xefeadb,crown:'plain'}
+const palace:Front={pitch:3.3,end:1,storeys:[{h:4.6,open:square(1.1,2.2,1.1,'glass',{frame:0xefeadb,tint:0x33403b})},{h:4.4,open:square(1.1,2,1.1,'glass',{frame:0xefeadb,tint:0x33403b})}],crown:'plain'}
+const palaceOffice:Front={pitch:4.1,end:.9,storeys:[{h:4.5,open:square(1.25,2.2,1.2,'glass',{frame:0xf0ebdd,tint:0x2c3633})},{h:4.3,open:square(1.25,2.1,1,'glass',{frame:0xf0ebdd,tint:0x2c3633})}],pilasters:0xf0ebdd,crown:'balustrade'}
+const seSide:Front={pitch:5.4,end:1.2,storeys:[{h:6.8,open:square(1.3,2.7,1.9,'dark',{frame:0xcfcbc0,tint:0x26312f})},{h:4.8,open:arched(1.4,2.5,1,'glass',{ring:0xcfcbc0,tint:0x26312f})}],pilasters:0xcfcbc0,crown:'balustrade'}
 export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [192573674,{name:'市政署大樓',wall:0xdad8d0,trim:granite,stone:granite,eave:11.3,front:senadoWing,special:[{near:[-1063.7,-917.3],front:senadoHall}]}],
   [265433529,{name:'仁慈堂大樓',wall:0xd8d5cb,trim:0xe6e3da,eave:11.8,front:{...mercy,storeys:mercy.storeys.map((s,i)=>({...s,open:square(1.35,i?2.7:2.9,i?1:.4,'shutter',{frame:white,tint:0x2c4a40})}))},
@@ -120,6 +125,11 @@ export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [389129453,{name:'聖奧斯定教堂',wall:0xdcc794,trim:0xe9e2cf,stone:0xa39079,eave:9.4,front:aguSide,special:[{near:[-1244,-836.4],front:aguFront}],ridges:[{a:[-1243.4,-837],b:[-1214.5,-869.2],half:10.6,h:4.6,hex:0x8f6a52}]}],
   [389129455,{name:'伯多祿五世劇院',wall:0x9fb8a2,trim:0xe4e6dc,stone:0x8ea891,eave:8.2,front:theatreSide,special:[{near:[-1251.2,-808],front:theatrePorch}],ridges:[{a:[-1252.6,-810.4],b:[-1275,-842.4],half:7,h:3.4,hex:0x9a5f4b}]}],
   [279957436,{name:'何東圖書館',wall:0xdcb35c,trim:0xe6e4da,stone:0xbdb097,eave:12.8,front:hotung}],
+  // The fronts of these two churches are drawn in church-fronts.ts.
+  [192573688,{name:'玫瑰堂',wall:0xe3c472,trim:0xefeadb,stone:0xa39b8b,eave:12.6,front:dominicSide,special:[{near:[-939,-1009.8],front:bare(12.6)}],ridges:[{a:[-938.6,-1012.4],b:[-930.2,-1060.2],half:8.2,h:4.2,hex:0x8f6a52}]}],
+  [330368426,{name:'澳門主教座堂',wall:0xa8a59b,trim:0xbab6ab,stone:0x8f8b81,eave:11.6,front:seSide,special:[{near:[-875,-879.6],front:bare(11.6)}],ridges:[{a:[-875.2,-880.8],b:[-879.9,-827.6],half:8.3,h:3.6,hex:0x8a6a55}]}],
+  [657637979,{name:'主教公署',wall:0xe2cd8a,trim:0xefeadb,stone:0xb3a98f,eave:9,front:palace,special:[{near:[-849.2,-887.2],front:{...palace,gable:{h:2.9}}}]}],
+  [330368587,{name:'主教座堂辦公室',wall:0xe0bd8c,trim:0xf0ebdd,stone:0xb7ad98,eave:8.8,front:palaceOffice}],
   // Round Largo do Lilau, after open photographs of 2023.
   [659329411,{name:'亞婆井前地綠屋',wall:0x9ab8ad,trim:0xe0ded4,stone:0xd9d6ca,eave:8,front:shuttered([4,4],2.7,0xe6e4d8,{pilasters:0xe6e4d8})}],
   ...[761767138,761767139].map((id):[number,Landmark]=>[id,{name:'亞婆井前地粉紅屋',wall:0xb9a09a,trim:0xdedad0,stone:0xd9d2c6,eave:7.4,front:shuttered([3.8,3.6],2.3,0xe6e0d4)}]),
@@ -224,7 +234,7 @@ export class OldTown{
   /** One bay of wall with its opening cut out of it. */
   private bay(l:number,r:number,y0:number,y1:number,o:Opening,wall:number,trim:number,lit:number){
     const s=this.stone,u=(l+r)/2,w=Math.min(o.w,r-l-.3),rad=w/2,arch=o.shape==='arch',sill=y0+o.sill,spring=sill+o.h-(arch?rad:0),d=-(o.deep??.3)
-    const n=arch?10:1,top:[number,number][]=[]
+    const n=arch?this.fine?10:6:1,top:[number,number][]=[]
     for(let i=0;i<=n;i++)top.push(arch?[u-rad*Math.cos(Math.PI*i/n),spring+rad*Math.sin(Math.PI*i/n)]:[u-rad+w*i,spring])
     s.quad(l,y0,u-rad,y1,0,wall);s.quad(u+rad,y0,r,y1,0,wall);s.quad(u-rad,y0,u+rad,sill,0,wall)
     const inner=shade(o.ring??o.frame??wall,.86)
@@ -258,10 +268,13 @@ export class OldTown{
         const a=top[i-1]!,b=top[i]!,out=(p:[number,number]):[number,number]=>[u+(p[0]-u)*(1+m/rad),spring+(p[1]-spring)*(1+m/rad)],A=out(a),B=out(b)
         s.face([[a[0],a[1],f],[b[0],b[1],f],[B[0],B[1],f],[A[0],A[1],f]],o.ring);s.face([[A[0],A[1],f],[B[0],B[1],f],[B[0],B[1],0],[A[0],A[1],0]],o.ring)
       }
-      s.box(u,spring+rad-.02,.24,.34,0,.13,o.ring)
-      for(const k of [-1,1]){s.box(u+k*(rad+m/2),sill,m,spring-sill,0,f,o.ring);s.box(u+k*(rad+m/2),spring-.12,m+.1,.13,0,f+.05,o.ring)}
+      if(this.fine)s.box(u,spring+rad-.02,.24,.34,0,.13,o.ring)
+      for(const k of [-1,1])if(!this.fine)s.quad(u+k*(rad+m/2)-m/2,sill,u+k*(rad+m/2)+m/2,spring,f,o.ring);else{s.box(u+k*(rad+m/2),sill,m,spring-sill,0,f,o.ring);s.box(u+k*(rad+m/2),spring-.12,m+.1,.13,0,f+.05,o.ring)}
     }
-    if(o.frame!==undefined&&!arch){
+    if(o.frame!==undefined&&!arch&&!this.fine){
+      // On a wall no street passes, the surround lies flat.
+      s.quad(u-rad-.22,sill-.16,u+rad+.22,sill,.05,o.frame);s.quad(u-rad-.22,spring,u+rad+.22,spring+.24,.05,o.frame);for(const k of [-1,1])s.quad(u+k*(rad+.11)-.11,sill,u+k*(rad+.11)+.11,spring,.05,o.frame)
+    }else if(o.frame!==undefined&&!arch){
       for(const k of [-1,1])s.box(u+k*(rad+.11),sill,.22,spring-sill,0,.07,o.frame)
       s.box(u,spring,w+.44,.24,0,.09,o.frame);s.box(u,sill-.16,w+.56,.16,0,.16,o.frame)
     }
@@ -591,21 +604,26 @@ export class OldTown{
 export const senado:{readonly key:number;readonly ring:readonly Point[];readonly fountain:Point}={key:391321516,fountain:[-1027.5,-936.9],ring:[
   [-1062.2,-942.6],[-1055.1,-926],[-1043.2,-898.4],[-1036.2,-882.3],[-1034.6,-886.7],[-1033.7,-890.8],[-1031.1,-894.7],[-1018.4,-899.9],[-1020.2,-922.4],[-1014.9,-931.6],[-1013.7,-932.5],[-995.3,-945.6],[-991.2,-951.6],[-982.6,-953.7],[-962.4,-966.6],[-964.5,-975],[-991.3,-964.7],[-1010.7,-957.3],[-1028,-950.5],[-1036.4,-948],[-1054,-944.8]]}
 const wave=12,bandEvery=3
-const sheets=new Map<boolean,{map:CanvasTexture;users:number}>()
-/** Black waves on white, or the thin dark curves of Largo da Barra on cream. */
-function waves(fine:boolean){
+type Sheet=boolean|'plain'
+const sheets=new Map<Sheet,{map:CanvasTexture;users:number}>()
+/** Black waves on white, the thin dark curves of Largo da Barra on cream, or cream alone. */
+function waves(fine:Sheet){
   const w=2048,h=512,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d')!,nx=160,ny=40,q=w/nx
   let s=41;const r=()=>{s=Math.imul(s^(s>>>15),0x2c1b3c6d);s=Math.imul(s^(s>>>12),0x297a2d39);s^=s>>>15;return (s>>>0)/4294967296}
   g.fillStyle='#8b8579';g.fillRect(0,0,w,h)
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-    const u=(i+.5)/nx,v=(j+.5)/ny,a=Math.PI*2*u,t=((v+.26*Math.sin(a))%1+1)%1,dark=fine?Math.abs(t-.5)<.035||Math.abs(t-.62)<.02:Math.abs(t-.5)<.19+.085*Math.sin(a+1.1),k=dark?(fine?92:48)+r()*26:(fine?172:190)+r()*42
+    const u=(i+.5)/nx,v=(j+.5)/ny,a=Math.PI*2*u,t=((v+.26*Math.sin(a))%1+1)%1,dark=fine==='plain'?false:fine?Math.abs(t-.5)<.035||Math.abs(t-.62)<.02:Math.abs(t-.5)<.19+.085*Math.sin(a+1.1),k=dark?(fine?92:48)+r()*26:(fine?172:190)+r()*42
     g.fillStyle='rgb('+Math.round(k+(dark?1:4))+','+Math.round(k+1)+','+Math.round(k-(dark?-4:fine?24:12))+')'
     g.save();g.translate((i+.5)*q,(j+.5)*h/ny);g.rotate((r()-.5)*.5);const m=q*(.78+r()*.15),n=q*(.78+r()*.15);g.fillRect(-m/2,-n/2,m,n);g.restore()
   }
   const t=new CanvasTexture(c);t.name='Calçada waves';t.wrapS=t.wrapT=RepeatWrapping;t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.minFilter=LinearMipmapLinearFilter;return t
 }
 /** Squares that are laid out by hand: nothing of the ordinary street belongs on them. */
-export function inSenado(x:number,z:number,room=0){return Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):within(senado.ring,x,z,room)}
+export function inSenado(x:number,z:number,room=0){return Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):Math.abs(x+905)<24&&Math.abs(z+896)<22?within(seSquare,x,z,room):within(senado.ring,x,z,room)||Math.abs(x+944)<24&&Math.abs(z+990)<26&&within(dominicSquare,x,z,room)}
+/** Before St Dominic's, where the waves of Senado Square run on between the shops. */
+export const dominicSquare:readonly Point[]=[[-956.5,-1008.6],[-951,-1012.4],[-948.9,-1011.4],[-929.2,-1008.2],[-925.6,-1007.8],[-925.4,-999.1],[-930.9,-999.8],[-932.9,-985.4],[-943,-979.2],[-953.5,-973.5],[-962.4,-966.6],[-964.5,-975],[-949.6,-986.2],[-956.2,-1005.4]]
+/** Largo da Sé, inside the two lanes that turn round it. */
+export const seSquare:readonly Point[]=[[-926.4,-912.2],[-900.3,-915.7],[-893.9,-915.2],[-893.1,-901.3],[-886,-899.8],[-886,-895.2],[-889.9,-894],[-893,-891.2],[-894.9,-887.6],[-896.1,-883.6],[-898,-881.9],[-904.3,-880.5],[-919.9,-877],[-921.2,-877],[-924.9,-893],[-926.4,-900.8]]
 /** Largo de Santo Agostinho between the turning road and the church. */
 export const agostinho:readonly Point[]=[[-1230.3,-868.3],[-1231.2,-868.4],[-1256.6,-862.4],[-1258.8,-861.3],[-1260.3,-859.5],[-1261,-857.4],[-1261,-855.4],[-1260.4,-853.6],[-1253.6,-844.6],[-1252.9,-844.3]]
 /** The green wall of the seminary: its opening is `half` wide to either side of `at`. */
@@ -632,7 +650,7 @@ export function pots(at:readonly Point[]){
   const m=s.mesh(new MeshStandardMaterial({vertexColors:true,roughness:.9}),'Flower boxes');m.castShadow=true;return m
 }
 /** Small stones laid in a pattern over a ring. */
-export function calcada(ring:readonly Point[],du:number,dv:number,fine:boolean){
+export function calcada(ring:readonly Point[],du:number,dv:number,fine:Sheet){
   const at:number[]=[],uv:number[]=[],index:number[]=[]
   for(const [x,z] of ring){at.push(x,arcadeLevel,z);uv.push((x*du+z*dv)/wave,(x*dv-z*du)/bandEvery/(fine?1.8:1))}
   for(const t of ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p[0],p[1])),[])){

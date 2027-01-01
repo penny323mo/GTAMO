@@ -29,6 +29,8 @@ const mix=(a:number,b:number,t:number)=>a+(b-a)*t
 const stature=.9
 const x=new Vector3(1,0,0),y=new Vector3(0,1,0),z=new Vector3(0,0,1)
 const q=new Quaternion(),e=new Quaternion(),turned=new Quaternion()
+/** How far a body struck senseless has gone over backwards beyond the recorded one, radians, by the second of the recording. */
+export const toppled=(at:number)=>.5*Math.sin(Math.PI*clamp((at-.1)/.74)**1.05)
 /** Seconds it takes to come back up from a standing jump. */
 const landingTime=.5
 
@@ -351,9 +353,10 @@ export class FigureAction{
     // Only ever up off the ground, never into it.
     if(this.clip==='fallback')place.y+=Math.max(0,this.bounce.value)*.75
     place.z+=this.drive*(this.driveKick?.02:.05)
-    // The man on the recording was pulled off a rug, stiff as a board. Whoever is struck
-    // senseless loses the knees first, one before the other, and folds at the waist.
+    // The man on the recording was pulled off a rug and sits down upright. Whoever is struck
+    // senseless loses the knees, goes over backwards from the hips, and lands on the shoulders.
     const limp=this.clip==='fallback'&&this.at<this.ground?Math.sin(Math.PI*clamp(this.at/this.ground))*w:0
+    const topple=this.clip==='fallback'?toppled(this.at)*w:0
     const stride=this.clip==='leap_run'
     const turn=this.drive*this.driveSide*.26,lean=this.drive*(this.driveKick?-.13:.12)
     bones[0].position.lerp(place,w)
@@ -370,7 +373,12 @@ export class FigureAction{
         if(s>=0)q.multiply(e.setFromAxisAngle(y,turn*[.3,.35,.35,-.45,-.5][s])).multiply(e.setFromAxisAngle(x,lean*[.35,.35,.3,-.3,-.35][s]))
         else if(i===this.arms[0]||i===this.arms[3])q.premultiply(e.setFromAxisAngle(y,-turn)).premultiply(e.setFromAxisAngle(x,-lean))
       }
-      if(limp&&s>=0&&s<3)q.multiply(e.setFromAxisAngle(x,limp*[.1,.11,.08][s]))
+      if(topple){
+        if(i===0)q.premultiply(e.setFromAxisAngle(x,-topple))
+        // The thighs trail behind the hips instead of rising with them.
+        else if(i===this.legs[0]||i===this.legs[3])q.premultiply(turned.copy(bones[0]!.quaternion).invert().multiply(e.setFromAxisAngle(x,topple*(i===this.legs[0]?.95:1))).multiply(bones[0]!.quaternion))
+        else if(s>=0)q.multiply(e.setFromAxisAngle(x,topple*[-.12,-.14,-.1,.1,.2][s]))
+      }
       // Chest over the knees, or whoever sinks this far sits down backwards.
       if(s>=0&&s<3&&this.sink+this.raise[0]>.002)q.multiply(e.setFromAxisAngle(x,(this.sink*1.5+this.raise[0]*.8)*[.4,.35,.25][s]))
       // The recording throws both arms out over a sandpit. Over a street they keep running.

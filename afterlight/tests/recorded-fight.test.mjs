@@ -202,3 +202,21 @@ test('a fist that landed lets the other shoulder through before the guard is bac
   return at}
  const now=run(true);assert.ok(now.length===3&&now[2]-now[0]<=52,'blows on ticks '+now)
 })
+test('whoever is knocked senseless goes over backwards and does not sit down upright',async()=>{
+ const {FigureAction}=await import('../src/actors/figure-action.ts'),{buildFigure}=await import('../src/actors/figures.ts')
+ const open=async n=>{const b=await readFile('public/assets/'+n);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
+ const {unpack}=await import('../src/actors/figure-pack.ts'),{BufferGeometry,MeshStandardMaterial,Sphere,Vector3}=await import('three')
+ const {meta}=unpack(await open('person-male-10.bin')),s=new BufferGeometry();s.boundingSphere=new Sphere()
+ const f=buildFigure({id:'male-10',sex:'m',bones:meta.bones,height:meta.height,levels:[s,s,s],material:new MeshStandardMaterial()})
+ const a=new FigureAction(readMotions(await open('people-action.bin')),f),at=n=>f.bones[f.rest.findIndex(b=>b[0]===n)].getWorldPosition(new Vector3())
+ let stand=0,half=0,worst=0
+ for(let i=0;i<70;i++){
+  a.apply(dt,{pose:{action:'down',phase:i*dt/60},downSeconds:60,foe:true});f.bones[0].updateWorldMatrix(true,true);f.bones[0].updateMatrixWorld(true)
+  const h=at('Hips'),n=at('Neck'),d=n.clone().sub(h),back=Math.atan2(-d.z,d.y)*180/Math.PI
+  if(!i)stand=h.y
+  if(!half&&h.y<stand*.55)half=back
+  if(h.y<stand*.4)worst=Math.max(worst,90-back)
+ }
+ assert.ok(half>45,'leans back '+half.toFixed(0)+' degrees with the hips half way down')
+ assert.ok(worst<45,'never sits: '+worst.toFixed(0)+' degrees above the ground with the hips down')
+})
