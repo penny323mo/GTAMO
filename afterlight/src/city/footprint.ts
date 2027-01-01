@@ -360,7 +360,7 @@ function at(face: Face, u: number, v: number): Point {
 }
 const arcadeDepth = 2.75;
 const shopHeight = 4.25;
-const canTrade = new Set(['yes', 'commercial', 'residential', 'apartments', 'retail', 'office', 'hotel', 'building']);
+const canTrade = new Set(['yes', 'commercial', 'residential', 'apartments', 'retail', 'office', 'hotel', 'building', 'industrial', 'warehouse']);
 const civicUse = /牌坊|文化|博物|教科文|陳列|學校|醫院|醫療|警察|政府|消防|學院|教堂|紀念館/;
 
 type Notch = [Point, Point, Point, Point];

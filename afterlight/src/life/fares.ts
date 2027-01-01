@@ -24,7 +24,7 @@ export const tip=(left:number,allowed:number,knocks:number)=>
   Math.max(0,Math.round(10+30*Math.min(1,Math.max(0,left/allowed)*2)-15*knocks))*(left>0?1:0)
 
 export type Cab=Pick<Motor,'x'|'y'|'z'|'yaw'|'speed'|'damage'>
-type Street=Pick<Traffic,'actors'|'take'|'kerbs'>
+export type Street=Pick<Traffic,'actors'|'take'|'kerbs'>
 export type Curb={
   room(x:number,y:number,z:number):boolean
   /** A pavement, not a carriageway or the sea. */
@@ -34,12 +34,12 @@ export type Curb={
   earn(amount:number):void
   note(text:string):void
 }
-type Job={to:Stop;metres:number;allowed:number;left:number;knocks:number;wear:number;variant:number;figure:string;id:number}
+export type Job={to:Stop;metres:number;allowed:number;left:number;knocks:number;wear:number;variant:number;figure:string;id:number}
 const beside=(c:Cab,side:number,back:number)=>{
   const s=Math.sin(c.yaw),k=Math.cos(c.yaw)
   return {x:c.x+k*side-s*back,z:c.z-s*side-k*back}
 }
-const gap=(a:Position,b:Position)=>Math.hypot(a.x-b.x,a.z-b.z)
+export const gap=(a:Position,b:Position)=>Math.hypot(a.x-b.x,a.z-b.z)
 
 /** Work for whoever is at the wheel of a taxi: somebody at the kerb wants to
  * go somewhere. Nobody has to take it, and driving past costs nothing. */
@@ -48,14 +48,16 @@ export class Fares{
   caller?:Actor
   job?:Job
   trips=0
-  private readonly curb:Curb
-  private readonly random:()=>number
+  protected readonly curb:Curb
+  protected readonly random:()=>number
   private readonly gone:Actor[]=[]
-  private rest=3
+  protected rest=3
+  /** Seconds between one passenger and the next. */
+  protected pause=7
   private away=0
-  private told=false
-  private moan=0
-  private serial=0
+  protected told=false
+  protected moan=0
+  protected serial=0
   constructor(curb:Curb,random=Math.random){this.curb=curb;this.random=random}
   /** Where the cab has to go now. */
   get target():Position|undefined{return this.phase==='riding'?this.job?.to:this.phase==='idle'?undefined:this.caller}
@@ -74,7 +76,7 @@ export class Fares{
       return
     }
     this.away=0
-    if(!this.told){this.told=true;this.curb.note('的士可以載客：留意路邊揮手嘅人。')}
+    this.greet()
     if(this.phase==='idle'){
       if(stars||(this.rest-=dt)>0)return
       this.rest=2.5
@@ -96,16 +98,18 @@ export class Fares{
     if(still&&(gap(who,door)<.75||this.held>9&&far<5)){
       const job=this.job!
       sim.take(who);this.caller=undefined;job.wear=cab.damage;this.phase='riding'
-      this.curb.say([['乘客','唔該，'+job.to.zh+'。']])
+      this.seated(job)
     }
   }
+  protected greet(){if(!this.told){this.told=true;this.curb.note('的士可以載客：留意路邊揮手嘅人。')}}
+  protected seated(job:Job){this.curb.say([['乘客','唔該，'+job.to.zh+'。']])}
   private held=0
   /** The nearer side of the car, if there is room to stand there. */
   private side(cab:Cab,who:Position){
     const first=(who.x-cab.x)*Math.cos(cab.yaw)-(who.z-cab.z)*Math.sin(cab.yaw)>=0?1:-1,p=beside(cab,first*1.55,.75)
     return this.curb.room(p.x,cab.y,p.z)?first:-first
   }
-  private call(sim:Street,cab:Cab){
+  protected call(sim:Street,cab:Cab){
     const s=Math.sin(cab.yaw),k=Math.cos(cab.yaw)
     const list=[...sim.kerbs(cab,35,170)].filter(p=>this.curb.paved(p.x,p.z)&&this.curb.room(p.x,cab.y,p.z))
       .map(p=>{const d=gap(p,cab),ahead=((p.x-cab.x)*s+(p.z-cab.z)*k)/d;return {p,score:Math.abs(d-85)-ahead*70+this.random()*30}}).sort((a,b)=>a.score-b.score)
@@ -118,7 +122,7 @@ export class Fares{
     who.figure=figure;sim.actors.push(who);this.caller=who;this.phase='waiting'
     this.job={to,metres,allowed,left:allowed,knocks:0,wear:cab.damage,variant,figure,id:who.id}
   }
-  private ride(dt:number,sim:Street,cab:Cab,stars:number){
+  protected ride(dt:number,sim:Street,cab:Cab,stars:number){
     const job=this.job!,still=Math.abs(cab.speed)<.7
     job.left=Math.max(0,job.left-dt)
     if(cab.damage>job.wear+.015){
@@ -140,15 +144,15 @@ export class Fares{
     this.finish()
   }
   /** Out on the pavement side, and off on foot. */
-  private alight(sim:Street,cab:Cab){
+  protected alight(sim:Street,cab:Cab){
     const job=this.job!,left=beside(cab,1.55,.75),right=beside(cab,-1.55,.75)
     const side=this.curb.room(left.x,cab.y,left.z)?1:-1,p=side>0?left:right
     const who=new Actor(job.id,job.variant,{...p,y:cab.y,yaw:cab.yaw},(x,y,z)=>this.curb.room(x,y,z))
     who.figure=job.figure;who.errand='go';who.haste=1.4;who.goal=beside(cab,side*5,18)
     sim.actors.push(who);this.gone.push(who)
   }
-  private finish(){this.phase='idle';this.job=this.caller=undefined;this.rest=7}
-  private drop(sim:Street,at:Position){
+  protected finish(){this.phase='idle';this.job=this.caller=undefined;this.rest=this.pause}
+  protected drop(sim:Street,at:Position){
     const who=this.caller
     // Whoever is in view stays in the street and walks on.
     if(who&&sim.actors.includes(who)){
