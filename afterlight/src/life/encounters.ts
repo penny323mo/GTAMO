@@ -345,7 +345,11 @@ class Encounters{
       if(key&&current.landed&&(current.name==='strike'||current.name==='kick')&&
         sample(current).stage==='recovery'&&(!this.buffered||this.buffered.early)&&this.focus&&this.last?.who===this.focus)
         this.queue(p,people,key,this.focus,false,attackYaw)
-      return
+      // A fist that landed is already on its way back: the other shoulder comes
+      // through without waiting for the guard. Kicks have to put a foot down first.
+      const [lead,bite]=moves.strike
+      if(!(this.allRound&&current.name==='strike'&&current.landed&&this.buffered&&!this.buffered.early&&!guarding&&current.age>=lead+bite+6))return
+      down=0
     }
     const queued=!down&&!(guarding&&this.buffered?.early)?this.buffered:undefined
     this.buffered=undefined

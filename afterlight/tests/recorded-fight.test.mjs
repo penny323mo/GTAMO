@@ -195,3 +195,10 @@ test('between blows the fists stay by the jaw and keep moving, standing or stepp
   assert.ok(high-low>.02,`pace ${pace}: the guard is frozen`)
  }
 })
+test('a fist that landed lets the other shoulder through before the guard is back',()=>{
+ const run=allRound=>{
+  const e=make({allRound}),p=player(),a=person(0,1,1),at=[];
+  for(let i=0;i<90&&at.length<3;i++){e.hud.hp=100;const q=e.others?.get?.(1);if(q)q.hp=100;e.step(dt,p,[a],i%8===0?{punch:true,yaw:0}:{yaw:0});if(e.hud.impact&&e.impactFrame)at.push(i)}
+  return at}
+ const now=run(true);assert.ok(now.length===3&&now[2]-now[0]<=52,'blows on ticks '+now)
+})

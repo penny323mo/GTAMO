@@ -1,4 +1,4 @@
-import {Quaternion,Vector3,type Object3D} from 'three'
+import {Quaternion,Vector3,type Bone,type Object3D} from 'three'
 import type {Figure} from './figures.ts'
 import {stage} from './figure-stage.ts'
 
@@ -34,13 +34,8 @@ export class FootGround{
     const reach=(x:number,z:number)=>clamp(((floor(root.position.x+(x*c+z*s)*wide,root.position.z+(z*c-x*s)*wide)??here!)-root.position.y)/tall,-.24,.24)
     let low=0
     for(const l of this.legs){
-      const [a,b,e,t]=l.bones as [number,number,number,number],pelvis=bones[0]!.quaternion
-      l.hip.copy(bones[a]!.position).applyQuaternion(pelvis).add(bones[0]!.position)
-      l.thigh.copy(pelvis).multiply(bones[a]!.quaternion)
-      l.knee.copy(bones[b]!.position).applyQuaternion(l.thigh).add(l.hip)
-      l.shin.copy(l.thigh).multiply(bones[b]!.quaternion)
-      l.ankle.copy(bones[e]!.position).applyQuaternion(l.shin).add(l.knee)
-      l.foot.copy(l.shin).multiply(bones[e]!.quaternion)
+      const [,,e,t]=l.bones as [number,number,number,number]
+      locate(bones,l)
       spot.copy(bones[t]!.position).applyQuaternion(l.foot).add(l.ankle)
       const want=on?Math.max(reach(l.ankle.x,l.ankle.z),reach(spot.x,spot.z)):0
       l.lift+=(want-l.lift)*soft
@@ -55,8 +50,26 @@ export class FootGround{
       if(Math.abs(rise)>.002)this.bend(l,rise)
     }
   }
-  private bend(l:Leg,rise:number){
-    const {bones}=this.f,[a,b,e]=l.bones as [number,number,number]
+  private bend(l:Leg,rise:number){bendLeg(this.f.bones,l,rise)}
+}
+const names=['UpLeg','Leg','Foot'],pair=['Left','Right'].map(()=>({bones:[0,0,0],hip:new Vector3(),knee:new Vector3(),ankle:new Vector3(),thigh:new Quaternion(),shin:new Quaternion(),foot:new Quaternion(),lift:0}))
+/** Knees give way: the hips drop by so many metres over shoes that stay, or come up by lift, left and right. */
+export function buckle(bones:readonly Bone[],drop:number,lift:readonly [number,number]){
+  pair.forEach((l,i)=>{names.forEach((n,k)=>{l.bones[k]=bones.findIndex(b=>b.name===(i?'Right':'Left')+n)});locate(bones,l)})
+  bones[0]!.position.y-=drop
+  pair.forEach((l,i)=>bendLeg(bones,l,drop+lift[i]!))
+}
+function locate(bones:readonly Bone[],l:Omit<Leg,'down'>){
+  const [a,b,e]=l.bones as [number,number,number],pelvis=bones[0]!.quaternion
+  l.hip.copy(bones[a]!.position).applyQuaternion(pelvis).add(bones[0]!.position)
+  l.thigh.copy(pelvis).multiply(bones[a]!.quaternion)
+  l.knee.copy(bones[b]!.position).applyQuaternion(l.thigh).add(l.hip)
+  l.shin.copy(l.thigh).multiply(bones[b]!.quaternion)
+  l.ankle.copy(bones[e]!.position).applyQuaternion(l.shin).add(l.knee)
+  l.foot.copy(l.shin).multiply(bones[e]!.quaternion)
+}
+function bendLeg(bones:readonly Bone[],l:Omit<Leg,'down'>,rise:number){
+    const [a,b,e]=l.bones as [number,number,number]
     const one=bones[b]!.position.length(),two=bones[e]!.position.length()
     const now=u.copy(l.ankle).sub(l.hip).length(),to=v.copy(l.ankle).addScaledVector(up,rise).sub(l.hip),far=Math.min(to.length(),(one+two)*.998)
     const open=(d:number)=>Math.acos(clamp((one*one+two*two-d*d)/(2*one*two),-1,1))
@@ -71,5 +84,4 @@ export class FootGround{
     bones[a]!.quaternion.copy(bones[0]!.quaternion).invert().multiply(l.thigh)
     bones[b]!.quaternion.copy(l.thigh).invert().multiply(l.shin)
     bones[e]!.quaternion.copy(l.shin).invert().multiply(l.foot)
-  }
 }

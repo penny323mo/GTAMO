@@ -41,3 +41,14 @@ test('someone knocked out comes to rest with both hands and the head near the gr
   assert.ok(at('Head').distanceTo(rest)<.01)
  }
 })
+test('somebody knocked out loses the knees before the back goes down',()=>{
+  const {a,at}=body();let bent=Math.PI,sole=0
+  const first=Math.min(at('LeftToeBase').y,at('RightToeBase').y)
+  for(let i=0;i<32;i++){
+    a.apply(1/60,{pose:{action:'down',phase:i/60/5},foe:true,downSeconds:5})
+    if(i<8||at('Hips').y<.5)continue
+    for(const s of ['Left','Right']){const k=at(s+'Leg');bent=Math.min(bent,at(s+'UpLeg').sub(k).angleTo(at(s+'Foot').sub(k)))}
+    sole=Math.min(sole,Math.min(at('LeftToeBase').y,at('RightToeBase').y)-first)
+  }
+  assert.ok(bent<1.45,'sharpest knee '+bent.toFixed(2));assert.ok(sole>-.05,'shoe '+sole.toFixed(3))
+})

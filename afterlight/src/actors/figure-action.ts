@@ -1,6 +1,7 @@
 import {Quaternion,Vector3,type Bone} from 'three'
 import type {EncounterPose} from '../life/encounters-pose.ts'
 import type {Clip,MotionSet} from './figure-gait.ts'
+import {buckle} from './foot-ground.ts'
 
 /** Whole-body recorded fighting. The encounter rules own what happens and on
  * which tick; this only finds the recorded moment that shows it. */
@@ -155,8 +156,9 @@ export class FigureAction{
         // It starts slowly and lands at full speed.
         at=input.foe?f<.5?hit-lead-.14*(1-f*2):hit-lead*(1-((f-.5)*2)**1.5):hit-lead*(1-f**1.35)
       // Two ticks of bite on the target, and the limb is already on its way back.
-      }else if(p.stage==='active')at=hit+(f<.4?f*.03:.012+(f-.4)*.147)
-      else at=hit+.1+(kick?.49:input.foe?.43:.33)*(1-(1-f)**1.7)
+      }else if(p.stage==='active')at=hit+(f<.4?f*.03:.012+(f-.4)*(kick?.26:.147))
+      // A leg left out there gets caught: it snaps back at the knee, then steps down.
+      else at=kick?hit+.168+.422*(1-(1-f)**2.3):hit+.1+(input.foe?.43:.33)*(1-(1-f)**1.7)
       // The left shoulder leads a jab and both hooks, the right one a cross.
       const side=/^(jab|hook|bodyhook)/.test(id)?-1:/^(cross|uppercut)/.test(id)?1:id==='roundhouse'?-.7:0
       const push=p.stage==='windup'?f<.55?-.42*Math.sin(Math.PI*f/.55):smooth((f-.55)/.45):p.stage==='active'?1:(1-f)**2*(1-3*f)
@@ -328,6 +330,9 @@ export class FigureAction{
     // Only ever up off the ground, never into it.
     if(this.clip==='fallback')place.y+=Math.max(0,this.bounce.value)*.75
     place.z+=this.drive*(this.driveKick?.02:.05)
+    // The man on the recording was pulled off a rug, stiff as a board. Whoever is struck
+    // senseless loses the knees first, one before the other, and folds at the waist.
+    const limp=this.clip==='fallback'&&this.at<this.ground?Math.sin(Math.PI*clamp(this.at/this.ground))*w:0
     const turn=this.drive*this.driveSide*.26,lean=this.drive*(this.driveKick?-.13:.12)
     bones[0].position.lerp(place,w)
     for(let i=0;i<this.rotation.length;i++){
@@ -343,6 +348,7 @@ export class FigureAction{
         if(s>=0)q.multiply(e.setFromAxisAngle(y,turn*[.3,.35,.35,-.45,-.5][s])).multiply(e.setFromAxisAngle(x,lean*[.35,.35,.3,-.3,-.35][s]))
         else if(i===this.arms[0]||i===this.arms[3])q.premultiply(e.setFromAxisAngle(y,-turn)).premultiply(e.setFromAxisAngle(x,-lean))
       }
+      if(limp&&s>=0&&s<3)q.multiply(e.setFromAxisAngle(x,limp*[.1,.11,.08][s]))
       bones[i].quaternion.slerp(q,w)
     }
     if(Math.abs(this.swing[0]!)+this.swing[1]!>.01)for(const [n,lower] of [[0,false],[1,true],[3,false],[4,true]] as const){
@@ -353,6 +359,7 @@ export class FigureAction{
       if(!lower)q.premultiply(turned.setFromAxisAngle(z,(n<3?1:-1)*this.swing[2]!*w))
       bone.quaternion.premultiply(e).premultiply(q).premultiply(e.invert())
     }
+    if(limp>.01)buckle(bones,limp*.17*k,[limp*.09*k,0])
     const down=this.clip==='fallback'||this.clip.startsWith('rise')||this.clip.startsWith('leap')
     for(const c of this.curl)c.bone.quaternion.copy(c.rest).slerp(c.turn,down?w*.35:w)
   }
