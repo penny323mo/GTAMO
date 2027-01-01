@@ -60,3 +60,11 @@ test('the pinned renderer still exposes the submission hook',async()=>{
  const {default:Backend}=await import('three/src/renderers/webgpu/WebGPUBackend.js').catch(()=>({}))
  if(Backend)assert.equal(typeof Backend.prototype._draw,'function')
 })
+test('big meshes that turn up together are measured over several pictures and drawn whole until then',()=>{
+ const meshes=[0,1,2,3].map(()=>strip(4000)),{control}=rig(meshes[0]),cam=new PerspectiveCamera(56,2,.055,6200);cam.position.set(-380,1.7,0);cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
+ const calls=[],backend={isWebGPUBackend:true,_draw(o,i,d,p,b,u,q,pass){pass.draw(q.vertexCount,1,q.firstVertex,0)}},c=installDrawRanges({backend})
+ const paint=()=>meshes.map(mesh=>{calls.length=0;backend._draw({object:mesh,material,geometry:mesh.geometry,camera:cam,context:{height:780},getIndex:()=>null,getIndirect:()=>null},{update(){}},0,0,0,0,{vertexCount:12000,firstVertex:0,instanceCount:1,firstInstance:0},{draw:(...a)=>calls.push(a)},0);return calls.reduce((n,a)=>n+a[0],0)})
+ c.begin(1e-6);let seen=paint();assert.ok(seen[0]<12000,'the first is measured at once');assert.ok(seen.slice(1).every(n=>n===12000),'the others are complete, nothing is missing')
+ for(let k=0;k<3;k++){c.begin(1e-6);seen=paint()}
+ assert.ok(seen.every(n=>n<12000),'after as many pictures all are cut to the view')
+})

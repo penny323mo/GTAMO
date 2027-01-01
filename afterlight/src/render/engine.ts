@@ -93,7 +93,7 @@ export async function display(canvas:HTMLCanvasElement,light:Relief=0,lost?:(why
   const observer=new ResizeObserver(resize)
   observer.observe(canvas)
   resize()
-  return {finish,paint(){if(finish)finish.render();else renderer.render(scene,camera)},scene,camera,renderer,ranges,backend,backdrop,setAutomatic,trackFrame,resetTiming:()=>budget.reset(),dispose(){
+  return {finish,paint(){ranges?.begin();if(finish)finish.render();else renderer.render(scene,camera)},scene,camera,renderer,ranges,backend,backdrop,setAutomatic,trackFrame,resetTiming:()=>budget.reset(),dispose(){
     pointer.removeEventListener('change',resize)
     window.removeEventListener('pageshow',backdrop.invalidate)
     canvas.removeEventListener('webglcontextrestored',backdrop.invalidate)

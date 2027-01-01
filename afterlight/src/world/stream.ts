@@ -19,6 +19,11 @@ export class Stream {
   private errand?:(path:Point[]|null)=>void
   private staged?:Generator<void,void>
   private x=Infinity;private z=Infinity
+  /** Asked for and not yet standing. */
+  private busy=false
+  private began=0
+  /** Seconds the last districts took from asking to standing in the street. */
+  lag=2.6
   onView?:(view:View)=>void
   onTile?:(tile:FarTile)=>void
   /** A square of the far town. */
@@ -47,13 +52,18 @@ export class Stream {
           else fail(new Error(d.message))
         }
         if(d.event==='ready'){this.pending=undefined;resolve(d)}
-        if(d.event==='view' && d.id===this.viewId)this.onView?.(d)
+        if(d.event==='view' && d.id===this.viewId){this.onView?.(d);if(!this.staged)this.settled()}
         if(d.event==='tile')this.onTile?.(d)
         if(d.event==='errand'&&d.id===this.errandId){const told=this.errand;this.errand=undefined;told?.(d.path)}
         if(d.event==='route' && d.id===this.routeId)this.onPath?.(d.path)
       }
       this.worker.postMessage({event:'start',preloadStreet:this.preloadStreet,url:new URL('macao.json.gz',document.baseURI).href})
     })
+  }
+  private settled(){
+    if(!this.busy)return
+    this.busy=false
+    this.lag+=(Math.min(9,(performance.now()-this.began)/1000)-this.lag)*.4
   }
   private cancelStage(){
     const work=this.staged
@@ -71,15 +81,19 @@ export class Stream {
     if(!work)return
     this.staged=undefined
     for(const until=performance.now()+budget;;){
-      if(work.next().done)return
+      if(work.next().done){this.settled();return}
       if(performance.now()>=until)break
     }
     this.staged=work
   }
   focus(x:number,z:number,force=false){
-    if(this.closed||(!force&&Math.hypot(x-this.x,z-this.z)<82))return
+    const away=Math.hypot(x-this.x,z-this.z)
+    if(this.closed||(!force&&away<82))return
+    // Half a district is no use to anybody. At speed each new request used to
+    // throw away the last one unfinished, and no street ever got built.
+    if(!force&&this.busy&&away<180)return
     this.cancelStage()
-    this.x=x;this.z=z
+    this.x=x;this.z=z;this.busy=true;this.began=performance.now()
     this.worker.postMessage({event:'view',id:++this.viewId,x,z})
   }
   /** The whole way to a place, on foot or in a lane. A newer request replaces an older one. */

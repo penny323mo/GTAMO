@@ -10,7 +10,7 @@ import {Stream} from '../src/world/stream.ts'
 import * as render from '../src/render/zone.ts'
 import {Avenue} from '../src/render/avenue.ts'
 
-test('stage work advances one slice when a picture has no time to spare, cancels on new focus and disposes once',t=>{
+test('stage work advances one slice when a picture has no time to spare, cancels when it is no longer of use and disposes once',t=>{
  const prior=globalThis.Worker
  globalThis.Worker=class {postMessage(){} terminate(){}}
  t.after(()=>{if(prior)globalThis.Worker=prior;else delete globalThis.Worker})
@@ -19,13 +19,25 @@ test('stage work advances one slice when a picture has no time to spare, cancels
  stream.focus(0,0)
  stream.stage(work('a'));stream.advance(0);stream.focus(10,0);stream.advance(0)
  assert.deepEqual(events,['a roads','a block'])
- stream.focus(82,0);stream.advance(0)
- stream.stage(work('b'));stream.advance(0);stream.focus(82,0,true);stream.advance(0)
+ stream.focus(190,0);stream.advance(0)
+ stream.stage(work('b'));stream.advance(0);stream.focus(190,0,true);stream.advance(0)
  stream.stage(work('c'));stream.advance(0);stream.advance(0);stream.advance(0);stream.advance(0)
  stream.stage(work('d'));stream.advance(0);stream.dispose();stream.dispose();stream.advance(0)
  assert.deepEqual(events,['a roads','a block','a release','b roads','b release','c roads','c block','c commit','c release','d roads','d release'])
 })
 
+test('at speed the district being built is finished before the next one is asked for',t=>{
+ const prior=globalThis.Worker,asked=[];let port
+ globalThis.Worker=class {constructor(){port=this} postMessage(m){if(m.event==='view')asked.push(m.x)} terminate(){}}
+ t.after(()=>{if(prior)globalThis.Worker=prior;else delete globalThis.Worker})
+ const stream=new Stream(true);let built=0
+ function* work(){for(let i=0;i<20;i++)yield;built++}
+ // 4 m a picture, and twenty pictures and more to build: 80 m and more.
+ for(let k=0,sent=0;k<400;k++){stream.focus(k*4,0);if(asked.length>sent){sent=asked.length;stream.stage(work())}stream.advance(0)}
+ assert.ok(built>=15,'only '+built+' of '+asked.length+' were finished');assert.ok(asked.length-built<=1)
+ assert.ok(asked.every((x,i)=>!i||x-asked[i-1]>=82&&x-asked[i-1]<100),asked.join())
+ stream.dispose()
+})
 test('a picture with time to spare takes several small slices and stops when its share is used',t=>{
  const prior=globalThis.Worker
  globalThis.Worker=class {postMessage(){} terminate(){}}

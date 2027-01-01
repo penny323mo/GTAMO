@@ -180,7 +180,18 @@ export function installDrawRanges(renderer:object){
   // The hook is private to the pinned Three version. Without it, or on the
   // WebGL backend, everything is submitted as before.
   if(!backend?.isWebGPUBackend||typeof draw!=='function')return
+  let left=Infinity
+  const late=new WeakMap<Object3D,number>()
+  /** A whole district turning up at once would be measured in one picture. Big
+   * meshes take turns; until its turn a mesh is simply drawn complete. */
+  const mayMeasure=(mesh:Mesh,rows:number)=>{
+    if(rows<1500||left>0)return true
+    const n=(late.get(mesh)??0)+1;late.set(mesh,n)
+    return n>40
+  }
   const control={enabled:true,
+    /** A new picture begins: milliseconds it may spend on measuring. */
+    begin(ms=2.5){left=ms},
     /** Solids of the district. Whatever they hide is not submitted. */
     solids:undefined as readonly Obstacle[]|undefined,occlusion:true,view:{long:.9,thick:.2},shadow:{long:2,thick:1}}
   const detail:Detail={scale:0,w:new Float64Array(4),long:0,thick:0}
@@ -261,7 +272,11 @@ export function installDrawRanges(renderer:object){
     const g=o.geometry,p=g.attributes.position as BufferAttribute,index=g.index
     let c=cache.get(mesh)
     if(!c||c.position!==p||c.index!==index||c.instances!==inst?.instanceMatrix||c.versions[0]!==p.version||
-      c.versions[1]!==(index?.version??0)||c.versions[2]!==(inst?.instanceMatrix.version??0)||inst&&c.rows<params.instanceCount){c=chunksOf(mesh,c);cache.set(mesh,c)}
+      c.versions[1]!==(index?.version??0)||c.versions[2]!==(inst?.instanceMatrix.version??0)||inst&&c.rows<params.instanceCount){
+      if(!mayMeasure(mesh,inst?params.instanceCount:params.vertexCount/3))return draw.call(this,o,info,data,pipeline,bindings,buffers,params,encoder,sets,slot)
+      const t=performance.now()
+      c=chunksOf(mesh,c);cache.set(mesh,c);late.delete(mesh);left-=performance.now()-t
+    }
     const whole=inst?params.firstVertex===0:params.firstVertex===0&&params.vertexCount<=c.rows*3
     if(!whole)return draw.call(this,o,info,data,pipeline,bindings,buffers,params,encoder,sets,slot)
     const kept=select(o,mesh,inst,params,c),sum=kept.sum

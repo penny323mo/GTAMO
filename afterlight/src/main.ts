@@ -894,7 +894,7 @@ class Game {
     }
     // At speed the streets ahead matter more than those behind.
     if(!lab&&!this.marina.helm)this.marina.step(dt,a.x,a.z)
-    const pace=this.drive?.speed??this.marina.helm?.boat.u??0,ahead=lab?0:Math.sign(pace)*Math.min(75,Math.abs(pace)*2.6),dx=Math.sin(a.yaw),dz=Math.cos(a.yaw)
+    const pace=this.drive?.speed??this.marina.helm?.boat.u??0,ahead=lab?0:Math.sign(pace)*Math.min(125,Math.abs(pace)*Math.max(2.6,this.stream.lag)),dx=Math.sin(a.yaw),dz=Math.cos(a.yaw)
     this.stream.focus(a.x+dx*ahead,a.z+dz*ahead)
     this.waterfront?.town?.update(a.x,a.z,dx*pace,dz*pace)
     this.age+=dt;this.hour=(this.hour+dt/110)%24

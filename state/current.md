@@ -61,6 +61,8 @@
 
 > 第 100 版：工廈、貨倉地下開返舖；新事件「送病人去醫院」。
 
+> 第 101 版：快車時街區唔再起到一半就掉；分塊量度分散做。長格分析：長格平均 CPU 36 毫秒，另外約 70 毫秒係主執行緒等候（估計係顯示晶片或排程，未證實）。下一步查呢樣。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

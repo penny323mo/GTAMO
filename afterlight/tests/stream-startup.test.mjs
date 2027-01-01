@@ -78,16 +78,17 @@ test('street focus and routes keep independent latest requests and stop on dispo
   stream.focus(81,0)
   stream.direct([0,0],[8,2])
   stream.focus(82,0)
-  stream.focus(82,0,true)
+  stream.focus(190,0)
+  stream.focus(190,0,true)
   stream.direct([82,0],[91,7])
   assert.deepEqual(worker.messages.slice(1),[
     {event:'view',id:1,x:0,z:0},
     {event:'route',id:1,from:[0,0],to:[8,2]},
-    {event:'view',id:2,x:82,z:0},
-    {event:'view',id:3,x:82,z:0},
+    {event:'view',id:2,x:190,z:0},
+    {event:'view',id:3,x:190,z:0},
     {event:'route',id:2,from:[82,0],to:[91,7]}
   ])
-  const view={event:'view',id:3,x:82,z:0},path=[[82,0],[91,7]]
+  const view={event:'view',id:3,x:190,z:0},path=[[82,0],[91,7]]
   deliver(view)
   deliver({event:'route',id:2,path})
   deliver({event:'view',id:2,x:0,z:0})
