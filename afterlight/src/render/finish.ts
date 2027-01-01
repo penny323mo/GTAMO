@@ -1,5 +1,5 @@
 import {InstancedMesh,Mesh,MeshStandardMaterial,Object3D,OrthographicCamera,SkinnedMesh,Vector3,
-  type DirectionalLight,type PerspectiveCamera,type Scene} from 'three'
+  type DirectionalLight,type PerspectiveCamera,Color,type FogExp2,type Scene} from 'three'
 import type {WebGPURenderer} from 'three/webgpu'
 import {keepStill} from './still-shade.ts'
 
@@ -49,6 +49,12 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
   let pipeline:InstanceType<typeof RenderPipeline>|undefined
   const mood=uniform(0),damp=uniform(0)
   if(post){
+    // Plain squared haze greys a street from two blocks on. Cubed, it leaves the
+    // middle distance its colour and still closes before the last square of town.
+    const thick=TSL.uniform(.0011).onRenderUpdate(()=>(scene.fog as FogExp2|null)?.density??.0011)
+    const air=TSL.uniform(new Color(0xbfcfdb)).onRenderUpdate(()=>(scene.fog as FogExp2|null)?.color??new Color(0xbfcfdb))
+    const depth=TSL.positionView.z.negate().max(0).mul(thick)
+    ;(scene as unknown as {fogNode:unknown}).fogNode=TSL.fog(air,depth.mul(depth).mul(depth).negate().exp().oneMinus())
     const view=pass(scene,camera,{samples:4}),color=view.getTextureNode(),raw=color.rgb
     compile=()=>view.compileAsync(renderer)
     let lit=raw

@@ -93,7 +93,7 @@ export class Sky {
     mirror.level=(1-.86*night)*(1-.35*rain)
     const fog=this.scene.fog as FogExp2
     fog.color.copy(light.horizon).lerp(light.zenith,.17)
-    fog.density=.00112+rain*.00194+night*.00022+(this.finish?.post?.0009*(1-night):0)
+    fog.density=.00112+rain*.00194+night*.00022-(this.finish?.post?.000045*(1-night):0)
     this.dome.position.copy(camera)
     this.skyVeil.material.color.copy(light.layer)
     this.skyVeil.material.opacity=.905-.42*night

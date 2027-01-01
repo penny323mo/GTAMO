@@ -13,7 +13,7 @@ import type {Elevations} from './street.ts'
 export const farSize=320
 export const farLayers=['shell','sheets','painted','plain'] as const
 export type FarSpan=[id:number,start:number,end:number]
-export type FarMesh={layer:typeof farLayers[number];position:Float32Array;normal:Float32Array;color:Float32Array;uv:Float32Array;index:Uint32Array;spans:FarSpan[]}
+export type FarMesh={layer:typeof farLayers[number];position:Float32Array;normal:Float32Array;color:Float32Array;uv:Float32Array;index:Uint32Array;/** Lowest corner, then highest. */box:number[];spans:FarSpan[]}
 export type FarTile={event:'tile';key:string;meshes:FarMesh[]}
 const middle=(b:{points:readonly (readonly [number,number])[]})=>{let x=0,z=0;for(const p of b.points){x+=p[0];z+=p[1]}return [x/b.points.length,z/b.points.length] as const}
 /** Everything whose middle lies in the square i,j and that nobody else draws. */
@@ -34,8 +34,8 @@ export function farTile(index:CityIndex,heights:Elevations,i:number,j:number,dra
     const a=set[layer].arrays
     if(!a.index.length)continue
     const g=new BufferGeometry(),position=new Float32Array(a.position),index=new Uint32Array(a.index)
-    g.setAttribute('position',new BufferAttribute(position,3));g.setIndex(new BufferAttribute(index,1));g.computeVertexNormals()
-    meshes.push({layer,position,normal:g.attributes.normal!.array as Float32Array,color:new Float32Array(a.color),uv:new Float32Array(a.uv),index,spans:spans[layer]??[]})
+    g.setAttribute('position',new BufferAttribute(position,3));g.setIndex(new BufferAttribute(index,1));g.computeVertexNormals();g.computeBoundingBox()
+    meshes.push({layer,position,normal:g.attributes.normal!.array as Float32Array,color:new Float32Array(a.color),uv:new Float32Array(a.uv),index,box:[...g.boundingBox!.min.toArray(),...g.boundingBox!.max.toArray()],spans:spans[layer]??[]})
   }
   return {event:'tile',key:i+','+j,meshes}
 }
