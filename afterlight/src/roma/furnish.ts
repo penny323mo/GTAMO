@@ -10,7 +10,8 @@ import type {FurnishingKind,FurnishingOptions,Location} from './furnish-layout.t
 import {Form} from './furnish-form.ts'
 import {crownProfile,trunkProfile} from '../render/tree-lens.ts'
 import {hardware,enamelTexture,enamelUV} from './furnish-hardware.ts'
-import {soften,treeModel,sprayMaps,barkRelief} from './furnish-trees.ts'
+import {soften,treeModel,leafCrown,sprayMaps,barkRelief} from './furnish-trees.ts'
+import {sharedSprays} from '../city/leaf-sprays.ts'
 
 export {furnishingEvidence,furnishingPlan,romaCurb} from './furnish-layout.ts'
 export type {FurnishingOptions,Location,Side} from './furnish-layout.ts'
@@ -104,10 +105,11 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
   sprays.alphaMap=mask;sprays.alphaTest=.396
   sprays.normalMap=normals;sprays.normalScale.setScalar(finished?1:1.55);sprays.aoMap=veins;sprays.aoMapIntensity=.74
   sprays.emissiveMap=veins;sprays.emissive.setHex(finished?0x6f9a2c:0x71864d)
+  const leaf=finished?new MeshStandardMaterial({vertexColors:true,map:sharedSprays(),roughness:.93,color:0xd0d2b8,alphaTest:.42,alphaToCoverage:true,side:DoubleSide}):undefined
   const lens=new MeshStandardMaterial({vertexColors:true,roughness:.28,emissive:0xffdea8,emissiveIntensity:0})
   const shade=new MeshBasicMaterial({transparent:true,vertexColors:true,depthWrite:false,opacity:.76,
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
-  const materials=[steel,timber,greenery,sprays,lens,shade]
+  const materials=[steel,timber,greenery,sprays,lens,shade,...leaf?[leaf]:[]]
   const register=(name:string,geo:BufferGeometry,mat:Material,poses:Pose[],distance:number,shadow:boolean)=>{
     const mesh=new InstancedMesh(mat===steel?enamelUV(geo):geo,mat,poses.length)
     mesh.name='roma:'+name
@@ -156,18 +158,22 @@ export function createFurnishings(buildings:Building[],options:FurnishingOptions
   for(const [variant,poses] of trees){
     const tree=treeModel(variant,variant===3)
     const addLens=trunkProfile(tree.trunk)
-    const addCrown=crownProfile([tree.inner,tree.sprays,tree.outer])
+    const young=variant===3
+    if(finished){
+      tree.inner.dispose();tree.sprays.dispose();tree.outer.dispose()
+      tree.inner=leafCrown(tree.boughs,young,false,6217+variant);tree.sprays=leafCrown(tree.boughs,young,true,8101+variant)
+    }
+    const addCrown=crownProfile(finished?[tree.inner,tree.sprays]:[tree.inner,tree.sprays,tree.outer])
     for(const pose of poses){
       addLens(pose.collider,pose.transform)
       addCrown(pose.collider,pose.transform)
     }
-    if(finished)soften([tree.inner,tree.sprays,tree.outer])
     const suffix=':'+variant
     register('bark'+suffix,tree.trunk,timber,poses,182,true)
     register('shoots'+suffix,tree.twigs,timber,poses,15,false)
-    register('foliage:inner'+suffix,tree.inner,sprays,poses,182,true)
-    register('foliage:middle'+suffix,tree.sprays,sprays,poses,34,false)
-    register('foliage:outer'+suffix,tree.outer,greenery,poses,13,false)
+    register('foliage:inner'+suffix,tree.inner,leaf??sprays,poses,182,true)
+    register('foliage:middle'+suffix,tree.sprays,leaf??sprays,poses,34,false)
+    if(!finished)register('foliage:outer'+suffix,tree.outer,greenery,poses,13,false)
   }
   if(plan.length)register('contact',contact(),shade,plan.map(p=>placement(p,'shadow')),68,false)
   root.userData.sites=plan.length

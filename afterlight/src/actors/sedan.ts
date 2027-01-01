@@ -56,6 +56,8 @@ export function finishPicture(){
 }
 const colours:Record<string,number>={trim:0x15181c,chrome:0xb4bcc2,rubber:0x131416,cabin:0x24262a,reflector:0xa9b3ba,glass:0x16242c,cover:0x9fb2bd,front:0xf0f4f6,rear:0xe02418,amber:0xb8661c}
 
+/** The saloon's wheels have two dozen thin blades: in pale metal they read as a white fan. */
+const rim=(style:CarStyle,kind:string)=>kind==='chrome'&&!ownBody(style)?0x5e646a:colours[kind]!
 // Height of the original roof line along the car, and where each body carries it instead.
 const line=(rows:readonly (readonly [number,number])[],z:number)=>{
   if(z<=rows[0]![0])return rows[0]![1]
@@ -162,7 +164,7 @@ export function sedan(level:Level,rig:Chassis,paint:number,style:CarStyle,blank=
   for(const s of pieces){
     if(s.part==='wheel'){
       const k=rig.d.radius*1.03/.353
-      for(const w of rig.wheels)body.add(s,s.kind,colours[s.kind]!,w.index,([x,y,z])=>[w.point[0]+x*w.side,w.point[1]+y*k,w.point[2]+z*k*w.side],w.side)
+      for(const w of rig.wheels)body.add(s,s.kind,rim(style,s.kind),w.index,([x,y,z])=>[w.point[0]+x*w.side,w.point[1]+y*k,w.point[2]+z*k*w.side],w.side)
       continue
     }
     const to=s.kind==='glass'||s.kind==='cover'?glass:/front|rear|amber/.test(s.kind)?lamps:body
@@ -197,7 +199,7 @@ export function parkedSedan(quality:0|1|2,style:CarStyle){
   const strip=(kind:string)=>(kerb[kind]!+.5)/8
   for(const s of pieces){
     if(s.part==='wheel'){
-      for(const [x,z] of [[.768,1.35],[-.768,1.35],[.768,-1.304],[-.768,-1.304]] as const){const e=Math.sign(x);trims.add(s,s.kind,colours[s.kind]!,0,([a,b,c])=>[x+a*e,.316+b*.922,z+c*.922*e],e,strip(s.kind))}
+      for(const [x,z] of [[.768,1.35],[-.768,1.35],[.768,-1.304],[-.768,-1.304]] as const){const e=Math.sign(x);trims.add(s,s.kind,rim(style,s.kind),0,([a,b,c])=>[x+a*e,.316+b*.922,z+c*.922*e],e,strip(s.kind))}
       continue
     }
     // Past the closest tier there is no transparent draw: the panes turn solid.

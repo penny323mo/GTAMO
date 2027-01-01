@@ -1,4 +1,5 @@
-import {BufferGeometry,CanvasTexture,Float32BufferAttribute,Mesh,MeshStandardMaterial,SRGBColorSpace} from 'three'
+import {BoxGeometry,BufferGeometry,CanvasTexture,Color,CylinderGeometry,Float32BufferAttribute,Mesh,MeshStandardMaterial,SRGBColorSpace} from 'three'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 /** Weather and school life on the clay-coloured end wall: fine runs of rain,
  * tiles of other batches, a banner and the notice boards by the pavement.
@@ -25,7 +26,7 @@ export function schoolWall(point:(u:number,y:number,d:number)=>readonly number[]
     // The sheet is not square: letters are drawn in metres.
     g.save();g.translate(X(u),Y(y));g.scale(mx,my);g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';g.font='700 '+size+'px "PingFang TC","Noto Sans TC","Heiti TC",sans-serif';if(wide)g.fillText(s,0,0,wide);else g.fillText(s,0,0);g.restore()
   }
-  const mid=width*.42
+  const mid=Math.max(width*.42,4.95)
   g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=9;g.shadowOffsetY=6
   rect(mid-4.2,4,8.4,.95,'#b3201b');g.shadowColor='transparent'
   rect(mid-4.2,4.86,8.4,.05,'#e8c25a');rect(mid-4.2,4.03,8.4,.05,'#e8c25a')
@@ -48,5 +49,47 @@ export function schoolWall(point:(u:number,y:number,d:number)=>readonly number[]
   q.setAttribute('position',new Float32BufferAttribute(at,3));q.setAttribute('uv',new Float32BufferAttribute([0,0,1,0,1,1,0,1],2));q.setIndex([0,1,2,0,2,3]);q.computeVertexNormals()
   const m=new Mesh(q,new MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,name:'school wall'}))
   m.name='school wall';m.receiveShadow=true;m.renderOrder=1
+  m.add(schoolFittings(point,width,top))
   return m
+}
+/** What is screwed to the wall: rain pipes, floor ledges, louvred vents, a cable
+ * run with its lamps and a meter cupboard. Solid parts, so they cast a shadow. */
+export function schoolFittings(point:(u:number,y:number,d:number)=>readonly number[],width:number,top:number){
+  const parts:BufferGeometry[]=[],ink=new Color()
+  const keep=(g:BufferGeometry,colour:number)=>{
+    const q=g.index?g.toNonIndexed():g,p=q.getAttribute('position')
+    for(let i=0;i<p.count;i++){const [x,y,z]=point(p.getX(i),p.getY(i),p.getZ(i));p.setXYZ(i,x!,y!,z!)}
+    // The wall's own axes may be mirrored: keep every face looking outwards.
+    const o=point(0,0,0),u=point(1,0,0),d=point(0,0,1),turn=(u[2]!-o[2]!)*(d[0]!-o[0]!)-(u[0]!-o[0]!)*(d[2]!-o[2]!)
+    if(turn>0)for(let i=0;i<p.count;i+=3){const a=[p.getX(i),p.getY(i),p.getZ(i)];p.setXYZ(i,p.getX(i+1),p.getY(i+1),p.getZ(i+1));p.setXYZ(i+1,a[0]!,a[1]!,a[2]!)}
+    ink.set(colour);q.setAttribute('color',new Float32BufferAttribute(Array.from({length:p.count},()=>[ink.r,ink.g,ink.b]).flat(),3))
+    q.deleteAttribute('uv');q.computeVertexNormals();parts.push(q)
+  }
+  const box=(u:number,y:number,d:number,w:number,h:number,deep:number,c:number)=>keep(new BoxGeometry(w,h,deep).translate(u,y,d),c)
+  const pipe=(u:number,low:number,high:number,c:number)=>{
+    keep(new CylinderGeometry(.058,.058,high-low,10).translate(u,(low+high)/2,.1),c)
+    for(let y=low+.5;y<high;y+=1.95)box(u,y,.07,.17,.05,.14,0x6b6a64)
+  }
+  for(const u of [.45,width-.7]){pipe(u,.28,top-.5,0x9c958a);box(u,top-.42,.14,.34,.3,.26,0x8b857a);box(u,.24,.16,.14,.12,.26,0x7d776d)}
+  for(let y=5.75;y<top-1;y+=3.9){
+    // A ledge at every floor, and the louvres of the store rooms behind it.
+    box(width/2,y,.05,width-.1,.13,.13,0xa9674a)
+    for(let u=2.1;u<width-1.6;u+=3.3){
+      box(u,y+1.72,.035,1.24,.98,.05,0x2f3130)
+      for(let i=0;i<8;i++)box(u,y+1.32+i*.115,.085,1.14,.035,.09,0x8e938f)
+      for(const s of [-1,1])box(u+s*.62,y+1.72,.09,.06,1.04,.12,0x9aa09b)
+      box(u,y+2.24,.09,1.3,.06,.13,0x9aa09b);box(u,y+1.18,.11,1.38,.07,.2,0xb7ab9a)
+    }
+  }
+  const run=3.3;box(width/2,run,.045,width-.6,.045,.05,0x6f6d68)
+  for(let u=2.15;u<width-1;u+=2.75){
+    box(u,run+.02,.06,.13,.13,.09,0x5d5c58);box(u,run+.2,.1,.05,.3,.05,0x4b4c4a)
+    box(u,run+.36,.2,.07,.05,.3,0x4b4c4a);box(u,run+.3,.34,.24,.09,.2,0x3d403f);box(u,run+.25,.34,.2,.02,.16,0xf3ead0)
+  }
+  // The notice boards take the first nine metres of the foot.
+  const c=10.2;if(width>11.6){box(c,1.25,.12,.86,1.3,.22,0xa7aca6);box(c,1.25,.235,.02,1.2,.012,0x5f635f);box(c+.12,1.2,.25,.04,.16,.03,0x4a4d4a);box(c,1.94,.14,.94,.05,.3,0x8f948e);box(c,2.62,.05,.05,1.34,.05,0x6f6d68)}
+  const g=mergeGeometries(parts)!;for(const q of parts)q.dispose()
+  const fittings=new Mesh(g,new MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.08,name:'school fittings'}))
+  fittings.name='school fittings';fittings.castShadow=fittings.receiveShadow=true
+  return fittings
 }

@@ -1,3 +1,4 @@
+import {sprays,type Bough} from '../city/leaf-sprays.ts'
 import {DataTexture,Float32BufferAttribute,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping} from 'three'
 import type {BufferGeometry} from 'three'
 import {Form,add,cross,mul,random,reach,sub,tau,unit} from './furnish-form.ts'
@@ -125,7 +126,7 @@ export function treeModel(variation:number,young:boolean){
     }
   }
   const startAngle=rng()*tau
-  const limbs=young?5:7
+  const limbs=young?5:7,boughs:Bough[]=[]
   for(let i=0;i<limbs;i++){
     const a=startAngle+i*2.399963+(rng()-.5)*.34
     const leader=i===limbs-1
@@ -166,6 +167,9 @@ export function treeModel(variation:number,young:boolean){
         const exposure=Math.max(.56,Math.min(1.47,.715+(center[1]-(young?2.2:3.35))*.215))*(.9+rng()*.23)
         const tint=leaves[Math.floor(rng()*leaves.length)]
         const size=intensity*(1.245+rng()*.284)
+        // Where a whole bough of leaves hangs, for the finished crown.
+        if(!boughs.some(b=>Math.hypot(b.at[0]-center[0],(b.at[1]-center[1])*1.2,b.at[2]-center[2])<.5*size))
+          boughs.push({at:[...center],size:[.74*size,.5*size,.74*size],light:.86+.2*Math.min(1,exposure),minor:young})
         // The central rosette is retained at all distances. Two exterior tiers add fine silhouettes.
         for(let m=0;m<7;m++){
           const t=heading+m*tau/7+(rng()-.5)*.71
@@ -194,30 +198,40 @@ export function treeModel(variation:number,young:boolean){
     }
   }
   const result={trunk:grainUV(trunk),twigs:grainUV(twigs),inner:sprayGeometry(inner),sprays:sprayGeometry(sprays),outer:outer.geometry()}
-  // The back of each tree faces a wall. Bend shoots towards open light with a smooth
-  // asymptote so the rear of the canopy clears the facade without a sheared-off edge.
   for(const geo of Object.values(result)){
-    const p=geo.getAttribute('position')
-    for(let i=0;i<p.count;i++){
-      // Keep low, drooping shoots out of the chase camera, without a flat cut.
-      if(geo===result.inner||geo===result.sprays||geo===result.outer){
-        const low=young?2.91:3.32,y=p.getY(i)
-        if(y<low+.4)p.setY(i,low+.4*Math.exp((y-low-.4)/.4))
-      }
-      const z=p.getZ(i)
-      const x=p.getX(i),y=p.getY(i),spread=Math.hypot(x,z*.94)
-      if(!young&&y>3.6){
-        const weight=Math.min(1,(y-3.6)/2.31)
-        p.setY(i,y+weight*(.52-.34*Math.max(0,spread-2.36)))
-      }
-      if(z>=-.18)continue
-      const d=-.18-z
-      p.setZ(i,-.18-.447*(1-Math.exp(-d/.447)))
-      p.setY(i,p.getY(i)+d*d*.071)
-    }
+    settle(geo,geo===result.inner||geo===result.sprays||geo===result.outer,young)
     geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere()
   }
-  return result
+  // Out of sight of whoever walks over the parts to release them.
+  return Object.defineProperty(result,'boughs',{value:boughs}) as typeof result&{readonly boughs:Bough[]}
+}
+/** The back of each tree faces a wall. Bend shoots towards open light with a smooth
+ * asymptote so the rear of the canopy clears the facade without a sheared-off edge. */
+function settle(geo:BufferGeometry,leafy:boolean,young:boolean){
+  const p=geo.getAttribute('position')
+  for(let i=0;i<p.count;i++){
+    // Keep low, drooping shoots out of the chase camera, without a flat cut.
+    if(leafy){
+      const low=young?2.91:3.32,y=p.getY(i)
+      if(y<low+.4)p.setY(i,low+.4*Math.exp((y-low-.4)/.4))
+    }
+    const z=p.getZ(i)
+    const x=p.getX(i),y=p.getY(i),spread=Math.hypot(x,z*.94)
+    if(!young&&y>3.6){
+      const weight=Math.min(1,(y-3.6)/2.31)
+      p.setY(i,y+weight*(.52-.34*Math.max(0,spread-2.36)))
+    }
+    if(z>=-.18)continue
+    const d=-.18-z
+    p.setZ(i,-.18-.447*(1-Math.exp(-d/.447)))
+    p.setY(i,p.getY(i)+d*d*.071)
+  }
+}
+/** The crown in the sprays every other street of the city wears, hung on this tree's own boughs. */
+export function leafCrown(boughs:readonly Bough[],young:boolean,close:boolean,seed:number){
+  const g=sprays(boughs,close,seed)
+  settle(g,true,young);g.computeBoundingBox();g.computeBoundingSphere()
+  return g
 }
 
 /** Light a crown as one soft mass. Flat leaf cards each catching the sun on their

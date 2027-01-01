@@ -2,6 +2,7 @@
  * original studies. See design/alameda-connection.md for dates and rights. */
 import {DoubleSide,Float32BufferAttribute,Group,Mesh,MeshStandardMaterial} from 'three'
 import {foliageMap} from '../city/street-trees.ts'
+import {sprayMap} from '../city/leaf-sprays.ts'
 import type {Obstacle} from '../sim/physics.ts'
 import {Form,random,tau,type V} from './furnish-form.ts'
 import {brick} from './public-stone.ts'
@@ -17,6 +18,7 @@ function hedge(body:Form,leaves:Form,rng:()=>number,x:number,z:number,w:number,d
  const place=(a:number,b:number,h:number):V=>along?[x+a,h,z+b]:[x+b,h,z+a]
  const tints=[.49,.72,.91,1,.86,.71,.48]
  let prev:V[]=[]
+ const fine=typeof document!=='undefined',deep=fine?.55:1
  for(let i=0;i<=n;i++){
   const a=run*(i/n-.5),t=i/n,edge=Math.min(1,(run>6?.69:.096)+Math.min(i,n-i)*.415)
   const wave=.927+.104*Math.sin(4.1*a)+.064*Math.sin(1.78*a+.6)
@@ -26,16 +28,23 @@ function hedge(body:Form,leaves:Form,rng:()=>number,x:number,z:number,w:number,d
    const variance=.918+rng()*.156
    row.push(place(a,sway+q*r*variance*edge,base+height*k*wave*variance*edge))
   }
-  if(!i||i===n)for(let j=0;j<3;j++)body.quad(row[j],row[j+1],row[6-j],row[7-j],colour,.64+j*.063)
+  if(!i||i===n)for(let j=0;j<3;j++)body.quad(row[j],row[j+1],row[6-j],row[7-j],colour,deep*(.64+j*.063))
   if(i){
-   for(let j=0;j<7;j++)body.quad(prev[j],row[j],row[j+1],prev[j+1],colour,tints[j]*(.86+rng()*.275))
+   for(let j=0;j<7;j++)body.quad(prev[j],row[j],row[j+1],prev[j+1],colour,deep*tints[j]*(.86+rng()*.275))
    const gain=.78+.24*Math.sin(t*run*1.246)
-   for(let k=0;k<6;k++){
+   // A broad bed needs as many sprays to the metre as a narrow one.
+   for(let k=0,all=fine?Math.round(6*Math.max(1,r/.36)):6;k<all;k++){
     const j=1+Math.floor(rng()*5),p=row[j],q=prev[j+1],mix=rng()
     const xx=p[0]+(q[0]-p[0])*mix,zz=p[2]+(q[2]-p[2])*mix,h=p[1]+(q[1]-p[1])*mix
     const a=rng()*tau,l=.18+.143*rng(),u=l*Math.sin(a),v=l*Math.cos(a)
     for(const sign of [-1,1]){
      const leaf=gain*(1.17+rng()*.88),tip=h+.051+rng()*.135
+     if(fine){
+      // A square card standing off the crown, so that a whole spray fits on it.
+      const s=r>.45?1.6:1.25,ox=xx+sign*u*.12,oz=zz+sign*v*.12,lean=.55
+      leaves.quad([ox,h-.1,oz],[ox+sign*s*(.5*u*lean-.5*v),h+.06,oz+sign*s*(.5*v*lean+.5*u)],[ox+sign*s*u*lean,tip+.07,oz+sign*s*v*lean],[ox+sign*s*(.5*u*lean+.5*v),h+.06,oz+sign*s*(.5*v*lean-.5*u)],colour,leaf)
+      continue
+     }
      leaves.quad([xx,h-.112,zz],[xx+sign*(.41*u-.53*v),h+.041,zz+sign*(.41*v+.53*u)],
       [xx+sign*u,tip,zz+sign*v],[xx+sign*(.61*u+.536*v),h+.065,zz+sign*(.61*v-.536*u)],colour,leaf)
     }
@@ -126,7 +135,14 @@ function entrance(body:Form,leaves:Form,metal:Form,lens:Form,solids:Obstacle[]){
 
 // Reuse the procedural street-tree stencil for small, overlapping clusters.
 // The opaque core uses its luminance for mottling, keeping stone neutral.
+/** Whole sprays in grey: each bed keeps its own colour. */
+function greySprays(){
+ const map=sprayMap(128),d=map.image.data as Uint8Array
+ for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=Math.min(255,62+1.35*(.3*d[i]!+.6*d[i+1]!+.1*d[i+2]!))
+ map.name='plaza:hedge-sprays';return map
+}
 function plantedMeshes(body:Form,sprays:Form){
+ const fine=typeof document==='undefined'?undefined:greySprays()
  const map=foliageMap(),pixels=map.image.data as Uint8Array
  for(let i=0;i<pixels.length;i+=4){
   const value=pixels[i+3]?Math.min(255,84+pixels[i+1]):149
@@ -140,6 +156,8 @@ function plantedMeshes(body:Form,sprays:Form){
    if(cutout){
     if(i%4)continue
     const a=rng(),b=rng()
+    // One spray to a card, never a random scrap of the sheet cut by the card's edge.
+    if(fine){const u=a<.5?0:.5,v=b<.5?0:.5;uv.set([u+.25,v+.01,u+.49,v+.25,u+.25,v+.49,u+.01,v+.25],i*2);continue}
     uv.set([a,b,a+.16,b+.018,a+.195,b+.252,a-.036,b+.24],i*2)
    }else if(c.getY(i)>c.getX(i)*1.13||c.getZ(i)>c.getY(i)*1.24){
     uv[i*2]=p.getX(i)*.934+.53*p.getY(i)
@@ -147,7 +165,7 @@ function plantedMeshes(body:Form,sprays:Form){
    }else uv[i*2]=uv[i*2+1]=.021
   }
   g.setAttribute('uv',new Float32BufferAttribute(uv,2))
-  return new Mesh(g,new MeshStandardMaterial({map,vertexColors:true,side:DoubleSide,
+  return new Mesh(g,new MeshStandardMaterial({map:cutout&&fine||map,vertexColors:true,side:DoubleSide,
    roughness:.91,alphaTest:cutout?.36:0,alphaToCoverage:cutout}))
  }
  return {base:mesh(body,false),leaves:mesh(sprays,true)}
