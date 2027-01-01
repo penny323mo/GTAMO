@@ -94,6 +94,7 @@ import {Pedals,sidewaysThumb} from './ui/pedals.ts'
 import {DriveAssist} from './sim/drive-assist.ts'
 import type {DriverInput} from './sim/motor.ts'
 import {stations} from './world/stations.ts'
+import {along} from './world/circuit.ts'
 import {serviceBay} from './life/garage.ts'
 import {Stream,type MapData,type View} from './world/stream.ts'
 import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
@@ -134,6 +135,8 @@ function showDestination(stop=walks[0]){
   el('launchPortuguese').textContent=stop.pt
 }
 showDestination(start)
+/** The line of the Guia Circuit. */
+const grid=along(0)
 const spawnY=lab?0:streetGround(...spawn)??0
 const initialFleet:[VehicleKind,number,number,number,number][]=[
   ['car',29,2.02,Math.PI/2,0x2e747e],['bike',34,-2.44,1.12,0xf3ad49],
@@ -677,12 +680,12 @@ class Game {
     const s=this.session
     if(!s)return
     const state=s.state(this.drive,this.curbSeed)
-    updateService(state,this.drive,this.input.yaw,!!this.zone?.roma,this.story?.respray.offer(this.drive))
+    updateService(state,this.drive,this.input.yaw,!!this.zone?.roma,this.story?.pitOffer())
     this.serviceMarker?.update(state.confirming,state)
   }
   private requestService(v:Motor){
     const s=this.session
-    if(this.story?.respray.start(v))return
+    if(this.story?.pitStart(v))return
     if(!s||!this.zone?.roma)return
     const result=s.press(v,this.curbSeed,(x,y,z,r,motor)=>
       !!this.zone?.roma&&this.physics.isClear(x,y,z,r)&&!!this.life?.doorFree(x,y,z,motor))
@@ -1255,7 +1258,7 @@ class Game {
     if(this.mini){
       const bearing=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
       this.mini.draw(this.zone!.data.district,a,a.yaw,bearing,!!driving,performance.now(),
-        this.marker??this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.chase,this.errand?.route.length?this.errand.route:this.way.route,this.zone!.street.carts,lab?undefined:stations)
+        this.marker??this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.chase,this.errand?.route.length?this.errand.route:this.story?.lap.line??this.way.route,this.zone!.street.carts,lab?undefined:stations,lab||this.story?.lap.active?undefined:grid)
       const e=this.errand
       if(e&&this.frames%12===0)this.errandBar?.show((e.drive?'自動揸車':'自動行路')+(e.pilot?' · 仲有 '+metres(e.pilot.left):' · 搵緊路…'),e.drive?undefined:e.hurry)
     }

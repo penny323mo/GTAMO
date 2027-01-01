@@ -36,6 +36,9 @@ export function jointed(roads:readonly Road[]):Road[]{
 export function shallow(roads:readonly Road[],alt:Elevations){
   return roads.filter(r=>r.tunnel&&!r.bridge&&!basement(r)&&!r.points.some(surveyed)&&r.nodes.every(n=>(alt.get(n)??0)>-3.6)&&r.nodes.some(n=>(alt.get(n)??0)<-.02))
 }
+/** Tunnels that meet a fork right before their mouth and pass under a street
+ * right behind it: every way into the fork has to start down before it. */
+const forked:ReadonlyMap<number,number>=new Map([[139012871/* 松山隧道, under 海邊馬路 */,2.1]])
 /** Levels wanted by tunnels and by the ramps that lead down to them, before
  * grades are eased. A ramp takes up plain road as far as the first junction. */
 export function rampLevels(roads:readonly Road[],level:ReadonlySet<number>=new Set()){
@@ -59,7 +62,16 @@ export function rampLevels(roads:readonly Road[],level:ReadonlySet<number>=new S
         while(i+step>=0&&i+step<way.nodes.length&&run<mouth/slope){
           run+=distance(way.points[i]!,way.points[i+step]!);i+=step
           const k=way.nodes[i]!
-          if(ends(k)!==2||surveyed(way.points[i]!)){open=false;break}
+          if(ends(k)!==2||surveyed(way.points[i]!)){
+            const deep=forked.get(r.id)
+            if(deep&&hops===0)for(const o of at.get(k)!)if(o.r!==way&&!o.r.bridge)for(const step of [-1,1]){
+              let d=0;for(let j=o.i;j>=0&&j<o.r.nodes.length&&d<deep/.1;j+=step){
+                if(j!==o.i)d+=distance(o.r.points[j-step]!,o.r.points[j]!)
+                const y=Math.min(0,d*.1-deep),q=o.r.nodes[j]!;if(y<(want.get(q)??0))want.set(q,y)
+              }
+            }
+            open=false;break
+          }
           path.push([k,run])
         }
         if(!open||run>=mouth/slope)break

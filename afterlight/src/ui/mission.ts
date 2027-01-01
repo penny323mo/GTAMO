@@ -5,7 +5,7 @@ import {pursuit} from './pursuit.ts'
 import type {Line,Outcome} from '../life/mission.ts'
 
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z"/></svg>'
-export type Notice={task:string;metres?:number;stars:number;lost:boolean;/** A unit has seen the player since the first call. */found?:boolean;held?:boolean;grip:number;cooling:number;left?:number}
+export type Notice={task:string;metres?:number;stars:number;lost:boolean;/** A unit has seen the player since the first call. */found?:boolean;held?:boolean;grip:number;cooling:number;left?:number;/** Time of a lap so far. */ran?:string}
 export type Verdict={title:string;text:string;outcome?:Outcome;choices:{label:string;run:()=>void}[]}
 const badge='<svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6 14.5 4l3.4-.5 1 3.3 3 1.7-1.3 3.2 1.3 3.2-3 1.7-1 3.3-3.4-.5L12 22l-2.5-2.6-3.4.5-1-3.3-3-1.7 1.3-3.2L2.1 8.5l3-1.7 1-3.3 3.4.5Z"/><path class="in" d="m12 6.6 1.6 3.4 3.8.4-2.8 2.5.8 3.7-3.4-1.9-3.4 1.9.8-3.7-2.8-2.5 3.8-.4Z"/></svg>'
 const minutes=(s:number)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
@@ -46,8 +46,9 @@ export class MissionView{
     text.hidden=!n.task
     set(text.children[0] as HTMLElement,n.task)
     set(text.children[1] as HTMLElement,n.metres===undefined?'':Math.round(n.metres)+' 米')
-    clock.hidden=n.left===undefined
-    if(n.left!==undefined){set(clock,minutes(n.left));clock.classList.toggle('soon',n.left<30)}
+    clock.hidden=n.left===undefined&&n.ran===undefined
+    if(n.ran!==undefined){set(clock,n.ran);clock.classList.remove('soon')}
+    else if(n.left!==undefined){set(clock,minutes(n.left));clock.classList.toggle('soon',n.left<30)}
     stars.hidden=!n.stars&&!away
     if(away){set(stars.children[2] as HTMLElement,'甩咗警察，安全喇');stars.dataset.state='clear'}
     stars.classList.toggle('lost',n.lost);stars.setAttribute('aria-label',away?'甩咗警察':'通緝 '+n.stars+' 星')

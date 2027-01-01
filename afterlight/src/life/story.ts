@@ -19,6 +19,7 @@ import type {DamageImpact} from './encounters.ts'
 import {Mission,failures,lastBoat,stages,type Line} from './mission.ts'
 import {Snacks} from './snacks.ts'
 import {Respray} from './respray.ts'
+import {Lap,chequers,stopwatch} from './lap.ts'
 import type {Cart} from '../city/cart-goods.ts'
 import {Police,type Offence,type Suspect,type World} from './police.ts'
 import type {Ride} from './player-fleet.ts'
@@ -69,6 +70,7 @@ export class Story{
   private readonly box=new MealBox()
   readonly snacks:Snacks
   readonly respray:Respray
+  readonly lap:Lap
   private switched=0
   private readonly seat=new BackSeat()
   private readonly game:Stagehand
@@ -77,6 +79,7 @@ export class Story{
   private readonly props=new Group()
   private readonly beam:Mesh
   private readonly bag=new Group()
+  private readonly stripe:Mesh
   private bagAt?:Position&{y:number}
   private car?:Ride
   private met=false
@@ -110,6 +113,7 @@ export class Story{
     const {police}=this
     this.respray=new Respray({cash:()=>game.cash,pay:n=>game.earn(-n),body:()=>game.cabin,police,note:t=>game.note(t),
       altered:m=>{game.life.taxis.delete(m)},curtain:shut=>{if(typeof document!=='undefined')document.documentElement.dataset.spray=shut?'yes':'no'}})
+    this.lap=new Lap({earn:n=>game.earn(n),note:t=>game.note(t)})
     game.play.trade=()=>this.police.seen?undefined:this.snacks.offer(this.me)
     this.beam=new Mesh(new CylinderGeometry(1.6,1.6,9,28,1,true),
       new MeshBasicMaterial({color:0xffb24a,transparent:true,opacity:.2,blending:AdditiveBlending,depthWrite:false,side:DoubleSide}))
@@ -118,7 +122,7 @@ export class Story{
     const handle=new Mesh(new BoxGeometry(.13,.05,.03),new MeshStandardMaterial({color:0x2b2018,roughness:.6}))
     case_.rotation.x=Math.PI/2;case_.position.y=.05;handle.position.set(0,.05,-.17);case_.castShadow=true
     this.bag.add(case_,handle);this.bag.visible=false
-    this.props.add(this.beam,this.bag);game.scene.add(this.props)
+    this.props.add(this.beam,this.bag,this.stripe=chequers());game.scene.add(this.props)
     game.play.onBlow=hit=>this.blow(hit)
     game.play.speak=id=>{
       if(id!==this.friend?.id||this.mission.stage.goal!=='meet')return false
@@ -131,6 +135,8 @@ export class Story{
     return {x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!this.game.drive,ride:this.game.drive,limping:!!this.game.drive?.limping}
   }
   private offend(kind:Offence){
+    // Scraped paint is part of a race; people knocked down are not.
+    if(kind==='crash'&&this.lap.active)return
     this.police.report(kind,this.me)
     if(this.mission.status==='running')this.mission.crimes++
   }
@@ -335,12 +341,13 @@ export class Story{
     if(mission.status==='passed'&&!this.view.speaking||mission.status==='failed')this.finish()
     else if(police.busted)this.caught()
     this.fell=false
-    this.robbery.step(dt,game.life.traffic,me,this.free&&!police.stars&&this.fares.phase==='idle'&&this.delivery.phase==='idle')
-    const cab=game.drive&&!this.robbery.active&&this.free&&game.life.taxis.has(game.drive)?game.drive:undefined
+    this.robbery.step(dt,game.life.traffic,me,this.free&&!police.stars&&!this.lap.active&&this.fares.phase==='idle'&&this.delivery.phase==='idle')
+    this.lap.step(dt,game.drive,police.busted)
+    const cab=game.drive&&!this.lap.active&&!this.robbery.active&&this.free&&game.life.taxis.has(game.drive)?game.drive:undefined
     if(this.free||this.fares.phase!=='idle')this.fares.step(dt,game.life.traffic,cab,me,police.stars)
     this.respray.step(dt,game.drive)
     if(police.switched!==this.switched){this.switched=police.switched;game.note('換咗車，警察暫時認唔出。')}
-    const bike=game.drive?.kind==='bike'&&!this.robbery.active&&this.free?game.drive:undefined
+    const bike=game.drive?.kind==='bike'&&!this.lap.active&&!this.robbery.active&&this.free?game.drive:undefined
     if(this.free||this.delivery.phase!=='idle')this.delivery.step(dt,game.life.traffic,bike,me,police.stars)
     this.beckon()
     this.snacks.step(dt,game.life.traffic,game.carts,me)
@@ -473,7 +480,7 @@ export class Story{
     const sim=this.game.life.traffic
     this.police.clear()
     this.runner.clear()
-    this.fares.clear(sim);this.delivery.clear(sim);this.robbery.clear(sim)
+    this.lap.stop();this.fares.clear(sim);this.delivery.clear(sim);this.robbery.clear(sim)
     this.snatch.reset()
     if(sim)for(const g of this.gang)sim.take(g)
     this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.waiting=false;this.staged=-1;this.ended=false;this.worn=0;this.hot=this.other=undefined
@@ -539,10 +546,15 @@ export class Story{
   private go(at:Position&{yaw:number}){
     this.game.travel({id:'checkpoint',region:'酒店區',zh:'檢查點',pt:'Ponto de retorno',point:[at.x,at.z],yaw:at.yaw,pitch:-.05})
   }
+  /** What can be had for the car where it stands: new paint, or a lap against the clock. */
+  pitOffer(){const {drive}=this.game,o=this.respray.offer(drive);if(o)return o;const l=this.free?this.lap.offer(drive,this.police.stars):undefined;return l&&{...l,act:'開賽'}}
+  pitStart(v:Motor){return this.respray.start(v)||this.free&&this.lap.start(v,this.police.stars)}
   /** No job in hand: the town is one's own. */
   private get free(){return this.rest||this.mission.status==='offered'||this.mission.status==='passed'}
   /** Where the current task leads, for the marker and the small map. */
   get target():(Position&{y:number})|undefined{
+    const gate=this.lap.target
+    if(gate)return {x:gate.x,y:(walkFloor(gate.x,gate.z)??0)+4.2,z:gate.z}
     const fare=this.fares.target??this.delivery.target??this.robbery.target
     if(fare)return {x:fare.x,y:(walkFloor(fare.x,fare.z)??0)+2.3,z:fare.z}
     if(this.rest||this.mission.status==='passed')return
@@ -563,7 +575,7 @@ export class Story{
   }
   get chart():Point|undefined{const t=this.target;return t&&[t.x,t.z]}
   /** A fixed place to drive to, for the guidance on the map. */
-  get destination(){if(this.fares.phase==='riding'||this.delivery.phase==='carry')return this.chart;const g=this.mission.stage.goal;return !this.rest&&this.mission.status==='running'&&(g==='reach'||g==='deliver')?this.chart:undefined}
+  get destination(){if(this.lap.active)return undefined;if(this.fares.phase==='riding'||this.delivery.phase==='carry')return this.chart;const g=this.mission.stage.goal;return !this.rest&&this.mission.status==='running'&&(g==='reach'||g==='deliver')?this.chart:undefined}
   get pursuers(){return this.police.cars.filter(c=>!c.wrecked)}
   private heard=0
   private freed=0
@@ -580,19 +592,21 @@ export class Story{
     else if(police.evaded>this.freed)this.game.play.radio('clear')
     this.heard=police.stars;this.freed=police.evaded
     const t=this.target,me=this.me,metres=t?Math.hypot(t.x-me.x,t.z-me.z):undefined
-    const fare=police.stars?'':this.fares.task||this.delivery.task||this.robbery.task
+    const fare=this.lap.active?this.lap.task:police.stars?'':this.fares.task||this.delivery.task||this.robbery.task
     const task=fare?fare:this.rest||mission.status==='passed'?'':police.stars&&mission.stage.goal==='deliver'?'先甩開警察，再去碼頭':police.stars&&mission.stage.id==='back'?'先甩開警察，再去搵阿澄':this.snatch.held?'阿澄俾人拉走緊，快啲打到佢放手':mission.stage.task
     this.view.show(this.view.relieved(police.evaded)||task||police.stars?{task,metres:mission.stage.goal==='lose'?undefined:metres,stars:police.stars,lost:!police.seen,found:police.found,held:police.busted,grip:police.grip,cooling:police.cooling,
-      left:(this.fares.aboard??this.delivery.carried)&&!police.stars?(this.fares.aboard??this.delivery.carried)!.left||undefined:mission.status==='running'&&mission.stage.goal==='deliver'?mission.left:undefined}:undefined)
+      ran:this.lap.active?stopwatch(this.lap.time):undefined,left:(this.fares.aboard??this.delivery.carried)&&!police.stars?(this.fares.aboard??this.delivery.carried)!.left||undefined:mission.status==='running'&&mission.stage.goal==='deliver'?mission.left:undefined}:undefined)
     this.view.point(t,camera,metres,this.robbery.phase==='flight'||!this.robbery.active&&mission.stage.goal==='fight')
     this.seat.show(this.fares.aboard,this.game.cabin,age)
     this.box.show(!!this.delivery.carried&&this.game.drive?.kind==='bike',this.game.cabin)
-    const place=t&&(this.fares.phase==='riding'||this.delivery.phase==='carry'&&!this.delivery.who||this.fares.phase==='idle'&&this.delivery.phase==='idle'&&!this.robbery.active&&mission.stage.at&&(mission.stage.goal==='reach'||mission.stage.goal==='deliver'))
+    const place=t&&(this.lap.active||this.fares.phase==='riding'||this.delivery.phase==='carry'&&!this.delivery.who||this.fares.phase==='idle'&&this.delivery.phase==='idle'&&!this.robbery.active&&mission.stage.at&&(mission.stage.goal==='reach'||mission.stage.goal==='deliver'))
     this.beam.visible=!!place
     if(place){
-      this.beam.position.set(t.x,(walkFloor(t.x,t.z)??0)+4.5,t.z)
+      const wide=this.lap.active?4.5:1;this.beam.scale.set(wide,this.lap.active?.55:1,wide)
+      this.beam.position.set(t.x,(walkFloor(t.x,t.z)??0)+(this.lap.active?2.48:4.5),t.z)
       ;(this.beam.material as MeshBasicMaterial).opacity=.15+.06*Math.sin(age*2.4)
     }
+    this.stripe.visible=Math.hypot(me.x-this.stripe.position.x,me.z-this.stripe.position.z)<260
     const lies=this.robbery.bagAt??this.bagAt
     this.bag.visible=!!lies&&(lies!==this.bagAt||this.gang.every(g=>g.beaten))
     if(lies)this.bag.position.set(lies.x,(walkFloor(lies.x,lies.z)??0)+.02,lies.z)

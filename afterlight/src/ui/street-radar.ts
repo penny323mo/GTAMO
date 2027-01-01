@@ -151,7 +151,7 @@ export class StreetRadar {
     this.canvas=canvas
     this.base=canvas.ownerDocument.createElement('canvas')
   }
-  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:Chase|readonly Position[],way?:readonly Point[],food?:readonly Position[],shops?:readonly Position[]){
+  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:Chase|readonly Position[],way?:readonly Point[],food?:readonly Position[],shops?:readonly Position[],flag?:Position){
     if(this.disposed)return
     const {canvas,base,turning}=this,units=chase&&('units'in chase?chase.units:chase),search=chase&&'units'in chase?chase.search:undefined,busy=!!(units?.length||search)
     const css=Math.min(canvas.clientWidth,canvas.clientHeight)
@@ -214,6 +214,15 @@ export class StreetRadar {
         g.save();g.translate(a,b);if(turning)g.rotate(-spin)
         g.beginPath();g.arc(0,0,5.2,0,tau);g.fillStyle='#37b9a0';g.fill();g.lineWidth=1.2;g.strokeStyle='#fff';g.stroke()
         g.fillStyle='#fff';g.fillRect(-2.4,-1.4,3,4.2);g.fillRect(-1.8,-2.9,1.8,1);for(const [q,w] of [[1.4,-3],[2.6,-2],[2.6,-3.8]])g.fillRect(q!,w!,.9,.9)
+        g.restore()
+      }
+    }
+    if(flag){
+      // The chequered flag of the circuit's line.
+      const [u,v]=this.plane.screen([flag.x,flag.z]),a=(u-x)*48/r,b=(v-y)*48/r
+      if(Math.hypot(a,b)<42){
+        g.save();g.translate(a,b);if(turning)g.rotate(-spin);g.fillStyle='#fff';g.fillRect(-4.6,-4.6,9.2,9.2);g.fillStyle='#14181c'
+        for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(!((i+j)%2))g.fillRect(-3.9+i*2.6,-3.9+j*2.6,2.6,2.6)
         g.restore()
       }
     }
