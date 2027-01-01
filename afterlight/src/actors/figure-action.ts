@@ -229,13 +229,15 @@ export class FigureAction{
   }
   /** Seconds since a kick took the wind out of the body, 0 when it has it back. */
   private winded=0
+  /** How far through the flight of a jump, 0 on the ground. */
+  private air=0
   /** Seconds left to lie still, and how far the legs have slid out straight since. */
   private lying=0
   private slack=0
   /** A fist there does less than a shoe. */
   private gut=1
   /** How far somebody is bent over a kick in the belt, 0 to 1. */
-  get bent(){const t=this.winded;return t?this.gut*smooth(clamp(t/.15))*(1-smooth(clamp((t-.34)/.62))):0}
+  get bent(){const t=this.winded;return t?this.gut*smooth(clamp(t/.15))*(1-smooth(clamp((t-.4)/.56))):0}
   /** Weight of the last fist to the head, 0 after any other blow. */
   private rocked=0
   /** The recorded quick retreat ducks forward. Nobody ducks into a fist: straighten it. */
@@ -285,6 +287,7 @@ export class FigureAction{
     this.upright+=((this.rocked&&this.clip==='stagger'?.55*this.rocked:0)-this.upright)*(1-Math.exp(-dt*22))
     if(this.winded)this.winded=this.winded>.96||input.pose?.action==='down'?0:this.winded+dt
     if(input.pose?.action!=='down')this.lying=0
+    this.air=input.leap?Math.max(0,input.leap.phase):0
     this.slack=clamp(this.slack+(this.lying>.55?dt/.8:-dt/.45))
     this.fling()
     if(input.leap&&this.tuck>0&&this.clip.startsWith('leap'))this.fold(input.leap.phase)
@@ -400,11 +403,11 @@ export class FigureAction{
         else if(i===this.legs[0]||i===this.legs[3])q.premultiply(turned.copy(bones[0]!.quaternion).invert().multiply(e.setFromAxisAngle(x,topple*(i===this.legs[0]?.95:1))).multiply(bones[0]!.quaternion))
         else if(s>=0)q.multiply(e.setFromAxisAngle(x,topple*[-.12,-.14,-.1,.1,.2][s]))
       }
-      if(doubled&&s>=0)q.multiply(e.setFromAxisAngle(x,doubled*[.24,.24,.2,.1,.02][s]))
+      if(doubled&&s>=0)q.multiply(e.setFromAxisAngle(x,doubled*[.34,.3,.24,.08,-.06][s]))
       // Chest over the knees, or whoever sinks this far sits down backwards.
       if(s>=0&&s<3&&this.sink+this.raise[0]>.002)q.multiply(e.setFromAxisAngle(x,(this.sink*1.5+this.raise[0]*.8)*[.4,.35,.25][s]))
       // The recording throws both arms out over a sandpit. Over a street they keep running.
-      if(stride&&s>=0&&s<3)q.multiply(e.setFromAxisAngle(x,[.07,.06,.05][s]))
+      if(stride&&s>=0&&s<3)q.multiply(e.setFromAxisAngle(x,[.13,.11,.08][s]))
       bones[i].quaternion.slerp(q,stride&&this.arms.includes(i)?w*.12:w)
     }
     if(Math.abs(this.swing[0]!)+this.swing[1]!>.01)for(const [n,lower] of [[0,false],[1,true],[3,false],[4,true]] as const){
@@ -415,9 +418,16 @@ export class FigureAction{
       if(!lower)q.premultiply(turned.setFromAxisAngle(z,(n<3?1:-1)*this.swing[2]!*w))
       bone.quaternion.premultiply(e).premultiply(q).premultiply(e.invert())
     }
-    if(doubled>.01)buckle(bones,doubled*.15*k,[0,0],belt.set(0,0,-.13*doubled*k))
+    if(doubled>.01)buckle(bones,doubled*.05*k,[0,0],belt.set(0,0,-.02*doubled*k))
     if(limp>.01)buckle(bones,limp*.17*k,[limp*.09*k,0])
     if(this.sink+this.raise[0]>.002)buckle(bones,this.sink*w*k,[this.raise[0]*w*k,this.raise[1]*w*k])
+    // Off one foot and on to the other: the leg that pushed trails behind, the other reaches out ahead.
+    if(stride&&this.air>0&&this.air<1){
+      const open=Math.sin(Math.PI*clamp(this.air*1.02))**.6*w,left=ankleOf(bones,0,belt).z,front=left>ankleOf(bones,1,belt).z?0:1
+      const late=smooth(clamp((this.air-.45)/.5))
+      reachFoot(bones,1-front,belt.set(0,(.16-.05*late)*open*k,(-.3+.12*late)*open*k))
+      reachFoot(bones,front,belt.set(0,-.03*late*open*k,(.06+.1*late)*open*k))
+    }
     // Knees do not stay up by themselves on somebody out cold: one leg slides out, the other follows half way.
     if(this.slack>.005)for(const i of [0,1]){
       ankleOf(bones,i,belt);const a=bones[this.legs[i*3]!],l=bones[this.legs[i*3+1]!],o=bones[this.legs[i*3+2]!]

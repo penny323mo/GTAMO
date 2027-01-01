@@ -6,7 +6,7 @@ const clamp=(v:number)=>Math.max(0,Math.min(1,v)),smooth=(t:number)=>t*t*(3-2*t)
 type Shoe={x:number;z:number;fromX:number;fromZ:number;/** 0 to 1 through a step, 1 when it stands. */step:number;held:number}
 const at=new Vector3(),moves=[new Vector3(),new Vector3()]
 /** Seconds of a hurried step, and how far a shoe may be from under the body before one is taken, metres. */
-const stride=.13,reach=.16,far=.42
+const stride=.13,reach=.16,far=.34
 
 /** A body that a blow throws back takes its shoes along only step by step. What
  * the recording does not know is how far the street moved under it: each shoe
@@ -54,8 +54,8 @@ export class FootPlant{
       }
       const k=this.weight*(1-up),dx=(shoe.x-x)/wide*k,dz=(shoe.z-z)/wide*k
       by.set(dx*c-dz*s,rise/tall*k,dx*s+dz*c)
-      // Only the shoe that carries the body pulls the hips down, never more than a hand.
-      if(shoe.step>=1)low=Math.max(low,Math.min(.14,shortBy(bones,i,by)))
+      // Only the shoe that carries the body pulls the hips down, never so far that they sit.
+      if(shoe.step>=1)low=Math.max(low,Math.min(.1,shortBy(bones,i,by)))
     }
     this.sunk+=(low-this.sunk)*(low>this.sunk?1:1-Math.exp(-dt*12))
     bones[0]!.position.y-=this.sunk
