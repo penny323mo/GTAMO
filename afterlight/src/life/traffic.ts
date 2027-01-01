@@ -2056,6 +2056,19 @@ export class Traffic {
       if(d>near&&d<far&&Math.abs((this.altitude.get(r.nodes[i])??0)-at.y)<2.5)yield {x,z}
     }
   }
+  /** The pavement's edge halfway along streets in a ring around a place, with
+   * the heading of the lane beside it. Traffic keeps to the left. */
+  *kerbs(at:Position&{y:number},near:number,far:number):Generator<Position&{yaw:number}>{
+    for(const r of this.district?.roads??[])if(throughRoad(r)&&!r.tunnel&&!r.bridge&&r.width>=5)for(let i=1;i<r.points.length;i++){
+      const [ax,az]=r.points[i-1],[bx,bz]=r.points[i],l=Math.hypot(bx-ax,bz-az)
+      if(l<16||Math.abs((this.altitude.get(r.nodes[i])??0)-at.y)>2.5)continue
+      const sx=(bx-ax)/l,sz=(bz-az)/l,out=r.width/2+.8
+      for(const way of r.oneway?[1]:[1,-1]){
+        const x=(ax+bx)/2+sz*out*way,z=(az+bz)/2-sx*out*way,d=Math.hypot(x-at.x,z-at.z)
+        if(d>near&&d<far)yield {x,z,yaw:Math.atan2(sx*way,sz*way)}
+      }
+    }
+  }
   /** Hand a resident over to whatever has just knocked them down. */
   take(person:Resident){
     for(const list of [this.residents,this.people,this.actors]){const i=list.indexOf(person);if(i>=0)list.splice(i,1)}

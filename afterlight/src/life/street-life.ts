@@ -484,10 +484,14 @@ export class StreetLife {
     motor.y=c.y;motor.distance=c.distance;motor.steer=c.steer;motor.damage=this.bodyDamage.get(c.id)??0
     return motor
   }
+  /** Cars taken over that carry a taxi's sign. */
+  readonly taxis=new WeakSet<Motor>()
+  private forHire(c:TrafficCar){return c.kind==='car'&&this.localCars&&!(c instanceof Patrol)&&localCars[c.id%localCars.length][1]==='taxi'}
   private claim(c:TrafficCar,model:Vehicle,physics:Physics,motor=this.motor(c,physics)){
     this.cancelHail()
     this.cars.get(c.id)?.sight?.release()
     this.cars.delete(c.id);this.bodyDamage.delete(c.id)
+    if(this.forHire(c))this.taxis.add(motor)
     this.parked.push(motor)
     this.driving=motor.seated
     this.scene.add(model.root)
@@ -519,6 +523,7 @@ export class StreetLife {
   /** A parked car for the player to take, outside the traffic. */
   provide(kind:'car'|'bike',at:Position&{y?:number;yaw:number},physics:Physics,like?:TrafficCar){
     const motor=new Motor(physics,kind,at.x,at.z,at.yaw),model=like?this.makeCar(like):createVehicle(kind,0x8c2f36)
+    if(like&&this.forHire(like))this.taxis.add(motor)
     motor.y=at.y??0
     this.parked.push(motor);this.scene.add(model.root)
     Object.assign(model.root.userData,{role:'player-vehicle',id:'lent'})

@@ -372,3 +372,4 @@
 |P1|司打口 was a lawn with a tenement in it|`src/city/ponte-horta.ts`: stone terrace with steps, trees, seats, playground, granite posts, calçada waves and the round pavilion, after open photographs; paving may now have several levels (`arcade-floor.ts`)|`tests/ponte-horta.test.mjs`|
 |P2|The school and the market of 下環街 were ordinary shop houses|Own fronts in `old-landmarks.ts`. The school follows a photograph; the market front is a guess because no photograph was at hand|pictures on the street|
 |P3|A few walkers still cross the terrace wall at its inner end|The terrace was made narrower and shorter; 3 crossings by 2 of 84 people in 25 s were counted before it was shortened, not counted again since|open|
+|P1|任務以外冇嘢做，揸住的士同揸其他車一樣|揸的士就有人喺路邊揮手截車：停低等佢上車，送去 21 個真實地點之一，按路程收車資；快同穩有貼士，撞車會畀人鬧，有警察追就要落車。任務進行中唔會出現|`src/life/fares.ts`、`tests/fares.test.mjs` 4 項；試玩一程由接客到收錢正常，人客企喺車邊直接上落，未有開後門動作|

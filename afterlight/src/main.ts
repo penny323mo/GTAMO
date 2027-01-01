@@ -388,6 +388,8 @@ class Game {
       this.story=new Story({player:this.player,physics:this.physics,life:this.life,play:this.play,scene:view.scene,
         get drive(){return game.drive},travel:w=>this.travel(w),earn:n=>this.session?.earn(n),
         dry:(x,z)=>{const s=game.zone?.data;return !s||surface(s.district,s.altitude,x,z,0).kind!=='sea'},
+        paved:(x,z)=>{const s=game.zone?.data;return !!s&&surface(s.district,s.altitude,x,z,0).kind==='land'},note:notice,
+        get cabin(){return game.cars.find(c=>c.motor===game.drive)?.model},
         hold:value=>{
           this.input.reset();this.input.active=!value
           this.paused=value;this.accumulator=0;this.last=performance.now();this.play?.silence(value||this.muted)
