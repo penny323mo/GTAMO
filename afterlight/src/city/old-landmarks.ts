@@ -6,7 +6,7 @@ import {arcadeLevel} from '../world/arcade-floor.ts'
 
 type Point=[number,number]
 type Fill='glass'|'shutter'|'door'|'dark'|'porch'
-export type Opening={shape:'arch'|'rect';w:number;h:number;sill:number;fill:Fill;deep?:number;frame?:number;ring?:number;hood?:'gable'|'awning'|'dome'|'none';rail?:'iron'|'stone'|'box';tint?:number}
+export type Opening={shape:'arch'|'rect';w:number;h:number;sill:number;fill:Fill;deep?:number;frame?:number;ring?:number;hood?:'gable'|'awning'|'dome'|'none';/** What the bays beside a middle door have. */beside?:Opening;rail?:'iron'|'stone'|'box';tint?:number}
 type Storey={h:number;open?:Opening;band?:number}
 export type Front={storeys:Storey[];pitch:number;end?:number;pilasters?:number;crown?:'balustrade'|'plain'|'eaves';/** Height of a granite foot. */plinth?:number;/** A tall gate in the middle with a board above it. */gate?:string;gable?:{h:number;text?:string;sub?:string;crest?:number};text?:string;under?:string;textAt?:number;textSize?:number;balcony?:boolean}
 export type Landmark={name:string;wall:number;trim:number;stone?:number;eave?:number;kind?:number;
@@ -14,6 +14,8 @@ export type Landmark={name:string;wall:number;trim:number;stone?:number;eave?:nu
   /** Another front for the wall whose middle lies nearest this place. */
   special?:{near:Point;front:Front}[];
   tower?:'post'|'bank'|'church'|'sails';sign?:string;temple?:boolean
+  /** Tiled roofs from one end of their ridge to the other. */
+  ridges?:{a:Point;b:Point;half:number;h:number;hex:number}[]
   /** A house of the Taipa shore, a village temple, or the church above it. */
   built?:'cottage'|'veranda'|'shrine'|'carmo'|'colonnade'|'kiosk'|'tiled'}
 
@@ -91,6 +93,12 @@ const deco:Front={pitch:3.5,end:.6,storeys:[{h:1.3},{h:3.7,open:square(2.5,2,.75
 const plaster=(gate?:string):Front=>({pitch:3.9,end:.8,plinth:1.55,crown:'eaves',gate,storeys:[{h:4.6,open:square(1.3,1.75,1.75,'shutter',{frame:0xbab6a8,tint:0x45302b})},{h:4.4,open:square(1.25,2.35,.75,'shutter',{tint:0x45302b})}]})
 const plasterBack:Front={pitch:5.4,end:1,plinth:.9,crown:'eaves',storeys:[{h:4.6,open:square(.8,.9,2.6,'dark',{frame:0xbab6a8,tint:0x2b2a27})},{h:4.4,open:square(.95,1.3,1.5,'shutter',{frame:0xbab6a8,tint:0x45302b})}]}
 const gatehouse:Front={pitch:3,end:.6,plinth:1.2,crown:'eaves',gate:'鄭家大屋',storeys:[{h:6.2}]}
+const paneGreen=0x24543f
+const aguSide:Front={pitch:4.3,end:1.1,storeys:[{h:4.8,open:square(1.05,1.5,2.2,'shutter',{frame:0xe9e2cf,tint:paneGreen})},{h:4.6,open:square(1.05,1.95,.9,'shutter',{frame:0xe9e2cf,tint:paneGreen})}],crown:'plain'}
+const aguFront:Front={pitch:4.2,end:1,storeys:[{h:4.8,open:square(1.9,3.7,.1,'door',{frame:0xe9e2cf,tint:paneGreen,beside:square(1.05,1.6,1.7,'shutter',{frame:0xe9e2cf,tint:paneGreen})})},{h:4.6,open:square(1.25,2.3,.9,'shutter',{frame:0xe9e2cf,hood:'gable',tint:paneGreen})}],pilasters:0xeae4d3,crown:'plain',gable:{h:5.2,crest:0xe9e2cf}}
+const theatreSide:Front={pitch:3.7,end:.7,storeys:[{h:8.2,open:arched(1.75,4.6,1,'shutter',{ring:0xe4e6dc,tint:0x2b5646})}],pilasters:0xe4e6dc,crown:'plain'}
+const theatrePorch:Front={pitch:4.7,end:.8,storeys:[{h:8.2,open:arched(3.1,6.1,.2,'dark',{deep:2,ring:0xe4e6dc,tint:0x27342d})}],pilasters:0xe9eae2,crown:'plain',gable:{h:4,crest:0xe4e6dc}}
+const hotung:Front={pitch:3.5,end:.8,storeys:[{h:4.3,open:arched(2.1,3.5,.1,'dark',{deep:1,ring:0xe6e4da})},{h:4.3,open:arched(2,3.3,.4,'glass',{ring:0xe6e4da,tint:0x2a5552})},{h:4.2,open:arched(1.8,3,.5,'glass',{ring:0xe6e4da,tint:0x2a5552})}],pilasters:0xe6e4da,crown:'balustrade'}
 export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [192573674,{name:'市政署大樓',wall:0xdad8d0,trim:granite,stone:granite,eave:11.3,front:senadoWing,special:[{near:[-1063.7,-917.3],front:senadoHall}]}],
   [265433529,{name:'仁慈堂大樓',wall:0xd8d5cb,trim:0xe6e3da,eave:11.8,front:{...mercy,storeys:mercy.storeys.map((s,i)=>({...s,open:square(1.35,i?2.7:2.9,i?1:.4,'shutter',{frame:white,tint:0x2c4a40})}))},
@@ -108,6 +116,10 @@ export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [230863154,{name:'聖瑪沙利羅學校',wall:0xb5927f,trim:0xd9cdbb,stone:0x94705f,front:school(),special:[[-1988,-685.8],[-1953.9,-685.9]].map(near=>({near:near as Point,front:school('聖瑪沙利羅學校')}))}],
   // No photograph of the market was at hand: size and place are mapped, the front is a guess.
   [409539178,{name:'下環街市',wall:0xd9d2c0,trim:0x8b9a92,stone:0x8d8a80,front:market(),special:[[-1619.3,-830.5],[-1656.8,-859.5]].map(near=>({near:near as Point,front:market('下環街市')}))}],
+  // Round Largo de Santo Agostinho, after open photographs.
+  [389129453,{name:'聖奧斯定教堂',wall:0xdcc794,trim:0xe9e2cf,stone:0xa39079,eave:9.4,front:aguSide,special:[{near:[-1244,-836.4],front:aguFront}],ridges:[{a:[-1243.4,-837],b:[-1214.5,-869.2],half:10.6,h:4.6,hex:0x8f6a52}]}],
+  [389129455,{name:'伯多祿五世劇院',wall:0x9fb8a2,trim:0xe4e6dc,stone:0x8ea891,eave:8.2,front:theatreSide,special:[{near:[-1251.2,-808],front:theatrePorch}],ridges:[{a:[-1252.6,-810.4],b:[-1275,-842.4],half:7,h:3.4,hex:0x9a5f4b}]}],
+  [279957436,{name:'何東圖書館',wall:0xdcb35c,trim:0xe6e4da,stone:0xbdb097,eave:12.8,front:hotung}],
   // Round Largo do Lilau, after open photographs of 2023.
   [659329411,{name:'亞婆井前地綠屋',wall:0x9ab8ad,trim:0xe0ded4,stone:0xd9d6ca,eave:8,front:shuttered([4,4],2.7,0xe6e4d8,{pilasters:0xe6e4d8})}],
   ...[761767138,761767139].map((id):[number,Landmark]=>[id,{name:'亞婆井前地粉紅屋',wall:0xb9a09a,trim:0xdedad0,stone:0xd9d2c6,eave:7.4,front:shuttered([3.8,3.6],2.3,0xe6e0d4)}]),
@@ -183,7 +195,7 @@ export class Stone{
     const m=new Mesh(g,material);m.name=name;m.receiveShadow=true;return m
   }
 }
-const inks=['榮禄第','通奉第','鄭家大屋','市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟','THE VENETIAN','THE LONDONER　倫敦人','THE PARISIAN　巴黎人','STUDIO CITY　新濠影滙','GALAXY　澳門銀河','MORPHEUS','WYNN PALACE　永利皇宮','MGM 美獅美高梅','GRAND LISBOA PALACE　上葡京','柯邦迪前地（司打口）','聖瑪沙利羅學校','下環街市','PRAÇA DE PONTE E HORTA']
+const inks=['SEMINÁRIO DE S. JOSÉ','聖','若','瑟','修','院','榮禄第','通奉第','鄭家大屋','市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局','媽祖閣','北帝古廟','三婆廟','觀音堂','醫靈廟','天后宮','關帝廟','THE VENETIAN','THE LONDONER　倫敦人','THE PARISIAN　巴黎人','STUDIO CITY　新濠影滙','GALAXY　澳門銀河','MORPHEUS','WYNN PALACE　永利皇宮','MGM 美獅美高梅','GRAND LISBOA PALACE　上葡京','柯邦迪前地（司打口）','聖瑪沙利羅學校','下環街市','PRAÇA DE PONTE E HORTA']
 const sheetW=1024,rowH=64
 function letter(){
   const c=document.createElement('canvas');c.width=sheetW;c.height=rowH*inks.length;const g=c.getContext('2d')!;g.clearRect(0,0,c.width,c.height)
@@ -293,7 +305,7 @@ export class OldTown{
         else{
           let o=q.open
           // Only the middle bay of a hall has the door.
-          if(o.fill==='door'&&(i!==(n-1)/2))o={...o,fill:'glass',sill:1.05,h:2.5,tint:0x2c3633}
+          if(o.fill==='door'&&(i!==(n-1)/2))o=o.beside??{...o,fill:'glass',sill:1.05,h:2.5,tint:0x2c3633}
           if(!this.fine)o={...o,rail:undefined,hood:undefined}
           this.bay(l,l+pitch,y,top,o,spec.wall,spec.trim,seed+i*5+row*3)
         }
@@ -330,8 +342,8 @@ export class OldTown{
     for(let k=0;k<9;k++)for(let q=0;q<3;q++)s.box((k-4)*.27,4.85+q*.21,.2,.14,.15,.19,0xb9b2a0)
   }
   /** Grey tiles that run down both sides of a ridge along u, with plastered gable ends. */
-  private ridge(u:number,v:number,w:number,d:number,y:number,h:number,wall:number){
-    const s=this.stone,n=Math.round(w/.62);for(let i=0;i<n;i++){const a=u-w/2+w*i/n,b=a+w/n,hex=i%2?0x6e716c:0x595c58;s.face([[a,y,v+d/2+.45],[b,y,v+d/2+.45],[b,y+h,v],[a,y+h,v]],hex);s.face([[b,y,v-d/2-.45],[a,y,v-d/2-.45],[a,y+h,v],[b,y+h,v]],hex)}
+  private ridge(u:number,v:number,w:number,d:number,y:number,h:number,wall:number,tone=0x6e716c){
+    const s=this.stone,n=Math.round(w/.62);for(let i=0;i<n;i++){const a=u-w/2+w*i/n,b=a+w/n,hex=i%2?tone:shade(tone,.82);s.face([[a,y,v+d/2+.45],[b,y,v+d/2+.45],[b,y+h,v],[a,y+h,v]],hex);s.face([[b,y,v-d/2-.45],[a,y,v-d/2-.45],[a,y+h,v],[b,y+h,v]],hex)}
     s.box(u,y+h-.05,w+.1,.34,v-.16,v+.16,0x3c3e3b,true)
     for(const k of [-1,1]){const e=u+k*(w/2-.02),g=(o:number,t:number,hex:number)=>{const q=[[e+k*o,y-.1,v+d/2-t],[e+k*o,y-.1,v-d/2+t],[e+k*o,y+h-.05-t*h/d*2,v]] as const;s.face(k>0?q:[...q].reverse(),hex)};g(0,0,0x2c2d2a);g(.03,.55,wall)}
   }
@@ -553,6 +565,8 @@ export class OldTown{
     const eave=spec.front.storeys.reduce((n,q)=>n+q.h,0)
     this.roof(ring,eave+.02)
     const mid:Point=[ring.reduce((n,p)=>n+p[0],0)/ring.length,ring.reduce((n,p)=>n+p[1],0)/ring.length]
+    for(const r of spec.ridges??[]){const l=Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1]);this.use({x:(r.a[0]+r.b[0])/2,z:(r.a[1]+r.b[1])/2,c:(r.b[0]-r.a[0])/l,s:-(r.b[1]-r.a[1])/l});this.ridge(0,0,l,r.half*2,eave+.2,r.h,spec.wall,r.hex)}
+    if(id===389129453)this.belfries([-1231.2,-867.1],[-1235.3,-862.7],eave,spec,[0])
     if(spec.tower==='post')this.clock([-1033.3,-890.6],mid,eave,spec)
     if(spec.tower==='bank')this.tower(ring,eave,height,spec)
     if(spec.tower==='church')this.belfries([-1465.78,-723.87],[-1445.89,-720.51],eave,spec)
@@ -591,7 +605,11 @@ function waves(fine:boolean){
   const t=new CanvasTexture(c);t.name='Calçada waves';t.wrapS=t.wrapT=RepeatWrapping;t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.minFilter=LinearMipmapLinearFilter;return t
 }
 /** Squares that are laid out by hand: nothing of the ordinary street belongs on them. */
-export function inSenado(x:number,z:number,room=0){return Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):within(senado.ring,x,z,room)}
+export function inSenado(x:number,z:number,room=0){return Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):within(senado.ring,x,z,room)}
+/** Largo de Santo Agostinho between the turning road and the church. */
+export const agostinho:readonly Point[]=[[-1230.3,-868.3],[-1231.2,-868.4],[-1256.6,-862.4],[-1258.8,-861.3],[-1260.3,-859.5],[-1261,-857.4],[-1261,-855.4],[-1260.4,-853.6],[-1253.6,-844.6],[-1252.9,-844.3]]
+/** The green wall of the seminary: its opening is `half` wide to either side of `at`. */
+export const seminaryGate={a:[-1284.9,-847.6] as Point,b:[-1288.4,-862.8] as Point,at:10.9,half:1.75} as const
 /** Largo do Lilau, from the kerb of Rua da Barra to the houses. */
 export const lilau:readonly Point[]=[[-1700.3,-575.2],[-1717.15,-569.3],[-1725.1,-567],[-1726.3,-572.41],[-1724.14,-590.59],[-1722.16,-598.65],[-1711.45,-601.1],[-1706.4,-600.4],[-1699.8,-587.6],[-1698.2,-584.4],[-1693.2,-573],[-1698.8,-574.4]]
 export const ponte:readonly Point[]=[[-1440.2,-1127.3],[-1436,-1126.8],[-1386.8,-1069.1],[-1386.6,-1063],[-1398.8,-1052.1],[-1403.8,-1053.8],[-1454.4,-1111.3],[-1452.9,-1115.7]]
