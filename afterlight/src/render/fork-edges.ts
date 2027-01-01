@@ -40,6 +40,38 @@ export function streetsAround(ground:Map<Road,Float32Array>){
   return wide
 }
 
+/** before and after: where the next way goes on. shut: the street ends here in a kerb. */
+export type Carried={before?:Point;after?:Point;shut?:[boolean,boolean]}
+const street=/^(residential|unclassified|living_street|tertiary)$/
+/** Two ways that meet end to end, and nothing else there, are one street: its kerb
+ * runs on round the bend instead of being cut back by the square end of the other. */
+export function carriedOn(flat:ReadonlyMap<Road,Float32Array>,junctions:ReadonlyMap<number,number>,forks:Map<Road,Set<Float32Array>>,covered:(x:number,z:number,except:Road)=>boolean=()=>false){
+  const ends=new Map<number,[Road,boolean][]>(),out=new Map<Road,Carried>()
+  for(const r of flat.keys())for(const last of [false,true]){
+    const id=last?r.nodes.at(-1)!:r.nodes[0]!,list=ends.get(id)
+    if(list)list.push([r,last]);else ends.set(id,[[r,last]])
+  }
+  for(const [id,list] of ends){
+    if(list.length===1&&junctions.get(id)===1&&street.test(list[0]![0].kind)){
+      const [r,last]=list[0]!,at=last?r.points.at(-1)!:r.points[0]!,a=last?r.points.at(-2)!:r.points[1]!,l=Math.hypot(at[0]-a[0],at[1]-a[1])
+      // Not where the map only breaks off a stride before another street.
+      if(l<1||[.6,2,3.6].some(d=>covered(at[0]+(at[0]-a[0])/l*d,at[1]+(at[1]-a[1])/l*d,r)))continue
+      const c=out.get(r)??{};c.shut??=[false,false];c.shut[last?1:0]=true;out.set(r,c);continue
+    }
+    if(list.length!==2||junctions.get(id)!==2)continue
+    const [[r,last],[q,tail]]=list as [[Road,boolean],[Road,boolean]]
+    if(r===q||Math.abs(r.width-q.width)>.05||(r.kind==='service')!==(q.kind==='service'))continue
+    const at=last?r.points.at(-1)!:r.points[0]!,a=last?r.points.at(-2)!:r.points[1]!,b=tail?q.points.at(-2)!:q.points[1]!
+    const x=at[0]-a[0],z=at[1]-a[1],X=b[0]-at[0],Z=b[1]-at[1]
+    if(Math.abs(Math.atan2(x*Z-z*X,x*X+z*Z))>1.2)continue
+    for(const [road,end,far,other] of [[r,last,b,q],[q,tail,a,r]] as const){
+      const c=out.get(road)??{};if(end)c.after=far;else c.before=far;out.set(road,c)
+      const near=forks.get(road);if(near){const less=new Set(near);less.delete(flat.get(other)!);forks.set(road,less)}
+    }
+  }
+  return out
+}
+
 /** Where ways meet end to end at an angle, their square ends leave a wedge of
  * bare ground on the outside of the bend. A round joint, no wider than the second
  * widest arm, fills it without bulging past either street. */

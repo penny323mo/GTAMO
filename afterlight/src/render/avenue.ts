@@ -37,7 +37,7 @@ import {openPlazaDrives} from '../roma/plaza-drives.ts'
 import {lawnTile} from '../roma/plaza-stone.ts'
 import {estuary} from './estuary.ts'
 import {surveyedMultiLane,isAmaralRing} from '../world/lane-position.ts'
-import {carvalhoArm,meetingStreets,streetsAround,streetJoints,roundJoint,forkSpans} from './fork-edges.ts'
+import {carvalhoArm,meetingStreets,streetsAround,streetJoints,roundJoint,forkSpans,carriedOn,type Carried} from './fork-edges.ts'
 import {Streetscape} from '../city/streetscape.ts'
 import {kerbPattern,things,type Thing,KerbFittings} from '../city/street-things.ts'
 import {goodsOut} from '../city/shop-goods-out.ts'
@@ -234,6 +234,7 @@ export class Avenue extends Group {
     const mouths=new Map(flat)
     if(materials.pavers)for(const r of d.roads)if(r.id===replacedWay||romaWest&&mappedWest(r))mouths.set(r,ribbonData(kernel,r,alt,-r.width/2-romaFlare,r.width/2+romaFlare))
     const forks=materials.pavers?streetsAround(mouths):meetingStreets(flat)
+    if(materials.pavers)this.carried=carriedOn(flat,junctions,forks,(x,z,r)=>!!this.ways?.covers(x,z,r))
     if(materials.pavers)for(const {at,radius} of streetJoints([...flat.keys()].filter(r=>!isMarineRoad(r)))){
       streets.polygon(roundJoint(at,radius),-.0125,2.05)
       border.polygon(roundJoint(at,radius+.36),-.0177,1.2)
@@ -341,6 +342,8 @@ export class Avenue extends Group {
   }
   /** Paving somebody else laid over the lawns. */
   laid?:(x:number,z:number)=>boolean
+  /** The next corner of a street beyond the end of its way, where another way carries it on. */
+  private carried?:ReadonlyMap<Road,Carried>
   private details(r:Road,crossings:WalkLines,junctions:Map<number,number>,stop?:SunStop,fork?:Set<Float32Array>,approach=false,island?:CrossingOpening){
     const {altitude:alt,x:cx,z:cz}=this.view
     const b=this.view.coverage
@@ -369,7 +372,8 @@ export class Avenue extends Group {
         if(h<=.023&&Math.abs(y1-y0)<.001)this.props.stripe(x,elevation+.003,z,width,depth,col,angle)
         else this.props.box(x,elevation+y,z,width,h,depth,col,angle)
       }
-      const near=Math.min(range(...a),range(...b))<240 || len>60
+      const near=Math.min(range(...a),range(...b))<240 || len>60,on=this.carried?.get(r)
+      const prior=r.points[i-2]??on?.before,next=r.points[i+1]??on?.after
       if(!near || !furniture&&!joined){travelled+=len;continue}
       const start=(junctions.get(r.nodes[i-1])??0)>1?Math.min(len,5.8):0
       const end=len-((junctions.get(r.nodes[i])??0)>1?5.8:0)
@@ -383,6 +387,7 @@ export class Avenue extends Group {
         return normal>.6?(walkLine.edge+(edge+.14)*skew)/normal:0
       }
       const clear=art&&crossingClearance(art,a,u,v,len,edge)
+      // The inner kerb of a bend is shorter at both ends, the outer one longer.
       const mitre=(p:Point|undefined,q:Point,n:Point|undefined)=>{
         if(!p||!n)return 0
         const x=q[0]-p[0],z=q[1]-p[1],X=n[0]-q[0],Z=n[1]-q[1],turn=Math.atan2(x*Z-z*X,x*X+z*Z)
@@ -400,8 +405,8 @@ export class Avenue extends Group {
             let from=left,to=right
             // Mitre the pieces round a bend, or each joint leaves a notch.
             if(this.granite){
-              if(from<=0)from-=s*mitre(r.points[i-2],a,b)
-              if(to>=len)to-=s*mitre(a,b,r.points[i+1])
+              if(from<=0)from+=s*mitre(prior,a,b)
+              if(to>=len)to-=s*mitre(a,b,next)
             }
             // Only trim the east return beside the two recessed parking
             // bays. Preserve the opposite kerb and the rest of each span.
@@ -423,9 +428,9 @@ export class Avenue extends Group {
             else{
               const bend=(p:Point|undefined,q:Point,n:Point|undefined,on:boolean)=>on&&p&&n?mitre(p,q,n)/(edge+.07):undefined
               const base=(l:number,t:number|undefined)=>t===undefined?l:l+s*(edge+.07)*t
-              const ta=bend(r.points[i-2],a,b,left<=0),tb=bend(a,b,r.points[i+1],right>=len)
+              const turn=bend(prior,a,b,left<=0),ta=i===1&&on?.shut?.[0]&&left<=0?s:turn===undefined?undefined:-turn,tb=i===r.points.length-1&&on?.shut?.[1]&&right>=len?-s:bend(a,b,next,right>=len)
               // Laid once every street is known, so that blocks can have round corners.
-              this.runs.push({road:r,yellow,a,u,v,s,edge,from:base(from,ta),to:base(to,tb),ta,tb,lay:q=>{
+              this.runs.push({road:r,yellow,a,u,v,s,edge,from:base(from,ta)-(i===1&&on?.shut?.[0]&&left<=0?.07:0),to:base(to,tb)+(i===r.points.length-1&&on?.shut?.[1]&&right>=len?.07:0),ta,tb,lay:q=>{
                 const l=q.from-(ta===undefined?0:s*(edge+.07)*ta),h=q.to-(tb===undefined?0:s*(edge+.07)*tb)
                 upstand((l+h)/2,h-l)
                 this.pavement?.add(r,a,u,v,s,edge,q.from,q.to,q.ta,q.tb)
@@ -434,6 +439,17 @@ export class Avenue extends Group {
             if(r.bridge&&(!this.decks||ownDeck.has(r.id)))place(centre,s*(edge+.03),span,.91,.21,0x9a9da2,.46)
           }
         }
+      }
+      // A street that goes no further ends in a kerb and a pavement, with a line of bollards.
+      for(const [last,shut] of [[false,i===1&&on?.shut?.[0]],[true,i===r.points.length-1&&on?.shut?.[1]]] as const)if(shut&&this.pavement&&!y0&&!y1){
+        const g=last?1:-1,c=last?b:a,U=g*v,V=-g*u,o:Point=[c[0]-U*edge,c[1]-V*edge],w=r.width
+        this.runs.push({road:r,yellow:true,a:o,u:U,v:V,s:1,edge:0,from:0,to:w,ta:1,tb:-1,lay:()=>{
+          this.props.stripe(c[0]-g*u*.15,.003,c[1]-g*v*.15,w-.2,.091,0xf7c555,Math.atan2(-V,U))
+          this.steps.add(c[0]+g*u*kerb.half,c[1]+g*v*kerb.half,U,V,w)
+          this.pavement?.add(r,o,U,V,1,0,.0,w,1,-1)
+        }})
+        for(let k=1;k<4;k++){const x=c[0]-U*edge+U*w*k/4+g*u*.62,z=c[1]-V*edge+V*w*k/4+g*v*.62
+          this.props.box(x,.5,z,.13,.95,.13,0x2f4f45,yaw);this.props.box(x,.86,z,.14,.1,.14,0xe9e6d8,yaw);this.obstacles.push({x,z,yaw,width:.2,depth:.2,height:.98})}
       }
       if(!furniture){travelled+=len;continue}
       if(surveyedMultiLane(r)){

@@ -8,6 +8,8 @@
 
 > 第 60 版：媽閣廟、媽閣山、廟前地、港務局大樓、海事博物館、聖老楞佐堂；內港舊唐樓換成灰舊外牆；撳跳可以爬上 2.5 米以內嘅牆。
 
+> 第 61 版：全城彎位行人路由一截截變返連續；兩段路相接唔再有缺口；掘頭路尾有路緣、行人路同路柱。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)
