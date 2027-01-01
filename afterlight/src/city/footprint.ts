@@ -11,6 +11,7 @@ import {
 import {KindSheets,kindOf,kindRelief,kinds,oldKind} from './facade-kinds.ts';
 import {emitArcadeRow,emitCrown,pavingMesh,setBack,type SetBack} from './arcade-row.ts';
 import {drain} from '../world/steps.ts';
+import {OldTown,landmarks,senado,senadoSquare} from './old-landmarks.ts';
 import {arcaded} from '../world/arcades.ts';
 import {layArcades} from '../world/arcade-floor.ts';
 import {porches} from './porches.ts';
@@ -186,6 +187,8 @@ type Face = {
   level?:'over'|'behind'; row?:boolean;
 };
 type Parcel = {
+  /** Drawn as itself by old-landmarks.ts. */
+  own?: boolean;
   /** One of the painted wall finishes, or none for the plain ones. */
   kind?: number;
   source: MappedBuilding; solid: MappedCollider; roof: Point[]; faces: Face[];
@@ -447,6 +450,8 @@ function roofPlant(parcel: Parcel, b: Batch) {
 }
 
 export function facadeStyle(source:MappedBuilding,solid:MappedCollider){
+  const own = landmarks.get(solid.id);
+  if (own && own.kind === undefined) return {civic:true,color:own.wall};
   const civic = !canTrade.has(source.kind ?? 'yes') || civicUse.test(source.zh ?? '');
   const color = (civic ? [0xebd5ac,0xd3d8ce,0xe5c7a6] : solid.height > 67 ? [0x8d9fa5,0xb5bfc0,0x7b929f] :
     [0xbac7bf,0xdabd9f,0xd4cdbd,0xc7bab6,0xe0c79d,0xb1c3cb])[Math.abs(solid.id) % (civic || solid.height > 67 ? 3 : 6)]!;
@@ -457,7 +462,8 @@ function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, s
   const all = around.round(solid,5), roads = beside(solid,streets);
   const roof = solid.points;
   const support=roofSupport(roof,solid);
-  const deck=solid.height-(support?1.92:0);
+  const own=varied?landmarks.get(solid.id):undefined;
+  const deck=own?.eave??solid.height-(support?1.92:0);
   const ring: Point[] = [], faces:Face[] = [], shops:BuildingPlacement[] = [], cuts:Notch[] = [];
   const {civic,color} = facadeStyle(source,solid);
   const allow = trade && !civic && solid.base === 0 && solid.height >= 8.2;
@@ -524,9 +530,9 @@ function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, s
   }};
   if (arcade) { lay(roof,'over'); lay(arcade.ring,'behind'); } else lay(roof);
   solid.points = ring;
-  const kind = varied && !civic && solid.height > 7 ? arcade && solid.height < 31 ? oldKind(solid.id) :
-    kindOf(solid.id,solid.height,source.kind==='office') : undefined;
-  return {source,solid,roof,faces,shops,civic,color,deck,support,kind,lower:shops.length>0||!!arcade,arcade};
+  const kind = own?.kind ?? (varied && !civic && solid.height > 7 ? arcade && solid.height < 31 ? oldKind(solid.id) :
+    kindOf(solid.id,solid.height,source.kind==='office') : undefined);
+  return {own:own && own.kind===undefined,source,solid,roof,faces,shops,civic,color,deck,support,kind,lower:shops.length>0||!!arcade,arcade};
 }
 
 function floorGrid(parcel: Parcel, face: Face) {
@@ -604,7 +610,7 @@ function outdoorAwning(b: Batch, shop: BuildingPlacement) {
 }
 
 function facadeDetails(parcel: Parcel, f: Face, b: Batch, detail: Detail) {
-  if (detail === 2 || f.width < 1.68 || f.top-f.y < 2.12) return;
+  if (parcel.own || detail === 2 || f.width < 1.68 || f.top-f.y < 2.12) return;
   if (parcel.lower && f.level !== 'over' && !f.shop && f.y < 0.1 && f.width > 2.4)
     groundRelief(f,Math.max(0,parcel.solid.base),shopHeight-0.12,Math.max(1,Math.round(f.width/3.6)),b,detail);
   const {solid,source,civic,color} = parcel;
@@ -844,6 +850,8 @@ class FootprintBlock extends Group {
   private permanent: PackedPart[] = [];
   private readonly cells: DetailCell[] = [];
   private unpave?: () => void;
+  private readonly ours: (() => void)[] = [];
+  private night?: (k: number) => void;
   private fresh = false;
   private stocked = false;
   private nearSigns?: NearSigns;
@@ -877,7 +885,7 @@ class FootprintBlock extends Group {
     const sheets = new FacadeSheets(), painted = new KindSheets(), plain = new KindSheets(servicePaints,'Side and back walls');
     const cells = new Map<string,DetailCell>();
     const roofs = new Batch();
-    const signs = new SignFaces(this.atlas), stock = new StockFaces();
+    const signs = new SignFaces(this.atlas), stock = new StockFaces(), old = new OldTown();
     for (const parcel of parcels) {
       yield;
       const {solid,roof,shops} = parcel;
@@ -905,10 +913,37 @@ class FootprintBlock extends Group {
         collisionWalls(this.colliders, solid, roof, solid.base, solid.height);
 
       }
-      elevations(parcel,envelope,sheets,painted,plain);
-      roofPlant(parcel,roofs);
-      envelope.cap(roof, parcel.deck, true, parcel.support ? 0x72777b : 0x938f88);
+      if (varied && landmarks.has(solid.id)) old.add(solid.id,roof,solid.height,i => {
+        // What a taller neighbour leaves of this wall.
+        const a=roof[i]!, b=roof[(i+1)%roof.length]!, x=(a[0]+b[0])/2, z=(a[1]+b[1])/2;
+        let y=Infinity;
+        for (const f of parcel.faces) if (f.level !== 'behind') {
+          const u=(f.x-x)*f.c-(f.z-z)*f.s, v=(f.x-x)*f.s+(f.z-z)*f.c, l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+          if (Math.abs(v) < 0.02 && Math.abs(u) < l/2+0.02 && f.c*(b[0]-a[0])-f.s*(b[1]-a[1]) > l*0.999) y=Math.min(y,f.y);
+        }
+        return y === Infinity ? 0 : y;
+      }, i => {
+        const a=roof[i]!, b=roof[(i+1)%roof.length]!, l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        return facesStreet((a[0]+b[0])/2,(a[1]+b[1])/2,(b[0]-a[0])/l,-(b[1]-a[1])/l,streets);
+      });
+      if (!parcel.own) {
+        elevations(parcel,envelope,sheets,painted,plain);
+        roofPlant(parcel,roofs);
+        envelope.cap(roof, parcel.deck, true, parcel.support ? 0x72777b : 0x938f88);
+      }
       envelope.cap(solid.points, solid.base, false, 0x847567);
+    }
+    if (!old.empty) {
+      yield;
+      const town = old.group();
+      this.add(town.group); this.ours.push(town.dispose); this.night = town.night;
+      yield;
+    }
+    if (varied && this.solids.some(s => s.id === senado.key)) {
+      const square = senadoSquare();
+      this.add(square.group); this.ours.push(square.dispose,layArcades([senado.ring],true));
+      for (const s of square.solids) this.colliders.push({...s,kind:'column',seed:0,id:senado.key,points:boxRing({...s,kind:'column',seed:0}),base:0,mappedBase:0,height:0.95,heightSource:'estimated'});
+      yield;
     }
     const paving = parcels.flatMap(p => p.arcade?.paving ?? []);
     if (paving.length) {
@@ -976,12 +1011,14 @@ class FootprintBlock extends Group {
     }
     const night = Number.isFinite(night01) ? Math.min(1,Math.max(0,night01)) : 0;
     this.pool.setNight(night);
+    this.night?.(night);
     this.nearSigns?.update(camera, night);
     for (const lamp of this.lights) lamp.material.emissiveIntensity = (lamp.base ?? 0) + lamp.power * night;
   }
 
   dispose() {
     this.unpave?.();
+    for (const done of this.ours.splice(0)) done();
     this.unpave = undefined;
     this.nearSigns?.release();
     this.nearSigns = undefined;
@@ -1020,7 +1057,7 @@ export function plainWalls(buildings: readonly MappedBuilding[], roads: readonly
       out.envelope.wall(at(f,-f.width/2,0), at(f,f.width/2,0), 3.1, shopHeight, [0x9b4a40,0x3f6a5e,0xc9bda4,0x3c5f7c,0xb9853f][f.seed%5]!);
     }
     if (parcel.arcade) { out.envelope.walls(parcel.arcade.ring, 0, shopHeight, 0x594e47); out.envelope.cap(parcel.roof, shopHeight, false, 0xb8a78e); }
-    out.envelope.cap(parcel.roof, solid.height, true, 0x898c8d);
+    out.envelope.cap(parcel.roof, parcel.own ? parcel.deck : solid.height, true, 0x898c8d);
     if (solid.mappedBase > 0) out.envelope.cap(parcel.roof, solid.base, false, 0x5d6265);
     each(solid.id);
   });

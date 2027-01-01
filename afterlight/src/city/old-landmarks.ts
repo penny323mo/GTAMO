@@ -1,0 +1,400 @@
+/** The public buildings round Senado Square, each after its own open photographs.
+ * Outlines and heights come from the map; no photograph is embedded. */
+import {BufferGeometry,CanvasTexture,DoubleSide,Float32BufferAttribute,Group,LinearMipmapLinearFilter,Mesh,MeshStandardMaterial,RepeatWrapping,SRGBColorSpace,ShapeUtils,Vector2} from 'three'
+import {weather} from '../render/weathering.ts'
+import {arcadeLevel} from '../world/arcade-floor.ts'
+
+type Point=[number,number]
+type Fill='glass'|'shutter'|'door'|'dark'
+type Opening={shape:'arch'|'rect';w:number;h:number;sill:number;fill:Fill;deep?:number;frame?:number;ring?:number;hood?:'gable'|'awning'|'none';rail?:'iron'|'stone'|'box';tint?:number}
+type Storey={h:number;open?:Opening;band?:number}
+type Front={storeys:Storey[];pitch:number;end?:number;pilasters?:number;crown?:'balustrade'|'plain';gable?:{h:number;text?:string;sub?:string;crest?:number};text?:string;under?:string;textAt?:number;balcony?:boolean}
+export type Landmark={name:string;wall:number;trim:number;stone?:number;eave?:number;kind?:number;
+  front:Front;
+  /** Another front for the wall whose middle lies nearest this place. */
+  special?:{near:Point;front:Front}[];
+  tower?:'post'|'bank';sign?:string}
+
+const white=0xdcd9cf,granite=0xa09685,iron=0x23302c
+const arched=(w:number,h:number,sill:number,fill:Fill,more:Partial<Opening>={}):Opening=>({shape:'arch',w,h,sill,fill,...more})
+const square=(w:number,h:number,sill:number,fill:Fill,more:Partial<Opening>={}):Opening=>({shape:'rect',w,h,sill,fill,...more})
+
+const senadoWing:Front={pitch:3.5,storeys:[
+  {h:5.3,open:square(1.5,2.7,1.05,'glass',{frame:granite,tint:0x2c3633})},
+  {h:6,open:square(1.35,2.75,.75,'glass',{frame:granite,hood:'gable',rail:'iron',tint:0x2c3633})}],crown:'plain'}
+const senadoHall:Front={pitch:3.9,end:.9,storeys:[
+  {h:5.3,open:square(1.6,3.3,.15,'door',{frame:granite})},
+  {h:6,open:square(1.5,3,.5,'glass',{frame:granite,hood:'gable',tint:0x2c3633})}],balcony:true,pilasters:granite,
+  gable:{h:4.2,crest:0x2f6b52},text:'市　政　署',textAt:10.62,under:'INSTITUTO PARA OS ASSUNTOS MUNICIPAIS',crown:'plain'}
+const mercy:Front={pitch:3,end:1.1,storeys:[
+  {h:5.9,open:arched(1.75,4.3,.1,'dark',{deep:1.1,ring:white})},
+  {h:5.9,open:arched(1.45,3.6,.5,'dark',{deep:.9,ring:white,rail:'stone'})}],pilasters:white,crown:'balustrade'}
+const yellowSide=(shade:Opening['hood']):Front=>({pitch:2.65,storeys:[
+  {h:4.9,open:arched(1.7,3.9,.06,'dark',{deep:1.2,ring:white})},
+  {h:4.9,open:arched(1.45,3.35,.5,'glass',{ring:white,hood:shade,rail:'box',tint:0x3a2a24})},
+  {h:4.9,open:arched(1.45,3.35,.5,'glass',{ring:white,hood:shade,rail:'box',tint:0x3a2a24})}],crown:'balustrade'})
+const yellowBack:Front={pitch:2.9,storeys:[
+  {h:4.9,open:square(1.2,3,.3,'shutter',{frame:white,tint:0x6e3430})},
+  {h:4.9,open:arched(1.2,3.3,.5,'shutter',{ring:white,tint:0x6e3430})},
+  {h:4.9,open:arched(1.2,3.3,.5,'shutter',{ring:white,tint:0x6e3430})}],crown:'balustrade'}
+const post:Front={pitch:3.35,storeys:[
+  {h:6.1,open:arched(1.9,4.4,.35,'dark',{deep:.7,ring:0xbab7ab})},
+  {h:5.7,open:square(1.35,2.9,.9,'glass',{frame:0xbfbcb0,hood:'gable',rail:'stone',tint:0x39423f})},
+  {h:5.2,open:square(1.35,2.5,.9,'glass',{frame:0xbfbcb0,tint:0x39423f})}],pilasters:0xbfbcb0,crown:'balustrade'}
+const bank:Front={pitch:4.1,storeys:[
+  {h:5.3,open:arched(1.9,3.7,.7,'glass',{ring:granite,tint:0x1c3f78})},
+  {h:5.3,open:square(1.25,2.5,1,'glass',{frame:white,hood:'gable',rail:'stone',tint:0x3c6c6a})}],pilasters:granite,crown:'plain',
+  text:'BANCO NACIONAL ULTRAMARINO',textAt:9.9}
+const bankCorner:Front={pitch:3.9,storeys:[
+  {h:5.3,open:arched(2.5,4.4,.06,'dark',{deep:1.5,ring:granite})},
+  {h:5.3,open:arched(2.5,4.1,.3,'dark',{deep:1.5,ring:granite,rail:'stone'})}],pilasters:granite,crown:'plain',gable:{h:1.9,text:'B.N.ULTRAMARINO'}}
+const plaza:Front={pitch:4.2,storeys:[
+  {h:6.3,open:arched(2.9,5.2,.06,'dark',{deep:1.3,ring:white})},
+  {h:5.2,open:arched(2.3,4,.6,'glass',{ring:white,tint:0x26333a})},
+  {h:5.2,open:arched(2.3,4,.6,'glass',{ring:white,tint:0x26333a})},
+  {h:4.6,open:square(1.5,2.6,1,'glass',{frame:white,tint:0x26333a})}],crown:'balustrade'}
+
+export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
+  [192573674,{name:'市政署大樓',wall:0xdad8d0,trim:granite,stone:granite,eave:11.3,front:senadoWing,special:[{near:[-1063.7,-917.3],front:senadoHall}]}],
+  [265433529,{name:'仁慈堂大樓',wall:0xd8d5cb,trim:0xe6e3da,eave:11.8,front:{...mercy,storeys:mercy.storeys.map((s,i)=>({...s,open:square(1.35,i?2.7:2.9,i?1:.4,'shutter',{frame:white,tint:0x2c4a40})}))},
+    special:[{near:[-1005,-938.9],front:{...mercy,gable:{h:4.5,text:'SANTA CASA DA MISERICORDIA',sub:'仁慈堂',crest:0x2b6a55}}},{near:[-1008.5,-925],front:{...mercy,pitch:4.2}}]}],
+  [391321516,{name:'澳門商務旅遊中心',wall:0xe8bf78,trim:0xf7efdb,eave:14.7,front:yellowBack,special:[{near:[-1019.3,-953.9],front:{...yellowSide('awning'),text:'Centro de Turismo de Negócios de Macau　澳門商務旅遊中心',textAt:4.62}}]}],
+  [391321519,{name:'信德堡',wall:0xecca86,trim:0xf7efdb,eave:14.7,front:yellowBack,special:[{near:[-1000.9,-961.1],front:yellowSide('none')}]}],
+  [205784527,{name:'議事亭前地轉角樓',wall:0xdb9f8c,trim:0xf5ebdd,eave:14.7,front:yellowSide('none')}],
+  [330368254,{name:'中華商業大廈',wall:0xf0e5c0,trim:0xfbf8ea,eave:21.3,front:plaza}],
+  [205784429,{name:'郵政總局',wall:0xa9a69c,trim:0xc2bfb4,stone:0x8b8880,eave:17,front:post,tower:'post'}],
+  [427432605,{name:'大西洋銀行',wall:0xe59a86,trim:0xf0c8b4,stone:granite,front:bank,special:[{near:[-975.1,-783],front:bankCorner},{near:[-1005,-807],front:bankCorner}],tower:'bank'}],
+  [397915628,{name:'新中央酒店',wall:0x93d6b6,trim:0xe8f3e6,kind:18,front:bank,sign:'新中央'}],
+])
+
+type Frame={x:number;z:number;c:number;s:number}
+const shade=(hex:number,k:number)=>{const f=(n:number)=>Math.max(0,Math.min(255,Math.round((hex>>n&255)*k)));return f(16)<<16|f(8)<<8|f(0)}
+const linear=new Float32Array(256).map((_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4})
+/** Triangles in the frame of one wall: u along it, y up, v out into the street. */
+class Stone{
+  readonly at:number[]=[];readonly normal:number[]=[];readonly color:number[]=[];readonly uv:number[]=[];readonly index:number[]=[]
+  f:Frame={x:0,z:0,c:1,s:0}
+  face(p:readonly (readonly [number,number,number])[],hex:number,uv?:readonly (readonly [number,number])[]){
+    const {x,z,c,s}=this.f,first=this.at.length/3,n=[0,0,0]
+    // Newell's sum, which a corner folded onto its neighbour does not upset.
+    for(let i=0;i<p.length;i++){const q=p[i]!,r=p[(i+1)%p.length]!;n[0]!+=(q[1]-r[1])*(q[2]+r[2]);n[1]!+=(q[2]-r[2])*(q[0]+r[0]);n[2]!+=(q[0]-r[0])*(q[1]+r[1])}
+    const l=Math.hypot(...n);if(l<1e-7)return
+    const nx=(n[0]!*c+n[2]!*s)/l,nz=(n[2]!*c-n[0]!*s)/l
+    for(let i=0;i<p.length;i++){
+      const [u,y,v]=p[i]!
+      this.at.push(x+u*c+v*s,y,z-u*s+v*c);this.normal.push(nx,n[1]!/l,nz)
+      this.color.push(linear[hex>>16&255]!,linear[hex>>8&255]!,linear[hex&255]!);this.uv.push(...(uv?.[i]??[0,0]))
+      if(i>1)this.index.push(first,first+i-1,first+i)
+    }
+  }
+  quad(u0:number,y0:number,u1:number,y1:number,v:number,hex:number){if(u1-u0>.002&&y1-y0>.002)this.face([[u0,y0,v],[u1,y0,v],[u1,y1,v],[u0,y1,v]],hex)}
+  /** Centre along the wall, bottom, and how far its back and front stand out. */
+  box(u:number,y:number,w:number,h:number,v0:number,v1:number,hex:number,all=false){
+    const l=u-w/2,r=u+w/2,t=y+h
+    this.face([[l,y,v1],[r,y,v1],[r,t,v1],[l,t,v1]],hex)
+    this.face([[l,t,v1],[r,t,v1],[r,t,v0],[l,t,v0]],hex);this.face([[l,y,v0],[r,y,v0],[r,y,v1],[l,y,v1]],hex)
+    this.face([[l,y,v0],[l,y,v1],[l,t,v1],[l,t,v0]],hex);this.face([[r,y,v1],[r,y,v0],[r,t,v0],[r,t,v1]],hex)
+    if(all)this.face([[r,y,v0],[l,y,v0],[l,t,v0],[r,t,v0]],hex)
+  }
+  /** A box between two rails: nobody sees its ends. */
+  post(u:number,y:number,w:number,h:number,v0:number,v1:number,hex:number){
+    const l=u-w/2,r=u+w/2,t=y+h
+    this.face([[l,y,v1],[r,y,v1],[r,t,v1],[l,t,v1]],hex);this.face([[l,y,v0],[l,y,v1],[l,t,v1],[l,t,v0]],hex);this.face([[r,y,v1],[r,y,v0],[r,t,v0],[r,t,v1]],hex)
+  }
+  gable(u:number,y:number,w:number,h:number,v0:number,v1:number,fill:number,trim:number,edge:number){
+    this.face([[u-w/2,y,v1-edge*.6],[u+w/2,y,v1-edge*.6],[u,y+h,v1-edge*.6]],fill)
+    for(const s of [-1,1]){
+      const a=[u+s*w/2,y] as const,b=[u,y+h] as const,out=(p:readonly [number,number],v:number,d:number)=>[p[0],p[1]+d,v] as const,o=s>0?[a,b]:[b,a]
+      this.face([out(o[0]!,v1,0),out(o[0]!,v1,edge),out(o[1]!,v1,edge),out(o[1]!,v1,0)],trim)
+      this.face([out(o[0]!,v1,edge),out(o[0]!,v0,edge),out(o[1]!,v0,edge),out(o[1]!,v1,edge)],trim)
+    }
+  }
+  mesh(material:MeshStandardMaterial,name:string,mapped=false){
+    const g=new BufferGeometry()
+    g.setAttribute('position',new Float32BufferAttribute(this.at,3));g.setAttribute('normal',new Float32BufferAttribute(this.normal,3));g.setAttribute('color',new Float32BufferAttribute(this.color,3))
+    if(mapped)g.setAttribute('uv',new Float32BufferAttribute(this.uv,2))
+    g.setIndex(this.index);g.computeBoundingSphere()
+    const m=new Mesh(g,material);m.name=name;m.receiveShadow=true;return m
+  }
+}
+const inks=['市　政　署','INSTITUTO PARA OS ASSUNTOS MUNICIPAIS','SANTA CASA DA MISERICORDIA','仁慈堂','Centro de Turismo de Negócios de Macau　澳門商務旅遊中心','BANCO NACIONAL ULTRAMARINO','B.N.ULTRAMARINO','新中央','CORREIOS E TELEGRAFOS　郵政局']
+const sheetW=1024,rowH=64
+function letter(){
+  const c=document.createElement('canvas');c.width=sheetW;c.height=rowH*inks.length;const g=c.getContext('2d')!;g.clearRect(0,0,c.width,c.height)
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff'
+  inks.forEach((t,i)=>{g.font='600 44px "Songti TC","Noto Serif TC",Georgia,serif';g.fillText(t,sheetW/2,rowH*(i+.5),sheetW-16)})
+  const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.anisotropy=8;return t
+}
+/** Width of a line as a share of the sheet, so that the letters keep their shape. */
+const share=(t:string)=>Math.min(.98,Array.from(t).reduce((n,ch)=>n+(ch.charCodeAt(0)>0x2e80?44:ch>='A'&&ch<='Z'?31:22),0)/sheetW+.02)
+
+/** One district's share of the old public buildings. */
+export class OldTown{
+  readonly stone=new Stone();readonly glass=new Stone();readonly ink=new Stone()
+  get empty(){return !this.stone.index.length}
+  /** Walls on a back lane keep their windows and lose the carving. */
+  private fine=true
+  private use(f:Frame){this.stone.f=this.glass.f=this.ink.f=f}
+  private text(t:string,u:number,y:number,h:number,v:number,hex:number,most=99){
+    const i=inks.indexOf(t),k=share(t);if(i<0)return
+    let w=h*sheetW/rowH*k;if(w>most){h*=most/w;w=most}
+    const a=.5-k/2,b=.5+k/2,n=inks.length,y0=1-(i+1)/n,y1=1-i/n
+    this.ink.face([[u-w/2,y-h/2,v],[u+w/2,y-h/2,v],[u+w/2,y+h/2,v],[u-w/2,y+h/2,v]],hex,[[a,y0],[b,y0],[b,y1],[a,y1]])
+  }
+  /** One bay of wall with its opening cut out of it. */
+  private bay(l:number,r:number,y0:number,y1:number,o:Opening,wall:number,trim:number,lit:number){
+    const s=this.stone,u=(l+r)/2,w=Math.min(o.w,r-l-.3),rad=w/2,arch=o.shape==='arch',sill=y0+o.sill,spring=sill+o.h-(arch?rad:0),d=-(o.deep??.3)
+    const n=arch?10:1,top:[number,number][]=[]
+    for(let i=0;i<=n;i++)top.push(arch?[u-rad*Math.cos(Math.PI*i/n),spring+rad*Math.sin(Math.PI*i/n)]:[u-rad+w*i,spring])
+    s.quad(l,y0,u-rad,y1,0,wall);s.quad(u+rad,y0,r,y1,0,wall);s.quad(u-rad,y0,u+rad,sill,0,wall)
+    const inner=shade(o.ring??o.frame??wall,.86)
+    for(let i=1;i<=n;i++){
+      const a=top[i-1]!,b=top[i]!
+      s.face([[a[0],a[1],0],[b[0],b[1],0],[b[0],y1,0],[a[0],y1,0]],wall)
+      s.face([[a[0],a[1],d],[b[0],b[1],d],[b[0],b[1],0],[a[0],a[1],0]],shade(inner,.8))
+    }
+    s.face([[u-rad,sill,0],[u-rad,sill,d],[u-rad,spring,d],[u-rad,spring,0]],inner);s.face([[u+rad,sill,d],[u+rad,sill,0],[u+rad,spring,0],[u+rad,spring,d]],inner)
+    s.face([[u-rad,sill,0],[u+rad,sill,0],[u+rad,sill,d],[u-rad,sill,d]],inner)
+    const back=o.fill==='glass'?this.glass:s,tone=o.tint??(o.fill==='door'?0x33251c:o.fill==='dark'?(lit%3?0x5c5044:0x473f38):0x35504a)
+    back.face([[u-rad,sill,d],[u+rad,sill,d],[u+rad,spring,d],...(arch?top.slice(1,-1).reverse().map(p=>[p[0],p[1],d] as const):[]),[u-rad,spring,d]],tone)
+    // Sash bars, slats or the leaves of a door.
+    const bar=o.fill==='glass'?0xd8d2c2:shade(tone,1.5),dv=d+.05
+    if(o.fill==='glass'||o.fill==='door'){
+      s.quad(u-.03,sill,u+.03,spring+(arch?rad*.96:0),dv,o.fill==='glass'&&o.tint===0x2c3633?0x1b2320:bar)
+      for(let k=1,m=o.fill==='door'?3:4;k<m;k++){const y=sill+(spring-sill)*k/m;s.quad(u-rad,y-.025,u+rad,y+.025,dv,o.fill==='glass'&&o.tint===0x2c3633?0x1b2320:bar)}
+      if(arch)s.quad(u-rad,spring-.05,u+rad,spring+.05,dv+.01,bar)
+    }else if(o.fill==='shutter'){
+      s.quad(u-.02,sill,u+.02,spring,dv,shade(tone,.5))
+      if(this.fine)for(let y=sill+.16;y<spring-.05;y+=.34)for(const k of [-1,1])s.quad(u+k*rad/2-rad*.4,y,u+k*rad/2+rad*.4,y+.05,dv,shade(tone,1.45))
+    }else{
+      // A lit room behind the pillars: a counter, a doorway and a sign.
+      s.quad(u-rad*.42,sill,u+rad*.3,sill+Math.min(2.3,(spring-sill)*.8),dv,lit%2?0x2c2723:0x6b5a46)
+      if(lit%4===0)this.glass.quad(u-rad*.86,sill+2.45,u+rad*.86,sill+2.95,dv+.02,[0xb23a32,0xe8d9ae,0x2f6f63][lit%3]!)
+    }
+    if(o.ring!==undefined&&arch){
+      const m=.17,f=.07
+      for(let i=1;i<=n;i++){
+        const a=top[i-1]!,b=top[i]!,out=(p:[number,number]):[number,number]=>[u+(p[0]-u)*(1+m/rad),spring+(p[1]-spring)*(1+m/rad)],A=out(a),B=out(b)
+        s.face([[a[0],a[1],f],[b[0],b[1],f],[B[0],B[1],f],[A[0],A[1],f]],o.ring);s.face([[A[0],A[1],f],[B[0],B[1],f],[B[0],B[1],0],[A[0],A[1],0]],o.ring)
+      }
+      s.box(u,spring+rad-.02,.24,.34,0,.13,o.ring)
+      for(const k of [-1,1]){s.box(u+k*(rad+m/2),sill,m,spring-sill,0,f,o.ring);s.box(u+k*(rad+m/2),spring-.12,m+.1,.13,0,f+.05,o.ring)}
+    }
+    if(o.frame!==undefined&&!arch){
+      for(const k of [-1,1])s.box(u+k*(rad+.11),sill,.22,spring-sill,0,.07,o.frame)
+      s.box(u,spring,w+.44,.24,0,.09,o.frame);s.box(u,sill-.16,w+.56,.16,0,.16,o.frame)
+    }
+    if(o.hood==='gable'){s.box(u,spring+.27,w+.62,.12,0,.26,o.frame??trim);s.gable(u,spring+.39,w+.62,.52,0,.26,wall,o.frame??trim,.11)}
+    if(o.hood==='awning'){
+      const R=rad*1.04,p=(i:number,j:number)=>{const a=Math.PI*i/8,b=Math.PI/2*j/3;return [u-R*Math.cos(a),spring-.35+(R+.3)*Math.sin(a)*Math.cos(b),.04+R*.95*Math.sin(a)*Math.sin(b)] as const}
+      for(let i=0;i<8;i++)for(let j=0;j<3;j++)s.face([p(i,j+1),p(i+1,j+1),p(i+1,j),p(i,j)],i%2?0xe4dfd2:0xf3efe5)
+    }
+    const y=sill-.02
+    if(o.rail==='iron'){
+      s.box(u,y-.14,w+.7,.14,0,.5,trim)
+      s.box(u,y+.92,w+.66,.05,.44,.48,iron);for(let k=0,m=Math.round((w+.6)/.2);k<=m;k++){const x=u-(w+.6)/2+(w+.6)*k/m;s.quad(x-.012,y,x+.012,y+.92,.46,iron)}
+      for(const k of [-1,1])for(let q=0;q<4;q++){const x=u+k*(w+.62)/2,z=.06+q*.12;s.face([[x,y,z],[x,y,z+.02],[x,y+.95,z+.02],[x,y+.95,z]],iron)}
+      s.box(u,y+.02,w*.9,.3,.14,.4,0x6a4632);for(let k=0;k<5;k++)s.box(u+(k-2)*w*.18,y+.28,w*.17,.18+(k*7+lit)%3*.05,.1,.44,k%2?0x3f6a3c:k%3?0xb0395f:0x55803f)
+    }else if(o.rail==='stone'){
+      s.box(u,y-.2,w+.5,.2,0,.52,trim);for(const k of [-.3,.3])s.box(u+k*w,y-.5,.16,.3,0,.34,trim)
+      s.box(u,y+.72,w+.46,.13,.28,.5,trim);for(let k=0,m=Math.max(3,Math.round(w/.3));k<=m;k++)s.post(u-w/2-.1+(w+.2)*k/m,y,.11,.72,.34,.45,trim)
+    }else if(o.rail==='box'){
+      s.quad(u-rad,sill,u+rad,sill+.95,-.06,0x2c2320);for(let k=0,m=Math.round(w/.22);k<=m;k++){const x=u-rad+w*k/m;s.quad(x-.02,sill,x+.02,sill+.95,-.04,0x6b5347)}
+      s.box(u,sill+.93,w,.06,-.1,0,0x57443a);s.box(u,sill-.14,w+.5,.14,0,.2,trim)
+    }
+  }
+  /** One wall of a building between two corners of its outline. */
+  wall(a:Point,b:Point,spec:Landmark,f:Front,seed:number,from=0){
+    const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(len<.01)return
+    this.use({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,c:dx/len,s:-dz/len})
+    const s=this.stone,end=f.end??.55,total=f.storeys.reduce((n,q)=>n+q.h,0),n=Math.floor((len-2*end)/f.pitch+.25),base=spec.stone??shade(spec.wall,.72)
+    if(n<1||from>total-1){s.quad(-len/2,Math.max(0,from),len/2,total,0,spec.wall);if(len>.6)this.crown(len,total,f,spec);return}
+    const pitch=(len-2*end)/n
+    let y=0
+    f.storeys.forEach((q,row)=>{
+      const top=y+q.h
+      s.quad(-len/2,y,-len/2+end,top,0,spec.wall);s.quad(len/2-end,y,len/2,top,0,spec.wall)
+      for(let i=0;i<n;i++){
+        const l=-len/2+end+i*pitch
+        if(y+1<from||!q.open)s.quad(l,y,l+pitch,top,0,spec.wall)
+        else{
+          let o=q.open
+          // Only the middle bay of a hall has the door.
+          if(o.fill==='door'&&(i!==(n-1)/2))o={...o,fill:'glass',sill:1.05,h:2.5,tint:0x2c3633}
+          if(!this.fine)o={...o,rail:undefined,hood:undefined,ring:undefined}
+          this.bay(l,l+pitch,y,top,o,spec.wall,spec.trim,seed+i*5+row*3)
+        }
+      }
+      if(row)s.box(0,y-.14,len,.26,0,.16,spec.trim)
+      y=top
+    })
+    s.box(0,0,len,.62,0,.1,base)
+    if(f.pilasters!==undefined){
+      const every=n>6?2:1
+      for(let i=0;i<=n;i+=i===n-1?1:every){const u=-len/2+end+i*pitch,w=i&&i<n?.42:.62;s.box(Math.max(-len/2+w/2,Math.min(len/2-w/2,u)),0,w,total-.3,0,.19,f.pilasters);s.box(Math.max(-len/2+w/2,Math.min(len/2-w/2,u)),total-.75,w+.2,.3,0,.3,f.pilasters)}
+    }
+    if(f.balcony){
+      const w=len-2.6,y=f.storeys[0]!.h+.3
+      s.box(0,y-.2,w,.2,0,1.05,spec.trim);for(const k of [-.4,-.13,.13,.4])s.box(k*w,y-.62,.24,.42,0,.7,spec.trim)
+      s.box(0,y+.98,w,.06,.96,1.02,iron);for(let k=0,m=Math.round(w/.15);k<=m;k++){const x=-w/2+w*k/m;s.quad(x-.013,y,x+.013,y+.98,1,iron)}
+      for(let k=0;k<6;k++)s.box((k-2.5)*w/6,y+.55,w/9,.34,.9,1.16,k%2?0x3f6a3c:0xb0395f)
+    }
+    this.crown(len,total,f,spec)
+    if(f.text)this.text(f.text,0,f.textAt??total-.7,.72,.24,0x2f2a25,len-1.5)
+    if(f.under)this.text(f.under,0,(f.textAt??total)-.62,.5,.24,0x2f2a25,len-3)
+  }
+  private crown(len:number,y:number,f:Front,spec:Landmark){
+    const s=this.stone,t=spec.trim
+    s.box(0,y-.34,len+.1,.2,-.05,.3,t);s.box(0,y-.14,len+.3,.24,-.05,.52,t)
+    if(f.crown==='balustrade'&&this.fine){
+      s.box(0,y+.1,len,.16,-.3,.12,t);s.box(0,y+.86,len,.15,-.32,.14,t)
+      for(let k=0,m=Math.max(1,Math.round(len/.42));k<m;k++)s.post(-len/2+(k+.5)*len/m,y+.26,.15,.6,-.18,-.02,t)
+      for(let k=0,m=Math.max(1,Math.round(len/5.4));k<=m;k++){const u=Math.max(-len/2+.25,Math.min(len/2-.25,-len/2+len*k/m));s.box(u,y+.1,.46,1.02,-.34,.16,t,true);if(len>12)s.box(u,y+1.12,.24,.34,-.2,.04,t,true)}
+    }else s.box(0,y+.1,len,.42,-.3,.1,spec.wall)
+    if(f.gable){
+      const g=f.gable,w=Math.min(len,g.text?Math.max(8.5,Math.min(len*.42,11)):len)
+      s.box(0,y+.1,w,g.h*.32,-.35,.14,spec.wall,true);s.box(0,y+.1+g.h*.32,w+.5,.2,-.4,.42,t,true)
+      s.gable(0,y+.3+g.h*.32,w+.5,g.h*.6,-.4,.42,spec.wall,t,.24)
+      s.face([[w/2+.25,y+.3+g.h*.32,-.38],[-w/2-.25,y+.3+g.h*.32,-.38],[0,y+.3+g.h*.92,-.38]],spec.wall)
+      if(g.text)this.text(g.text,0,y+.1+g.h*.17,.62,.17,0x2f2a25,w-.6)
+      if(g.sub)this.text(g.sub,0,y+.42+g.h*.46,.6,.32,0x2f2a25,3)
+      if(g.crest!==undefined){const cy=y+.3+g.h*(g.sub?.68:.56),r=.42;s.face(Array.from({length:12},(_,i)=>[r*Math.cos(i*Math.PI/6),cy+r*Math.sin(i*Math.PI/6),.33] as const),g.crest);s.face(Array.from({length:10},(_,i)=>[r*.6*Math.cos(i*Math.PI/5),cy+r*.6*Math.sin(i*Math.PI/5),.345] as const),0xf4f2e6)}
+      s.box(0,y+.3+g.h*.92,.3,.7,-.14,.16,t,true)
+    }
+  }
+  /** Flat roof over a ring. */
+  roof(ring:readonly Point[],y:number,hex=0x8d8a82){
+    this.use({x:0,z:0,c:1,s:0})
+    for(const t of ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p[0],p[1])),[])){
+      const p=t.map(i=>ring[i]!) as [Point,Point,Point],up=(p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[1][1]-p[0][1])*(p[2][0]-p[0][0])<0,q=up?p:[p[0],p[2],p[1]]
+      this.stone.face(q.map(v=>[v![0],y,v![1]] as const),hex)
+    }
+  }
+  /** The clock tower on the rounded corner of the post office. */
+  private clock(corner:Point,middle:Point,y:number,spec:Landmark){
+    const dx=corner[0]-middle[0],dz=corner[1]-middle[1],l=Math.hypot(dx,dz),c=dz/l,si=dx/l,s=this.stone,t=spec.trim,w=spec.wall
+    // Outward along (si,c): a frame with v pointing that way.
+    const x=corner[0]-si*4.1,z=corner[1]-c*4.1,turn=(q:number)=>this.use({x,z,c:Math.cos(Math.atan2(si,c)+q*Math.PI/2),s:Math.sin(Math.atan2(si,c)+q*Math.PI/2)})
+    for(let q=0;q<4;q++){
+      turn(q)
+      s.box(0,y-.1,7.4,3.1,0,3.7,w);s.box(0,y+3,7.9,.3,0,4,t)
+      // The round-headed gable below the clock.
+      const arc=(r:number,v:number)=>Array.from({length:11},(_,i)=>[r*Math.cos(Math.PI*i/10),y+3.2+r*.62*Math.sin(Math.PI*i/10),v] as const)
+      s.face(arc(3.4,3.72),w);const o=arc(3.75,3.95),p=arc(3.2,3.95),k=arc(3.75,0);for(let i=0;i<10;i++){s.face([p[i]!,o[i]!,o[i+1]!,p[i+1]!],t);s.face([o[i]!,k[i]!,k[i+1]!,o[i+1]!],t)}
+      s.box(0,y+3.3,4.9,5.6,0,2.45,w);for(const e of [-1,1])s.box(e*2.15,y+3.3,.5,5.4,0,2.62,t)
+      s.box(0,y+8.7,5.5,.26,0,2.85,t);s.gable(0,y+8.96,5.5,1.25,0,2.85,w,t,.18)
+      const ring=(r:number,v:number)=>Array.from({length:20},(_,i)=>[r*Math.cos(i*Math.PI/10),y+6.7+r*Math.sin(i*Math.PI/10),v] as const)
+      s.face(ring(1.02,2.5),t);this.glass.face(ring(.86,2.54),0xbfe3d6)
+      s.quad(-.035,y+6.65,.035,y+7.35,2.58,0x1d2422);s.face([[-.02,y+6.67,2.58],[.5,y+6.45,2.58],[.5,y+6.52,2.58],[-.02,y+6.75,2.58]],0x1d2422)
+    }
+    this.use({x,z,c:1,s:0})
+    const turnRing=(r0:number,y0:number,r1:number,y1:number,hex:number)=>{for(let i=0;i<14;i++){const a=i*Math.PI/7,b=(i+1)*Math.PI/7;s.face([[r0*Math.sin(a),y0,r0*Math.cos(a)],[r0*Math.sin(b),y0,r0*Math.cos(b)],[r1*Math.sin(b),y1,r1*Math.cos(b)],[r1*Math.sin(a),y1,r1*Math.cos(a)]],hex)}}
+    turnRing(1.5,y+8.8,1.5,y+10.6,w);turnRing(1.75,y+10.5,1.75,y+10.75,t);turnRing(1.75,y+10.75,1.2,y+10.75,t)
+    for(let i=0;i<5;i++){const a=-.35+i*.385,b=-.35+(i+1)*.385;turnRing(1.45*Math.cos(a),y+11.3+1.45*Math.sin(a),1.45*Math.max(0,Math.cos(b)),y+11.3+1.45*Math.sin(b),0xcfc8b6)}
+    turnRing(.06,y+12.7,.03,y+14.2,0x55514a)
+  }
+  /** Curved glass above the bank's old house. */
+  private tower(ring:readonly Point[],y0:number,y1:number,spec:Landmark){
+    const cx=ring.reduce((n,p)=>n+p[0],0)/ring.length,cz=ring.reduce((n,p)=>n+p[1],0)/ring.length,inner=ring.map(([x,z]):Point=>[cx+(x-cx)*.8,cz+(z-cz)*.84])
+    for(let i=0;i<inner.length;i++){
+      const a=inner[i]!,b=inner[(i+1)%inner.length]!,l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)continue
+      this.use({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,c:(b[0]-a[0])/l,s:-(b[1]-a[1])/l})
+      this.stone.quad(-l/2,y0-.2,l/2,y0+3.4,0,0xb8c0c2)
+      const rows=Math.round((y1-y0-3.4)/3.6),step=(y1-y0-3.4)/rows
+      for(let k=0;k<rows;k++){const y=y0+3.4+k*step;this.glass.quad(-l/2,y,l/2,y+step,0,k%2?0x4f7f9c:0x5f8fa9);this.stone.quad(-l/2,y,l/2,y+.42,.05,0xc9d2d4)}
+      for(let k=0,m=Math.max(1,Math.round(l/2.9));k<=m;k++)this.stone.quad(Math.max(-l/2,-l/2+l*k/m-.05),y0+3.4,Math.min(l/2,-l/2+l*k/m+.05),y1,.07,0xa9b7bd)
+    }
+    this.roof(ring,y0+.05,0x8f8c86);this.roof(inner,y1,0x7d8587);void spec
+  }
+  /** `open` tells from what height a wall can be seen past its neighbours. */
+  add(id:number,ring:readonly Point[],height:number,open:(i:number)=>number,street:(i:number)=>boolean=()=>true){
+    const spec=landmarks.get(id);if(!spec)return
+    const edges=ring.map((a,i)=>({i,a,b:ring[(i+1)%ring.length]!})).filter(e=>Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1])>.01)
+    if(spec.sign){
+      const e=edges.reduce((m,q)=>Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1])>Math.hypot(m.b[0]-m.a[0],m.b[1]-m.a[1])&&open(q.i)<1?q:m)
+      // Letters as tall as a man stand on the roof facing down the avenue, seen from both ways.
+      for(const q of edges.filter(q=>q===e||open(q.i)<1&&Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1])>12)){
+        const l=Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1]);this.use({x:(q.a[0]+q.b[0])/2,z:(q.a[1]+q.b[1])/2,c:(q.b[0]-q.a[0])/l,s:-(q.b[1]-q.a[1])/l})
+        this.text(spec.sign,0,height+3.6,6.4,-1.8,0xc8452c);for(const k of [-5.4,-1.8,1.8,5.4])this.stone.box(k,height,.14,6.6,-2.1,-1.95,0x4a5550,true);for(const k of [1.2,6.3])this.stone.box(0,height+k,13,.1,-2.1,-1.95,0x4a5550,true)
+      }
+      return
+    }
+    const nearest=new Map<number,Front>()
+    for(const p of spec.special??[])nearest.set(edges.reduce((m,e)=>{const d=(q:typeof e)=>Math.hypot((q.a[0]+q.b[0])/2-p.near[0],(q.a[1]+q.b[1])/2-p.near[1]);return d(e)<d(m)?e:m}).i,p.front)
+    for(const e of edges){const l=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),out=(k:number)=>inSenado((e.a[0]+e.b[0])/2-(e.b[1]-e.a[1])/l*k,(e.a[1]+e.b[1])/2+(e.b[0]-e.a[0])/l*k);this.fine=nearest.has(e.i)||street(e.i)||out(2.5)||out(6)
+      this.wall(e.a,e.b,spec,nearest.get(e.i)??spec.front,Math.abs(id)%97+e.i*7,open(e.i))}
+    this.fine=true
+    const eave=spec.front.storeys.reduce((n,q)=>n+q.h,0)
+    this.roof(ring,eave+.02)
+    const mid:Point=[ring.reduce((n,p)=>n+p[0],0)/ring.length,ring.reduce((n,p)=>n+p[1],0)/ring.length]
+    if(spec.tower==='post')this.clock([-1033.3,-890.6],mid,eave,spec)
+    if(spec.tower==='bank')this.tower(ring,eave,height,spec)
+  }
+  group(){
+    const g=new Group();g.name='Old public buildings'
+    const wall=weather(new MeshStandardMaterial({vertexColors:true,roughness:.86,metalness:.02}),.45),pane=new MeshStandardMaterial({vertexColors:true,roughness:.16,metalness:.25,emissive:0xffd9a0,emissiveIntensity:0})
+    const stone=this.stone.mesh(wall,'Old public buildings · walls');stone.castShadow=true;g.add(stone)
+    if(this.glass.index.length)g.add(this.glass.mesh(pane,'Old public buildings · panes'))
+    let map:CanvasTexture|undefined
+    if(this.ink.index.length&&typeof document!=='undefined'){map=letter();const m=this.ink.mesh(new MeshStandardMaterial({vertexColors:true,map,alphaTest:.35,roughness:.6,side:DoubleSide}),'Old public buildings · letters',true);g.add(m)}
+    return {group:g,night:(k:number)=>{pane.emissiveIntensity=.5*k},dispose:()=>{map?.dispose()}}
+  }
+}
+
+/** Where the square is paved from house to house. The fountain stands in it. */
+export const senado:{readonly key:number;readonly ring:readonly Point[];readonly fountain:Point}={key:391321516,fountain:[-1027.5,-936.9],ring:[
+  [-1062.2,-942.6],[-1055.1,-926],[-1043.2,-898.4],[-1036.2,-882.3],[-1034.6,-886.7],[-1033.7,-890.8],[-1031.1,-894.7],[-1018.4,-899.9],[-1020.2,-922.4],[-1014.9,-931.6],[-1013.7,-932.5],[-995.3,-945.6],[-991.2,-951.6],[-982.6,-953.7],[-962.4,-966.6],[-964.5,-975],[-991.3,-964.7],[-1010.7,-957.3],[-1028,-950.5],[-1036.4,-948],[-1054,-944.8]]}
+const wave=12,bandEvery=3
+let sheet:{map:CanvasTexture;users:number}|undefined
+function waves(){
+  const w=2048,h=512,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d')!,nx=160,ny=40,q=w/nx
+  let s=41;const r=()=>{s=Math.imul(s^(s>>>15),0x2c1b3c6d);s=Math.imul(s^(s>>>12),0x297a2d39);s^=s>>>15;return (s>>>0)/4294967296}
+  g.fillStyle='#8b8579';g.fillRect(0,0,w,h)
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const u=(i+.5)/nx,v=(j+.5)/ny,a=Math.PI*2*u,t=((v+.26*Math.sin(a))%1+1)%1,dark=Math.abs(t-.5)<.19+.085*Math.sin(a+1.1),k=dark?48+r()*26:190+r()*42
+    g.fillStyle='rgb('+Math.round(k+(dark?1:4))+','+Math.round(k+1)+','+Math.round(k-(dark?-4:12))+')'
+    g.save();g.translate((i+.5)*q,(j+.5)*h/ny);g.rotate((r()-.5)*.5);const m=q*(.78+r()*.15),n=q*(.78+r()*.15);g.fillRect(-m/2,-n/2,m,n);g.restore()
+  }
+  const t=new CanvasTexture(c);t.name='Calçada waves';t.wrapS=t.wrapT=RepeatWrapping;t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.minFilter=LinearMipmapLinearFilter;return t
+}
+export function inSenado(x:number,z:number,room=0){
+  const p=senado.ring;let c=false,d=Infinity
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const [a,b]=p[i]!,[e,f]=p[j]!;if((b>z)!==(f>z)&&x<(e-a)*(z-b)/(f-b)+a)c=!c
+    if(room){const t=Math.max(0,Math.min(1,((x-a)*(e-a)+(z-b)*(f-b))/((e-a)**2+(f-b)**2)));d=Math.min(d,Math.hypot(x-a-(e-a)*t,z-b-(f-b)*t))}
+  }
+  return c||d<room
+}
+/** The waves of black and white stone, the fountain with its globe, and the lotus bed round it. */
+export function senadoSquare(){
+  const at:number[]=[],uv:number[]=[],index:number[]=[],s=new Stone(),[fx,fz]=senado.fountain,du=.397,dv=.918
+  for(const [x,z] of senado.ring){at.push(x,arcadeLevel,z);uv.push((x*du+z*dv)/wave,(x*dv-z*du)/bandEvery)}
+  for(const t of ShapeUtils.triangulateShape(senado.ring.map(p=>new Vector2(p[0],p[1])),[])){
+    const [a,b,c]=t as [number,number,number],A=senado.ring[a]!,B=senado.ring[b]!,C=senado.ring[c]!,up=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0])<0
+    index.push(a,up?b:c,up?c:b)
+  }
+  s.f={x:fx,z:fz,c:1,s:0}
+  const ring=(r0:number,y0:number,r1:number,y1:number,hex:number,n=36)=>{for(let i=0;i<n;i++){const a=i*Math.PI*2/n,b=(i+1)*Math.PI*2/n;s.face([[r0*Math.sin(a),y0,r0*Math.cos(a)],[r0*Math.sin(b),y0,r0*Math.cos(b)],[r1*Math.sin(b),y1,r1*Math.cos(b)],[r1*Math.sin(a),y1,r1*Math.cos(a)]],hex)}}
+  ring(5.6,0,5.6,.34,0xb98f78);ring(5.6,.34,5.3,.34,0xc9a48c);ring(5.3,.34,3.3,.42,0x3b4a2b)
+  ring(3.3,.3,3.3,.95,0x24282a);ring(3.3,.95,2.95,.95,0x34393b);ring(2.95,.95,2.95,.84,0x24282a);ring(2.95,.84,.01,.84,0x7fa6ae)
+  let n=9;const r=()=>{n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=Math.imul(n^(n>>>12),0x297a2d39);n^=n>>>15;return (n>>>0)/4294967296}
+  for(let i=0;i<230;i++){
+    const a=r()*Math.PI*2,d=3.55+r()*1.6,x=d*Math.sin(a),z=d*Math.cos(a),y=.5+r()*.38*(1-Math.abs(d-4.3)/1.6),k=.17+r()*.2,t=r()*6,tip=(r()-.5)*.25
+    s.face(Array.from({length:6},(_,j)=>{const b=t-j*Math.PI/3;return [x+k*Math.cos(b),y+tip*Math.sin(b),z+k*Math.sin(b)] as const}),[0x4f7d3d,0x5e8f48,0x416d38,0x6c9a50][i%4]!)
+    if(i%9===0)for(let j=0;j<4;j++){const b=t+j*Math.PI/2;s.face([[x,y+.06,z],[x+.13*Math.cos(b+.5),y+.24,z+.13*Math.sin(b+.5)],[x+.13*Math.cos(b-.5),y+.24,z+.13*Math.sin(b-.5)]],[0xe79ab2,0x8f9fe0,0xf3d3dc][i%3]!)}
+  }
+  // Jets, and the rings of the globe among them.
+  for(let i=0;i<14;i++){const a=i*Math.PI*2/14,d=i%2?2.1:1.35,h=.8+.5*((i*5)%4)/3;s.f={x:fx+d*Math.sin(a),z:fz+d*Math.cos(a),c:1,s:0};ring(.15,.84,.1,.84+h*.7,0xe9f2f4,6);ring(.1,.84+h*.7,.02,.84+h,0xf7fbfc,6);ring(.3,.85,.14,.99,0xeef5f6,6)}
+  s.f={x:fx,z:fz,c:1,s:0}
+  const hoop=(R:number,tilt:number,spin:number,hex:number)=>{const c=Math.cos(tilt),e=Math.sin(tilt),p=(i:number,q:number)=>{const a=i*Math.PI/16,x=(R+q)*Math.cos(a),y=(R+q)*Math.sin(a),yy=y*c,zz=y*e;return [x*Math.cos(spin)+zz*Math.sin(spin),2.25+yy,zz*Math.cos(spin)-x*Math.sin(spin)] as const}
+    for(let i=0;i<32;i++){const q=[p(i,-.05),p(i,.05),p(i+1,.05),p(i+1,-.05)];s.face(q,hex);s.face([...q].reverse(),hex)}}
+  hoop(1.25,0,.4,0x3b4543);hoop(1.25,0,1.97,0x3b4543);hoop(1.32,Math.PI/2,0,0x4a5552);hoop(1.45,1.15,.7,0x56625e)
+  ring(.16,.84,.12,1.05,0x3b4543,8)
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(at,3));g.setAttribute('uv',new Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();g.computeBoundingSphere()
+  const group=new Group();group.name='Senado Square';let map:CanvasTexture|undefined
+  if(typeof document!=='undefined'){sheet??={map:waves(),users:0};sheet.users++;map=sheet.map}
+  const floor=new Mesh(g,new MeshStandardMaterial({map:map??null,roughness:.8}));floor.name='Calçada waves';floor.receiveShadow=true
+  const fountain=s.mesh(new MeshStandardMaterial({vertexColors:true,roughness:.6,side:DoubleSide}),'Senado fountain');fountain.castShadow=true
+  group.add(floor,fountain)
+  return {group,solids:[0,1,2].map(i=>({x:fx,z:fz,width:10.4,depth:2.9,yaw:i*Math.PI/3})),dispose(){if(map&&sheet&&!--sheet.users){sheet.map.dispose();sheet=undefined}}}
+}

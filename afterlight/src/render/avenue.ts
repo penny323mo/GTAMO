@@ -1,3 +1,4 @@
+import {inSenado} from '../city/old-landmarks.ts'
 import type {Light} from '../city/street-placement.ts'
 import {kerbWays} from '../roma/kerbside.ts'
 import {createWestRefuge,inWestMedian} from '../roma/roma-west-refuge.ts'
@@ -353,7 +354,7 @@ export class Avenue extends Group {
       !(alameda&&x> -146&&z>=alamedaMin&&z<=alamedaMax))
     const furniture=r.kind!=='service' && !r.tunnel,old=arcaded.has(r.zh)
     // A tree needs open pavement round it: not a house, an arcade or the sliver between two carriageways.
-    const rooted=(x:number,z:number)=>!old&&!this.housed(x,z,1.15)&&!this.ways?.covers(x+1.9,z,r)&&!this.ways?.covers(x-1.9,z,r)&&!this.ways?.covers(x,z+1.9,r)&&!this.ways?.covers(x,z-1.9,r)
+    const rooted=(x:number,z:number)=>!old&&!inSenado(x,z,1.5)&&!this.housed(x,z,1.15)&&!this.ways?.covers(x+1.9,z,r)&&!this.ways?.covers(x-1.9,z,r)&&!this.ways?.covers(x,z+1.9,r)&&!this.ways?.covers(x,z-1.9,r)
     // A bus lane mapped beside a street is part of it, and has the outer kerb.
     const joined=!furniture&&!r.tunnel&&!r.bridge&&!!this.pavement&&!!fork&&this.ways!.beside(r)
     for(let i=1;i<r.points.length;i++){
@@ -517,7 +518,7 @@ export class Avenue extends Group {
     const box=b?{x0:b.west-20,x1:b.east+20,z0:b.north-20,z1:b.south+20}:{x0:cx-130,x1:cx+130,z0:cz-130,z1:cz+130}
     const near=(x:number,z:number)=>x>box.x0&&x<box.x1&&z>box.z0&&z<box.z1
     // Only plain ground at street level: decks, steps and gardens have their own things.
-    const flat=(x:number,z:number)=>!this.tunnels?.over(x,z)&&!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02)
+    const flat=(x:number,z:number)=>!inSenado(x,z,1)&&!this.tunnels?.over(x,z)&&!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02)
     const laid=yield* squareSteps(d,near,flat,-.162,box)
     for(const item of laid)this.dressing.thing(item)
     const wide=yield* wideWalkSteps(d,near,flat,[...laid,...this.obstacles])

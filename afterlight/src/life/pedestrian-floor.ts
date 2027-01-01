@@ -1,3 +1,4 @@
+import {arcadeFloor} from '../world/arcade-floor.ts'
 import {onSunJunction,sunJunction} from '../roma/sun-yat-sen.ts'
 import {sunRefugePaths} from '../roma/sun-refuge.ts'
 import {isGardenPath,isLawn} from '../world/ground-cover.ts'
@@ -60,6 +61,8 @@ export function pedestrianFloor({district:d,altitude,x,z}:Position&{district:Dis
   for(const r of d.roads)if(!sealedTunnel(r,altitude))strip(r,isGardenPath(r.id)?-.012:-.008)
   for(const park of d.parks)if(isLawn(park.id))add(park.points,-.019)
   const sample=(x:number,z:number)=>{
+    const laid=arcadeFloor(x,z)
+    if(laid!==undefined)return laid
     let level=junction&&onSunJunction(x,z)?-.009:-.024
     const list=grid.get(key(cell(x),cell(z)))
     if(list)for(const patch of list)
@@ -68,5 +71,5 @@ export function pedestrianFloor({district:d,altitude,x,z}:Position&{district:Dis
   }
   // The motion solver also samples heel and toe; reuse the same function
   // for all residents without allocating a closure on every pose.
-  return (p:Walker)=>p.y===0&&!p.plan.roma&&d.land.length&&walkFloor(p.x,p.z)===undefined?sample:undefined
+  return (p:Walker)=>p.y===0&&!p.plan.roma&&d.land.length&&(walkFloor(p.x,p.z)===undefined||arcadeFloor(p.x,p.z)!==undefined)?sample:undefined
 }

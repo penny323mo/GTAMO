@@ -740,7 +740,7 @@ function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,a
     add(x0-.39,z0-.39,x1+.39,z1+.39,(x,z)=>{
       if(x<x0-.39 || x>x1+.39 || z<z0-.39 || z>z1+.39)return false
       // Under a house on pillars; its own pillars and shops are among the fixtures.
-      if(arcadeFloor(x,z)!==undefined)return false
+      if(arcadeFloor(x,z,true)!==undefined)return false
       if(contains(x,z,b.points))return true
       for(let i=0,j=b.points.length-1;i<b.points.length;j=i++)
         if(projectToSegment(x,z,b.points[j],b.points[i]).distance<.39)return true
