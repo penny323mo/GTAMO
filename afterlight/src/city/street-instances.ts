@@ -1,5 +1,6 @@
 import {captureInstances} from '../render/view-batches.ts';
 import {Color,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Vector3,type BufferGeometry} from 'three';
+import {pavementLift} from '../render/pavement-edge.ts';
 import type {Pose,StreetPlan} from './street-placement.ts';
 import {barkMap,foliageMap,streetTree} from './street-trees.ts';
 import {sprayMap,sprays,type Bough} from './leaf-sprays.ts';
@@ -32,6 +33,8 @@ function instance(form:BufferGeometry,finish:MeshStandardMaterial,capacity:numbe
   return batch;
 }
 type Entry={at:Pose;seed:number;angle:number;w:number;h:number;d:number;near?:boolean;variant:boolean;
+  /** How far the pavement it stands on is raised above the road. */
+  lift?:number;
   /** Heading it was knocked over in, and since when. */
   down?:{yaw:number;since:number}};
 const tilt=new Matrix4(),axis=new Vector3();
@@ -80,7 +83,7 @@ export class StreetInstances extends Group {
       const f=Math.min(1,(performance.now()-t.down.since)/520);
       matrix.premultiply(tilt.makeRotationAxis(axis.set(Math.cos(t.down.yaw),0,-Math.sin(t.down.yaw)),1.53*f*f));
     }
-    matrix.setPosition(t.at.x,t.down?.1:0,t.at.z);
+    matrix.setPosition(t.at.x,(t.lift??0)+(t.down?.1:0),t.at.z);
     mesh.setMatrixAt(mesh.count,matrix);
     if(key.startsWith('leaves')){
       const tone=(t.seed>>>12)%13;
@@ -110,6 +113,7 @@ export class StreetInstances extends Group {
       const d2=(x-t.at.x)**2+(z-t.at.z)**2+Math.max(0,y-6)**2;
       const near=d2<(t.near?38*38:34*34);
       if(near!==t.near){t.near=near;changed=true;}
+      if(near){const lift=pavementLift(t.at.x,t.at.z);if(Math.abs(lift-(t.lift??0))>.002){t.lift=lift;changed=true;}}
     }
     if(!changed)return;
     for(const mesh of this.batches.values())mesh.count=0;

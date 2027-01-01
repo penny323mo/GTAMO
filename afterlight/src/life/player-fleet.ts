@@ -102,7 +102,7 @@ export class StreetFleet{
     this.refresh()
     const motor=new Motor(this.world,t.motorKind,t.x,t.z,t.yaw,t)
     motor.y=t.y;motor.damage=t.damage
-    const entry=this.animateBays&&t.kind==='car'?new ExitSpace(motor,this.walker):undefined
+    const entry=this.animateBays&&(t.kind==='car'||model.seat.userData.hingedSaloon===true)?new ExitSpace(motor,this.walker):undefined
     // Test after taking back the static footprint. A failed reach must
     // restore that exact parking bay without registering a trip.
     if((entry&&(Math.abs(this.walker.y-motor.y)>=.17||!entry.clearStatics(this.world)||
@@ -122,7 +122,7 @@ export class StreetFleet{
     const owner=this.curb??this.depot?.active
     if(owner&&motor!==owner.motor)return false
     const floor=this.exitFloor,seat=this.lead.parent
-    const bay=this.animateBays&&this.curb?.model.target.kind==='car'&&this.curb.model.seat===seat
+    const bay=this.animateBays&&!!this.curb&&(this.curb.model.target.kind==='car'||seat?.userData.hingedSaloon===true)&&this.curb.model.seat===seat
     const hinged=!owner&&motor.kind==='car'&&seat?.userData.hingedSaloon===true&&
       this.cars.some(r=>r.motor===motor&&r.model.seat===seat)
     const space=bay||hinged?new ExitSpace(motor):undefined

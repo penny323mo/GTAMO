@@ -195,8 +195,8 @@ export class RoadWear{
   private xyz:number[]=[];private uv:number[]=[];private rgb:number[]=[];private index:number[]=[]
   get empty(){return !this.index.length}
   /** Corners run near-left, near-right, far-right, far-left in the direction of travel. */
-  private quad(cell:Cell,p:number[][],v0=0,v1=1,alpha:[number,number]=[1,1],flip=false){
-    const [x,y,w,h]=cells[cell],n=this.xyz.length/3,l=(x+1)/size,q=(x+w-1)/size,at=(t:number)=>1-(y+h-1-t*(h-2))/size
+  private quad(cell:Cell,p:number[][],v0=0,v1=1,alpha:[number,number]=[1,1],flip=false,u0=0,u1=1){
+    const [x,y,w,h]=cells[cell],n=this.xyz.length/3,l=(x+1+u0*(w-2))/size,q=(x+1+u1*(w-2))/size,at=(t:number)=>1-(y+h-1-t*(h-2))/size
     const [a,b]=flip?[q,l]:[l,q]
     for(const s of p)this.xyz.push(...s)
     this.uv.push(a,at(v0),b,at(v0),b,at(v1),a,at(v1))
@@ -207,6 +207,18 @@ export class RoadWear{
     const s=Math.sin(m.yaw),k=Math.cos(m.yaw),y=painted.has(m.cell)?.0045:m.cell.startsWith('patch')||m.cell.startsWith('crack')?-.004:.001
     const at=(a:number,l:number)=>{const x=m.x-a*k+l*s,z=m.z+a*s+l*k;return [x,y+height(x,z),z]}
     const w=m.across/2,d=m.along/2
+    if(m.cell.startsWith('patch')&&m.across>3){
+      // A trench right across the street: keep its two sealed ends as they are
+      // and repeat the middle, or the edge is smeared over half a metre.
+      const end=.1,n=Math.max(1,Math.round(m.across/1.8)),cuts=[-w,-w+.16]
+      for(let i=1;i<=n;i++)cuts.push(-w+.16+(m.across-.32)*i/n)
+      cuts.push(w)
+      for(let i=1;i<cuts.length;i++){
+        const a=cuts[i-1]!,b=cuts[i]!,u=i===1?[0,end]:i===cuts.length-1?[1-end,1]:[end,1-end]
+        this.quad(m.cell,[at(a,-d),at(b,-d),at(b,d),at(a,d)],0,1,[1,1],false,u[0],u[1])
+      }
+      return
+    }
     this.quad(m.cell,[at(-w,-d),at(w,-d),at(w,d),at(-w,d)],0,1,[1,1],m.flip)
   }
   /** Wheel tracks down every lane and dirt along both kerbs. near and far fade the two ends. */

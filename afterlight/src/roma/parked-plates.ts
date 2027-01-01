@@ -6,7 +6,7 @@ import type {VehicleKind} from './parked.ts'
 type Holder={face:number,z:number,y:number,w:number,h:number}
 function mounts(kind:VehicleKind):Holder[]{
  if(kind==='scooter')return [{face:-1,z:-.929,y:.509,w:.17,h:.115}]
- if(kind==='car'&&sedanReady()){const {front,rear}=plateMounts();return [{face:1,z:front+.008,y:.36,w:.46,h:.1},{face:-1,z:rear-.008,y:.55,w:.46,h:.1}]}
+ if(sedanReady()){const {front,rear}=plateMounts(kind==='van'?'mpv':'saloon');return [{face:1,z:front+.008,y:.36,w:.46,h:.1},{face:-1,z:rear-.008,y:.55,w:.46,h:.1}]}
  const van=kind==='van',h=van?2.35:2.31
  return [
    {face:1,z:h+.058,y:van?.469:.493,w:.46,h:.1},

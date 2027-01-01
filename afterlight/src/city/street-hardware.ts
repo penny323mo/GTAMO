@@ -1,7 +1,7 @@
 /** Original street metalwork in metres. */
 import {Form,type Ring} from './street-form.ts';
 import type {StreetPlan} from './street-placement.ts';
-const dark=0x183e45,steel=0x456c70,trim=0xb1804b,bright=0xe3bf7d,glow=0xffeac3;
+const dark=0x183e45,steel=0x456c70,trim=0x9a7f4c,bright=0xe3bf7d,glow=0xffeac3;
 function lens(f:Form,profile:[number,number][],color:number,sides=12){
   let last:number[]=[];
   for(const [y,r] of profile){
@@ -27,7 +27,7 @@ export function lantern(close:boolean) {
       body.rod([.144*x,.146,.144*z],[.128*x,.518,.128*z],.013,steel,4);
     }
     for(const y of [.117,.548,1.03,2.68,5.225,5.488,5.92]){
-      const r=y<.53?.15:y<.6?.131:y<1.1?.094:.075;
+      const r=y<.2?.172:y<.53?.15:y<.6?.131:y<1.1?.094:.075;
       body.column(0,0,[[y-.028,r],[y,r+.008],[y+.03,r]],y===.548||y>5.4?bright:trim);
     }
     body.column(0,0,[[5.96,.075],[6.045,.115],[6.112,.073],[6.204,.026]],trim);

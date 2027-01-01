@@ -5,8 +5,8 @@ import {
 } from 'three'
 import {impactBodies} from '../sim/parking-impact.ts'
 import {accessible,curbTarget,dimensions,heading,variant,type CurbTarget,type CurbRecord} from './curb-access.ts'
-import {parkedSedan,sedanReady} from '../actors/sedan.ts'
-import {sedanDrive} from './sedan-drive.ts'
+import {parkedSedan,sedanReady,vanReady} from '../actors/sedan.ts'
+import {curbStyle,sedanDrive} from './sedan-drive.ts'
 import {dentedPanels} from './curb-forms.ts'
 import {driveForms} from './curb-prefabs.ts'
 import {driveModel,validPose,type CurbDrive,type CurbPose} from './curb-drive.ts'
@@ -129,13 +129,15 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
     return b
  }
  const modelled=sedanReady()
+ // The people carrier is lower than the box van that stood here before it.
+ const tall=(kind:VehicleKind)=>modelled&&kind==='van'?vanReady()?1.93:1.66:dimensions[kind][2]
  const drive=(target:CurbTarget,...rest:[Parameters<typeof driveModel>[3]?,Parameters<typeof driveModel>[4]?])=>
-   modelled&&target.kind==='car'?sedanDrive(target,f.ink,marks.geometry):driveModel(target,f,marks.geometry,...rest)
+   modelled&&target.kind!=='scooter'?sedanDrive(target,f.ink,marks.geometry):driveModel(target,f,marks.geometry,...rest)
  const prototype=(kind:VehicleKind,style:number,q:Quality)=>{
    const key=kind+'.'+style+'.'+q
    const existing=catalogue.get(key)
    if(existing)return existing
-   const own=modelled&&kind==='car'
+   const own=modelled&&kind!=='scooter'
    const g=new Loft(q)
    if(!own){
      if(kind==='scooter')scooter(g,style)
@@ -144,12 +146,12 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    }
    // Both saloons share the two lower tiers. Other batches have a fixed
    // membership regardless of position, boarding or camera distance.
-   const size=placements.filter(p=>p.kind===kind&&(kind==='car'&&q<2&&!own||variant(p)===style)).length
-   const parts=own?parkedSedan(q,style?'hatch':'saloon'):g.finish(),summary:Bucket[]=[]
+   const size=placements.filter(p=>p.kind===kind&&(kind==='car'&&q<2&&!own||own&&kind==='van'||variant(p)===style)).length
+   const parts=own?parkedSedan(q,curbStyle(kind,style)):g.finish(),summary:Bucket[]=[]
    for(const k of sectors){
      const geometry=parts[k]
      if(!geometry)continue
-     if(kind==='car'&&k==='coat')dentedPanels(geometry)
+     if((kind==='car'||own)&&k==='coat')dentedPanels(geometry)
      const b=batch(key+'.'+k,geometry,f[k],size,k==='coat')
      // Chrome, lamps and wheels are most of a car's triangles. Only the closest
      // tier draws them again for the sun: elsewhere the body casts the outline.
@@ -163,7 +165,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  }
  const rides:Ride[]=placements.map(p=>{
    const {kind,seed,x,z,yaw,y=0}=p
-   const [width,depth,height]=dimensions[kind],palette=colours[kind]
+   const [width,depth]=dimensions[kind],height=tall(kind),palette=colours[kind]
    const solid={x,z,base:y,width,depth,height,yaw}
    root.colliders.push(solid)
    const matrix=new Matrix4().makeRotationY(heading(p)).setPosition(x,y,z)
@@ -172,7 +174,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    const contact=matrix.clone().scale(new Vector3(width*1.47,1,depth*1.18))
    contact.elements[13]=y+.011
    const v=variant(p)
-   const levels=([0,1,2] as const).map(q=>prototype(kind,kind==='car'&&q<2&&!modelled?0:v,q))
+   const levels=([0,1,2] as const).map(q=>prototype(kind,kind==='car'&&q<2&&!modelled||modelled&&kind==='van'?0:v,q))
    return {vehicle:{...p},damage:0,solid,color,matrix,paint,bars,contact,levels,tier:-2,ink:0}
  })
  // Keep a displaced vehicle in its original ownership record. Its door,
@@ -241,7 +243,7 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
  root.park=(pose,support)=>{
    if(disposed||!selected||!active||!validPose(pose)||Math.abs(pose.speed??0)>1)return false
    const r=selected,{x,y,z,yaw}=pose,p=r.vehicle
-   const [width,depth,height]=dimensions[p.kind]
+   const [width,depth]=dimensions[p.kind],height=tall(p.kind)
    const {position,rotation}=active.root
    if(!support&&rotation.order==='YXZ'&&synchronized(pose,position,rotation.y))
      support={pitch:rotation.x,roll:rotation.z,y:position.y}

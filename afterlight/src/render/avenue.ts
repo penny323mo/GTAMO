@@ -50,6 +50,8 @@ import type {Obstacle} from '../sim/physics.ts'
 
 export const practiceRail:Obstacle={x:72,z:-5.45,width:2.7,depth:.12,height:.86,yaw:Math.PI/2,vault:true}
 type Lamp={x:number;z:number;y:number;deck?:import('../roma/straits-light.ts').DeckLamp['deck']}
+/** How far each kerb of Rua de Roma stands back where it turns into an avenue. */
+const romaFlare=3
 export class Avenue extends Group {
   private steps=new KerbSteps()
   /** Raised pavements stand over the flat land, so a foot takes whichever is higher. */
@@ -180,7 +182,11 @@ export class Avenue extends Group {
       for(const m of bus)this.wear.mark(m)
       for(const r of city)for(const m of laneArrows(r,d.roads))if(clearOf(m,bus))this.wear.mark(m)
     }
-    const forks=materials.pavers?streetsAround(flat):meetingStreets(flat)
+    // Rua de Roma lays its own asphalt, but the kerbs of the avenues it runs into
+    // must still open for it, as wide as its flared mouths.
+    const mouths=new Map(flat)
+    if(materials.pavers)for(const r of d.roads)if(r.id===replacedWay||romaWest&&mappedWest(r))mouths.set(r,ribbonData(kernel,r,alt,-r.width/2-romaFlare,r.width/2+romaFlare))
+    const forks=materials.pavers?streetsAround(mouths):meetingStreets(flat)
     if(materials.pavers)for(const {at,radius} of streetJoints([...flat.keys()].filter(r=>!isMarineRoad(r)))){
       streets.polygon(roundJoint(at,radius),-.0125,2.05)
       border.polygon(roundJoint(at,radius+.36),-.0177,1.2)

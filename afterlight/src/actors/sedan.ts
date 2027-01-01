@@ -1,20 +1,29 @@
 /** The street's cars, cut from one modelled body: aiSim Archer, an invented
  * make from the ASAM OpenMATERIAL 3D examples (MPL-2.0). tools/cars/sedan.py
- * prepares it. The rig, doors, damage and physics stay those of chassis.ts. */
+ * prepares it. The people carrier is our own drawing, tools/cars/van.py. The rig, doors, damage and physics stay those of chassis.ts. */
 import {BufferGeometry,Color,DataTexture,Float32BufferAttribute,Uint16BufferAttribute} from 'three'
 import {chrome,rubber,shell,signs,trim,rail,twoDoors,type Chassis} from './chassis.ts'
 import {lettering,registration,type CarStyle} from './car-styles.ts'
 import {Surface,type Point} from './mesh.ts'
 
 type Piece={part:'body'|'door'|'doorl'|'wheel';kind:string;p:Float32Array;n:Float32Array;index:Uint16Array}
-let pack:Piece[][]|undefined
+let pack:Piece[][]|undefined,vans:Piece[][]|undefined
+const packOf=(style:CarStyle)=>style==='mpv'&&vans||pack!
 export const sedanReady=()=>!!pack
+export const vanReady=()=>!!vans
 export function readSedan(data:ArrayBuffer){
+  twoDoors.on=true;plates.clear()
+  return pack=unpack(data)
+}
+export function readVan(data:ArrayBuffer){
+  plates.clear()
+  return vans=unpack(data)
+}
+function unpack(data:ArrayBuffer){
   const size=new DataView(data).getUint32(0,true)
   const head=JSON.parse(new TextDecoder().decode(new Uint8Array(data,4,size))) as Record<string,[number,number,number,number]>[]
   const base=4+size
-  twoDoors.on=true;plate=undefined
-  return pack=head.map(level=>Object.entries(level).map(([key,[at,count,ia,length]])=>{
+  return head.map(level=>Object.entries(level).map(([key,[at,count,ia,length]])=>{
     const [part,kind]=key.split(':') as [Piece['part'],string]
     return {part,kind,p:Float32Array.from(new Int16Array(data,base+at,count*3),v=>v/8000),
       n:Float32Array.from(new Int8Array(data,base+at+count*6,count*3),v=>v/127),index:new Uint16Array(data,base+ia,length)}
@@ -23,7 +32,9 @@ export function readSedan(data:ArrayBuffer){
 /** Without the file the cars built from code take over, so a failed download never stops a game. */
 export async function loadSedan(){
   if(pack)return
-  try{const r=await fetch('./assets/sedan.bin');if(r.ok)readSedan(await r.arrayBuffer())}catch{/* see above */}
+  await Promise.all(([['sedan',readSedan],['van',readVan]] as const).map(async ([name,read])=>{
+    try{const r=await fetch('./assets/'+name+'.bin');if(r.ok)read(await r.arrayBuffer())}catch{/* see above */}
+  }))
 }
 
 /** Finish by strip of one small picture: green is roughness, blue is metal. */
@@ -48,6 +59,7 @@ const bodies={saloon:{belt:.93,line:[[-1.98,.99],[-1.24,1.35],[-1.05,1.43],[-.87
   hatch:{belt:.93,line:[[-2.03,.99],[-1.72,1.3],[-1.5,1.42],[-.9,1.48],[-.5,1.495],[.06,1.475],[.25,1.455],[1.15,.95]]},
   mpv:{belt:.93,line:[[-2.03,1.0],[-1.93,1.35],[-1.8,1.56],[-1.5,1.6],[-.5,1.63],[.06,1.6],[.25,1.57],[1.15,.95]]}} as const
 export function reshape(style:CarStyle,[x,y,z]:Point):Point{
+  if(style==='mpv'&&vans)return [x,y,z]
   const b=bodies[style==='taxi'?'saloon':style]
   if(y<=b.belt||z>1.15||z<-2.03)return [x,y,z]
   const from=Math.max(.05,line(roof,z)-b.belt),gain=Math.max(1,(line(b.line,z)-b.belt)/from)
@@ -55,17 +67,19 @@ export function reshape(style:CarStyle,[x,y,z]:Point):Point{
 }
 
 type Level=0|1|2
-let plate:{front:number;rear:number}|undefined
+const plates=new Map<Piece[][],{front:number;rear:number}>()
 /** Where the bumpers stand behind the two plates. */
-export function plateMounts(){
-  if(plate)return plate
+export function plateMounts(style:CarStyle='saloon'){
+  const own=packOf(style),known=plates.get(own)
+  if(known)return known
   let front=0,rear=0
-  for(const s of pack![0]!)if(s.part==='body'&&(s.kind==='paint'||s.kind==='trim'))for(let i=0;i<s.p.length;i+=3)if(Math.abs(s.p[i]!)<.24){
+  for(const s of own[0]!)if(s.part==='body'&&(s.kind==='paint'||s.kind==='trim'))for(let i=0;i<s.p.length;i+=3)if(Math.abs(s.p[i]!)<.24){
     const y=s.p[i+1]!,z=s.p[i+2]!
     if(Math.abs(y-.36)<.09)front=Math.max(front,z)
     if(Math.abs(y-.55)<.09)rear=Math.min(rear,z)
   }
-  return plate={front,rear}
+  const found={front,rear};plates.set(own,found)
+  return found
 }
 class Skin{
   private p:number[]=[];private n:number[]=[];private c:number[]=[];private uv:number[]=[];private j:number[]=[];private w:number[]=[];private i:number[]=[]
@@ -135,8 +149,8 @@ function creamRoof(body:Skin,piece:Piece,level:number,fit:(p:Point)=>Point){
 }
 /** Body, glass and lamps for one paint and body style. Level 1 is for cars some way off. */
 export function sedan(level:Level,rig:Chassis,paint:number,style:CarStyle,blank=false){
-  const pieces=pack![level]!,body=new Skin(),glass=new Skin(),lamps=new Skin(),fit=(p:Point)=>reshape(style,p)
-  const {front,rear}=plateMounts()
+  const pieces=packOf(style)[level]!,body=new Skin(),glass=new Skin(),lamps=new Skin(),fit=(p:Point)=>reshape(style,p)
+  const {front,rear}=plateMounts(style)
   for(const s of pieces){
     if(s.part==='wheel'){
       const k=rig.d.radius*1.03/.353
@@ -150,12 +164,12 @@ export function sedan(level:Level,rig:Chassis,paint:number,style:CarStyle,blank=
   const wheel=new Surface(),q:Point[]=Array.from({length:level?9:17},(_,i)=>{const t=i*Math.PI*2/(level?8:16);return [-.409+.164*Math.sin(t),.921+.161*Math.cos(t),.48+.04*Math.cos(t)]})
   rail(wheel,rubber,q,.015,level?4:6);wheel.tube(trim,[-.55,.922,.48],[-.27,.922,.48],.019)
   body.surface(wheel,rig.steeringIndex)
-  const plates=new Surface(),text=registration(paint,style)
+  const tags=new Surface(),text=registration(paint,style)
   for(const [end,y,z] of [[1,.36,front],[-1,.55,rear]] as const){
-    shell(plates,style==='taxi'?0x15181b:0x111315,[0,y,z+end*.012],[.5,.118,.02],.006)
-    if(!blank)lettering(plates,text,0xf2f0e6,[0,y,z+end*.0235],end,.062,.07,.0052)
+    shell(tags,style==='taxi'?0x15181b:0x111315,[0,y,z+end*.012],[.5,.118,.02],.006)
+    if(!blank)lettering(tags,text,0xf2f0e6,[0,y,z+end*.0235],end,.062,.07,.0052)
   }
-  const at=body.surface(plates)
+  const at=body.surface(tags)
   body.mounted=at
   if(style==='taxi'){
     const box=new Surface(),sign=new Surface()
@@ -171,7 +185,7 @@ export function sedan(level:Level,rig:Chassis,paint:number,style:CarStyle,blank=
 const kerb:Record<string,number>={paint:1,trim:0,chrome:1,rubber:3,cabin:3,reflector:1,rail:0,glass:4,cover:4,front:7,rear:5,amber:6}
 /** The same car standing at the kerb: paint, fittings and glass for the shared parked batches. */
 export function parkedSedan(quality:0|1|2,style:CarStyle){
-  const pieces=pack![2-quality]!,coat=new Skin(),trims=new Skin(),glass=new Skin(),fit=(p:Point)=>reshape(style,p),{front,rear}=plateMounts()
+  const pieces=packOf(style)[2-quality]!,coat=new Skin(),trims=new Skin(),glass=new Skin(),fit=(p:Point)=>reshape(style,p),{front,rear}=plateMounts(style)
   const strip=(kind:string)=>(kerb[kind]!+.5)/8
   for(const s of pieces){
     if(s.part==='wheel'){
@@ -190,6 +204,6 @@ export function parkedSedan(quality:0|1|2,style:CarStyle){
 /** The tail lamps once more, for the driver's foot on the brake. */
 export function tailLamps(style:CarStyle){
   const lamps=new Skin()
-  for(const s of pack![1]!)if(s.kind==='rear')lamps.add(s,'rail',0xff3a22,0,p=>{const [x,y,z]=reshape(style,p);return [x,y,z-.004]})
+  for(const s of packOf(style)[1]!)if(s.kind==='rear')lamps.add(s,'rail',0xff3a22,0,p=>{const [x,y,z]=reshape(style,p);return [x,y,z-.004]})
   return lamps.geometry(false)
 }

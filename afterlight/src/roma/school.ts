@@ -1,3 +1,4 @@
+import type {Mesh,MeshStandardMaterial} from 'three'
 import {schoolWall} from './school-wall.ts'
 /** 教業中學, Rua de Roma, Escola Kao Yip.
  * Original visual reconstruction with the supplied OpenStreetMap footprint.
@@ -41,5 +42,7 @@ export function createSchool(buildings:Building[],worn=false){
  interiors(front,sw[1],far[1])
  const done=group.finish(),wall=worn?schoolWall((u,y,d)=>end.point(u,y,d),end.length-5.1,cap-.3):undefined
  if(wall)done.add(wall)
+ // Fired clay a few summers old, not fresh orange paint.
+ if(worn)for(const m of done.children)if(m.name==='school-tile')((m as Mesh).material as MeshStandardMaterial).color.setRGB(.72,1.06,1.5)
  return done
 }
