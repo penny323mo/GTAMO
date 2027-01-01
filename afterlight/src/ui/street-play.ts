@@ -57,7 +57,10 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
   }
   const hp=el('condition')
   hp.hidden=!!drive||(!s.hostiles&&s.hp>=s.maxHp)
-  if(!hp.hidden)hp.querySelector('meter')!.value=s.hp
+  if(!hp.hidden){
+    hp.style.setProperty('--hp',s.hp+'%');hp.classList.toggle('low',s.hp<30)
+    hp.lastElementChild!.setAttribute('aria-valuenow',String(Math.round(s.hp)))
+  }
   play.dataset.taking=s.takeover?'yes':'no'
   // With the hands up there is nothing left to press.
   play.dataset.custody=s.custody?'yes':'no'

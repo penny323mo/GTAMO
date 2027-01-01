@@ -249,12 +249,25 @@ export class Story{
     if(!this.car){this.car=this.game.life.provide('car',at,this.game.physics);this.game.play.fleet?.parkTransferred(this.car);return}
     if(!this.car.motor.seated)this.park(this.car.motor,at)
   }
-  private park(m:Ride['motor'],at:Position&{yaw:number}){
+  /** The job's car is at the bottom of the harbour: the next one waits in a street nearby. */
+  private sunk?:Ride
+  lose(m:Ride['motor']){this.sunk=[this.loot,this.car].find(r=>r?.motor===m)}
+  private salvage(){
+    const r=this.sunk,me=this.me;if(!r)return
+    if(r.motor.seated||r.model.root.visible){this.sunk=undefined;return}
+    if(me.y<-.5)return
+    const near=[...this.game.life.traffic?.corners(me,20,160)??[]].sort((a,b)=>Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z))[0]
+    if(!near)return
+    this.park(r.motor,this.onStreet({...near,yaw:0,y:walkFloor(near.x,near.z)??0},r.motor));this.sunk=undefined
+  }
+  private park(m:Ride['motor'],at:Position&{yaw:number;y?:number}){
+    const r=[this.car,this.loot].find(r=>r?.motor===m)
+    if(r&&!r.model.root.visible){r.model.root.visible=true;m.y=at.y??walkFloor(at.x,at.z)??0}
     Object.assign(m,{x:at.x,z:at.z,yaw:at.yaw,speed:0,steer:0,damage:0,limping:false,impact:0,door:0});m.ride=undefined
   }
   step(dt:number,view:number){
     const {game,mission,police}=this,me=this.me
-    this.missing()
+    this.missing();this.salvage()
     this.waited=this.mission.stage.goal==='stop'&&!this.runner.car?this.waited+dt:0
     this.set()
     this.settled+=dt

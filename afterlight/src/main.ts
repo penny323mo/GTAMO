@@ -2,6 +2,7 @@ import {runDown} from './life/knock-over.ts'
 import {pavementLift} from './render/pavement-edge.ts'
 import {shiftKey,stage} from './actors/figure-stage.ts'
 import {stand} from './actors/stand.ts'
+import {CarLeap,driverHurt,floatTime,type LeapWorld} from './sim/car-leap.ts'
 import {Swimmer,draught} from './sim/swim.ts'
 import {WallClimb,highest,lowest} from './sim/wall-climb.ts'
 import {WaterMarks} from './render/water-marks.ts'
@@ -795,7 +796,9 @@ class Game {
     this.braking=!!cmd.brake
     if(this.life?.traffic)this.life.traffic.nudge=this.drive&&!cmd.brake?Math.sign(cmd.forward??0):0
     if(this.roadDriver){this.roadDriver.wet=this.wet;if(!lab)this.roadDriver.touge??=new TougeDrive()}
+    const flying=!lab&&!!this.drive&&this.leapStep(this.drive,dt)
     for(const {motor} of this.cars){
+      if(flying&&motor===this.drive)continue
       if(!lab){motor.wear=enduring;if(motor===this.drive)this.topple(motor,dt)}
       motor.step(cmd,dt,scene,this.life?.clearTurn,this.roadDriver)
     }
@@ -803,7 +806,7 @@ class Game {
       const {motor}=this.play.fleet.curb
       motor.wear=enduring;if(!lab&&motor===this.drive)this.topple(motor,dt)
     }
-    this.play?.fleet?.curb?.motor.step(cmd,dt,scene,this.life?.clearTurn,this.roadDriver)
+    if(!flying||this.play?.fleet?.curb?.motor!==this.drive)this.play?.fleet?.curb?.motor.step(cmd,dt,scene,this.life?.clearTurn,this.roadDriver)
     if(this.boarding&&!this.boarding.tick(dt,this.player))this.boarding=undefined
     const fleet=this.play?.fleet
     if(fleet?.entryArea&&!this.boarding?.locked)fleet.entryArea=undefined
@@ -813,8 +816,14 @@ class Game {
     const aloft=!lab&&!this.drive&&this.player.y>this.player.ground+.5
     const ground=surface(scene.district,scene.altitude,a.x,a.z,this.drive?a.y:aloft?this.player.y:this.player.ground)
     // Nobody is held on a bridge: whoever climbs its rail goes over the edge.
-    const h=aloft||!lab&&!this.drive&&this.swim.wet?ground:this.waterfront?.motion.settle(a,x,z,ground,!lab&&!this.drive)??ground
-    if(!lab&&!this.drive&&this.overWater(h,x,z)){
+    const h=aloft||flying||!lab&&!this.drive&&this.swim.wet?ground:this.waterfront?.motion.settle(a,x,z,ground,!lab&&!this.drive)??ground
+    if(flying){
+      if(this.leap.state==='ground'&&this.drive)this.drive.y=h.kind==='sea'?this.drive.y:driveFloor(a.x,a.z,h.y)
+    }else if(!lab&&this.drive&&(h.kind==='sea'?a.y<1.3:h.y<a.y-.9)&&this.leap.over(this.drive,this.leapWorld)){
+      // Nothing under any wheel: from the next tick on it falls.
+    }else if(!lab&&this.drive&&(h.kind==='sea'?a.y<1.3:h.y<a.y-.9)){
+      // Its nose hangs over the edge; the wheels behind still stand.
+    }else if(!lab&&!this.drive&&this.overWater(h,x,z)){
       // In the air over the water, or in it.
     }else if(h.kind==='sea'){
       a.x=x;a.z=z
@@ -853,8 +862,9 @@ class Game {
     this.life?.step(dt,this.player,this.drive,{x,z},this.exiting?fleet?.exitArea:fleet?.entryArea)
     if(this.play&&this.drive){
       const model=this.play.fleet?.curb?.model??this.cars.find(c=>c.motor===this.drive)?.model
-      this.bodyTilt=this.support.update(this.drive,scene,dt,model?.root)
+      this.bodyTilt=this.leap.state!=='ground'&&this.support.float(this.drive,this.leap.pitch,this.leap.roll)||this.support.update(this.drive,scene,dt,model?.root)
     }
+    this.sink(dt)
     this.play?.wreck(dt,this.drive,this.drive&&this.cars.find(c=>c.motor===this.drive)?.model)
     this.play?.advance(dt,this.drive)
     if(grab?.progress===1){
@@ -913,6 +923,54 @@ class Game {
   /** Off the quay: whoever jumps, or keeps walking at it, goes in. */
   private top=-Infinity
   /** Counts how far somebody has come down, and what it costs at the bottom. */
+  private readonly leap=new CarLeap()
+  /** A car that went down with nobody in it any more. */
+  private sinking?:{motor:Motor;leap:CarLeap}
+  private readonly leapWorld:LeapWorld={
+    ground:(x,z,y)=>{const v=this.zone!.data,g=surface(v.district,v.altitude,x,z,y),on=g.kind!=='sea'&&Math.abs(g.y)<.3?streetGround(x,z):undefined;return on===undefined||on>y+.3?g:{kind:g.kind,y:on}},
+    solids:(c,h,f)=>this.physics.visitSolids(c,h,f),
+    move:(m,x,z)=>this.physics.move(m,{x,y:0,z},undefined,{width:m.width,length:m.length,yaw:m.yaw,fromYaw:m.yaw,grade:0})
+  }
+  /** True while the driven car is off its wheels. */
+  private leapStep(m:Motor,dt:number){
+    const l=this.leap
+    if(this.boarding||this.exiting||!this.zone){l.reset();return false}
+    if(l.state==='ground'&&!l.ahead(m,this.leapWorld))return false
+    const going=l.step(m,this.leapWorld,dt)
+    if(l.blow){
+      if(l.state==='afloat'){this.marks.splash(m.x,l.level,m.z,Math.min(9,l.blow+3));notice('架車跌咗落水，游返出嚟')}
+      else this.stride.reset()
+      const ill=driverHurt(l.blow,l.state==='afloat')
+      if(this.play&&!this.play.encounters.jarred(ill)){
+        // Nobody walks away from this one.
+        if(l.state==='afloat')this.bailOut(m)
+        else{const at={x:m.x+Math.cos(m.yaw)*(m.width/2+.7),z:m.z-Math.sin(m.yaw)*(m.width/2+.7)};this.leave(m);this.player.place(at.x,at.z,this.leapWorld.ground(at.x,at.z,m.y).y);this.chase.reset()}
+        this.play.encounters.landed(this.player,100);return true
+      }
+    }
+    if(l.state==='afloat'&&(this.age-(this.soaked||=this.age)>floatTime||this.input.take('KeyE')))this.bailOut(m)
+    if(l.state!=='afloat')this.soaked=0
+    return going
+  }
+  private soaked=0
+  /** Out of a window and up: the car goes on down without its driver. */
+  private bailOut(m:Motor){
+    const p=this.player,level=this.leap.level,s=Math.sin(m.yaw),c=Math.cos(m.yaw),side=m.width/2+.75
+    const spot=[1,-1].map(k=>({x:m.x+c*side*k,z:m.z-s*side*k})).find(q=>this.leapWorld.ground(q.x,q.z,level).kind==='sea')??{x:m.x,z:m.z}
+    const gone=new CarLeap();Object.assign(gone,this.leap);this.sinking={motor:m,leap:gone};this.leave(m)
+    p.place(spot.x,spot.z,level-draught);p.yaw=m.yaw;p.speed=0;this.swim.enter(p,level,1.2)
+    this.handover.begin(this.view.camera);this.hero.reset();this.chase.reset();this.framing.reset();this.carCamera.reset();this.lens.reset();this.input.yaw=m.yaw;this.hud()
+  }
+  private leave(m:Motor){
+    this.play?.leave(m);m.seated=false;m.speed=0;m.damage=1;m.limping=true;this.leap.reset();this.soaked=0
+    this.drive=undefined;this.input.driving=false;this.session?.cancel();this.pedals.reset();this.braking=false
+    this.view.scene.add(this.hero.root)
+  }
+  private sink(dt:number){
+    const q=this.sinking;if(!q)return
+    if(q.motor.seated||q.motor.y<q.leap.level-7){if(!q.motor.seated){const curb=this.play?.fleet?.curb,c=this.cars.find(c=>c.motor===q.motor)??(curb?.motor===q.motor?curb:undefined);if(c)c.model.root.visible=false;this.story?.lose(q.motor)}this.sinking=undefined;return}
+    q.leap.step(q.motor,this.leapWorld,dt);this.support.float(q.motor,q.leap.pitch,q.leap.roll)
+  }
   private drop(){
     const p=this.player
     if(p.y>p.ground+.02){this.top=Math.max(this.top,p.y);return}

@@ -279,6 +279,12 @@ class Encounters{
   /** Killed by the last fall, until somebody has dealt with it. */
   fatal=false
   /** A hard landing. A long enough drop leaves nobody standing. */
+  /** Shaken in the seat of a car that fell. False if nobody lives through it. */
+  jarred(damage:number){
+    if(this.hud.hp<=0||damage<1)return true
+    if(damage>=this.hud.hp)return false
+    this.hud.hp-=Math.round(damage);this.quiet=0;return true
+  }
   landed(p:Player,damage:number){
     if(this.hud.hp<=0||damage<=0)return
     const whole=Math.round(damage),heavy=whole>=22

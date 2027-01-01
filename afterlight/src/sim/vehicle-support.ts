@@ -268,6 +268,13 @@ export class VehicleSupport {
     s.x=v.x;s.z=v.z;s.level=v.y;s.ready=true
     return pose
   }
+  /** Off the ground: the body as it flies, its wheels hanging. */
+  float(v:Vehicle,pitch:number,roll:number):SupportPose|undefined{
+    const s=this.states.get(v);if(!s)return
+    s.pose.y=v.y;s.pose.pitch=pitch;s.pose.roll=roll;s.pose.grounded=false;s.ready=false
+    for(const w of s.rig?.wheels??[]){w.travel=-.07;w.height=v.y-.07}
+    return s.pose
+  }
   apply(v:Vehicle,root:Object3D){
     const s=this.states.get(v)
     const offset=s?.root===root&&v.seated?(v.ride?.sprung?.suspension?.offset??0)+(v.ride?.cage?.offset??0):undefined
