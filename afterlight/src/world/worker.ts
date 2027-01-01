@@ -1,3 +1,4 @@
+import {standOnHills} from './ground-height.ts'
 import {raiseHalls} from './raise-halls.ts'
 import {resortGround,resortLots,tower} from './resort-lots.ts'
 import type {RouteVehicle} from './carvalho-access.ts'
@@ -46,7 +47,7 @@ async function load(url:string,preloadStreet:boolean){
   await attachNamVan(data)
   await clipNamVanBank(data)
   attachCrossingTags(data)
-  if(preloadStreet){data.roads=refineAmaralApproach(refineMarineRoads(data.roads));easeStreets(data);addInfill(data);raiseHalls(data);resortGround(data);data.roads=jointed(data.roads)}
+  if(preloadStreet){data.roads=refineAmaralApproach(refineMarineRoads(data.roads));easeStreets(data);addInfill(data);standOnHills(data);raiseHalls(data);resortGround(data);data.roads=jointed(data.roads)}
   index=new CityIndex(data)
   graph=new StreetNetwork(data);town=data
   heights=gradedRoads(data.roads)
