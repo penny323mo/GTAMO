@@ -1,3 +1,5 @@
+import {onSports} from '../world/sports.ts'
+import {poolHoles,sportsGrounds} from '../city/sports-grounds.ts'
 import {fronting} from '../world/fronting.ts'
 import {inSenado} from '../city/old-landmarks.ts'
 import type {Light} from '../city/street-placement.ts'
@@ -268,7 +270,8 @@ export class Avenue extends Group {
     this.runs.length=0
     openPlazaDrives(ground,water,d.roads,alt,replacedWay,streets)
     yield
-    const holes=(this.tunnels?.open??[]).map(t=>outline(t,.02))
+    const area=this.view.coverage,span=area?{x0:area.west,x1:area.east,z0:area.north,z1:area.south}:{x0:this.view.x-130,x1:this.view.x+130,z0:this.view.z-130,z1:this.view.z+130}
+    const holes=[...(this.tunnels?.open??[]).map(t=>outline(t,.02)),...this.dressed?poolHoles(span):[]]
     for(const f of [ground,parks,paths,border,water])excavate(f,holes)
     this.pavement?.open(holes)
     yield
@@ -282,6 +285,7 @@ export class Avenue extends Group {
     yield
     streets.addTo(this,this.asphalt)
     yield
+    if(this.dressed){const ways=new Carriageways((d.paths as unknown as Road[]).filter(r=>r.width>0)),sports=sportsGrounds(span,(x,z)=>ways.covers(x,z));if(sports){this.add(sports.root);this.obstacles.push(...sports.obstacles)}yield}
     const margins=createNamVanCrossing(d.roads,alt,kernel,replacedWay)
     if(margins)this.add(margins)
     if(replacedWay===undefined)this.localProps()
@@ -298,7 +302,7 @@ export class Avenue extends Group {
       const over=laidOver(skins,lawns.map(p=>p.points))
       performance.measure('laid over',{start:began})
       yield
-      const open=(x:number,z:number)=>!over(x,z)&&edges.lift(x,z)===0&&!deck.covers(x,z)&&walkFloor(x,z)===undefined&&!lakes.some(t=>t(x,z))
+      const open=(x:number,z:number)=>!over(x,z)&&!onSports(x,z,.5)&&edges.lift(x,z)===0&&!deck.covers(x,z)&&walkFloor(x,z)===undefined&&!lakes.some(t=>t(x,z))
       const close=(x:number,z:number)=>Math.hypot(x-this.view.x,z-this.view.z)<edging.reach||!!b&&x>b.west&&x<b.east&&z>b.north&&z<b.south,grass=(x:number,z:number)=>inside.some(t=>t(x,z))
       const turned=lawnEdge(lawns.map(p=>p.points),open,close,grass)
       yield
@@ -536,7 +540,7 @@ export class Avenue extends Group {
     const box=b?{x0:b.west-20,x1:b.east+20,z0:b.north-20,z1:b.south+20}:{x0:cx-130,x1:cx+130,z0:cz-130,z1:cz+130}
     const near=(x:number,z:number)=>x>box.x0&&x<box.x1&&z>box.z0&&z<box.z1
     // Only plain ground at street level: decks, steps and gardens have their own things.
-    const flat=(x:number,z:number)=>!inSenado(x,z,1)&&!this.tunnels?.over(x,z)&&!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02&&hillHeight(x+u!*1.7,z+v!*1.7)<.05)
+    const flat=(x:number,z:number)=>!inSenado(x,z,1)&&!onSports(x,z,2)&&!this.tunnels?.over(x,z)&&!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02&&hillHeight(x+u!*1.7,z+v!*1.7)<.05)
     const laid=yield* squareSteps(d,near,flat,-.162,box)
     for(const item of laid)this.dressing.thing(item)
     const wide=yield* wideWalkSteps(d,near,flat,[...laid,...this.obstacles])
