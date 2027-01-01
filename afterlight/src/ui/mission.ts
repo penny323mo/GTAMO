@@ -17,6 +17,9 @@ export class MissionView{
   private readonly goal=document.createElement('div')
   private readonly edge=document.createElement('div')
   private stars=0
+  private given=0
+  /** Seconds the good news still has to stay up. */
+  private relief=0
   private readonly speech=document.createElement('div')
   private readonly verdict=document.createElement('section')
   private lines:Line[]=[]
@@ -31,18 +34,23 @@ export class MissionView{
     this.quest.hidden=this.goal.hidden=this.speech.hidden=this.verdict.hidden=true
     document.getElementById('hud')!.append(this.edge,this.quest,this.goal,this.speech);document.body.append(this.verdict)
   }
+  /** Somebody who got away has to be told so: the edge going dark says too little. */
+  relieved(shaken:number){if(shaken>this.given)this.relief=3.6;this.given=shaken;return this.relief>0}
   show(n:Notice|undefined){
     this.quest.hidden=!n;this.edge.hidden=!n?.stars
     if(!n?.stars)this.stars=0
     if(!n)return
     const [text,clock,stars,grip,cooling]=this.quest.children as unknown as HTMLElement[]
+    if(n.stars)this.relief=0
+    const away=this.relief>0
     text.hidden=!n.task
     set(text.children[0] as HTMLElement,n.task)
     set(text.children[1] as HTMLElement,n.metres===undefined?'':Math.round(n.metres)+' 米')
     clock.hidden=n.left===undefined
     if(n.left!==undefined){set(clock,minutes(n.left));clock.classList.toggle('soon',n.left<30)}
-    stars.hidden=!n.stars
-    stars.classList.toggle('lost',n.lost);stars.setAttribute('aria-label','通緝 '+n.stars+' 星')
+    stars.hidden=!n.stars&&!away
+    if(away){set(stars.children[2] as HTMLElement,'甩咗警察，安全喇');stars.dataset.state='clear'}
+    stars.classList.toggle('lost',n.lost);stars.setAttribute('aria-label',away?'甩咗警察':'通緝 '+n.stars+' 星')
     for(const [i,s] of [...stars.children[1].children].entries()){
       s.classList.toggle('on',i<n.stars)
       if(i>=this.stars&&i<n.stars){s.classList.remove('new');void s.getBoundingClientRect();s.classList.add('new')}
@@ -84,7 +92,7 @@ export class MissionView{
     this.speaker=line[0];this.turn++
     this.speech.replaceChildren(who,line[1]);this.shown=1.5+line[1].length*.135
   }
-  tick(dt:number){if(!this.speech.hidden&&(this.shown-=dt)<=0)this.next()}
+  tick(dt:number){this.relief=Math.max(0,this.relief-dt);if(!this.speech.hidden&&(this.shown-=dt)<=0)this.next()}
   hush(){this.lines=[];this.speech.hidden=true}
   end(v:Verdict){
     const box=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p')

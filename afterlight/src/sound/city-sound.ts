@@ -132,6 +132,25 @@ export class CitySound{
       this.air(c,out,bank);this.bank=bank
     }catch{/* The street stays playable without sound. */}
   }
+  /** A press on the key, a tone, the voice band full of hiss, and the key let go.
+   * Up for a call, down for a search given up. */
+  radio(word:'call'|'clear'){
+    const live=this.street.live
+    if(!live)return
+    const {context:c,out}=live,t=c.currentTime+.02,tones=word==='call'?[880,1320,880,1320]:[990,740],long=.1+tones.length*.1
+    const band=c.createBiquadFilter(),gain=c.createGain();band.type='bandpass';band.frequency.value=1500;band.Q.value=.7;gain.gain.value=.16
+    band.connect(gain).connect(out)
+    const hiss=c.createBuffer(1,Math.ceil(c.sampleRate*(long+.12)),c.sampleRate),d=hiss.getChannelData(0)
+    // The squelch cuts in hard at both ends and is thin in between.
+    for(let i=0;i<d.length;i++){const s=i/c.sampleRate;d[i]=(Math.random()*2-1)*(s<.05||s>long?.9:.16)}
+    const s=c.createBufferSource();s.buffer=hiss;s.connect(band);s.start(t)
+    s.onended=()=>gain.disconnect()
+    tones.forEach((hz,i)=>{
+      const o=c.createOscillator(),g=c.createGain(),a=t+.07+i*.1
+      o.type='square';o.frequency.value=hz;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.5,a+.006);g.gain.setValueAtTime(.5,a+.075);g.gain.linearRampToValueAtTime(0,a+.09)
+      o.connect(g).connect(band);o.start(a);o.stop(a+.1)
+    })
+  }
   private wail?:{gain:GainNode;pan:StereoPannerNode;horn:BiquadFilterNode}
   /** One siren for the nearest pursuing car; two at once turn to noise. */
   private sirens(h:Heard){

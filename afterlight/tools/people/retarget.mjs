@@ -55,7 +55,7 @@ function openGlb(file){
   const leg=rest.get('LeftUpLeg').distanceTo(rest.get('LeftLeg'))+rest.get('LeftLeg').distanceTo(rest.get('LeftFoot'))
   return {pose,rest,leg,dt,frames,forward:yawOf(rest.get('LeftToeBase').clone().sub(rest.get('LeftFoot'))),has:n=>rest.has(n)}
 }
-function open(file){
+export function open(file){
   if(file.endsWith('.glb'))return openGlb(file)
   const {skeleton,clip}=new BVHLoader().parse(fs.readFileSync(file,'latin1')),bones=skeleton.bones
   const by=n=>bones.find(b=>b.name===n),dt=clip.tracks[0].times[1]
@@ -81,7 +81,7 @@ function open(file){
 const cache=new Map(),ends=new Map()
 const legLength=at('LeftUpLeg').distanceTo(at('LeftLeg'))+at('LeftLeg').distanceTo(at('LeftFoot'))
 /** World turns and places of one source frame in the figure's proportions. */
-function reader(src,stand,calm0=src){
+export function reader(src,stand,calm0=src){
   const face=Q().setFromAxisAngle(up,-src.forward),un=face.clone().invert(),k=legLength/src.leg
   // How the performer holds a joint when standing at ease is "straight".
   const still=calm0.pose(stand),ease=new Map()
@@ -129,6 +129,18 @@ function reachAnkle(turn,hips,side,target){
     turn[a].premultiply(swing);turn[b].premultiply(swing)
   }
 }
+/** The markers on this performer's sleeves were put on half a turn round. Keep
+ * where the arms point, and roll them as the street's own stride does. */
+const still=(id,f)=>{const c=layout.clips.get(id),o=c.at+f*(3+body*4)+3;return j=>Q().set(...[0,1,2,3].map(k=>layout.data[o+j*4+k]/32767)).normalize()}
+const hang=still('m_idle_neutral_01',0),pump=[0,.5].map(k=>{const c=layout.clips.get('m_run_neutral');return still('m_run_neutral',Math.round(k*(c.frames-1)))}),along=new Vector3(1,0,0)
+function easeArms(own){
+  for(const s of ['Left','Right']){
+    const a=slot.get(s+'Arm'),b=slot.get(s+'ForeArm'),h=slot.get(s+'Hand'),arm=along.clone().applyQuaternion(own[a]),fore=along.clone().applyQuaternion(own[a].clone().multiply(own[b]))
+    const bent=Math.min(1,Math.max(0,(arm.angleTo(fore)-.3)/.9)),model=j=>hang(j).slerp(pump[0](j).slerp(pump[1](j),.5),bent)
+    const aim=(q,to)=>q.premultiply(Q().setFromUnitVectors(along.clone().applyQuaternion(q),to))
+    own[a]=aim(model(a),arm);own[b]=aim(model(b),fore.applyQuaternion(own[a].clone().invert()));own[h]=model(h)
+  }
+}
 const mirrorName=n=>n.startsWith('Left')?'Right'+n.slice(4):n.startsWith('Right')?'Left'+n.slice(5):n
 export function bake(dir,entry){
   const rate=entry.rate??30
@@ -155,6 +167,13 @@ export function bake(dir,entry){
   }
   // The recording's floor: the height its lower ankle keeps returning to.
   low.sort((a,b)=>a-b);const floor=(entry.floor??low[Math.floor(low.length*(entry.floorAt??.2))])-at('LeftFoot').y
+  if(entry.flat){
+    // Markers creep up and down a centimetre or three across the studio. Here a
+    // shoe is down at all times but for a few frames: take the floor from it.
+    const near=frames.map((_,i)=>Math.min(...frames.slice(Math.max(0,i-7),i+8).map(f=>Math.min(f.ankle[0].y,f.ankle[1].y))))
+    const even=near.map((_,i)=>{const w=near.slice(Math.max(0,i-5),i+6);return w.reduce((a,b)=>a+b,0)/w.length-at('LeftFoot').y-floor})
+    frames.forEach((f,i)=>{for(const v of [f.hips,...f.ankle])v.y-=even[i]})
+  }
   if(entry.settle){
     // Rise where the fall ended and finish on the spot, facing ahead again.
     const start=ends.get(entry.settle)??V(),end=frames[n],turn=yawOf(ahead.clone().applyQuaternion(end.turn[slot.get('Hips')])),stop=end.hips.clone().setY(0)
@@ -196,6 +215,12 @@ export function bake(dir,entry){
   let last
   for(const f of frames){
     f.hips.y-=floor;f.ankle.forEach(a=>a.y-=floor)
+    if(entry.flat){
+      // A knee never locks: where the performer stood taller than these legs, sink rather than float.
+      const i=f.ankle[0].y<f.ankle[1].y?0:1,s=['Left','Right'][i],top=skeletonPlaces(f.turn,f.hips)[slot.get(s+'UpLeg')],d=f.ankle[i].clone().sub(top),far=legLength*.992
+      const flat=d.x*d.x+d.z*d.z,drop=flat<far*far?-d.y-Math.sqrt(far*far-flat):0
+      if(drop>0)f.hips.y-=drop
+    }
     ;['Left','Right'].forEach((s,i)=>reachAnkle(f.turn,f.hips,s,f.ankle[i]))
     if(entry.mirror){
       const t=f.turn.map(q=>q.clone());order.forEach((name,i)=>{const q=t[slot.get(mirrorName(name))];f.turn[i].set(q.x,-q.y,-q.z,q.w)});f.hips.x*=-1
@@ -204,9 +229,13 @@ export function bake(dir,entry){
     const p=skeletonPlaces(f.turn,f.hips),sink=Math.min(0,...['Left','Right'].map(s=>p[slot.get(s+'ToeBase')].y-at('LeftToeBase').y+.004))
     f.hips.y-=sink
     data.push(...f.hips.toArray().map(v=>Math.round(v/scaleUp*10000)))
+    const own=f.turn.map((t,i)=>{
+      const pi=ref.bones[i]?.[1]??-1
+      return (pi<0?t.clone():f.turn[pi].clone().invert().multiply(t)).premultiply(figure.into[i].clone().invert()).multiply(figure.out[i].clone().invert()).normalize()
+    })
+    if(entry.flat)easeArms(own)
     for(let i=0;i<body;i++){
-      const pi=ref.bones[i][1],q=pi<0?f.turn[i].clone():f.turn[pi].clone().invert().multiply(f.turn[i])
-      q.premultiply(figure.into[i].clone().invert()).multiply(figure.out[i].clone().invert()).normalize()
+      const q=own[i]
       if(last&&q.dot(last[i])<0)q.set(-q.x,-q.y,-q.z,-q.w);(f.out??=[])[i]=q
       data.push(...q.toArray().map(v=>Math.round(v*32767)))
     }

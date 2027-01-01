@@ -85,6 +85,8 @@ export class Police{
   get seen(){return this.orders.seen}
   /** Whether a unit has set eyes on the player since the first call. */
   get found(){return this.met}
+  /** How many pursuits have been given up for lost. */
+  evaded=0
   /** The streets they are combing while nobody can see the player. */
   get search(){return this.stars&&this.met&&!this.seen&&!this.busted?{x:this.trail.x,z:this.trail.z,r:40+55*this.cooling}:undefined}
   /** Most stars this moment allows. Nobody comes while a staged fight is on,
@@ -151,7 +153,7 @@ export class Police{
       }
     }
     if(known)Object.assign(this.trail,{x:me.x,y:me.y,z:me.z,yaw:me.yaw})
-    if(this.hidden>this.patience){this.stars=0;this.calls=0;this.points=0;this.grip=0;return}
+    if(this.hidden>this.patience){this.evaded++;this.stars=0;this.calls=0;this.points=0;this.grip=0;return}
     this.box(dt,me)
     this.dispatch-=dt
     const live=this.cars.filter(c=>!c.wrecked)

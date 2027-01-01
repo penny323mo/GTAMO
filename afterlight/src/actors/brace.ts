@@ -42,20 +42,22 @@ export class Brace{
       this.give=clamp(this.give+this.rate*h,-.12,1.1)
     }
   }
-  apply(root:Object3D){
-    if(Math.abs(this.give)<.004)return
+  /** share: how much of it is still wanted when a recording shows the weight itself. */
+  apply(root:Object3D,share=1){
+    const give=this.give*share
+    if(Math.abs(give)<.004)return
     root.updateWorldMatrix(true,true)
     const size=root.getWorldScale(at).y,l=Math.hypot(this.ax,this.az)||1
     this.legs.forEach((leg,i)=>{leg.foot.getWorldPosition(sole[i]!);leg.foot.getWorldQuaternion(flat[i]!)})
     // Hips down, and back along the push the ground is giving.
     this.hips.getWorldPosition(at)
-    at.y-=brace.sink*this.give*size
-    at.x+=this.ax/l*brace.shift*this.give*size;at.z+=this.az/l*brace.shift*this.give*size
+    at.y-=brace.sink*give*size
+    at.x+=this.ax/l*brace.shift*give*size;at.z+=this.az/l*brace.shift*give*size
     this.hips.position.copy(this.hips.parent!.worldToLocal(at))
     if(this.chest){
       // The chest carries on over the feet: tip it about the level axis across the push.
       axis.set(-this.az/l,0,this.ax/l)
-      this.chest.getWorldQuaternion(turn).premultiply(lean.setFromAxisAngle(axis,brace.lean*this.give))
+      this.chest.getWorldQuaternion(turn).premultiply(lean.setFromAxisAngle(axis,brace.lean*give))
       this.chest.quaternion.copy(this.chest.parent!.getWorldQuaternion(parent).invert().multiply(turn))
     }
     this.hips.updateWorldMatrix(false,true)

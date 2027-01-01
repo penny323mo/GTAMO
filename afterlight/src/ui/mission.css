@@ -6,6 +6,8 @@
 #quest .stars{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 7px;border-radius:9px;background:#0d1826d9;border-left:4px solid #ff4438}
 #quest .stars[data-state=lost]{border-color:#ffc14d}
 #quest .stars[data-state=called]{border-color:#5aa2ff}
+#quest .stars[data-state=clear]{border-color:#3fce7a;animation:earned .4s ease-out}
+#quest .stars[data-state=clear] .row{display:none}
 #quest .row{display:flex;gap:3px}
 #quest .row svg{width:22px;height:22px;fill:#ffffff2e;stroke:#0008;stroke-width:1}
 #quest .row svg.on{fill:#ffd166}

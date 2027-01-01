@@ -1,6 +1,6 @@
 import {vaultPlan,vaultAt} from './vault-arc.ts'
 import {StrideStop,strideBrakeExtent} from './stride-stop.ts'
-import {paceStep} from './stride-pace.ts'
+import {StrideShift} from './stride-shift.ts'
 import {brakeExtent,GroundTravel} from './ground-travel.ts'
 import type {PersonAction} from '../actors/person.ts'
 import type {Physics} from './physics.ts'
@@ -38,6 +38,8 @@ export class Walker {
   /** How far down into the crouch, 0 to 1. */
   get coil(){return this.crouch&&this.bend>0?1-this.bend/this.crouch:0}
   readonly travel=new GroundTravel()
+  /** Setting off, pulling up or turning back, for the figure that shows it. */
+  readonly shift=new StrideShift()
   private movingInput=false
   private grace=0;private buffered=0
   private pushX=0;private pushZ=0
@@ -76,6 +78,7 @@ export class Walker {
   }
   constructor(physics:Physics,x:number,z:number){this.scene=physics;this.x=x;this.z=z}
   place(x:number,z:number,y=0){
+    this.shift.reset()
     this.travel.reset()
     this.lowerGround=undefined
     this.x=x;this.z=z;this.ground=this.y=y;this.bend=0;this.movingInput=this.jumping=false
@@ -93,7 +96,7 @@ export class Walker {
   // A fold can detach a pressed joystick without a pointercancel. A grounded
   // character stops at the last resolved position. Preserve jumps and vaults.
   stopOnSurfaceChange(){
-    this.travel.reset()
+    this.travel.reset();this.shift.reset()
     this.grace=this.buffered=0
     if(this.vault||this.y>this.ground+.002||this.vy>0)return
     this.vx=this.vz=this.speed=0
@@ -163,6 +166,7 @@ export class Walker {
     if(launch&&direct&&!this.movingInput){vx=this.pushX;vz=this.pushZ}
     const heading=vx||vz?Math.atan2(vx,vz):this.yaw
     const paced=input.pace!==undefined&&capture
+    if(!paced||!grounded||launch||this.vault)this.shift.reset()
     const canStop=!paced&&input.strideBrake&&!input.bodyTravel&&!input.anchor&&capture&&grounded&&
       !this.movingInput&&!launch&&!this.vault
     const stopping=canStop?(this.travel.strideStop??(this.brakeClear(input)?new StrideStop(this.speed,this.yaw,input.recordedStop):undefined)):undefined
@@ -221,7 +225,7 @@ export class Walker {
         if(dot>=0&&speed<2.2*Math.hypot(vx,vz)){this.vx=vx*2.2;this.vz=vz*2.2}
       }else if(grounded&&paced&&!this.vault){
         this.travel.reset()
-        const s=paceStep(this.vx,this.vz,this.yaw,vx,vz,this.movingInput?input.pace!:0,dt)
+        const s=this.shift.step(this.vx,this.vz,this.yaw,vx,vz,this.movingInput?input.pace!:0,dt)
         this.vx=s.vx;this.vz=s.vz;this.yaw=s.yaw
       }else if(grounded&&capture){
         if(stopping?.recorded){

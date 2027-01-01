@@ -482,6 +482,8 @@ export class Story{
   /** A fixed place to drive to, for the guidance on the map. */
   get destination(){const g=this.mission.stage.goal;return !this.rest&&this.mission.status==='running'&&(g==='reach'||g==='deliver')?this.chart:undefined}
   get pursuers(){return this.police.cars.filter(c=>!c.wrecked)}
+  private heard=0
+  private freed=0
   /** What the map shows of a pursuit: cars, officers on foot and the area being searched. */
   get chase():Chase|undefined{
     const p=this.police
@@ -490,9 +492,13 @@ export class Story{
   }
   draw(dt:number,camera:Camera,age:number){
     this.view.tick(dt)
-    const {mission,police}=this,t=this.target,me=this.me,metres=t?Math.hypot(t.x-me.x,t.z-me.z):undefined
+    const {mission,police}=this;
+    if(police.stars>this.heard&&!police.busted)this.game.play.radio('call')
+    else if(police.evaded>this.freed)this.game.play.radio('clear')
+    this.heard=police.stars;this.freed=police.evaded
+    const t=this.target,me=this.me,metres=t?Math.hypot(t.x-me.x,t.z-me.z):undefined
     const task=this.rest||mission.status==='passed'?'':police.stars&&mission.stage.goal==='deliver'?'先甩開警察，再去碼頭':police.stars&&mission.stage.id==='back'?'先甩開警察，再去搵阿澄':this.snatch.held?'阿澄俾人拉走緊，快啲打到佢放手':mission.stage.task
-    this.view.show(task||police.stars?{task,metres:mission.stage.goal==='lose'?undefined:metres,stars:police.stars,lost:!police.seen,found:police.found,held:police.busted,grip:police.grip,cooling:police.cooling,
+    this.view.show(this.view.relieved(police.evaded)||task||police.stars?{task,metres:mission.stage.goal==='lose'?undefined:metres,stars:police.stars,lost:!police.seen,found:police.found,held:police.busted,grip:police.grip,cooling:police.cooling,
       left:mission.status==='running'&&mission.stage.goal==='deliver'?mission.left:undefined}:undefined)
     this.view.point(t,camera,metres,this.mission.stage.goal==='fight')
     const place=mission.stage.at&&(mission.stage.goal==='reach'||mission.stage.goal==='deliver')&&t

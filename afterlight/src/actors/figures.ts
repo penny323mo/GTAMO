@@ -5,8 +5,11 @@ import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {unpack} from './figure-pack.ts'
 import {Bags,bagOf,measure,type Carrier,type Fit} from './bags.ts'
 import {buildOf,clothNodes,dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf,weaveFor,wideLookOf,lookAmong,type Seen} from './dye.ts'
-import {stage,stanceKey} from './figure-stage.ts'
+import {shiftKey,stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
+import {FootGround,type Ground} from './foot-ground.ts'
+import {FigureShift} from './figure-shift.ts'
+import type {Shift} from '../sim/stride-shift.ts'
 import {FigureGait,PoseFade,levelHeads,mannerOf,readMotions,type MotionSet} from './figure-gait.ts'
 
 export {playable,residentFigure,type FigureId} from './cast.ts'
@@ -242,6 +245,7 @@ export class ResidentFigure{
   private readonly body:SkinnedMesh
   private readonly joints:Joints
   private action?:FigureAction
+  private shift?:FigureShift
   private phone?:Mesh
   /** Walk in a way of their own. */
   walkLike(seed:number){const m=mannerOf(seed);this.gait.manner=m;this.gait.phase=m.phase;return !!m.phone}
@@ -308,6 +312,11 @@ export class ResidentFigure{
     }
     bones[0].position.copy(j.pelvis.position).multiplyScalar(hip/.93)
   }
+  private tread?:FootGround
+  private upright=false
+  private passed=0
+  /** Every shoe on its own piece of ground: a kerb, a step, a slope. */
+  stepOn(root:Object3D,ground:Ground|undefined){(this.tread??=new FootGround(this.figure)).apply(root,this.upright?ground:undefined,this.passed)}
   private readonly under=[0,0,0,0,0,0,0,0]
   private feet?:Bone[]
   /** Middle of each shoe and its heading, in the space of the person: x, y, z, yaw. */
@@ -320,7 +329,7 @@ export class ResidentFigure{
     }
     return this.under
   }
-  update(time:number,speed:number,walking:boolean,yaw:number,level:number,fight?:ActionInput,actions?:MotionSet){
+  update(time:number,speed:number,walking:boolean,yaw:number,level:number,fight?:ActionInput,actions?:MotionSet,shift?:Shift){
     const f=this.figure,dt=Math.max(0,time-this.time)
     const cut=!(dt<.5)
     this.time=time
@@ -328,11 +337,14 @@ export class ResidentFigure{
     if(walking||fighting){
       if(fighting&&pose)speed=0
       this.gait.update({time,speed,yaw})
+      if(actions&&(shift||this.shift))(this.shift??=new FigureShift(actions,f.hip)).apply(this.gait,fighting?undefined:shift,yaw,speed,cut?0:dt)
       writeGait(f,this.gait)
-    }else{this.gait.reset();this.follow()}
+    }else{this.gait.reset();this.shift?.reset();this.follow()}
     this.fade.apply(walking||fighting?'gait':'act',cut?0:dt,cut)
     if(fighting)(this.action??=new FigureAction(actions,f)).apply(cut?0:dt,fight??{})
     else{this.action?.reset();if(walking&&this.gait.stance&&Math.abs(speed)<.08)settleStance(f)}
+    // Nobody stands who is off the ground, on the ground or in a seat.
+    this.upright=(walking||fighting)&&!fight?.leap&&pose?.action!=='down';this.passed=cut?0:dt
     f.detail(level)
     f.mesh.castShadow=this.body.castShadow
   }
@@ -388,7 +400,7 @@ const gaits=new Set(['idle','walk','run'])
  * unless the download failed. */
 export function dressResidents(l:Library){
   stage.dress=({root,body,joints,variant,figure,seed,dyed})=>{
-    let seen:Seen&{root:Object3D}|undefined,worn:ResidentFigure|undefined,carrier:Carrier|undefined,ended=false,speed=0,action='idle',fight:ActionInput|undefined
+    let seen:Seen&{root:Object3D}|undefined,worn:ResidentFigure|undefined,carrier:Carrier|undefined,ended=false,speed=0,action='idle',fight:ActionInput|undefined,ground:Ground|undefined
     const names=Object.values(joints),shot=names.map(b=>b.quaternion.clone()),hips=new Vector3()
     const settle=()=>{for(let i=0;i<names.length;i++)shot[i].copy(names[i].quaternion);hips.copy(joints.pelvis.position)}
     // A response, a door or a fall writes over the settled stride.
@@ -412,13 +424,14 @@ export function dressResidents(l:Library){
       const stance=root.userData[stanceKey] as string|undefined
       if(stance&&!l.stances)l.stand().catch(()=>{})
       worn?.stand(stance,l.stances,seed?Math.abs(seed)%977*.13:0)
-      worn?.update(time,speed,gaits.has(action)&&!touched(),root.rotation.y,level,fight,l.actions)
+      worn?.update(time,speed,gaits.has(action)&&!touched(),root.rotation.y,level,fight,l.actions,root.userData[shiftKey] as Shift|undefined)
+      if(level<2)worn?.stepOn(root,ground??stage.ground)
       const hold=root.userData.reach as Reach|undefined
       if(worn&&hold)reachFor(worn.figure.root,hold.weight,hold.left,hold.right)
       root.userData.soles=worn&&level<2?worn.soles(root):undefined
     }})
     return {
-      pose(state){speed=state.speed;action=state.action??(Math.abs(speed)>2.6?'run':Math.abs(speed)>.08?'walk':'idle');settle()},
+      pose(state){ground=state.ground;speed=state.speed;action=state.action??(Math.abs(speed)>2.6?'run':Math.abs(speed)>.08?'walk':'idle');settle()},
       act(value){fight=value;if(value&&!l.actions)l.action().catch(()=>{})},
       settle,dispose(){ended=true;leave();if(seen)wardrobe.delete(seen);worn?.dispose()}
     }

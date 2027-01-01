@@ -80,7 +80,8 @@ export class FigureGait{
   private yaw=0
   private speed=0
   private bank=0
-  private pitch=0
+  /** Lean of the body into a push, or back against a brake, radians. */
+  pitch=0
   constructor(set:MotionSet,sex:'m'|'f',variant=0){
     this.set=set;this.stature=sex==='f'?.916:.9
     const get=(name:string)=>{
@@ -146,6 +147,12 @@ export class FigureGait{
       this.rotation[0].premultiply(lean)
       this.hips.applyQuaternion(lean)
     }
+  }
+  /** How far the legs of the run at a phase are from others, for taking over from another recording. */
+  unlike(phase:number,legs:readonly number[],other:(joint:number)=>Quaternion){
+    const c=this.clips[this.weight[3]>.5?3:2]!;let n=0
+    for(const j of legs){const o=other(j);n+=1-Math.abs(this.joint(this.set,c,phase*(c.frames-1),j,lean).dot(o))}
+    return n
   }
   private joint(set:MotionSet,c:Clip,at:number,j:number,out:Quaternion){
     const size=3+set.body*4,a=Math.min(c.frames-1,Math.floor(at)),b=Math.min(c.frames-1,a+1),t=at-a,d=set.data,i=c.at+a*size+3+j*4,k=c.at+b*size+3+j*4

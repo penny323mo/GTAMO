@@ -6,6 +6,10 @@ import {baseLook,proportions,type Look} from './appearance.ts'
 import {FigureGait,PoseFade} from './figure-gait.ts'
 import {buildFigure,dressResidents,openFigures,writeGait,type FigureId} from './figures.ts'
 import {Brace} from './brace.ts'
+import {FigureShift} from './figure-shift.ts'
+import {FootGround,type Ground} from './foot-ground.ts'
+import {shiftKey} from './figure-stage.ts'
+import type {Shift} from '../sim/stride-shift.ts'
 import type {Lead} from './lead.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
 
@@ -23,23 +27,28 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
   const rig=bindHumanoid(root),gait=new FigureGait(motions,template.sex)
   const fade=new PoseFade(figure.bones.slice(0,motions.body))
   const legs=new Brace(figure.bones)
-  let action:FigureAction|undefined
+  const tread=new FootGround(figure)
+  let action:FigureAction|undefined,shift:FigureShift|undefined,floor:Ground|undefined,passed=0
   library.action().catch(()=>{})
   let last=NaN,look:Look={...baseLook},disposed=false
   function pose(state:PersonState){
     rig.pose(state)
-    const action=state.action??'idle'
-    const walking=gaits.has(action)&&!state.ready&&!state.reacting
+    const act=state.action??'idle',pace=act==='idle'&&Math.abs(state.speed)<.05?0:state.speed
+    const walking=gaits.has(act)&&!state.ready&&!state.reacting
     const dt=state.time-last,cut=!(dt>=0&&dt<.5)
     if(walking){
-      gait.update({time:state.time,speed:action==='idle'&&Math.abs(state.speed)<.05?0:state.speed,yaw:root.rotation.y})
+      gait.update({time:state.time,speed:pace,yaw:root.rotation.y})
+      if(library.actions)(shift??=new FigureShift(library.actions,figure.hip)).apply(gait,root.userData[shiftKey] as Shift|undefined,root.rotation.y,pace,cut?0:dt)
       writeGait(figure,gait)
-      legs.feel(state.time,action==='idle'&&Math.abs(state.speed)<.05?0:state.speed,root.rotation.y);legs.apply(root)
-    }else{gait.reset();legs.reset()}
-    fade.apply(walking?'gait':action==='drive'?'drive':'act',cut?0:dt,cut||action==='drive')
+      legs.feel(state.time,pace,root.rotation.y);legs.apply(root,1-(shift?.shown??0)*((root.userData[shiftKey] as Shift|undefined)?.kind==='pullup'?.4:1))
+    }else{gait.reset();legs.reset();shift?.reset()}
+    fade.apply(walking?'gait':act==='drive'?'drive':'act',cut?0:dt,cut||act==='drive')
     last=state.time
+    // Nobody stands who is off the ground, down or in a seat.
+    floor=walking?state.ground:undefined;passed=cut?0:dt
+    if(!action?.weight)tread.apply(root,floor,passed)
     // His hair would come through the roof: settle lower and further back.
-    const low=action==='drive'&&state.vehicle==='car'?1:0
+    const low=act==='drive'&&state.vehicle==='car'?1:0
     sunk=low?Math.min(1,sunk+(cut?1:dt*3)):0
     if(sunk){const hips=figure.bones[0].position;hips.y-=.05*sunk;hips.z-=.05*sunk}
     root.updateMatrixWorld(true)
@@ -52,6 +61,8 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
       action=new FigureAction(library.actions,figure)
     }
     action.apply(dt,input)
+    // Called twice a picture: the second time, without time, is the one that stays.
+    if(!dt&&action.weight)tread.apply(root,input.leap||input.pose?.action==='down'?undefined:floor,passed)
     root.updateMatrixWorld(true)
     return true
   }
@@ -59,7 +70,7 @@ export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],
     feet:[rig.joints['foot.L']!,rig.joints['foot.R']!],jointCount:figure.bones.length,
     editing(){},acceptLook(){},finish:'natural' as const,hasFingers:true,partCount:1,
     dress(value:Look){look=value},get look(){return look},visibleCuts:0,
-    reset(){rig.reset();gait.reset();legs.reset();action?.reset();fade.reset();last=NaN},
+    reset(){rig.reset();gait.reset();legs.reset();shift?.reset();tread.reset();action?.reset();fade.reset();last=NaN},
     dispose(){
       if(disposed)return
       disposed=true

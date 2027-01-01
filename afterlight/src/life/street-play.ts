@@ -194,6 +194,8 @@ export class StreetPlay{
     this.hitBefore=drive?.impact??0;this.worn=drive?.damage??0
   }
   silence(value:boolean){this.sound?.silence(value)}
+  /** The officers' radio, heard by whoever they are after. */
+  radio(word:'call'|'clear'){this.city?.radio(word)}
   private guardUp=0
   private knocked?:{x:number;z:number;left:number}
   /** Pace of the hero along the way they face while being driven back. */

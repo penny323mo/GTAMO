@@ -1,5 +1,6 @@
 import {runDown} from './life/knock-over.ts'
 import {pavementLift} from './render/pavement-edge.ts'
+import {shiftKey,stage} from './actors/figure-stage.ts'
 import {stand} from './actors/stand.ts'
 import './ui/style.css'
 import './ui/portrait.css'
@@ -196,6 +197,11 @@ class Game {
   private footRoom=new FootClearance(this.physics)
   private brakeRoom=(profile.motion==='V'||strideBrake)&&!lab?new BrakeRoom(this.physics):undefined
   // The walk map ends at the kerb. A carriageway has the road's own height.
+  // The same under a shoe, with the height of the paving that is drawn.
+  private shoeGround=(x:number,z:number)=>{
+    const zone=this.zone!
+    return zone.street.footGround(x,z)??surface(zone.data.district,zone.data.altitude,x,z,this.player.ground).y
+  }
   private brakeGround=(x:number,z:number)=>streetGround(x,z)??
     surface(this.zone!.data.district,this.zone!.data.altitude,x,z,this.player.ground).y
   private clearBrake=(x:number,y:number,z:number)=>!!this.brakeRoom&&this.play?.encounters.directedYaw===undefined&&
@@ -860,6 +866,8 @@ class Game {
     const p=this.player,root=this.hero.root
     this.kerbRise+=((lab||p.y>.5?0:pavementLift(p.x,p.z))-this.kerbRise)*.22
     root.position.set(p.x,p.y+this.kerbRise,p.z);stand(root,this.exiting?p.yaw:this.play?.groundYaw??p.yaw)
+    root.userData[shiftKey]=p.shift.now
+    if(!lab)stage.ground=this.shoeGround
     this.hero.pose({time:this.age,speed:p.speed,action:p.action,groundTravel:p.travel,
       vaultSeconds:vaultMotion?p.vaultLanding?.seconds:undefined,
       vaultSupport:footVault?p.vaultSupport:undefined,

@@ -127,8 +127,8 @@ test('out of sight long enough, the search ends and the street empties',()=>{
   const sim=grid();let hidden=false
   const p=force(sim,{clear:()=>!hidden}),me=suspect({driving:true,speed:12})
   p.want(2,me);run(sim,p,me,12,()=>p.seen)
-  hidden=true;run(sim,p,me,p.patience+20)
-  assert.equal(p.stars,0)
+  assert.equal(p.evaded,0);hidden=true;run(sim,p,me,p.patience+20)
+  assert.equal(p.stars,0);assert.equal(p.evaded,1,'the player is told of it, once')
   const away=suspect({x:900,z:900});run(sim,p,away,1)
   assert.equal(p.cars.length,0);assert.equal(sim.guests.length,0)
 })
