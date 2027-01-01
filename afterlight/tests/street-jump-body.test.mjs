@@ -48,3 +48,17 @@ test('slipping a blow keeps both fists by the head',()=>{
     for(let i=0;i<20;i++)a.apply(dt,{alert:true})
   }
 })
+test('the knees come up and reach down again in a standing jump, and take the landing at once',()=>{
+  const a=new FigureAction(set,f),apply=i=>{a.apply(dt,i);f.root.updateMatrixWorld(true)},knee=()=>['Left','Right'].map(s=>at(s+'UpLeg').sub(at(s+'Leg')).angleTo(at(s+'Foot').sub(at(s+'Leg'))))
+  for(let i=0;i<30;i++)apply({})
+  for(let i=0;i<8;i++)apply({leap:{phase:-1+i/8,speed:0}})
+  const air=[],down=[]
+  for(let i=0;i<38;i++){apply({leap:{phase:i/38,speed:0}});air.push(Math.min(...knee()))}
+  const sole=at('LeftToeBase').y
+  for(let i=0;i<30;i++){apply({});down.push({bent:Math.min(...knee()),sole:at('LeftToeBase').y})}
+  const top=Math.min(...air.slice(12,26)),deg=v=>Math.round(v*57.3)
+  const told=`push ${deg(air[3])} top ${deg(top)} reach ${deg(air[36])} landed ${down.slice(0,12).map(d=>deg(d.bent))}`
+  assert.ok(top<1.95&&air[3]-top>.6&&air[36]-top>.5,told)
+  assert.ok(down[7].bent<1.9,told)
+  for(const d of down.slice(6))assert.ok(d.sole>-.02&&d.sole<.13,'sole '+d.sole.toFixed(3)+' from '+sole.toFixed(3))
+})

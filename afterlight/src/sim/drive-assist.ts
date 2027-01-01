@@ -13,7 +13,10 @@ const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
 const smooth=(a:number,b:number,x:number)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
 /** Widest angle of the front wheels at a speed. */
 export const lockAt=(u:number)=>street.lock+(street.lockFast-street.lock)*clamp(Math.abs(u)/street.span,0,1)
-const shape=(x:number)=>{const t=clamp((Math.abs(x)-.05)/.95,0,1);return Math.sign(x)*t*(.42+.58*t)}
+/** Small pushes are lane corrections: half a throw asks for a good quarter of the bend. */
+const shape=(x:number)=>{const t=clamp((Math.abs(x)-.08)/.92,0,1);return Math.sign(x)*t*(.36+.64*t)}
+/** A full throw winds on over this many seconds and lets go in half of it. */
+const wind=.26
 
 /** The street a car is in, seen a little ahead: its direction there, and how
  * far the car would stand from the middle. Nothing at a crossing that leads
@@ -43,15 +46,19 @@ export class DriveAssist{
   private seen?:ReturnType<typeof streetAhead>
   private wait=0
   private hold=0
-  reset(){this.seen=undefined;this.wait=this.hold=0}
+  /** The bend asked for, after the jitter of a thumb is taken out. */
+  private ask=0
+  reset(){this.seen=undefined;this.wait=this.hold=this.ask=0}
   /** right and forward as the thumb gives them; base is the wheelbase. */
   steer(car:Car&{kind?:string},right:number,forward:number,roads:readonly Road[],base:number,dt:number,thumb:boolean,coasting=false):Assisted{
     const v=Math.abs(car.speed),u=clamp(right,-1,1),keys=Math.abs(u)===1&&!thumb
     // Keys are all or nothing, so they wind on over a third of a second.
     this.hold=!keys||!u||this.hold*u<0?u:clamp(this.hold+Math.sign(u)*dt*3.2,-Math.abs(u),Math.abs(u))
-    const ask=shape(this.hold)
-    if(car.speed<2.4)return {right:clamp(u*(.55+.45*Math.abs(u)),-1,1),forward:this.drive(u,forward,v,thumb&&!coasting&&car.speed>=0),assist:true}
-    const cap=Math.min(1.25,street.lateral*.92/v)
+    const want=shape(this.hold),easing=want*this.ask<0||Math.abs(want)<Math.abs(this.ask)
+    this.ask+=clamp(want-this.ask,-dt/wind*(easing?2:1),dt/wind*(easing?2:1))
+    const ask=this.ask
+    if(car.speed<2.4)return {right:clamp(u*(.3+.7*Math.abs(u)),-1,1),forward:this.drive(u,forward,v,thumb&&!coasting&&car.speed>=0),assist:true}
+    const cap=Math.min(.88,street.lateral*.74/v)
     let rate=-ask*cap
     this.wait-=dt
     if(this.wait<=0){this.wait=.1;this.seen=streetAhead(car,roads)}

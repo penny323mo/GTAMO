@@ -267,6 +267,7 @@ export class FigureAction{
     this.fling()
     if(input.leap&&this.tuck>0)this.fold()
     this.throwArms(input,dt)
+    this.spring(input)
     this.write()
     return this.weight
   }
@@ -298,6 +299,25 @@ export class FigureAction{
       }
     }
     const k=1-Math.exp(-dt*34);for(let i=0;i<3;i++)this.swing[i]!+=(to[i]!-this.swing[i]!)*k
+  }
+  /** Hips below the recorded ones over planted shoes, and each shoe drawn up under the body, metres. */
+  private sink=0
+  private readonly raise:[number,number]=[0,0]
+  /** The recorded hop is a low one on a mat. From this height the knees load deeper,
+   * come up and reach down again in the air, and take the landing at once. */
+  private spring(input:ActionInput){
+    this.sink=this.raise[0]=this.raise[1]=0
+    if(this.clip!=='leap')return
+    const t=input.leap?.phase
+    if(t===undefined){
+      const u=landingTime-this.landing,hard=clamp(this.aloft/.34)
+      if(this.landing>0)this.sink=.2*hard*(u<.1?Math.sin(Math.PI/2*u/.1):(1-smooth(clamp((u-.1)/(landingTime-.1)))))
+    }else if(t<0)this.sink=.07*Math.sin(Math.PI*clamp(1+t))
+    else{
+      // Highest just past the top, and a little bend left to land on.
+      const up=Math.sin(Math.PI*clamp(t*.94))**1.5
+      this.raise[0]=.17*up;this.raise[1]=.11*up
+    }
   }
   /** The boxer on the recording holds the lead arm out half a metre, which reads
    * as a blow stuck in the air. The hook sets off from fists held by the jaw:
@@ -349,6 +369,8 @@ export class FigureAction{
         else if(i===this.arms[0]||i===this.arms[3])q.premultiply(e.setFromAxisAngle(y,-turn)).premultiply(e.setFromAxisAngle(x,-lean))
       }
       if(limp&&s>=0&&s<3)q.multiply(e.setFromAxisAngle(x,limp*[.1,.11,.08][s]))
+      // Chest over the knees, or whoever sinks this far sits down backwards.
+      if(s>=0&&s<3&&this.sink+this.raise[0]>.002)q.multiply(e.setFromAxisAngle(x,(this.sink*1.5+this.raise[0]*.8)*[.4,.35,.25][s]))
       bones[i].quaternion.slerp(q,w)
     }
     if(Math.abs(this.swing[0]!)+this.swing[1]!>.01)for(const [n,lower] of [[0,false],[1,true],[3,false],[4,true]] as const){
@@ -360,6 +382,7 @@ export class FigureAction{
       bone.quaternion.premultiply(e).premultiply(q).premultiply(e.invert())
     }
     if(limp>.01)buckle(bones,limp*.17*k,[limp*.09*k,0])
+    if(this.sink+this.raise[0]>.002)buckle(bones,this.sink*w*k,[this.raise[0]*w*k,this.raise[1]*w*k])
     const down=this.clip==='fallback'||this.clip.startsWith('rise')||this.clip.startsWith('leap')
     for(const c of this.curl)c.bone.quaternion.copy(c.rest).slerp(c.turn,down?w*.35:w)
   }

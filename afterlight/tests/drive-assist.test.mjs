@@ -42,3 +42,10 @@ test('the stick may be taken anywhere on the lower left, and the view turned on 
 test('at speed a thumb held hard over brakes into the bend, and no further than it must',()=>{
   const l=drive({assist:true,roads:straight,seconds:4,speed:30,thumb:()=>1}),v=l.map(p=>Math.hypot(p.speed));assert.ok(v.at(-1)<18&&v.at(-1)>12,String(v.at(-1)));assert.ok(l.every(p=>p.phase==='grip'))
 })
+test('the wheel is calm: half a push bends gently, a full one within reason, and a flick of the thumb is not a swerve',()=>{
+  const rate=u=>-drive({assist:true,roads:[],seconds:1.2,thumb:()=>u}).at(-1).r,half=rate(.5),full=rate(1)
+  assert.ok(half<.2&&full<.66,`half ${half.toFixed(2)} full ${full.toFixed(2)} rad/s`)
+  const flick=-drive({assist:true,roads:[],seconds:.6,thumb:t=>t<.1?1:0}).at(-1).yaw
+  assert.ok(flick<.045,'flick turned the car '+(flick*57.3).toFixed(1)+' degrees')
+  const late=drive({assist:true,roads:[],seconds:.5,thumb:()=>1}).at(-1);assert.ok(-late.r>.38,'after half a second only '+(-late.r).toFixed(2))
+})
