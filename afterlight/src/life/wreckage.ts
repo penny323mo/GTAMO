@@ -1,4 +1,4 @@
-import {DynamicDrawUsage,Group,InstancedMesh,Matrix4,MeshBasicMaterial,MeshStandardMaterial,Color,Quaternion,PlaneGeometry,DataTexture,Vector3,TetrahedronGeometry,LinearFilter,type Camera} from 'three'
+import {Group,InstancedMesh,Matrix4,MeshBasicMaterial,MeshStandardMaterial,Color,Quaternion,PlaneGeometry,DataTexture,Vector3,TetrahedronGeometry,LinearFilter,type Camera} from 'three'
 import type {Crash} from './crash.ts'
 
 const SHARDS=90,PUFFS=64
@@ -33,7 +33,7 @@ export class Wreckage{
     this.shards=new InstancedMesh(new TetrahedronGeometry(1),new MeshStandardMaterial({roughness:.25,metalness:.3}),SHARDS)
     this.puffs=new InstancedMesh(new PlaneGeometry(2,2),new MeshBasicMaterial({color:0xd6d8d8,map:cloud(),transparent:true,opacity:.2,depthWrite:false}),PUFFS)
     for(const mesh of [this.shards,this.puffs]){
-      mesh.instanceMatrix.setUsage(DynamicDrawUsage);mesh.frustumCulled=false;mesh.count=0;mesh.visible=false
+      mesh.frustumCulled=false;mesh.count=0;mesh.visible=false
       this.root.add(mesh)
     }
     const tint=[new Color(0xbcd6d8),new Color(0xe9eeee),new Color(0x23272b),new Color(0xd8451f)]

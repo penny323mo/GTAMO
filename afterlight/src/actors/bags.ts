@@ -1,4 +1,4 @@
-import {BufferGeometry,Color,DynamicDrawUsage,Float32BufferAttribute,InstancedMesh,Matrix4,MeshStandardMaterial,Vector3,type Bone,type Object3D} from 'three'
+import {BufferGeometry,Color,Float32BufferAttribute,InstancedMesh,Matrix4,MeshStandardMaterial,Vector3,type Bone,type Object3D} from 'three'
 
 /** What people carry. Drawn from plain shapes, three batches for everybody. */
 export type Bag='pack'|'sling'|'shopper'
@@ -96,7 +96,7 @@ export class Bags{
     for(const k of kinds){
       const material=new MeshStandardMaterial({vertexColors:true,roughness:k==='sling'?.5:.82,side:2});finish?.(material)
       const mesh=new InstancedMesh(bagForm(k),material,room);mesh.name='carried '+k
-      mesh.instanceMatrix.setUsage(DynamicDrawUsage);mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;mesh.count=0;mesh.visible=false
+      mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;mesh.count=0;mesh.visible=false
       mesh.setColorAt(0,tint.set(0xffffff));this.meshes.set(k,mesh)
     }
   }

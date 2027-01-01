@@ -1,4 +1,4 @@
-import {BufferAttribute,BufferGeometry,DynamicDrawUsage,Mesh,MeshBasicMaterial} from 'three'
+import {BufferAttribute,BufferGeometry,Mesh,MeshBasicMaterial} from 'three'
 import type {Motor} from '../sim/motor.ts'
 import {clamp} from '../world/types.ts'
 
@@ -26,8 +26,8 @@ export class SkidMarks{
   constructor(){
     const g=new BufferGeometry(),index=new Uint16Array(MOST*6)
     for(let i=0;i<MOST;i++)index.set([0,1,2,0,2,3].map(k=>k+i*4),i*6)
-    g.setAttribute('position',new BufferAttribute(this.place,3).setUsage(DynamicDrawUsage))
-    g.setAttribute('color',new BufferAttribute(this.tint,4).setUsage(DynamicDrawUsage))
+    g.setAttribute('position',new BufferAttribute(this.place,3))
+    g.setAttribute('color',new BufferAttribute(this.tint,4))
     g.setIndex(new BufferAttribute(index,1));g.setDrawRange(0,0)
     this.mesh=new Mesh(g,new MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,depthWrite:false,
       polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,side:2}))

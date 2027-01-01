@@ -29,22 +29,27 @@ function grow(box:Float32Array,k:number,x:number,y:number,z:number){
   if(y>box[k+4])box[k+4]=y
   if(z>box[k+5])box[k+5]=z
 }
-export function chunksOf(mesh:Mesh):Chunks{
+/** before: the last reading of a mesh whose first rows never change, as told by userData.fixedRows. */
+export function chunksOf(mesh:Mesh,before?:Chunks):Chunks{
   const g=mesh.geometry,p=g.attributes.position as BufferAttribute,index=g.index
   const inst=(mesh as InstancedMesh).isInstancedMesh?mesh as InstancedMesh:undefined
   // Rows are instances, or triangles of a single merged mesh.
-  const rows=inst?inst.instanceMatrix.count:Math.floor((index?.count??p.count)/3)
+  // Instances past the count are spare room, often ten times what is shown.
+  const rows=inst?Math.min(inst.instanceMatrix.count,Math.max(0,inst.count)):Math.floor((index?.count??p.count)/3)
   const weight=inst?(index?.count??p.count)/3:1
   const size=Math.max(1,Math.round(grain/weight),Math.ceil(rows/pieces)),n=Math.ceil(rows/size),box=new Float32Array(n*6)
   // Largest row in each chunk: its length, and the wider of its other sides.
   const long=new Float32Array(n),thick=new Float32Array(n)
-  for(let k=0;k<n*6;k+=6){box.fill(Infinity,k,k+3);box.fill(-Infinity,k+3,k+6)}
+  const stay=Number(mesh.userData.fixedRows)||0,same=inst&&before&&before.size===size&&before.position===p&&before.index===index&&before.instances===inst.instanceMatrix&&before.versions[0]===p.version
+  const kept=same?Math.min(n,Math.floor(Math.min(stay,before.rows)/size)):0
+  if(kept){box.set(before!.box.subarray(0,kept*6));long.set(before!.long.subarray(0,kept));thick.set(before!.thick.subarray(0,kept))}
+  for(let k=kept*6;k<n*6;k+=6){box.fill(Infinity,k,k+3);box.fill(-Infinity,k+3,k+6)}
   if(inst){
     if(!g.boundingBox)g.computeBoundingBox()
     const {min,max}=g.boundingBox!
     const c=[(min.x+max.x)/2,(min.y+max.y)/2,(min.z+max.z)/2],h=[(max.x-min.x)/2,(max.y-min.y)/2,(max.z-min.z)/2]
     const m=inst.instanceMatrix.array
-    for(let i=0;i<rows;i++){
+    for(let i=kept*size;i<rows;i++){
       const o=i*16,k=Math.floor(i/size)*6
       const x=m[o]*c[0]+m[o+4]*c[1]+m[o+8]*c[2]+m[o+12],y=m[o+1]*c[0]+m[o+5]*c[1]+m[o+9]*c[2]+m[o+13],z=m[o+2]*c[0]+m[o+6]*c[1]+m[o+10]*c[2]+m[o+14]
       const sx=2*h[0]*Math.hypot(m[o],m[o+1],m[o+2]),sy=2*h[1]*Math.hypot(m[o+4],m[o+5],m[o+6]),sz=2*h[2]*Math.hypot(m[o+8],m[o+9],m[o+10])
@@ -233,12 +238,12 @@ export function installDrawRanges(renderer:object){
     const mesh=o.object as Mesh,inst=(mesh as InstancedMesh).isInstancedMesh?mesh as InstancedMesh:undefined
     // Small meshes are only worth a test against the buildings.
     const small=params.vertexCount/3*params.instanceCount<least
-    if(!control.enabled||small&&(!control.solids||!control.occlusion||(o.camera as {isOrthographicCamera?:boolean}).isOrthographicCamera)||(o.camera as {isArrayCamera?:boolean}).isArrayCamera||!covered(o)||o.getIndirect())
+    if(!control.enabled||mesh.userData.restless||small&&(!control.solids||!control.occlusion||(o.camera as {isOrthographicCamera?:boolean}).isOrthographicCamera)||(o.camera as {isArrayCamera?:boolean}).isArrayCamera||!covered(o)||o.getIndirect())
       return draw.call(this,o,info,data,pipeline,bindings,buffers,params,encoder,sets,slot)
     const g=o.geometry,p=g.attributes.position as BufferAttribute,index=g.index
     let c=cache.get(mesh)
     if(!c||c.position!==p||c.index!==index||c.instances!==inst?.instanceMatrix||c.versions[0]!==p.version||
-      c.versions[1]!==(index?.version??0)||c.versions[2]!==(inst?.instanceMatrix.version??0)){c=chunksOf(mesh);cache.set(mesh,c)}
+      c.versions[1]!==(index?.version??0)||c.versions[2]!==(inst?.instanceMatrix.version??0)||inst&&c.rows<params.instanceCount){c=chunksOf(mesh,c);cache.set(mesh,c)}
     const whole=inst?params.firstVertex===0:params.firstVertex===0&&params.vertexCount<=c.rows*3
     if(!whole)return draw.call(this,o,info,data,pipeline,bindings,buffers,params,encoder,sets,slot)
     const kept=select(o,mesh,inst,params,c),sum=kept.sum

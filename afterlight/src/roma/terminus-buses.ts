@@ -1,4 +1,4 @@
-import {DynamicDrawUsage,Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,type BufferGeometry} from 'three'
+import {Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,type BufferGeometry} from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 export type Livery='orange'|'yellow'
@@ -24,7 +24,7 @@ export class TerminusBuses extends Group{
       if(!this.finishes.includes(m)){this.finishes.push(m);for(const t of [m.map,m.emissiveMap])if(t)t.anisotropy=8}
       if(!row.length)return
       const mesh=new InstancedMesh(o.geometry,m,row.length),at=new Matrix4()
-      mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+      
       row.forEach((b,i)=>mesh.setMatrixAt(i,at.makeRotationY(b.yaw).setPosition(b.x,0,b.z)))
       mesh.name='terminus:'+o.name;mesh.receiveShadow=true;mesh.castShadow=m.name==='paint'
       mesh.computeBoundingSphere();this.add(mesh)

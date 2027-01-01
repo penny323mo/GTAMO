@@ -1,4 +1,4 @@
-import {BoxGeometry,Color,CylinderGeometry,DodecahedronGeometry,DynamicDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Quaternion,Vector3} from 'three'
+import {BoxGeometry,Color,CylinderGeometry,DodecahedronGeometry,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Quaternion,Vector3} from 'three'
 import {bushForm,bushMaterial,leafy} from './bush.ts'
 
 /** Everyday fittings along the kerb. Sizes are metres: u along the kerb, v out
@@ -241,7 +241,7 @@ export class KerbFittings extends Group{
     for(const s of shapes){
       const g=s==='box'?new BoxGeometry():s==='pole'?new CylinderGeometry(1,1,1,8):s==='bush'?bushForm():new DodecahedronGeometry(1,0)
       const mesh=new InstancedMesh(g,s==='bush'?bushMaterial():new MeshStandardMaterial({roughness:s==='leaf'?.94:.6,metalness:s==='pole'?.25:.05,flatShading:s==='leaf'}),Math.max(1,count(s)))
-      mesh.instanceMatrix.setUsage(DynamicDrawUsage);mesh.setColorAt(0,color);mesh.count=0
+      mesh.setColorAt(0,color);mesh.count=0
       // The set follows the viewer, so its bounds would always be out of date.
       mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;mesh.name='kerbside-'+s
       this.meshes[s]=mesh;this.add(mesh)
@@ -285,7 +285,7 @@ export class KerbFittings extends Group{
         n[s]+=b-a
       }
     }
-    for(const s of shapes){const m=this.meshes[s];m.count=n[s];m.visible=n[s]>0;m.instanceMatrix.needsUpdate=true;m.instanceColor!.needsUpdate=true}
+    for(const s of shapes){const m=this.meshes[s];m.count=n[s];m.visible=n[s]>0;for(const a of [m.instanceMatrix,m.instanceColor!]){a.clearUpdateRanges();a.addUpdateRange(0,n[s]*a.itemSize);if(n[s])a.needsUpdate=true}}
   }
   dispose(){for(const s of shapes){const m=this.meshes[s];m.geometry.dispose();(m.material as MeshStandardMaterial).dispose();m.dispose()}this.removeFromParent()}
 }

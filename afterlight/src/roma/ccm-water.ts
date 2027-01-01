@@ -53,6 +53,8 @@ function plumes(hardware:Form,spill:Form){
  const m=new MeshBasicMaterial({color:0xe7f8fa,transparent:true,opacity:.68,depthWrite:false,side:DoubleSide})
  const spray=new Mesh(g,m)
  spray.name='文化廣場 · spray'
+ // Every drop moves in every picture: nothing to gain from sorting them first.
+ spray.userData.restless=true
  function pulse(t:number,wet:number,night:number){
    m.opacity=.61+.08*wet+.11*night
    m.color.setRGB(.81-.66*night,.93-.53*night,.97+.29*night)

@@ -1,5 +1,5 @@
 /** Blades of grass near the viewer. Further off the lawn's own picture is enough. */
-import {BufferGeometry,Color,DynamicDrawUsage,Float32BufferAttribute,InstancedMesh,Matrix4,MeshStandardMaterial} from 'three'
+import {BufferGeometry,Color,Float32BufferAttribute,InstancedMesh,Matrix4,MeshStandardMaterial} from 'three'
 
 export const tufts={reach:11,cell:.235,most:6800}
 type Free=(x:number,z:number)=>boolean
@@ -26,7 +26,7 @@ export class Tufts extends InstancedMesh<BufferGeometry,MeshStandardMaterial>{
   constructor(grows:Free){
     super(tuft(),new MeshStandardMaterial({vertexColors:true,roughness:1}),tufts.most)
     this.grows=grows;this.name='lawn blades';this.receiveShadow=true;this.frustumCulled=false;this.count=0;this.visible=false
-    this.instanceMatrix.setUsage(DynamicDrawUsage);this.setColorAt(0,ink)
+    this.setColorAt(0,ink)
   }
   look(x:number,z:number){
     if(Math.hypot(x-this.lastX,z-this.lastZ)<.8)return

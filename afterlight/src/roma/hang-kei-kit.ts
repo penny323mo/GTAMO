@@ -218,6 +218,8 @@ export class Assembly extends Group{
       mesh.castShadow=key==='stone'||key==='enamel'
       mesh.receiveShadow=key!=='lantern'
       const fixed=runs[0]?.range===0?runs[0].rgb.length/3:0
+      // The draw list need not read the lasting rows again.
+      mesh.userData.fixedRows=fixed
       const b={mesh,runs,fixed,mask:new Uint8Array(runs.length)}
       this.upload(b,new Vector3(28,1.65,-6),true)
       this.batches.push(b);this.add(mesh)
