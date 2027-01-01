@@ -49,9 +49,10 @@ import {DoubleSide,Group,MeshStandardMaterial,type Vector3,Mesh} from 'three'
 import type {View} from '../world/stream.ts'
 import {landTest} from '../city/street-placement.ts'
 import {walkFloor} from '../world/walks.ts'
+import {arcaded} from '../world/arcades.ts'
 import {romaDistance} from '../world/district.ts'
 import {ribbonData, surface, type RoadKernel} from '../world/street.ts'
-import {distance,mix,type Feature,type Point,type Road} from '../world/types.ts'
+import {projectToSegment,distance,mix,type Feature,type Point,type Road} from '../world/types.ts'
 import {Faces,freeGroup,Props} from './geometry.ts'
 import {carvalhoJoints} from './carvalho-joints.ts'
 import {turf as grassy} from './weathering.ts'
@@ -303,6 +304,19 @@ export class Avenue extends Group {
     }
   }
   private blades?:Tufts
+  private houses?:{x0:number;x1:number;z0:number;z1:number;points:readonly Point[]}[]
+  /** Whether a point lies in a house or within so many metres of its walls. */
+  private housed(x:number,z:number,room:number){
+    this.houses??=this.view.district.buildings.filter(b=>(b.base??0)<3).map(({points})=>{const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);return {x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs),points}})
+    return this.houses.some(h=>{
+      if(x<h.x0-room||x>h.x1+room||z<h.z0-room||z>h.z1+room)return false
+      let inside=false
+      for(let i=0,j=h.points.length-1;i<h.points.length;j=i++){const p=h.points[i]!,q=h.points[j]!
+        if((p[1]>z)!==(q[1]>z)&&x<(q[0]-p[0])*(z-p[1])/(q[1]-p[1])+p[0])inside=!inside
+        if(room&&projectToSegment(x,z,p,q).distance<room)return true}
+      return inside
+    })
+  }
   /** Paving somebody else laid over the lawns. */
   laid?:(x:number,z:number)=>boolean
   private details(r:Road,crossings:WalkLines,junctions:Map<number,number>,stop?:SunStop,fork?:Set<Float32Array>,approach=false,island?:CrossingOpening){
@@ -316,7 +330,9 @@ export class Avenue extends Group {
     const alameda=this.hasWestRefuge&&r.id===alamedaWay&&r.oneway&&r.lanes===3&&r.width===10.1
     const clearMedian=(x:number,z:number)=>!this.tunnels?.over(x,z)&&!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z)&&
       !(alameda&&x> -146&&z>=alamedaMin&&z<=alamedaMax))
-    const furniture=r.kind!=='service' && !r.tunnel
+    const furniture=r.kind!=='service' && !r.tunnel,old=arcaded.has(r.zh)
+    // A tree needs open pavement round it: not a house, an arcade or the sliver between two carriageways.
+    const rooted=(x:number,z:number)=>!old&&!this.housed(x,z,1.15)&&!this.ways?.covers(x+1.9,z,r)&&!this.ways?.covers(x-1.9,z,r)&&!this.ways?.covers(x,z+1.9,r)&&!this.ways?.covers(x,z-1.9,r)
     // A bus lane mapped beside a street is part of it, and has the outer kerb.
     const joined=!furniture&&!r.tunnel&&!r.bridge&&!!this.pavement&&!!fork&&this.ways!.beside(r)
     for(let i=1;i<r.points.length;i++){
@@ -441,15 +457,15 @@ export class Avenue extends Group {
       }
       if(!r.bridge && !r.tunnel && room>11 && !carvalhoArm(r) && r.id!==1463993665){
         for(let j=start+6;j<end-1.5;j+=21){
-          const [x,z]=at(j,-edge-.83)
-          if(range(x,z)<148&&clearMedian(x,z)&&!underCanopy(x,z))this.dressing.lamp(x,z,yaw,r)
+          const [x,z]=at(j,-edge-(old?.2:.83))
+          if(range(x,z)<148&&!this.housed(x,z,old?0:.25)&&clearMedian(x,z)&&!underCanopy(x,z))this.dressing.lamp(x,z,yaw,r)
           if(j+7.8<end){
             const [x,z]=at(j+7.8,-edge-1.04)
-            if(range(x,z)<136&&clearMedian(x,z))this.dressing.tree(x,z,yaw,r.id+i*11+Math.round(j))
+            if(range(x,z)<136&&clearMedian(x,z)&&rooted(x,z))this.dressing.tree(x,z,yaw,r.id+i*11+Math.round(j))
           }
           if(room>33 && j+10<end){
             const [x,z]=at(j+10,edge+1.25)
-            if(range(x,z)<163&&clearMedian(x,z))this.dressing.tree(x,z,yaw,r.id+Math.round(j))
+            if(range(x,z)<163&&clearMedian(x,z)&&rooted(x,z))this.dressing.tree(x,z,yaw,r.id+Math.round(j))
           }
         }
       }
@@ -457,7 +473,7 @@ export class Avenue extends Group {
       if(this.dressed && !r.bridge && !r.tunnel && !carvalhoArm(r) && !['service','footway','motorway','motorway_link','trunk_link'].includes(r.kind)){
         for(const side of [-1,1])kerbPattern(start+1.5,end-1.5,r.id+i*17+side,[start>0,end<len],(along,setback,kind,seed)=>{
           const [x,z]=at(along,side*(edge+setback))
-          if(range(x,z)<40&&clearMedian(x,z))this.dressing.thing({kind,x,z,yaw:side>0?yaw:yaw+Math.PI,seed})
+          if(range(x,z)<40&&clearMedian(x,z)&&!this.housed(x,z,.3))this.dressing.thing({kind,x,z,yaw:side>0?yaw:yaw+Math.PI,seed})
         })
       }
       travelled+=len

@@ -65,6 +65,27 @@ export const window=(p:Painter,r:()=>number,w:Box,tone:[number,number,number],fr
   p.glass(...w,tone,r);p.frame(...w,frame,.014,across,transom);p.shade(w[0]-.03,w[1]-.05,w[2]+.03,w[1]-.02,'rgba(0,0,0,.2)')
 }
 const smoke:[number,number,number]=[58,70,78],green:[number,number,number]=[46,98,88],blue:[number,number,number]=[60,102,138],bronze:[number,number,number]=[92,70,52],teal:[number,number,number]=[42,106,112]
+/** A tall window under a round head. */
+const arch=(p:Painter,r:()=>number,[l,b,R,t]:Box,frame:string)=>{
+  const c=(l+R)/2,h=(R-l)/2,spring=t-h*.9
+  p.glass(l,b,R,spring,smoke,r)
+  for(let i=0;i<14;i++){const y=i/14,w=h*Math.sqrt(1-y*y);p.rect(c-w,spring+y*h*.9,c+w,spring+(i+1)/14*h*.9,'#4a5960',96,52,150)}
+  p.frame(l,b,R,spring,frame,.02,2,.55);p.rect(c-.01,spring,c+.01,t-.02,frame,184,120,90)
+  p.shade(l,b,l+.03,spring,'rgba(0,0,0,.3)')
+}
+/** French windows behind a pair of louvred shutters, one of them sometimes open. */
+const louvres=(p:Painter,r:()=>number,[l,b,R,t]:Box,color:string)=>{
+  const open=r()<.45,c=(l+R)/2
+  p.glass(l,b,R,t,smoke,r)
+  for(const [x0,x1] of open?[[l,l+(R-l)*.2],[R-(R-l)*.2,R]]:[[l,c-.005],[c+.005,R]]){
+    p.rect(x0!,b,x1!,t,color,170,190)
+    for(let y=b+.03;y<t-.03;y+=.026)p.shade(x0!+.02,y,x1!-.02,y+.011,'rgba(0,0,0,.28)')
+  }
+  p.frame(l,b,R,t,color,.016,open?2:1,0);p.weather(r,.9,b)
+}
+export const oldTown=16
+/** Plaster houses on pillars; the concrete one is the rarest. */
+export const oldKind=(id:number)=>{let n=Math.abs(id|0);n=Math.imul(n^(n>>>16),0x45d9f3b)>>>0;n=(n^(n>>>15))>>>0;return oldTown+[0,1,2,3,4,0,1,3,0,5,4][n%11]!}
 export const kinds:Kind[]=[
   {win:[.14,.3,.86,.8],trim:0xe6d4cb,rail:0x9aa0a0,accent:0xa2564c,ac:.6,deck:.05,cage:.3,sill:true,paint(p,r){p.rect(0,0,1,1,'#d9b0a4');p.tiles(24,24,'rgba(120,70,60,.22)',.07,r);p.rect(0,0,1,.07,'#efe3da',185);window(p,r,this.win,smoke,'#c3c8c8',3);p.weather(r,1.1)}},
   {win:[.05,.28,.95,.84],trim:0xa39a8c,rail:0x4c5552,accent:0x3c6a5b,ac:.7,deck:0,cage:.1,sill:true,hood:true,paint(p,r){p.rect(0,0,1,1,'#a79c8d');p.tiles(3,2,'rgba(60,52,44,.24)',.05,r);window(p,r,this.win,green,'#39443f',4,.66);p.weather(r,1.7)}},
@@ -82,6 +103,13 @@ export const kinds:Kind[]=[
   {win:[.2,.08,.8,.94],trim:0xd8bb7c,rail:0x7b6437,accent:0xc49a4e,ac:0,deck:0,cage:0,rib:.3,paint(p,r){p.rect(0,0,1,1,'#cfb483',170,130,60);p.shade(0,0,.05,1,'rgba(90,60,20,.3)');p.glass(.2,.08,.8,.94,bronze,r);p.frame(.2,.08,.8,.94,'#8b6c38',.016,2,.5);p.weather(r,.4,.08)}},
   {win:[.14,.28,.86,.8],trim:0xe6ddd0,rail:0x5b5450,accent:0x7c3127,ac:.65,deck:.1,cage:.4,sill:true,paint(p,r){p.rect(0,0,1,1,'#a4523f');p.tiles(16,32,'rgba(240,210,190,.2)',.09,r);p.rect(0,0,1,.09,'#dfd5c5',188);window(p,r,this.win,smoke,'#dcdcd4',3,.7);p.weather(r,1.3)}},
   {win:[.05,.12,.95,.9],trim:0xdcd8cc,rail:0x6e7674,accent:0x57736e,ac:.5,deck:0,cage:0,band:.26,paint(p,r){p.rect(0,0,1,1,'#c8c3b6');p.rect(.05,.12,.95,.4,'#7fa39b',150);p.glass(.05,.4,.95,.9,green,r);p.frame(.05,.12,.95,.9,'#d9dcd7',.014,5,.36);p.weather(r,1.6,.12)}},
+  // The old town: plaster houses of the twenties and thirties on pillars.
+  {win:[.24,.14,.76,.86],trim:0xf3f0e6,rail:0x3c4746,accent:0xe9e5d8,ac:.1,deck:0,cage:0,rib:.13,band:.12,sill:true,paint(p,r){p.rect(0,0,1,1,'#ebe7da');p.rect(.16,.1,.84,.95,'#f6f3ea',185);arch(p,r,this.win,'#2f3836');p.weather(r,.8,.12)}},
+  {win:[.22,.1,.78,.84],trim:0xfbf3dc,rail:0x2f5d4a,accent:0x2f6a52,ac:.15,deck:.3,cage:0,band:.1,shutters:false,hood:true,paint(p,r){p.rect(0,0,1,1,'#ead9ae');p.rect(0,.92,1,1,'#f9f0d8',190);p.rect(.16,.07,.84,.88,'#f9f0d8',190);louvres(p,r,this.win,'#2f6a52')}},
+  {win:[.2,.18,.8,.84],trim:0xf2f5ec,rail:0xe6ece4,accent:0x6fae9a,ac:.2,deck:.15,cage:0,rib:.1,band:.1,sill:true,paint(p,r){p.rect(0,0,1,1,'#a8d3c2');p.rect(0,0,1,.1,'#eef4ea',185);p.rect(.15,.13,.85,.89,'#f1f5ec',190);window(p,r,this.win,smoke,'#f4f6f0',2,.68);p.weather(r,.9,.18)}},
+  {win:[.24,.14,.76,.86],trim:0xf8ecdf,rail:0x4b4d4a,accent:0xb9665a,ac:.15,deck:.2,cage:0,rib:.11,band:.12,sill:true,paint(p,r){p.rect(0,0,1,1,'#e0a896');p.rect(.17,.09,.83,.94,'#f6e9db',188);arch(p,r,this.win,'#5a3a30');p.weather(r,1,.12)}},
+  {win:[.24,.12,.76,.84],trim:0xfdf3d6,rail:0x40534c,accent:0x7a3f2c,ac:.2,deck:.25,cage:0,rib:.1,sill:true,hood:true,paint(p,r){p.rect(0,0,1,1,'#e7bb58');p.rect(0,.93,1,1,'#fbf1d5',195);p.rect(.18,.08,.82,.88,'#fbf1d5',190);louvres(p,r,this.win,'#7a3f2c')}},
+  {win:[.08,.34,.92,.82],trim:0xd9d6cb,rail:0x6b7370,accent:0x8b9a93,ac:.5,deck:.1,cage:.1,band:.34,paint(p,r){p.rect(0,0,1,1,'#cfcabd');p.rect(0,.1,1,.3,'#dfdacd',180);window(p,r,this.win,green,'#dfe2dc',4,.66);p.weather(r,1.6,.34)}},
 ]
 /** Which finishes suit a building of this use and height. */
 export function kindOf(id:number,height:number,office:boolean,house=0){
@@ -110,7 +138,7 @@ export class KindSheets{
   private readonly color=new Color()
   private readonly list:readonly Paint[]
   private readonly name:string
-  constructor(list:readonly Paint[]=kinds,name='Street walls of sixteen kinds'){this.list=list;this.name=name}
+  constructor(list:readonly Paint[]=kinds,name='Street walls of every kind'){this.list=list;this.name=name}
   get count(){return this.index.length}
   get arrays(){return {position:this.at,uv:this.uv,color:this.tint,index:this.index}}
   panel(f:Elevation,bottom:number,columns:number,rows:number,kind:number|((column:number)=>number),shade:number,tone?:number){

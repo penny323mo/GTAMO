@@ -173,7 +173,9 @@ export class SignAtlas {
       this.image = stockAtlas;
       return;
     }
-    if (this.rows * tileH * size > 4096) throw new RangeError('Partition shops into smaller streaming blocks.');
+    // A crowded old quarter gets smaller lettering; the boards close by are drawn in full anyway.
+    if (size < 1) size = Math.min(size, 4096 / (this.rows * tileH));
+    if (this.rows * tileH * size > 4096.5) throw new RangeError('Partition shops into smaller streaming blocks.');
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(this.columns * tileW * size);
     canvas.height = Math.round(this.rows * tileH * size);

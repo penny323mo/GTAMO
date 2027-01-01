@@ -8,7 +8,10 @@ import {
   BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardMaterial,
   ShapeUtils, Vector2,
 } from 'three';
-import {KindSheets,kindOf,kindRelief,kinds} from './facade-kinds.ts';
+import {KindSheets,kindOf,kindRelief,kinds,oldKind} from './facade-kinds.ts';
+import {emitArcadeRow,emitCrown,pavingMesh,setBack,type SetBack} from './arcade-row.ts';
+import {arcaded} from '../world/arcades.ts';
+import {layArcades} from '../world/arcade-floor.ts';
 import {porches} from './porches.ts';
 import {groundOf,groundRelief,groundTone,servicePaints,serviceRelief,serviceTone,stackOf} from './service-walls.ts';
 import {emitFront,emitReturn,signSize} from './shop-fronts.ts';
@@ -35,6 +38,7 @@ export interface MappedRoad {
   points: readonly (readonly [number, number])[];
   width?: number;
   kind?: string;
+  zh?: string;
   layer?: number;
   bridge?: boolean;
   tunnel?: boolean;
@@ -173,10 +177,12 @@ export class Envelope {
   }
 }
 
-type RoadEdge = { ax:number; az:number; dx:number; dz:number; length:number; half:number };
+type RoadEdge = { ax:number; az:number; dx:number; dz:number; length:number; half:number; arcade:boolean; busy:boolean };
 type Face = {
   x:number; z:number; width:number; c:number; s:number; yaw:number;
   y:number; top:number; seed:number; street:boolean; shop?:BuildingPlacement;
+  /** A house on pillars has one set of walls over the pavement and another behind it. */
+  level?:'over'|'behind'; row?:boolean;
 };
 type Parcel = {
   /** One of the painted wall finishes, or none for the plain ones. */
@@ -184,6 +190,8 @@ type Parcel = {
   source: MappedBuilding; solid: MappedCollider; roof: Point[]; faces: Face[];
   shops: BuildingPlacement[]; civic:boolean; color:number;
   deck:number; support:ReturnType<typeof roofSupport>;
+  /** The street level is built apart from the floors above it. */
+  lower:boolean; arcade?:SetBack;
 };
 
 function insideOrNear([x,z]: Point, ring: Point[], epsilon = 0) {
@@ -209,20 +217,31 @@ function roadEdges(roads: readonly MappedRoad[]): RoadEdge[] {
       const [ax, az] = road.points[i-1]!, [bx,bz] = road.points[i]!;
       const dx=bx-ax, dz=bz-az, length=Math.hypot(dx,dz);
       if (length < 0.02) continue;
-      edges.push({ax,az,dx:dx/length,dz:dz/length,length,half:(road.width??6)/2});
+      edges.push({ax,az,dx:dx/length,dz:dz/length,length,half:(road.width??6)/2,arcade:arcaded.has(road.zh??''),busy:/^(primary|secondary|tertiary)/.test(road.kind??'')});
     }
   }
   return edges;
 }
 
-function facesStreet(x:number, z:number, c:number, s:number, roads: RoadEdge[]) {
+function facesStreet(x:number, z:number, c:number, s:number, roads: RoadEdge[], busy = false) {
   for (const road of roads) {
+    if (busy && !road.busy) continue;
     if (Math.abs(c*road.dx - s*road.dz) < 0.6) continue;
     const t = Math.min(road.length,Math.max(0,(x-road.ax)*road.dx+(z-road.az)*road.dz));
     const dx=road.ax + road.dx*t - x, dz=road.az + road.dz*t - z;
     const forward = dx*s + dz*c;
     if (forward < road.half + 0.72 || forward > road.half + 19) continue;
     if (Math.abs(dx*c-dz*s) <= forward * 0.63) return true;
+  }
+  return false;
+}
+
+function frontsArcade(x:number, z:number, c:number, s:number, roads: RoadEdge[]) {
+  for (const road of roads) {
+    if (!road.arcade || Math.abs(c*road.dx - s*road.dz) < 0.8) continue;
+    const t = Math.min(road.length,Math.max(0,(x-road.ax)*road.dx+(z-road.az)*road.dz));
+    const dx=road.ax + road.dx*t - x, dz=road.az + road.dz*t - z, forward = dx*s + dz*c;
+    if (forward > road.half - 0.6 && forward < road.half + 4.5 && Math.abs(dx*c-dz*s) < 2) return true;
   }
   return false;
 }
@@ -305,8 +324,8 @@ function cutsRect(f: Face, a: Point, b: Point, l: number, r: number, back: numbe
 }
 
 function usableCut(f: Face, l: number, r: number, ring: Point[], edge: number,
-                   previous: Notch[], neighbors: MappedCollider[]): Notch | undefined {
-  if (r-l<4) return;
+                   previous: Notch[], neighbors: MappedCollider[], least = 4): Notch | undefined {
+  if (r-l<least) return;
   const middle = at(f,(l+r)/2,-arcadeDepth/2);
   if (!insideOrNear(middle,ring)) return;
   for (let i=0; i<ring.length; i++) {
@@ -335,10 +354,10 @@ function usableCut(f: Face, l: number, r: number, ring: Point[], edge: number,
 }
 
 function fitRecess(f: Face, l: number, r: number, ring: Point[], edge: number,
-                   previous: Notch[], neighbors: MappedCollider[]) {
+                   previous: Notch[], neighbors: MappedCollider[], least = 4) {
   // Preserve a useful bay at oblique corners by adjusting only the obstructed end.
   for(const [leftTrim,rightTrim] of [[0,0],[0.48,0],[0,0.48],[1.08,0],[0,1.08],[0.72,0.72],[1.8,0],[0,1.8]] as const) {
-    const cut=usableCut(f,l+leftTrim,r-rightTrim,ring,edge,previous,neighbors);
+    const cut=usableCut(f,l+leftTrim,r-rightTrim,ring,edge,previous,neighbors,least);
     if(cut)return {cut,l:l+leftTrim,r:r-rightTrim};
   }
 }
@@ -417,9 +436,18 @@ function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollid
   const neighbors = all.filter(other => other.id !== solid.id &&
     Math.abs(other.x-solid.x) < (solid.width+other.width)/2 + 5 &&
     Math.abs(other.z-solid.z) < (solid.depth+other.depth)/2 + 5);
-  for(let i=0;i<roof.length;i++){
-    const a = roof[i]!, b = roof[(i+1) % roof.length]!;
-    ring.push(a);
+  const fronts = varied && allow && roads.some(r=>r.arcade) ? roof.flatMap((a,i) => {
+    const b = roof[(i+1)%roof.length]!, dx=b[0]-a[0], dz=b[1]-a[1], l=Math.hypot(dx,dz);
+    return l > 2.2 && frontsArcade((a[0]+b[0])/2,(a[1]+b[1])/2,dx/l,-dz/l,roads) ? [i] : [];
+  }) : [];
+  const arcade = fronts.length ? setBack(roof,fronts) : undefined;
+  const party = (face: Face, u: number) => {
+    const [x,z] = at(face,u,-1.2);
+    return neighbors.some(o => o.base < 2.1 && insideOrNear([x,z],o.points));
+  };
+  const lay = (walls: Point[], level?: Face['level']) => { for(let i=0;i<walls.length;i++){
+    const a = walls[i]!, b = walls[(i+1) % walls.length]!;
+    if (level !== 'over') ring.push(a);
     const dx = b[0]-a[0], dz = b[1]-a[1], length = Math.hypot(dx,dz);
     if (length < 0.0001) continue;
     const c=dx/length, s=-dz/length, yaw=Math.atan2(s,c);
@@ -430,20 +458,25 @@ function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollid
       const along=(part + 0.5)*width;
       const x=a[0]+c*along,z=a[1]-s*along;
       // Our own rows keep shop after shop along their pavement, however far the kerb.
-      const street = isInfill(solid.id) ? c > 0.9 : facesStreet(x,z,c,s,roads);
+      const row = !!arcade && arcade.paving.some(p => c*p.u-s*p.v > 0.998 &&
+        Math.abs(-x*p.v+z*p.u-(level === 'over' ? p.at : p.back)) < 0.05);
+      const street = isInfill(solid.id) ? c > 0.9 : row || facesStreet(x,z,c,s,roads);
       const seed = sample(solid.id, i, part);
-      const face: Face = {x,z,width,c,s,yaw,y:solid.base,top:deck,seed,street};
+      const face: Face = {x,z,width,c,s,yaw,y:solid.base,top:deck,seed,street,level,row};
       faces.push(face);
       const exposed = at(face,0,0.25);
       for (const neighbor of neighbors) {
         if (neighbor.base <= face.y + 0.5 && neighbor.height > face.y &&
             insideOrNear(exposed, neighbor.points)) face.y = Math.min(solid.height,neighbor.height);
       }
-      if (!allow || !street || face.y > 0 || width < 6.2) continue;
+      if (!allow || level === 'over' || !street || face.y > 0 || width < (varied ? 3.3 : 6.2)) continue;
+      // In the back streets most narrow houses keep a door, not a shop.
+      if (width < 6.2 && !row && seed%3 && !facesStreet(x,z,c,s,roads,true)) continue;
       // Inset both ends near corners to keep perpendicular recesses from intersecting.
-      const left = -width/2 + (part === 0 ? Math.min(width*0.22,2.92) : 0.12);
-      const right = width/2 - (part === pieces-1 ? Math.min(width*0.22,2.92) : 0.12);
-      const fit = fitRecess(face,left,right,roof,i,cuts,neighbors);
+      const inset = Math.min(width*0.22,2.92), snug = (u: number) => row || varied && party(face,u) ? 0.14 : inset;
+      const left = -width/2 + (part === 0 ? snug(-width/2-0.3) : 0.12);
+      const right = width/2 - (part === pieces-1 ? snug(width/2+0.3) : 0.12);
+      const fit = fitRecess(face,left,right,walls,i,cuts,neighbors,varied ? 2.2 : 4);
       if (!fit) continue;
       const {l,r,cut} = fit;
       cuts.push(cut);
@@ -451,24 +484,31 @@ function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollid
       const style = (['tenement','arcade','modern','tenement','pastel'] as const)[seed%5]!;
       const size = signSize(r-l);
       face.shop = {x:ox,z:oz,yaw,depth:8,width:r-l,height:solid.height,seed,style};
-      if (varied) face.shop.shop = Object.assign(shopAt(ox,oz),{wide:size.w/size.h});
+      if (varied) {
+        const shop = shopAt(ox,oz);
+        // Already under cover.
+        if (row && shop.front === 'arcade') shop.front = 'glazed';
+        face.shop.shop = Object.assign(shop,{wide:size.w/size.h});
+      }
       shops.push(face.shop);
       ring.push(...cut);
     }
-  }
+  }};
+  if (arcade) { lay(roof,'over'); lay(arcade.ring,'behind'); } else lay(roof);
   solid.points = ring;
-  const kind = varied && !civic && solid.height > 7 ? kindOf(solid.id,solid.height,source.kind==='office') : undefined;
-  return {source,solid,roof,faces,shops,civic,color,deck,support,kind};
+  const kind = varied && !civic && solid.height > 7 ? arcade && solid.height < 31 ? oldKind(solid.id) :
+    kindOf(solid.id,solid.height,source.kind==='office') : undefined;
+  return {source,solid,roof,faces,shops,civic,color,deck,support,kind,lower:shops.length>0||!!arcade,arcade};
 }
 
 function floorGrid(parcel: Parcel, face: Face) {
-  const {source,solid,shops} = parcel;
-  const bottom = shops.length ? shopHeight : solid.base;
+  const {source,solid} = parcel, old = (parcel.kind ?? 0) >= 16;
+  const bottom = parcel.lower ? shopHeight : solid.base;
   const height = face.top - bottom;
   const raw = source.levels ? (solid.height-solid.mappedBase) / source.levels : 0;
-  const average = raw > 2.45 && raw < 5.2 ? raw : parcel.civic ? 3.85 : 3.25;
+  const average = raw > 2.45 && raw < 5.2 ? raw : old ? 3.75 : parcel.civic ? 3.85 : 3.25;
   const rows = Math.max(1, Math.round(height / average));
-  const columns = Math.max(1, Math.round(face.width / (source.kind === 'office' ? 2.75 : 3.38)));
+  const columns = Math.max(1, Math.round(face.width / (old ? 2.25 : source.kind === 'office' ? 2.75 : 3.38)));
   return {bottom, rows, columns, step:height/rows, span:face.width/columns};
 }
 
@@ -477,7 +517,7 @@ function floorGrid(parcel: Parcel, face: Face) {
 function houses(parcel: Parcel, face: Face) {
   const grid = floorGrid(parcel,face), {columns,span} = grid, id = parcel.solid.id, plot = 19;
   const list: {face: Face; kind: number; grid: typeof grid; index: number}[] = [];
-  if (parcel.solid.height >= 43) return [{face,kind:parcel.kind!,grid,index:0}];
+  if (parcel.solid.height >= 43 || parcel.arcade) return [{face,kind:parcel.kind!,grid,index:0}];
   const office = parcel.source.kind === 'office', along = (u: number) => (face.x+face.c*u)*face.c-(face.z-face.s*u)*face.s;
   const of = (column: number) => Math.floor(along((column+0.5-columns/2)*span)/plot);
   for (let from=0;from<columns;) {
@@ -496,12 +536,13 @@ function elevations(parcel: Parcel, envelope: Envelope, sheets: FacadeSheets, pa
   for (const face of parcel.faces) {
     const {bottom, rows, columns} = floorGrid(parcel,face);
     // A side without shops still has a ground floor, not one dark wall.
-    if (parcel.shops.length && !face.shop && face.y < 0.1 && face.width > 2.4) {
+    if (parcel.lower && face.level !== 'over' && !face.shop && face.y < 0.1 && face.width > 2.4) {
       const [x,z] = at(face,0,0.03);
       const ground={...face,x,z,top:shopHeight-0.12}, low=Math.max(0,parcel.solid.base), count=Math.max(1,Math.round(face.width/3.6));
       // The far-off sheet blurs beside somebody on the pavement.
       plain.panel(ground,low,count,1,c=>groundOf(face.seed,c),Math.abs(parcel.solid.id),groundTone(parcel.kind));
     }
+    if (face.level === 'behind') continue;
     if (face.width < 1.68 || face.top-bottom < 2.12 || face.y >= face.top - 0.25) {
       envelope.wall(at(face,-face.width/2,0),at(face,face.width/2,0),bottom,face.top,parcel.color);
     } else if (parcel.kind !== undefined) {
@@ -536,16 +577,17 @@ function outdoorAwning(b: Batch, shop: BuildingPlacement) {
 
 function facadeDetails(parcel: Parcel, f: Face, b: Batch, detail: Detail) {
   if (detail === 2 || f.width < 1.68 || f.top-f.y < 2.12) return;
-  if (parcel.shops.length && !f.shop && f.y < 0.1 && f.width > 2.4)
+  if (parcel.lower && f.level !== 'over' && !f.shop && f.y < 0.1 && f.width > 2.4)
     groundRelief(f,Math.max(0,parcel.solid.base),shopHeight-0.12,Math.max(1,Math.round(f.width/3.6)),b,detail);
   const {solid,source,civic,color} = parcel;
+  if (f.level === 'behind') return;
   if (parcel.kind !== undefined) {
     for (const h of houses(parcel,f)) {
       if (!f.street && serviceTone(h.kind)!==undefined) serviceRelief(kinds[h.kind]!,h.face,h.grid,b,detail,condenser);
       else kindRelief(kinds[h.kind]!,h.face,h.grid,b,detail,{condenser,balcony,sample});
     }
     b.place(f);
-    if (solid.base === 0 && !parcel.shops.length) porches(f,floorGrid(parcel,f).columns,b,detail);
+    if (solid.base === 0 && !parcel.lower) porches(f,floorGrid(parcel,f).columns,b,detail);
     return;
   }
   const {bottom,rows,columns,span,step} = floorGrid(parcel,f);
@@ -649,6 +691,17 @@ function returns(face: Face, b: Batch, detail: Detail, stock?: StockFaces) {
 }
 type Shopfront = BuildingPlacement & {shop: Shop};
 const kit = (p: BuildingPlacement): p is Shopfront => p.shop?.look !== undefined;
+const pillared = (f: Face) => f.level === 'over' && !!f.row && f.y < 0.1;
+/** Plaster and mouldings of a house, as its painted walls have them. */
+function tones(p: Parcel): [number,number] {
+  const k = (p.kind ?? -1) - 16;
+  return k < 0 ? [0xb9b2a4,0xcfc9bb] : ([[0xebe7da,0xf3f0e6],[0xead9ae,0xfbf3dc],[0xa8d3c2,0xf2f5ec],[0xe0a896,0xf8ecdf],[0xe7bb58,0xfdf3d6],[0xcfcabd,0xd9d6cb]] as const)[k]!.slice() as [number,number];
+}
+/** A hanging sign belongs on the street side of the pillars. */
+const hung = (f: Face): Shopfront => {
+  const p = f.shop as Shopfront;
+  return f.row ? {...p,x:p.x+f.s*3,z:p.z+f.c*3} : p;
+};
 type Panel = {parcel: Parcel; face: Face};
 const cellMetres = 24;
 class DetailCell {
@@ -666,13 +719,13 @@ class DetailCell {
   prepare(signs: SignFaces, stock: StockFaces, colliders: MappedCollider[], shops: ShopAnchor[]) {
     const low = new Batch();
     for (const {parcel,face} of this.panels) {
-      if (!face.shop) continue;
       const columns: BuildingCollider[] = [];
-      if (kit(face.shop)) {
+      if (pillared(face)) emitArcadeRow(face,low,2,...tones(parcel),columns);
+      if (face.shop && kit(face.shop)) {
         emitFront(face.shop,low,2,signs,stock,columns,shops);
-        bladeSign(face.shop,low,2,signs);
+        bladeSign(hung(face),low,2,signs);
         returns(face,low,2,stock);
-      } else emitArcade(face.shop,low,2,signs,columns,shops);
+      } else if (face.shop) emitArcade(face.shop,low,2,signs,columns,shops);
       for(const column of columns) {
         colliders.push({...column,id:parcel.solid.id,points:boxRing(column),base:0,mappedBase:0,
           height:shopHeight,heightSource:'estimated'});
@@ -691,9 +744,13 @@ class DetailCell {
       const batch = new Batch();
       for (const {face,parcel} of this.panels) {
         facadeDetails(parcel, face, batch, desired);
+        if (pillared(face)) {
+          emitArcadeRow(face,batch,desired,...tones(parcel));
+          if ((parcel.kind ?? 0) >= 16) emitCrown(face,batch,desired,...tones(parcel));
+        }
         if (face.shop && kit(face.shop)) {
           emitFront(face.shop,batch,desired);
-          bladeSign(face.shop,batch,desired);
+          bladeSign(hung(face),batch,desired);
           returns(face,batch,desired);
         } else if (face.shop) emitArcade(face.shop,batch,desired,undefined);
       }
@@ -753,6 +810,7 @@ class FootprintBlock extends Group {
   private readonly pool = new ComponentPool();
   private permanent: PackedPart[] = [];
   private readonly cells: DetailCell[] = [];
+  private unpave?: () => void;
   private stocked = false;
   private nearSigns?: NearSigns;
   private lastX = Infinity;
@@ -791,7 +849,7 @@ class FootprintBlock extends Group {
         if (!cell) cells.set(key,cell=new DetailCell(ix,iz));
         cell.panels.push({parcel,face});
       }
-      if (shops.length) {
+      if (parcel.lower) {
         collisionWalls(this.colliders, solid, solid.points, solid.base, shopHeight);
         collisionWalls(this.colliders, solid, roof, shopHeight, solid.height);
         envelope.walls(solid.points, solid.base, shopHeight, 0x594e47);
@@ -805,6 +863,12 @@ class FootprintBlock extends Group {
       roofPlant(parcel,roofs);
       envelope.cap(roof, parcel.deck, true, parcel.support ? 0x72777b : 0x938f88);
       envelope.cap(solid.points, solid.base, false, 0x847567);
+    }
+    const paving = parcels.flatMap(p => p.arcade?.paving ?? []);
+    if (paving.length) {
+      this.unpave = layArcades(paving.map(p => p.points));
+      const floor = pavingMesh(paving,ring => ShapeUtils.triangulateShape(ring.map(([x,z]) => new Vector2(x,z)),[]));
+      if (floor) this.add(floor);
     }
     this.permanent = roofs.pack();
     this.add(envelope.mesh());
@@ -860,6 +924,8 @@ class FootprintBlock extends Group {
   }
 
   dispose() {
+    this.unpave?.();
+    this.unpave = undefined;
     this.nearSigns?.release();
     this.nearSigns = undefined;
     this.traverse(object => {
@@ -896,6 +962,7 @@ export function plainWalls(buildings: readonly MappedBuilding[], roads: readonly
       out.envelope.wall(at(f,-f.width/2,0), at(f,f.width/2,0), 0, 3.1, 0x8f8a80);
       out.envelope.wall(at(f,-f.width/2,0), at(f,f.width/2,0), 3.1, shopHeight, [0x9b4a40,0x3f6a5e,0xc9bda4,0x3c5f7c,0xb9853f][f.seed%5]!);
     }
+    if (parcel.arcade) { out.envelope.walls(parcel.arcade.ring, 0, shopHeight, 0x594e47); out.envelope.cap(parcel.roof, shopHeight, false, 0xb8a78e); }
     out.envelope.cap(parcel.roof, solid.height, true, 0x898c8d);
     if (solid.mappedBase > 0) out.envelope.cap(parcel.roof, solid.base, false, 0x5d6265);
     each(solid.id);

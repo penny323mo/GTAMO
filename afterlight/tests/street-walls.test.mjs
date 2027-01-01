@@ -1,13 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {kinds,kindOf,kindRelief,KindSheets} from '../src/city/facade-kinds.ts'
+import {kinds,kindOf,kindRelief,KindSheets,oldKind} from '../src/city/facade-kinds.ts'
 import {Batch} from '../src/city/architecture.ts'
 import {createFootprintBlock} from '../src/city/footprint.ts'
 test('neighbouring houses never share a finish and all sixteen are in use',()=>{
  const used=new Set()
  for(let id=1;id<400;id++)for(const h of [12,30,60])for(const office of [false,true])for(let n=-6;n<6;n++){
   const k=kindOf(id,h,office,n);assert.ok(kinds[k]);used.add(k);assert.notEqual(k,kindOf(id,h,office,n+1),`${id} ${h} ${n}`);assert.equal(k,kindOf(id,h,office,n))}
- assert.equal(used.size,kinds.length);assert.equal(kinds.length,16)
+ assert.equal(used.size,16);assert.equal(kinds.length,22)
+ for(let id=1;id<400;id++)used.add(oldKind(id))
+ assert.equal(used.size,kinds.length)
 })
 test('modelled relief stays finite and thins out with distance',()=>{
  const parts={condenser:(b,x,y,z)=>b.box(x,y,z,.8,.6,.3,0xffffff),balcony:(b,x,y,z,w)=>b.box(x,y,z,w,.1,1,0xffffff),sample:(a,b,c)=>Math.abs(Math.imul(a+b*31+c*977,0x45d9f3b))}

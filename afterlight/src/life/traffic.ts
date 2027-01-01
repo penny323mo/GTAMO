@@ -1,3 +1,4 @@
+import {arcadeFloor} from '../world/arcade-floor.ts'
 import {unlike} from '../actors/cast.ts'
 import {separation} from '../sim/parking-impact.ts'
 import {partCompany} from './shoulders.ts'
@@ -737,6 +738,8 @@ function walkable(d:District,fixtures:readonly StreetObstacle[],focus:Position,a
     for(const [x,z] of b.points){x0=Math.min(x,x0);x1=Math.max(x,x1);z0=Math.min(z,z0);z1=Math.max(z,z1)}
     add(x0-.39,z0-.39,x1+.39,z1+.39,(x,z)=>{
       if(x<x0-.39 || x>x1+.39 || z<z0-.39 || z>z1+.39)return false
+      // Under a house on pillars; its own pillars and shops are among the fixtures.
+      if(arcadeFloor(x,z)!==undefined)return false
       if(contains(x,z,b.points))return true
       for(let i=0,j=b.points.length-1;i<b.points.length;j=i++)
         if(projectToSegment(x,z,b.points[j],b.points[i]).distance<.39)return true
