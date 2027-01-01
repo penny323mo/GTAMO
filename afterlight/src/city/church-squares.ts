@@ -25,7 +25,7 @@ export const seSolids:readonly Solid[]=[
   ...boxes.map(([x,z])=>box(x,z,1,1,y0+.72)),...posts.map(([x,z])=>box(x,z,.2,.2,.95)),steps(cathedral.a,cathedral.b,15,1.6,y0+.16),
 ]
 /** A royal palm: a pale ringed trunk, a green neck, and fronds that arch over. */
-function palm(kit:Furniture,x:number,z:number,h:number,turn:number){
+export function palm(kit:Furniture,x:number,z:number,h:number,turn:number){
   const s=kit.s;kit.put(x,z)
   for(let i=0;i<9;i++){const r=(k:number)=>.25-.011*k+(k>1&&k<6?.03:0);kit.ring(r(i),y0+.3+h*i/9,r(i+1),y0+.3+h*(i+1)/9,i%2?0x9b9486:0x8c8577,10)}
   kit.ring(.15,y0+.3+h,.1,y0+1.5+h,0x6f9450,8)

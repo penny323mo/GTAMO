@@ -62,7 +62,7 @@ import {hillHeight,loadHills} from './world/hills.ts'
 import {Hills} from './render/hills.ts'
 import {loadStar,type StarModel} from './roma/star-model.ts'
 import {loadBuses,type TerminusBuses} from './roma/terminus-buses.ts'
-import {Waterfront,Zone,stageOutside} from './render/zone.ts'
+import {Waterfront,Zone,standingInSquares,stageOutside} from './render/zone.ts'
 import {coversView} from './world/district.ts'
 import {StreetDrive,driveFloor} from './sim/street-drive.ts'
 import {VehicleSupport} from './sim/vehicle-support.ts'
@@ -612,7 +612,7 @@ class Game {
     const {street,roma}=this.zone
     if(this.life){
       const other=roma?.colliders??this.waterfront?.roma.parked.colliders??[]
-      const fixed=[...street.obstacles,...other,...(this.waterfront?.yards.colliders??[]),...(this.waterfront?.gates.colliders??[])]
+      const fixed=[...street.obstacles,...standingInSquares(this.zone.block?.colliders??[]),...other,...(this.waterfront?.yards.colliders??[]),...(this.waterfront?.gates.colliders??[])]
       const nearby=fixed.filter(o=>Math.abs(o.x-v.x)<235&&Math.abs(o.z-v.z)<235&&o.height!==0)
       this.life.updateDistrict(v,arrivalFixtures(this.pendingWalk,nearby))
     }

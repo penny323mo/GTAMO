@@ -1,3 +1,4 @@
+import {inSenado} from '../city/old-landmarks.ts'
 import {fronting} from '../world/fronting.ts'
 import {hillTrees} from '../world/hills.ts'
 import {freestanding,resortLots,tower} from '../world/resort-lots.ts'
@@ -342,6 +343,8 @@ export function* stageOutside(view:View,kernel:RoadKernel,materials:Surfaces,wat
     if(!attached){street.dispose();block?.dispose()}
   }
 }
+/** Walls, basins and planters of the squares laid out by hand: whoever walks goes round them. */
+export const standingInSquares=<T extends {x:number;z:number;height?:number;base?:number}>(list:readonly T[])=>list.filter(o=>(o.height??1)>.3&&(o.base??0)<2&&inSenado(o.x,o.z,1.2))
 export class Zone extends Group {
   street:Avenue
   block:ReturnType<typeof createFootprintBlock>

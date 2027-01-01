@@ -7,19 +7,19 @@ const shade=(hex:number,k:number)=>[16,8,0].reduce((n,b)=>n|Math.min(255,Math.ro
 /** Stand on the wall from a to b, looking out of it. */
 export function stand(s:Stone,a:Point,b:Point){const l=Math.hypot(b[0]-a[0],b[1]-a[1]);s.f={x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,c:(b[0]-a[0])/l,s:-(b[1]-a[1])/l};return l}
 /** A flat oval, or a band round one when r0 is over nought. */
-function oval(s:Stone,u:number,y:number,r0:number,r1:number,v:number,hex:number,tall=1,from=0,to=Math.PI*2){
+export function oval(s:Stone,u:number,y:number,r0:number,r1:number,v:number,hex:number,tall=1,from=0,to=Math.PI*2){
   const n=Math.max(8,Math.round((to-from)*4)),p=(r:number,i:number)=>{const a=from+(to-from)*i/n;return [u+r*Math.cos(a),y+r*tall*Math.sin(a),v] as const}
   for(let i=0;i<n;i++)s.face(r0?[p(r0,i),p(r1,i),p(r1,i+1),p(r0,i+1)]:[[u,y,v],p(r1,i),p(r1,i+1)],hex)
 }
 /** An arched opening: leaf, frame, and the stone round it. */
-function arch(s:Stone,u:number,y:number,w:number,h:number,hex:number,trim:number,leaves=0){
+export function arch(s:Stone,u:number,y:number,w:number,h:number,hex:number,trim:number,leaves=0){
   const r=w/2,t=y+h-r;s.quad(u-r,y,u+r,t,.05,hex);oval(s,u,t,0,r,.05,hex,1,0,Math.PI)
   for(const k of [-1,1])s.box(u+k*(r+.14),y,.28,t-y,0,.2,trim)
   oval(s,u,t,r,r+.3,.2,trim,1,0,Math.PI);oval(s,u,t,r-.02,r,.12,shade(trim,.7),1,0,Math.PI);s.box(u,y+h-.04,.34,.48,0,.28,trim)
   if(leaves){const d=shade(hex,1.35);for(let i=0;i<leaves;i++)s.quad(u-r+(i+.5)*w/leaves-.03,y+.1,u-r+(i+.5)*w/leaves+.03,t,.075,d);s.box(u,t-.05,w,.12,0,.1,d)}
 }
 /** A door or a shutter in a square frame, its slats or panels drawn in. */
-function leaf(s:Stone,u:number,y:number,w:number,h:number,hex:number,frame:number,slats:boolean){
+export function leaf(s:Stone,u:number,y:number,w:number,h:number,hex:number,frame:number,slats:boolean){
   for(const k of [-1,1])s.box(u+k*(w/2+.15),y,.3,h,0,.16,frame)
   s.box(u,y+h,w+.6,.3,0,.2,frame);s.quad(u-w/2,y,u+w/2,y+h,.03,hex);s.quad(u-.035,y,u+.035,y+h,.06,shade(hex,.5))
   const light=shade(hex,1.3),dark=shade(hex,.62)
@@ -30,22 +30,22 @@ function leaf(s:Stone,u:number,y:number,w:number,h:number,hex:number,frame:numbe
   }
 }
 /** A column half sunk in the wall, on a block and under a cap. */
-function column(s:Stone,u:number,y:number,h:number,r:number,hex:number,cap:number,block=.55){
+export function column(s:Stone,u:number,y:number,h:number,r:number,hex:number,cap:number,block=.55){
   s.box(u,y,r*2+.24,block,0,r+.16,shade(cap,.94));s.box(u,y+block,r*2+.1,.14,0,r+.08,cap)
   const n=6,t=y+h-.5,p=(i:number)=>{const a=Math.PI*i/n;return [u-r*Math.cos(a),.02+r*Math.sin(a)] as const}
   for(let i=0;i<n;i++){const [a,b]=p(i),[c,d]=p(i+1);s.face([[a,y+block,b],[c,y+block,d],[c,t,d],[a,t,b]],hex)}
   s.box(u,t,r*2+.06,.12,0,r+.06,cap);s.box(u,t+.12,r*2+.2,.2,0,r+.14,cap);s.box(u,t+.32,r*2+.34,.18,0,r+.22,cap)
 }
 /** Plaster leaves and scrolls about a middle boss. */
-function stucco(s:Stone,u:number,y:number,w:number,h:number,hex:number){
+export function stucco(s:Stone,u:number,y:number,w:number,h:number,hex:number){
   oval(s,u,y,0,h*.34,.1,hex);oval(s,u,y,0,h*.16,.13,shade(hex,.82))
   const n=Math.round(w/.3);for(let i=0;i<n;i++){const t=(i+.5)/n*2-1,x=u+t*w/2;if(Math.abs(x-u)<h*.4)continue;const lift=Math.sin(t*9)*h*.2;oval(s,x,y+lift,.05,.12,.07,hex);oval(s,x+.06,y-lift*.9,0,.075,.08,hex)}
 }
 /** A band of mouldings that steps forward over whatever stands beneath it. */
-function cornice(s:Stone,l:number,y:number,hex:number,out:readonly number[]=[]){
+export function cornice(s:Stone,l:number,y:number,hex:number,out:readonly number[]=[]){
   for(const [d,h,v] of [[0,.16,.18],[.16,.3,.1],[.46,.14,.3],[.6,.16,.44]] as const){s.box(0,y+d,l+v,h,-.02,v,d===.16?shade(hex,.95):hex);for(const u of out)s.box(u,y+d,.86,h,0,v+.24,d===.16?shade(hex,.95):hex)}
 }
-function cross(s:Stone,u:number,y:number,h:number,v:number,hex:number){s.box(u,y,.12,h,v-.06,v+.06,hex,true);s.box(u,y+h*.62,h*.55,.12,v-.06,v+.06,hex,true)}
+export function cross(s:Stone,u:number,y:number,h:number,v:number,hex:number){s.box(u,y,.12,h,v-.06,v+.06,hex,true);s.box(u,y+h*.62,h*.55,.12,v-.06,v+.06,hex,true)}
 function urn(s:Stone,u:number,y:number,hex:number){
   const f=s.f,c={...f,x:f.x+u*f.c-.1*f.s,z:f.z-u*f.s-.1*f.c};s.f=c
   const P=[[.24,0],[.24,.16],[.1,.24],[.14,.4],[.33,.72],[.34,.98],[.2,1.12],[.24,1.2],[.08,1.34],[.1,1.46],[.01,1.56]] as const

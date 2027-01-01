@@ -116,7 +116,7 @@ export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
   [427432605,{name:'大西洋銀行',wall:0xe59a86,trim:0xf0c8b4,stone:granite,front:bank,special:[{near:[-975.1,-783],front:bankCorner},{near:[-1005,-807],front:bankCorner}],tower:'bank'}],
   [192187335,{name:'港務局大樓（摩爾兵營）',wall:0xd6bd88,trim:0xefe8d4,stone:0x8b867c,eave:9.6,front:barracks}],
   [206824050,{name:'海事博物館',wall:0xd9dad4,trim:0xc4cbcc,stone:0x8f9698,eave:9,front:museum,tower:'sails'}],
-  [279952093,{name:'聖老楞佐堂',wall:0xe9d9a4,trim:0xf1ebd8,stone:0x9d978a,eave:12,front:nave,special:[{near:[-1455.8,-722.2],front:chapel}],tower:'church'}],
+  [279952093,{name:'聖老楞佐堂',wall:0xe9d9a4,trim:0xf1ebd8,stone:0x9d978a,eave:12,front:nave,special:[{near:[-1455.8,-722.2],front:bare(12)}],tower:'church'}],
   // The pink tiled school where Rua da Praia do Manduco begins, after an open photograph.
   [230863154,{name:'聖瑪沙利羅學校',wall:0xb5927f,trim:0xd9cdbb,stone:0x94705f,front:school(),special:[[-1988,-685.8],[-1953.9,-685.9]].map(near=>({near:near as Point,front:school('聖瑪沙利羅學校')}))}],
   // No photograph of the market was at hand: size and place are mapped, the front is a guess.
@@ -619,11 +619,13 @@ function waves(fine:Sheet){
   const t=new CanvasTexture(c);t.name='Calçada waves';t.wrapS=t.wrapT=RepeatWrapping;t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.minFilter=LinearMipmapLinearFilter;return t
 }
 /** Squares that are laid out by hand: nothing of the ordinary street belongs on them. */
-export function inSenado(x:number,z:number,room=0){return Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):Math.abs(x+905)<24&&Math.abs(z+896)<22?within(seSquare,x,z,room):within(senado.ring,x,z,room)||Math.abs(x+944)<24&&Math.abs(z+990)<26&&within(dominicSquare,x,z,room)}
+export function inSenado(x:number,z:number,room=0){return Math.abs(x+1457)<32&&Math.abs(z+726)<30?within(laurenceYard,x,z,room):Math.abs(x+1252)<46&&Math.abs(z+856)<22?within(agostinho,x,z,room):Math.abs(x+1710)<40&&Math.abs(z+583)<40?within(lilau,x,z,room):Math.abs(x+1420)<60&&Math.abs(z+1090)<60?within(ponte,x,z,room):Math.abs(x+905)<24&&Math.abs(z+896)<22?within(seSquare,x,z,room):within(senado.ring,x,z,room)||Math.abs(x+944)<24&&Math.abs(z+990)<26&&within(dominicSquare,x,z,room)}
 /** Before St Dominic's, where the waves of Senado Square run on between the shops. */
 export const dominicSquare:readonly Point[]=[[-956.5,-1008.6],[-951,-1012.4],[-948.9,-1011.4],[-929.2,-1008.2],[-925.6,-1007.8],[-925.4,-999.1],[-930.9,-999.8],[-932.9,-985.4],[-943,-979.2],[-953.5,-973.5],[-962.4,-966.6],[-964.5,-975],[-949.6,-986.2],[-956.2,-1005.4]]
 /** Largo da Sé, inside the two lanes that turn round it. */
 export const seSquare:readonly Point[]=[[-926.4,-912.2],[-900.3,-915.7],[-893.9,-915.2],[-893.1,-901.3],[-886,-899.8],[-886,-895.2],[-889.9,-894],[-893,-891.2],[-894.9,-887.6],[-896.1,-883.6],[-898,-881.9],[-904.3,-880.5],[-919.9,-877],[-921.2,-877],[-924.9,-893],[-926.4,-900.8]]
+/** The walled garden of St Lawrence's, round three sides of the church. */
+export const laurenceYard:readonly Point[]=[[-1482.5,-747],[-1480.8,-735],[-1475.2,-708],[-1472,-704.6],[-1434.2,-713.4],[-1432,-727],[-1442.4,-727.9],[-1444.6,-728.3],[-1445.9,-720.5],[-1465.8,-723.9],[-1464.5,-731.5],[-1467.7,-732.1],[-1465.1,-748.1],[-1466,-748.5]]
 /** Largo de Santo Agostinho between the turning road and the church. */
 export const agostinho:readonly Point[]=[[-1230.3,-868.3],[-1231.2,-868.4],[-1256.6,-862.4],[-1258.8,-861.3],[-1260.3,-859.5],[-1261,-857.4],[-1261,-855.4],[-1260.4,-853.6],[-1253.6,-844.6],[-1252.9,-844.3]]
 /** The green wall of the seminary: its opening is `half` wide to either side of `at`. */
