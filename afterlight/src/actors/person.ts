@@ -559,7 +559,10 @@ export function createPerson(options: PersonOptions = {}) {
         // The recorded people have fuller heads than the drawn one it was made for.
         if (outfit) { helmet.scale.setScalar(1.13); helmet.position.z -= .012 }
         helmet.castShadow = true
+        helmet.userData.solid = hero
       }
+      // The mask arrives with the recorded bodies, maybe after the first rider.
+      if (helmet && riding && stage.clear && !gear!.material.userData.clears) { gear!.material.userData.clears = true; stage.clear(gear!.material as MeshStandardMaterial) }
       if (helmet && riding && !helmet.parent) rig.head.add(helmet)
       if (helmet && !riding && helmet.parent) helmet.removeFromParent()
     },

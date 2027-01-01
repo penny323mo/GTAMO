@@ -34,6 +34,7 @@ import {carvalhoArm,meetingStreets,streetsAround,streetJoints,roundJoint,forkSpa
 import {Streetscape} from '../city/streetscape.ts'
 import {kerbPattern,things,type Thing,KerbFittings} from '../city/street-things.ts'
 import {goodsOut} from '../city/shop-goods-out.ts'
+import {wideWalks} from '../city/wide-walks.ts'
 import type {ShopAnchor} from '../city/shop-signs.ts'
 import {squares} from '../city/squares.ts'
 import {serviceBays} from '../city/footprint.ts'
@@ -435,7 +436,11 @@ export class Avenue extends Group {
     const near=(x:number,z:number)=>x>box.x0&&x<box.x1&&z>box.z0&&z<box.z1
     // Only plain ground at street level: decks, steps and gardens have their own things.
     const flat=(x:number,z:number)=>!this.francisco?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02)
-    for(const item of squares(d,near,flat,-.162,box))this.dressing.thing(item)
+    const laid=squares(d,near,flat,-.162,box)
+    for(const item of laid)this.dressing.thing(item)
+    const wide=wideWalks(d,near,flat,[...laid,...this.obstacles])
+    for(const item of wide.things)this.dressing.thing(item)
+    for(const m of wide.marks)this.wear.mark(m,()=>.008)
   }
   /** Railings where the ground runs out. Without them the lake is an invisible wall. */
   private shore(){

@@ -807,6 +807,27 @@ function slanted(x:number,z:number,ux:number,uz:number,side:number,steps:number,
   }
   return line
 }
+/** On a pavement too deep for one line of walkers, most people keep to the shop
+ * fronts. x,z is the kerb; the way runs beside the wall, the furniture between. */
+export function frontWalk(x:number,z:number,ux:number,uz:number,side:number,length:number,clear:(x:number,z:number)=>boolean,housed:(x:number,z:number)=>boolean){
+  const nx=uz*side,nz=-ux*side
+  for(const at of [.5,.3,.7]){
+    let wall=0
+    for(let o=2;o<17&&!wall;o+=.5)if(housed(x+ux*length*at+nx*o,z+uz*length*at+nz*o))wall=o
+    if(wall<7.4)continue
+    for(const back of [1.9,2.5,3.1]){
+      const o=wall-back,px=x+nx*o,pz=z+nz*o,steps=Math.floor(length*2)
+      let start=0,lo=0,hi=0
+      for(let k=0;k<=steps;k++){
+        if(!clear(px+ux*k*.5,pz+uz*k*.5))start=k+1
+        else if(k-start>hi-lo){lo=start;hi=k}
+      }
+      if(hi-lo<24)continue
+      const room=(way:number)=>[1.04,.75,.5].find(w=>{for(let k=lo;k<=hi;k+=2)if(!clear(px+ux*k*.5+uz*way*w,pz+uz*k*.5-ux*way*w))return false;return true})??0
+      return {x:px+ux*lo*.5,z:pz+uz*lo*.5,ux,uz,length:(hi-lo)*.5,min:-room(-1),max:room(1)}
+    }
+  }
+}
 function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Position,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean,prior?:Resident,keep?:(clear:(x:number,z:number)=>boolean)=>void,peopled=false) {
   const local=d.roads.some(r=>r.id===roma)
   // Older views supply only generic avenue obstacles. Recover the small
@@ -824,6 +845,9 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
   const clear=walkable(d,fixtures,focus,alt), routes:WalkPlan[]=[]
   keep?.(clear)
   const crossingIds=new Map(d.crossings.map(c=>[c.id,c]))
+  const homes=peopled?d.buildings.filter(b=>b.points.some(p=>Math.hypot(p[0]-focus.x,p[1]-focus.z)<190)).map(b=>{const xs=b.points.map(p=>p[0]),zs=b.points.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs)
+    return (x:number,z:number)=>x>x0&&x<x1&&z>z0&&z<z1&&contains(x,z,b.points)}):[]
+  const housed=(x:number,z:number)=>homes.some(t=>t(x,z))
   const found=new Set<number>()
   const ranking=(x:number,z:number)=>Math.hypot(x-focus.x,z-focus.z)
   if(cidade){
@@ -875,8 +899,18 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
         min:drift(-.39),max:drift(.39),score:gap<15?gap-30:gap+3,roma:true})
     }
   }
+  /** Houses close behind, and no mapped footpath already doing the same. */
+  const beside=(x:number,z:number,nx:number,nz:number)=>{
+    let wall=false
+    for(let o=.5;o<15&&!wall;o+=.5)wall=housed(x+nx*o,z+nz*o)
+    return wall&&!tracks.some(([a,b])=>projectToSegment(x,z,a,b).distance<2.5)
+  }
+  const tracks=peopled?d.paths.flatMap(p=>p.points.slice(1).map((b,i)=>[p.points[i]!,b] as const)).filter(([a,b])=>projectToSegment(focus.x,focus.z,a,b).distance<190):[]
   function segments(r:Road,side:number) {
-    if(r.bridge || r.tunnel || r.layer!==0 || ['no','private','use_sidepath'].includes(r.foot) ||
+    // The map's "no walking" is about the carriageway. Where houses line such a
+    // street its pavements are walked like any other.
+    const lined=peopled&&side!==0&&['no','use_sidepath'].includes(r.foot)&&['residential','unclassified','tertiary','secondary','primary'].includes(r.kind)
+    if(r.bridge || r.tunnel || r.layer!==0 || !lined&&['no','private','use_sidepath'].includes(r.foot) ||
       ['no','private','permit','agricultural'].includes(r.access) ||
       ['construction','proposed','trunk','motorway','steps','cycleway','busway'].includes(r.kind))return
     const west=side!==0&&mappedWest(r)
@@ -885,7 +919,7 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
       const a=r.points[i-1],b=r.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1])
       if(len<.01 || projectToSegment(focus.x,focus.z,a,b).distance>180)continue
       const ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len
-      const marker=side>0?crossingIds.get(r.nodes[i-1]):undefined
+      const marker=side>0&&!lined?crossingIds.get(r.nodes[i-1]):undefined
       if(marker && !found.has(marker.id) && r.width<=11.5) {
         const h=west?Math.max(3.89,westEdge(a[0],'south')+1.56):r.width/2+1.53
         const length=west?h+westEdge(a[0],'north')+1.67:h*2
@@ -935,8 +969,13 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
           const line=slanted(x0-uz*side*1.91,z0+ux*side*1.91,ux,uz,side,steps,clear)
           if(line&&line.hi-line.lo>Math.max(13,hi-lo+8)){from=line;lo=line.lo;hi=line.hi}
         }
+        if(peopled&&side&&mid<100){
+          const front=frontWalk(x0-ux*1.16-uz*side*1.91,z0-uz*1.16+ux*side*1.91,ux,uz,side,span,clear,housed)
+          if(front)routes.push({id:hash(id,71),kind:'walk',...front,score:mid+2+(id%89)/10})
+        }
         if(hi-lo<14)continue
         const {x,z}=from,vx=from.ux,vz=from.uz
+        if(lined&&!beside(x+vx*(lo+hi)*.25,z+vz*(lo+hi)*.25,uz*side,-ux*side))continue
         const safe=(bias:number)=>{
           for(let k=lo;k<=hi;k+=2)if(!clear(x+vx*k*.5+vz*bias,z+vz*k*.5-vx*bias))return false
           return true

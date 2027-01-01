@@ -10,7 +10,7 @@ export const cells={
   round:[400,0,128,128],cover:[400,132,128,96],grate:[400,232,128,64],
   patch0:[532,0,160,256],patch1:[696,0,160,256],patch2:[860,0,160,256],
   crack0:[532,260,160,250],crack1:[696,260,160,250],gutter:[860,260,64,250],
-  bus:[0,520,256,440],
+  bus:[0,520,256,440],tray:[400,300,128,128],stain:[860,520,160,210],gum:[860,736,160,210],
   ahead:[272,520,100,440],left:[380,520,150,440],right:[540,520,150,440],zigzag:[700,520,150,440],
 } as const
 export type Cell=keyof typeof cells
@@ -181,6 +181,21 @@ function paint(){
   area('grate',(w,h)=>{
     c.fillStyle='#5e5a54';c.fillRect(1,1,w-2,h-2);c.fillStyle='#0c0c0b';c.fillRect(7,7,w-14,h-14)
     c.fillStyle='#6d6861';for(let x=14;x<w-10;x+=12)c.fillRect(x,6,5,h-12);c.fillRect(7,h/2-3,w-14,5)
+  })
+  // A steel tray filled with the paving around it: only the rim and two lifting keys show.
+  area('tray',(w,h)=>{
+    c.fillStyle='rgba(30,30,30,.16)';c.fillRect(4,4,w-8,h-8)
+    c.strokeStyle='rgba(22,22,21,.85)';c.lineWidth=7;c.strokeRect(7,7,w-14,h-14);c.strokeStyle='#8d8b85';c.lineWidth=3;c.strokeRect(7,7,w-14,h-14)
+    for(const x of [.28,.72]){c.fillStyle='#8d8b85';c.fillRect(w*x-7,h/2-5,14,10);c.fillStyle='#191918';c.fillRect(w*x-4,h/2-2,8,4)}
+  })
+  // Something spilt and walked through, darkest where it dried last.
+  area('stain',(w,h)=>{
+    for(let i=0;i<26;i++)blot(w*(.5+(r()-.5)*.42),h*(.5+(r()-.5)*.5),9+r()*24,'30,24,19',.09+r()*.13)
+    for(let i=0;i<40;i++)blot(w*(.14+r()*.72),h*(.1+r()*.8),1.5+r()*3.5,'24,20,16',.35+r()*.3)
+  })
+  // Chewing gum trodden flat, black with age, some still pale.
+  area('gum',(w,h)=>{
+    for(let i=0;i<34;i++){c.fillStyle=i%5?`rgba(38,36,34,${.3+r()*.35})`:`rgba(206,200,190,${.25+r()*.25})`;c.beginPath();c.ellipse(8+r()*(w-16),8+r()*(h-16),1.1+r()*1.7,.9+r()*1.3,r()*3,0,7);c.fill()}
   })
   area('bus',(w,h)=>{
     c.fillStyle='#d9aa35';c.textAlign='center';c.textBaseline='middle';c.font='900 100px Arial, sans-serif'

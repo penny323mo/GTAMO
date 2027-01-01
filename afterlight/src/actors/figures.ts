@@ -115,7 +115,7 @@ class Library{
     material.emissive.set(0xc9d2f0);material.emissiveMap=map;material.emissiveIntensity=this.lift
     if(this.nodes){clearLens(material,this.nodes);if(!shell.userData.clears){shell.userData.clears=true;clearLens(shell,this.nodes)}}
     if(this.nodes&&this.glow&&dyeFor(id,1))dyeNodes(material,this.nodes,this.glow)
-    if(this.nodes)clothNodes(material,this.nodes)
+    if(this.nodes){const t=this.nodes;clothNodes(material,t);stage.clear??=m=>{clearLens(m,t);m.needsUpdate=true}}
     const made={id,sex:meta.sex??(id.includes('female')?'f' as const:'m' as const),bones:meta.bones,height:meta.height,levels,material,fit:measure(arrays.position,meta.height),looks:new Map<number,MeshStandardMaterial>()}
     if(this.disposed)throw Error('Figures were released')
     this.ready.set(id,made)
