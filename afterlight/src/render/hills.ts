@@ -131,10 +131,12 @@ export class Hills extends Group{
     bush.count=u;rock.count=v;send([bush,rock])
   }
   /** Footpaths over the hills: a concrete walk with a low kerb each side. */
-  trails(paths:readonly {points:readonly Point[]}[]){
+  trails(paths:readonly {id?:number;points:readonly Point[]}[]){
     this.walk?.removeFromParent();this.walk?.geometry.dispose();this.walk=undefined
     const at:number[]=[],tint:number[]=[],index:number[]=[],bands=[[-.95,-.15,.12],[-.95,.1,.15],[-.8,.1,.15],[-.8,.04,.185],[0,.04,.2],[.8,.04,.185],[.8,.1,.15],[.95,.1,.15],[.95,-.15,.12]] as const
     for(const p of paths){
+      // Steps of ours lie there already, up to the fort on Mong Ha hill.
+      if(p.id===815608030)continue
       let open=false
       for(let i=1;i<p.points.length;i++){
         const [a,b]=p.points[i-1]!,[c,d]=p.points[i]!,l=Math.hypot(c-a,d-b)||1,n=Math.max(1,Math.ceil(l/1.5)),side=(u:Point,v:Point):Point=>{const m=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return [-(v[1]-u[1])/m,(v[0]-u[0])/m]},here=side(p.points[i-1]!,p.points[i]!)

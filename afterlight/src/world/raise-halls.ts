@@ -32,6 +32,8 @@ export function raiseHalls(data:{roads:readonly Road[];buildings:Building[]}){
     if(b.id===173864406)b.points=[[-4.4,-.5],[-4.4,.5],[-3.4,.5],[-3.4,-.5]].map(([u,v])=>[788.63+u!*.715-v!*.7,-2860.25+u!*.7+v!*.715] as Point)
     // The porches on the corners of the Red Market.
     if(b.id===306158878)b.points=[[-40.28,-1943.74],[-37.8,-1949.85],[-46.74,-1967.65],[-53.74,-1970.59],[-100.12,-1955.74],[-102.66,-1949.73],[-93.15,-1930.59],[-86.21,-1927.75]]
+    // The fort on Mong Ha hill is built by hand: kept is a pier under its terrace.
+    if(b.id===347579898)b.points=[[311,-2110],[311,-2109],[312,-2109],[312,-2110]]
     // The gatehouse of Kun Iam Tong is walked through: kept is a pier inside its left wing.
     if(b.id===895766783)b.points=[[-4.6,21],[-4.6,24],[-3.6,24],[-3.6,21]].map(([u,v])=>[405.5+u!*.3846-v!*.9231,-1627+u!*.9231+v!*.3846] as Point)
     if(b.id===192183185)b.points=[[-10.6,-1.5],[-10.6,-.8],[-9.4,-.8],[-9.4,-1.5]].map(([u,v])=>[-778+u!*.9285-v!*.3714,-1286+u!*.3714+v!*.9285] as Point)

@@ -38,7 +38,7 @@ for(const p of city.water){fill(p.points,1);line(p.points,2,true)}
 const inside=(x,z,p)=>{let a=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if(p[i][1]>z!==p[j][1]>z&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])a=!a;return a}
 // On the ridge itself the tanks and pavilions are mapped with the height of their tops over the sea:
 // the ground goes up to them instead of staying down for them. At the foot of it houses keep their room.
-const ridge=city.parks.find(p=>p.id===170004499).points,upon=p=>{const n=p.points.length,x=p.points.reduce((a,q)=>a+q[0],0)/n,z=p.points.reduce((a,q)=>a+q[1],0)/n;return z<-800&&inside(x,z,ridge)}
+const ridges=[170004499,192194480].map(id=>city.parks.find(p=>p.id===id).points),onRidge=(x,z)=>ridges.some(p=>inside(x,z,p)),upon=p=>{const n=p.points.length,x=p.points.reduce((a,q)=>a+q[0],0)/n,z=p.points.reduce((a,q)=>a+q[1],0)/n;return z<-800&&onRidge(x,z)}
 for(const p of city.buildings)if(!upon(p)){fill(p.points,1);line(p.points,1,true)}
 for(const r of city.roads)if(!r.tunnel)line(r.points,r.width/2+1)
 // Nor may it close the open ramp that leads down into a tunnel.
@@ -54,7 +54,7 @@ for(const p of city.parks)if(p.id===206824413)fill(p.points,1)
 const d=new Float32Array(NX*NZ);for(let i=0;i<d.length;i++)d[i]=flat[i]?0:1e6
 const q=Math.SQRT2;for(const s of [1,-1])for(let j0=0;j0<NZ;j0++)for(let i0=0;i0<NX;i0++){const j=s>0?j0:NZ-1-j0,i=s>0?i0:NX-1-i0,k=j*NX+i;let m=d[k];if(!m)continue
   for(const [a,c,w] of [[-s,0,1],[0,-s,1],[-s,-s,q],[s,-s,q]]){const u=i+a,v=j+c;if(u>=0&&v>=0&&u<NX&&v<NZ)m=Math.min(m,d[v*NX+u]+w)}d[k]=m}
-const steep=new Uint8Array(nx*nz);for(let j=280;j<370;j++)for(let i=640;i<740;i++)steep[j*nx+i]=inside(x0+i*step,z0+j*step,ridge)?1:0
+const steep=new Uint8Array(nx*nz);for(let j=150;j<370;j++)for(let i=640;i<740;i++)steep[j*nx+i]=onRidge(x0+i*step,z0+j*step)?1:0
 const slope=.62,clear=step*q+3,h=new Float32Array(nx*nz)
 for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const m=d[j*f*NX+i*f]*g-clear;if(m>0){const X=x0+i*step,Z=z0+j*step,y=height(X,Z),c=(steep[j*nx+i]?1.35:slope)*m;if(y>0)h[j*nx+i]=y*c/Math.pow(y**4+c**4,.25)}}
 // One pass of smoothing that never lifts a node that has to stay down.

@@ -24,8 +24,8 @@ test('the two hills of Taipa and the ridge of Coloane stand over the town',()=>{
 })
 test('no street or house is buried',()=>{
   for(const r of city.roads)if(!r.tunnel)for(const [x,z] of r.points)assert.ok(hillHeight(x,z)<.05,`road ${r.id}`)
-  // The tanks and pavilions on top of Guia stand in its ground, their tops mapped over the sea.
-  const ridge=city.parks.find(p=>p.id===170004499).points,upon=b=>b.points.reduce((a,q)=>a+q[1],0)/b.points.length<-800&&contains(b.points.reduce((a,q)=>a+q[0],0)/b.points.length,b.points.reduce((a,q)=>a+q[1],0)/b.points.length,ridge)
+  // The tanks and pavilions on top of Guia, and the college on Mong Ha hill, stand in its ground, their tops mapped over the sea.
+  const ridges=[170004499,192194480].map(id=>city.parks.find(p=>p.id===id).points),upon=b=>b.points.reduce((a,q)=>a+q[1],0)/b.points.length<-800&&ridges.some(ridge=>contains(b.points.reduce((a,q)=>a+q[0],0)/b.points.length,b.points.reduce((a,q)=>a+q[1],0)/b.points.length,ridge))
   for(const b of city.buildings)if(!upon(b))for(const [x,z] of b.points)assert.ok(hillHeight(x,z)<.05,`house ${b.id}`)
   assert.ok(city.buildings.filter(upon).length<40)
 })

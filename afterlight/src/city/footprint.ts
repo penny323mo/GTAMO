@@ -31,6 +31,7 @@ import {borderGate} from './border-gate.ts';
 import {babylonFront,boulevardSails,dutchRow,harbourFronts,romanArena,venetianTower} from './fishermans-wharf.ts';
 import {monteFort} from './monte-fort.ts';
 import {kunIam, linFung} from './temples.ts';
+import {mongHa} from './mong-ha.ts';
 import {largoDeSaoPaulo} from './sao-paulo.ts';
 import {pracaDeCamoes} from './camoes.ts';
 import {tradingLanes} from '../world/fronting.ts';
@@ -1009,7 +1010,7 @@ class FootprintBlock extends Group {
       for (const [x,z] of carmo.pots) { const b = {x,z,width:1,depth:1,yaw:0,kind:'column' as const,seed:0}; this.colliders.push({...b,id:carmo.key,points:boxRing(b),base:0,mappedBase:0,height:.7,heightSource:'estimated'}); }
       yield;
     }
-    for (const [id,lay] of [[192573688,largoDeSaoDomingos],[330368426,largoDaSe],[279952093,largoDeSaoLourenco],[319660137,largoDeSantoAntonio],[543839830,pracaDeCamoes],[192183185,largoDeSaoPaulo],[46510080,monteFort],[241618691,linFung],[1111251972,kunIam],[306158878,redMarket],[173864406,borderGate],[192180012,romanArena],[192179932,dutchRow],[192179965,babylonFront],[192180007,venetianTower],[327578499,harbourFronts],[1194065806,()=>boulevardSails((x,z)=>!this.solids.some(s=>s.id!==1194065806&&!open.has(s.id)&&nearRing(x,z,s.points as [number,number][])))]] as const) if (varied && this.solids.some(s => s.id === id)) {
+    for (const [id,lay] of [[192573688,largoDeSaoDomingos],[330368426,largoDaSe],[279952093,largoDeSaoLourenco],[319660137,largoDeSantoAntonio],[543839830,pracaDeCamoes],[192183185,largoDeSaoPaulo],[46510080,monteFort],[241618691,linFung],[1111251972,kunIam],[347579898,mongHa],[306158878,redMarket],[173864406,borderGate],[192180012,romanArena],[192179932,dutchRow],[192179965,babylonFront],[192180007,venetianTower],[327578499,harbourFronts],[1194065806,()=>boulevardSails((x,z)=>!this.solids.some(s=>s.id!==1194065806&&!open.has(s.id)&&nearRing(x,z,s.points as [number,number][])))]] as const) if (varied && this.solids.some(s => s.id === id)) {
       const square = lay(), own = {kind:'column' as const,seed:0,id:id+1e9,mappedBase:0,heightSource:'estimated' as const};
       this.add(square.group); this.ours.push(square.dispose);
       for (const b of square.solids) this.colliders.push({...own,...b,points:boxRing({...own,...b})});

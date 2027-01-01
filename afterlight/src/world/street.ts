@@ -120,7 +120,8 @@ export function surface(d:Pick<District,'roads'|'water'|'land'>&Partial<Pick<Dis
   const deck=xianDeck(x,z)??plazaDeck(x,z)??coastSurface(x,z)??guiaGround(x,z)??lisboaApron(x,z)
   if(deck!==undefined)return {kind:'land',y:deck}
   const hill=hillHeight(x,z)
-  if(hill>0)return {kind:'land',y:hill}
+  // Steps and terraces of ours on a hill carry whoever is not far below them.
+  if(hill>0){const laid=arcadeFloor(x,z);return {kind:'land',y:laid!==undefined&&laid>hill-.3&&laid<y+1.2?laid:hill}}
   if(inBasin(x,z))return {kind:'sea',y:-.18}
   // The mapped shoreline is older than the gardens laid out on newer ground
   // beyond it. Lawn that is drawn must also carry a car.
