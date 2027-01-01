@@ -106,3 +106,17 @@ export function dyeCloth(m:MeshStandardMaterial,{top,bottom}:Paint){
       .replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=dyed(texture2D(emissiveMap,vEmissiveMapUv).rgb);')
   }
 }
+/** Skin has a little shine and cloth has none, but a soft edge where its fuzz
+ * catches the light and a darker line down every fold. One roughness for the two
+ * is what makes a passer-by look like a plastic figure. */
+export function clothNodes(m:MeshStandardMaterial,t:Nodes){
+  const own=m as MeshStandardMaterial&{colorNode?:ReturnType<Nodes['vec4']>}
+  const s=t.texture(m.map!),c=own.colorNode??s
+  const skin=t.smoothstep(.36,.48,s.r.sub(s.b).div(t.max(s.r,.001))).mul(t.smoothstep(.09,.2,s.r))
+  const fold=t.texture(m.normalMap!).xyz.mul(2).sub(1),sunk=t.smoothstep(.02,.5,t.length(fold.xy))
+  const facing=t.normalView.dot(t.positionViewDirection).clamp(0,1),edge=facing.oneMinus().pow(3)
+  const cloth=skin.oneMinus()
+  const rgb=c.rgb.mul(sunk.mul(cloth).mul(.34).oneMinus()).mul(edge.mul(cloth).mul(.7).add(1)).add(edge.mul(cloth).mul(.035))
+  Object.assign(m,{colorNode:t.vec4(rgb,s.a),roughnessNode:t.mix(t.float(.94),t.float(.56),skin)})
+  m.normalScale.setScalar(1.45)
+}

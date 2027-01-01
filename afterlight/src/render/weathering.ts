@@ -44,3 +44,35 @@ export function weather<M extends MeshStandardMaterial>(m:M,amount=1,foot=1):M{
   Object.assign(m,{colorNode:t.materialColor.mul(shade),roughnessNode:t.min(1,t.materialRoughness.add(dirt.mul(.3)))})
   return m
 }
+const chips=256
+/** Crushed stone rolled into tar. Every chip has its own grey, a dark gap round
+ * it and, now and then, a pale face. Red: brightness, .5 for the middle. */
+export function aggregateSheet(){
+  const n=46,cell=chips/n,data=new Uint8Array(chips*chips*4);let k=97;const r=()=>(k=k*16807%2147483647)/2147483647
+  const stones=Array.from({length:n*n},()=>({x:r()*.8+.1,y:r()*.8+.1,tone:r(),size:.55+r()*.45}))
+  for(let j=0;j<chips;j++)for(let i=0;i<chips;i++){
+    const x=i/cell,y=j/cell,a=Math.floor(x),b=Math.floor(y);let best=9,next=9,stone=stones[0]!
+    for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){
+      const o=stones[((b+q+n)%n)*n+(a+p+n)%n]!,d=Math.hypot(a+p+o.x-x,b+q+o.y-y)/o.size
+      if(d<best){next=best;best=d;stone=o}else if(d<next)next=d
+    }
+    const gap=Math.max(0,1-(next-best)/.28),face=stone.tone>.93?.34:(stone.tone-.46)*.44
+    data.set([255*Math.max(0,Math.min(1,.55+face-gap*.36)),0,0,255],(j*chips+i)*4)
+  }
+  const t=new DataTexture(data,chips,chips);t.wrapS=t.wrapT=RepeatWrapping;t.magFilter=LinearFilter;t.minFilter=LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8
+  t.name='city aggregate';t.needsUpdate=true;return t
+}
+let stones:DataTexture|undefined
+/** A road up close is stones, and from afar it is the many shades it was laid and relaid in. */
+export function rolled<M extends MeshStandardMaterial>(m:M):M{
+  const t=nodesOf()
+  if(!t||typeof document==='undefined')return m
+  sheet??=weatherSheet();stones??=aggregateSheet()
+  const p=t.positionWorld.xz,turned=t.vec2(p.x.mul(.8).sub(p.y.mul(.6)),p.x.mul(.6).add(p.y.mul(.8)))
+  const fine=t.texture(stones,p.mul(1/.62)).r,coarse=t.texture(stones,turned.mul(1/.97)).r
+  const grain=fine.mul(.55).add(coarse.mul(.45)).sub(.5)
+  const broad=t.texture(sheet,turned.mul(1/31)).r,near=t.texture(sheet,p.mul(1/5.3)).r
+  const shade=grain.mul(1.5).add(1).mul(t.mix(t.float(.84),t.float(1.16),t.smoothstep(.3,.7,broad))).mul(t.mix(t.float(.93),t.float(1.07),near))
+  Object.assign(m,{colorNode:t.materialColor.mul(shade)})
+  return m
+}

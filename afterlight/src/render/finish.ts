@@ -69,14 +69,14 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
     // Paint and signs keep their colour; sky blue and leaf green are what
     // turn a street into a toy. After dark the neon stays rich and cool.
     const l=luminance(out),curve=out.mul(out).mul(float(3).sub(out.mul(2)))
-    const deep=mix(out,curve,smoothstep(.04,.42,l).mul(mood.mul(.1).add(.24)))
+    const deep=mix(out,curve,smoothstep(.04,.42,l).mul(mood.mul(.02).add(.32)))
     const day=float(1).sub(mood)
     const blue=smoothstep(.02,.3,deep.b.sub(deep.r)),green=smoothstep(.02,.22,deep.g.sub(max(deep.r,deep.b)))
     const keep=float(1.0).sub(blue.mul(.24)).sub(green.mul(.24))
     const rich=mix(vec3(luminance(deep)),deep,mix(keep,float(1.08),mood))
     // Shade in these streets is lit by warm walls, not by blue sky. Rain takes that away.
-    const tone=mix(mix(mix(vec3(1.52,1.31,1.09),vec3(.98,1.01,1.04),damp),vec3(.965,.99,1.05),mood),mix(mix(vec3(1.12,1.035,.92),vec3(.93,.96,.985),damp),vec3(1.03,1.004,.965),mood),smoothstep(.12,.72,l))
-    const lift=vec3(.022,.019,.015).mul(day).mul(float(1).sub(smoothstep(0,.5,l)))
+    const tone=mix(mix(mix(vec3(1.4,1.215,1.18),vec3(.98,1.01,1.04),damp),vec3(.965,.99,1.05),mood),mix(mix(vec3(1.045,.995,.945),vec3(.93,.96,.985),damp),vec3(1.03,1.004,.965),mood),smoothstep(.12,.72,l))
+    const lift=vec3(.012,.0115,.012).mul(day).mul(float(1).sub(smoothstep(0,.5,l)))
     const edge=screenUV.sub(.5).length()
     pipeline=new RenderPipeline(renderer)
     pipeline.outputColorTransform=false

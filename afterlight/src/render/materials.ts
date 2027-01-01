@@ -3,6 +3,7 @@ import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {greyPavers} from '../roma/paving.ts'
 import {lawnTile} from '../roma/plaza-stone.ts'
 import type {Display} from './engine.ts'
+import {rolled} from './weathering.ts'
 
 interface Finish {color:Texture;normal:Texture;arm:Texture}
 export type Surfaces={grass?:Texture;/** City pavements. */pavers?:Finish;road:Finish;slab:Finish;/** Plain concrete, only for a view without the city's own pavers. */walk?:Finish;dispose:()=>void}
@@ -62,12 +63,12 @@ function stone(f:Finish,scale:number){
     roughnessMap:f.arm,aoMap:f.arm,aoMapIntensity:.88,roughness:.96,metalness:0,side:DoubleSide})
 }
 /** Sun-bleached asphalt: a neutral middle grey, as in daylight photographs of these streets. */
-export const bleached=[2.45,3.05,3.6] as const
+export const bleached=[2.36,3.2,3.5] as const
 export function asphaltMaterial(f:Finish){
   const m=stone(f,.56)
   m.color.setRGB(.53,.65,.78)
   m.name='Basalt aggregate'
-  return m
+  return rolled(m)
 }
 export function pavementMaterial(f:Finish){
   const m=stone(f,.48)

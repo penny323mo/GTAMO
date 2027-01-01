@@ -4,7 +4,7 @@ import {Bone,BufferAttribute,BufferGeometry,Group,Matrix4,MeshStandardMaterial,N
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {unpack} from './figure-pack.ts'
 import {Bags,bagOf,measure,type Carrier,type Fit} from './bags.ts'
-import {dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf} from './dye.ts'
+import {clothNodes,dyeCloth,dyeFor,dyeNodes,garments,lookOf,paintOf} from './dye.ts'
 import {stage,stanceKey} from './figure-stage.ts'
 import {FigureAction,type ActionInput} from './figure-action.ts'
 import {FigureGait,PoseFade,readMotions,type MotionSet} from './figure-gait.ts'
@@ -115,6 +115,7 @@ class Library{
     material.emissive.set(0xc9d2f0);material.emissiveMap=map;material.emissiveIntensity=this.lift
     if(this.nodes){clearLens(material,this.nodes);if(!shell.userData.clears){shell.userData.clears=true;clearLens(shell,this.nodes)}}
     if(this.nodes&&this.glow&&dyeFor(id,1))dyeNodes(material,this.nodes,this.glow)
+    if(this.nodes)clothNodes(material,this.nodes)
     const made={id,sex:meta.sex??(id.includes('female')?'f' as const:'m' as const),bones:meta.bones,height:meta.height,levels,material,fit:measure(arrays.position,meta.height),looks:new Map<number,MeshStandardMaterial>()}
     if(this.disposed)throw Error('Figures were released')
     this.ready.set(id,made)
@@ -179,6 +180,28 @@ export type Figure=ReturnType<typeof buildFigure>
 export function writeGait(figure:Figure,gait:FigureGait,scale=figure.hip/gait.stature){
   figure.bones[0].position.copy(gait.hips).multiplyScalar(scale)
   for(let i=0;i<gait.rotation.length;i++)figure.bones[i].quaternion.copy(figure.into[i]).multiply(gait.rotation[i]).multiply(figure.out[i])
+}
+
+const turned=new Quaternion(),spot=new Vector3(),corner=new Vector3()
+/** How far the lowest edge of either shoe is above the floor, in the space of the figure. */
+export function soleGap(f:Figure){
+  const named=(n:string)=>f.rest.findIndex(b=>b[0]===n)
+  let low=Infinity
+  for(const side of ['Left','Right']){
+    turned.copy(f.bones[0].quaternion);spot.copy(f.bones[0].position)
+    for(const part of ['UpLeg','Leg','Foot','ToeBase']){
+      const i=named(side+part),b=f.bones[i]
+      spot.add(corner.copy(b.position).applyQuaternion(turned));turned.multiply(b.quaternion)
+      if(part==='Foot'||part==='ToeBase')for(const z of part==='Foot'?[-.06]:[.02,.07])
+        low=Math.min(low,spot.y+corner.set(0,-f.at[i].y,z).applyQuaternion(turned).y)
+    }
+  }
+  return low
+}
+/** A way of standing was recorded from somebody of another build, whose knees
+ * were a little less straight. Worn as it is, the shoes hang over the paving. */
+export function settleStance(f:Figure){
+  f.bones[0].position.y-=Math.max(-.12,Math.min(.16,soleGap(f)))
 }
 
 type Joints=Record<string,Bone>
@@ -280,7 +303,7 @@ export class ResidentFigure{
     }else{this.gait.reset();this.follow()}
     this.fade.apply(walking||fighting?'gait':'act',cut?0:dt,cut)
     if(fighting)(this.action??=new FigureAction(actions,f)).apply(cut?0:dt,fight??{})
-    else this.action?.reset()
+    else{this.action?.reset();if(walking&&this.gait.stance&&Math.abs(speed)<.08)settleStance(f)}
     f.detail(level)
     f.mesh.castShadow=this.body.castShadow
   }

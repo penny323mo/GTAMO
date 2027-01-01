@@ -116,7 +116,7 @@ for lod in(0,1,2):
                 if HEAD<zm<FOOT and am>HIGH+.3:continue
                 def c(z,a):
                     b=arch(z,a) if am<HIGH else a
-                    if HATCH and am<HIGH:b=min(b,a1)
+                    if HATCH and lod==2 and am<HIGH:b=min(b,a1)
                     return (point(z,b,0,face),normal(z,b,face))
                 if am<HIGH and arch(z0,a1)>a1 and arch(z1,a1)>a1:continue
                 quad(part+':paint',c(z0,a0),c(z1,a0),c(z1,a1),c(z0,a1))
