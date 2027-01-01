@@ -36,6 +36,7 @@ import {separation} from '../sim/parking-impact.ts'
 import { Wayfinding } from './wayfinding.ts'
 import { Frustum, Group, Matrix4, Sphere, type Camera, type Material, type Object3D } from 'three'
 import { createPerson,createVehicle } from '../actors/index.ts'
+import {keepIdleVehicles} from '../actors/vehicle.ts'
 import type { District,Edge,Position } from '../world/types.ts'
 import type { Elevations } from '../world/street.ts'
 import { Traffic,vehicleFootprint,type Encounters,type ParkedVehicle,type StreetObstacle,type TrafficCar,type Resident,type Crowd } from './traffic.ts'
@@ -530,6 +531,7 @@ export class StreetLife {
   onOffence?:(kind:Offence)=>void
   /** Mixed local bodies, taxis and paint. The laboratory pages keep the plain saloon. */
   localCars=false
+  private moulded=NaN
   private night=0
   private makeCar(c:TrafficCar){
     if(c instanceof Patrol&&c.livery==='police'){
@@ -722,6 +724,8 @@ export class StreetLife {
       return
     }
     const near=d2<(entry?.near?24*24:19*19)
+    // Three cars round a corner together: one a picture, unless it is already here.
+    if(!entry&&this.localCars){if(this.moulded===time&&d2>22*22)return;this.moulded=time}
     entry=this.driverModel(c,near)
     const {model,person}=entry
     if(c instanceof Patrol){person.root.visible=!c.parkedUp;if(c.livery==='police')(model as PatrolCar).beacon(time,c.siren&&!c.wrecked,night)}
@@ -813,6 +817,7 @@ export class StreetLife {
     this.aimedAt=undefined
     for(const e of this.walkers.values())e.person.dispose()
     for(const e of this.cars.values()){e.sight?.release();e.person.dispose();e.model.dispose()}
+    if(this.localCars)keepIdleVehicles(0)
     this.walkers.clear();this.cars.clear();this.bodyDamage.clear();this.relocated.clear();this.shifted.clear();this.parked.length=0
     this.wreckage?.dispose();this.marks?.dispose()
     this.root.clear()

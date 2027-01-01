@@ -17,13 +17,17 @@ type Shape = { body: BufferGeometry, windows: BufferGeometry, lamps: BufferGeome
 
 function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number, style: CarStyle, blank: boolean) {
   if (kind === 'car' && sedanReady()) {
-    const near = sedan(0, rig, paint, style, blank), far = sedan(1, rig, paint, style, blank)
+    const far = sedan(1, rig, paint, style, blank)
     const picture = finishPicture()
     const finish = new MeshStandardMaterial({ vertexColors:true, roughness:1, metalness:1, roughnessMap:picture, metalnessMap:picture })
     const glazing = new MeshStandardMaterial({ vertexColors:true, roughness:.06, metalness:.2, transparent:true, opacity:.6, depthWrite:false, side:FrontSide })
     if (mirror.map) finish.envMap = glazing.envMap = mirror.map
     lacquer(finish);glaze(glazing)
-    return { ...near, far: far as Shape | undefined, finish, glazing, users: 0 }
+    // Most cars only ever pass by: the full body is made for the first one to come close.
+    let full: Shape | undefined
+    const near = () => full ??= sedan(0, chassis(kind), paint, style, blank)
+    return { get body() { return near().body }, get windows() { return near().windows }, get lamps() { return near().lamps },
+      far: far as Shape | undefined, finish, glazing, users: 0, parts: () => [full, far] }
   }
   const parts: Assembly = { body: new Surface(), windows: new Surface(), lamps: new Surface(), rig, paint, style }
   wheelGeometry(parts)
@@ -43,10 +47,30 @@ function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number, style: Car
     finish.envMap = glazing.envMap = mirror.map
     finish.roughness = .3; glazing.roughness = .1
   }
-  return { body, windows, lamps, far: undefined as Shape | undefined, finish, glazing, users: 0 }
+  const whole = { body, windows, lamps }
+  return { ...whole, far: undefined as Shape | undefined, finish, glazing, users: 0, parts: (): (Shape | undefined)[] => [whole] }
 }
 const eye = new Vector3()
 const stock = new Map<string, ReturnType<typeof buildVehicle>>()
+/** Models nobody drives just now, oldest first. Moulding a body takes longer than
+ * a picture may, and the same nine cars keep coming round the corner. */
+const idle = new Set<string>()
+let room = 0
+/** How many models to hold on to while nobody uses them. None lets go of all. */
+export function keepIdleVehicles(most: number) {
+  room = most
+  for (const key of idle) { if (idle.size <= room) break; scrap(key) }
+}
+function scrap(key: string) {
+  idle.delete(key)
+  const model = stock.get(key)
+  if (!model) return
+  stock.delete(key)
+  for (const shape of model.parts()) if (shape) { shape.body.dispose(); shape.windows.dispose(); shape.lamps.dispose() }
+  model.finish.roughnessMap?.dispose()
+  model.finish.dispose()
+  model.glazing.dispose()
+}
 
 export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle = 'saloon', blank = false) {
   const root = new Group()
@@ -56,10 +80,12 @@ export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle
   const key = kind + '-' + style + '-' + paint.toString(16) + (blank ? '-blank' : '')
   const model = stock.get(key) ?? buildVehicle(kind, rig, paint, style, blank)
   stock.set(key, model)
+  idle.delete(key)
   model.users++
-  const body = new SkinnedMesh(model.body, model.finish)
-  const glazing = new SkinnedMesh(model.windows, model.glazing)
-  const lamps = new SkinnedMesh(model.lamps, new MeshBasicMaterial({ vertexColors:true, toneMapped:false }))
+  const first = model.far ?? model
+  const body = new SkinnedMesh(first.body, model.finish)
+  const glazing = new SkinnedMesh(first.windows, model.glazing)
+  const lamps = new SkinnedMesh(first.lamps, new MeshBasicMaterial({ vertexColors:true, toneMapped:false }))
   body.name = 'body'
   glazing.name = 'glazing'
   lamps.name = 'lights'
@@ -151,14 +177,8 @@ export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle
       lamps.material.dispose()
       for (const g of owned) g.dispose()
       if (--model.users) return
-      stock.delete(key)
-      model.body.dispose()
-      model.windows.dispose()
-      model.lamps.dispose()
-      if (model.far) for (const g of Object.values(model.far)) g.dispose()
-      model.finish.roughnessMap?.dispose()
-      model.finish.dispose()
-      model.glazing.dispose()
+      idle.add(key)
+      keepIdleVehicles(room)
     }
   }
 }

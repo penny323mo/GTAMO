@@ -41,6 +41,7 @@ import {launchAssets,watchStartup} from './ui/startup.ts'
 import {DepotFleet} from './life/depot-fleet.ts'
 import {Vector3} from 'three'
 import {createPerson,createVehicle} from './actors/index.ts'
+import {keepIdleVehicles} from './actors/vehicle.ts'
 import {StreetLife} from './life/street-life.ts'
 import {display,type Display} from './render/engine.ts'
 import {prepareArrivalView} from './render/arrival-view.ts'
@@ -324,6 +325,7 @@ class Game {
     exchange.floorObstacles=()=>this.zone?.obstacles??[]
     this.life=new StreetLife(view.scene,data.circuit,this.cars.map(c=>c.motor),exchange)
     this.life.localCars=!lab
+    if(!lab)keepIdleVehicles(16)
     if(!lab){
       this.life.support=this.support
       this.play=new StreetPlay(this.physics,this.player,this.life,hero,view.scene,(x,z,y)=>{
