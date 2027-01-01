@@ -388,6 +388,8 @@ export class StreetLife {
     const damage=hurt(drive,c)
     if('shock'in drive)drive.shock=Math.max(drive.shock as number,c.closing)
     if(c.closing>1.4)this.crashes.push(c)
+    // A wreck stays where it was thrown while people can still look at it.
+    if(car.knock?.hard)car.knock.hold=Math.max(car.knock.hold,60)
     const entry=this.cars.get(car.id)
     // Hard enough to ring about, and the player's own doing.
     if(c.closing>7&&drive.speed>7&&!(car instanceof Patrol))this.onOffence?.('crash')
@@ -416,7 +418,7 @@ export class StreetLife {
     const yaw=Math.atan2(-vx,-vz)
     const e=new DriverEscape({kind:'bike',x:at.x,y:at.y,z:at.z,yaw,speed:0} as ParkedVehicle,person,this.bodies,this.driverFloor,this.exchange)
     e.x=at.x;e.y=at.y;e.z=at.z;e.yaw=yaw;e.flees=true
-    e.thrown={vx,vz,lift:at.lift??(at.kind?.75:.12),rise,age:0,span:4.1+Math.min(3,Math.hypot(vx,vz)*.22)}
+    e.thrown={vx,vz,lift:at.lift??(at.kind?.75:.12),rise,age:0,span:4.6+Math.min(3,Math.hypot(vx,vz)*.22),rest:60}
     e.follow()
     this.displaced.add(e)
     return true
@@ -439,7 +441,7 @@ export class StreetLife {
       if(Math.abs(v)<3||this.heldBy?.holds(old.id))return this.creep(old,()=>false)
       const w=Math.sign((old.x-drive.x)*k-(old.z-drive.z)*s)||1,vx=s*v*.95+k*w*1.7,vz=k*v*.95-s*w*1.7
       old.yaw=Math.atan2(-vx,-vz);old.flees=true;old.distance=0
-      old.thrown={vx,vz,lift:.12,rise:1.2+Math.min(2.1,Math.abs(v)*.11),age:0,span:4.4}
+      old.thrown={vx,vz,lift:.12,rise:1.2+Math.min(2.1,Math.abs(v)*.11),age:0,span:4.8,rest:60}
       this.crashes.push({x:old.x,y:old.y+.8,z:old.z,nx:-s,nz:-k,closing:Math.abs(v),kind:'bike',carId:-1,vx:0,vz:0})
       return true
     }

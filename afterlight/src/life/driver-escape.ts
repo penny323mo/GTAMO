@@ -45,7 +45,7 @@ export class DriverEscape{
   /** Flung by a vehicle: airborne first, then on the ground, then up again. */
   thrown?:{vx:number;vz:number;lift:number;rise:number;age:number;span:number
     /** Seconds in the air on the first flight, and how often the body turns over. */
-    air?:number;turns?:number;bounced?:boolean}
+    air?:number;turns?:number;bounced?:boolean;/** Seconds still to lie where the fall ended. */rest?:number}
   private overlay?:ReturnType<typeof createNpcEncounterPose>
   private lastPose=-Infinity
   x:number;y:number;z:number;yaw:number
@@ -116,7 +116,9 @@ export class DriverEscape{
       t.air=(t.rise+Math.sqrt(t.rise*t.rise+19.6*t.lift))/9.8
       t.turns=Math.hypot(t.vx,t.vz)>8.5?1:0
     }
-    t.age+=dt
+    // Flat out on the road: nobody springs up from that.
+    if(t.rest&&t.age>=1.6&&!t.lift&&Math.hypot(t.vx,t.vz)<.05)t.rest=Math.max(0,t.rest-dt)
+    else t.age+=dt
     if(t.lift>0||t.rise>0){t.lift=Math.max(0,t.lift+t.rise*dt);t.rise-=9.8*dt}
     // One dull bounce where the body comes down hard.
     if(!t.lift&&!t.bounced&&t.rise< -3.2){t.bounced=true;t.rise*=-.24}

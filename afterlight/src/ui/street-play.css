@@ -73,7 +73,7 @@ body[data-focus=street] #play.in-car #touch .jump.pressed{color:#fff;background:
   body[data-focus=street] #context{top:auto;bottom:calc(var(--b) + 213px);max-width:calc(100vw - var(--l) - var(--r) - 12px)}
 }
 @media(pointer:coarse) and (min-width:540px),(min-width:540px) and (max-width:780px),(orientation:landscape) and (max-height:520px){
-  body[data-focus=street] #play{--chart:clamp(76px,22dvh,124px)}
+  body[data-focus=street] #play{--chart:clamp(84px,28dvh,136px)}
   body[data-focus=street] #routeService{top:calc(var(--t) + var(--pin-extra,0px) + 57px);left:calc(var(--l) + var(--chart) + 11px);
     max-width:calc(100vw - var(--l) - var(--r) - var(--chart) - 126px)}
   body[data-focus=street] #context{bottom:calc(var(--b) + 16px);max-width:calc(100vw - var(--l) - var(--r) - 279px)}
@@ -109,3 +109,6 @@ body[data-focus=street] #touch .evade{left:auto;bottom:calc(var(--b) + 16px)}
 body[data-focus=street] #play[data-duel=yes] #touch :is(.guard,.evade){visibility:visible;opacity:1;transition:opacity .12s}
 
 body[data-focus=street] #play:not(.in-car) #touch .run.latched{border-color:var(--mint);background:#35846dc9}
+/* The stick comes to the thumb: no easing on the way there, a soft return after. */
+#pad{transition:translate .16s ease-out,background .16s}
+#pad.held{transition:none;background:#0d1b3059}

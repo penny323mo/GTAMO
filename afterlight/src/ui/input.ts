@@ -17,8 +17,12 @@ export function clearTakeover(pressed:Set<string>){for(const k of handsOn)presse
 export function stickHeading({yaw,motionYaw,forward,right}:Pick<Controls,'yaw'|'forward'|'right'>&{motionYaw?:number}){
   if(Math.hypot(forward,right)>=.09)return (motionYaw??yaw)+Math.atan2(-right,forward)
 }
+/** Ground of the floating stick: the left of the picture, below the street name and the map. */
+export const stickGround=(x:number,y:number,w:number,h:number)=>x<w*(w>h?.44:.56)&&y>h*(w>h?.3:.5)
 export class Controls {
   active=true
+  /** The stick rises under the thumb anywhere on the lower left. */
+  floating=false
   readonly orbit=new DriverLook()
   private inCar=false
   private firstDrag=false
@@ -122,6 +126,9 @@ export class Controls {
     },signal)
     canvas.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
     canvas.addEventListener('pointerdown',e=>{
+      if(this.active&&this.floating&&this.stickId===-1&&e.pointerType==='touch'&&stickGround(e.clientX,e.clientY,innerWidth,innerHeight)){
+        e.preventDefault();seat(e,canvas);return
+      }
       if(!this.active||this.lookId!==-1)return
       if(this.driving)this.orbit.press()
       this.firstDrag=true
@@ -165,7 +172,13 @@ export class Controls {
       if(Number.isInteger(e.clientX)&&Math.abs(e.clientX-centreX)<1)integralX??=e.clientX
       if(Number.isInteger(e.clientY)&&Math.abs(e.clientY-centreY)<1)integralY??=e.clientY
       const dx=centred(e.clientX,centreX,integralX),dy=centred(e.clientY,centreY,integralY)
-      const len=Math.max(radius,Math.hypot(dx,dy))
+      const reach=Math.hypot(dx,dy),len=Math.max(radius,reach)
+      if(this.floating&&e.pointerType==='touch'&&reach>radius*1.5){
+        // A long pull drags the stick along, so turning back is never far.
+        const k=1-radius*1.5/reach,[px,py]=(pad.style.translate||'0px 0px').split(' ').map(parseFloat)
+        centreX+=dx*k;centreY+=dy*k;integralX=integralY=undefined
+        pad.style.translate=(px!+dx*k)+'px '+((py??0)+dy*k)+'px'
+      }
       const x=dx/len,y=-dy/len
       // Safari may coalesce a fast flick across the centre. Only rebase
       // if the straight segment actually crossed the neutral disc.
@@ -178,15 +191,25 @@ export class Controls {
       this.direction()
       el('stick').style.transform='translate('+this.axis.x*radius+'px,'+(-this.axis.y*radius)+'px)'
     }
-    pad.addEventListener('pointerdown',e=>{
-      if(!this.active||this.stickId!==-1)return
+    /** Take hold of the stick. It comes to the thumb, wherever that lands. */
+    const seat=(e:PointerEvent,on:HTMLElement)=>{
       this.approach=undefined
       const b=pad.getBoundingClientRect()
       centreX=b.left+b.width/2;centreY=b.top+b.height/2;radius=Math.max(1,b.width*.345)
       integralX=integralY=undefined
-      this.stickId=e.pointerId;pad.setPointerCapture(e.pointerId);stick(e)
+      if(this.floating&&e.pointerType==='touch'){
+        const dx=e.clientX-centreX,dy=e.clientY-centreY
+        pad.style.translate=dx+'px '+dy+'px';pad.classList.add('held')
+        centreX=e.clientX;centreY=e.clientY
+      }
+      this.stickId=e.pointerId;on.setPointerCapture(e.pointerId);stick(e)
+    }
+    pad.addEventListener('pointerdown',e=>{
+      if(!this.active||this.stickId!==-1)return
+      seat(e,pad)
     },{signal})
     pad.addEventListener('pointermove',stick,{signal})
+    canvas.addEventListener('pointermove',stick,{signal})
     for(const button of document.querySelectorAll<HTMLButtonElement>('[data-key]')){
       button.addEventListener('pointerdown',e=>{
         if(!this.active||button.disabled)return
@@ -225,11 +248,15 @@ export class Controls {
     }
     for(const name of ['pointerup','pointercancel','lostpointercapture'] as const)window.addEventListener(name,release,{signal})
   }
+  /** True while the stick is held. */
+  get thumb(){return this.stickId!==-1}
   get forward(){return clamp(this.axis.y+Number(this.down('KeyW','ArrowUp'))-Number(this.down('KeyS','ArrowDown')),-1,1)}
   get right(){return clamp(this.axis.x+Number(this.down('KeyD','ArrowRight'))-Number(this.down('KeyA','ArrowLeft')),-1,1)}
   down(...codes:string[]){return codes.some(c=>this.held.has(c))}
   take(key:string){return this.pressed.delete(key)}
-  resetStick(){this.stickId=-1;this.axis.x=this.axis.y=0;this.direction();el('stick').style.transform=''}
+  resetStick(){
+    if(this.floating){const pad=el('pad');pad.style.translate='';pad.classList.remove('held')}
+    this.stickId=-1;this.axis.x=this.axis.y=0;this.direction();el('stick').style.transform=''}
   reset(){
     // IDs from the old screen must not drive a new gesture after unfolding.
     const ids=[this.stickId,this.lookId,...this.pointerKeys.keys()]

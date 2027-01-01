@@ -6,6 +6,8 @@ import type {District,Point,Position,Road} from '../world/types.ts'
 import {bridge,apron} from '../roma/coast-survey.ts'
 import {lake,basin} from '../roma/plaza-profile.ts'
 
+/** A pursuit on the map: who is after the player, and where they are looking. */
+export type Chase={units:readonly (Position&{yaw?:number;foot?:boolean})[];search?:Position&{r:number}}
 const tau=Math.PI*2
 const unit=new AtlasPlane(1,1)
 unit.dx=unit.dy=0;unit.scale=1
@@ -88,7 +90,7 @@ function paint(g:CanvasRenderingContext2D,d:District,plane:AtlasPlane,land?:Path
   g.restore()
 }
 
-function markers(g:CanvasRenderingContext2D,heading:number,look:number,service?:Point){
+function markers(g:CanvasRenderingContext2D,heading:number,look:number,service?:Point,spin=0){
   // Fixed 96-unit design space. Thin outlines stay legible over light roads.
   g.lineJoin='round';g.lineCap='round'
   const disc=(x:number,y:number,r:number,ink:string)=>{
@@ -112,9 +114,11 @@ function markers(g:CanvasRenderingContext2D,heading:number,look:number,service?:
       g.closePath();g.fillStyle='#ffc475';g.fill();g.strokeStyle='#49331f';g.lineWidth=1.5;g.stroke()
     }
   }
+  g.save();g.translate(0,-39);g.rotate(-spin);g.translate(0,39)
   disc(0,-39,7.2,'#102534')
   g.fillStyle='#ffe1aa';g.textAlign='center';g.textBaseline='middle'
   g.font='800 10px system-ui,sans-serif';g.fillText('N',0,-38.5)
+  g.restore()
   disc(0,0,10,'#07192877')
   g.rotate(bearing(heading)+Math.PI/2)
   g.beginPath();g.moveTo(0,-10);g.lineTo(6.75,7.1);g.lineTo(0,4.35);g.lineTo(-6.75,7.1)
@@ -140,21 +144,24 @@ export class StreetRadar {
   private disposed=false
   private hunted=false
   private way?:readonly Point[]
-  constructor(canvas:HTMLCanvasElement){
+  /** The map turns so that up is straight ahead, as in a car. */
+  private readonly turning:boolean
+  constructor(canvas:HTMLCanvasElement,turning=false){
+    this.turning=turning
     this.canvas=canvas
     this.base=canvas.ownerDocument.createElement('canvas')
   }
-  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:readonly Position[],way?:readonly Point[]){
+  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:Chase|readonly Position[],way?:readonly Point[]){
     if(this.disposed)return
-    const {canvas,base}=this
+    const {canvas,base,turning}=this,units=chase&&('units'in chase?chase.units:chase),search=chase&&'units'in chase?chase.search:undefined,busy=!!(units?.length||search)
     const css=Math.min(canvas.clientWidth,canvas.clientHeight)
     if(!css)return
     const dpr=Math.min(3,canvas.ownerDocument.defaultView?.devicePixelRatio||1)
     const size=Math.min(432,2*Math.ceil(css*dpr/2))
     const resize=size!==this.size||canvas.width!==size||canvas.height!==size
     const rebuild=resize||this.district!==d||drive!==this.drive
-    if(chase?.length&&!rebuild&&nowMs>=this.last&&nowMs-this.last<66)return
-    if(!chase?.length&&!this.hunted&&!rebuild&&this.sx===service?.[0]&&this.sz===service?.[1]&&this.way===way&&nowMs>=this.last){
+    if(busy&&!rebuild&&nowMs>=this.last&&nowMs-this.last<66)return
+    if(!busy&&!this.hunted&&!rebuild&&this.sx===service?.[0]&&this.sz===service?.[1]&&this.way===way&&nowMs>=this.last){
       if(nowMs-this.last<50)return
       if(this.x===p.x&&this.z===p.z&&this.heading===heading&&this.look===lookYaw)return
     }
@@ -168,7 +175,7 @@ export class StreetRadar {
     let [x,y]=this.plane.screen(centre)
     if(rebuild||x<r||y<r||x+r>base.width||y+r>base.height){
       this.plane=new AtlasPlane(base.width,base.height)
-      this.plane.scale=r/(drive?120:72)
+      this.plane.scale=r/(drive?turning?165:120:turning?80:72)
       this.plane.center(centre)
       this.land=shorelines(d,this.district,this.land)
       paint(back,d,this.plane,this.land)
@@ -178,8 +185,15 @@ export class StreetRadar {
     g.clearRect(0,0,size,size)
     g.save()
     g.beginPath();g.arc(r,r,r,0,tau);g.clip()
-    g.drawImage(base,x-r,y-r,size,size,0,0,size,size)
-    g.translate(r,r);g.scale(r/48,r/48)
+    const spin=turning?-Math.PI/2-bearing(lookYaw):0
+    if(turning){g.translate(r,r);g.rotate(spin);g.drawImage(base,-x,-y)}
+    else{g.drawImage(base,x-r,y-r,size,size,0,0,size,size);g.translate(r,r)}
+    g.scale(r/48,r/48)
+    if(search){
+      const [u,v]=this.plane.screen([search.x,search.z]),a=(u-x)*48/r,b=(v-y)*48/r
+      g.beginPath();g.arc(a,b,search.r*this.plane.scale*48/r,0,tau)
+      g.fillStyle='#ff4b3e3d';g.fill();g.lineWidth=1.2;g.strokeStyle='#ff6a5cb0';g.stroke()
+    }
     if(way&&way.length>1){
       // The way to go, along streets that may be driven in that direction.
       g.beginPath()
@@ -196,9 +210,11 @@ export class StreetRadar {
       const [u,v]=this.plane.screen(service)
       mark=[(u-x)*48/r,(v-y)*48/r]
     }
-    markers(g,heading,lookYaw,mark)
-    this.hunted=!!chase?.length
-    for(const c of chase??[]){
+    // Those after the player go under the player's own arrow.
+    if(turning)for(const c of units??[])this.unit(g,c,x,y,r,nowMs)
+    markers(g,heading,lookYaw,mark,spin)
+    this.hunted=busy
+    if(!turning)for(const c of units??[]){
       const [u,v]=this.plane.screen([c.x,c.z]),dx=(u-x)*48/r,dy=(v-y)*48/r,k=Math.min(1,41/Math.hypot(dx,dy))
       g.beginPath();g.arc(dx*k,dy*k,4.6,0,tau);g.fillStyle=nowMs%500<250?'#ff4b3e':'#4d8dff';g.fill()
       g.lineWidth=1.4;g.strokeStyle='#fff';g.stroke()
@@ -208,6 +224,31 @@ export class StreetRadar {
     this.x=p.x;this.z=p.z;this.heading=heading;this.look=lookYaw
     this.way=way
     this.sx=service?.[0];this.sz=service?.[1]
+  }
+  /** A police car with its blue and red lamps, and how far it can see. Beyond
+   * the map it is an arrow on the rim: run the other way. */
+  private unit(g:CanvasRenderingContext2D,c:Position&{yaw?:number;foot?:boolean},x:number,y:number,r:number,now:number){
+    const [u,v]=this.plane.screen([c.x,c.z]),dx=(u-x)*48/r,dy=(v-y)*48/r,d=Math.hypot(dx,dy),red=now%700<350
+    g.save()
+    if(d>42){
+      if(c.foot){g.restore();return}
+      g.rotate(Math.atan2(dy,dx));g.beginPath();g.moveTo(47,0);g.lineTo(35,7.5);g.lineTo(38,0);g.lineTo(35,-7.5);g.closePath()
+      g.fillStyle=red?'#ff3b30':'#3f8cff';g.fill();g.lineWidth=1.5;g.strokeStyle='#fff';g.stroke();g.restore()
+      return
+    }
+    g.translate(dx,dy);g.rotate(bearing(c.yaw??0))
+    if(c.foot){
+      g.beginPath();g.arc(0,0,3.1,0,tau);g.fillStyle='#3f8cff';g.fill();g.lineWidth=1.3;g.strokeStyle='#fff';g.stroke();g.restore()
+      return
+    }
+    const far=62*this.plane.scale*48/r
+    g.beginPath();g.moveTo(0,0);g.arc(0,0,far,-.5,.5);g.closePath();g.fillStyle='#ff4b3e38';g.fill()
+    g.beginPath();g.moveTo(8,0);g.lineTo(5,4);g.lineTo(-6.5,4);g.lineTo(-6.5,-4);g.lineTo(5,-4);g.closePath()
+    g.fillStyle='#fff';g.fill();g.lineWidth=1.4;g.strokeStyle='#0a1f2d';g.stroke()
+    for(const [side,ink] of [[-1,red?'#ff3b30':'#7a211c'],[1,red?'#1d3f78':'#3f8cff']] as const){
+      g.beginPath();g.moveTo(-3,0);g.lineTo(2,0);g.lineTo(2,side*3.3);g.lineTo(-3,side*3.3);g.closePath();g.fillStyle=ink;g.fill()
+    }
+    g.restore()
   }
   dispose(){
     if(this.disposed)return

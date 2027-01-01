@@ -1977,7 +1977,7 @@ export class Traffic {
     car.speed=0;car.stoppedFor='vehicle'
     if(waiting)return true
     const far=Math.hypot(car.x-this.focus.x,car.z-this.focus.z)
-    if(far>70&&n.age>8||far>38&&n.age>45){
+    if(far>70&&n.age>(this.crowded&&n.hard?60:8)||far>38&&n.age>(this.crowded&&n.hard?75:45)){
       this.cars.splice(this.cars.indexOf(car),1)
       this.reconcile()
       return true

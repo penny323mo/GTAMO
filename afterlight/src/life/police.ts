@@ -83,6 +83,10 @@ export class Police{
   }
   private waited(unit:object){return this.efforts.get(unit)?.wait??0}
   get seen(){return this.orders.seen}
+  /** Whether a unit has set eyes on the player since the first call. */
+  get found(){return this.met}
+  /** The streets they are combing while nobody can see the player. */
+  get search(){return this.stars&&this.met&&!this.seen&&!this.busted?{x:this.trail.x,z:this.trail.z,r:40+55*this.cooling}:undefined}
   /** Most stars this moment allows. Nobody comes while a staged fight is on,
    * and one patient unit at most before the pursuit the story asks for. */
   ceiling=3

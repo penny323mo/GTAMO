@@ -12,7 +12,7 @@ import {surface} from '../world/street.ts'
 import type {View} from '../world/stream.ts'
 
 export type VehicleKind='car'|'bike'|'bus'
-export type DriverInput={forward?:number;right?:number;brake?:boolean;stick?:boolean;handbrake?:boolean}
+export type DriverInput={forward?:number;right?:number;brake?:boolean;stick?:boolean;handbrake?:boolean;/** Steered by DriveAssist: the tail only steps out on the handbrake. */assist?:boolean}
 /** The swept and straight body centres after the same short reverse travel. */
 type ReverseSample={arc:Position & {yaw:number};straight:Position}
 export type ReversePath=ReverseSample & {near:ReverseSample;mid:ReverseSample;exit?:ReverseSample}

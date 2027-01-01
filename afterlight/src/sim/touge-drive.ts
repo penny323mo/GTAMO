@@ -50,7 +50,7 @@ export class TougeDrive{
 
   private change(b:AxleBody,steer:number,cmd:DriverInput,brake:number,beta:number,dt:number){
     const fast=b.u>s.slideFrom,hard=Math.abs(steer),hand=!!cmd.handbrake&&hard>.2
-    const start=fast&&(hand||brake>.3&&hard>s.brakeSteer||hard>s.autoSteer)
+    const start=fast&&(hand||!cmd.assist&&(brake>.3&&hard>s.brakeSteer||hard>s.autoSteer))
     const kick=s.kick*(hand?.5:.32)
     if(this.phase==='grip'){
       if(start){this.to('start');b.r+=Math.sign(steer)*kick}

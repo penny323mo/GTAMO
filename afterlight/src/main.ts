@@ -79,7 +79,9 @@ import {Controls,clearTakeover,el,takesOver} from './ui/input.ts'
 import {radar} from './ui/radar.ts'
 import {Guide} from './ui/way.ts'
 import {StreetRadar} from './ui/street-radar.ts'
-import {Pedals} from './ui/pedals.ts'
+import {Pedals,sidewaysThumb} from './ui/pedals.ts'
+import {DriveAssist} from './sim/drive-assist.ts'
+import type {DriverInput} from './sim/motor.ts'
 import {serviceBay} from './life/garage.ts'
 import {Stream,type MapData,type View} from './world/stream.ts'
 import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
@@ -181,7 +183,8 @@ class Game {
   view:Display
   session?:StreetSession
   private way=new Guide()
-  private mini=lab?undefined:new StreetRadar(el<HTMLCanvasElement>('radar'))
+  private mini=lab?undefined:new StreetRadar(el<HTMLCanvasElement>('radar'),true)
+  private helm=new DriveAssist()
   private pedals=new Pedals(steering==='lane')
   private braking=false
   serviceMarker=lab?undefined:createServiceMarker(el('routeService'))
@@ -270,6 +273,7 @@ class Game {
   private readonly traceContact=this.debug&&new URLSearchParams(location.search).get('contacts')==='1'
   constructor(view:Display,kernel:RoadKernel,stream:Stream,data:MapData,materials:Surfaces,hero:Lead,
       trees:Awaited<ReturnType<typeof prepareTreeSight>>,session?:StreetSession,frontages?:FrontagePack){
+    this.input.floating=!lab
     this.trees=trees
     this.session=session
     this.hero=hero
@@ -749,9 +753,13 @@ class Game {
         bodyGround:this.brakeRoom?this.brakeGround:undefined,bodyRoom:this.clearBrake,
         groundResponse:locked||this.play?.combatFootwork?'combat':capturedPace?'capture':'direct'},dt)
     }
-    const cmd=this.boarding?.locked?{brake:true}:this.drive&&wheel?wheel:this.drive&&this.play?this.pedals.command(ctrl,this.drive.speed,dt,
+    let cmd:DriverInput=this.boarding?.locked?{brake:true}:this.drive&&wheel?wheel:this.drive&&this.play?this.pedals.command(lab?ctrl:sidewaysThumb(ctrl),this.drive.speed,dt,
       this.dynamics==='touring'&&this.drive.kind==='car'):
       {forward:ctrl.forward,right:ctrl.right,brake:ctrl.down('Space')}
+    if(!lab&&!wheel&&this.drive&&this.play&&!this.boarding?.locked&&params.get('assist')!=='0'){
+      const d=this.drive,thumb=ctrl.thumb
+      cmd={...cmd,...this.helm.steer(d,ctrl.right,cmd.forward??0,scene.district.roads,2.7,dt,thumb,!!cmd.brake||this.pedals.steers)}
+    }else this.helm.reset()
     this.braking=!!cmd.brake
     if(this.life?.traffic)this.life.traffic.nudge=this.drive&&!cmd.brake?Math.sign(cmd.forward??0):0
     if(this.roadDriver){this.roadDriver.wet=this.wet;if(!lab)this.roadDriver.touge??=new TougeDrive()}
@@ -1011,7 +1019,7 @@ class Game {
     if(this.mini){
       const bearing=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
       this.mini.draw(this.zone!.data.district,a,a.yaw,bearing,!!driving,performance.now(),
-        this.marker??this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.pursuers,this.errand?.route.length?this.errand.route:this.way.route)
+        this.marker??this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.chase,this.errand?.route.length?this.errand.route:this.way.route)
       const e=this.errand
       if(e&&this.frames%12===0)this.errandBar?.show((e.drive?'自動揸車':'自動行路')+(e.pilot?' · 仲有 '+metres(e.pilot.left):' · 搵緊路…'),e.drive?undefined:e.hurry)
     }

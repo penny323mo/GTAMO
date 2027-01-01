@@ -3,10 +3,25 @@
 #quest[hidden],#quest [hidden],#goal[hidden],#speech[hidden],#verdict[hidden]{display:none}
 #quest p{margin:0;padding:7px 15px;border-radius:9px;background:#0d1826cc;font-size:15px;font-weight:600;letter-spacing:.03em;line-height:1.35;text-wrap:balance}
 #quest p b{color:var(--gold);font:650 13px system-ui;margin-left:8px;white-space:nowrap}
-#quest .stars{display:flex;gap:4px;padding:3px 10px;border-radius:9px;background:#0d1826a8}
-#quest .stars svg{width:20px;height:20px;fill:#ffffff2e;stroke:#0008;stroke-width:1}
-#quest .stars svg.on{fill:#ffd166}
-#quest .stars.lost svg.on{animation:searching 1s steps(2,jump-none) infinite}
+#quest .stars{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 7px;border-radius:9px;background:#0d1826d9;border-left:4px solid #ff4438}
+#quest .stars[data-state=lost]{border-color:#ffc14d}
+#quest .stars[data-state=called]{border-color:#5aa2ff}
+#quest .row{display:flex;gap:3px}
+#quest .row svg{width:22px;height:22px;fill:#ffffff2e;stroke:#0008;stroke-width:1}
+#quest .row svg.on{fill:#ffd166}
+#quest .row svg.new{animation:earned .55s ease-out}
+#quest .stars.lost .row svg.on{animation:searching 1s steps(2,jump-none) infinite}
+#quest .badge{width:25px;height:25px;fill:#2f6fe0;stroke:#dbe8ff;stroke-width:1}
+#quest .badge .in{fill:#fff;stroke:none}
+#quest .stars em{font:650 14px/1.2 system-ui;white-space:nowrap}
+@keyframes earned{0%{transform:scale(2.6);fill:#fff}60%{transform:scale(.9)}100%{transform:none}}
+/* The rim of the screen: red while they see the player, amber while they look. */
+#pursued{position:fixed;inset:0;z-index:0;pointer-events:none}
+#pursued[hidden]{display:none}
+#pursued i{position:absolute;inset:0;box-shadow:inset 0 0 64px 14px #ff1f14b8;animation:pursued 1.1s ease-in-out infinite alternate;will-change:opacity}
+#pursued[data-state=lost] i{box-shadow:inset 0 0 50px 5px #ffae2e8c;animation-duration:2.2s}
+#pursued[data-state=called] i{box-shadow:inset 0 0 44px 4px #3d86ff80;animation-duration:1.6s}
+@keyframes pursued{from{opacity:.12}to{opacity:1}}
 #quest .grip{width:120px;height:5px;border-radius:3px;background:#0b1420cc;overflow:hidden}
 #quest .grip i{display:block;height:100%;background:#ff5d4d;transform-origin:left}
 #quest .cooling{display:grid;justify-items:center;gap:4px;font:600 12px system-ui;text-shadow:0 1px 3px #000}
@@ -32,7 +47,9 @@
 #verdict button:first-child{background:var(--mint);color:var(--ink)}
 @media(max-height:520px) and (orientation:landscape){
   #quest p{font-size:13px;padding:5px 12px}
-  #quest .stars svg{width:16px;height:16px}
+  #quest .row svg{width:18px;height:18px}
+  #quest .badge{width:21px;height:21px}
+  #quest .stars em{font-size:12.5px}
   #speech{bottom:calc(var(--b) + 58px);font-size:14px;padding:6px 13px;max-width:44vw}
   /* A hint gives way to somebody speaking. */
   body[data-focus=street]:has(#speech:not([hidden])) #play.in-car #toast{bottom:calc(var(--b) + 112px)}
@@ -48,7 +65,7 @@
   #quest p{font-size:14px}
   #speech{bottom:calc(var(--b) + 268px);max-width:calc(100vw - var(--l) - var(--r));width:max-content}
 }
-@media(prefers-reduced-motion:reduce){#quest .stars.lost svg.on{animation:none;opacity:.5}}
+@media(prefers-reduced-motion:reduce){#quest .stars.lost .row svg.on{animation:none;opacity:.5}#quest .row svg.new{animation:none}#pursued i{animation:none;opacity:.6}}
 
 /* A conversation: black bars, the words in the lower one, nothing else to look at. */
 body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;background:#000;z-index:1;pointer-events:none;transition:height .28s ease-out}

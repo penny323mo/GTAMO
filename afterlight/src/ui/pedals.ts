@@ -15,6 +15,10 @@ function laneInput(right:number,speed:number){
   return right-Math.sign(right)*(x-.06)*.625*t*t*v*v*(3-2*v)
 }
 
+/** A thumb swung to the side strays below the middle. That is a turn, not the brake. */
+export const sidewaysThumb=(pad:Pad):Pad=>({right:pad.right,forward:pad.forward<0&&pad.forward>-.5&&Math.abs(pad.right)>.3&&!pad.down('KeyS','ArrowDown')?0:pad.forward,
+  down:(...codes)=>pad.down(...codes),take:code=>pad.take?.(code)??false})
+
 /** The stick can drive on its own. While a pedal is held, the left thumb
  * steers independently. Do not inherit a vertical offset on pedal release. */
 export class Pedals{
@@ -22,6 +26,8 @@ export class Pedals{
   constructor(laneAssist=false){this.laneAssist=laneAssist}
   private stick=false
   private steeringOnly=false
+  /** A pedal has been used and the stick not centred since: it only steers. */
+  get steers(){return this.steeringOnly}
   private stopOnRelease=false
   private stoppedTime=0
   private backingTime=0

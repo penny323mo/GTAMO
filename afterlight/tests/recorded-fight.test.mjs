@@ -79,6 +79,12 @@ test('whoever is beaten stays down until the fight is over, then gets up and lea
  assert.equal(run(true,true),0,'still down while the other fights on')
  assert.ok(run(true,false)>0,'gets up once it is over')
 })
+test('a beaten person lies still for a minute, then keeps away from whoever did it',()=>{
+ const e=make({allRound:true,downTicks:300,stayDown:true,layTicks:3600}),p=player(),a=person(0,1,1);let feared=0;a.alarm=(from,s)=>{feared=s}
+ for(let i=0;i<400&&!e.hud.impact?.down;i++){e.hud.hp=100;e.step(dt,p,[a],i%34?{yaw:0}:{kick:true,yaw:0})}
+ let up=0;for(let i=1;i<=5000&&!up;i++){e.hud.hp=100;e.step(dt,p,[a],{yaw:Math.PI});if(e.poses.get(1)?.action!=='down')up=i}
+ assert.ok(up>3600&&up<4200,'up after '+(up/60).toFixed(1)+' s');assert.ok(feared>5)
+})
 test('the fight view shows the person being hit beside the hero, not behind their back',async()=>{
  const {EncounterFraming}=await import('../src/render/encounter-framing.ts')
  for(const a of [-1.2,-.3,0,.4,1.4]){

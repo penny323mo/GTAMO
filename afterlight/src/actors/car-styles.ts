@@ -22,10 +22,10 @@ export function fit(style:CarStyle|undefined,[x,y,z]:Point):Point{
 
 /** Open strokes on a 3 by 3 grid, numbered in reading order. */
 const glyph:Record<string,string>={
-  A:'618 35',B:'60286 35',C:'2068',D:'601586',M:'60428',N:'6082',P:'6025 53',R:'60253 48',S:'203586',T:'02 17',X:'08 26',Y:'04 24 47',I:'17','-':'35',
+  A:'618 35',B:'60286 35',C:'2068',E:'2068 34',M:'60428',N:'6082',P:'6025 53',R:'60253 48',S:'203586',T:'02 17',X:'08 26',Y:'04 24 47',I:'17','-':'35',
   0:'02860',1:'017 68',2:'025368',3:'0286 35',4:'035 28',5:'203586',6:'206853',7:'027',8:'02860 35',9:'53028',
 }
-const letters='ABCDMNPRSTXY'
+const letters='ABCEMNPRSTXY'
 /** An invented registration in the local pattern, two letters and four figures. */
 export function registration(paint:number,style:CarStyle){
   let h=(paint^0x5f3a91)+{saloon:0,hatch:7919,mpv:15373,taxi:28657,electric:39119}[style]

@@ -7,5 +7,6 @@ export function markerPlace(x:number,y:number,behind:boolean,metres:number,foe=f
   if(behind||over>1){const k=1/Math.max(over,.001);x*=k;y*=k;if(behind&&over<1){x=(x<0?-1:1)*.86;y=0}}
   // Clear of the place name, map and job on the left and the buttons on the right.
   if(y>.3&&Math.abs(x)>.45)y=.3
+  if(x<-.64&&y>-.14)y=-.14
   return {x,y}
 }

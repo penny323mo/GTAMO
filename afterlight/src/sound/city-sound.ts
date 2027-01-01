@@ -1,5 +1,6 @@
 import type {StreetSound} from './street-sound.ts'
 import {clamp} from '../world/types.ts'
+import {sirenWave} from './siren.ts'
 
 type Vec3={x:number;y:number;z:number}
 type Kind='car'|'bike'|'bus'
@@ -14,7 +15,7 @@ export type Heard={ear:Vec3;yaw:number;
 // Start and length of each recording in city-sounds.mp3, in seconds.
 const run=[0,.3,.6,.9,1.2,1.5],walk=[1.8,2.1,2.4,2.7,3,3.3]
 const cues={open:[3.6,1],shut:[4.6,1],tap:[5.6,.58],horn:[6.2,1.7],squeal:[8,1.9],
-  siren:[35.8,8],crash:[9.9,1.8],bump:[11.7,1.4],knock:[13.1,.7]} as const
+  crash:[9.9,1.8],bump:[11.7,1.4],knock:[13.1,.7]} as const
 type Cue=keyof typeof cues
 const AIR=[13.9,21.8] as const
 
@@ -131,7 +132,7 @@ export class CitySound{
       this.air(c,out,bank);this.bank=bank
     }catch{/* The street stays playable without sound. */}
   }
-  private wail?:{gain:GainNode;pan:StereoPannerNode}
+  private wail?:{gain:GainNode;pan:StereoPannerNode;horn:BiquadFilterNode}
   /** One siren for the nearest pursuing car; two at once turn to noise. */
   private sirens(h:Heard){
     const {context:c,out}=this.street.live!,t=c.currentTime
@@ -142,12 +143,15 @@ export class CitySound{
     }
     if(!best){this.wail?.gain.gain.setTargetAtTime(0,t,.5);return}
     if(!this.wail){
-      const s=c.createBufferSource(),gain=c.createGain(),pan=c.createStereoPanner(),[from,long]=cues.siren
-      s.buffer=this.bank!;s.loop=true;s.loopStart=from+.05;s.loopEnd=from+long-.1;gain.gain.value=0
-      s.connect(gain).connect(pan).connect(out);s.start(0,from+.05);this.wail={gain,pan}
+      const s=c.createBufferSource(),gain=c.createGain(),pan=c.createStereoPanner(),horn=c.createBiquadFilter(),wave=sirenWave(c.sampleRate)
+      s.buffer=c.createBuffer(1,wave.length,c.sampleRate);s.buffer.copyToChannel(wave,0);s.loop=true;gain.gain.value=0
+      horn.type='bandpass';horn.Q.value=.55
+      s.connect(horn).connect(gain).connect(pan).connect(out);s.start();this.wail={gain,pan,horn}
     }
     const dx=best.x-h.ear.x,dz=best.z-h.ear.z
-    this.wail.gain.gain.setTargetAtTime(.42/(1+(d/26)**2),t,.12)
+    this.wail.gain.gain.setTargetAtTime(.3/(1+(d/30)**1.7),t,.12)
+    // Walls and air take the edge off a siren streets away.
+    this.wail.horn.frequency.setTargetAtTime(Math.max(750,1900-d*9),t,.2)
     this.wail.pan.pan.setTargetAtTime(clamp((-dx*Math.cos(h.yaw)+dz*Math.sin(h.yaw))/12,-.7,.7),t,.12)
   }
   /** The distant street, folded over itself so that its loop has no seam. */

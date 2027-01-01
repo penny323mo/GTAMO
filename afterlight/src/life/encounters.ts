@@ -18,6 +18,7 @@ export type EncounterOptions={
   downTicks?:number;heroDownTicks?:number;
   /** Turn a neutral blow to someone beside or behind when nobody is ahead. */
   /** Rivals mix jabs, quick pairs and heavy kicks. */
+  /** Ticks a beaten person lies still before getting up, once the fight is over. */layTicks?:number;
   /** Beaten people wait on the ground for the fight to end. */stayDown?:boolean;styles?:boolean;/** Ticks a light blow waits drawn back, for thumbs on glass. */warning?:number;spacing?:number;replyDamage?:number;allRound?:boolean;extendedRise?:boolean;physics:Pick<Physics,'sight'>;kickScale?:()=>number;notice?:(text:string)=>void;onDamage?:(hit:DamageImpact)=>void}
 type HitKind='strike'|'kick'|'counter'|'throw'
 // An actual health transition. The HUD persists a single target, and
@@ -36,6 +37,7 @@ export type EncounterHUD={
 }
 const button={talk:1,punch:2,kick:4,dodge:8,counter:16,guard:32}
 type ResidentState={
+  /** Ticks spent flat on the ground with nobody fighting. */laid?:number
   rise?:{view:EncounterPose;tick:number;rate:number}
   blow?:EncounterPose['blow']
   who:Person;hp:number;hostile:boolean;hurt:number;stun:number;quiet:number;yaw:number;apart:number;wait:number;reply?:Motion;recoil?:1|-1;bodyHook?:boolean
@@ -106,12 +108,13 @@ class Encounters{
   private readonly styles:boolean
   private beat=0
   private readonly stayDown:boolean
+  private readonly layTicks:number
   private fighting(){for(const q of this.others.values())if(q.hostile&&q.hp>0)return true;return false}
   readonly downTicks:number
   readonly heroDownTicks:number
   private readonly damage?:EncounterOptions['onDamage']
-  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false,spacing=0,styles=false,stayDown=false,warning=0,replyDamage=moves.reply[4]}:EncounterOptions){
-    this.warning=warning
+  constructor({physics,notice,kickScale,onDamage,extendedRise,stepIn=0,downTicks=170,heroDownTicks=114,allRound=false,spacing=0,styles=false,stayDown=false,layTicks=0,warning=0,replyDamage=moves.reply[4]}:EncounterOptions){
+    this.warning=warning;this.layTicks=layTicks
     this.spacing=spacing;this.styles=styles;this.stayDown=stayDown
     this.replyDamage=replyDamage
     this.allRound=allRound
@@ -684,8 +687,12 @@ class Encounters{
       q.hurt++
       if(q.hostile)continue
       // Whoever is beaten stays on the ground until the fight is over.
-      if(q.hp===0&&this.stayDown&&q.hurt>=lying&&q.hurt<lying+2&&this.fighting())q.hurt=lying
-      if(q.hp===0&&q.hurt>=this.downTicks)q.hp=30
+      if(q.hp===0&&this.stayDown&&q.hurt>=lying&&q.hurt<lying+2&&(this.fighting()||(q.laid=(q.laid??0)+1)<this.layTicks))q.hurt=lying
+      if(q.hp===0&&q.hurt>=this.downTicks){
+        q.hp=30;q.laid=0
+        // They have not forgotten who did it.
+        if(this.layTicks)(q.who as Person&{alarm?(from:Player,seconds:number):void}).alarm?.(p,14)
+      }
       if(++q.quiet>180&&q.quiet%6===0&&q.hp>0&&++q.hp>=health)this.others.delete(id)
     }
     if(this.move?.name==='down')this.impacts.clear()

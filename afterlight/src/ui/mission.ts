@@ -1,11 +1,13 @@
 import './mission.css'
 import {Vector3,type Camera} from 'three'
 import {markerPlace} from './marker-place.ts'
+import {pursuit} from './pursuit.ts'
 import type {Line,Outcome} from '../life/mission.ts'
 
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z"/></svg>'
-export type Notice={task:string;metres?:number;stars:number;lost:boolean;grip:number;cooling:number;left?:number}
+export type Notice={task:string;metres?:number;stars:number;lost:boolean;/** A unit has seen the player since the first call. */found?:boolean;held?:boolean;grip:number;cooling:number;left?:number}
 export type Verdict={title:string;text:string;outcome?:Outcome;choices:{label:string;run:()=>void}[]}
+const badge='<svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6 14.5 4l3.4-.5 1 3.3 3 1.7-1.3 3.2 1.3 3.2-3 1.7-1 3.3-3.4-.5L12 22l-2.5-2.6-3.4.5-1-3.3-3-1.7 1.3-3.2L2.1 8.5l3-1.7 1-3.3 3.4.5Z"/><path class="in" d="m12 6.6 1.6 3.4 3.8.4-2.8 2.5.8 3.7-3.4-1.9-3.4 1.9.8-3.7-2.8-2.5 3.8-.4Z"/></svg>'
 const minutes=(s:number)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 function set(node:HTMLElement,text:string){if(node.textContent!==text)node.textContent=text}
 
@@ -13,22 +15,25 @@ function set(node:HTMLElement,text:string){if(node.textContent!==text)node.textC
 export class MissionView{
   private readonly quest=document.createElement('div')
   private readonly goal=document.createElement('div')
+  private readonly edge=document.createElement('div')
+  private stars=0
   private readonly speech=document.createElement('div')
   private readonly verdict=document.createElement('section')
   private lines:Line[]=[]
   private shown=0
   private readonly at=new Vector3()
   constructor(){
-    this.quest.id='quest';this.goal.id='goal';this.speech.id='speech';this.verdict.id='verdict'
-    this.quest.innerHTML='<p role="status"><span></span><b></b></p><div class="clock"></div><div class="stars" role="img"></div><div class="grip"><i></i></div><div class="cooling"><span></span><i></i></div>'
-    this.quest.querySelector('.stars')!.innerHTML=star.repeat(3)
+    this.quest.id='quest';this.edge.id='pursued';this.edge.hidden=true;this.edge.append(document.createElement('i'));this.goal.id='goal';this.speech.id='speech';this.verdict.id='verdict'
+    this.quest.innerHTML='<p role="status"><span></span><b></b></p><div class="clock"></div><div class="stars" role="img"></div><div class="grip"><i></i></div><div class="cooling"><i></i></div>'
+    this.quest.querySelector('.stars')!.innerHTML=badge+'<span class="row">'+star.repeat(3)+'</span><em></em>'
     this.goal.innerHTML='<i></i><span></span>';this.speech.setAttribute('role','status')
     this.verdict.setAttribute('role','dialog');this.verdict.setAttribute('aria-modal','true')
     this.quest.hidden=this.goal.hidden=this.speech.hidden=this.verdict.hidden=true
-    document.getElementById('hud')!.append(this.quest,this.goal,this.speech);document.body.append(this.verdict)
+    document.getElementById('hud')!.append(this.edge,this.quest,this.goal,this.speech);document.body.append(this.verdict)
   }
   show(n:Notice|undefined){
-    this.quest.hidden=!n
+    this.quest.hidden=!n;this.edge.hidden=!n?.stars
+    if(!n?.stars)this.stars=0
     if(!n)return
     const [text,clock,stars,grip,cooling]=this.quest.children as unknown as HTMLElement[]
     text.hidden=!n.task
@@ -38,10 +43,19 @@ export class MissionView{
     if(n.left!==undefined){set(clock,minutes(n.left));clock.classList.toggle('soon',n.left<30)}
     stars.hidden=!n.stars
     stars.classList.toggle('lost',n.lost);stars.setAttribute('aria-label','通緝 '+n.stars+' 星')
-    for(const [i,s] of [...stars.children].entries())s.classList.toggle('on',i<n.stars)
+    for(const [i,s] of [...stars.children[1].children].entries()){
+      s.classList.toggle('on',i<n.stars)
+      if(i>=this.stars&&i<n.stars){s.classList.remove('new');void s.getBoundingClientRect();s.classList.add('new')}
+    }
+    if(n.stars){
+      const p=pursuit(n)
+      set(stars.children[2] as HTMLElement,p.words)
+      if(stars.dataset.state!==p.state)stars.dataset.state=this.edge.dataset.state=p.state
+    }
+    this.stars=n.stars
     // How much longer to stay out of sight.
     cooling.hidden=!n.stars||!n.lost||n.cooling<=.01
-    if(!cooling.hidden){set(cooling.children[0] as HTMLElement,'警察搵緊你，唔好俾佢哋見到');(cooling.children[1] as HTMLElement).style.transform='scaleX('+(1-n.cooling).toFixed(2)+')'}
+    if(!cooling.hidden){(cooling.children[0] as HTMLElement).style.transform='scaleX('+(1-n.cooling).toFixed(2)+')'}
     grip.hidden=n.grip<=.02
     ;(grip.firstChild as HTMLElement).style.transform='scaleX('+n.grip.toFixed(2)+')'
   }
@@ -96,5 +110,5 @@ export class MissionView{
     choices.querySelector('button')!.focus({preventScroll:true})
   }
   get deciding(){return !this.verdict.hidden}
-  dispose(){for(const n of [this.quest,this.goal,this.speech,this.verdict])n.remove()}
+  dispose(){for(const n of [this.edge,this.quest,this.goal,this.speech,this.verdict])n.remove()}
 }
