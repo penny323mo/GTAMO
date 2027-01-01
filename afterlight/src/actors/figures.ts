@@ -133,11 +133,15 @@ class Library{
  * the picture. The hero, who can be
  * this near with a wall behind, is marked solid. Shadows stay whole. */
 export const lensClear={gone:1.15,whole:2}
+let clearing:object|undefined
 export function clearLens(m:MeshStandardMaterial,t:typeof import('three/webgpu').TSL){
+  Object.assign(m,clearing??=thinning(t))
+}
+function thinning(t:typeof import('three/webgpu').TSL){
   const near=lensClear.gone**2,far=lensClear.whole**2
   const grain=t.fract(t.fract(t.dot(t.screenCoordinate.floor(),t.vec2(.06711056,.00583715))).mul(52.982))
   const solid=t.uniform(0).onObjectUpdate(({object})=>object?.userData.solid?1:0)
-  Object.assign(m,{maskNode:solid.greaterThan(.5).or(t.dot(t.positionView,t.positionView).greaterThan(grain.mul(far-near).add(near))),maskShadowNode:t.bool(true)})
+  return {maskNode:solid.greaterThan(.5).or(t.dot(t.positionView,t.positionView).greaterThan(grain.mul(far-near).add(near))),maskShadowNode:t.bool(true)}
 }
 async function binary(name:string){
   const r=await fetch('./assets/'+name)

@@ -1,3 +1,4 @@
+import {shadowCut} from '../render/keep-shaders.ts'
 import {Vector4,type MeshStandardMaterial,type Object3D} from 'three'
 
 /** Mean brightness of each garment on its sheet. `arms:false` where the arms
@@ -118,12 +119,26 @@ const worn=(o?:Object3D|null)=>(o?.userData.dye as Paint|undefined)??plain
 
 /** WebGPU: one material for a figure, whoever wears it. The colours travel
  * with the mesh, so a new colour never compiles a new shader. */
+const dyed=new WeakMap<object,object>()
 export function dyeNodes(m:MeshStandardMaterial,t:Nodes,lift:object){
+  // One set for every figure. The engine knows a shader again by the nodes it was
+  // made of, so a set for each passer-by would be a shader for each passer-by.
+  let set=dyed.get(lift);if(!set)dyed.set(lift,set=dyeing(m,t,lift))
+  Object.assign(m,set)
+}
+/** The sheet of whichever figure is being drawn: asked of the figure, since in the
+ * shadow pass the engine draws it with a bare material of its own. */
+const sheetOf=(m:MeshStandardMaterial,t:Nodes,name:'map'|'normalMap')=>{
+  const sheet=t.texture(m[name]!)
+  ;(sheet as unknown as {onObjectUpdate(f:(frame:{object?:{material?:MeshStandardMaterial}})=>unknown):void}).onObjectUpdate(({object})=>object?.material?.[name]??undefined)
+  return sheet
+}
+function dyeing(m:MeshStandardMaterial,t:Nodes,lift:object){
   const top=t.uniform(new Vector4()).onObjectUpdate(({object})=>worn(object).top)
   const bottom=t.uniform(new Vector4()).onObjectUpdate(({object})=>worn(object).bottom)
   const at=t.varying(t.attribute<'float'>('dye','float')),d=t.select(at.greaterThan(1.5),bottom,top)
   const weave=t.uniform(new Vector4()).onObjectUpdate(({object})=>worn(object).weave??unwoven)
-  const s=t.texture(m.map!),c=s.rgb,r=t.dot(c,t.vec3(.2126,.7152,.0722)).mul(d.a)
+  const s=sheetOf(m,t,'map'),c=s.rgb,r=t.dot(c,t.vec3(.2126,.7152,.0722)).mul(d.a)
   const skin=t.smoothstep(.36,.48,c.r.sub(c.b).div(t.max(c.r,.001))).mul(t.smoothstep(.09,.2,c.r))
   const amount=t.step(.5,at).mul(t.step(.001,d.a)).mul(skin.oneMinus()).mul(t.smoothstep(4,8,r).oneMinus())
   // The pattern is measured on the body at rest, so it bends with the cloth, and
@@ -137,7 +152,7 @@ export function dyeNodes(m:MeshStandardMaterial,t:Nodes,lift:object){
   const second=t.mix(d.rgb.mul(.28),t.mix(d.rgb,t.vec3(.72,.7,.65),.75),t.step(0,weave.w)),hue=t.mix(d.rgb,second,print)
   const cloth=t.mix(c,t.min(hue.mul(t.min(r,1.7)),t.vec3(.9)),amount)
   const glow=t.vec3(m.emissive.r,m.emissive.g,m.emissive.b).mul(lift as ReturnType<Nodes['float']>)
-  Object.assign(m,{colorNode:t.vec4(cloth,s.a),emissiveNode:cloth.mul(glow)})
+  return {colorNode:t.vec4(cloth,s.a),emissiveNode:cloth.mul(glow)}
 }
 /** WebGL: a material per look, all on one program. The weave, folds and
  * prints stay: only the brightness of the sheet is kept. */
@@ -155,10 +170,18 @@ export function dyeCloth(m:MeshStandardMaterial,{top,bottom}:Paint){
  * catches the light and a darker line down every fold. One roughness for the two
  * is what makes a passer-by look like a plastic figure. */
 export function clothNodes(m:MeshStandardMaterial,t:Nodes){
-  const own=m as MeshStandardMaterial&{colorNode?:ReturnType<Nodes['vec4']>}
-  const s=t.texture(m.map!),c=own.colorNode??s
+  const own=(m as MeshStandardMaterial&{colorNode?:Coloured}).colorNode,kind=own??t
+  let set=clothed.get(kind);if(!set)clothed.set(kind,set=clothing(m,t,own))
+  Object.assign(m,set);m.normalScale.setScalar(1.45)
+  let cut=cuts.get(t);if(!cut)cuts.set(t,cut=t.vec4(0,0,0,sheetOf(m,t,'map').a))
+  shadowCut.set(m,cut)
+}
+type Coloured=ReturnType<Nodes['vec4']>
+const clothed=new WeakMap<object,object>(),cuts=new WeakMap<object,object>()
+function clothing(m:MeshStandardMaterial,t:Nodes,own?:Coloured){
+  const s=sheetOf(m,t,'map'),c=own??s
   const skin=t.smoothstep(.36,.48,s.r.sub(s.b).div(t.max(s.r,.001))).mul(t.smoothstep(.09,.2,s.r))
-  const fold=t.texture(m.normalMap!).xyz.mul(2).sub(1),sunk=t.smoothstep(.02,.5,t.length(fold.xy))
+  const fold=sheetOf(m,t,'normalMap').xyz.mul(2).sub(1),sunk=t.smoothstep(.02,.5,t.length(fold.xy))
   const facing=t.normalView.dot(t.positionViewDirection).clamp(0,1),edge=facing.oneMinus().pow(3)
   const cloth=skin.oneMinus()
   // Warm street light on top of warm paint turns faces orange. Skin keeps its own
@@ -166,6 +189,5 @@ export function clothNodes(m:MeshStandardMaterial,t:Nodes){
   const blotch=t.sin(t.positionGeometry.x.mul(61).add(t.sin(t.positionGeometry.y.mul(47)))).mul(t.sin(t.positionGeometry.y.mul(53).add(t.positionGeometry.z.mul(39)))).mul(.05)
   const own3=t.mix(c.rgb,t.vec3(t.luminance(c.rgb)).mul(t.vec3(1.06,.985,.96)),skin.mul(.3)).mul(blotch.mul(skin).add(1))
   const rgb=own3.mul(sunk.mul(cloth).mul(.34).oneMinus()).mul(edge.mul(cloth).mul(.7).add(1)).add(edge.mul(cloth).mul(.035).mul(t.smoothstep(.012,.06,t.luminance(c.rgb))).mul(t.step(t.uv().y,.6667)))
-  Object.assign(m,{colorNode:t.vec4(rgb,s.a),roughnessNode:t.mix(t.float(.94),t.float(.56),skin)})
-  m.normalScale.setScalar(1.45)
+  return {colorNode:t.vec4(rgb,s.a),roughnessNode:t.mix(t.float(.94),t.float(.56),skin)}
 }

@@ -4,6 +4,7 @@ import {PCFShadowMap, SRGBColorSpace, WebGLRenderer, PerspectiveCamera, Scene, A
 import type {WebGPURenderer} from 'three/webgpu'
 import {viewBatches} from './view-batches.ts'
 import {installDrawRanges} from './draw-ranges.ts'
+import {keepShaders} from './keep-shaders.ts'
 import {openFinish,type Finish} from './finish.ts'
 import {FrameBudget,touchDisplay} from './frame-budget.ts'
 import {densest,type Relief} from './rescue.ts'
@@ -45,7 +46,7 @@ export async function display(canvas:HTMLCanvasElement,light:Relief=0,lost?:(why
       gpu.onDeviceLost=info=>{told(info);lost([info.api,info.reason,info.message].filter(Boolean).join(' · '))}
     }
     await gpu.init()
-    renderer=gpu
+    renderer=gpu;keepShaders(gpu)
     if(new URLSearchParams(location.search).get('ranges')!=='0')ranges=installDrawRanges(gpu)
     backend=(gpu.backend as unknown as {isWebGPUBackend?:boolean}).isWebGPUBackend?'WebGPU':'WebGL2'
   }else renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})

@@ -26,10 +26,20 @@ export function weatherSheet(){
   t.name='city weather';t.needsUpdate=true;return t
 }
 let sheet:DataTexture|undefined
+/** The sums behind a surface, one set for each kind of it. The engine knows a shader
+ * again by the very nodes it was made of: a fresh set for every shop sign means a
+ * fresh shader for every shop sign, built while the picture waits. Nothing in a set
+ * may belong to one material. */
+const sums=new Map<string,object>()
+function alike<M extends MeshStandardMaterial>(m:M,kind:string,make:()=>object):M{
+  let set=sums.get(kind);if(!set)sums.set(kind,set=make())
+  return Object.assign(m,set)
+}
 /** amount: 1 for bare render, less for things that are washed. foot: how much of the splashed band it takes. */
 export function weather<M extends MeshStandardMaterial>(m:M,amount=1,foot=1):M{
   const t=nodesOf()
   if(!t||typeof document==='undefined')return m
+  return alike(m,`weather ${amount} ${foot}`,()=>{
   sheet??=weatherSheet()
   const p=t.positionWorld,n=t.normalWorldGeometry,flat=t.smoothstep(.55,.8,n.y.abs())
   const along=p.x.mul(n.z).sub(p.z.mul(n.x)),uv=t.mix(t.vec2(along,p.y),p.xz,flat)
@@ -41,8 +51,8 @@ export function weather<M extends MeshStandardMaterial>(m:M,amount=1,foot=1):M{
   const speck=t.smoothstep(.72,.9,near.b)
   const dirt:Node<'float'>=t.min(1,blotch.mul(.34).add(run.mul(.42)).add(splash.mul(.55)).add(speck.mul(.12)).add(flat.mul(.16))).mul(amount).toVar()
   const shade=t.mix(t.vec3(1),t.vec3(.40,.36,.30),dirt).mul(t.mix(t.float(1),t.mix(t.float(.93),t.float(1.07),wide),amount))
-  Object.assign(m,{colorNode:t.materialColor.mul(shade),roughnessNode:t.min(1,t.materialRoughness.add(dirt.mul(.3)))})
-  return m
+  return {colorNode:t.materialColor.mul(shade),roughnessNode:t.min(1,t.materialRoughness.add(dirt.mul(.3)))}
+  })
 }
 const chips=256
 /** Crushed stone rolled into tar. Every chip has its own grey, a dark gap round
@@ -67,14 +77,15 @@ let stones:DataTexture|undefined
 export function rolled<M extends MeshStandardMaterial>(m:M):M{
   const t=nodesOf()
   if(!t||typeof document==='undefined')return m
+  return alike(m,'rolled',()=>{
   sheet??=weatherSheet();stones??=aggregateSheet()
   const p=t.positionWorld.xz,turned=t.vec2(p.x.mul(.8).sub(p.y.mul(.6)),p.x.mul(.6).add(p.y.mul(.8)))
   const fine=t.texture(stones,p.mul(1/.62)).r,coarse=t.texture(stones,turned.mul(1/.97)).r
   const grain=fine.mul(.55).add(coarse.mul(.45)).sub(.5)
   const broad=t.texture(sheet,turned.mul(1/31)).r,near=t.texture(sheet,p.mul(1/5.3)).r
   const shade=grain.mul(1.5).add(1).mul(t.mix(t.float(.84),t.float(1.16),t.smoothstep(.3,.7,broad))).mul(t.mix(t.float(.93),t.float(1.07),near))
-  Object.assign(m,{colorNode:t.materialColor.mul(shade)})
-  return m
+  return {colorNode:t.materialColor.mul(shade)}
+  })
 }
 /** Mown grass from above: thousands of short blades lying every way over dark
  * soil. Red is how light a blade is, green how dry. */
@@ -98,6 +109,7 @@ let blades:DataTexture|undefined
 export function turf<M extends MeshStandardMaterial>(m:M):M{
   const t=nodesOf()
   if(!t||typeof document==='undefined')return m
+  return alike(m,'turf',()=>{
   sheet??=weatherSheet();blades??=bladeSheet()
   const p=t.positionWorld.xz,turned=t.vec2(p.x.mul(.8).sub(p.y.mul(.6)),p.x.mul(.6).add(p.y.mul(.8)))
   const fine=t.texture(blades,p.mul(1/1.27)),coarse=t.texture(blades,turned.mul(1/2.03))
@@ -108,6 +120,6 @@ export function turf<M extends MeshStandardMaterial>(m:M):M{
   const hay=t.mix(t.vec3(.06,.05,.022),t.vec3(.285,.24,.105),light)
   const grass=t.mix(green,hay,t.min(1,straw.mul(.5).add(t.smoothstep(.5,.8,dryBlade).mul(.45))))
   const soil=t.vec3(.155,.12,.082).mul(near.mul(.5).add(.75))
-  Object.assign(m,{colorNode:t.mix(grass,soil,bare.mul(.8)).mul(t.mix(t.float(.86),t.float(1.14),near))})
-  return m
+  return {colorNode:t.mix(grass,soil,bare.mul(.8)).mul(t.mix(t.float(.86),t.float(1.14),near))}
+  })
 }
