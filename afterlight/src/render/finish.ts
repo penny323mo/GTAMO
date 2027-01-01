@@ -81,7 +81,7 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
     const edge=screenUV.sub(.5).length()
     pipeline=new RenderPipeline(renderer)
     pipeline.outputColorTransform=false
-    pipeline.outputNode=rich.mul(tone).add(lift).mul(float(1).sub(smoothstep(.45,.85,edge).mul(.16)))
+    pipeline.outputNode=rich.mul(tone).add(lift).mul(float(1).sub(smoothstep(.45,.85,edge).mul(.07)))
   }
   return {
     get post(){return !!pipeline},

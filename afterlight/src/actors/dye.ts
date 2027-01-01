@@ -26,7 +26,8 @@ export const wideLookOf=(seed:number)=>mix(Math.trunc(seed)|0)%manyLooks
 export function weaveFor(id:string,seed:number):[number,number,number,number]{
   const w=wardrobes[id],n=mix(Math.trunc(seed)*31+7|0)
   if(!w?.top||w.suit||n%100>=46)return [0,0,0,0]
-  const kind=1+(n>>>8)%4,each=[0,15,11,46,31][kind]!*(.85+(n>>>12)%7*.06)
+  // Dots are for blouses and frocks.
+  const women=/auntie|dress|purple|sporty|cardigan|tee-jeans|female/.test(id),kind=1+(n>>>8)%(women?4:3),each=[0,15,11,46,31][kind]!*(.85+(n>>>12)%7*.06)
   return id==='grandpa'?[0,0,0,0]:[kind,each,.5+(n>>>16)%4*.12,(n>>>20)%3?1:-1]
 }
 /** Nobody is built quite like the next person: height first, then girth. */
@@ -148,7 +149,7 @@ export function clothNodes(m:MeshStandardMaterial,t:Nodes){
   // depth of colour and loses only the excess, unevenly: cheeks and hands are never one flat tone.
   const blotch=t.sin(t.positionGeometry.x.mul(61).add(t.sin(t.positionGeometry.y.mul(47)))).mul(t.sin(t.positionGeometry.y.mul(53).add(t.positionGeometry.z.mul(39)))).mul(.05)
   const own3=t.mix(c.rgb,t.vec3(t.luminance(c.rgb)).mul(t.vec3(1.06,.985,.96)),skin.mul(.3)).mul(blotch.mul(skin).add(1))
-  const rgb=own3.mul(sunk.mul(cloth).mul(.34).oneMinus()).mul(edge.mul(cloth).mul(.7).add(1)).add(edge.mul(cloth).mul(.035))
+  const rgb=own3.mul(sunk.mul(cloth).mul(.34).oneMinus()).mul(edge.mul(cloth).mul(.7).add(1)).add(edge.mul(cloth).mul(.035).mul(t.smoothstep(.012,.06,t.luminance(c.rgb))).mul(t.step(t.uv().y,.6667)))
   Object.assign(m,{colorNode:t.vec4(rgb,s.a),roughnessNode:t.mix(t.float(.94),t.float(.56),skin)})
   m.normalScale.setScalar(1.45)
 }

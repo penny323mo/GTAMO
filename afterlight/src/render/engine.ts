@@ -37,7 +37,9 @@ export async function display(canvas:HTMLCanvasElement,light:Relief=0,lost?:(why
   if(request!=='webgl' && !light && 'gpu' in navigator){
     const {WebGPURenderer,TSL}=await import('three/webgpu')
     rearScreen(camera,TSL);allowDepth(TSL)
-    const gpu=new WebGPURenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
+    // The lens may come within a hand of a wall, so the near plane stays close. Counting depth
+    // backwards keeps a window four hundred metres off in front of its wall all the same.
+    const gpu=new WebGPURenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',reversedDepthBuffer:true})
     if(lost){
       const told=gpu.onDeviceLost.bind(gpu)
       gpu.onDeviceLost=info=>{told(info);lost([info.api,info.reason,info.message].filter(Boolean).join(' · '))}

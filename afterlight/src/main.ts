@@ -34,7 +34,7 @@ import {loadLead,type Lead} from './actors/lead.ts'
 import {loadStreetLead} from './actors/street-lead.ts'
 import {drawFigures,figureLibrary} from './actors/figures.ts'
 import {portrait} from './render/portrait.ts'
-import {ContactPools} from './render/ground-light.ts'
+import {ContactPools,underfoot} from './render/ground-light.ts'
 import {enableOffline} from './ui/offline.ts'
 import {keepLatestAddress,titleAddress} from './ui/latest-bookmark.ts'
 import {launchAssets,watchStartup} from './ui/startup.ts'
@@ -959,7 +959,7 @@ class Game {
     this.converse(camera,elapsed)
     this.pools.own=lab?undefined:this.drive;this.pools.begin(night,this.wet)
     figureLibrary()?.dusk(night)
-    if(!driving)this.pools.person(p,p.ground,this.hero.feet)
+    if(!driving)this.pools.person(p,underfoot(this.hero.root.position.y,p.ground,lab),this.hero.feet)
     for(const c of this.cars)this.pools.atBody(c.motor,night>.32)
     if(curb)this.pools.atBody(curb.motor,night>.32)
     this.life?.draw(camera,this.age,night,this.pools)

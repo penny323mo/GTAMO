@@ -133,6 +133,9 @@ class Contour {
   }
 }
 const dims={car:[1.86,4.48],bike:[.63,2.04],bus:[2.43,9.25]}
+/** The height that carries somebody's shoes. Straddling a kerb, the ground under
+ * their middle is the road, a step below the stone they stand on. */
+export const underfoot=(feet:number,ground:number,lab=false)=>!lab&&feet>ground&&feet-ground<.24?feet:ground
 export class ContactPools {
   readonly contact=pool(false)
   readonly spill=pool(true)
