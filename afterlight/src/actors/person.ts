@@ -504,9 +504,11 @@ function pedestrian(g: Surface, id: Rig['ids'], variant: number, detailed: boole
   }
 }
 
+/** Designs already cut. People come and go at every corner, so a game on screen keeps them. */
+const kept = new Set<string>()
 function personSurface(rig: Rig, variant: number, hero: boolean, level: 'high' | 'low') {
-  const design = hero ? 'courier' : 'pedestrian-' + variant
-  return acquire(design + '-' + level, () => {
+  const design = hero ? 'courier' : 'pedestrian-' + variant, key = design + '-' + level
+  const make = () => acquire(key, () => {
     const [coat, trim, pants, complexion, tint] = cast[variant]
     const g = new Surface()
     if (!hero) {
@@ -523,6 +525,8 @@ function personSurface(rig: Rig, variant: number, hero: boolean, level: 'high' |
     }
     return g.geometry()
   }, () => new MeshStandardMaterial({ vertexColors: true, roughness: .79 }))
+  if (typeof document !== 'undefined' && !kept.has(key)) { kept.add(key); make() }
+  return make()
 }
 
 export function createPerson(options: PersonOptions = {}) {

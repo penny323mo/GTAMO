@@ -428,7 +428,7 @@ class Game {
     this.stream.onError=fail
     this.stream.onView=v=>{
       if(this.zone&&!this.pendingWalk&&this.waterfront&&this.data.resident&&!coversView(this.data.resident,v)){
-        this.stream.stage(stageOutside(v,this.kernel,this.materials,this.waterfront,next=>this.enterDistrict(v,next)))
+        this.stream.stage(stageOutside(v,this.kernel,this.materials,this.waterfront,next=>this.enterDistrict(v,next),solids=>this.physics.prepare(solids,this.parking)))
       }else try{this.enterDistrict(v)}catch(e){fail(e)}
     }
     if(!lab&&this.waterfront&&params.get('town')!=='0'){const town=this.waterfront.spread((i,j)=>this.stream.tile(i,j));this.stream.onTile=t=>town.receive(t)}
@@ -596,7 +596,8 @@ class Game {
     this.stream.focus(...stop.point,true)
   }
   enterDistrict(v:View,prepared?:Zone){
-    if(!this.zone?.retain(v)){
+    if(this.zone?.retain(v))this.physics.unready()
+    else{
       const next=prepared??new Zone(v,this.kernel,this.materials,!lab,this.data.resident,this.waterfront)
       this.physics.replace(next.obstacles,this.parking)
       this.zone?.dispose()

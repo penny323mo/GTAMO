@@ -1,5 +1,5 @@
 import {captureInstances} from '../render/view-batches.ts';
-import {Color,DoubleSide,StaticDrawUsage,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Vector3,type BufferGeometry} from 'three';
+import {Color,DoubleSide,StaticDrawUsage,Group,InstancedBufferAttribute,InstancedMesh,Matrix4,MeshStandardMaterial,Vector3,type BufferGeometry} from 'three';
 import {pavementLift} from '../render/pavement-edge.ts';
 import type {Pose,StreetPlan} from './street-placement.ts';
 import {barkMap,foliageMap,streetTree} from './street-trees.ts';
@@ -25,7 +25,8 @@ let shared:ReturnType<typeof createCatalog>|undefined;
 type TreePart=keyof ReturnType<typeof createCatalog>['models'];
 const matrix=new Matrix4(),color=new Color();
 function instance(form:BufferGeometry,finish:MeshStandardMaterial,capacity:number,shadow:boolean,key:string) {
-  const batch=new InstancedMesh(form,finish,Math.max(1,capacity));
+  const batch=new InstancedMesh(form,finish,0);
+  batch.instanceMatrix=new InstancedBufferAttribute(new Float32Array(Math.max(1,capacity)*16),16);
   batch.name='Street · '+key;
   batch.count=0;batch.visible=false;
   batch.castShadow=shadow;batch.receiveShadow=true;

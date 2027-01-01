@@ -1,4 +1,5 @@
 /** Original fictional shops. The only raster content is lettering on modeled sign cabinets. */
+import {drain} from '../world/steps.ts';
 import {weather} from '../render/weathering.ts'
 import {
   BufferGeometry, CanvasTexture, Group, Float32BufferAttribute, Mesh, MeshStandardMaterial, SRGBColorSpace
@@ -154,7 +155,8 @@ export class SignAtlas {
   private readonly rows: number;
 
   /** Size is the share of full resolution: a district's worth of boards is kept small. */
-  constructor(items: readonly {shop?: ShopName; seed: number}[], size = 1) {
+  constructor(items: readonly {shop?: ShopName; seed: number}[], size = 1, staged = false) {
+    this.work = this.letter(items.length > 0, size);
     this.stock = items.length > 0 && items.every(p=>p.shop === undefined);
     const names: ShopName[] = [];
     const catalog = this.stock ? shopNames.map((shop,seed)=>({shop,seed})) : items;
@@ -167,7 +169,15 @@ export class SignAtlas {
     }
     this.columns = Math.min(size < 1 ? 16 : 4, Math.max(1, Math.ceil(Math.sqrt(names.length / 2))));
     this.rows = Math.ceil(names.length / this.columns);
-    if (names.length === 0 || typeof document === 'undefined') return;
+    this.names = names;
+    if (!staged) drain(this.work);
+  }
+  /** Paints the boards a handful at a time. */
+  readonly work: Generator<void,void>;
+  private names: ShopName[] = [];
+  private *letter(any: boolean, size: number): Generator<void,void> {
+    const names = this.names;
+    if (!any || names.length === 0 || typeof document === 'undefined') return;
     if (this.stock && stockAtlas) {
       stockReferences++;
       this.image = stockAtlas;
@@ -182,7 +192,10 @@ export class SignAtlas {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('A 2D context is required for local shop lettering.');
     ctx.scale(size, size);
-    names.forEach((name, index) => paint(ctx, name, index, this.columns));
+    for (const [index,name] of names.entries()) {
+      paint(ctx, name, index, this.columns);
+      if (index % 6 === 5) yield;
+    }
     const texture = this.image = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = 4;

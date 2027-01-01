@@ -1,4 +1,5 @@
 import {projectToSegment,type Feature,type Point,type Road} from '../world/types.ts'
+import {drain} from '../world/steps.ts'
 import {landTest} from './street-placement.ts'
 import type {Thing,ThingKind} from './street-things.ts'
 
@@ -9,7 +10,8 @@ const mix=(a:number,b:number)=>(Math.imul(Math.imul(a,73856093)^Math.imul(b,1934
 
 /** Seats, planters and stalls for wide paved places that the map leaves blank.
  * Walking lines and the pavement along each road stay open. */
-export function squares(d:Ground,near:(x:number,z:number)=>boolean,free:(x:number,z:number)=>boolean,yaw:number,box:{x0:number;x1:number;z0:number;z1:number}){
+export const squares=(...a:Parameters<typeof squareSteps>)=>drain(squareSteps(...a))
+export function* squareSteps(d:Ground,near:(x:number,z:number)=>boolean,free:(x:number,z:number)=>boolean,yaw:number,box:{x0:number;x1:number;z0:number;z1:number}):Generator<void,Thing[]>{
   const out:Thing[]=[],c=Math.cos(yaw),s=Math.sin(yaw)
   const cut=(points:readonly Point[],reach:number)=>{const list:[Point,Point][]=[];for(let i=1;i<points.length;i++){
     const a=points[i-1]!,b=points[i]!
@@ -27,6 +29,7 @@ export function squares(d:Ground,near:(x:number,z:number)=>boolean,free:(x:numbe
   const span=[[box.x0,box.z0],[box.x1,box.z0],[box.x0,box.z1],[box.x1,box.z1]].map(([x,z])=>[x!*c-z!*s,x!*s+z!*c])
   const lo=(k:number)=>Math.floor(Math.min(...span.map(p=>p[k]!))/pitch),hi=(k:number)=>Math.ceil(Math.max(...span.map(p=>p[k]!))/pitch)
   for(let i=lo(0);i<=hi(0);i++)for(let j=lo(1);j<=hi(1);j++){
+    if(!(j&3))yield
     const u=i*pitch,v=j*pitch,x=u*c+v*s,z=v*c-u*s
     if(!open(x,z))continue
     const n=mix(i,j),put=(du:number,dv:number,kind:ThingKind,turn=0)=>out.push({kind,x:x+du*c+dv*s,z:z+dv*c-du*s,yaw:yaw+turn,seed:n+Math.round(du*10)})

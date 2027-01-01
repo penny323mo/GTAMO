@@ -56,7 +56,46 @@ export class Physics {
     if(impactBodies.has(box))this.parkingBodies.set(box,body)
     return body
   }
+  private same=(b:Obstacle)=>b.x+','+b.z+','+b.yaw+','+b.width+','+b.depth+','+b.height+','+(b.base??0)
+  private ready?:{items:Obstacle[];bodies:R.Collider[];fresh:R.Collider[];boxes:Map<number,Obstacle>}
+  /** Sets the walls of the next district among those of this one, a few at a time.
+   * Whatever stands in both stays where it is. Call replace with the same list afterwards. */
+  *prepare(items:Obstacle[],parking?:ReadonlySet<Obstacle>):Generator<void,void>{
+    this.unready()
+    const ready=this.ready={items,bodies:[] as R.Collider[],fresh:[] as R.Collider[],boxes:new Map<number,Obstacle>()},have=new Map<string,R.Collider[]>()
+    let n=0
+    for(const b of this.bodies){
+      const box=this.solids.get(b.handle)
+      if(!box||impactBodies.has(box)||contactFrontHeight(box)!==undefined)continue
+      const k=this.same(box),l=have.get(k);if(l)l.push(b);else have.set(k,[b])
+      if(!(++n&63))yield
+    }
+    for(const box of items){
+      if(!(++n&31)){yield;if(this.ready!==ready)return}
+      if(parking?.has(box))continue
+      const old=impactBodies.has(box)||contactFrontHeight(box)!==undefined?undefined:have.get(this.same(box))?.pop()
+      if(old){ready.bodies.push(old);ready.boxes.set(old.handle,box);continue}
+      const body=this.insert(box);if(body){ready.bodies.push(body);ready.fresh.push(body)}
+    }
+  }
+  /** Somewhere else was chosen before the walls were needed. */
+  unready(){
+    for(const b of this.ready?.fresh??[]){this.solids.delete(b.handle);this.world.removeCollider(b,false)}
+    this.ready=undefined
+  }
   replace(items:Obstacle[],parking?:ReadonlySet<Obstacle>){
+    if(this.ready?.items===items){
+      const {bodies,boxes}=this.ready,keep=new Set(bodies.map(b=>b.handle))
+      this.ready=undefined
+      for(const b of this.bodies)if(!keep.has(b.handle)){this.solids.delete(b.handle);this.world.removeCollider(b,false)}
+      for(const slot of this.parking)if(slot.body){this.solids.delete(slot.body.handle);this.world.removeCollider(slot.body,false)}
+      for(const [handle,box] of boxes)this.solids.set(handle,box)
+      this.bodies=bodies;this.parking=[]
+      for(const box of items)if(parking?.has(box))this.parking.push({box,prior:{...box},body:this.insert(box)})
+      this.world.step()
+      return
+    }
+    this.unready()
     for(const b of this.bodies)this.world.removeCollider(b,false)
     for(const slot of this.parking)if(slot.body)this.world.removeCollider(slot.body,false)
     this.bodies=[];this.solids.clear();this.parking=[];this.parkingBodies=new WeakMap()

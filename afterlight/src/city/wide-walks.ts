@@ -1,4 +1,5 @@
 import {projectToSegment,type Feature,type Point,type Road} from '../world/types.ts'
+import {drain} from '../world/steps.ts'
 import type {Mark} from '../render/road-wear.ts'
 import {things,type Thing,type ThingKind} from './street-things.ts'
 
@@ -19,12 +20,15 @@ export const deep=7.4
 /** Seats and planters down the middle of pavements too deep to leave bare, and
  * the covers, stains and trodden gum that lie on any of them. The way along the
  * shop fronts and along the kerb both stay open. */
-export function wideWalks(d:Ground,near:(x:number,z:number)=>boolean,free:(x:number,z:number)=>boolean,taken:readonly {x:number;z:number}[]){
+export const wideWalks=(...a:Parameters<typeof wideWalkSteps>)=>drain(wideWalkSteps(...a))
+export function* wideWalkSteps(d:Ground,near:(x:number,z:number)=>boolean,free:(x:number,z:number)=>boolean,taken:readonly {x:number;z:number}[]):Generator<void,{things:Thing[];marks:Mark[]}>{
   const out:Thing[]=[],marks:Mark[]=[],plain=(r:Road)=>!r.tunnel&&!r.bridge
   const roads=new Grid(function*(){for(const r of d.roads)if(plain(r))for(let i=1;i<r.points.length;i++)yield [r.points[i-1]!,r.points[i]!,r.width/2] as Edge}())
   const walls=new Grid(function*(){for(const b of d.buildings)for(let i=0;i<b.points.length;i++)yield [b.points[i]!,b.points[(i+1)%b.points.length]!,.3] as Edge}())
   const ways=new Grid(function*(){for(const p of d.paths)for(let i=1;i<p.points.length;i++)yield [p.points[i-1]!,p.points[i]!,.4] as Edge}())
+  yield
   for(const r of d.roads){
+    yield
     if(!plain(r)||['service','footway','motorway','motorway_link','trunk_link'].includes(r.kind))continue
     for(let i=1;i<r.points.length;i++){
       const a=r.points[i-1]!,b=r.points[i]!,len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<16)continue

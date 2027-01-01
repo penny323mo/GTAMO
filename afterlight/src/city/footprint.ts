@@ -10,6 +10,7 @@ import {
 } from 'three';
 import {KindSheets,kindOf,kindRelief,kinds,oldKind} from './facade-kinds.ts';
 import {emitArcadeRow,emitCrown,pavingMesh,setBack,type SetBack} from './arcade-row.ts';
+import {drain} from '../world/steps.ts';
 import {arcaded} from '../world/arcades.ts';
 import {layArcades} from '../world/arcade-floor.ts';
 import {porches} from './porches.ts';
@@ -257,12 +258,38 @@ function covers(outer: MappedCollider, inner: MappedCollider) {
   });
 }
 
+/** Solids by the squares they reach into, so that nobody asks the whole town. */
+class Nearby {
+  private readonly cells = new Map<number,MappedCollider[]>();
+  constructor(solids: readonly MappedCollider[]) {
+    for (const s of solids) for (let i=Math.floor((s.x-s.width/2)/40);i<=Math.floor((s.x+s.width/2)/40);i++)
+      for (let j=Math.floor((s.z-s.depth/2)/40);j<=Math.floor((s.z+s.depth/2)/40);j++) {
+        const k=i*65536+j, list=this.cells.get(k);
+        if (list) list.push(s); else this.cells.set(k,[s]);
+      }
+  }
+  /** In the order they were given, each once. */
+  round(s: MappedCollider, room: number) {
+    const found = new Set<MappedCollider>();
+    for (let i=Math.floor((s.x-s.width/2-room)/40);i<=Math.floor((s.x+s.width/2+room)/40);i++)
+      for (let j=Math.floor((s.z-s.depth/2-room)/40);j<=Math.floor((s.z+s.depth/2+room)/40);j++)
+        for (const o of this.cells.get(i*65536+j) ?? []) found.add(o);
+    return [...found];
+  }
+}
+/** Streets close enough to matter to a building. */
+const beside = (s: MappedCollider, roads: RoadEdge[]) => roads.filter(e => {
+  const x=s.width/2+28+e.half, z=s.depth/2+28+e.half, bx=e.ax+e.dx*e.length, bz=e.az+e.dz*e.length;
+  return Math.max(e.ax,bx)>s.x-x && Math.min(e.ax,bx)<s.x+x && Math.max(e.az,bz)>s.z-z && Math.min(e.az,bz)<s.z+z;
+});
+
 export function findPodiums(solids: MappedCollider[]) {
+  const lows = new Nearby(solids.filter(s => s.height >= 4 && s.height <= 23 && s.mappedBase <= 0));
   // A lower outline can represent the podium beneath several separately mapped towers.
   // Keep the supplied base alongside this inferred rendering and collision elevation.
   for (const tower of solids) {
     if (tower.mappedBase > 0 || tower.height < 16) continue;
-    for (const lower of solids) {
+    for (const lower of lows.round(tower,1)) {
       if (tower === lower || lower.height < 4 || lower.height > 23 || lower.height + 5 >= tower.height ||
           lower.height <= tower.base || lower.mappedBase > 0 || !covers(lower,tower)) continue;
       tower.base = lower.height;
@@ -426,7 +453,8 @@ export function facadeStyle(source:MappedBuilding,solid:MappedCollider){
   return {civic,color};
 }
 
-function layout(source: MappedBuilding, solid: MappedCollider, all: MappedCollider[], roads: RoadEdge[], trade = true, varied = false): Parcel {
+function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, streets: RoadEdge[], trade = true, varied = false): Parcel {
+  const all = around.round(solid,5), roads = beside(solid,streets);
   const roof = solid.points;
   const support=roofSupport(roof,solid);
   const deck=solid.height-(support?1.92:0);
@@ -778,14 +806,19 @@ export function residentWalls(site: readonly MappedBuilding[], keep: ReadonlySet
 }
 
 /** Spots along plain back walls with nothing to block: no door, no shutter. */
-export function serviceBays(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[]) {
+export const serviceBays = (...a: Parameters<typeof serviceBaySteps>) => drain(serviceBaySteps(...a));
+type Bay = {x:number;z:number;yaw:number;seed:number};
+export function* serviceBaySteps(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], within?: {x0:number;x1:number;z0:number;z1:number}): Generator<void,Bay[]> {
   const solids = buildings.map(normalize);
   findPodiums(solids);
-  const original = solids.map(s => ({...s})), streets = roadEdges(roads), list: {x:number;z:number;yaw:number;seed:number}[] = [];
-  solids.forEach((solid,i) => {
-    if (solid.base > 0 || solid.height < 8.2) return;
+  const original = new Nearby(solids.map(s => ({...s}))), streets = roadEdges(roads), list: Bay[] = [];
+  yield;
+  for (const [i,solid] of solids.entries()) {
+    if (solid.base > 0 || solid.height < 8.2) continue;
+    if (within && (solid.x+solid.width/2 < within.x0 || solid.x-solid.width/2 > within.x1 || solid.z+solid.depth/2 < within.z0 || solid.z-solid.depth/2 > within.z1)) continue;
+    yield;
     const parcel = layout(buildings[i]!,solid,original,streets,true,true);
-    if (parcel.kind === undefined || !parcel.shops.length || serviceTone(parcel.kind) === undefined) return;
+    if (parcel.kind === undefined || !parcel.shops.length || serviceTone(parcel.kind) === undefined) continue;
     for (const f of parcel.faces) {
       if (f.street || f.shop || f.y >= 0.1 || f.width <= 2.4) continue;
       const count = Math.max(1,Math.round(f.width/3.6));
@@ -796,37 +829,49 @@ export function serviceBays(buildings: readonly MappedBuilding[], roads: readonl
         list.push({x,z,yaw:f.yaw,seed});
       }
     }
-  });
+  }
   return list;
 }
 
 type Luminaire = {material: MeshStandardMaterial; power: number; base?: number};
 class FootprintBlock extends Group {
-  readonly colliders: MappedCollider[];
-  readonly solids: MappedCollider[];
+  readonly colliders: MappedCollider[] = [];
+  readonly solids: MappedCollider[] = [];
   readonly shops: ShopAnchor[] = [];
-  private readonly atlas: SignAtlas;
+  private atlas?: SignAtlas;
   private readonly lights: Luminaire[] = [];
   private readonly pool = new ComponentPool();
   private permanent: PackedPart[] = [];
   private readonly cells: DetailCell[] = [];
   private unpave?: () => void;
+  private fresh = false;
   private stocked = false;
   private nearSigns?: NearSigns;
   private lastX = Infinity;
   private lastY = Infinity;
   private lastZ = Infinity;
 
-  constructor(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera, customFronts?: ReadonlySet<number>, varied = false) {
+  constructor(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera, customFronts?: ReadonlySet<number>, varied = false, staged = false) {
     super();
-    this.solids = buildings.map(normalize);
+    this.work = this.build(buildings,roads,camera,customFronts,varied);
+    if (!staged) drain(this.work);
+  }
+  /** The block goes up in small steps, so that driving into one never stops the picture. */
+  readonly work: Generator<void,void>;
+  private *build(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera: Camera | undefined, customFronts: ReadonlySet<number> | undefined, varied: boolean): Generator<void,void> {
+    for (const b of buildings) this.solids.push(normalize(b));
+    yield;
     findPodiums(this.solids);
-    this.colliders = [];
-    const original = this.solids.map(s => ({...s}));
-    const streets = roadEdges(roads);
-    const parcels = this.solids.map((solid,i) => layout(buildings[i]!,solid,original,streets,
-      !(customFronts?.has(solid.id) && lakeShell(buildings[i]!) === 'bowl'), varied));
-    this.atlas = new SignAtlas(parcels.flatMap(p => p.shops), varied ? 0.375 : 1);
+    yield;
+    const original = new Nearby(this.solids.map(s => ({...s})));
+    const streets = roadEdges(roads), parcels: Parcel[] = [];
+    for (const [i,solid] of this.solids.entries()) {
+      parcels.push(layout(buildings[i]!,solid,original,streets,
+        !(customFronts?.has(solid.id) && lakeShell(buildings[i]!) === 'bowl'), varied));
+      yield;
+    }
+    this.atlas = new SignAtlas(parcels.flatMap(p => p.shops), varied ? 0.375 : 1, true);
+    yield* this.atlas.work;
     if (!this.solids.length) return;
     const envelope = new Envelope();
     const sheets = new FacadeSheets(), painted = new KindSheets(), plain = new KindSheets(servicePaints,'Side and back walls');
@@ -834,6 +879,7 @@ class FootprintBlock extends Group {
     const roofs = new Batch();
     const signs = new SignFaces(this.atlas), stock = new StockFaces();
     for (const parcel of parcels) {
+      yield;
       const {solid,roof,shops} = parcel;
       // Keep this podium in the support pass and collision map. The resident
       // frontage supplies its own roof and walls, but no interactive shops.
@@ -870,8 +916,10 @@ class FootprintBlock extends Group {
       const floor = pavingMesh(paving,ring => ShapeUtils.triangulateShape(ring.map(([x,z]) => new Vector2(x,z)),[]));
       if (floor) this.add(floor);
     }
+    yield;
     this.permanent = roofs.pack();
     this.add(envelope.mesh());
+    yield;
     const facade = sheets.mesh();
     if (facade) {
       this.add(facade);
@@ -880,23 +928,30 @@ class FootprintBlock extends Group {
     for (const cell of cells.values()) {
       cell.prepare(signs,stock,this.colliders,this.shops);
       this.cells.push(cell);
+      yield;
     }
+    const eye = camera ?? {x:this.solids[0]!.x,z:this.solids[0]!.z};
+    for (const cell of this.cells) { cell.select(eye); yield; }
+    this.fresh = true;
     const back = plain.mesh();
     if (back) {
       this.add(back);
       this.lights.push({material:back.material,base:0.02,power:1.1});
     }
+    yield;
     const walls = painted.mesh();
     if (walls) {
       this.add(walls);
       this.lights.push({material:walls.material,base:0.02,power:1.1});
     }
+    yield;
     const goods = stock.mesh();
     if (goods) {
       this.stocked = true;
       this.add(goods);
       this.lights.push({material:goods.material,power:1.05,base:0.2});
     }
+    yield;
     this.add(this.pool);
     const labels = signs.mesh();
     if (labels) {
@@ -904,7 +959,8 @@ class FootprintBlock extends Group {
       this.lights.push({material:labels.material, power:1.72,base:0.28});
       if (varied) this.add(this.nearSigns = new NearSigns(signs.boards));
     }
-    this.update(camera ?? {x:this.solids[0]!.x,z:this.solids[0]!.z},0);
+    yield;
+    this.update(eye,0);
   }
 
   update(camera: Camera, night01 = 0) {
@@ -913,7 +969,8 @@ class FootprintBlock extends Group {
       this.lastX=camera.x;
       this.lastY=y;
       this.lastZ=camera.z;
-      let dirty = false;
+      let dirty = this.fresh;
+      this.fresh = false;
       for (const cell of this.cells) if (cell.select(camera)) dirty=true;
       if (dirty) this.pool.replace([this.permanent,...this.cells.map(cell=>cell.active())]);
     }
@@ -938,7 +995,7 @@ class FootprintBlock extends Group {
     this.pool.release();
     this.permanent.length=0;
     this.cells.length = 0;
-    this.atlas.dispose();
+    this.atlas?.dispose();
     this.lights.length = 0;
     this.clear();
   }
@@ -951,7 +1008,7 @@ export function plainWalls(buildings: readonly MappedBuilding[], roads: readonly
   const sound: MappedBuilding[] = [], solids: MappedCollider[] = [];
   for (const b of buildings) try { const s = normalize(b); sound.push(b); solids.push(s); } catch { /* An outline that cannot be drawn near by either. */ }
   findPodiums(solids);
-  const streets = roadEdges(roads), original = solids.map(s => ({...s}));
+  const streets = roadEdges(roads), original = new Nearby(solids.map(s => ({...s})));
   solids.forEach((solid, i) => {
     const source = sound[i]!;
     if (source.kind === 'roof' || !take(source, solid) || solid.height - solid.base < .5) return;
@@ -969,6 +1026,6 @@ export function plainWalls(buildings: readonly MappedBuilding[], roads: readonly
   });
 }
 
-export function createFootprintBlock(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera, customFronts?: ReadonlySet<number>, varied = false) {
-  return new FootprintBlock(buildings, roads, camera, customFronts, varied);
+export function createFootprintBlock(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera, customFronts?: ReadonlySet<number>, varied = false, staged = false) {
+  return new FootprintBlock(buildings, roads, camera, customFronts, varied, staged);
 }

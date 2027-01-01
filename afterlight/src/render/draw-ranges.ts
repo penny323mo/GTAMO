@@ -61,12 +61,13 @@ export function chunksOf(mesh:Mesh,before?:Chunks):Chunks{
       grow(box,k,x-a,y-b,z-d);grow(box,k,x+a,y+b,z+d)
     }
   }else{
-    const q=new Float64Array(9)
+    const q=new Float64Array(9),flat=(p as {isInterleavedBufferAttribute?:boolean}).isInterleavedBufferAttribute||p.normalized||p.itemSize!==3?undefined:p.array,order=index?.array
     for(let i=0;i<rows;i++){
       const j=Math.floor(i/size)
       for(let e=0;e<3;e++){
-        const v=index?index.getX(i*3+e):i*3+e
-        grow(box,j*6,q[e*3]=p.getX(v),q[e*3+1]=p.getY(v),q[e*3+2]=p.getZ(v))
+        const v=order?order[i*3+e]:i*3+e
+        if(flat)grow(box,j*6,q[e*3]=flat[v*3],q[e*3+1]=flat[v*3+1],q[e*3+2]=flat[v*3+2])
+        else grow(box,j*6,q[e*3]=p.getX(v),q[e*3+1]=p.getY(v),q[e*3+2]=p.getZ(v))
       }
       const ax=q[3]-q[0],ay=q[4]-q[1],az=q[5]-q[2],bx=q[6]-q[0],by=q[7]-q[1],bz=q[8]-q[2]
       const side=Math.max(Math.hypot(ax,ay,az),Math.hypot(bx,by,bz),Math.hypot(bx-ax,by-ay,bz-az))
@@ -86,6 +87,23 @@ export function localPlanes(out:Float64Array,clip:Matrix4,world:Matrix4){
     for(let j=0;j<4;j++)out[k*4+j]=e[j*4+3]+s*e[j*4+row]
   }
   return out
+}
+const cache=new WeakMap<Object3D,Chunks>()
+/** Everything the first picture of a group would have to find out about its
+ * meshes, found out beforehand, one mesh at a time. */
+export function* measureRanges(group:Object3D):Generator<void,void>{
+  const meshes:Mesh[]=[]
+  group.traverse(o=>{if((o as Mesh).isMesh&&!(o as {isSkinnedMesh?:boolean}).isSkinnedMesh&&!(o as {isBatchedMesh?:boolean}).isBatchedMesh&&(o as Mesh).geometry.attributes.position)meshes.push(o as Mesh)})
+  for(const mesh of meshes){
+    const g=mesh.geometry
+    if(!g.boundingBox){g.computeBoundingBox();yield}
+    if(!g.boundingSphere)g.computeBoundingSphere()
+    if(!mesh.visible||!mesh.frustumCulled)continue
+    const inst=(mesh as InstancedMesh).isInstancedMesh?mesh as InstancedMesh:undefined
+    if(inst){if(!inst.boundingSphere)inst.computeBoundingSphere();if(!inst.count)continue}
+    if((g.index?.count??g.attributes.position.count)/3*(inst?.count??1)<least)continue
+    cache.set(mesh,chunksOf(mesh));yield
+  }
 }
 const pad=drift+.03
 /** Pixels per metre at unit depth, the clip-space depth row, and the size
@@ -166,7 +184,7 @@ export function installDrawRanges(renderer:object){
     /** Solids of the district. Whatever they hide is not submitted. */
     solids:undefined as readonly Obstacle[]|undefined,occlusion:true,view:{long:.9,thick:.2},shadow:{long:2,thick:1}}
   const detail:Detail={scale:0,w:new Float64Array(4),long:0,thick:0}
-  const cache=new WeakMap<Object3D,Chunks>(),planes=new Float64Array(24),clip=new Matrix4(),pass=new Runs(),quiet:Info={update(){}}
+  const planes=new Float64Array(24),clip=new Matrix4(),pass=new Runs(),quiet:Info={update(){}}
   const eyes=new WeakMap<Camera,Eye>()
   let known:readonly Obstacle[]|undefined,walls:ReturnType<typeof wallsOf>=[]
   const rest=new Matrix4(),moved=new Float32Array(6)

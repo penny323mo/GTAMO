@@ -2,7 +2,7 @@
 import {weather} from '../render/weathering.ts'
 import {captureInstances} from '../render/view-batches.ts';
 import {
-  BoxGeometry, Color, CylinderGeometry, StaticDrawUsage, ExtrudeGeometry, Group, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, Path, Shape,
+  BoxGeometry, Color, CylinderGeometry, StaticDrawUsage, ExtrudeGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, Path, Shape,
 } from 'three';
 import { SignAtlas, SignFaces, shopFor, type ShopAnchor, type ShopName } from './shop-signs.ts';
 
@@ -86,7 +86,11 @@ function partMesh(surface: Surface, count: number) {
   }
   // Shop glass: seen through, with the sky and lamps still glancing off it.
   if (surface === 'pane') { material.transparent = true; material.opacity = 0.1; material.depthWrite = false; }
-  const mesh = new InstancedMesh(partGeometry(surface),material,count);
+  // Three writes an identity into every slot of a new mesh; all of them are filled right after.
+  const mesh = new InstancedMesh(partGeometry(surface),material,0);
+  mesh.instanceMatrix = new InstancedBufferAttribute(new Float32Array(count*16),16);
+  mesh.instanceColor = new InstancedBufferAttribute(new Float32Array(count*3),3);
+  mesh.count = count;
   mesh.name = surface;
   mesh.castShadow = surface === 'masonry' || surface === 'arch' || surface === 'farArch';
   mesh.receiveShadow = surface !== 'pane';
@@ -116,7 +120,6 @@ export class ComponentPool extends Group {
         }
         mesh = partMesh(surface,2 ** Math.ceil(Math.log2(Math.max(8,count))));
         mesh.instanceMatrix.setUsage(StaticDrawUsage);
-        mesh.setColorAt(0,new Color(0xffffff));
         mesh.instanceColor!.setUsage(StaticDrawUsage);
         mesh.count = 0;
         this.meshes.set(surface,mesh);

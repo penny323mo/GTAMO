@@ -10,20 +10,31 @@ import {Stream} from '../src/world/stream.ts'
 import * as render from '../src/render/zone.ts'
 import {Avenue} from '../src/render/avenue.ts'
 
-test('stage work advances one slice per frame, cancels on new focus and disposes once',t=>{
+test('stage work advances one slice when a picture has no time to spare, cancels on new focus and disposes once',t=>{
  const prior=globalThis.Worker
  globalThis.Worker=class {postMessage(){} terminate(){}}
  t.after(()=>{if(prior)globalThis.Worker=prior;else delete globalThis.Worker})
  const stream=new Stream(true),events=[]
  function* work(id){try{events.push(id+' roads');yield;events.push(id+' block');yield;events.push(id+' commit')}finally{events.push(id+' release')}}
  stream.focus(0,0)
- stream.stage(work('a'));stream.advance();stream.focus(10,0);stream.advance()
+ stream.stage(work('a'));stream.advance(0);stream.focus(10,0);stream.advance(0)
  assert.deepEqual(events,['a roads','a block'])
- stream.focus(82,0);stream.advance()
- stream.stage(work('b'));stream.advance();stream.focus(82,0,true);stream.advance()
- stream.stage(work('c'));stream.advance();stream.advance();stream.advance();stream.advance()
- stream.stage(work('d'));stream.advance();stream.dispose();stream.dispose();stream.advance()
+ stream.focus(82,0);stream.advance(0)
+ stream.stage(work('b'));stream.advance(0);stream.focus(82,0,true);stream.advance(0)
+ stream.stage(work('c'));stream.advance(0);stream.advance(0);stream.advance(0);stream.advance(0)
+ stream.stage(work('d'));stream.advance(0);stream.dispose();stream.dispose();stream.advance(0)
  assert.deepEqual(events,['a roads','a block','a release','b roads','b release','c roads','c block','c commit','c release','d roads','d release'])
+})
+
+test('a picture with time to spare takes several small slices and stops when its share is used',t=>{
+ const prior=globalThis.Worker
+ globalThis.Worker=class {postMessage(){} terminate(){}}
+ t.after(()=>{if(prior)globalThis.Worker=prior;else delete globalThis.Worker})
+ const stream=new Stream(true);let done=0
+ function* work(){for(let i=0;i<4000;i++){const until=performance.now()+.05;while(performance.now()<until);done++;yield}}
+ stream.focus(0,0);stream.stage(work());stream.advance(4)
+ assert.ok(done>5,'several slices: '+done);assert.ok(done<400,'but not the whole job: '+done)
+ stream.dispose()
 })
 
 test('detached street and parcels preserve live horizon, parking and ownership through cancellation and commit',async t=>{
@@ -49,16 +60,19 @@ test('detached street and parcels preserve live horizon, parking and ownership t
    assert.ok(water.parent===current&&water.roma.parked===park&&old===current.obstacles)
    assert.deepEqual(indices(),initial)
  }
- for(const n of [1,2]){
+ // Left part way through the street, at its end, and among the houses.
+ const cuts=[1,150,400]
+ for(const [k,n] of cuts.entries()){
    const s=stage()
    for(let j=0;j<n;j++){assert.equal(s.next().done,false);check()}
-   s.return();s.return();check();assert.equal(retired,n)
+   s.return();s.return();check();assert.equal(retired,k+1)
  }
  const s=stage()
- assert.equal(s.next().done,false);check()
- assert.equal(s.next().done,false);check()
- assert.equal(s.next().done,true)
- assert.equal(retired,2);assert.equal(attached.data,v);assert.ok(water.parent===attached)
+ let longest=0,total=0
+ for(;;){const at=performance.now(),r=s.next();longest=Math.max(longest,performance.now()-at);if(r.done)break;total++;check()}
+ assert.ok(total>500,'small steps: '+total)
+ assert.ok(longest<120,'no step holds up the picture: '+longest.toFixed(0)+' ms')
+ assert.equal(retired,cuts.length);assert.equal(attached.data,v);assert.ok(water.parent===attached)
  assert.equal(park,water.roma.parked)
  attached.update(eye,0,0)
  const counts=indices(),ids=o=>o.children.map(m=>[m.name,m.geometry?.attributes.position.count,m.count])

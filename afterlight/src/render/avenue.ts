@@ -40,10 +40,10 @@ import {carvalhoArm,meetingStreets,streetsAround,streetJoints,roundJoint,forkSpa
 import {Streetscape} from '../city/streetscape.ts'
 import {kerbPattern,things,type Thing,KerbFittings} from '../city/street-things.ts'
 import {goodsOut} from '../city/shop-goods-out.ts'
-import {wideWalks} from '../city/wide-walks.ts'
+import {wideWalkSteps} from '../city/wide-walks.ts'
 import type {ShopAnchor} from '../city/shop-signs.ts'
-import {squares} from '../city/squares.ts'
-import {serviceBays} from '../city/footprint.ts'
+import {squareSteps} from '../city/squares.ts'
+import {serviceBaySteps} from '../city/footprint.ts'
 import {shoreline} from '../city/shore.ts'
 import {DoubleSide,Group,MeshStandardMaterial,type Vector3,Mesh} from 'three'
 import type {View} from '../world/stream.ts'
@@ -81,15 +81,15 @@ export class Avenue extends Group {
   private wear=new RoadWear()
   readonly lamps:Lamp[]=[]
   readonly obstacles:Obstacle[]=[]
-  private asphalt:MeshStandardMaterial
-  private sidewalk:MeshStandardMaterial
-  private walk:MeshStandardMaterial
+  private asphalt!:MeshStandardMaterial
+  private sidewalk!:MeshStandardMaterial
+  private walk!:MeshStandardMaterial
   private squareLights?:(night:number,wet:number)=>void
   private sea=estuary()
   private props=new Props()
   private granite?:MeshStandardMaterial
-  private dressing:Streetscape
-  private view:View
+  private dressing!:Streetscape
+  private view!:View
   private reclaimed?:ReturnType<typeof createReclaimedLanes>
   private presidente?:ReturnType<typeof presidenteStop>
   private francisco?:ReturnType<typeof createFrancisco>
@@ -99,10 +99,16 @@ export class Avenue extends Group {
   private tunnels?:ReturnType<typeof createTunnels>
   private hasWestRefuge=false
   private reserved?:number
-  private fullStreet:boolean
-  private dressed:boolean
-  constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false,islets:Feature[]=[],romaWest=false,laid?:(x:number,z:number)=>boolean){
+  private fullStreet!:boolean
+  private dressed!:boolean
+  constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false,islets:Feature[]=[],romaWest=false,laid?:(x:number,z:number)=>boolean,staged=false){
     super()
+    this.work=this.build(view,kernel,materials,replacedWay,fullStreet,islets,romaWest,laid)
+    if(!staged)while(!this.work.next().done);
+  }
+  /** Building a street in many small steps, so that driving into one never stops the picture. */
+  readonly work:Generator<void,void>
+  private *build(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay:number|undefined,fullStreet:boolean,islets:Feature[],romaWest:boolean,laid:((x:number,z:number)=>boolean)|undefined):Generator<void,void>{
     this.laid=laid
     this.view=view;this.dressed=Boolean(materials.pavers);this.fullStreet=fullStreet;this.reserved=replacedWay
     this.dressing=new Streetscape({...view,district:{...view.district,stops:[]}})
@@ -142,6 +148,7 @@ export class Avenue extends Group {
       this.add(marques.mesh)
       this.obstacles.push(...marques.colliders)
     }
+    yield
     const crossing=walkLines(d.crossings,d.paths)
     const junctions=new Map<number,number>()
     for(const r of d.roads)for(const id of r.nodes)junctions.set(id,(junctions.get(id)??0)+1)
@@ -151,6 +158,7 @@ export class Avenue extends Group {
     }
     const flat=new Map<Road,Float32Array>()
     for(const r of d.roads){
+      yield
       if(r.id===replacedWay)continue
       if(romaWest&&mappedWest(r)){
         // The inset parking courts and walking strips have one geometry
@@ -197,6 +205,7 @@ export class Avenue extends Group {
       const ways=this.ways=new Carriageways(d.roads.filter(r=>!r.bridge&&!r.tunnel&&r.layer===0))
       this.pavement=new PavementEdge(ways)
       for(const r of city){
+        yield
         const joined=(id:number)=>(junctions.get(id)??0)===2
         this.wear.lanes(r,r.nodes.map(id=>alt.get(id)??0),!joined(r.nodes[0]),!joined(r.nodes.at(-1)!),
           r.layer===0&&!r.bridge?{edge:(x,z)=>[[0,0],[2.4,0],[-2.4,0],[0,2.4],[0,-2.4]].some(([i,j])=>ways.covers(x+i!,z+j!,r)),lane:(x,z)=>ways.yields(x,z,r)}:undefined)
@@ -220,6 +229,7 @@ export class Avenue extends Group {
     }
     // Rua de Roma lays its own asphalt, but the kerbs of the avenues it runs into
     // must still open for it, as wide as its flared mouths.
+    yield
     const mouths=new Map(flat)
     if(materials.pavers)for(const r of d.roads)if(r.id===replacedWay||romaWest&&mappedWest(r))mouths.set(r,ribbonData(kernel,r,alt,-r.width/2-romaFlare,r.width/2+romaFlare))
     const forks=materials.pavers?streetsAround(mouths):meetingStreets(flat)
@@ -227,6 +237,7 @@ export class Avenue extends Group {
       streets.polygon(roundJoint(at,radius),-.0125,2.05)
       border.polygon(roundJoint(at,radius+.36),-.0177,1.2)
     }
+    yield
     const square=scienceSquare(d,flat,replacedWay)
     if(square){
       this.add(square.root);this.obstacles.push(...square.obstacles)
@@ -235,6 +246,7 @@ export class Avenue extends Group {
     for(const r of d.roads){
       if((romaWest&&mappedWest(r))||r.id===replacedWay||square?.owns(r)||isGardenPath(r.id)||isMarineRoad(r)||(junction&&sunCrossLink(r.id)))continue
       if(this.francisco?.owns(r))continue
+      yield
       this.details(r,crossing,junctions,control?.stop,forks.get(r),square?.arm(r),refuge?.opening(r))
     }
     for(const {chords,patch,radius,runs} of roundCorners(this.runs)){
@@ -248,12 +260,14 @@ export class Avenue extends Group {
         this.pavement?.add(r!.road,c.a,c.u,c.v,c.s,0,0,c.length,-c.s*c.half,c.s*c.half,Math.min(pavement.reach,radius*.98))
       }
     }
-    for(const run of this.runs)run.lay(run)
+    for(const run of this.runs){run.lay(run);yield}
     this.runs.length=0
     openPlazaDrives(ground,water,d.roads,alt,replacedWay,streets)
+    yield
     const holes=(this.tunnels?.open??[]).map(t=>outline(t,.02))
     for(const f of [ground,parks,paths,border,water])excavate(f,holes)
     this.pavement?.open(holes)
+    yield
     ground.addTo(this,this.sidewalk)
     paths.addTo(this,this.walk)
     if(this.granite)border.addTo(this,this.granite)
@@ -261,24 +275,29 @@ export class Avenue extends Group {
     const turf=materials.grass??lawnTile()
     parks.addTo(this,grassy(new MeshStandardMaterial({map:turf,bumpMap:turf,bumpScale:.024,
       color:0xd0c6a1,side:DoubleSide,roughness:1}))).name='NAPE · planted ground'
+    yield
     streets.addTo(this,this.asphalt)
+    yield
     const margins=createNamVanCrossing(d.roads,alt,kernel,replacedWay)
     if(margins)this.add(margins)
     if(replacedWay===undefined)this.localProps()
-    if(this.dressed){this.shore();this.lanes();this.squares()}
-    this.props.emit(this)
-    this.pavement?.emit(this,this.sidewalk)
-    this.wear.emit(this)
+    if(this.dressed){this.shore();yield;yield* this.lanes();yield* this.squares();yield}
+    this.props.emit(this);yield
+    this.pavement?.emit(this,this.sidewalk);yield
+    this.wear.emit(this);yield
     const edges=this.pavement
     if(edges&&typeof document!=='undefined'){const band=wallShade(d.buildings,(x,z)=>edges.lift(x,z));if(band)this.add(band)
+      yield
       const lawns=d.parks.filter(p=>isLawn(p.id)),inside=lawns.map(landTest),lakes=d.water.map(landTest),deck=new Carriageways([...d.roads,...d.paths as unknown as Road[]].filter(r=>r.width>0)),b=this.view.coverage
       const began=performance.now(),skins=[streets,border].map(f=>({at:f.xyz as ArrayLike<number>,index:f.indices as ArrayLike<number>}))
       this.traverse(o=>{if(o instanceof Mesh&&/^raised (kerb|pavement)$/.test(o.name)&&o.geometry.index)skins.push({at:o.geometry.getAttribute('position').array,index:o.geometry.index.array})})
       const over=laidOver(skins,lawns.map(p=>p.points))
       performance.measure('laid over',{start:began})
+      yield
       const open=(x:number,z:number)=>!over(x,z)&&edges.lift(x,z)===0&&!deck.covers(x,z)&&walkFloor(x,z)===undefined&&!lakes.some(t=>t(x,z))
       const close=(x:number,z:number)=>Math.hypot(x-this.view.x,z-this.view.z)<edging.reach||!!b&&x>b.west&&x<b.east&&z>b.north&&z<b.south,grass=(x:number,z:number)=>inside.some(t=>t(x,z))
       const turned=lawnEdge(lawns.map(p=>p.points),open,close,grass)
+      yield
       if(this.dressed){
         const beds=lawnBeds(lawnRuns(lawns.map(p=>p.points),open,close,grass),(x,z)=>grass(x,z)&&open(x,z)&&!this.laid?.(x,z),d.paths,[...this.obstacles,...this.dressing.placed])
         for(const h of beds.hedges)this.dressing.thing(h)
@@ -288,7 +307,9 @@ export class Avenue extends Group {
       if(lawns.length)this.add(this.blades=new Tufts((x,z)=>inside.some(t=>t(x,z))&&open(x,z)&&!this.laid?.(x,z)))}
     this.reclaimed=createReclaimedLanes(view,materials)
     if(this.reclaimed)this.add(this.reclaimed)
-    this.dressing.finish()
+    yield
+    yield* this.dressing.steps()
+    yield
     this.add(this.dressing)
     this.lamps.push(...this.dressing.lamps)
     this.obstacles.push(...this.dressing.obstacles)
@@ -480,25 +501,26 @@ export class Avenue extends Group {
     }
   }
   /** Bins, crates and gas bottles against the backs of buildings. */
-  private lanes(){
+  private *lanes(){
     const {district:d,x:cx,z:cz,coverage:b}=this.view
     const near=(x:number,z:number)=>b?x>b.west-40&&x<b.east+40&&z>b.north-40&&z<b.south+40:Math.hypot(x-cx,z-cz)<150
-    for(const p of serviceBays(d.buildings,d.roads)){
+    const reach=b?undefined:{x0:cx-160,x1:cx+160,z0:cz-160,z1:cz+160}
+    for(const p of yield* serviceBaySteps(d.buildings,d.roads,reach)){
       const kind=(['bins','crates','gas','units','crates','bins'] as const)[(p.seed>>>4)%6]!,out=things[kind].v/2+.14
       const x=p.x+Math.sin(p.yaw)*out,z=p.z+Math.cos(p.yaw)*out
       if(near(x,z))this.dressing.thing({kind,x,z,yaw:p.yaw+Math.PI,seed:p.seed})
     }
   }
   /** Trees, seats and stalls on wide pavings with nothing on them. */
-  private squares(){
+  private *squares(){
     const {district:d,x:cx,z:cz,coverage:b}=this.view
     const box=b?{x0:b.west-20,x1:b.east+20,z0:b.north-20,z1:b.south+20}:{x0:cx-130,x1:cx+130,z0:cz-130,z1:cz+130}
     const near=(x:number,z:number)=>x>box.x0&&x<box.x1&&z>box.z0&&z<box.z1
     // Only plain ground at street level: decks, steps and gardens have their own things.
     const flat=(x:number,z:number)=>!this.tunnels?.over(x,z)&&!this.francisco?.under(x,z)&&!this.decks?.under(x,z)&&(!this.hasWestRefuge||!inWestMedian(x,z))&&[[0,0],[2.6,2.6],[-2.6,2.6],[2.6,-2.6],[-2.6,-2.6]].every(([u,v])=>Math.abs(walkFloor(x+u!,z+v!)??0)<.02)
-    const laid=squares(d,near,flat,-.162,box)
+    const laid=yield* squareSteps(d,near,flat,-.162,box)
     for(const item of laid)this.dressing.thing(item)
-    const wide=wideWalks(d,near,flat,[...laid,...this.obstacles])
+    const wide=yield* wideWalkSteps(d,near,flat,[...laid,...this.obstacles])
     for(const item of wide.things)this.dressing.thing(item)
     for(const m of wide.marks)this.wear.mark(m,()=>.008)
   }

@@ -1,3 +1,4 @@
+import {drain} from '../world/steps.ts';
 import {Group,Mesh,MeshStandardMaterial} from 'three';
 import {StreetInstances} from './street-instances.ts';
 import {publicWorks} from './street-hardware.ts';
@@ -35,12 +36,15 @@ export class Streetscape extends Group {
   thing(item:Thing){this.fittings.push(item);}
   get placed():readonly Thing[]{return this.fittings;}
   rail(item:Obstacle){this.guards.push(item);}
-  finish(){
+  finish(){drain(this.steps());}
+  *steps():Generator<void,void>{
     if(this.built)return;
     this.built=true;
     this.plan.collect(this.view,this.lights,this.plants,this.guards,this.fittings);
     if(this.plan.things.length)this.add(this.kerbside=new KerbFittings(this.plan.things));
+    yield;
     this.instances=new StreetInstances(this.plan);this.add(this.instances);
+    yield;
     const works=publicWorks(this.plan);
     if(!works.body.empty){
       const m=new Mesh(works.body.geometry(),new MeshStandardMaterial({vertexColors:true,roughness:.51,metalness:.38}));

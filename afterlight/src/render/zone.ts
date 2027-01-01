@@ -1,3 +1,4 @@
+import {measureRanges} from './draw-ranges.ts'
 import {freeGroup,Props} from './geometry.ts'
 import {Group, type Vector3} from 'three'
 import type {Surfaces} from './materials.ts'
@@ -271,8 +272,10 @@ export class Waterfront extends Group{
     this.removeFromParent();this.clear()
   }
 }
-function makeStreet(source:View,kernel:RoadKernel,materials:Surfaces,roma:Zone['roma'],resident:boolean,waterfront?:Waterfront){
-  const street=new Avenue(source,kernel,materials,roma?romaWay:undefined,resident,waterfront?.islets,!!roma?.west,waterfront?.gardens?.paved)
+function makeStreet(source:View,kernel:RoadKernel,materials:Surfaces,roma:Zone['roma'],resident:boolean,waterfront?:Waterfront,staged=false){
+  return new Avenue(source,kernel,materials,roma?romaWay:undefined,resident,waterfront?.islets,!!roma?.west,waterfront?.gardens?.paved,staged)
+}
+function lightStreet(street:Avenue,source:View,roma:Zone['roma'],waterfront?:Waterfront){
   if(waterfront)for(const lamp of waterfront.straits.lamps){
     if(Math.abs(lamp.x-source.x)<226&&Math.abs(lamp.z-source.z)<226)street.lamps.push(lamp)
   }
@@ -282,10 +285,13 @@ function makeStreet(source:View,kernel:RoadKernel,materials:Surfaces,roma:Zone['
   if(roma)street.lamps.push(...roma.furnish.lamps)
   return street
 }
-function makeBlock(source:View,view:View,roma:Zone['roma'],waterfront?:Waterfront){
+function makeBlock(source:View,view:View,roma:Zone['roma'],waterfront?:Waterfront,staged=false){
   const {buildings,roads}=source.district
   const ordinary=waterfront?buildings.filter(b=>!waterfront.claimed.has(b.id)):roma?.ordinary??buildings
-  const block=createFootprintBlock(ordinary,roads,{x:view.x,z:view.z},waterfront?.customFronts,true)
+  const block=createFootprintBlock(ordinary,roads,{x:view.x,z:view.z},waterfront?.customFronts,true,staged)
+  return block
+}
+function closeBlock(block:RenderBatch['block'],waterfront?:Waterfront){
   // Keep the three tower parcels with their always-mounted facades.
   // The detailed block already supplies its own walls while in range.
   for(const {solid,walls} of waterfront?.homeWalls??[]){
@@ -296,17 +302,32 @@ function makeBlock(source:View,view:View,roma:Zone['roma'],waterfront?:Waterfron
   return block
 }
 
+function solidsOf(view:View,street:Avenue,block:RenderBatch['block'],roma:Zone['roma'],waterfront?:Waterfront):Obstacle[]{
+  return [...block.colliders,...street.obstacles,...(roma?.colliders??waterfront?.roma.parked.colliders??[]),...(waterfront?.colliders??[]),
+    ...(waterfront?.motion.near(view.x,view.z)??[])]
+}
+
 // Outside the permanent district the old batch still covers the player.
 // Build off-scene, then switch the horizon, geometry and physics together.
-export function* stageOutside(view:View,kernel:RoadKernel,materials:Surfaces,waterfront:Waterfront,commit:(next:Zone)=>void){
+export function* stageOutside(view:View,kernel:RoadKernel,materials:Surfaces,waterfront:Waterfront,commit:(next:Zone)=>void,settle?:(solids:Obstacle[])=>Generator<void,void>){
   const roma=view.district.roads.some(r=>r.id===romaWay)?waterfront.roma:undefined
-  const street=makeStreet(view,kernel,materials,roma,false,waterfront)
+  const street=makeStreet(view,kernel,materials,roma,false,waterfront,true)
   let block:RenderBatch['block']|undefined,attached=false
   try{
+    yield* street.work
+    lightStreet(street,view,roma,waterfront)
     yield
-    block=makeBlock(view,view,roma,waterfront);street.goods(block.shops)
+    block=makeBlock(view,view,roma,waterfront,true)
+    yield* block.work
+    closeBlock(block,waterfront)
     yield
-    const next=new Zone(view,kernel,materials,true,undefined,waterfront,{street,block})
+    street.goods(block.shops)
+    yield
+    yield* measureRanges(street)
+    yield* measureRanges(block)
+    const obstacles=solidsOf(view,street,block,roma,waterfront)
+    if(settle)yield* settle(obstacles)
+    const next=new Zone(view,kernel,materials,true,undefined,waterfront,{street,block,obstacles})
     attached=true
     commit(next)
   }finally{
@@ -322,7 +343,7 @@ export class Zone extends Group {
   readonly waterfront?:Waterfront
   private readonly cached:boolean
   data:View
-  constructor(view:View,kernel:RoadKernel,materials:Surfaces,street=true,resident?:View,waterfront?:Waterfront,prepared?:RenderBatch){
+  constructor(view:View,kernel:RoadKernel,materials:Surfaces,street=true,resident?:View,waterfront?:Waterfront,prepared?:RenderBatch&{obstacles?:Obstacle[]}){
     super()
     this.data=view
     if(street&&resident&&coversView(resident,view))this.resident=resident
@@ -334,7 +355,8 @@ export class Zone extends Group {
     }else if(street&&roads.some(r=>r.id===romaWay))this.roma=createRomaSection(buildings,materials)
     const build=():RenderBatch=>{
       if(prepared)return prepared
-      const street=makeStreet(source,kernel,materials,this.roma,!!this.resident,this.waterfront),block=makeBlock(source,view,this.roma,this.waterfront)
+      const street=makeStreet(source,kernel,materials,this.roma,!!this.resident,this.waterfront),block=closeBlock(makeBlock(source,view,this.roma,this.waterfront),this.waterfront)
+      lightStreet(street,source,this.roma,this.waterfront)
       street.goods(block.shops)
       return {street,block}
     }
@@ -348,8 +370,7 @@ export class Zone extends Group {
     }
     if(this.roma&&!this.waterfront)this.add(this.roma)
     this.add(this.street,this.block)
-    this.obstacles=[...this.block.colliders,...this.street.obstacles,...(this.roma?.colliders??this.waterfront?.roma.parked.colliders??[]),...(this.waterfront?.colliders??[]),
-      ...(this.waterfront?.motion.near(view.x,view.z)??[])]
+    this.obstacles=prepared?.obstacles??solidsOf(view,this.street,this.block,this.roma,this.waterfront)
   }
   // Change navigation data immediately. The resident render set already
   // covers the full incoming worker view, including its static obstacles.

@@ -65,11 +65,16 @@ export class Stream {
     if(this.closed)work.return()
     else this.staged=work
   }
-  advance(){
+  /** Carries on with the next district for a few milliseconds of this picture. */
+  advance(budget=4.5){
     const work=this.staged
     if(!work)return
     this.staged=undefined
-    if(!work.next().done)this.staged=work
+    for(const until=performance.now()+budget;;){
+      if(work.next().done)return
+      if(performance.now()>=until)break
+    }
+    this.staged=work
   }
   focus(x:number,z:number,force=false){
     if(this.closed||(!force&&Math.hypot(x-this.x,z-this.z)<82))return

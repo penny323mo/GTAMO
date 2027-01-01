@@ -1,4 +1,5 @@
 import {arcadeFloor} from '../world/arcade-floor.ts'
+import {drain} from '../world/steps.ts'
 import {unlike} from '../actors/cast.ts'
 import {separation} from '../sim/parking-impact.ts'
 import {partCompany} from './shoulders.ts'
@@ -831,7 +832,7 @@ export function frontWalk(x:number,z:number,ux:number,uz:number,side:number,leng
     }
   }
 }
-function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Position,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean,prior?:Resident,keep?:(clear:(x:number,z:number)=>boolean)=>void,peopled=false) {
+function* plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Position,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean,prior?:Resident,keep?:(clear:(x:number,z:number)=>boolean)=>void,peopled=false) {
   const local=d.roads.some(r=>r.id===roma)
   // Older views supply only generic avenue obstacles. Recover the small
   // furniture footprints from the same placement plan, without a renderer.
@@ -990,8 +991,8 @@ function plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Posi
       }
     }
   }
-  for(const r of d.paths)segments(r,0)
-  for(const r of d.roads){segments(r,1);segments(r,-1)}
+  for(const r of d.paths){segments(r,0);yield}
+  for(const r of d.roads){segments(r,1);yield;segments(r,-1);yield}
   if(local)for(const p of routes){
     if(groundHeight(p.x,p.z)!==undefined||groundHeight(p.x+p.ux*p.length,p.z+p.uz*p.length)!==undefined)p.roma=true
   }
@@ -1782,7 +1783,10 @@ export class Traffic {
     if(streaming)while(this.cars.length<this.room.cars&&this.arrive());
     this.cars.push(...this.guests)
     this.reconcile()
-    this.populate(district,fixtures,altitude,cidade)
+    const people=this.populate(district,fixtures,altitude,cidade)
+    // Those already about walk on while the ways of the new district are worked out.
+    if(this.spread&&streaming&&this.residents.length)this.later=people
+    else{this.later=undefined;drain(people)}
   }
 
   private westbound(d:District,alt:Elevations,known:Map<number,TrafficCar>,excluded:Set<number>,streaming:boolean){
@@ -1892,10 +1896,21 @@ export class Traffic {
     return true
   }
 
-  private populate(d:District,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean) {
+  /** Work out the footways of a new district over several pictures. */
+  spread=false
+  private later?:Generator<void,void>
+  private settlePeople(){
+    const work=this.later;if(!work)return
+    for(const until=performance.now()+2.5;;){
+      if(work.next().done){if(this.later===work){this.later=undefined;this.revision++}return}
+      if(performance.now()>=until)return
+    }
+  }
+  private *populate(d:District,fixtures:readonly StreetObstacle[],alt:Elevations,cidade:boolean):Generator<void,void> {
     this.rails=fixtures.filter(f=>f.rail)
+    const crossingNow=this.residents.find(p=>p.id===hash(cidadeNode,47))
+    const choices=yield* plans(d,this.signals,this.stops,this.focus,fixtures,alt,cidade,crossingNow,clear=>{this.passable=clear},this.room.people>20)
     const previous=new Map(this.residents.map(p=>[p.id,p]))
-    const choices=plans(d,this.signals,this.stops,this.focus,fixtures,alt,cidade,previous.get(hash(cidadeNode,47)),clear=>{this.passable=clear},this.room.people>20)
     if(this.room.standing&&this.rails.length)for(const line of promenades(this.rails,this.passable!)){
       const gap=Math.hypot(line.x+line.ux*line.length/2-this.focus.x,line.z+line.uz*line.length/2-this.focus.z)
       if(gap<178)choices.push({...line,kind:'walk',shore:true,score:gap,id:hash(Math.round(line.x*4),Math.round(line.z*4))})
@@ -2497,6 +2512,7 @@ export class Traffic {
 
   step(dt:number,player:RoadUser) {
     if(!Number.isFinite(dt) || dt<=0)return
+    if(this.later)this.settlePeople()
     const far=Math.hypot(player.x-this.focus.x,player.z-this.focus.z)>40
     this.focus.x=player.x;this.focus.z=player.z
     // Arriving somewhere new: nobody has been seen yet, so everybody can take

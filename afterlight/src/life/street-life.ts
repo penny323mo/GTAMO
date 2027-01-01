@@ -551,6 +551,7 @@ export class StreetLife {
     this.cancelHail()
     if(!this.traffic){
       this.traffic=new Traffic(v.district,this.circuit,v.altitude,obstacles,v,this.crowd)
+      this.traffic.spread=typeof document!=='undefined'
       if(this.bodies){this.traffic.openAt=this.open;this.traffic.inSight=this.inSight}
       this.traffic.encounters=this.heldBy
       this.traffic.setParked(this.parked)
