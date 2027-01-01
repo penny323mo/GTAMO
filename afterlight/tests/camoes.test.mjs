@@ -27,5 +27,5 @@ test('one walks from the bus road past the clock, through the gate and up the hi
 })
 test('three lower hills of the peninsula stand, and roof podiums do not count as hills',()=>{
   assert.ok(top(-784,-1680,60)>11,'Camões Garden');assert.ok(top(504,-1632,60)>12);assert.ok(top(712,-1272,80)>9)
-  assert.equal(top(968,-2064,40),0);assert.equal(top(256,-3024,40),0)
+  assert.equal(top(-640,-48,120),0,'no hill at the door of the Wynn');assert.ok(top(-2176,-208,60)>15,'Penha');assert.equal(top(968,-2064,40),0);assert.equal(top(256,-3024,40),0)
 })

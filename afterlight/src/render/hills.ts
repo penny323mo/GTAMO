@@ -2,7 +2,7 @@ import {BufferGeometry,Color,DoubleSide,Float32BufferAttribute,Group,Icosahedron
 import {hillHeight,hillPieces,hillScrub,hillTrees,trodden} from '../world/hills.ts'
 import type {Point} from '../world/types.ts'
 import {Tufts} from './tufts.ts'
-import {turf} from './weathering.ts'
+import {turf,wooded} from './weathering.ts'
 import {barkMap,foliageMap,streetTree} from '../city/street-trees.ts'
 import {sharedSprays,sprays,type Bough} from '../city/leaf-sprays.ts'
 
@@ -10,14 +10,16 @@ import {sharedSprays,sprays,type Bough} from '../city/leaf-sprays.ts'
 export const hillReach={tree:62,clump:140,crown:300,ground:620}
 const canopy=5.2,most=150,clumps=640,crowns=2600
 const shade=(x:number,z:number)=>{const n=Math.sin(x*.071)*Math.cos(z*.063)+.6*Math.sin(x*.19+z*.13);return .82+.11*n}
+/** One heap of a wood after another, the same wherever it is asked for. */
+const heap=(x:number,z:number)=>{const n=Math.sin(x*12.9898+z*78.233)*43758.5453;return n-Math.floor(n)}
 /** A square of hillside. `lift` raises it to the top of the trees where none are drawn. */
 function ground(x:number,z:number,size:number,step:number,lift:number){
   const n=size/step,at:number[]=[],tint:number[]=[],index:number[]=[],top=(a:number,b:number)=>{const h=hillHeight(a,b);return h>0?h+lift*Math.min(1,h/9):0}
   let any=false
   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
-    const a=x+i*step,b=z+j*step,h=top(a,b),k=shade(a,b);any||=h>0
-    at.push(a,h>0?h:-.3,b)
-    if(lift)tint.push(.068*k,.102*k,.036*k);else tint.push(.20*k,.215*k,.105*k)
+    const a=x+i*step,b=z+j*step,u=lift?heap(a,b):.5,h0=top(a,b),h=h0>0&&lift?Math.max(.05,h0+(u-.6)*4.6*Math.min(1,h0/12)):h0,k=shade(a,b)*(lift?.62+.72*u:1);any||=h0>0
+    at.push(a,h0>0?h:-.3,b)
+    if(lift)tint.push(.068*k,.102*k,.036*k);else tint.push(.15*k,.235*k,.10*k)
   }
   if(!any)return
   const w=n+1;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*w+i;if(Math.max(at[a*3+1]!,at[a*3+4]!,at[(a+w)*3+1]!,at[(a+w)*3+4]!)<=0)continue;index.push(a,a+w,a+1,a+1,a+w,a+w+1)}
@@ -27,7 +29,7 @@ const send=(list:InstancedMesh[])=>{for(const i of list){i.visible=i.count>0;i.i
 /** The hills of Macau: ground to walk on, trees around whoever is there, and the
  * green ridge that shows over the roofs from everywhere else. */
 export class Hills extends Group{
-  private readonly earth=new MeshStandardMaterial({vertexColors:true,roughness:1})
+  private readonly earth=wooded(new MeshStandardMaterial({vertexColors:true,roughness:1}),hillReach.crown-6)
   private readonly floor=turf(new MeshStandardMaterial({vertexColors:true,roughness:1}))
   private readonly path=new MeshStandardMaterial({vertexColors:true,roughness:.95,side:DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})
   private readonly grass=new Tufts((x,z)=>hillHeight(x,z)>.05&&!trodden(x,z),hillHeight)
@@ -44,7 +46,7 @@ export class Hills extends Group{
       const i=Math.floor(p.x/size),j=Math.floor(p.z/size)
       for(const [a,b] of [[i,j],[i+1,j],[i,j+1],[i+1,j+1]] as const){
         const k=a+','+b;if(seen.has(k))continue;seen.add(k)
-        const g=ground(a*size,b*size,size,32,canopy);if(!g)continue
+        const g=ground(a*size,b*size,size,size/24,canopy);if(!g)continue
         const far=new Mesh(g,this.earth);far.name='Hill · far';far.receiveShadow=true;far.matrixAutoUpdate=false
         this.blocks.set(k,{x:a*size,z:b*size,far});this.add(far)
       }
@@ -59,7 +61,9 @@ export class Hills extends Group{
     // Round, not cut like a gem, and darker below where no sky reaches.
     const round:number[]=[],light:number[]=[];for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),l=Math.hypot(x,y,z),k=.5+.5*Math.min(1,Math.max(0,.5+y*.8))+.12*Math.sin(x*7+z*5);round.push(x/l,y/l,z/l);light.push(k,k,k)}
     ball.setAttribute('normal',new Float32BufferAttribute(round,3));ball.setAttribute('color',new Float32BufferAttribute(light,3))
-    this.crown=new InstancedMesh(ball,new MeshStandardMaterial({roughness:1,vertexColors:true}),crowns)
+    // Further out two heaps do, each of them in leaf: a smooth ball costs as much and looks like one.
+    const tops:Bough[]=[{at:[-.24,0,.1],size:[.82,.8,.74],light:1,minor:true},{at:[.36,.08,-.16],size:[.7,.78,.8],light:1.03,minor:true}]
+    this.crown=new InstancedMesh(drawn?sprays(tops,false,533):ball.clone(),this.leaf.material,crowns)
     // In the middle distance a tree is three heaps of the same leaves that the near ones carry.
     const heaps:Bough[]=[{at:[-.38,.02,.16],size:[.66,.72,.62],light:1,minor:false},{at:[.42,-.06,.1],size:[.6,.66,.64],light:.95,minor:false},{at:[.02,.24,-.34],size:[.68,.74,.6],light:1.04,minor:false}]
     this.clump=new InstancedMesh(drawn?sprays(heaps,false,1741):ball.clone(),this.leaf.material,clumps);this.clump.name='Hill · clumps'
@@ -76,12 +80,13 @@ export class Hills extends Group{
     ;(this.leaf.material as MeshStandardMaterial).emissiveIntensity=.3*(1-night)+.04*night
     let laid=false
     for(const b of this.blocks.values()){
-      const s=Hills.size,d=Math.hypot(Math.max(0,b.x-x,x-b.x-s),Math.max(0,b.z-z,z-b.z-s)),close=d<hillReach.crown*.62
+      const s=Hills.size,d=Math.hypot(Math.max(0,b.x-x,x-b.x-s),Math.max(0,b.z-z,z-b.z-s)),close=d<hillReach.crown
       if(close&&b.near===undefined&&!laid){const g=ground(b.x,b.z,s,8,0);laid=true;if(g){const m=b.near=new Mesh(g,this.floor);m.name='Hill · ground';m.receiveShadow=true;m.matrixAutoUpdate=false;this.add(m)}else b.near=null}
       else if(d>hillReach.ground&&b.near){b.near.removeFromParent();b.near.geometry.dispose();b.near=undefined}
       const fine=close&&b.near!==undefined
       if(b.near)b.near.visible=fine
-      b.far.visible=!fine
+      // The coat over the tree tops goes down by itself where trees stand; no need to send it there.
+      b.far.visible=!fine||Math.max(...[[0,0],[s,0],[0,s],[s,s]].map(([u,v])=>Math.hypot(b.x+u!-x,b.z+v!-z)))>hillReach.crown-40
     }
     if(Math.hypot(x-this.sx,z-this.sz)>1.2)this.scrub(x,z)
     if(Math.hypot(x-this.x,z-this.z)<7)return
@@ -104,7 +109,7 @@ export class Hills extends Group{
     for(const t of all){
       if(n>=crowns)break
       m.makeRotationY(t.turn);const e=m.elements,w=4.1*t.size;for(const k of [0,2,8,10])e[k]!*=w;e[5]=2.7*t.size;m.setPosition(t.x,t.y+3.3*t.size,t.z)
-      crown.setMatrixAt(n,m);crown.setColorAt(n++,c.setRGB(.07+t.tone*.035,.108+t.tone*.04,.034+t.tone*.02))
+      crown.setMatrixAt(n,m);crown.setColorAt(n++,c.setRGB(.72+t.tone*.34,.86+t.tone*.24,.6+t.tone*.22))
     }
     crown.count=n
     send([wood,leaf,clump,crown])

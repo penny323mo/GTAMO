@@ -87,6 +87,19 @@ export function rolled<M extends MeshStandardMaterial>(m:M):M{
   return {colorNode:t.materialColor.mul(shade)}
   })
 }
+/** A wood seen from afar: one coat over the tree tops, heaped and hollowed like crowns.
+ * Within `reach` of the eye, where single trees stand, it sinks below the ground. */
+export function wooded<M extends MeshStandardMaterial>(m:M,reach:number):M{
+  const t=nodesOf()
+  if(!t||typeof document==='undefined')return m
+  return alike(m,'wooded '+reach,()=>{
+  sheet??=weatherSheet()
+  const at=t.positionLocal,away=t.length(at.xz.sub(t.cameraPosition.xz)),sunk=t.smoothstep(reach-34,reach,away).oneMinus().mul(11)
+  const p=t.positionWorld,turned=t.vec2(p.x.mul(.8).sub(p.z.mul(.6)),p.x.mul(.6).add(p.z.mul(.8)))
+  const crowns=t.texture(sheet,turned.mul(1/118)).r.mul(.35).add(t.texture(sheet,p.xz.mul(1/34)).r.mul(.65)),shade=t.smoothstep(.36,.64,crowns)
+  return {positionNode:t.vec3(at.x,at.y.sub(sunk),at.z),colorNode:t.mix(t.vec3(.15,.19,.19),t.vec3(.56,.66,.44),shade)}
+  })
+}
 /** Mown grass from above: thousands of short blades lying every way over dark
  * soil. Red is how light a blade is, green how dry. */
 export function bladeSheet(){

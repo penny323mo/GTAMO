@@ -2,6 +2,7 @@
  * Continuous world geometry from projected OSM contours. Maps supply outlines and
  * some heights. The architectural details and shop identities are original estimates.
  */
+import {farPlant,roofPaint,roofscape} from './roofscape.ts';
 import {weather} from '../render/weathering.ts'
 import {isInfill} from '../world/infill.ts';
 import {
@@ -149,6 +150,12 @@ export class Envelope {
       this.indices.push(first + a, first + (reverse ? c : b), first + (reverse ? b : c));
     }
   }
+  /** A leaning sheet, one height for every corner, facing up. */
+  slope(ring: Point[], heights: number[], color: number) {
+    const first = this.positions.length/3;
+    ring.forEach(([x,z],i) => this.vertex(x, heights[i]!, z, color));
+    this.indices.push(first,first+1,first+2,first,first+2,first+3);
+  }
   wall(a: Point, b: Point, base: number, top: number, color: number) {
     const [ax, az] = a, [bx, bz] = b;
     const at = this.positions.length / 3;
@@ -203,6 +210,8 @@ type Parcel = {
   kind?: number;
   source: MappedBuilding; solid: MappedCollider; roof: Point[]; faces: Face[];
   shops: BuildingPlacement[]; civic:boolean; color:number;
+  /** A higher part of the same block standing on this roof. */
+  over:(x:number,z:number)=>boolean;
   deck:number; support:ReturnType<typeof roofSupport>;
   /** The street level is built apart from the floors above it. */
   lower:boolean; arcade?:SetBack;
@@ -459,6 +468,14 @@ function roofPlant(parcel: Parcel, b: Batch) {
   }
 }
 
+/** The roof and what stands on it, alike near by and far off. */
+function crown(p: Parcel, out: Envelope, far: boolean) {
+  const id=p.solid.id;
+  out.cap(p.roof, p.deck, true, p.support ? 0x72777b : roofPaint(id));
+  if (p.support) { if (far) farPlant(out,p.roof,p.deck,p.solid.height,id,p.support); }
+  else roofscape(out,p.roof,p.deck,id,p.deck-p.solid.base,!p.civic,p.color,p.over,far);
+}
+
 /** Drawn by resorts.ts; here only their walls stand in the way. */
 const isResort = (id: number) => id === tower || resortLots.has(id);
 
@@ -549,7 +566,8 @@ function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, s
   solid.points = ring;
   const kind = own?.kind ?? (varied && !civic && solid.height > 7 ? arcade && solid.height < 31 && !(worn(solid) && Math.abs(solid.id)%5 > 0) ? oldKind(solid.id) :
     arcade && worn(solid) ? [2,10,1,14,0][Math.abs(solid.id>>2)%5]! : kindOf(solid.id,solid.height,source.kind==='office') : undefined);
-  return {own:own && own.kind===undefined,source,solid,roof,faces,shops,civic,color,deck,support,kind,lower:shops.length>0||!!arcade,arcade};
+  const higher=neighbors.filter(o=>o.height>deck+.6&&o.base<deck+3);
+  return {over:(x,z)=>higher.some(o=>insideOrNear([x,z],o.points,1.5)),own:own && own.kind===undefined,source,solid,roof,faces,shops,civic,color,deck,support,kind,lower:shops.length>0||!!arcade,arcade};
 }
 
 function floorGrid(parcel: Parcel, face: Face) {
@@ -947,7 +965,7 @@ class FootprintBlock extends Group {
       if (!parcel.own) {
         elevations(parcel,envelope,sheets,painted,plain);
         roofPlant(parcel,roofs);
-        envelope.cap(roof, parcel.deck, true, parcel.support ? 0x72777b : 0x938f88);
+        crown(parcel,envelope,false);
       }
       envelope.cap(solid.points, solid.base, false, 0x847567);
     }
@@ -1114,7 +1132,7 @@ export function plainWalls(buildings: readonly MappedBuilding[], roads: readonly
       out.envelope.wall(at(f,-f.width/2,0), at(f,f.width/2,0), 3.1, shopHeight, [0x9b4a40,0x3f6a5e,0xc9bda4,0x3c5f7c,0xb9853f][f.seed%5]!);
     }
     if (parcel.arcade) { out.envelope.walls(parcel.arcade.ring, 0, shopHeight, 0x594e47); out.envelope.cap(parcel.roof, shopHeight, false, 0xb8a78e); }
-    out.envelope.cap(parcel.roof, parcel.own ? parcel.deck : solid.height, true, 0x898c8d);
+    if (parcel.own) out.envelope.cap(parcel.roof, parcel.deck, true, 0x898c8d); else crown(parcel,out.envelope,true);
     if (solid.mappedBase > 0) out.envelope.cap(parcel.roof, solid.base, false, 0x5d6265);
     each(solid.id);
   });

@@ -32,6 +32,8 @@ for(const p of city.buildings){fill(p.points,1);line(p.points,1,true)}
 for(const r of city.roads)if(!r.tunnel)line(r.points,r.width/2+1)
 // Built by hand already: Guia and the slope behind the A-Ma Temple.
 for(const p of city.parks)if(p.id===170004499||p.id===206824413)fill(p.points,1)
+// The lakeside by the Wynn is level ground: there the survey took the towers for a hill.
+{const p=[[-770,-210],[-480,-210],[-480,30],[-770,30]];fill(p,1);line(p,1,true)}
 // Camões Square lies level before its hill.
 {const p=[[-855,-1530],[-795,-1530],[-786,-1560],[-788,-1572],[-816,-1575.5],[-846,-1577]];fill(p,1);line(p,1,true)}
 const d=new Float32Array(NX*NZ);for(let i=0;i<d.length;i++)d[i]=flat[i]?0:1e6
