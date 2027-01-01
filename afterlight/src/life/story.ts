@@ -12,9 +12,10 @@ import {Snatch} from './snatch.ts'
 import {Actor} from './actor.ts'
 import {Getaway} from './getaway.ts'
 import {Fares} from './fares.ts'
+import {Robbery} from './robbery.ts'
 import {BackSeat} from './back-seat.ts'
 import type {DamageImpact} from './encounters.ts'
-import {Mission,failures,lastBoat,stages} from './mission.ts'
+import {Mission,failures,lastBoat,stages,type Line} from './mission.ts'
 import {Police,type Offence,type Suspect,type World} from './police.ts'
 import type {Ride} from './player-fleet.ts'
 import type {Traffic} from './traffic.ts'
@@ -56,6 +57,7 @@ export class Story{
   readonly runner:Getaway
   readonly view=new MissionView()
   readonly fares:Fares
+  readonly robbery:Robbery
   private readonly seat=new BackSeat()
   private readonly game:Stagehand
   private friend?:Actor
@@ -87,7 +89,9 @@ export class Story{
     }
     this.police=new Police(street);this.runner=new Getaway(street,true)
     this.runner.course=course
-    this.fares=new Fares({room:this.room,paved:(x,z)=>game.paved(x,z),floor:street.floor,say:l=>this.view.say(l),earn:n=>game.earn(n),note:t=>game.note(t)})
+    const folk={room:this.room,paved:(x:number,z:number)=>game.paved(x,z),floor:street.floor,clear:street.clear,
+      say:(l:readonly Line[])=>this.view.say(l),earn:(n:number)=>game.earn(n),note:(t:string)=>game.note(t),report:()=>this.police.want(1,this.me,6)}
+    this.fares=new Fares(folk);this.robbery=new Robbery(folk)
     this.beam=new Mesh(new CylinderGeometry(1.6,1.6,9,28,1,true),
       new MeshBasicMaterial({color:0xffb24a,transparent:true,opacity:.2,blending:AdditiveBlending,depthWrite:false,side:DoubleSide}))
     this.beam.position.y=4.5
@@ -117,6 +121,8 @@ export class Story{
       if(hit.down)this.fell=true
       return
     }
+    // Stopping a thief is nobody's reason to ring the police.
+    if(this.robbery.struck(hit.id))return
     const foe=this.gang.find(g=>g.id===hit.id),officer=this.police.officers.find(o=>o.who.id===hit.id)
     if(foe){
       if(foe===this.snatch.who){this.snatch.release();this.view.say([['阿澄','多謝！小心呀！']])}
@@ -297,7 +303,8 @@ export class Story{
     if(mission.status==='passed'&&!this.view.speaking||mission.status==='failed')this.finish()
     else if(police.busted)this.caught()
     this.fell=false
-    const cab=game.drive&&this.free&&game.life.taxis.has(game.drive)?game.drive:undefined
+    this.robbery.step(dt,game.life.traffic,me,this.free&&!police.stars&&this.fares.phase==='idle')
+    const cab=game.drive&&!this.robbery.active&&this.free&&game.life.taxis.has(game.drive)?game.drive:undefined
     if(this.free||this.fares.phase!=='idle')this.fares.step(dt,game.life.traffic,cab,me,police.stars)
     this.beckon()
     this.tidy(me)
@@ -429,7 +436,7 @@ export class Story{
     const sim=this.game.life.traffic
     this.police.clear()
     this.runner.clear()
-    this.fares.clear(sim)
+    this.fares.clear(sim);this.robbery.clear(sim)
     this.snatch.reset()
     if(sim)for(const g of this.gang)sim.take(g)
     this.gang.length=0;this.bagAt=undefined;this.met=this.fell=false;this.waiting=false;this.staged=-1;this.ended=false;this.worn=0;this.hot=this.other=undefined
@@ -499,7 +506,7 @@ export class Story{
   private get free(){return this.rest||this.mission.status==='offered'||this.mission.status==='passed'}
   /** Where the current task leads, for the marker and the small map. */
   get target():(Position&{y:number})|undefined{
-    const fare=this.fares.target
+    const fare=this.fares.target??this.robbery.target
     if(fare)return {x:fare.x,y:(walkFloor(fare.x,fare.z)??0)+2.3,z:fare.z}
     if(this.rest||this.mission.status==='passed')return
     const s=this.mission.stage
@@ -536,23 +543,24 @@ export class Story{
     else if(police.evaded>this.freed)this.game.play.radio('clear')
     this.heard=police.stars;this.freed=police.evaded
     const t=this.target,me=this.me,metres=t?Math.hypot(t.x-me.x,t.z-me.z):undefined
-    const fare=police.stars?'':this.fares.task
+    const fare=police.stars?'':this.fares.task||this.robbery.task
     const task=fare?fare:this.rest||mission.status==='passed'?'':police.stars&&mission.stage.goal==='deliver'?'先甩開警察，再去碼頭':police.stars&&mission.stage.id==='back'?'先甩開警察，再去搵阿澄':this.snatch.held?'阿澄俾人拉走緊，快啲打到佢放手':mission.stage.task
     this.view.show(this.view.relieved(police.evaded)||task||police.stars?{task,metres:mission.stage.goal==='lose'?undefined:metres,stars:police.stars,lost:!police.seen,found:police.found,held:police.busted,grip:police.grip,cooling:police.cooling,
       left:this.fares.aboard&&!police.stars?this.fares.aboard.left||undefined:mission.status==='running'&&mission.stage.goal==='deliver'?mission.left:undefined}:undefined)
-    this.view.point(t,camera,metres,this.mission.stage.goal==='fight')
+    this.view.point(t,camera,metres,this.robbery.phase==='flight'||!this.robbery.active&&mission.stage.goal==='fight')
     this.seat.show(this.fares.aboard,this.game.cabin,age)
-    const place=t&&(this.fares.phase==='riding'||this.fares.phase==='idle'&&mission.stage.at&&(mission.stage.goal==='reach'||mission.stage.goal==='deliver'))
+    const place=t&&(this.fares.phase==='riding'||this.fares.phase==='idle'&&!this.robbery.active&&mission.stage.at&&(mission.stage.goal==='reach'||mission.stage.goal==='deliver'))
     this.beam.visible=!!place
     if(place){
       this.beam.position.set(t.x,(walkFloor(t.x,t.z)??0)+4.5,t.z)
       ;(this.beam.material as MeshBasicMaterial).opacity=.15+.06*Math.sin(age*2.4)
     }
-    this.bag.visible=!!this.bagAt&&this.gang.every(g=>g.beaten)
-    if(this.bagAt)this.bag.position.set(this.bagAt.x,(walkFloor(this.bagAt.x,this.bagAt.z)??0)+.02,this.bagAt.z)
+    const lies=this.robbery.bagAt??this.bagAt
+    this.bag.visible=!!lies&&(lies!==this.bagAt||this.gang.every(g=>g.beaten))
+    if(lies)this.bag.position.set(lies.x,(walkFloor(lies.x,lies.z)??0)+.02,lies.z)
   }
   dispose(){
-    this.fares.clear(this.game.life.traffic);this.seat.dispose();this.police.clear();this.runner.clear();this.view.dispose();this.props.removeFromParent()
+    this.fares.clear(this.game.life.traffic);this.robbery.clear(this.game.life.traffic);this.seat.dispose();this.police.clear();this.runner.clear();this.view.dispose();this.props.removeFromParent()
     this.props.traverse(o=>{if(o instanceof Mesh){o.geometry.dispose();(o.material as MeshBasicMaterial).dispose()}})
   }
 }
