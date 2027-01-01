@@ -1,5 +1,6 @@
 /** The far walls of the Rua de Roma shops, seen straight on, and the bills stuck
  * on their glass. Drawn here from simple shapes; no photograph is used. */
+import {drawGoods,type Goods} from '../city/goods-picture.ts'
 import {dice,stockWall,wares} from '../city/shop-stock.ts'
 import type {Trade} from '../city/trades.ts'
 import type {RoomKind} from './shop-rooms.ts'
@@ -32,6 +33,11 @@ const own:Partial<Record<RoomKind,(c:C,r:()=>number)=>void>>={
   studio(c,r){room(c,'#f0ede6','#a08a6c');for(let i=0;i<6;i++){const x=10+i*83,h=78+r()*40,t=['#ffffff','#26282b','#c9b48c','#e0563f','#2f6f8f'][Math.floor(r()*5)]!;box(c,x,28,74,h,t,.1)
       for(let k=0;k<5;k++){c.fillStyle=['#e0563f','#2f6f8f','#f0b63a','#3f7a52','#fff'][Math.floor(r()*5)]!;r()<.5?(c.beginPath(),c.arc(x+14+r()*46,44+r()*(h-32),5+r()*11,0,7),c.fill()):c.fillRect(x+6+r()*36,36+r()*(h-26),12+r()*20,4+r()*12)}}
     shelves(c,r,8,158,240,74,3,20,carton,'#cfc8ba','#8b8375');for(let i=0;i<3;i++){box(c,262+i*82,164,72,68,'#d3d6d6');c.fillStyle='#2b3134';c.fillRect(270+i*82,172,34,14);c.fillStyle='#fff';c.fillRect(266+i*82,196,64,6)}},
+}
+const modelled:Partial<Record<RoomKind,Goods>>={optician:'optician',watches:'watches',tea:'tea',books:'books',tailor:'clothes',flowers:'flowers',hardware:'hardware',pharmacy:'pharmacy'}
+/** Modelled walls over the drawn ones, where there is one for the trade. */
+export function laySheet(c:C,kinds:readonly RoomKind[],s:ImageBitmap){
+  kinds.forEach((k,i)=>{const g=modelled[k];if(g)drawGoods(c,s,g,i%3*cw,Math.floor(i/3)*ch,cw,ch)})
 }
 export function paintWalls(c:C,kinds:readonly RoomKind[]){
   const put=(i:number,draw:()=>void)=>{c.save();c.beginPath();c.rect(i%3*cw,Math.floor(i/3)*ch,cw,ch);c.clip();c.translate(i%3*cw,Math.floor(i/3)*ch);c.scale(cw/512,ch/256);draw();c.restore()}

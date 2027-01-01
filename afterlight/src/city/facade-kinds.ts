@@ -1,6 +1,7 @@
 /** Sixteen kinds of ordinary street wall, painted from simple shapes after
  * looking at how blocks in the outer harbour are finished. Not one is a copy
  * of a real building and no photograph is embedded. */
+import {weather} from '../render/weathering.ts'
 import {BufferGeometry,CanvasTexture,Color,Float32BufferAttribute,Mesh,MeshStandardMaterial,RepeatWrapping,SRGBColorSpace,LinearMipmapLinearFilter} from 'three'
 import type {Batch,Detail} from './architecture.ts'
 import type {Elevation} from './facade-surface.ts'
@@ -134,6 +135,7 @@ export class KindSheets{
     held.users++;shared.set(this.name,held)
     const m=new MeshStandardMaterial({map:maps.map,emissiveMap:maps.lamps,bumpMap:maps.finish,bumpScale:.05,roughnessMap:maps.finish,metalnessMap:maps.finish,
       roughness:1,metalness:.5,emissive:0xffffff,emissiveIntensity:.02,vertexColors:true})
+    weather(m,.7)
     const mesh=new Mesh(g,m);mesh.name=this.name;mesh.castShadow=mesh.receiveShadow=true
     const done=()=>{m.removeEventListener('dispose',done);if(!--held.users){maps.map.dispose();maps.finish.dispose();maps.lamps.dispose();shared.delete(this.name)}}
     m.addEventListener('dispose',done)

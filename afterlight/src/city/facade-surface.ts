@@ -1,4 +1,5 @@
 /** Original tile, glass and interior materials. No street imagery is embedded. */
+import {weather} from '../render/weathering.ts'
 import {
   BufferGeometry, Color, DataTexture, Float32BufferAttribute, LinearFilter, LinearMipmapLinearFilter,
   Mesh, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace
@@ -99,6 +100,7 @@ function acquireMaterial() {
     roughnessMap:maps.finish, metalnessMap:maps.finish, roughness:1, metalness:0.43,
     emissive:0xffffff, emissiveIntensity:0.028, vertexColors:true,
   });
+  weather(material,.55);
   function release() {
     material.removeEventListener('dispose',release);
     if (--references === 0) {

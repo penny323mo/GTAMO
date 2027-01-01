@@ -2,6 +2,7 @@
  * Continuous world geometry from projected OSM contours. Maps supply outlines and
  * some heights. The architectural details and shop identities are original estimates.
  */
+import {weather} from '../render/weathering.ts'
 import {isInfill} from '../world/infill.ts';
 import {
   BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardMaterial,
@@ -152,7 +153,7 @@ export class Envelope {
     geometry.setIndex(this.indices);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
-    const material = new MeshStandardMaterial({vertexColors:true, roughness:0.87, metalness:0.025});
+    const material = weather(new MeshStandardMaterial({vertexColors:true, roughness:0.87, metalness:0.025}));
     const mesh = new Mesh(geometry, material);
     mesh.name = 'Mapped building envelopes';
     mesh.castShadow = mesh.receiveShadow = true;

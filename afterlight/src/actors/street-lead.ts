@@ -1,3 +1,4 @@
+import {loadGoods} from '../city/goods-picture.ts'
 import {loadSedan} from './sedan.ts'
 import type {PersonState} from './person.ts'
 import {bindHumanoid} from './humanoid.ts'
@@ -13,7 +14,7 @@ const gaits=new Set(['idle','walk','run'])
  * fights bind to its skeleton directly; the stride is the recording itself. */
 export async function loadStreetLead(renderer:Parameters<typeof openFigures>[0],id:FigureId='male-10'):Promise<Lead>{
   const library=openFigures(renderer)
-  const [template,motions]=await Promise.all([library.load(id),library.motion(),loadSedan()])
+  const [template,motions]=await Promise.all([library.load(id),library.motion(),loadSedan(),loadGoods()])
   dressResidents(library)
   const figure=buildFigure(template),root=figure.root
   root.userData.person=true

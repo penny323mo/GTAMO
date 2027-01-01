@@ -1,4 +1,5 @@
 /** Original fictional shops. The only raster content is lettering on modeled sign cabinets. */
+import {weather} from '../render/weathering.ts'
 import {
   BufferGeometry, CanvasTexture, Group, Float32BufferAttribute, Mesh, MeshStandardMaterial, SRGBColorSpace
 } from 'three';
@@ -248,6 +249,7 @@ export class SignFaces {
     const texture = this.atlas.texture;
     const material = new MeshStandardMaterial({map: texture, emissiveMap: texture,
       emissive: 0xffffff, emissiveIntensity: 0.28, roughness:0.49, metalness:0.045});
+    weather(material,.4,0);
     const mesh = new Mesh(geometry, material);
     mesh.name = 'Bilingual shop fascia and blade signs';
     return mesh;

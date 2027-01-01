@@ -12,6 +12,7 @@ let nodes:Nodes|undefined
 /** Told once, by whoever opened a renderer that understands node materials. */
 export const allowDepth=(t:Nodes|undefined)=>{nodes=t}
 export const depthAllowed=()=>!!nodes
+export const nodesOf=()=>nodes
 
 /** Attributes: shopAt (metres along and up the pane, its width and height),
  * shopWall (cell corner in the sheet, a number of its own, counter height) and

@@ -1,12 +1,17 @@
 /** Painted stock, notices and shutters for the inside of the shops. All of it
  * is drawn here from simple shapes; no photograph or real label is used. */
+import {weather} from '../render/weathering.ts'
 import {BufferGeometry,CanvasTexture,DoubleSide,Float32BufferAttribute,Mesh,MeshStandardMaterial,SRGBColorSpace} from 'three'
 import type {Trade} from './trades.ts'
+import {drawGoods,withGoods,type Goods} from './goods-picture.ts'
 
 const W=2048,H=2048,tw=512,th=256
 export type Tile=readonly [x:number,y:number,w:number,h:number]
 const order:Trade[]=['cafe','noodles','pharmacy','grocer','bakery','books','clothes','shoes','electric','phones',
   'hardware','property','salon','flowers','optician','pawn','fruit','tea','toys','laundry']
+/** Trades whose wall of stock is a modelled one. */
+const modelled:Partial<Record<Trade,Goods>>={pharmacy:'pharmacy',grocer:'grocer',bakery:'bakery',books:'books',clothes:'clothes',shoes:'shoes',electric:'electric',phones:'phones',
+  hardware:'hardware',flowers:'flowers',optician:'optician',pawn:'watches',fruit:'fruit',tea:'tea',toys:'toys'}
 export const wallOf=(t:Trade):Tile=>{const i=order.indexOf(t);return [(i%4)*tw,(i>>2)*th,tw,th]}
 const low=5*th
 export const tiles={
@@ -232,6 +237,7 @@ const walls:((c:C,r:R,w:number,h:number)=>void)[]=[
   (c,r,w,h)=>{glazed(c,r,0,0,w,h,64,42,'#5d5c57',[150,149,143],true);box(c,62,96,104,86,'#a92a20',.1);c.fillStyle='rgba(20,24,26,.75)';c.fillRect(70,116,88,58);for(const x of [92,136]){c.fillStyle='#c79a3c';c.beginPath();c.arc(x,146,15,0,7);c.fill();c.fillStyle='#6e4f16';c.beginPath();c.arc(x,146,8,0,7);c.fill()}text(c,'消防入水掣',114,106,14,'#fff');c.strokeStyle='#a92a20';c.lineWidth=9;c.beginPath();c.moveTo(196,h);c.lineTo(196,0);c.stroke();drip(c,114,182,60,60);grime(c,r,w,h)},
 ]
 let shared:CanvasTexture|undefined,users=0
+let forget:(()=>void)|undefined
 function sheet(){
   if(typeof document==='undefined')return
   if(!shared){
@@ -239,6 +245,7 @@ function sheet(){
     const c=canvas.getContext('2d');if(!c)return
     order.forEach((t,i)=>small(c,[(i%4)*tw,(i>>2)*th,tw,th],c=>paint[t](c,dice(i+5))));extras(c);backs.forEach((t,i)=>small(c,t,(c,w,h)=>walls[i]!(c,dice(i+61),w,h)))
     shared=new CanvasTexture(canvas);shared.colorSpace=SRGBColorSpace;shared.anisotropy=4;shared.name='Painted shop stock'
+    const t=shared;forget=withGoods(s=>{order.forEach((k,i)=>{const g=modelled[k];if(g)drawGoods(c,s,g,(i%4)*tw,(i>>2)*th,tw,th)});t.needsUpdate=true})
   }
   users++
   return shared
@@ -274,7 +281,7 @@ export class StockFaces{
   }
   private unlit(map:CanvasTexture){
     if(!this.index.length)return
-    const mesh=new Mesh(this.shape(),new MeshStandardMaterial({map,roughness:.72,metalness:0,side:DoubleSide}))
+    const mesh=new Mesh(this.shape(),weather(new MeshStandardMaterial({map,roughness:.72,metalness:0,side:DoubleSide}),.55))
     mesh.name='Shutters, gates and street tiles';mesh.receiveShadow=true
     return mesh
   }
@@ -289,5 +296,5 @@ export class StockFaces{
     const wall=this.wall?.unlit(map);if(wall)mesh.add(wall)
     return mesh
   }
-  static release(){if(users&&!--users){shared?.dispose();shared=undefined}}
+  static release(){if(users&&!--users){forget?.();shared?.dispose();shared=undefined}}
 }

@@ -1,4 +1,5 @@
 /** Original procedural facades. Parcel dimensions are design inputs, not certified survey data. */
+import {weather} from '../render/weathering.ts'
 import {captureInstances} from '../render/view-batches.ts';
 import {
   BoxGeometry, Color, CylinderGeometry, StaticDrawUsage, ExtrudeGeometry, Group, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, Path, Shape,
@@ -78,6 +79,7 @@ export interface PackedPart {
 function partMesh(surface: Surface, count: number) {
   const [roughness,metalness] = finishes[surface];
   const material = new MeshStandardMaterial({roughness,metalness});
+  if (surface !== 'pane' && surface !== 'warm' && surface !== 'cool') weather(material,.8);
   if (surface === 'warm' || surface === 'cool') {
     material.emissive.setHex(surface === 'warm' ? 0xffb46b : 0x9bd6ef);
     material.emissiveIntensity = 0;
