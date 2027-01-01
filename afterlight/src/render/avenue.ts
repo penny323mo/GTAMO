@@ -1,3 +1,4 @@
+import {cartSigns} from '../city/cart-goods.ts'
 import {onSports} from '../world/sports.ts'
 import {poolHoles,sportsGrounds} from '../city/sports-grounds.ts'
 import {fronting} from '../world/fronting.ts'
@@ -94,6 +95,9 @@ export class Avenue extends Group {
   private props=new Props()
   private granite?:MeshStandardMaterial
   private dressing!:Streetscape
+  private sellers?:readonly Thing[]
+  /** The food carts on the squares, once all is laid out. */
+  get carts(){return this.sellers??[]}
   private view!:View
   private reclaimed?:ReturnType<typeof createReclaimedLanes>
   private presidente?:ReturnType<typeof presidenteStop>
@@ -323,6 +327,9 @@ export class Avenue extends Group {
     this.add(this.dressing)
     this.lamps.push(...this.dressing.lamps)
     this.obstacles.push(...this.dressing.obstacles)
+    this.sellers=this.dressing.laid.filter(t=>t.kind==='stall')
+    const signs=cartSigns(this.sellers)
+    if(signs)this.add(signs)
     const garden=createSunGarden(d,alt,this.obstacles)
     if(garden){
       this.add(garden.root)

@@ -1,3 +1,4 @@
+import {dishIndex,drawGoods} from './cart-goods.ts'
 import {BoxGeometry,Color,CylinderGeometry,DodecahedronGeometry,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Quaternion,Vector3} from 'three'
 import {bushForm,bushMaterial,leafy} from './bush.ts'
 
@@ -133,7 +134,7 @@ export function drawThing(p:Pen,t:Thing){
       for(let i=0;i<8;i++)box(-1.0+i*.286,2.22,0,.286,.05,1.46,i%2?0xf1ece0:cloth)
       for(let i=0;i<8;i++)box(-1.0+i*.286,2.1,-.72,.286,.2,.03,i%2?0xf1ece0:cloth)
       box(0,1.86,.6,1.7,.26,.03,0xf3e4b6);box(0,1.86,.58,1.2,.08,.012,0xa8301f)
-      for(let i=0;i<12;i++){const u=-.84+(i%6)*.335,v=i<6?-.25:.12;box(u,1.0,v,.28,.1,.3,0xb98d57);for(let k=0;k<3;k++)p.leaf(X(u-.07+k*.07,v+(k%2-.5)*.1),1.08,Z(u-.07+k*.07,v+(k%2-.5)*.1),.06,.055,.06,[0xe0702b,0xd8b83a,0x7fa540,0xc93f35,0xe7d9b0,0x9c4a78][(n+i)%6]!,k)}
+      drawGoods(dishIndex(t.seed),box,pole,(u,y,v,w,h,d,color)=>p.leaf(X(u,v),y,Z(u,v),w,h,d,color,t.yaw))
       break
     }
     case 'cartons':{

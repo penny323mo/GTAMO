@@ -56,9 +56,10 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
     el('bodywork').textContent='車況 '+Math.round(100*(1-drive.damage))+'%'+(drive.limping?' · 慢駛':'')
   }
   const hp=el('condition')
-  hp.hidden=!!drive||(!s.hostiles&&s.hp>=s.maxHp)
+  hp.hidden=!!drive||(!s.hostiles&&s.hp>=s.maxHp&&!s.full)
   if(!hp.hidden){
-    hp.style.setProperty('--hp',s.hp+'%');hp.classList.toggle('low',s.hp<30)
+    const name=s.full?'飽肚 '+Math.floor(s.full/60)+':'+String(s.full%60).padStart(2,'0'):'體力';if(hp.firstElementChild!.textContent!==name)hp.firstElementChild!.textContent=name
+    hp.classList.toggle('full',!!s.full);hp.style.setProperty('--hp',s.hp+'%');hp.classList.toggle('low',s.hp<30)
     hp.lastElementChild!.setAttribute('aria-valuenow',String(Math.round(s.hp)))
   }
   play.dataset.taking=s.takeover?'yes':'no'

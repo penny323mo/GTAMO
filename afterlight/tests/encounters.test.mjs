@@ -322,3 +322,11 @@ for(const edge of ['punch','counter'])for(const delay of [20,21]){
    assert.equal(game.hud.canCounter,false)
  })
 }
+test('a meal brings strength back quickly, and for a while blows land harder and hurt less',t=>{
+ const blow=meal=>{const {game,step}=setup(t),n=person(43,1.03);if(meal)game.feed(meal);step([n],{punch:true});step([n],{},17);const given=60-game.hud.targetHp
+  for(let i=0;i<400&&game.hud.hp===100;i++)step([n]);return [given,100-game.hud.hp]}
+ const [given,taken]=blow(),[more,less]=blow({heals:0,power:1.3,armour:.5,ticks:3600})
+ assert.ok(given>0&&more>given,given+' '+more);assert.ok(taken>0&&less<taken,taken+' '+less)
+ const {game,step}=setup(t);game.hud.hp=40;game.feed({heals:30,ticks:120});step([],{},90)
+ assert.ok(game.hud.hp>=70&&game.hud.hp<75,String(game.hud.hp));assert.equal(game.hud.full,1);step([],{},60);assert.equal(game.hud.full,0)
+})

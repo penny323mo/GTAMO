@@ -388,6 +388,7 @@ class Game {
       const game=this
       this.story=new Story({player:this.player,physics:this.physics,life:this.life,play:this.play,scene:view.scene,
         get drive(){return game.drive},travel:w=>this.travel(w),earn:n=>this.session?.earn(n),
+        get cash(){return game.session?.cash??0},get carts(){return game.zone?.street.carts??[]},
         dry:(x,z)=>{const s=game.zone?.data;return !s||surface(s.district,s.altitude,x,z,0).kind!=='sea'},
         paved:(x,z)=>{const s=game.zone?.data;return !!s&&surface(s.district,s.altitude,x,z,0).kind==='land'},note:notice,
         get cabin(){return game.cars.find(c=>c.motor===game.drive)?.model},
@@ -1252,7 +1253,7 @@ class Game {
     if(this.mini){
       const bearing=Math.atan2(this.focus.x-camera.position.x,this.focus.z-camera.position.z)
       this.mini.draw(this.zone!.data.district,a,a.yaw,bearing,!!driving,performance.now(),
-        this.marker??this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.chase,this.errand?.route.length?this.errand.route:this.way.route)
+        this.marker??this.story?.chart??(driving?.kind==='car'&&this.session?repairPoint:undefined),this.story?.chase,this.errand?.route.length?this.errand.route:this.way.route,this.zone!.street.carts)
       const e=this.errand
       if(e&&this.frames%12===0)this.errandBar?.show((e.drive?'自動揸車':'自動行路')+(e.pilot?' · 仲有 '+metres(e.pilot.left):' · 搵緊路…'),e.drive?undefined:e.hurry)
     }

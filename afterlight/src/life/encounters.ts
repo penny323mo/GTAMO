@@ -5,6 +5,8 @@ import {DuelTurns} from './duel-turns.ts'
 import type {Physics,Vec3} from '../sim/physics.ts'
 import type {Resident} from './traffic.ts'
 import {advance,moves,pose,sample,start,type EncounterPose,type Motion,type MoveName} from './encounters-pose.ts'
+/** What a meal does for a while: heavier blows, or a thicker skin. */
+export type Meal={heals:number;power?:number;armour?:number;ticks:number}
 export type {EncounterPose,EncounterAction,EncounterStage} from './encounters-pose.ts'
 
 type Player=Vec3&{yaw:number;speed?:number}
@@ -32,7 +34,7 @@ export type DamageImpact={
 type Feedback={id:number;kind:HitKind;damage:number;down:boolean;chain:number;frames:number}
 export type EncounterHUD={
   impact?:Feedback
-  hp:number;maxHp:number;hint:string;dialogue:string;targetId?:number;targetHp?:number
+  hp:number;maxHp:number;/** Seconds for which the last meal still tells. */full?:number;hint:string;dialogue:string;targetId?:number;targetHp?:number
   hostiles:number;canCounter:boolean;locked:boolean
 }
 const button={talk:1,punch:2,kick:4,dodge:8,counter:16,guard:32}
@@ -87,6 +89,14 @@ class Encounters{
   private victim?:Person
   private focus?:Person
   private quiet=0
+  /** Strength still to come from something eaten. */
+  private meal=0
+  private bite=0
+  private full=0
+  private power=1
+  private armour=1
+  feed(m:Meal){this.meal=Math.min(this.hud.maxHp-this.hud.hp,this.meal+m.heals);this.full=m.ticks;this.power=m.power??1;this.armour=m.armour??1;this.hud.full=Math.ceil(m.ticks/60)}
+  private softened(damage:number){return Math.round(damage*(this.full?this.armour:1))}
   private grace=0
   private counter?:{who:Person;left:number}
   private time=0
@@ -300,6 +310,7 @@ class Encounters{
   private hurt(p:Player,n:Person,damage:number,kind:HitKind,point?:Vec3){
     const old=this.others.get(n.id)
     if(old?.hp===0)return
+    if(this.full&&kind!=='throw')damage=Math.round(damage*this.power)
     // He reads one blow over and over; a change of blow finds him open.
     const open=!!n.tough&&this.allRound&&(kind==='kick'||kind==='strike')&&this.habit.fresh
     if(n.tough&&this.allRound){damage=Math.round(damage*(open?.5:.34));this.taken++}
@@ -590,7 +601,7 @@ class Encounters{
         // Arms stop a fist. A shin goes half way through them.
         this.counter=undefined;this.grace=25
         const before=this.hud.hp
-        this.hud.hp=Math.max(1,before-Math.round(this.replyDamage*.8))
+        this.hud.hp=Math.max(1,before-this.softened(this.replyDamage*.8))
         this.wound(p,n,before-this.hud.hp,'reply',false)
         this.say('格擋食咗半腳，重腳要閃避！',50)
         return
@@ -602,7 +613,7 @@ class Encounters{
     this.last=undefined;this.buffered=undefined
     this.grace=25
     const before=this.hud.hp
-    this.hud.hp=Math.max(0,before-Math.round(this.replyDamage*(this.others.get(n.id)?.reply?.heavy?1.8:1)))
+    this.hud.hp=Math.max(0,before-this.softened(this.replyDamage*(this.others.get(n.id)?.reply?.heavy?1.8:1)))
     this.wound(p,n,before-this.hud.hp,'reply',!this.hud.hp)
     if(this.hud.hp===0){
       for(const other of this.others.values())if(other.hostile)this.release(other)
@@ -733,6 +744,8 @@ class Encounters{
     this.respond(p)
     if(this.busy||this.move?.name==='down')this.quiet=0
     else if(++this.quiet>210&&this.quiet%6===0&&hud.hp<hud.maxHp)hud.hp++
+    hud.full=Math.ceil((this.full=Math.max(0,this.full-1))/60)
+    if(this.meal>0&&hud.hp>0){const k=Math.min(.5,this.meal);this.meal-=k;this.bite+=k;if(this.bite>=1){this.bite--;hud.hp=Math.min(hud.maxHp,hud.hp+1)}}
     this.display(p,people)
     const windup=this.move?.directed?moves[this.move.name][0]-this.move.age:0
     // A chat faces its partner without steering the walking root.

@@ -35,6 +35,8 @@ export class Streetscape extends Group {
   tree(x:number,z:number,yaw:number,seed:number){this.plants.push({x,z,yaw,seed});}
   thing(item:Thing){this.fittings.push(item);}
   get placed():readonly Thing[]{return this.fittings;}
+  /** All that stands on the pavements, once it is built. */
+  get laid():readonly Thing[]{return this.plan.things;}
   rail(item:Obstacle){this.guards.push(item);}
   finish(){drain(this.steps());}
   *steps():Generator<void,void>{

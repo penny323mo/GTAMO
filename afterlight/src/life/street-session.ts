@@ -54,6 +54,7 @@ export class StreetSession{
     this.save()
   }
   /** Wages and fines. The balance never falls below nothing. */
+  get cash(){return this.garage.cash}
   earn(amount:number){
     if(this.garage.towPaid&&amount<0)return
     this.garage.earn(amount);this.progress.cash=this.garage.cash;this.save()

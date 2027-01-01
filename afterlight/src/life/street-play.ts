@@ -27,7 +27,7 @@ import type {Resident,TrafficCar} from './traffic.ts'
 import type {DriverEscape} from './driver-escape.ts'
 import {createThrowables,type ThrowOptions} from './throwable-street.ts'
 
-type Use='sail'|'exit'|'talk'|'throw'|'pick'|'board'|'take'|'hail'|'jack'|'none'
+type Use='buy'|'sail'|'exit'|'talk'|'throw'|'pick'|'board'|'take'|'hail'|'jack'|'none'
 type Door=NonNullable<ReturnType<StreetFleet['nearest']>>
 type Focus={action:Use;prompt:string;near?:string;door?:Door;car?:TrafficCar}
 /** A takeover in progress. `direct` skips the driver's door when it is blocked. */
@@ -388,6 +388,8 @@ export class StreetPlay{
   private rested=0
   /** What can be done by the water: a prompt, nothing (''), or not by the water at all. */
   afloat?:()=>string|undefined
+  /** Something for sale within reach. */
+  trade?:()=>{prompt:string;run():unknown}|undefined
   private focus(drive?:Motor):Focus{
     const p=this.player,life=this.life,h=this.encounters.hud
     if(drive)return drive.stoppedForExit?{action:'exit',prompt:'落車'}:{action:'none',prompt:''}
@@ -399,6 +401,8 @@ export class StreetPlay{
     const door=this.fleet?.nearest()
     // Told to take this very car: neither small talk nor litter comes first.
     if(door?.kind==='car'&&door.ride.motor===this.errand&&!h.hostiles)return {action:'board',prompt:'上車',near:'parked',door}
+    const sale=h.hostiles?undefined:this.trade?.()
+    if(sale)return {action:'buy',prompt:sale.prompt}
     if(h.dialogue)return {action:'talk',prompt:'繼續',near:'resident-'+h.targetId}
     if(life.canTake(p,this.physics))return {action:'take',prompt:'上車',near:'ride-'+life.hailing!.id}
     const item=this.action.nearest(p),person=this.encounters.nearest(p,this.people)
@@ -606,6 +610,7 @@ export class StreetPlay{
           keys.reset();keys.yaw=motor.yaw;keys.pitch=.18
           return motor
         }
+        case 'buy':this.trade?.()?.run();break
         case 'talk':{
           const who=this.encounters.nearest(p,this.people)
           if(!who||!this.speak?.(who.id))this.command.talk=true

@@ -16,6 +16,8 @@ import {Robbery} from './robbery.ts'
 import {BackSeat} from './back-seat.ts'
 import type {DamageImpact} from './encounters.ts'
 import {Mission,failures,lastBoat,stages,type Line} from './mission.ts'
+import {Snacks} from './snacks.ts'
+import type {Cart} from '../city/cart-goods.ts'
 import {Police,type Offence,type Suspect,type World} from './police.ts'
 import type {Ride} from './player-fleet.ts'
 import type {Traffic} from './traffic.ts'
@@ -35,6 +37,9 @@ export type Stagehand={
   /** Freeze the street behind the result, or let it run again. */
   hold(value:boolean):void
   earn(amount:number):void
+  readonly cash:number
+  /** Food carts on the squares round here. */
+  readonly carts:readonly Cart[]
   /** Whether there is ground here, not sea. */
   dry(x:number,z:number):boolean
 }
@@ -58,6 +63,7 @@ export class Story{
   readonly view=new MissionView()
   readonly fares:Fares
   readonly robbery:Robbery
+  readonly snacks:Snacks
   private readonly seat=new BackSeat()
   private readonly game:Stagehand
   private friend?:Actor
@@ -92,6 +98,10 @@ export class Story{
     const folk={room:this.room,paved:(x:number,z:number)=>game.paved(x,z),floor:street.floor,clear:street.clear,
       say:(l:readonly Line[])=>this.view.say(l),earn:(n:number)=>game.earn(n),note:(t:string)=>game.note(t),report:()=>this.police.want(1,this.me,6)}
     this.fares=new Fares(folk);this.robbery=new Robbery(folk)
+    const fight=game.play.encounters
+    this.snacks=new Snacks({room:this.room,floor:street.floor,cash:()=>game.cash,pay:n=>game.earn(-n),health:()=>fight.hud,feed:m=>fight.feed(m),
+      away:id=>fight.npcPose(id)?.action==='down',note:t=>game.note(t)})
+    game.play.trade=()=>this.police.seen?undefined:this.snacks.offer(this.me)
     this.beam=new Mesh(new CylinderGeometry(1.6,1.6,9,28,1,true),
       new MeshBasicMaterial({color:0xffb24a,transparent:true,opacity:.2,blending:AdditiveBlending,depthWrite:false,side:DoubleSide}))
     this.beam.position.y=4.5
@@ -320,6 +330,7 @@ export class Story{
     const cab=game.drive&&!this.robbery.active&&this.free&&game.life.taxis.has(game.drive)?game.drive:undefined
     if(this.free||this.fares.phase!=='idle')this.fares.step(dt,game.life.traffic,cab,me,police.stars)
     this.beckon()
+    this.snacks.step(dt,game.life.traffic,game.carts,me)
     this.tidy(me)
   }
   private raised=0
@@ -573,7 +584,7 @@ export class Story{
     if(lies)this.bag.position.set(lies.x,(walkFloor(lies.x,lies.z)??0)+.02,lies.z)
   }
   dispose(){
-    this.fares.clear(this.game.life.traffic);this.robbery.clear(this.game.life.traffic);this.seat.dispose();this.police.clear();this.runner.clear();this.view.dispose();this.props.removeFromParent()
+    this.fares.clear(this.game.life.traffic);this.robbery.clear(this.game.life.traffic);this.snacks.clear(this.game.life.traffic);this.seat.dispose();this.police.clear();this.runner.clear();this.view.dispose();this.props.removeFromParent()
     this.props.traverse(o=>{if(o instanceof Mesh){o.geometry.dispose();(o.material as MeshBasicMaterial).dispose()}})
   }
 }

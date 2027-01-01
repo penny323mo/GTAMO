@@ -33,6 +33,7 @@ body[data-focus=street] #play.in-car #touch .jump{background:#672e2cc2}
 body[data-focus=street] #play[data-controls=carry] #touch .jump{visibility:hidden}
 body[data-focus=street] #condition{position:absolute;top:calc(var(--t) + var(--pin-extra,0px) + 56px);left:var(--l);padding:4px 9px;border-radius:20px;font-size:11px;background:#0b1829c9;display:flex;align-items:center;gap:6px}
 #condition i{width:65px;height:7px;border-radius:4px;background:linear-gradient(90deg,#8cf0d2 var(--hp,100%),#ffffff2e 0)}
+#condition.full i{background:linear-gradient(90deg,#ffc15c var(--hp,100%),#ffffff2e 0)}
 #condition.low i{background:linear-gradient(90deg,#ff7d66 var(--hp,100%),#ffffff2e 0)}
 body[data-focus=street] #toast{top:calc(var(--t) + 56px)}
 @media (pointer:coarse),(max-width:780px){

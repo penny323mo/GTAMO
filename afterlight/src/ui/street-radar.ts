@@ -151,7 +151,7 @@ export class StreetRadar {
     this.canvas=canvas
     this.base=canvas.ownerDocument.createElement('canvas')
   }
-  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:Chase|readonly Position[],way?:readonly Point[]){
+  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:Chase|readonly Position[],way?:readonly Point[],food?:readonly Position[]){
     if(this.disposed)return
     const {canvas,base,turning}=this,units=chase&&('units'in chase?chase.units:chase),search=chase&&'units'in chase?chase.search:undefined,busy=!!(units?.length||search)
     const css=Math.min(canvas.clientWidth,canvas.clientHeight)
@@ -204,6 +204,13 @@ export class StreetRadar {
       g.lineJoin='round';g.lineCap='round'
       g.lineWidth=6;g.strokeStyle='#3a2508';g.stroke()
       g.lineWidth=3.8;g.strokeStyle='#ffb13d';g.stroke()
+    }
+    for(const f of food??[]){
+      // A bun, so that somebody who is hurt knows where to go.
+      const [u,v]=this.plane.screen([f.x,f.z]),a=(u-x)*48/r,b=(v-y)*48/r
+      if(Math.hypot(a,b)>42)continue
+      g.beginPath();g.arc(a,b,3.5,0,tau);g.fillStyle='#f0a63c';g.fill();g.lineWidth=1.2;g.strokeStyle='#4a2608';g.stroke()
+      g.beginPath();g.moveTo(a-2.6,b);g.lineTo(a+2.6,b);g.stroke()
     }
     let mark:Point|undefined
     if(service){
