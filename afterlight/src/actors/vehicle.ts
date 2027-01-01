@@ -75,10 +75,10 @@ function scrap(key: string) {
 export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle = 'saloon', blank = false) {
   const root = new Group()
   root.name = kind
-  const paint = color ?? designs[kind].colour
+  let paint = color ?? designs[kind].colour
   const rig = chassis(kind)
-  const key = kind + '-' + style + '-' + paint.toString(16) + (blank ? '-blank' : '')
-  const model = stock.get(key) ?? buildVehicle(kind, rig, paint, style, blank)
+  const name = () => kind + '-' + style + '-' + paint.toString(16) + (blank ? '-blank' : '')
+  let key = name(), model = stock.get(key) ?? buildVehicle(kind, rig, paint, style, blank)
   stock.set(key, model)
   idle.delete(key)
   model.users++
@@ -118,6 +118,20 @@ export function createVehicle(kind: VehicleKind, color?: number, style: CarStyle
   return {
     root,
     seat: rig.seat,
+    get paint() { return paint },
+    /** Another colour, and a whole body again: what a spray shop does. */
+    repaint(colour: number, as: CarStyle = style) {
+      if (disposed) return
+      const old = model, was = key
+      paint = colour; style = as; key = name()
+      model = stock.get(key) ?? buildVehicle(kind, chassis(kind), paint, style, blank)
+      stock.set(key, model); idle.delete(key); model.users++
+      body.material = model.finish; glazing.material = model.glazing
+      level(!!model.far && away)
+      for (const g of owned) g.dispose()
+      owned.clear(); previous = depth = twist = 0; strike = undefined
+      if (!--old.users) { idle.add(was); keepIdleVehicles(room) }
+    },
     /** A blow in the vehicle's own axes: point, inward direction and depth in metres. */
     crush(x: number, y: number, z: number, dx: number, dz: number, depth: number) {
       if (light && !disposed) level(false)

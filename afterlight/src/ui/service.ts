@@ -9,8 +9,8 @@ function put(id:string,text:string){
   const node=el(id)
   if(node.textContent!==text)node.textContent=text
 }
-export function updateService(s:Status,v:Motor|undefined,yaw:number,local:boolean){
-  const available=local&&(s.ready||s.canTow)
+export function updateService(s:Status,v:Motor|undefined,yaw:number,local:boolean,shop?:{ready:boolean;price:number;tip:string}){
+  const available=shop?shop.ready:local&&(s.ready||s.canTow)
   const service=el<HTMLButtonElement>('service')
   service.hidden=!available
   el('routeService').hidden=!v
@@ -18,8 +18,8 @@ export function updateService(s:Status,v:Motor|undefined,yaw:number,local:boolea
     ['new','loaded','saved','unchanged'].includes(s.save)?'本機進度 · '+journeyStart(findWalk(s.stop)!).zh:'無法儲存今次進度'
   put('localProgress',saved+'　MOP '+s.cash)
   if(!v)return
-  const charge=s.canTow?s.towFee:s.price
-  const request=s.canTow?'拖車':'維修'
+  const charge=shop?shop.price:s.canTow?s.towFee:s.price
+  const request=shop?'噴漆':s.canTow?'拖車':'維修'
   if(available){
     put('service',s.confirming?'確定':request)
     service.classList.toggle('confirm',s.confirming)
@@ -28,7 +28,7 @@ export function updateService(s:Status,v:Motor|undefined,yaw:number,local:boolea
   }
   const arrow=el('repairHeading')
   const dx=serviceBay.x-v.x,dz=serviceBay.z-v.z
-  arrow.toggleAttribute('hidden',s.inBay||s.confirming||s.status==='unsupported')
+  arrow.toggleAttribute('hidden',!!shop||s.inBay||s.confirming||s.status==='unsupported')
   arrow.style.transform='rotate('+(yaw-Math.atan2(dx,dz))+'rad)'
   put('wallet',(s.ownership==='owned'?'自用':'借用')+'  ·  MOP '+s.cash)
   const metres=Math.round(s.distance??0)
@@ -42,6 +42,7 @@ export function updateService(s:Status,v:Motor|undefined,yaw:number,local:boolea
     (local&&s.cash<s.price+s.towFee?'拖車費不足':'拖車範圍以外')
   else if(metres<4)tip='對正斜口停車'
   if(s.confirming)tip=s.canTow?(s.towFee?'確認拖車 · MOP '+s.towFee:'確認拖車 · 已付'):'確認報價'
+  if(shop)tip=shop.tip
   put('serviceDistance',tip)
   el('serviceKey').hidden=!available
   put('serviceKey',s.confirming?'R 確定':'R '+request)

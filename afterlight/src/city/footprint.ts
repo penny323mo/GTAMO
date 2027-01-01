@@ -2,6 +2,8 @@
  * Continuous world geometry from projected OSM contours. Maps supply outlines and
  * some heights. The architectural details and shop identities are original estimates.
  */
+import {isStation} from '../world/stations.ts'
+import {fuelStations} from './fuel-stations.ts'
 import {farPlant,roofPaint,roofscape} from './roofscape.ts';
 import {weather} from '../render/weathering.ts'
 import {isInfill} from '../world/infill.ts';
@@ -983,9 +985,10 @@ class FootprintBlock extends Group {
     }
     if (open.size) {
       yield;
-      const roofs = canopies(buildings.flatMap((b,i) => open.has(b.id) && b.id !== 1194065806 ? [{...b,top:this.solids[i]!.height,ring:this.solids[i]!.points}] : []),roads);
-      this.add(roofs.group);
-      for (const b of roofs.solids) { const s = {...b,kind:'column' as const,seed:0,id:postId,mappedBase:b.base ?? 0,heightSource:'estimated' as const}; this.colliders.push({...s,points:boxRing(s)}); }
+      const shelters = buildings.flatMap((b,i) => open.has(b.id) && b.id !== 1194065806 ? [{...b,top:this.solids[i]!.height,ring:this.solids[i]!.points}] : []);
+      const roofs = canopies(shelters.filter(b => !isStation(b.id)),roads), fuel = fuelStations(shelters.filter(b => isStation(b.id)),roads);
+      this.add(roofs.group,fuel.group);
+      for (const b of [...roofs.solids,...fuel.solids]) { const s = {...b,kind:'column' as const,seed:0,id:postId,mappedBase:b.base ?? 0,heightSource:'estimated' as const}; this.colliders.push({...s,points:boxRing(s)}); }
     }
     if (!old.empty) {
       yield;

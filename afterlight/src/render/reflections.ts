@@ -1,4 +1,4 @@
-import {CanvasTexture,EquirectangularReflectionMapping,SRGBColorSpace,type MeshStandardMaterial,type Texture} from 'three'
+import {RepeatWrapping,CanvasTexture,EquirectangularReflectionMapping,SRGBColorSpace,type MeshStandardMaterial,type Texture} from 'three'
 import {nodesOf} from '../roma/shop-depth.ts'
 /** What car paint and glass mirror: a street, not an empty sky. A material must
  * hold it itself: without its own envMap the engine ignores envMapIntensity. */
@@ -17,7 +17,7 @@ export function openMirror(){
     x+=w
   }
   const road=g.createLinearGradient(0,256,0,512);road.addColorStop(0,'#6d6258');road.addColorStop(.16,'#3b3632');road.addColorStop(1,'#1d1b1a');g.fillStyle=road;g.fillRect(0,256,1024,256)
-  const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.mapping=EquirectangularReflectionMapping;mirror.map=t
+  const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.mapping=EquirectangularReflectionMapping;t.wrapS=RepeatWrapping;mirror.map=t
 }
 export function closeMirror(){mirror.map?.dispose();mirror.map=undefined;finishes.clear()}
 /** One set of nodes for every car of a finish: the engine knows a shader again by
@@ -26,6 +26,13 @@ const finishes=new Map<string,object>()
 function finish(m:MeshStandardMaterial,kind:string,make:()=>object){
   let set=finishes.get(kind);if(!set)finishes.set(kind,set=make())
   Object.assign(m,set)
+}
+/** The picture all round, looked up in one direction. Where it meets itself the
+ * place jumps from one end to the other, and the plain lookup took its smallest
+ * copy there: a thin crack across roofs and rear windows. */
+function around(t:NonNullable<ReturnType<typeof nodesOf>>,map:Texture,way:unknown){
+  const uv=t.equirectUV(way as never),near=(d:typeof uv)=>t.vec2(d.x.add(.5).fract().sub(.5),d.y)
+  return t.texture(map,uv).grad(near(t.dFdx(uv) as typeof uv),near(t.dFdy(uv) as typeof uv))
 }
 /** The clear varnish over car paint. Paint itself is dull; what makes it read as
  * a car is a second, sharp picture of the street sliding over it, faint seen
@@ -40,7 +47,7 @@ export function lacquer(m:MeshStandardMaterial,strength=1){
   const away=t.normalView.dot(t.positionViewDirection).clamp(0,1).oneMinus()
   const varnish=away.pow(4).mul(.5).add(.05),painted=t.smoothstep(.5,.36,t.materialRoughness).mul(strength)
   // A picture stops at white, but open sky is several times brighter than a wall.
-  const street=t.texture(map,t.equirectUV(t.reflectVector)).rgb.pow(1.35).mul(2.6)
+  const street=around(t,map,t.reflectVector).rgb.pow(1.35).mul(2.6)
   // Nothing bright is mirrored from below: the road under a car is in its own shade.
   const low=t.smoothstep(.72,.16,t.positionWorld.y),g=t.positionGeometry
   // Road film: thrown up from the wheels in uneven drifts, thin lower down the doors,
@@ -67,7 +74,7 @@ export function glaze(m:MeshStandardMaterial){
   const level=t.uniform(1).onRenderUpdate(()=>mirror.level)
   const away=t.normalView.dot(t.positionViewDirection).clamp(0,1).oneMinus(),clear=away.pow(3).mul(.6).add(.15)
   const p=t.positionWorld,bend=t.vec3(t.sin(p.y.mul(5.1)).mul(.035),t.sin(p.x.add(p.z).mul(3.3)).mul(.03),t.sin(p.y.mul(4.3).add(1)).mul(.035))
-  const street=t.texture(map,t.equirectUV(t.reflectVector.add(bend).normalize())).rgb.pow(1.3).mul(1.9)
+  const street=around(t,map,t.reflectVector.add(bend).normalize()).rgb.pow(1.3).mul(1.9)
   return {emissiveNode:t.materialEmissive.add(street.mul(clear).mul(t.smoothstep(.75,1.65,p.y).mul(1.25).add(.2)).mul(level))}
   })
   return true

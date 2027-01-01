@@ -5,7 +5,9 @@ import type {Traffic} from './traffic.ts'
 
 export type Suspect=Position&{y:number;yaw:number;speed:number;driving:boolean;
   /** At the wheel of a car that will hardly go any more. */
-  limping?:boolean}
+  limping?:boolean
+  /** The vehicle being driven. */
+  ride?:object}
 export type Offence='theft'|'jack'|'assault'|'knockdown'|'officer'|'blow'|'crash'
 /** Heat for each offence seen on the street. A full point is a star. */
 export const heat:Record<Offence,number>={theft:.55,jack:1,assault:.55,knockdown:1,officer:1,blow:.16,crash:.36}
@@ -48,13 +50,21 @@ export class Police{
       plan:(a,b)=>world.traffic?.plan(a,b),open:world.open,clear:world.clear,damage:world.damage,ram:world.ram}
   }
   /** Seconds out of sight before the search is called off. */
-  get patience(){return (7+4*this.stars)*(1-.2*this.mercy)}
+  get patience(){return (7+4*this.stars)*(1-.2*this.mercy)*(this.disguised?.6:1)}
   /** 0 to 2. Each failed escape shortens the search, and the second sends one car fewer. */
   mercy=0
   private get units(){return Math.max(1,this.stars-(this.mercy>1?1:0))}
   /** An officer who has just been hit loses hold of the player. */
   shaken(){this.grip=0;this.reel=1.6}
   private reel=0
+  /** The vehicle on the description that went out. */
+  private known?:object
+  /** Driving something else than what they look for: they must come close to tell. */
+  disguised=false
+  /** How often a change of car has thrown them off. */
+  switched=0
+  /** Nobody looks for this car any more. */
+  forget(){if(!this.stars)return;this.evaded++;this.stars=this.calls=this.points=this.grip=this.hidden=0;this.orders.seen=false;this.known=undefined;this.disguised=false}
   /** The player has given up: officers close in and keep hold until it is over. */
   custody=false
   /** Where a car last made headway, and for how long it has not. */
@@ -107,7 +117,7 @@ export class Police{
     const before=this.stars
     this.stars=Math.min(this.ceiling,Math.max(this.stars,stars))
     if(this.stars>before)this.fresh=9
-    if(!before&&this.stars){this.dispatch=grace;this.tip=12.8+grace;this.met=false;this.calling=0}
+    if(!before&&this.stars){this.known=at.ride;this.disguised=false;this.dispatch=grace;this.tip=12.8+grace;this.met=false;this.calling=0}
     this.hidden=0;Object.assign(this.orders.at,this.copy(at))
   }
   private copy(p:Suspect){return {x:p.x,y:p.y,z:p.z,yaw:p.yaw,speed:p.speed,driving:p.driving}}
@@ -125,7 +135,13 @@ export class Police{
     if(this.cars.some(c=>!c.gone&&this.waited(c)>16)||this.officers.some(o=>!o.who.beaten&&this.waited(o.who)>14))this.lost={x:me.x,z:me.z}
     if(this.lost&&Math.hypot(this.lost.x-me.x,this.lost.z-me.z)>12)this.lost=undefined
     const eyes=this.lost?[]:[...this.cars.filter(c=>!c.gone).map(c=>({p:c,range:62})),...this.officers.filter(o=>!o.who.beaten).map(o=>({p:o.who,range:32}))]
-    const seen=eyes.some(({p,range})=>Math.hypot(p.x-me.x,p.z-me.z)<range&&this.world.clear(p,me))
+    // The first callers still have them in view. Later on, a change of car out of sight works.
+    if(this.tip>0||!me.ride)this.disguised=false
+    else if(!this.disguised&&this.known&&this.known!==me.ride&&!this.orders.seen){this.disguised=true;this.met=true;this.tip=0;this.switched++}
+    else if(this.known===me.ride)this.disguised=false
+    const far=this.disguised?.3:1
+    const seen=eyes.some(({p,range})=>Math.hypot(p.x-me.x,p.z-me.z)<range*far&&this.world.clear(p,me))
+    if(seen||this.tip>0){if(me.ride)this.known=me.ride;this.disguised=false}
     // The first moments after the call, the position is known from the caller.
     this.orders.seen=seen
     this.tip-=dt

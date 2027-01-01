@@ -1,3 +1,4 @@
+import {isStation} from '../world/stations.ts'
 import {BufferAttribute,BufferGeometry,Color,DoubleSide,Mesh,MeshStandardMaterial} from 'three'
 import {distance,mix,type Building,type Point,type Road} from '../world/types.ts'
 import {marinePart,saiVanMiddle} from '../world/marine-roads.ts'
@@ -115,7 +116,7 @@ class Skin{
 /** Parapets, edges, underside, abutments and piers for every raised road that
  * has no body of its own. Without them a flyover is a sheet of asphalt in the air. */
 export function createViaducts(roads:readonly Road[],alt:Elevations,skip:(r:Road)=>boolean=()=>false,buildings:readonly Building[]=[],sea?:(x:number,z:number)=>boolean){
-  const near=new Near(roads,alt),halls=buildings.filter(b=>b.lifted),skin=new Skin(),obstacles:Obstacle[]=[]
+  const near=new Near(roads,alt),halls=buildings.filter(b=>b.lifted&&!isStation(b.id)),skin=new Skin(),obstacles:Obstacle[]=[]
   for(const {road,side,a,b,y0,y1} of parapetRuns(roads,alt,skip,near,sea)){
     const len=distance(a,b),u=(b[0]-a[0])/len,v=(b[1]-a[1])/len
     const spot=(t:number,out:number,h:number)=>[mix(a[0],b[0],t)-v*side*out,mix(y0,y1,t)+h,mix(a[1],b[1],t)+u*side*out]

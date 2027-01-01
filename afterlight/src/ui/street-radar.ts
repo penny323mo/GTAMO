@@ -151,7 +151,7 @@ export class StreetRadar {
     this.canvas=canvas
     this.base=canvas.ownerDocument.createElement('canvas')
   }
-  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:Chase|readonly Position[],way?:readonly Point[],food?:readonly Position[]){
+  draw(d:District,p:Position,heading:number,lookYaw:number,drive:boolean,nowMs:number,service?:Point,chase?:Chase|readonly Position[],way?:readonly Point[],food?:readonly Position[],shops?:readonly Position[]){
     if(this.disposed)return
     const {canvas,base,turning}=this,units=chase&&('units'in chase?chase.units:chase),search=chase&&'units'in chase?chase.search:undefined,busy=!!(units?.length||search)
     const css=Math.min(canvas.clientWidth,canvas.clientHeight)
@@ -205,7 +205,20 @@ export class StreetRadar {
       g.lineWidth=6;g.strokeStyle='#3a2508';g.stroke()
       g.lineWidth=3.8;g.strokeStyle='#ffb13d';g.stroke()
     }
-    for(const f of food??[]){
+    if(shops?.length){
+      // A spray can where a car can change its colour. Hunted, the closest one shows on the rim as well.
+      const close=shops.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b)
+      const [u,v]=this.plane.screen([close.x,close.z]);let a=(u-x)*48/r,b=(v-y)*48/r;const d=Math.hypot(a,b)
+      if(d<42||busy&&drive){
+        if(d>40){a*=40/d;b*=40/d}
+        g.save();g.translate(a,b);if(turning)g.rotate(-spin)
+        g.beginPath();g.arc(0,0,5.2,0,tau);g.fillStyle='#37b9a0';g.fill();g.lineWidth=1.2;g.strokeStyle='#fff';g.stroke()
+        g.fillStyle='#fff';g.fillRect(-2.4,-1.4,3,4.2);g.fillRect(-1.8,-2.9,1.8,1);for(const [q,w] of [[1.4,-3],[2.6,-2],[2.6,-3.8]])g.fillRect(q!,w!,.9,.9)
+        g.restore()
+      }
+    }
+    const closest=food&&food.length>3?[...food].sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,3):food
+    for(const f of closest??[]){
       // A bun, so that somebody who is hurt knows where to go.
       const [u,v]=this.plane.screen([f.x,f.z]),a=(u-x)*48/r,b=(v-y)*48/r
       if(Math.hypot(a,b)>42)continue

@@ -17,6 +17,7 @@ import {BackSeat} from './back-seat.ts'
 import type {DamageImpact} from './encounters.ts'
 import {Mission,failures,lastBoat,stages,type Line} from './mission.ts'
 import {Snacks} from './snacks.ts'
+import {Respray} from './respray.ts'
 import type {Cart} from '../city/cart-goods.ts'
 import {Police,type Offence,type Suspect,type World} from './police.ts'
 import type {Ride} from './player-fleet.ts'
@@ -64,6 +65,8 @@ export class Story{
   readonly fares:Fares
   readonly robbery:Robbery
   readonly snacks:Snacks
+  readonly respray:Respray
+  private switched=0
   private readonly seat=new BackSeat()
   private readonly game:Stagehand
   private friend?:Actor
@@ -101,6 +104,9 @@ export class Story{
     const fight=game.play.encounters
     this.snacks=new Snacks({room:this.room,floor:street.floor,cash:()=>game.cash,pay:n=>game.earn(-n),health:()=>fight.hud,feed:m=>fight.feed(m),
       away:id=>fight.npcPose(id)?.action==='down',note:t=>game.note(t)})
+    const {police}=this
+    this.respray=new Respray({cash:()=>game.cash,pay:n=>game.earn(-n),body:()=>game.cabin,police,note:t=>game.note(t),
+      altered:m=>{game.life.taxis.delete(m)},curtain:shut=>{if(typeof document!=='undefined')document.documentElement.dataset.spray=shut?'yes':'no'}})
     game.play.trade=()=>this.police.seen?undefined:this.snacks.offer(this.me)
     this.beam=new Mesh(new CylinderGeometry(1.6,1.6,9,28,1,true),
       new MeshBasicMaterial({color:0xffb24a,transparent:true,opacity:.2,blending:AdditiveBlending,depthWrite:false,side:DoubleSide}))
@@ -119,7 +125,7 @@ export class Story{
   }
   private get me():Suspect{
     const a=this.game.drive??this.game.player
-    return {x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!this.game.drive,limping:!!this.game.drive?.limping}
+    return {x:a.x,y:a.y,z:a.z,yaw:a.yaw,speed:a.speed,driving:!!this.game.drive,ride:this.game.drive,limping:!!this.game.drive?.limping}
   }
   private offend(kind:Offence){
     this.police.report(kind,this.me)
@@ -329,6 +335,8 @@ export class Story{
     this.robbery.step(dt,game.life.traffic,me,this.free&&!police.stars&&this.fares.phase==='idle')
     const cab=game.drive&&!this.robbery.active&&this.free&&game.life.taxis.has(game.drive)?game.drive:undefined
     if(this.free||this.fares.phase!=='idle')this.fares.step(dt,game.life.traffic,cab,me,police.stars)
+    this.respray.step(dt,game.drive)
+    if(police.switched!==this.switched){this.switched=police.switched;game.note('換咗車，警察暫時認唔出。')}
     this.beckon()
     this.snacks.step(dt,game.life.traffic,game.carts,me)
     this.tidy(me)
