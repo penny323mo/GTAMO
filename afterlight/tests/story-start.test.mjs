@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {readFileSync} from 'node:fs'
 const map=JSON.parse(gunzipSync(readFileSync(new URL('../public/macao.json.gz',import.meta.url))))
-const source=readFileSync(new URL('../src/life/story.ts',import.meta.url),'utf8')
+import {courier} from '../src/life/mission.ts'
 test('the car waiting at the bus station points the way its one way street runs',()=>{
- const [,x,z,yaw]=source.match(/depot:\{x:([-\d.]+),z:([-\d.]+),yaw:([-\d.]+)\}/).map(Number)
+ const {x,z,yaw}=courier.spare.fight
  let best={gap:9}
  for(const r of map.roads)if(r.oneway&&r.kind!=='service')for(let i=1;i<r.points.length;i++){
   const [a,b]=[r.points[i-1],r.points[i]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)

@@ -211,7 +211,7 @@ export class Envelope {
 type RoadEdge = { ax:number; az:number; dx:number; dz:number; length:number; half:number; arcade:boolean; busy:boolean };
 type Face = {
   x:number; z:number; width:number; c:number; s:number; yaw:number;
-  y:number; top:number; seed:number; street:boolean; shop?:BuildingPlacement;
+  y:number; top:number; seed:number; street:boolean; /** No street, but open ground before it. */ open?:boolean; shop?:BuildingPlacement;
   /** A house on pillars has one set of walls over the pavement and another behind it. */
   level?:'over'|'behind'; row?:boolean;
 };
@@ -504,9 +504,26 @@ export function facadeStyle(source:MappedBuilding,solid:MappedCollider){
  * the sixties with a cage on every window; San Ma Lo itself is older and painted. */
 const worn = (s: MappedCollider) => s.x < -1235 && s.z > -1420;
 
+/** Nothing of its own height within a wide street's breadth: a square, a park
+ * or the sea. People live behind such a wall, so it has windows like a front. */
+export function looksOut(face: Pick<Face,'x'|'z'|'c'|'s'|'width'|'y'>, height: number, around: readonly Pick<MappedCollider,'id'|'height'|'points'>[], own: number) {
+  const tall = around.filter(o => o.id !== own && o.height > face.y+1 && o.height > height*.45);
+  let clear = 0;
+  for (const u of [-.3,0,.3]) {
+    let free = true;
+    for (let v=1.5;v<=26&&free;v+=3.5) {
+      const p: Point = [face.x+face.c*u*face.width+face.s*v,face.z-face.s*u*face.width+face.c*v];
+      free = !tall.some(o => insideOrNear(p,o.points));
+    }
+    if (free) clear++;
+  }
+  return clear > 1;
+}
+
 function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, streets: RoadEdge[], trade = true, varied = false): Parcel {
   const all = around.round(solid,5), roads = beside(solid,streets);
   const roof = solid.points;
+  let wide: MappedCollider[] | undefined;
   const support=roofSupport(roof,solid);
   const own=varied?landmarks.get(solid.id):undefined;
   const deck=own?.eave??solid.height-(support?1.92:0);
@@ -549,6 +566,7 @@ function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, s
         if (neighbor.base <= face.y + 0.5 && neighbor.height > face.y &&
             insideOrNear(exposed, neighbor.points)) face.y = Math.min(solid.height,neighbor.height);
       }
+      if (varied && !street && level !== 'behind' && width > 3 && solid.height > 7) face.open = looksOut(face,solid.height,wide ??= around.round(solid,28),solid.id);
       if (!allow || level === 'over' || !street || face.y > 0 || width < (varied ? 3.3 : 6.2)) continue;
       // In the back streets most narrow houses keep a door, not a shop.
       if (width < 6.2 && !row && seed%3 && !facesStreet(x,z,c,s,roads,true)) continue;
@@ -628,7 +646,7 @@ function elevations(parcel: Parcel, envelope: Envelope, sheets: FacadeSheets, pa
       envelope.wall(at(face,-face.width/2,0),at(face,face.width/2,0),bottom,face.top,parcel.color);
     } else if (parcel.kind !== undefined) {
       for (const h of houses(parcel,face)) {
-        const tone=face.street?undefined:serviceTone(h.kind), shade=Math.abs(parcel.solid.id+h.index*5);
+        const tone=face.street||face.open?undefined:serviceTone(h.kind), shade=Math.abs(parcel.solid.id+h.index*5);
         if (tone===undefined) painted.panel(h.face,bottom,h.grid.columns,rows,h.kind,shade);
         else plain.panel(h.face,bottom,h.grid.columns,rows,c=>stackOf(h.face.seed,c,h.grid.columns),shade,tone);
       }

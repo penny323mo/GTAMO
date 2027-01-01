@@ -5,6 +5,29 @@ export type Goal='meet'|'ride'|'reach'|'fight'|'stop'|'pickup'|'lose'|'swap'|'de
 export type Stage={id:string;goal:Goal;task:string;at?:Position;reach?:number;lines?:readonly Line[]
   /** Where a retry puts the player, and whether a car waits there. */
   from:Position&{yaw:number};car?:boolean}
+type Place=Position&{yaw:number}
+export type Rival=Place&{variant:number;figure:string}
+/** One job from the first word to the result: who, where and what is said. */
+export type Plot={
+  id:string;title:string;stages:readonly Stage[]
+  /** What the telephone says when the job comes up, and how it ends. */
+  call?:readonly Line[];won:string
+  /** Endings of its own, where the usual words do not fit. */
+  ends?:Partial<Record<Failure,readonly [title:string,why:string]>>
+  /** Seconds for the last errand, seconds a good run takes, and the pay. */
+  limit:number;par:number;pay:number
+  /** Where 阿澄 stands, and during which stages. */
+  host:Place;hosted:readonly string[]
+  /** The three who have to be beaten first, and friends of theirs who come back for 阿澄. */
+  rivals:readonly Rival[];mates?:readonly Rival[]
+  /** Whoever waits at the last stop with both hands out. */
+  taker:Rival
+  /** The ringleader's way out, and where a retry of the chase begins. */
+  course:readonly Position[];getaway:Place
+  /** Where the borrowed car waits: at the meeting, at the fight, and after the escape. */
+  spare:{meet:Place;fight:Place;late:Place}
+  /** Stages after which a retry finds it at the last two of these. */
+  late:readonly string[];again:readonly string[]}
 export type Failure='busted'|'beaten'|'late'|'lost'|'taken'
 export const failures:Record<Failure,readonly [title:string,why:string]>={
   taken:['阿澄俾人捉走咗','佢哋拉咗佢走，張船票都冇埋。早啲打到拉住佢嗰個，佢就會放手。'],
@@ -47,6 +70,17 @@ export const stages:readonly Stage[]=[
     ['船務員','啱啱趕到。份文件交畀我得喇。'],
     ['阿澄','阿朗，多謝晒。人工過咗數畀你。']]}
 ]
+/** 阿澄's parcel, round the hotels of the reclaimed land. */
+export const courier:Plot={id:'courier',title:'末班船',stages,won:'末班船趕到。',limit:lastBoat,par:840,pay:1200,
+  host:{x:-462.2,z:-267.2,yaw:-1.2},hosted:['meet','ride','back','guard','ticket'],
+  rivals:[{x:-554,z:47,yaw:-1.2,variant:2,figure:'dark-shirt'},{x:-551.5,z:48.6,yaw:-1.5,variant:4,figure:'cap'},{x:-555,z:49.6,yaw:-.9,variant:7,figure:'black-tee'}],
+  taker:{x:147.6,z:93.4,yaw:-2.4,variant:6,figure:'polo'},
+  // The ringleader's friends, round 阿澄 at the hotel.
+  mates:[{x:-464.6,z:-270.4,yaw:.6,variant:3,figure:'black-tee'},{x:-460.2,z:-271.4,yaw:-.4,variant:5,figure:'dark-shirt'},{x:-466.4,z:-266.6,yaw:1.6,variant:8,figure:'cap'}],
+  // Round the square, past the MGM, along the waterfront by Kun Iam and on to the Cultural Centre.
+  course:[{x:-712,z:50},{x:-445,z:46},{x:-362,z:140},{x:-300,z:227},{x:-185,z:240},{x:-53,z:157},{x:98,z:156}],
+  getaway:{x:-565,z:52.3,yaw:0},
+  spare:{meet:{x:-459.9,z:-263.2,yaw:2.47},fight:{x:-565,z:54.3,yaw:-1.57},late:{x:-146.4,z:44,yaw:0}},late:['swap','back'],again:['depot','guard','ticket','pier']}
 /** Everything the story needs to know about the street this instant. */
 export type Facts=Position&{driving:boolean;met:boolean;rivals:number;bag:boolean;stars:number;busted:boolean;beaten:boolean
   /** The car being chased: pulled over, or out of reach. */
@@ -65,13 +99,18 @@ export class Mission{
   failure?:Failure
   seconds=0
   /** Seconds before the boat leaves, during the last stage. */
-  left=lastBoat
+  left:number
   blows=0
   crimes=0
   damage=0
   retries=0
   private chased=false
-  get stage(){return stages[this.index]}
+  plot:Plot
+  constructor(plot:Plot=courier){this.plot=plot;this.left=plot.limit}
+  /** Another job altogether. */
+  take(plot:Plot){this.plot=plot;this.restart()}
+  get stages(){return this.plot.stages}
+  get stage(){return this.plot.stages[this.index]!}
   /** Returns what has just been completed, once. */
   step(dt:number,f:Facts):Stage|undefined{
     if(this.status==='passed'||this.status==='failed')return
@@ -84,7 +123,7 @@ export class Mission{
     if(!this.done(f))return
     const stage=this.stage
     this.status='running'
-    if(this.index===stages.length-1)this.status='passed'
+    if(this.index===this.stages.length-1)this.status='passed'
     else{this.index++;this.chased=false}
     return stage
   }
@@ -108,17 +147,56 @@ export class Mission{
   /** Back to the start of the stage that went wrong. */
   retry(){
     this.retries++
-    this.status=this.index?'running':'offered';this.failure=undefined;this.chased=false;this.left=lastBoat
+    this.status=this.index?'running':'offered';this.failure=undefined;this.chased=false;this.left=this.plot.limit
   }
   restart(){
-    this.index=0;this.status='offered';this.failure=undefined;this.chased=false;this.left=lastBoat
+    this.index=0;this.status='offered';this.failure=undefined;this.chased=false;this.left=this.plot.limit
     this.seconds=this.blows=this.crimes=this.damage=this.retries=0
   }
   get outcome():Outcome{
     const passed=this.status==='passed'
     const cost=this.blows*20+Math.round(this.damage*300)+this.crimes*60+this.retries*100
-    const score=100-this.blows*3-this.damage*25-this.crimes*6-this.retries*15-Math.max(0,this.seconds-840)/12
+    const score=100-this.blows*3-this.damage*25-this.crimes*6-this.retries*15-Math.max(0,this.seconds-this.plot.par)/12
     return {passed,failure:this.failure,seconds:Math.round(this.seconds),blows:this.blows,damage:this.damage,crimes:this.crimes,
-      pay:passed?Math.max(200,1200-cost):0,grade:score>=88?'S':score>=70?'A':score>=45?'B':'C'}
+      pay:passed?Math.max(200,this.plot.pay-cost):0,grade:score>=88?'S':score>=70?'A':score>=45?'B':'C'}
   }
 }
+
+const wharf={x:-1453,z:-1125,yaw:1},temple={x:-2167,z:-574,yaw:.2},corner={x:-1172,z:-694,yaw:-1.4}
+/** The cake shop's recipe book, through the old harbour town. */
+export const bakery:Plot={id:'bakery',title:'餅譜',limit:260,par:780,pay:1500,won:'餅譜返到手，今晚開爐。',
+  call:[['阿澄（電話）','阿朗，又要麻煩你。我表叔間餅舖出咗事。'],['阿澄（電話）','我喺司打口等你，快啲嚟。']],
+  ends:{lost:['跟甩','架車走甩咗，本餅譜追唔返。'],late:['遲到','酒會已經開始，表叔等唔到本餅譜。']},
+  stages:[
+    {id:'meet',goal:'meet',task:'去司打口搵阿澄',at:{x:-1449,z:-1122.5},from:wharf,car:true,lines:[
+      ['阿澄','我表叔做咗四十年杏仁餅，成日俾人收陀地。'],
+      ['阿澄','佢唔肯畀，班人就搶走咗祖傳餅譜。而家喺媽閣廟前地。'],
+      ['阿朗','餅譜我攞返。陀地，佢哋一蚊都冇。']]},
+    {id:'ride',goal:'ride',task:'上車去媽閣',from:wharf,car:true},
+    {id:'temple',goal:'reach',task:'去媽閣廟前地',at:{x:-2166,z:-558},reach:42,from:wharf,car:true,lines:[
+      ['收數佬','呢度冇餅食，行開。'],
+      ['阿朗','我唔係嚟食餅。']]},
+    {id:'brawl',goal:'fight',task:'打低三個收數佬',at:{x:-2162,z:-550},from:temple,car:true,lines:[
+      ['收數佬','本簿喺恆哥車上……佢走緊喇！'],
+      ['阿朗','內港得一條路，睇你走去邊。']]},
+    {id:'chase',goal:'stop',task:'上車追停恆哥架車',from:temple,car:true,lines:[
+      ['阿朗','落車，恆哥。本餅譜唔係你嘅。']]},
+    {id:'boss',goal:'fight',task:'打低恆哥',from:temple,car:true},
+    {id:'bag',goal:'pickup',task:'執返本餅譜',from:temple,car:true,lines:[
+      ['阿朗','仲有陣杏仁味。有警笛，走先。']]},
+    {id:'heat',goal:'lose',task:'甩開警察',from:corner,car:true,lines:[
+      ['阿澄（電話）','攞到未呀？表叔今晚喺旅遊塔酒會整餅，冇本譜開唔到爐！'],
+      ['阿朗','換架車就嚟。']]},
+    {id:'swap',goal:'swap',task:'換一架車',from:corner,car:true},
+    {id:'tower',goal:'deliver',task:'開場前送餅譜去旅遊塔',at:{x:-1747,z:361},reach:6,from:corner,car:true,lines:[
+      ['表叔','係呢本！我阿爺手寫㗎。後生仔，多謝晒你。'],
+      ['表叔','第時嚟舖頭，杏仁餅任食。']]}
+  ],
+  host:{x:-1449,z:-1122.5,yaw:-1.9},hosted:['meet','ride'],
+  rivals:[{x:-2162,z:-550,yaw:-2.9,variant:5,figure:'dark-shirt'},{x:-2159.6,z:-551.6,yaw:-2.6,variant:9,figure:'cap'},{x:-2164.4,z:-548.6,yaw:3,variant:1,figure:'black-tee'}],
+  taker:{x:-1747,z:361.6,yaw:3,variant:4,figure:'grandpa'},
+  // Up the inner harbour, round by the wharves, and across town on 新馬路.
+  course:[{x:-1910,z:-779},{x:-1536,z:-1055},{x:-1385,z:-1192},{x:-1246,z:-1350},{x:-1145,z:-1141},{x:-1039,z:-878},{x:-960,z:-698},{x:-727,z:-491},{x:-612,z:-399}],
+  getaway:{x:-2170,z:-588,yaw:-1.3},
+  spare:{meet:{x:-1453.3,z:-1107.7,yaw:-2.42},fight:{x:-2171.8,z:-592.5,yaw:-1.3},late:{x:-1182,z:-692.4,yaw:2.76}},late:['swap','tower'],again:['temple']}
+export const plots:readonly Plot[]=[courier,bakery]
