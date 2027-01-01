@@ -43,7 +43,7 @@ export class Streetscape extends Group {
     if(this.built)return;
     this.built=true;
     this.plan.collect(this.view,this.lights,this.plants,this.guards,this.fittings);
-    if(this.plan.things.length)this.add(this.kerbside=new KerbFittings(this.plan.things));
+    if(this.plan.things.length){const made=yield* KerbFittings.making(this.plan.things);this.add(this.kerbside=made)}
     yield;
     this.instances=new StreetInstances(this.plan);this.add(this.instances);
     yield;

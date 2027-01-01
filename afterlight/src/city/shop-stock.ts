@@ -1,3 +1,4 @@
+import {atOnce} from '../render/steps.ts'
 /** Painted stock, notices and shutters for the inside of the shops. All of it
  * is drawn here from simple shapes; no photograph or real label is used. */
 import {weather} from '../render/weathering.ts'
@@ -287,11 +288,14 @@ export class StockFaces{
     mesh.name='Shutters, gates and street tiles';mesh.receiveShadow=true
     return mesh
   }
-  mesh(){
+  mesh(){return atOnce(this.making())}
+  *making():Generator<void,Mesh<BufferGeometry,MeshStandardMaterial>|undefined>{
     if(!this.index.length)return
     const map=sheet()
     if(!map)return
+    yield
     const g=this.shape()
+    yield
     // Shops are lit from inside all day; the recess itself lies in shade.
     const m=new MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.2,roughness:.8,metalness:0,side:DoubleSide})
     const mesh=new Mesh(g,m);mesh.name='Shop stock and notices';mesh.receiveShadow=true

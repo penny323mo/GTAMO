@@ -97,10 +97,10 @@ export function* measureRanges(group:Object3D):Generator<void,void>{
   for(const mesh of meshes){
     const g=mesh.geometry
     if(!g.boundingBox){g.computeBoundingBox();yield}
-    if(!g.boundingSphere)g.computeBoundingSphere()
+    if(!g.boundingSphere){g.computeBoundingSphere();yield}
     if(!mesh.visible||!mesh.frustumCulled)continue
     const inst=(mesh as InstancedMesh).isInstancedMesh?mesh as InstancedMesh:undefined
-    if(inst){if(!inst.boundingSphere)inst.computeBoundingSphere();if(!inst.count)continue}
+    if(inst){if(!inst.boundingSphere){inst.computeBoundingSphere();yield}if(!inst.count)continue}
     if((g.index?.count??g.attributes.position.count)/3*(inst?.count??1)<least)continue
     cache.set(mesh,chunksOf(mesh));yield
   }

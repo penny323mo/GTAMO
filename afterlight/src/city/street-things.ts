@@ -1,3 +1,4 @@
+import {atOnce} from '../render/steps.ts'
 import {dishIndex,drawGoods} from './cart-goods.ts'
 import {BoxGeometry,Color,CylinderGeometry,DodecahedronGeometry,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Quaternion,Vector3} from 'three'
 import {bushForm,bushMaterial,leafy} from './bush.ts'
@@ -226,8 +227,13 @@ export class KerbFittings extends Group{
   private lastX=Infinity
   private lastZ=Infinity
   shown=0
-  constructor(list:readonly Thing[]){
+  constructor(list?:readonly Thing[]){
     super();this.name='Kerbside fittings'
+    if(list)atOnce(this.fill(list))
+  }
+  /** The same in short steps, for a street put together while driving. */
+  static *making(list:readonly Thing[]):Generator<void,KerbFittings>{const k=new KerbFittings();yield* k.fill(list);return k}
+  private *fill(list:readonly Thing[]):Generator<void,void>{
     const m=new Matrix4(),q=new Quaternion(),up=new Vector3(0,1,0),at=new Vector3(),size=new Vector3(),color=new Color()
     const add=(s:Shape,x:number,y:number,z:number,w:number,h:number,d:number,c:number,yaw=0)=>{
       m.compose(at.set(x,y,z),q.setFromAxisAngle(up,yaw),size.set(w,h,d)).toArray(this.matrices[s],this.matrices[s].length)
@@ -235,11 +241,14 @@ export class KerbFittings extends Group{
     }
     const pen:Pen={box:(...a)=>add('box',...a),pole:(x,y,z,r,h,c)=>add('pole',x,y,z,r,h,r,c),leaf:(...a)=>add(leafy(a[6])?'bush':'leaf',...a)}
     const count=(s:Shape)=>this.matrices[s].length/16
-    for(const t of list){
+    yield
+    for(const [i,t] of list.entries()){
+      if(i%40===39)yield
       const from=shapes.map(count);drawThing(pen,t)
       this.stock.push({thing:t,x:t.x,z:t.z,at:Object.fromEntries(shapes.map((s,i)=>[s,[from[i],count(s)]])) as Stock['at']})
     }
     for(const s of shapes){
+      yield
       const g=s==='box'?new BoxGeometry():s==='pole'?new CylinderGeometry(1,1,1,8):s==='bush'?bushForm():new DodecahedronGeometry(1,0)
       const mesh=new InstancedMesh(g,s==='bush'?bushMaterial():new MeshStandardMaterial({roughness:s==='leaf'?.94:.6,metalness:s==='pole'?.25:.05,flatShading:s==='leaf'}),Math.max(1,count(s)))
       mesh.setColorAt(0,color);mesh.count=0

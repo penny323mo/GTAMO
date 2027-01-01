@@ -1,3 +1,4 @@
+import {atOnce} from './steps.ts'
 import {inSenado} from '../city/old-landmarks.ts'
 import {postId} from '../world/open-roofs.ts'
 import {fronting} from '../world/fronting.ts'
@@ -334,7 +335,7 @@ export function* stageOutside(view:View,kernel:RoadKernel,materials:Surfaces,wat
     yield* block.work
     closeBlock(block,waterfront)
     yield
-    street.goods(block.shops)
+    yield* street.goods(block.shops)
     yield
     yield* measureRanges(street)
     yield* measureRanges(block)
@@ -372,7 +373,7 @@ export class Zone extends Group {
       if(prepared)return prepared
       const street=makeStreet(source,kernel,materials,this.roma,!!this.resident,this.waterfront),block=closeBlock(makeBlock(source,view,this.roma,this.waterfront),this.waterfront)
       lightStreet(street,source,this.roma,this.waterfront)
-      street.goods(block.shops)
+      atOnce(street.goods(block.shops))
       return {street,block}
     }
     const batch=this.waterfront&&this.resident?this.waterfront.residentBatch(source,build):build()

@@ -53,6 +53,8 @@
 
 > 第 96 版：街頭隨機事件「收數佬恐嚇街坊」，可以幫、可以唔理。頻率同獎金未經真人試玩調整。
 
+> 第 97 版：起街長步驟再拆細（合計少約四成），但模擬 p95 幀時間未見改善；餘下慢幀主要係畫面繪製本身。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

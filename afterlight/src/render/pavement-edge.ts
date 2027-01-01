@@ -3,6 +3,7 @@ import {BufferGeometry,DataTexture,DoubleSide,Float32BufferAttribute,Group,Linea
   MeshStandardMaterial,RepeatWrapping,SRGBColorSpace,type Material} from 'three'
 import {projectToSegment,type Point,type Road} from '../world/types.ts'
 import {walkFloor} from '../world/walks.ts'
+import {atOnce} from './steps.ts'
 
 /** The raised pavement beside a street, measured outward from the carriageway:
  * a granite kerb face, a wide stone cap, then pavers that fall gently back to
@@ -18,7 +19,7 @@ export function pavementHeight(d:number,depth:number,raise:number){
   return top+(pavement.floor-top)*(d-pavement.cap)/(pavement.reach-pavement.cap)
 }
 type Slice={x:number;z:number;u:number;v:number;s:number;l0:number;l1:number;d0:number;d1:number;k0:number;k1:number}
-const live=new Set<PavementEdge>(),cell=(n:number)=>Math.floor(n/8)
+const live=new Set<PavementEdge>(),cell=(n:number)=>Math.floor(n/8),square=(i:number,j:number)=>(i+32768)*65536+j+32768
 /** Height of the raised pavement under a point, or nothing where there is none. */
 export function pavementLift(x:number,z:number){
   let best=0
@@ -28,20 +29,20 @@ export function pavementLift(x:number,z:number){
 
 /** How far a strip may reach before another carriageway claims the ground. */
 export class Carriageways{
-  private grid=new Map<string,[Point,Point,number,Road][]>()
+  private grid=new Map<number,[Point,Point,number,Road][]>()
   constructor(roads:Iterable<Road>){
     for(const r of roads)for(let i=1;i<r.points.length;i++){
       const a=r.points[i-1],b=r.points[i],pad=r.width/2+1
       for(let x=cell(Math.min(a[0],b[0])-pad);x<=cell(Math.max(a[0],b[0])+pad);x++)
         for(let z=cell(Math.min(a[1],b[1])-pad);z<=cell(Math.max(a[1],b[1])+pad);z++){
-          const key=x+','+z,list=this.grid.get(key)
+          const key=square(x,z),list=this.grid.get(key)
           if(list)list.push([a,b,r.width/2,r]);else this.grid.set(key,[[a,b,r.width/2,r]])
         }
     }
   }
   /** Whether a wider street, or an earlier one of the same width, also runs here. */
   yields(x:number,z:number,road:Road){
-    for(const [a,b,half,r] of this.grid.get(cell(x)+','+cell(z))??[])
+    for(const [a,b,half,r] of this.grid.get(square(cell(x),cell(z)))??[])
       if(r!==road&&(half*2>road.width||half*2===road.width&&r.id<road.id)&&projectToSegment(x,z,a,b).distance<half)return true
     return false
   }
@@ -56,7 +57,7 @@ export class Carriageways{
     return all>8&&hit/all>.6
   }
   covers(x:number,z:number,except?:Road){
-    for(const [a,b,half,r] of this.grid.get(cell(x)+','+cell(z))??[])
+    for(const [a,b,half,r] of this.grid.get(square(cell(x),cell(z)))??[])
       if(r!==except&&projectToSegment(x,z,a,b).distance<half)return true
     return false
   }
@@ -108,12 +109,14 @@ class Quads{
 export class PavementEdge{
   readonly stone=new MeshStandardMaterial({map:granite(),color:0xffffff,roughness:.9,metalness:0,side:DoubleSide})
   private kerb=new Quads();private walk=new Quads()
-  private slices=new Map<string,Slice[]>()
+  private slices=new Map<number,Slice[]>()
   private ways:Carriageways
   constructor(ways:Carriageways){this.ways=ways;this.stone.name='Kerb granite'}
   /** One clear run of kerb. ta and tb are the half-angle tangents where the run
    * continues round a bend; an open end drops to the road instead. */
-  add(road:Road,a:Point,u:number,v:number,s:number,edge:number,from:number,to:number,ta?:number,tb?:number,most=pavement.reach){
+  add(...run:Parameters<PavementEdge['laying']>){atOnce(this.laying(...run))}
+  /** The same in short steps: a long street asks the ground hundreds of questions. */
+  *laying(road:Road,a:Point,u:number,v:number,s:number,edge:number,from:number,to:number,ta?:number,tb?:number,most:number=pavement.reach):Generator<void,void>{
     const count=Math.max(1,Math.ceil((to-from)/step)),length=to-from,fall=Math.min(pavement.drop,length*.3)
     // Open ends need their own short pieces so the drop is a ramp, not a long wedge.
     const stops=[from]
@@ -124,13 +127,13 @@ export class PavementEdge{
     const at=(l:number,d:number):Point=>[a[0]+l*u-s*(edge+d)*v,a[1]+l*v+s*(edge+d)*u]
     // Where the next street's own paving begins the stone stays up and is cut square.
     const met=(i:number)=>{const l=stops[i]!,[x,z]=at(l+(i?-.05:.05),.62);return walkFloor(x,z)!==undefined}
-    const open=[ta===undefined,tb===undefined],square=[open[0]&&met(0),open[1]&&met(stops.length-1)]
-    const raise=(i:number)=>i===0&&open[0]&&!square[0]||i===stops.length-1&&open[1]&&!square[1]?.12:1
-    for(const e of [0,1])if(square[e]){
+    const open=[ta===undefined,tb===undefined],cut=[open[0]&&met(0),open[1]&&met(stops.length-1)]
+    const raise=(i:number)=>i===0&&open[0]&&!cut[0]||i===stops.length-1&&open[1]&&!cut[1]?.12:1
+    for(const e of [0,1])if(cut[e]){
       const l=e?to:from,q=(d:number,y:number)=>{const [x,z]=at(l,d);return [x,y,z]}
       this.kerb.add([q(-.012,-.03),q(pavement.cap,-.03),q(pavement.cap,pavement.top),q(-.012,pavement.top-.01)],[[0,0],[.2,0],[.2,.3],[0,.3]],s>0===!!e)
     }
-    const meets=new Set<number>(),room=stops.map(l=>{
+    const meets=new Set<number>(),room:number[]=[],reach=(l:number)=>{
       const free=(d:number)=>{const [x,z]=at(l,d);return walkFloor(x,z)===undefined&&!this.ways.covers(x,z,road)}
       for(let d=.7;d<=pavement.reach*2;d+=.4)if(!free(d)){
         // Another street takes its half of the ground. Paving already laid is met edge to edge.
@@ -142,7 +145,9 @@ export class PavementEdge{
         return Math.max(pavement.cap,Math.min(most,pavement.reach-.01,(d-.4)/2+.2))
       }
       return most
-    })
+    }
+    for(const [i,l] of stops.entries()){if(i%8===7)yield;room.push(reach(l))}
+    yield
     for(let i=1;i<stops.length;i++){
       const l0=stops[i-1],l1=stops[i],k0=raise(i-1),k1=raise(i)
       const least=Math.min(room[i-1],room[i]),joined=meets.has(l0)&&meets.has(l1)
@@ -161,7 +166,7 @@ export class PavementEdge{
       const box=[p(l0,0,0),p(l1,0,0),p(l0,depth,0),p(l1,depth,0)]
       const xs=box.map(q=>q[0]),zs=box.map(q=>q[2])
       for(let x=cell(Math.min(...xs));x<=cell(Math.max(...xs));x++)for(let z=cell(Math.min(...zs));z<=cell(Math.max(...zs));z++){
-        const key=x+','+z,list=this.slices.get(key)
+        const key=square(x,z),list=this.slices.get(key)
         if(list)list.push(slice);else this.slices.set(key,[slice])
       }
     }
@@ -169,7 +174,7 @@ export class PavementEdge{
   lift(x:number,z:number){
     let best=0
     if(this.holes.some(h=>inside(h,x,z)))return 0
-    for(const c of this.slices.get(cell(x)+','+cell(z))??[]){
+    for(const c of this.slices.get(square(cell(x),cell(z)))??[]){
       const dx=x-c.x,dz=z-c.z,l=dx*c.u+dz*c.v,d=c.s*(dz*c.u-dx*c.v)-c.d0
       if(l<c.l0||l>c.l1||d<0||d>c.d1)continue
       best=Math.max(best,pavementHeight(d,c.d1,c.k0+(c.k1-c.k0)*(l-c.l0)/(c.l1-c.l0||1)))

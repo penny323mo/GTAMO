@@ -49,7 +49,7 @@ import {wideWalkSteps} from '../city/wide-walks.ts'
 import type {ShopAnchor} from '../city/shop-signs.ts'
 import {squareSteps} from '../city/squares.ts'
 import {serviceBaySteps} from '../city/footprint.ts'
-import {shoreline} from '../city/shore.ts'
+import {shoreSteps} from '../city/shore.ts'
 import {DoubleSide,Group,MeshStandardMaterial,type Vector3,Mesh} from 'three'
 import type {View} from '../world/stream.ts'
 import {landTest} from '../city/street-placement.ts'
@@ -83,7 +83,7 @@ export class Avenue extends Group {
     }})
   private pavement?:PavementEdge
   private ways?:Carriageways
-  private readonly runs:(KerbRun&{road:Road;yellow:boolean;lay(run:KerbRun):void})[]=[]
+  private readonly runs:(KerbRun&{road:Road;yellow:boolean;lay(run:KerbRun):Generator<void,void>|undefined})[]=[]
   private wear=new RoadWear()
   readonly lamps:Lamp[]=[]
   readonly obstacles:Obstacle[]=[]
@@ -262,6 +262,7 @@ export class Avenue extends Group {
     for(const {chords,patch,radius,runs} of roundCorners(this.runs)){
       const [r,other]=runs as unknown as typeof this.runs
       streets.polygon(patch,-.0102,2.05)
+      yield
       for(const c of chords){
         const yaw=Math.atan2(-c.v,c.u),beside=(d:number):Point=>[c.a[0]+c.u*c.length/2-c.s*d*c.v,c.a[1]+c.v*c.length/2+c.s*d*c.u]
         const [x,z]=beside(-.15),[kx,kz]=beside(kerb.half)
@@ -270,7 +271,7 @@ export class Avenue extends Group {
         this.pavement?.add(r!.road,c.a,c.u,c.v,c.s,0,0,c.length,-c.s*c.half,c.s*c.half,Math.min(pavement.reach,radius*.98))
       }
     }
-    for(const run of this.runs){run.lay(run);yield}
+    for(const run of this.runs){const rest=run.lay(run);if(rest)yield* rest;yield}
     this.runs.length=0
     openPlazaDrives(ground,water,d.roads,alt,replacedWay,streets)
     yield
@@ -297,7 +298,7 @@ export class Avenue extends Group {
     const margins=createNamVanCrossing(d.roads,alt,kernel,replacedWay)
     if(margins)this.add(margins)
     if(replacedWay===undefined)this.localProps()
-    if(this.dressed){this.shore();yield;yield* this.lanes();yield* this.squares();yield}
+    if(this.dressed){yield* this.shore();yield;yield* this.lanes();yield* this.squares();yield}
     this.props.emit(this);yield
     if(this.pavement)yield* this.pavement.emit(this,this.sidewalk)
     yield
@@ -454,7 +455,7 @@ export class Avenue extends Group {
               this.runs.push({road:r,yellow,a,u,v,s,edge,from:base(from,ta)-(i===1&&on?.shut?.[0]&&left<=0?.07:0),to:base(to,tb)+(i===r.points.length-1&&on?.shut?.[1]&&right>=len?.07:0),ta,tb,lay:q=>{
                 const l=q.from-(ta===undefined?0:s*(edge+.07)*ta),h=q.to-(tb===undefined?0:s*(edge+.07)*tb)
                 upstand((l+h)/2,h-l)
-                this.pavement?.add(r,a,u,v,s,edge,q.from,q.to,q.ta,q.tb)
+                return this.pavement?.laying(r,a,u,v,s,edge,q.from,q.to,q.ta,q.tb)
               }})
             }
             if(r.bridge&&(!this.decks||ownDeck.has(r.id)))place(centre,s*(edge+.03),span,.91,.21,0x9a9da2,.46)
@@ -467,7 +468,7 @@ export class Avenue extends Group {
         this.runs.push({road:r,yellow:true,a:o,u:U,v:V,s:1,edge:0,from:0,to:w,ta:1,tb:-1,lay:()=>{
           this.props.stripe(c[0]-g*u*.15,.003,c[1]-g*v*.15,w-.2,.091,0xf7c555,Math.atan2(-V,U))
           this.steps.add(c[0]+g*u*kerb.half,c[1]+g*v*kerb.half,U,V,w)
-          this.pavement?.add(r,o,U,V,1,0,.0,w,1,-1)
+          return this.pavement?.laying(r,o,U,V,1,0,.0,w,1,-1)
         }})
         for(let k=1;k<4;k++){const x=c[0]-U*edge+U*w*k/4+g*u*.62,z=c[1]-V*edge+V*w*k/4+g*v*.62
           this.props.box(x,.5,z,.13,.95,.13,0x2f4f45,yaw);this.props.box(x,.86,z,.14,.1,.14,0xe9e6d8,yaw);this.obstacles.push({x,z,yaw,width:.2,depth:.2,height:.98})}
@@ -563,7 +564,7 @@ export class Avenue extends Group {
     for(const m of wide.marks)this.wear.mark(m,()=>.008)
   }
   /** Railings where the ground runs out. Without them the lake is an invisible wall. */
-  private shore(){
+  private *shore():Generator<void,void>{
     const {district:d,altitude:alt,coverage:b,x:cx,z:cz}=this.view
     const near=b?(x:number,z:number)=>x>b.west-40&&x<b.east+40&&z>b.north-40&&z<b.south+40:
       (x:number,z:number)=>Math.hypot(x-cx,z-cz)<150
@@ -586,7 +587,8 @@ export class Avenue extends Group {
       return surface({roads,land:none,parks:none,water:none},alt,x,z,0).kind==='sea'
     }
     const ways=d.paths.filter(p=>p.points.some(q=>near(q[0],q[1]))).map(p=>p.points)
-    const quays=shoreline(rings,sea,near,ways)
+    yield
+    const quays=yield* shoreSteps(rings,sea,near,ways)
     quays.forEach((q,i)=>this.dressing.thing({...q,kind:'quay',seed:i}))
   }
   private localProps(){
@@ -633,11 +635,13 @@ export class Avenue extends Group {
   }
   private clutter?:KerbFittings
   /** Cartons, boards, stools and bargain tables in front of the shops of this district. */
-  goods(shops:readonly ShopAnchor[]){
+  *goods(shops:readonly ShopAnchor[]):Generator<void,void>{
     if(!this.dressed||this.clutter)return
     const list=goodsOut(shops,this.obstacles)
     if(!list.length)return
-    this.add(this.clutter=new KerbFittings(list));this.clutter.name='Shop goods outside';this.clutter.update(this.view.x,this.view.z)
+    yield
+    const clutter=yield* KerbFittings.making(list)
+    this.add(this.clutter=clutter);this.clutter.name='Shop goods outside';this.clutter.update(this.view.x,this.view.z)
     for(const t of list)this.obstacles.push({x:t.x,z:t.z,yaw:t.yaw,width:things[t.kind].u,depth:things[t.kind].v,height:things[t.kind].h})
   }
   dispose(){this.clutter?.dispose();this.pavement?.dispose();if(!this.wear.material.map)this.wear.material.dispose();this.dressing.dispose();freeGroup(this)}

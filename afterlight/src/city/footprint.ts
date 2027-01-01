@@ -3,7 +3,7 @@
  * some heights. The architectural details and shop identities are original estimates.
  */
 import {isStation} from '../world/stations.ts'
-import {fuelStations} from './fuel-stations.ts'
+import {fuelStations,stationBoards} from './fuel-stations.ts'
 import {farPlant,roofPaint,roofscape} from './roofscape.ts';
 import {weather} from '../render/weathering.ts'
 import {isInfill} from '../world/infill.ts';
@@ -990,6 +990,7 @@ class FootprintBlock extends Group {
       const shelters = buildings.flatMap((b,i) => open.has(b.id) && b.id !== 1194065806 ? [{...b,top:this.solids[i]!.height,ring:this.solids[i]!.points}] : []);
       const roofs = canopies(shelters.filter(b => !isStation(b.id)),roads);
       yield;
+      if (shelters.some(b => isStation(b.id))) yield* stationBoards();
       const fuel = fuelStations(shelters.filter(b => isStation(b.id)),roads);
       this.add(roofs.group,fuel.group);
       yield;
@@ -1081,7 +1082,7 @@ class FootprintBlock extends Group {
       this.lights.push({material:walls.material,base:0.02,power:1.1});
     }
     yield;
-    const goods = stock.mesh();
+    const goods = yield* stock.making();
     if (goods) {
       this.stocked = true;
       this.add(goods);

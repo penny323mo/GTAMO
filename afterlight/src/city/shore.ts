@@ -1,4 +1,5 @@
 import type {Point} from '../world/types.ts'
+import {atOnce} from '../render/steps.ts'
 
 export type Quay={x:number;z:number;yaw:number}
 const pitch=2.4,inset=.42
@@ -9,9 +10,11 @@ const cross=(a:Point,b:Point,c:Point,d:Point)=>{
 }
 /** Where the pavement ends at open water, one length of railing after another.
  * An outline alone is not a shore: other ground may continue beyond it. */
-export function shoreline(rings:readonly (readonly Point[])[],sea:(x:number,z:number)=>boolean,
-    near:(x:number,z:number)=>boolean,ways:readonly (readonly Point[])[]=[]):Quay[]{
-  const out:Quay[]=[]
+export const shoreline=(...ask:Parameters<typeof shoreSteps>):Quay[]=>atOnce(shoreSteps(...ask))
+/** The same, with a pause every few dozen soundings. */
+export function* shoreSteps(rings:readonly (readonly Point[])[],sea:(x:number,z:number)=>boolean,
+    near:(x:number,z:number)=>boolean,ways:readonly (readonly Point[])[]=[]):Generator<void,Quay[]>{
+  const out:Quay[]=[];let asked=0
   for(const ring of rings){
     if(ring.length<3)continue
     let from:Point|undefined,used=0
@@ -27,6 +30,7 @@ export function shoreline(rings:readonly (readonly Point[])[],sea:(x:number,z:nu
         // A sharp corner folds the chord; leave it to its neighbours.
         if(l<pitch*.6)continue
         const x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,nx=-dz/l,nz=dx/l
+        if(++asked%24===0)yield
         const wet=(d:number)=>sea(x+nx*d,z+nz*d)
         const hand=wet(1.1)&&!wet(-.9)?-1:wet(-1.1)&&!wet(.9)?1:0
         if(!hand||ways.some(w=>w.some((e,j)=>j>0&&cross(q,p,w[j-1]!,e))))continue

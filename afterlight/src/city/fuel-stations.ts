@@ -1,3 +1,4 @@
+import {atOnce} from '../render/steps.ts'
 import {CanvasTexture,BufferGeometry,Float32BufferAttribute,Group,Mesh,MeshStandardMaterial,ShapeUtils,SRGBColorSpace,Vector2} from 'three'
 import {projectToSegment,type Point} from '../world/types.ts'
 import {edge,within} from '../world/sports.ts'
@@ -30,18 +31,21 @@ export function islands(ring:readonly Point[],ways:readonly Way[]){
 }
 
 let sheet:CanvasTexture|undefined
-function paint(){
+/** Painted one brand at a time, before the first station is built. */
+export function* stationBoards():Generator<void,void>{
+  if(sheet||typeof document==='undefined')return
   const k=document.createElement('canvas');k.width=1024;k.height=512
   const g=k.getContext('2d')!;g.textBaseline='middle'
-  brands.forEach(([name,,ink],i)=>{
+  for(const [i,[name,,ink]] of brands.entries()){
+    yield
     g.fillStyle='#f3f2ec';g.fillRect(0,i*128,1024,128);g.fillStyle=ink
     g.beginPath();g.arc(68,i*128+64,40,0,7);g.fill();g.fillStyle='#fff'
     // A can of paint and its cloud: what the place is for, when one is in a hurry.
     g.fillRect(52,i*128+54,24,42);g.fillRect(58,i*128+42,12,10);for(const [x,y] of [[84,36],[93,46],[92,30]])g.fillRect(x!,i*128+y!,6,6)
     g.fillStyle=ink;g.textAlign='left';g.font='900 84px "PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillText(name,128,i*128+68,400)
     g.textAlign='right';g.font='700 64px "PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillText('噴漆 · 修車',1000,i*128+68,400)
-  })
-  const t=new CanvasTexture(k);t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.name='Petrol station boards';return t
+  }
+  const t=new CanvasTexture(k);t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.name='Petrol station boards';sheet??=t
 }
 const white=0xe9e7df,steel=0x8f9698,dark=0x2b3034
 /** Petrol stations: a flat white roof with a coloured band, pumps on raised islands beneath. */
@@ -99,8 +103,9 @@ export function fuelStations(list:readonly Roof[],ways:readonly Way[]){
   frame.castShadow=frame.receiveShadow=true
   for(const m of [frame,lights])if(m.geometry.index?.count)group.add(m);else{m.geometry.dispose();m.material.dispose()}
   if(index.length&&typeof document!=='undefined'){
+    atOnce(stationBoards())
     const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(at,3));g.setAttribute('uv',new Float32BufferAttribute(uv,2));g.setAttribute('normal',new Float32BufferAttribute(normal,3));g.setIndex(index)
-    const m=new Mesh(g,new MeshStandardMaterial({map:sheet??=paint(),roughness:.5}));m.name='Petrol station boards';group.add(m)
+    const m=new Mesh(g,new MeshStandardMaterial({map:sheet!,roughness:.5}));m.name='Petrol station boards';group.add(m)
   }
   return {group,solids}
 }

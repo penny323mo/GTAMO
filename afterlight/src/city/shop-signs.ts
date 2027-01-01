@@ -194,7 +194,7 @@ export class SignAtlas {
     ctx.scale(size, size);
     for (const [index,name] of names.entries()) {
       paint(ctx, name, index, this.columns);
-      if (index % 6 === 5) yield;
+      if (index % 2 === 1) yield;
     }
     const texture = this.image = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
