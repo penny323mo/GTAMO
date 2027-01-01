@@ -988,8 +988,11 @@ class FootprintBlock extends Group {
     if (open.size) {
       yield;
       const shelters = buildings.flatMap((b,i) => open.has(b.id) && b.id !== 1194065806 ? [{...b,top:this.solids[i]!.height,ring:this.solids[i]!.points}] : []);
-      const roofs = canopies(shelters.filter(b => !isStation(b.id)),roads), fuel = fuelStations(shelters.filter(b => isStation(b.id)),roads);
+      const roofs = canopies(shelters.filter(b => !isStation(b.id)),roads);
+      yield;
+      const fuel = fuelStations(shelters.filter(b => isStation(b.id)),roads);
       this.add(roofs.group,fuel.group);
+      yield;
       for (const b of [...roofs.solids,...fuel.solids]) { const s = {...b,kind:'column' as const,seed:0,id:postId,mappedBase:b.base ?? 0,heightSource:'estimated' as const}; this.colliders.push({...s,points:boxRing(s)}); }
     }
     if (!old.empty) {

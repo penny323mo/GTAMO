@@ -1,3 +1,4 @@
+import {atOnce} from './steps.ts'
 import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial} from 'three'
 import type {Building,Point} from '../world/types.ts'
 
@@ -7,13 +8,17 @@ import type {Building,Point} from '../world/types.ts'
 export const shade={reach:1.5,dark:.5,step:3.5,over:.014}
 const ink=new MeshBasicMaterial({color:0x17130f,transparent:true,vertexColors:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,name:'wall shade'})
 ink.userData.shared=true
-export function wallShade(buildings:readonly Pick<Building,'points'|'height'|'base'|'kind'>[],lift:(x:number,z:number)=>number){
+type Walls=readonly Pick<Building,'points'|'height'|'base'|'kind'>[]
+export const wallShade=(buildings:Walls,lift:(x:number,z:number)=>number)=>atOnce(shadeWalls(buildings,lift))
+export function* shadeWalls(buildings:Walls,lift:(x:number,z:number)=>number){
+  let corners=0
   const xyz:number[]=[],rgba:number[]=[],index:number[]=[]
   for(const b of buildings){
     // An open roof has no wall on the ground.
     if((b.base??0)>.5||b.kind==='roof')continue
     const p=b.points.filter((q,i,l)=>{const o=l[(i+l.length-1)%l.length]!;return Math.hypot(q[0]-o[0],q[1]-o[1])>.05}),n=p.length
     if(n<3)continue
+    if(xyz.length-corners>1800){corners=xyz.length;yield}
     let area=0
     for(let i=0;i<n;i++){const a=p[i]!,c=p[(i+1)%n]!;area+=a[0]*c[1]-c[0]*a[1]}
     const s=area>0?1:-1,wide=shade.reach*Math.min(1,.45+(b.height??12)/22)
@@ -41,6 +46,7 @@ export function wallShade(buildings:readonly Pick<Building,'points'|'height'|'ba
     const [a,b,c]=[index[i]!*3,index[i+1]!*3,index[i+2]!*3]
     if((xyz[b+2]!-xyz[a+2]!)*(xyz[c]!-xyz[a]!)-(xyz[b]!-xyz[a]!)*(xyz[c+2]!-xyz[a+2]!)<0)[index[i+1],index[i+2]]=[index[i+2]!,index[i+1]!]
   }
+  yield
   const g=new BufferGeometry()
   g.setAttribute('position',new Float32BufferAttribute(xyz,3));g.setAttribute('color',new Float32BufferAttribute(rgba,4))
   g.setIndex(index);g.computeBoundingSphere()

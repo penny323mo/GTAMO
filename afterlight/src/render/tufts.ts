@@ -1,5 +1,5 @@
 /** Blades of grass near the viewer. Further off the lawn's own picture is enough. */
-import {BufferGeometry,Color,Float32BufferAttribute,InstancedMesh,Matrix4,MeshStandardMaterial} from 'three'
+import {BufferGeometry,Color,Float32BufferAttribute,InstancedMesh,MeshStandardMaterial} from 'three'
 
 export const tufts={reach:11,cell:.235,most:6800}
 type Free=(x:number,z:number)=>boolean
@@ -23,6 +23,8 @@ export class Tufts extends InstancedMesh<BufferGeometry,MeshStandardMaterial>{
   private readonly grows:Free
   private lastX=Infinity
   private lastZ=Infinity
+  private seenX=Infinity
+  private seenZ=Infinity
   private readonly lie?:(x:number,z:number)=>number
   constructor(grows:Free,lie?:(x:number,z:number)=>number){
     super(tuft(),new MeshStandardMaterial({vertexColors:true,roughness:1}),tufts.most)
@@ -30,11 +32,13 @@ export class Tufts extends InstancedMesh<BufferGeometry,MeshStandardMaterial>{
     this.setColorAt(0,ink)
   }
   look(x:number,z:number){
-    if(Math.hypot(x-this.lastX,z-this.lastZ)<.8)return
+    // From a fast car no blade can be told from the next: lay the ring less often.
+    const pace=Math.hypot(x-this.seenX,z-this.seenZ);this.seenX=x;this.seenZ=z
+    if(Math.hypot(x-this.lastX,z-this.lastZ)<Math.max(.8,Math.min(2.2,pace*5)))return
     this.lastX=x;this.lastZ=z
     const {reach,cell,most}=tufts,ci=Math.round(x/cell),cj=Math.round(z/cell),n=Math.ceil(reach/cell)
     if(this.known.size>40000)this.known.clear()
-    let count=0
+    let count=0;const m=this.instanceMatrix.array,tint=this.instanceColor!.array
     for(let j=-n;j<=n&&count<most;j++)for(let i=-n;i<=n&&count<most;i++){
       const a=ci+i,b=cj+j,px=(a+hash(a,b,1)-.5)*cell,pz=(b+hash(a,b,2)-.5)*cell,d=Math.hypot(px-x,pz-z)/reach
       if(d>=1)continue
@@ -42,10 +46,12 @@ export class Tufts extends InstancedMesh<BufferGeometry,MeshStandardMaterial>{
       if(good===undefined)this.known.set(key,good=hash(a,b,3)<.86&&this.grows(px,pz))
       if(!good)continue
       const s=(.7+hash(a,b,4)*.75),h=s*Math.min(1,(1-d)*2.6),turn=hash(a,b,5)*6.283,c=Math.cos(turn)*s,q=Math.sin(turn)*s,k=.78+hash(a,b,6)*.42
-      this.setMatrixAt(count,place.set(c,0,q,px,0,h,0,this.lie?.(px,pz)??0,-q,0,c,pz,0,0,0,1));this.setColorAt(count++,ink.setRGB(k*(.92+hash(a,b,7)*.3),k,k*.9))
+      const o=count*16,e=count++*3
+      m[o]=c;m[o+1]=0;m[o+2]=-q;m[o+3]=0;m[o+4]=0;m[o+5]=h;m[o+6]=0;m[o+7]=0;m[o+8]=q;m[o+9]=0;m[o+10]=c;m[o+11]=0;m[o+12]=px;m[o+13]=this.lie?.(px,pz)??0;m[o+14]=pz;m[o+15]=1
+      tint[e]=k*(.92+hash(a,b,7)*.3);tint[e+1]=k;tint[e+2]=k*.9
     }
     this.count=count;this.visible=count>0
     for(const t of [this.instanceMatrix,this.instanceColor!]){t.clearUpdateRanges();t.addUpdateRange(0,count*t.itemSize);t.needsUpdate=true}
   }
 }
-const place=new Matrix4(),ink=new Color(1,1,1)
+const ink=new Color(1,1,1)

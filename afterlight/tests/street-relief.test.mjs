@@ -2,12 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,MeshStandardMaterial} from 'three'
 import {Carriageways,PavementEdge,pavement,pavementHeight,pavementLift} from '../src/render/pavement-edge.ts'
+import {atOnce} from '../src/render/steps.ts'
 import {RoadWear,busStopMarks,cells,roadMarks} from '../src/render/road-wear.ts'
 
 const X=9000,road=(id,points,extra={})=>({id,points:points.map(([x,z])=>[x+X,z+X]),nodes:points.map((_,i)=>id*100+i),width:7,lanes:2,oneway:true,kind:'secondary',...extra})
 const long=road(1,[[0,0],[60,0]])
 function edge(roads,s=1,from=0,to=60){
- const p=new PavementEdge(new Carriageways(roads)),g=new Group();p.add(roads[0],roads[0].points[0],1,0,s,3.5,from,to);p.emit(g,new MeshStandardMaterial());return {p,g}
+ const p=new PavementEdge(new Carriageways(roads)),g=new Group();p.add(roads[0],roads[0].points[0],1,0,s,3.5,from,to);atOnce(p.emit(g,new MeshStandardMaterial()));return {p,g}
 }
 test('the pavement stands above the road, falls gently back and drops at open ends',()=>{
  const {p}=edge([long]),at=(l,d)=>pavementLift(X+l,X+3.5+d)

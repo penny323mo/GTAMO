@@ -30,7 +30,7 @@ export function landTest(feature:Pick<Feature,'points'>) {
   const {x0,x1,z0,z1,points}=bounds(feature);
   const inBounds=(x:number,z:number)=>x>=x0&&x<=x1&&z>=z0&&z<=z1;
   const scan=(x:number,z:number)=>inBounds(x,z)&&contains(x,z,points);
-  if(points.length<128||!(z1>z0)||!Number.isFinite(z1-z0))return scan;
+  if(points.length<24||!(z1>z0)||!Number.isFinite(z1-z0))return scan;
   const rows:number[][]=Array.from({length:32},()=>[]);
   const row=(z:number)=>Math.min(rows.length-1,Math.floor((z-z0)/(z1-z0)*rows.length));
   let entries=0;

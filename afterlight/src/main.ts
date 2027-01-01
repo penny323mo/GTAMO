@@ -95,6 +95,7 @@ import {DriveAssist} from './sim/drive-assist.ts'
 import type {DriverInput} from './sim/motor.ts'
 import {stations} from './world/stations.ts'
 import {along} from './world/circuit.ts'
+import {quickenGeometry} from './render/quick-geometry.ts'
 import {serviceBay} from './life/garage.ts'
 import {Stream,type MapData,type View} from './world/stream.ts'
 import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
@@ -135,6 +136,7 @@ function showDestination(stop=walks[0]){
   el('launchPortuguese').textContent=stop.pt
 }
 showDestination(start)
+quickenGeometry()
 /** The line of the Guia Circuit. */
 const grid=along(0)
 const spawnY=lab?0:streetGround(...spawn)??0

@@ -1,12 +1,15 @@
+import {atOnce} from './steps.ts'
 import type {Point} from '../world/types.ts'
 type Skin={at:ArrayLike<number>;index:ArrayLike<number>}
 /** Whether something lies on top of a lawn here. The widths of the roads do not
  * tell: rounded corners and the fillets of a junction reach further. So ask the
  * very triangles that are drawn, those above the height of the turf. */
-export function laidOver(skins:readonly Skin[],lawns:readonly (readonly Point[])[],turf=-.019,size=6){
+export const laidOver=(skins:readonly Skin[],lawns:readonly (readonly Point[])[],turf?:number,size?:number)=>atOnce(layOver(skins,lawns,turf,size))
+export function* layOver(skins:readonly Skin[],lawns:readonly (readonly Point[])[],turf=-.019,size=6){
   const boxes=lawns.map(l=>{let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const [x,z] of l){a=Math.min(a,x);b=Math.min(b,z);c=Math.max(c,x);d=Math.max(d,z)}return [a-1,b-1,c+1,d+1] as const})
   const cells=new Map<number,number[]>(),key=(i:number,j:number)=>(i+4096)*8192+j+4096
   for(const {at,index} of skins)for(let t=0;t<index.length;t+=3){
+    if(t%12000===11997)yield
     const a=index[t]!*3,b=index[t+1]!*3,c=index[t+2]!*3
     if(Math.max(at[a+1]!,at[b+1]!,at[c+1]!)<=turf||Math.min(at[a+1]!,at[b+1]!,at[c+1]!)>.6)continue
     const x0=Math.min(at[a]!,at[b]!,at[c]!),x1=Math.max(at[a]!,at[b]!,at[c]!),z0=Math.min(at[a+2]!,at[b+2]!,at[c+2]!),z1=Math.max(at[a+2]!,at[b+2]!,at[c+2]!)

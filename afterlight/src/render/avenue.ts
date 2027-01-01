@@ -11,9 +11,9 @@ import {mappedWest,westEnd,eastEnd} from '../roma/roma-west-profile.ts'
 import {kerb,KerbSteps} from './kerb-step.ts'
 import {Carriageways,PavementEdge,pavement,pavementLift} from './pavement-edge.ts'
 import {roundCorners,type KerbRun} from './kerb-corners.ts'
-import {wallShade} from './wall-shade.ts'
-import {edging,lawnEdge,lawnRuns} from './lawn-edge.ts'
-import {laidOver} from './laid-over.ts'
+import {shadeWalls} from './wall-shade.ts'
+import {edging,edgeLawns,findRuns} from './lawn-edge.ts'
+import {layOver} from './laid-over.ts'
 import {lawnBeds} from '../city/lawn-beds.ts'
 import {leafClumps} from '../roma/plaza-green.ts'
 import {Tufts} from './tufts.ts'
@@ -282,9 +282,11 @@ export class Avenue extends Group {
     this.pavement?.open(holes)
     yield
     ground.addTo(this,this.sidewalk)
+    yield
     paths.addTo(this,this.walk)
     if(this.granite)border.addTo(this,this.granite)
     water.addTo(this,this.sea.material)
+    yield
     const turf=materials.grass??lawnTile()
     parks.addTo(this,grassy(new MeshStandardMaterial({map:turf,bumpMap:turf,bumpScale:.024,
       color:0xd0c6a1,side:DoubleSide,roughness:1}))).name='NAPE · planted ground'
@@ -297,25 +299,29 @@ export class Avenue extends Group {
     if(replacedWay===undefined)this.localProps()
     if(this.dressed){this.shore();yield;yield* this.lanes();yield* this.squares();yield}
     this.props.emit(this);yield
-    this.pavement?.emit(this,this.sidewalk);yield
+    if(this.pavement)yield* this.pavement.emit(this,this.sidewalk)
+    yield
     this.wear.emit(this);yield
     const edges=this.pavement
-    if(edges&&typeof document!=='undefined'){const band=wallShade(d.buildings,(x,z)=>edges.lift(x,z));if(band)this.add(band)
+    if(edges&&typeof document!=='undefined'){const band=yield* shadeWalls(d.buildings,(x,z)=>edges.lift(x,z));if(band)this.add(band)
       yield
       const lawns=d.parks.filter(p=>isLawn(p.id)),inside=lawns.map(landTest),lakes=d.water.map(landTest),deck=new Carriageways([...d.roads,...d.paths as unknown as Road[]].filter(r=>r.width>0)),b=this.view.coverage
       const began=performance.now(),skins=[streets,border].map(f=>({at:f.xyz as ArrayLike<number>,index:f.indices as ArrayLike<number>}))
       this.traverse(o=>{if(o instanceof Mesh&&/^raised (kerb|pavement)$/.test(o.name)&&o.geometry.index)skins.push({at:o.geometry.getAttribute('position').array,index:o.geometry.index.array})})
-      const over=laidOver(skins,lawns.map(p=>p.points))
+      const over=yield* layOver(skins,lawns.map(p=>p.points))
       performance.measure('laid over',{start:began})
       yield
       const open=(x:number,z:number)=>!over(x,z)&&!onSports(x,z,.5)&&edges.lift(x,z)===0&&!deck.covers(x,z)&&walkFloor(x,z)===undefined&&!lakes.some(t=>t(x,z))
       const close=(x:number,z:number)=>Math.hypot(x-this.view.x,z-this.view.z)<edging.reach||!!b&&x>b.west&&x<b.east&&z>b.north&&z<b.south,grass=(x:number,z:number)=>inside.some(t=>t(x,z))
-      const turned=lawnEdge(lawns.map(p=>p.points),open,close,grass)
+      const runs=yield* findRuns(lawns.map(p=>p.points),open,close,grass)
+      yield
+      const turned=yield* edgeLawns(runs)
       yield
       if(this.dressed){
-        const beds=lawnBeds(lawnRuns(lawns.map(p=>p.points),open,close,grass),(x,z)=>grass(x,z)&&open(x,z)&&!this.laid?.(x,z),d.paths,[...this.obstacles,...this.dressing.placed])
+        const beds=lawnBeds(runs,(x,z)=>grass(x,z)&&open(x,z)&&!this.laid?.(x,z),d.paths,[...this.obstacles,...this.dressing.placed])
         for(const h of beds.hedges)this.dressing.thing(h)
         if(beds.clumps.length)this.add(leafClumps(beds.clumps))
+        yield
       }
       if(turned)this.add(turned)
       if(lawns.length)this.add(this.blades=new Tufts((x,z)=>inside.some(t=>t(x,z))&&open(x,z)&&!this.laid?.(x,z)))}

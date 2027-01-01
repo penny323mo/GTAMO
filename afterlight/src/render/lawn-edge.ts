@@ -1,18 +1,24 @@
 /** Where a lawn meets paving: a low stone edging and grass leaning over it.
  * Without it the turf ends like a sheet of paper laid on the pavement. */
 import {BufferGeometry,DoubleSide,FrontSide,Float32BufferAttribute,Group,Mesh,MeshStandardMaterial} from 'three'
+import {atOnce} from './steps.ts'
 import type {Point} from '../world/types.ts'
 
 export const edging={top:.055,width:.11,step:.95,reach:150}
 type Free=(x:number,z:number)=>boolean
 /** Straight runs of a lawn's outline where paving, and nothing else, lies outside. */
-export function lawnRuns(rings:readonly (readonly Point[])[],free:Free,near:Free,grass:Free){
+type Rings=readonly (readonly Point[])[]
+export type Run={a:Point;b:Point;nx:number;nz:number}
+export const lawnRuns=(rings:Rings,free:Free,near:Free,grass:Free)=>atOnce(findRuns(rings,free,near,grass))
+export function* findRuns(rings:Rings,free:Free,near:Free,grass:Free){
+  let asked=0
   const runs:{a:Point;b:Point;nx:number;nz:number}[]=[]
   for(const ring of rings){
     let area=0;for(let i=0;i<ring.length;i++){const [x,z]=ring[i]!,[p,q]=ring[(i+1)%ring.length]!;area+=x*q-p*z}
     const turn=area>0?1:-1
     for(let i=0;i<ring.length;i++){
       const [x,z]=ring[i]!,[p,q]=ring[(i+1)%ring.length]!,l=Math.hypot(p-x,q-z);if(l<.05)continue
+      if((asked+=l)>120){asked=0;yield}
       const u=(p-x)/l,v=(q-z)/l,nx=v*turn,nz=-u*turn,n=Math.max(1,Math.ceil(l/edging.step));let from=-1
       for(let k=0;k<=n;k++){
         const t=(k+.5)/n*l,mx=x+u*t,mz=z+v*t
@@ -24,14 +30,17 @@ export function lawnRuns(rings:readonly (readonly Point[])[],free:Free,near:Free
   }
   return runs
 }
-export function lawnEdge(rings:readonly (readonly Point[])[],free:Free,near:Free,grass:Free){
-  const runs=lawnRuns(rings,free,near,grass);if(!runs.length)return
+export const lawnEdge=(rings:Rings,free:Free,near:Free,grass:Free)=>atOnce(edgeLawns(lawnRuns(rings,free,near,grass)))
+export function* edgeLawns(runs:readonly Run[]){
+  let laid=0
+  if(!runs.length)return
   const stone={at:[] as number[],ink:[] as number[]},turf={at:[] as number[],ink:[] as number[]}
   let seed=4049;const r=()=>(seed=seed*16807%2147483647)/2147483647
   const tri=(m:typeof stone,p:readonly number[],c:readonly number[])=>{m.at.push(...p);m.ink.push(...c)}
   const quad=(p:readonly number[],q:readonly number[],s:readonly number[],t:readonly number[],k:number)=>{const c=[k*1.02,k,k*.95];tri(stone,[...p,...q,...s,...p,...s,...t],[...c,...c,...c,...c,...c,...c])}
   for(const {a,b,nx,nz} of runs){
     const l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=(b[0]-a[0])/l,v=(b[1]-a[1])/l,n=Math.max(1,Math.round(l/edging.step))
+    if((laid+=l)>45){laid=l;yield}
     for(let k=0;k<n;k++){
       // Stones a metre long, each sunk and weathered a little differently.
       const s=k/n*l+.004,e=(k+1)/n*l-.004,h=edging.top-r()*.014,tone=.42+r()*.12,w=edging.width
@@ -49,6 +58,7 @@ export function lawnEdge(rings:readonly (readonly Point[])[],free:Free,near:Free
   }
   const group=new Group();group.name='lawn edge'
   for(const [m,name,roughness] of [[stone,'lawn edging',.93],[turf,'lawn fringe',1]] as const){
+    yield
     const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(m.at,3));g.setAttribute('color',new Float32BufferAttribute(m.ink,3));g.computeVertexNormals()
     // Blades take the light of the ground they stand on, or they sparkle.
     if(m===turf){const q=g.getAttribute('normal');for(let i=0;i<q.count;i++)q.setXYZ(i,0,1,0)}

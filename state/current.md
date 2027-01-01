@@ -45,6 +45,8 @@
 
 > 第 92 版：東望洋計時賽（街車，一圈 6.3 公里）。路線跟平日單程方向，所以葡京一段同真正賽道唔同；獎牌時間未經真人試過。機械人分兩段行完全部檢查點，未試過一次過跑晒。松山隧道南口可以入到，海邊馬路通返。
 
+> 第 93 版：流暢度，砌街區嘅過長步驟減咗約六成，畫質冇改。全部係桌面減速模擬，iPhone 真機未量度。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

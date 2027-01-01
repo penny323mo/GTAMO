@@ -182,8 +182,9 @@ export class PavementEdge{
     this.holes=holes
     for(const q of [this.kerb,this.walk]){const f={xyz:q.xyz,uv:q.uv,indices:q.index};excavate(f,holes);q.index=f.indices}
   }
-  emit(group:Group,pavers:Material){
+  *emit(group:Group,pavers:Material){
     if(this.kerb.index.length)group.add(this.kerb.mesh(this.stone,'raised kerb'))
+    yield
     if(this.walk.index.length)group.add(this.walk.mesh(pavers,'raised pavement'))
     live.add(this)
   }
