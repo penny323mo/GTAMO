@@ -10,7 +10,7 @@ import {alamedaWay,alamedaMin,alamedaMax} from '../roma/alameda-profile.ts'
 import {mappedWest,westEnd,eastEnd} from '../roma/roma-west-profile.ts'
 import {kerb,KerbSteps} from './kerb-step.ts'
 import {Carriageways,PavementEdge,pavement,pavementLift} from './pavement-edge.ts'
-import {roundCorners,type KerbRun} from './kerb-corners.ts'
+import {joinKerbs,roundCorners,type KerbRun} from './kerb-corners.ts'
 import {shadeWalls} from './wall-shade.ts'
 import {edging,edgeLawns,findRuns} from './lawn-edge.ts'
 import {layOver} from './laid-over.ts'
@@ -50,6 +50,7 @@ import type {ShopAnchor} from '../city/shop-signs.ts'
 import {squareSteps} from '../city/squares.ts'
 import {serviceBaySteps} from '../city/footprint.ts'
 import {shoreSteps} from '../city/shore.ts'
+import {apart,type Zebra} from '../city/zebras.ts'
 import {DoubleSide,Group,MeshStandardMaterial,type Vector3,Mesh} from 'three'
 import type {View} from '../world/stream.ts'
 import {landTest} from '../city/street-placement.ts'
@@ -83,6 +84,7 @@ export class Avenue extends Group {
     }})
   private pavement?:PavementEdge
   private ways?:Carriageways
+  private readonly zebras:(Zebra&{paint():void})[]=[]
   private readonly runs:(KerbRun&{road:Road;yellow:boolean;lay(run:KerbRun):Generator<void,void>|undefined})[]=[]
   private wear=new RoadWear()
   readonly lamps:Lamp[]=[]
@@ -259,6 +261,8 @@ export class Avenue extends Group {
       yield
       this.details(r,crossing,junctions,control?.stop,forks.get(r),square?.arm(r),refuge?.opening(r))
     }
+    for(const z of apart(this.zebras))z.paint()
+    this.zebras.length=0
     for(const {chords,patch,radius,runs} of roundCorners(this.runs)){
       const [r,other]=runs as unknown as typeof this.runs
       streets.polygon(patch,-.0102,2.05)
@@ -271,6 +275,7 @@ export class Avenue extends Group {
         this.pavement?.add(r!.road,c.a,c.u,c.v,c.s,0,0,c.length,-c.s*c.half,c.s*c.half,Math.min(pavement.reach,radius*.98))
       }
     }
+    joinKerbs(this.runs)
     for(const run of this.runs){const rest=run.lay(run);if(rest)yield* rest;yield}
     this.runs.length=0
     openPlazaDrives(ground,water,d.roads,alt,replacedWay,streets)
@@ -455,7 +460,7 @@ export class Avenue extends Group {
               this.runs.push({road:r,yellow,a,u,v,s,edge,from:base(from,ta)-(i===1&&on?.shut?.[0]&&left<=0?.07:0),to:base(to,tb)+(i===r.points.length-1&&on?.shut?.[1]&&right>=len?.07:0),ta,tb,lay:q=>{
                 const l=q.from-(ta===undefined?0:s*(edge+.07)*ta),h=q.to-(tb===undefined?0:s*(edge+.07)*tb)
                 upstand((l+h)/2,h-l)
-                return this.pavement?.laying(r,a,u,v,s,edge,q.from,q.to,q.ta,q.tb)
+                return this.pavement?.laying(r,a,u,v,s,edge,q.from,q.to,q.ta,q.tb,undefined,q.butt)
               }})
             }
             if(r.bridge&&(!this.decks||ownDeck.has(r.id)))place(centre,s*(edge+.03),span,.91,.21,0x9a9da2,.46)
@@ -507,7 +512,7 @@ export class Avenue extends Group {
             this.props.stripe(a[0]+offset*walk.z,y0+.003,a[1]-offset*walk.x,
               r.width-.70,walkLine.depth,0xebece2,Math.atan2(-walk.z,walk.x))
           }
-        }else for(let q=-edge+.54;q<edge-.14;q+=.76)place(0,q,2.74,.021,.39,0xebece2,.014)
+        }else this.zebras.push({x:a[0],z:a[1],u,v,deep:2.74,wide:r.width,paint:()=>{for(let q=-edge+.54;q<edge-.14;q+=.76)place(0,q,2.74,.021,.39,0xebece2,.014)}})
       }
       // On two lanes the middle is the lane line; those get an arrow in each lane.
       if(room>26 && r.oneway && !surveyedMultiLane(r) && !(this.granite&&r.lanes>1)){

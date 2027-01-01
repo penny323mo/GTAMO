@@ -114,7 +114,16 @@ export class HarbourLight {
     const snap=(axis:Vector3)=>Math.round(at.dot(axis)/cell)*cell
     key.target.position.copy(right).multiplyScalar(snap(right)).addScaledVector(vertical,snap(vertical)).addScaledVector(d,snap(d))
     key.position.copy(key.target.position).addScaledVector(d,106)
+    key.shadow.normalBias=standOff(d.y,texel*key.shadow.radius,-key.shadow.bias*((c as {far?:number}).far??236))
   }
+}
+
+/** How far off a surface to ask for its shadow. The blur reaches over a patch
+ * of ground that, under a low sun, is a long way deeper at one edge than at the
+ * other: too small a step and the pavement shades itself in stripes. */
+export const standOff=(height:number,blur:number,given:number)=>{
+  const h=clamp(height,.08,1)
+  return clamp(blur*Math.sqrt(1-h*h)-given*h+.008,.026,.085)
 }
 
 /** Original city reflection panorama. Rough plaster sees a broad cool fill.

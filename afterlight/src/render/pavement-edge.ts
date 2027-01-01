@@ -116,7 +116,7 @@ export class PavementEdge{
    * continues round a bend; an open end drops to the road instead. */
   add(...run:Parameters<PavementEdge['laying']>){atOnce(this.laying(...run))}
   /** The same in short steps: a long street asks the ground hundreds of questions. */
-  *laying(road:Road,a:Point,u:number,v:number,s:number,edge:number,from:number,to:number,ta?:number,tb?:number,most:number=pavement.reach):Generator<void,void>{
+  *laying(road:Road,a:Point,u:number,v:number,s:number,edge:number,from:number,to:number,ta?:number,tb?:number,most:number=pavement.reach,butt?:readonly [boolean,boolean]):Generator<void,void>{
     const count=Math.max(1,Math.ceil((to-from)/step)),length=to-from,fall=Math.min(pavement.drop,length*.3)
     // Open ends need their own short pieces so the drop is a ramp, not a long wedge.
     const stops=[from]
@@ -127,7 +127,7 @@ export class PavementEdge{
     const at=(l:number,d:number):Point=>[a[0]+l*u-s*(edge+d)*v,a[1]+l*v+s*(edge+d)*u]
     // Where the next street's own paving begins the stone stays up and is cut square.
     const met=(i:number)=>{const l=stops[i]!,[x,z]=at(l+(i?-.05:.05),.62);return walkFloor(x,z)!==undefined}
-    const open=[ta===undefined,tb===undefined],cut=[open[0]&&met(0),open[1]&&met(stops.length-1)]
+    const open=[ta===undefined,tb===undefined],cut=[open[0]&&(butt?.[0]||met(0)),open[1]&&(butt?.[1]||met(stops.length-1))]
     const raise=(i:number)=>i===0&&open[0]&&!cut[0]||i===stops.length-1&&open[1]&&!cut[1]?.12:1
     for(const e of [0,1])if(cut[e]){
       const l=e?to:from,q=(d:number,y:number)=>{const [x,z]=at(l,d);return [x,y,z]}

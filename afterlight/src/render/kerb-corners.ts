@@ -2,7 +2,7 @@ import type {Point} from '../world/types.ts'
 
 /** One straight length of kerb. ta and tb are set where it carries on round a bend;
  * an end without one stops short, at a crossing or at the edge of another street. */
-export type KerbRun={a:Point;u:number;v:number;s:number;edge:number;from:number;to:number;ta?:number;tb?:number}
+export type KerbRun={a:Point;u:number;v:number;s:number;edge:number;from:number;to:number;ta?:number;tb?:number;/** Ends that run straight on into another street's kerb. */butt?:[boolean,boolean]}
 export type Chord={a:Point;u:number;v:number;s:number;length:number;half:number}
 export type Corner={chords:Chord[];patch:Point[];radius:number;runs:[KerbRun,KerbRun]}
 export const rounding={most:2.6,least:1,near:1.6,pieces:6}
@@ -56,4 +56,33 @@ export function roundCorners(runs:readonly KerbRun[]):Corner[]{
     })})
   }
   return out
+}
+/** One street often goes on as another, a hand wider or narrower. Their kerbs are
+ * one kerb: both ends reach out to meet, and neither drops to the road. */
+export function joinKerbs(runs:readonly KerbRun[],gap=1.1,step=.5){
+  const ends:{run:KerbRun;i:0|1;x:number;z:number;ex:number;ez:number;mx:number;mz:number}[]=[],grid=new Map<number,typeof ends>(),key=(i:number,j:number)=>(i+32768)*65536+j+32768
+  for(const run of runs)for(const i of [0,1] as const){
+    if((i?run.tb:run.ta)!==undefined)continue
+    const {a,u,v,s,edge}=run,l=i?run.to:run.from,g=i?1:-1,e={run,i,x:a[0]+l*u-s*edge*v,z:a[1]+l*v+s*edge*u,ex:g*u,ez:g*v,mx:-s*v,mz:s*u},k=key(cell(e.x),cell(e.z)),list=grid.get(k)
+    ends.push(e);if(list)list.push(e);else grid.set(k,[e])
+  }
+  let met=0
+  for(const e of ends){
+    if(e.run.butt?.[e.i])continue
+    let best:{f:typeof e;along:number;off:number}|undefined
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const f of grid.get(key(cell(e.x)+i,cell(e.z)+j))??[]){
+      if(f.run===e.run||f.run.butt?.[f.i]||e.ex*f.ex+e.ez*f.ez>-.95||e.mx*f.mx+e.mz*f.mz<.95)continue
+      const dx=f.x-e.x,dz=f.z-e.z,along=dx*e.ex+dz*e.ez,side=Math.abs(dx*e.mx+dz*e.mz),off=Math.abs(along)+side
+      if(Math.abs(along)>gap||side>step||best&&off>=best.off)continue
+      best={f,along,off}
+    }
+    if(!best)continue
+    met++
+    for(const q of [e,best.f]){
+      const add=best.along/2+.01
+      if(q.i)q.run.to+=add;else q.run.from-=add
+      q.run.butt??=[false,false];q.run.butt[q.i]=true
+    }
+  }
+  return met
 }

@@ -4,7 +4,7 @@ import {drain} from '../world/steps.ts'
 import {unlike} from '../actors/cast.ts'
 import {separation} from '../sim/parking-impact.ts'
 import {partCompany} from './shoulders.ts'
-import {frontage,leaning,posts,queue,queueDoor,type Door,promenades,type Post} from './standing.ts'
+import {frontage,leaning,posts,queue,queueDoor,type Door,openWalks,promenades,type Post} from './standing.ts'
 import {displace,recoverable,rejoin,slide,type Knock} from './crash.ts'
 import type {ExitSpace} from './exit-space.ts'
 import {cidadeApproach,cidadeDriver,cidadeGap,cidadeLeg,cidadeLimits,cidadeNext,cidadeNode,cidadePickup,
@@ -1915,6 +1915,10 @@ export class Traffic {
     if(this.room.standing&&this.rails.length)for(const line of promenades(this.rails,this.passable!)){
       const gap=Math.hypot(line.x+line.ux*line.length/2-this.focus.x,line.z+line.uz*line.length/2-this.focus.z)
       if(gap<178)choices.push({...line,kind:'walk',shore:true,score:gap,id:hash(Math.round(line.x*4),Math.round(line.z*4))})
+    }
+    if(this.room.people>20)for(const line of openWalks(this.focus,(x,z)=>this.passable!(x,z)&&!d.parks.some(l=>contains(x,z,l.points)))){
+      const gap=Math.hypot(line.x+line.ux*line.length/2-this.focus.x,line.z+line.uz*line.length/2-this.focus.z)
+      if(gap<178)choices.push({...line,kind:'walk',score:gap,id:hash(Math.round(line.x*4),Math.round(line.z*4)+1)})
     }
     // Prefer an existing nearby trajectory when a camera tile is refreshed.
     for(const candidate of choices) {

@@ -102,8 +102,9 @@ export function palm(){
     f.pipe(at(t,0,0),at(q,0,0),.038*(1-t)+.008,.038*(1-q)+.008,0x84904a,4,false)
     const w=(.045+.435*Math.sin(Math.PI*t)**.63)*(.93+.12*rng())
     for(const s of [-1,1]){
-      const a=at(t,0,0),b=at(t+.044,0,0),c=at(q+.107,s*w*.68,w*.86)
-      f.quad(a,b,c,at(t+.103,s*w,w*.63),hue,.82+.41*rng())
+      // Two narrow leaflets that end in a point. One broad one looks like folded paper.
+      const shade=.82+.41*rng()
+      for(const [o,long] of [[0,1],[.031,.9]] as const)f.quad(at(t+o,0,0),at(t+o+.022,0,0),at(t+o+.118,s*w*long*.97,w*long*.7),at(t+o+.108,s*w*long,w*long*.68),hue,shade*(o?.93:1))
     }
   }
  }

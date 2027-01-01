@@ -155,3 +155,34 @@ export function posts(line:Line,at:number,seed:number,clear:(x:number,z:number)=
   }
   return []
 }
+/** Broad paved places people cross every which way, with the lie of their paths. */
+export const squares:readonly {x:number;z:number;reach:number;yaw:number}[]=[
+  {x:778,z:-2838,reach:74,yaw:.32},  // 關閘廣場, between the buses and the border hall
+]
+/** Ways over an open square: the map draws none, but that is where the crowd is.
+ * One set leads to and from the doors, a thinner one goes across it. */
+export function openWalks(at:{x:number;z:number},clear:(x:number,z:number)=>boolean,places=squares,within=178){
+  const out:(Line&{min:number;max:number})[]=[]
+  for(const q of places){
+    if(Math.hypot(q.x-at.x,q.z-at.z)>within+q.reach)continue
+    for(const [turn,apart] of [[0,7],[Math.PI/2,15]] as const){
+      const ux=Math.sin(q.yaw+turn),uz=Math.cos(q.yaw+turn)
+      for(let o=-q.reach+3;o<q.reach;o+=apart){
+        const half=Math.sqrt(q.reach*q.reach-o*o),px=q.x+uz*o,pz=q.z-ux*o
+        let start=-half
+        const end=(to:number)=>{
+          const length=to-start
+          if(length<12)return
+          const parts=Math.ceil(length/34),each=length/parts
+          for(let k=0;k<parts;k++)out.push({x:px+ux*(start+k*each),z:pz+uz*(start+k*each),ux,uz,length:each,min:-.9,max:.9})
+        }
+        for(let s=-half;s<=half;s+=.5){
+          if([-.9,0,.9].every(w=>clear(px+ux*s+uz*w,pz+uz*s-ux*w)))continue
+          end(s-.5);start=s+.5
+        }
+        end(half)
+      }
+    }
+  }
+  return out
+}

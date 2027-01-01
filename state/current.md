@@ -57,6 +57,8 @@
 
 > 第 98 版：服裝店買衫換造型（七套配色），換衫可甩通緝。大小地圖加店舖標記；新隨機事件「偷車賊」。首次發佈被測試擋下，修正後重發。
 
+> 第 99 版：地面斜紋陰影、路緣斷口、交疊斑馬線、關閘廣場冇人、棕櫚葉都修好。第 28 次獨立街景評審 78%（72–83），今次一半取景改咗舊城、北區、路氹，同上次 79% 唔可以直接比較。未達 80%。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)
