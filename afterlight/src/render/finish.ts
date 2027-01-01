@@ -65,7 +65,12 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
       const light=luminance(raw)
       lit=raw.mul(mix(mix(float(1),occ,.95),mix(float(1),occ,.45),smoothstep(.25,1.1,light))) as typeof raw
     }
-    const out=renderOutput(lit).rgb
+    // Lit shop signs, chrome and white walls spill a little into the air of a humid street.
+    const {bloom}=await import('three/examples/jsm/tsl/display/BloomNode.js')
+    const glow=bloom(view.getTextureNode(),.16,.55,.85)
+    glow.setResolutionScale(phone?.35:.5)
+    const clean=new URLSearchParams(location.search).get('glow')==='0'
+    const out=renderOutput(clean?lit:lit.add(glow.rgb)).rgb
     // Print curve. A humid delta afternoon: warm, a little faded, open shade.
     // Paint and signs keep their colour; sky blue and leaf green are what
     // turn a street into a toy. After dark the neon stays rich and cool.
@@ -77,7 +82,7 @@ export async function openFinish(renderer:WebGPURenderer,scene:Scene,camera:Pers
     const keep=float(1.0).sub(blue.mul(.24)).sub(green.mul(.24)).sub(red.mul(.16))
     const rich=mix(vec3(luminance(deep)),deep,mix(keep,float(1.08),mood))
     // Shade in these streets is lit by warm walls, not by blue sky. Rain takes that away.
-    const tone=mix(mix(mix(vec3(1.42,1.2,1.07),vec3(.98,1.01,1.04),damp),vec3(.965,.99,1.05),mood),mix(mix(vec3(1.06,.995,.905),vec3(.93,.96,.985),damp),vec3(1.03,1.004,.965),mood),smoothstep(.12,.72,l))
+    const tone=mix(mix(mix(clean?vec3(1.42,1.2,1.07):vec3(1.27,1.18,1.1),vec3(.98,1.01,1.04),damp),vec3(.965,.99,1.05),mood),mix(mix(clean?vec3(1.06,.995,.905):vec3(1.1,1.065,1.01),vec3(.93,.96,.985),damp),vec3(1.03,1.004,.965),mood),smoothstep(.12,.72,l))
     const lift=vec3(.012,.0115,.012).mul(day).mul(float(1).sub(smoothstep(0,.5,l)))
     const edge=screenUV.sub(.5).length()
     pipeline=new RenderPipeline(renderer)

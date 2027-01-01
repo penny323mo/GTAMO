@@ -1,5 +1,7 @@
 # GTAmo 目前狀態
 
+> 2027-01-01 第 54 版：全城遠景改為 320 米方格預先載入（車頭方向優先），遠近同一套外牆；解像度自動調節有下限；光影調白；跑跳修正。下一步：換區停頓、跳海游水上岸同可揸嘅船、北區專屬街景同地標。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

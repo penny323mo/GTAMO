@@ -3,6 +3,8 @@
 export const touchDisplay=()=>matchMedia('(pointer:coarse)').matches&&(navigator.maxTouchPoints>0||'ontouchstart' in window)
 
 const scales=[1,.825,.675,.55]
+/** The street keeps its sharpness: at most a quarter off each way. Jagged edges are no cure for a slow picture. */
+const sharp=[1,.875,.75]
 export class FrameBudget{
   private ceiling=1
   private enabled=false
@@ -17,12 +19,18 @@ export class FrameBudget{
   private clear=0
   private recovery=6
   private probation=0
-  get ratio(){return this.enabled?Math.max(1,this.ceiling*scales[this.level]):this.ceiling}
+  /** Aim at sixty pictures a second, not only at thirty. */
+  brisk=false
+  /** What a picture took before the last step down was tried, and seconds to leave it alone when that did not help. */
+  private trial=0
+  private idle=0
+  private get scales(){return this.brisk?sharp:scales}
+  get ratio(){return this.enabled?Math.max(1,this.ceiling*this.scales[this.level]!):this.ceiling}
   configure(dpr:number,touch:boolean,automatic:boolean){
     const ceiling=Math.min(dpr,2)
     this.enabled=touch&&automatic&&ceiling>1
     if(!this.enabled||ceiling!==this.ceiling){
-      this.level=this.probation=0
+      this.level=this.probation=this.trial=this.idle=0
       this.recovery=6
     }
     this.ceiling=ceiling
@@ -34,7 +42,7 @@ export class FrameBudget{
     this.duration=this.frames=this.misses=this.longest=this.clear=this.stalls=this.steady=0
   }
   private lower(){
-    if(this.level>=scales.length-1||this.ratio<=1)return false
+    if(this.level>=this.scales.length-1||this.ratio<=1)return false
     if(this.probation)this.recovery=Math.min(24,this.recovery*2)
     this.probation=0
     this.level++
@@ -79,11 +87,23 @@ export class FrameBudget{
     const slow=this.misses>=6&&this.misses*4>=this.frames&&
       this.duration-this.longest>34.4*(this.frames-1)
     const fast=this.duration<=22*this.frames&&this.misses*20<=this.frames
+    const each=(this.duration-this.longest)/Math.max(1,this.frames-1)
     this.duration=this.frames=this.misses=this.longest=0
     this.clear=fast&&this.level?this.clear+1:0
     if(slow&&this.lower()){
+      this.trial=0
       this.reset()
       return true
+    }
+    if(this.brisk&&!slow){
+      if(this.trial){
+        // Fewer pixels, and no faster: the processor is the one that is busy. Give them back.
+        const won=each<this.trial*.94
+        this.trial=0
+        if(!won){this.level--;this.idle=20;this.reset();return true}
+      }
+      if(this.idle>0)this.idle--
+      else if(each>19&&this.level<2&&this.lower()){this.trial=each;this.reset();return true}
     }
     if(this.clear>=this.recovery){
       this.level--

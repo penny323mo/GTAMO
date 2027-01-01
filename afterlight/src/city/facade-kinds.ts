@@ -112,6 +112,7 @@ export class KindSheets{
   private readonly name:string
   constructor(list:readonly Paint[]=kinds,name='Street walls of sixteen kinds'){this.list=list;this.name=name}
   get count(){return this.index.length}
+  get arrays(){return {position:this.at,uv:this.uv,color:this.tint,index:this.index}}
   panel(f:Elevation,bottom:number,columns:number,rows:number,kind:number|((column:number)=>number),shade:number,tone?:number){
     // Slight differences of age and paint between blocks of one kind.
     const c=this.color.setHSL((shade%7)/7*.09+.05,.12,.9+(shade>>>3)%5*.02),N=this.list.length

@@ -62,7 +62,7 @@ export async function display(canvas:HTMLCanvasElement,light:Relief=0,lost?:(why
   let finish:Finish|undefined
   if(backend==='WebGPU')finish=await openFinish(renderer as WebGPURenderer,scene,camera,touchDisplay())
   const backdrop=pausedFrame()
-  const budget=new FrameBudget()
+  const budget=new FrameBudget();budget.brisk=true
   let automatic=false
   const fit=()=>{
     const w=canvas.clientWidth,h=canvas.clientHeight,ratio=budget.ratio

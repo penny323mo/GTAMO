@@ -2,9 +2,10 @@ import type {RouteVehicle} from './carvalho-access.ts'
 import type {City, District, Edge, Feature, Point} from './types.ts'
 import type {Elevations} from './street.ts'
 import type {Coverage,Scenery} from './district.ts'
+import type {FarTile} from './far-tile.ts'
 export type MapData={resident?:View;scenery?:Scenery;event:'ready';network:Float32Array;circuit:Edge[];meta:City['meta'];land:Feature[]}
 export type View={coverage?:Coverage;event:'view';id:number;x:number;z:number;district:District;altitude:Elevations}
-type Delivery=MapData|View|{event:'route';path:Point[]|null;id:number}|{event:'errand';path:Point[]|null;id:number}|{event:'failure';message:string;transport?:'TypeError'|'AbortError'}
+type Delivery=MapData|View|FarTile|{event:'route';path:Point[]|null;id:number}|{event:'errand';path:Point[]|null;id:number}|{event:'failure';message:string;transport?:'TypeError'|'AbortError'}
 const cancelled=()=>new DOMException('地圖載入已取消','AbortError')
 export class Stream {
   private preloadStreet:boolean
@@ -19,6 +20,9 @@ export class Stream {
   private staged?:Generator<void,void>
   private x=Infinity;private z=Infinity
   onView?:(view:View)=>void
+  onTile?:(tile:FarTile)=>void
+  /** A square of the far town. */
+  tile(i:number,j:number){if(!this.closed)this.worker.postMessage({event:'tile',i,j})}
   onPath?:(path:Point[]|null)=>void
   onError?:(error:Error)=>void
   async open():Promise<MapData>{
@@ -44,6 +48,7 @@ export class Stream {
         }
         if(d.event==='ready'){this.pending=undefined;resolve(d)}
         if(d.event==='view' && d.id===this.viewId)this.onView?.(d)
+        if(d.event==='tile')this.onTile?.(d)
         if(d.event==='errand'&&d.id===this.errandId){const told=this.errand;this.errand=undefined;told?.(d.path)}
         if(d.event==='route' && d.id===this.routeId)this.onPath?.(d.path)
       }
@@ -88,7 +93,7 @@ export class Stream {
     this.closed=true
     this.cancelStage()
     this.worker.onmessage=null;this.worker.onerror=null
-    this.onView=this.onPath=this.onError=undefined
+    this.onView=this.onTile=this.onPath=this.onError=undefined
     this.worker.terminate()
     this.pending?.(cancelled())
     this.pending=undefined

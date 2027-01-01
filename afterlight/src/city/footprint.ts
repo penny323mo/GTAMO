@@ -111,6 +111,7 @@ export function normalize(item: MappedBuilding): MappedCollider {
 /** One indexed buffer for solid walls, soffits and triangulated roofs in a streaming block. */
 export class Envelope {
   get count(){return this.indices.length}
+  get arrays(){return {position:this.positions,uv:[] as number[],color:this.colors,index:this.indices}}
   private readonly positions: number[] = [];
   private readonly colors: number[] = [];
   private readonly indices: number[] = [];
@@ -140,6 +141,17 @@ export class Envelope {
     this.vertex(bx, top, bz, color);
     this.vertex(ax, top, az, color);
     this.indices.push(at, at+1, at+2, at, at+2, at+3);
+  }
+  /** A flat strip along a line, facing up. */
+  ribbon(line: Point[], height: number[], width: number, color: number) {
+    for (let i = 1; i < line.length; i++) {
+      const [ax,az] = line[i-1]!, [bx,bz] = line[i]!, l = Math.hypot(bx-ax,bz-az);
+      if (l < 0.01) continue;
+      const nx = -(bz-az)/l*width/2, nz = (bx-ax)/l*width/2, first = this.positions.length/3;
+      this.vertex(ax-nx,height[i-1]!,az-nz,color); this.vertex(ax+nx,height[i-1]!,az+nz,color);
+      this.vertex(bx+nx,height[i]!,bz+nz,color); this.vertex(bx-nx,height[i]!,bz-nz,color);
+      this.indices.push(first,first+1,first+2,first,first+2,first+3);
+    }
   }
   walls(ring: Point[], base: number, top: number, color: number) {
     for (let i = 0; i < ring.length; i++) {
@@ -864,6 +876,30 @@ class FootprintBlock extends Group {
     this.lights.length = 0;
     this.clear();
   }
+}
+
+/** The same walls as the finished block, without shops, sills and balconies: a
+ * building keeps its face while somebody drives up to it. `each` hears of every one in turn. */
+export function plainWalls(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], take: (b: MappedBuilding, s: MappedCollider) => boolean,
+  out: {envelope: Envelope; sheets: FacadeSheets; painted: KindSheets; plain: KindSheets}, each: (id: number) => void) {
+  const sound: MappedBuilding[] = [], solids: MappedCollider[] = [];
+  for (const b of buildings) try { const s = normalize(b); sound.push(b); solids.push(s); } catch { /* An outline that cannot be drawn near by either. */ }
+  findPodiums(solids);
+  const streets = roadEdges(roads), original = solids.map(s => ({...s}));
+  solids.forEach((solid, i) => {
+    const source = sound[i]!;
+    if (source.kind === 'roof' || !take(source, solid) || solid.height - solid.base < .5) return;
+    const parcel = layout(source, solid, original, streets, true, true);
+    elevations(parcel, out.envelope, out.sheets, out.painted, out.plain);
+    for (const f of parcel.faces) if (f.shop) {
+      // A lit window under a darker board stands for the shop.
+      out.envelope.wall(at(f,-f.width/2,0), at(f,f.width/2,0), 0, 3.1, 0x8f8a80);
+      out.envelope.wall(at(f,-f.width/2,0), at(f,f.width/2,0), 3.1, shopHeight, [0x9b4a40,0x3f6a5e,0xc9bda4,0x3c5f7c,0xb9853f][f.seed%5]!);
+    }
+    out.envelope.cap(parcel.roof, solid.height, true, 0x898c8d);
+    if (solid.mappedBase > 0) out.envelope.cap(parcel.roof, solid.base, false, 0x5d6265);
+    each(solid.id);
+  });
 }
 
 export function createFootprintBlock(buildings: readonly MappedBuilding[], roads: readonly MappedRoad[], camera?: Camera, customFronts?: ReadonlySet<number>, varied = false) {

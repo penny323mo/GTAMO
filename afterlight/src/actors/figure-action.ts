@@ -137,7 +137,7 @@ export class FigureAction{
       // On a pavement the feet stay under him and he runs on.
       const t=input.leap.phase
       this.tuck=t>0?Math.sqrt(Math.sin(Math.PI*Math.min(1,t*1.08))):0
-      return {id:use,at:t<0?Math.max(0,this.deepest-.05+(a-this.deepest)*(1+t)*.5):a+(b-a)*(use==='leap_run'&&t>.62?.62+(t-.62)*.3:t),fade:.08}
+      return {id:use,at:t<0?Math.max(0,this.deepest-.05+(a-this.deepest)*(1+t)*.5):a+(b-a)*(use==='leap_run'?t*.42:t),fade:.08}
     }
     if(this.landing>0&&!p)return {id:'leap',at:Math.min(this.get('leap').seconds,this.at+dt),fade:.08}
     const fresh=p&&(p.action!==this.last?.action||p.phase<this.last.phase-1e-6)
@@ -242,6 +242,8 @@ export class FigureAction{
     const wanted=!!(input.pose&&input.pose.action!=='talk')||!!input.alert||!!input.leap||this.landing>0
     const rate=wanted?input.leap?18:input.pose?.action==='down'||input.pose?.action==='hit'?16:13:5.5
     this.weight=clamp(this.weight+(wanted?1:-1)*dt*rate)
+    // The run comes back before the shoe is down: he lands in his stride.
+    if(input.leap&&this.clip==='leap_run')this.weight=Math.min(this.weight,1-.9*smooth(clamp((input.leap.phase-.66)/.34)))
     if(!this.weight&&!wanted){this.clip='';this.last=undefined;this.lunge=this.side=0;this.swing.fill(0);return 0}
     this.drive=0
     const next=wanted?this.choose(input,dt):{id:this.clip||'guard',at:this.at,fade:.2}
@@ -265,7 +267,7 @@ export class FigureAction{
     this.pitch.step(dt,11,.5);this.twist.step(dt,11,.55);this.back.step(dt,8,.7);this.loose.step(dt,9,.95);this.bounce.step(dt,13,.32)
     this.upright+=((this.rocked&&this.clip==='stagger'?.55*this.rocked:0)-this.upright)*(1-Math.exp(-dt*22))
     this.fling()
-    if(input.leap&&this.tuck>0)this.fold()
+    if(input.leap&&this.tuck>0&&this.clip==='leap')this.fold()
     this.throwArms(input,dt)
     this.spring(input)
     this.write()
@@ -284,9 +286,8 @@ export class FigureAction{
    * throws them up; coming down, they spread, drop, and the knees take the weight. */
   private throwArms(input:ActionInput,dt:number){
     const to=[0,0,0],t=input.leap?.phase??0
-    if(input.leap&&this.clip==='leap_run'){const k=smooth(clamp(t/.22))*(1-smooth(clamp((t-.8)/.2)));to[0]=-.72*k;to[1]=.25*k;to[2]=.2*k}
-    else if(input.leap&&t<0){to[0]=-1.05*smooth(clamp((1+t)*2))+.95*smooth(clamp((t+.4)/.4));to[1]=.2+.5*smooth(clamp((t+.4)/.4))}
-    else if(input.leap){
+    if(input.leap&&t<0){to[0]=-1.05*smooth(clamp((1+t)*2))+.95*smooth(clamp((t+.4)/.4));to[1]=.2+.5*smooth(clamp((t+.4)/.4))}
+    else if(input.leap&&this.clip==='leap'){
       const up=smooth(clamp(t/.16)),down=smooth(clamp((t-.34)/.56))
       to[0]=-.1+.5*up-.35*down;to[1]=.7+.3*up-.6*down;to[2]=.3*up+.3*down
     }else if(this.landing>0&&this.clip==='leap'){
@@ -353,6 +354,7 @@ export class FigureAction{
     // The man on the recording was pulled off a rug, stiff as a board. Whoever is struck
     // senseless loses the knees first, one before the other, and folds at the waist.
     const limp=this.clip==='fallback'&&this.at<this.ground?Math.sin(Math.PI*clamp(this.at/this.ground))*w:0
+    const stride=this.clip==='leap_run'
     const turn=this.drive*this.driveSide*.26,lean=this.drive*(this.driveKick?-.13:.12)
     bones[0].position.lerp(place,w)
     for(let i=0;i<this.rotation.length;i++){
@@ -371,7 +373,9 @@ export class FigureAction{
       if(limp&&s>=0&&s<3)q.multiply(e.setFromAxisAngle(x,limp*[.1,.11,.08][s]))
       // Chest over the knees, or whoever sinks this far sits down backwards.
       if(s>=0&&s<3&&this.sink+this.raise[0]>.002)q.multiply(e.setFromAxisAngle(x,(this.sink*1.5+this.raise[0]*.8)*[.4,.35,.25][s]))
-      bones[i].quaternion.slerp(q,w)
+      // The recording throws both arms out over a sandpit. Over a street they keep running.
+      if(stride&&s>=0&&s<3)q.multiply(e.setFromAxisAngle(x,[.07,.06,.05][s]))
+      bones[i].quaternion.slerp(q,stride&&this.arms.includes(i)?w*.12:w)
     }
     if(Math.abs(this.swing[0]!)+this.swing[1]!>.01)for(const [n,lower] of [[0,false],[1,true],[3,false],[4,true]] as const){
       // Turned about the line through the shoulders, whatever way the bone itself points.

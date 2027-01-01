@@ -45,6 +45,7 @@ export class Horizon extends Group{
   private hideRoads=new Set<number>()
   private elevations:Coarse
   private road:Coarse
+  private shells:MeshStandardMaterial
   private francisco?:ReturnType<typeof createFrancisco>
   private roofs:(set:Set<number>)=>void
   private fronts:(set:Set<number>)=>void
@@ -106,7 +107,7 @@ export class Horizon extends Group{
     }
     this.road=new Mesh(tarmac.geometry(),new MeshStandardMaterial({side:DoubleSide,color:0x3c424c,roughness:.93}))
     this.road.name='NAPE road continuations'
-    const roof=shells.mesh()
+    const roof=shells.mesh();this.shells=roof.material
     this.elevations=windows.mesh()!
     this.roofs=layer(roof,caps)
     this.fronts=layer(this.elevations,faces)
@@ -116,6 +117,8 @@ export class Horizon extends Group{
     if(this.francisco)this.add(this.francisco.mesh)
     if(this.detailed.size)this.roofs(this.detailed)
   }
+  /** The walls with windows and the plain painted surfaces, for others far away. */
+  get finishes(){return [this.elevations.material,this.shells] as const}
   private refreshShells(){
     this.roofs(this.detailed.size?new Set([...this.hideBuildings,...this.detailed]):this.hideBuildings)
   }

@@ -424,6 +424,7 @@ class Game {
         this.stream.stage(stageOutside(v,this.kernel,this.materials,this.waterfront,next=>this.enterDistrict(v,next)))
       }else try{this.enterDistrict(v)}catch(e){fail(e)}
     }
+    if(!lab&&this.waterfront&&params.get('town')!=='0'){const town=this.waterfront.spread((i,j)=>this.stream.tile(i,j));this.stream.onTile=t=>town.receive(t)}
     this.stream.onPath=p=>{this.route=p??[];this.way.route=this.route}
     el('engine').textContent=view.backend
     el('menu').onclick=()=>this.pause(true)
@@ -839,7 +840,10 @@ class Game {
       if(this.boarding?.locked)ctrl.orbit.reset()
       else ctrl.orbit.step(this.drive.yaw,dt)
     }
-    this.stream.focus(a.x,a.z)
+    // At speed the streets ahead matter more than those behind.
+    const pace=this.drive?.speed??0,ahead=lab?0:Math.sign(pace)*Math.min(75,Math.abs(pace)*2.6),dx=Math.sin(a.yaw),dz=Math.cos(a.yaw)
+    this.stream.focus(a.x+dx*ahead,a.z+dz*ahead)
+    this.waterfront?.town?.update(a.x,a.z,dx*pace,dz*pace)
     this.age+=dt;this.hour=(this.hour+dt/110)%24
   }
   /** Bring the view round behind a hero who is finding their own way. */

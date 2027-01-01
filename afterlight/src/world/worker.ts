@@ -11,11 +11,14 @@ import {addInfill} from './infill.ts'
 import {CityIndex} from './index.ts'
 import {FootNetwork,driveRoute} from './errand.ts'
 import {StreetNetwork,testCircuit} from './network.ts'
-import {napePreload,selectView} from './district.ts'
+import {napePreload,selectView,type Scenery} from './district.ts'
+import {farTile} from './far-tile.ts'
 import {gradedRoads, type Elevations} from './street.ts'
 
 type Ask={event:'start';preloadStreet:boolean;url:string} | {event:'view';x:number;z:number;id:number} | {event:'route';from:Point;to:Point;id:number;vehicle?:RouteVehicle} |
-  {event:'errand';from:Point;yaw:number;to:Point;drive:boolean;id:number}
+  {event:'errand';from:Point;yaw:number;to:Point;drive:boolean;id:number} | {event:'tile';i:number;j:number}
+/** What the permanent backdrop draws already: buildings by number, roads by its negative. */
+let drawn=new Set<number>()
 let foot:FootNetwork|undefined,town:City
 let index:CityIndex, graph:StreetNetwork, heights:Elevations
 async function load(url:string,preloadStreet:boolean){
@@ -52,6 +55,8 @@ async function load(url:string,preloadStreet:boolean){
   }
   const network=new Float32Array(lines)
   const preload=preloadStreet?napePreload(index,heights,data.roads.filter(isMarineRoad)):{}
+  const scene=(preload as {scenery?:Scenery}).scenery
+  if(scene)drawn=new Set([...scene.buildings.map(b=>b.id),...(scene.taipa?.towers??[]).map(b=>b.id),...scene.roads.map(r=>-r.id)])
   self.postMessage({event:'ready',...preload,circuit:graph.routeThrough(testCircuit),meta:data.meta,network,land:data.land},{transfer:[network.buffer]})
 }
 self.onmessage=async(event:MessageEvent<Ask>)=>{
@@ -60,6 +65,10 @@ self.onmessage=async(event:MessageEvent<Ask>)=>{
     if(q.event==='start')await load(q.url,q.preloadStreet)
     if(q.event==='view'){
       self.postMessage(selectView(index,heights,q))
+    }
+    if(q.event==='tile'){
+      const t=farTile(index,heights,q.i,q.j,drawn),own=t.meshes.flatMap(m=>[m.position,m.normal,m.color,m.uv,m.index].map(a=>a.buffer as ArrayBuffer))
+      self.postMessage(t,{transfer:own})
     }
     // The walkers' network is only built once somebody asks for a way.
     if(q.event==='errand')self.postMessage({event:'errand',id:q.id,

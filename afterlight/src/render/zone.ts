@@ -8,6 +8,7 @@ import {createBank} from './south-bank.ts'
 import {createPromenadeDistrict,promenadeIds} from '../roma/promenade-district.ts'
 import {createXianDistrict,xianIds} from '../roma/xian-district.ts'
 import {Horizon} from './horizon.ts'
+import {FarCity} from './far-city.ts'
 import {MarineMotion} from '../sim/marine-motion.ts'
 import {createStraits} from '../roma/straits-bridges.ts'
 import {createWestDistrict,westIds,westCanopyIds} from '../roma/west-district.ts'
@@ -66,6 +67,9 @@ export class Waterfront extends Group{
   readonly roma:ReturnType<typeof createRomaSection>
   readonly bank:ReturnType<typeof createBank>
   readonly horizon:Horizon
+  /** The rest of the town, once somebody brings it. */
+  town?:FarCity
+  spread(ask:(i:number,j:number)=>void){const [wall,shell]=this.horizon.finishes;this.add(this.town=new FarCity(ask,wall,shell));return this.town}
   readonly straits:ReturnType<typeof createStraits>
   readonly motion:MarineMotion
   readonly plaza=createPlaza()
@@ -202,7 +206,7 @@ export class Waterfront extends Group{
     if(this.gardens)this.add(this.gardens)
   }
   update(camera:Vector3,night:number,wet:number){
-    this.horizon.weather(night,wet)
+    this.horizon.weather(night,wet);this.town?.weather(night)
     this.bank.update(camera,night,wet)
     this.straits.update(camera,night,wet)
     this.plaza.update(camera,night,wet)
@@ -262,7 +266,7 @@ export class Waterfront extends Group{
       this.resident=undefined
     }
     this.reclaimed.dispose();this.yards.dispose();this.gates.dispose()
-    freeGroup(this.bays);this.roma.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose();this.straits.dispose()
+    freeGroup(this.bays);this.roma.dispose();this.town?.dispose();this.horizon.dispose();this.gardens?.dispose();this.plaza.dispose();this.bank.dispose();this.straits.dispose()
     this.fronts.dispose();this.west.dispose();this.seaview.dispose();this.tower.dispose();this.science.dispose();this.verge.dispose();this.venue.dispose();this.lisboa.dispose();this.covers.dispose();this.offices.dispose();this.amaral.dispose();this.amaralPortals.dispose();this.yoho.dispose();this.guia.dispose();this.boc.dispose();this.station.dispose();this.hotel.dispose();this.oneCentral.dispose();this.oneCentralDeck.dispose();this.homes.dispose();this.pavilions.dispose();this.lakeYards.dispose();this.forum.dispose();this.president.dispose();this.amizadeFuel.dispose();this.lakeview.dispose();this.ep6.dispose();this.artsShelters.dispose();this.westParcel.dispose();this.kuong.dispose();this.rooms?.dispose();this.clube.dispose();this.orient.dispose();this.court.dispose();this.east.dispose();this.coast.dispose();this.xian.dispose();this.promenade.dispose()
     this.removeFromParent();this.clear()
   }
@@ -339,6 +343,7 @@ export class Zone extends Group {
     this.cached=this.waterfront?.owns(batch.street)??false
     if(this.waterfront){
       this.waterfront.horizon.replace(source.district)
+      this.waterfront.town?.replace(source.district)
       this.add(this.waterfront)
     }
     if(this.roma&&!this.waterfront)this.add(this.roma)
