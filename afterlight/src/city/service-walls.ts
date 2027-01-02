@@ -96,6 +96,56 @@ export function serviceRelief(k:Kind,f:Side,{bottom,rows,columns,span,step}:Grid
   }
 }
 
+/** What hangs on a bare bay at eye level: meters and their pipes, a kitchen duct,
+ * letter boxes, bills pasted over bills, or the little shrine of the earth god. */
+function fixtures(b:Batch,x:number,low:number,h:number,span:number,n:number){
+  const zinc=0xa4a8a6,grey=0x8c8f88,w=Math.min(span*.8,2.6),hand=n&32?1:-1
+  // Cables along the wall, sagging from clip to clip, with one that drops to a junction box.
+  const cable=low+h*.8,drop=x+hand*w*.42
+  for(const [o,t] of [[0,.035],[.07,.022]] as const)b.box(x,cable+o,.03,span*.98,t,.03,0x3b3c3a,'iron')
+  b.box(drop,cable-.35,.03,.025,.7,.025,0x3b3c3a,'iron');b.box(drop,cable-.78,.05,.17,.22,.09,0xc5c6bf)
+  switch((n>>>6)%5){
+    case 0:{
+      // Water meters, one a flat, in rows off a rising main.
+      const k=3+n%2
+      b.box(x-hand*w*.3,low+h*.45,.08,.06,h*.9,.06,0x55707a,'drum')
+      for(let i=0;i<k;i++){
+        const y=low+.45+i*.3
+        b.box(x-hand*w*.06,y,.08,w*.46,.035,.035,grey,'drum');b.box(x-hand*w*.1,y,.11,.15,.12,.13,0x2f5f8a);b.box(x-hand*w*.1,y+.065,.11,.1,.02,.1,0xd9d6c8)
+      }
+      break}
+    case 1:{
+      // The duct of a kitchen inside, up to the top of the storey, with its flanges and a grille.
+      const u=x-hand*w*.18
+      b.box(u,low+h*.62,.2,.44,h*.74,.34,zinc,'iron');for(const v of [.3,.55,.8])b.box(u,low+h*v,.19,.5,.05,.36,0x8b908e,'iron')
+      b.box(u,low+h*.25-.16,.17,.56,.32,.3,0x7f8482,'iron');for(let i=0;i<4;i++)b.box(u,low+h*.25-.28+i*.075,.325,.48,.022,.02,0x4d5150,'iron')
+      b.box(u+hand*.62,low+.9,.07,.3,.42,.12,0xbfc1ba);break}
+    case 2:{
+      // Letter boxes, some newer than others.
+      for(let r=0;r<2;r++)for(let c=0;c<4;c++){
+        const u=x+(c-1.5)*.31,y=low+1.2+r*.38,tone=[0xa9aeac,0x7f9a86,0xb8b2a2,0x94a4b0][(n>>>c+r*2)&3]!
+        b.box(u,y,.07,.28,.34,.13,tone);b.box(u,y+.09,.138,.19,.025,.012,0x2c2e2d);b.box(u+.08,y-.06,.138,.03,.03,.012,0xd0c9a6)
+      }
+      b.box(x,low+1.79,.1,1.34,.03,.2,0x8f9390);break}
+    case 3:{
+      // Bills, pasted over one another and torn off again.
+      for(let i=0;i<7;i++){
+        const q=mixed(n+i*71),u=x+((q&63)/63-.5)*w*.72,y=low+1.05+(q>>>6&31)/31*.85,tall=.26+(q>>>11&7)*.03
+        b.box(u,y,.012+i*.003,tall*.7,tall,.004,[0xe9e3d0,0xd9604a,0xf0cf58,0xe9e3d0,0xcfd9dc,0xf2eee2,0xe59aa0][i]!)
+        if(q&4096)b.box(u,y+tall*.28,.015+i*.003,tall*.52,tall*.12,.004,i%2?0x2e3b55:0xb02a20)
+      }
+      break}
+    default:{
+      // The earth god of the doorway: a red tablet in a tiled box, an orange and the incense.
+      const u=x-hand*w*.16
+      b.box(u,low+.06,.14,.5,.12,.26,0x9a5a46);b.box(u,low+.33,.05,.46,.44,.08,0xa3271f);for(const e of [-1,1])b.box(u+e*.225,low+.33,.11,.05,.44,.2,0xb5382b)
+      b.box(u,low+.57,.12,.58,.06,.26,0xc89a34);b.box(u,low+.33,.095,.2,.3,.012,0xd9b04a);b.box(u,low+.33,.103,.13,.24,.008,0x7d1712)
+      b.box(u,low+.16,.19,.1,.08,.1,0xc8a24a);for(const e of [-.02,0,.02])b.box(u+e,low+.25,.19,.007,.13,.007,0x8a3a2a);for(const e of [-1,1])b.box(u+e*.15,low+.15,.2,.07,.06,.07,0xe28a24,'drum')
+      // And above it a pipe with its valve.
+      b.box(x+hand*w*.1,low+h/2,.09,.09,h,.09,grey,'drum');b.box(x+hand*w*.1,low+1.1,.11,.16,.1,.15,0xa8322a,'drum')}
+  }
+}
+
 /** Modelled parts over the street-level paintings: what the hand could touch. */
 export function groundRelief(f:Side,low:number,top:number,columns:number,b:Batch,detail:Detail){
   if(detail===2)return
@@ -121,6 +171,6 @@ export function groundRelief(f:Side,low:number,top:number,columns:number,b:Batch
       b.box(x,y(.375),.12,span*.7,.08,.2,trim)
       b.box(x,y(.735),.13,span*.72,.07,.22,trim)
       for(let i=0;i<13;i++)b.box(at(.185+i*.0525),y(.55),.1,.022,h*.33,.022,0x6d7370,'iron')
-    }else if(n%3===0)b.box(at(.3+n%5*.1),low+h/2,.11,.1,h,.1,0x8c8f88,'drum')
+    }else fixtures(b,x,low,h,span,n)
   }
 }

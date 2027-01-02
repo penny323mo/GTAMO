@@ -24,3 +24,10 @@ test('street-level relief stays on its wall and off the pavement',()=>{
   assert.ok(run(0)>run(1)&&run(1)===1&&run(2)===0)}
  for(let k=0;k<16;k++)assert.ok(groundTone(k));assert.ok(groundTone(undefined))
 })
+test('bare bays at eye level carry real things, and not all the same',()=>{
+ const sets=new Set();let bare=0
+ for(let seed=1;seed<60;seed++){const list=[];groundRelief({x:0,z:0,yaw:0,width:3.6,top:20,y:0,seed,street:true},0,4.1,1,{place(){},box(...a){list.push(a)}},0)
+  if(groundOf(seed,0)!==2)continue
+  bare++;const low=list.filter(([,y])=>y>.1&&y<2.2);assert.ok(low.length>=4,seed+': '+low.length);assert.ok(list.length<48,'too many parts '+list.length);sets.add(list.length)}
+ assert.ok(bare>8&&sets.size>=4,bare+' bays, '+sets.size+' kinds')
+})
