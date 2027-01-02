@@ -51,7 +51,7 @@ export async function loadSedan(){
 }
 
 /** Finish by strip of one small picture: green is roughness, blue is metal. */
-const finishes:Record<string,[rough:number,metal:number]>={paint:[.27,.3],trim:[.62,0],chrome:[.24,.9],rubber:[.92,0],cabin:[.85,0],reflector:[.18,.9],rail:[.5,.1],garnet:[.16,.25]}
+const finishes:Record<string,[rough:number,metal:number]>={paint:[.27,.3],trim:[.62,0],chrome:[.24,.9],rubber:[.92,0],cabin:[.85,0],haze:[.8,0],reflector:[.18,.9],rail:[.5,.1],garnet:[.16,.25]}
 const strips=Object.keys(finishes)
 export function finishPicture(){
   const data=new Uint8Array(strips.length*4)
@@ -59,7 +59,7 @@ export function finishPicture(){
   const t=new DataTexture(data,strips.length,1);t.name='car:finish';t.needsUpdate=true
   return t
 }
-const colours:Record<string,number>={trim:0x15181c,chrome:0xb4bcc2,rubber:0x131416,cabin:0x24262a,reflector:0xa9b3ba,glass:0x16242c,cover:0x9fb2bd,front:0xf0f4f6,rear:0xe02418,amber:0xb8661c,garnet:0x5a0b09}
+const colours:Record<string,number>={trim:0x15181c,chrome:0xb4bcc2,rubber:0x131416,cabin:0x1b1d20,haze:0x56636a,reflector:0xa9b3ba,glass:0x16242c,cover:0x9fb2bd,front:0xf0f4f6,rear:0xe02418,amber:0xb8661c,garnet:0x5a0b09}
 
 /** The saloon's wheels have two dozen thin blades: in pale metal they read as a white fan. */
 const rim=(style:CarStyle,kind:string)=>kind==='chrome'&&!ownBody(style)?0x5e646a:colours[kind]!
@@ -79,6 +79,15 @@ export function reshape(style:CarStyle,[x,y,z]:Point):Point{
   if(y<=b.belt||z>1.15||z<-2.03)return [x,y,z]
   const from=Math.max(.05,line(roof,z)-b.belt),gain=Math.max(1,(line(b.line,z)-b.belt)/from)
   return [x,b.belt+(y-b.belt)*gain,z]
+}
+
+/** Road dirt on a body, 0 to 1: thick along the sill and behind the wheels, a film below the
+ * tail window, next to nothing on the doors. Uneven, and the same on every car of one shape. */
+export function grime([x,y,z]:Point){
+  const noise=.5+.5*Math.sin(x*23+z*9.1)*Math.sin(z*17.3+y*11)*Math.cos(y*29-z*5.7),low=Math.max(0,Math.min(1,(.78-y)/.46))
+  const wheel=Math.max(...[1.35,-1.304].map(c=>Math.max(0,1-Math.max(0,Math.hypot(z-c,y-.316)-.37)/.2)))
+  const tail=z<-1.9?Math.max(0,1-Math.abs(y-.72)/.5)*.3:0
+  return Math.min(1,low*low*(.5+.5*noise)+wheel*.35*(.6+.4*noise)+tail*(.4+.6*noise))
 }
 
 type Level=0|1|2
@@ -112,7 +121,8 @@ class Skin{
       }
       const l=Math.hypot(nx,ny,nz)||1
       this.p.push(...q);this.n.push(nx/l,ny/l,nz/l);this.uv.push(u,.5)
-      if(piece.c)this.c.push(piece.c[k]!,piece.c[k+1]!,piece.c[k+2]!);else this.c.push(t.r,t.g,t.b)
+      if(piece.c)this.c.push(piece.c[k]!,piece.c[k+1]!,piece.c[k+2]!)
+      else{const d=kind==='paint'||kind==='trim'&&a[1]<.7?grime(a):0;this.c.push(t.r*(1-.5*d),t.g*(1-.55*d),t.b*(1-.64*d))}
       // The nose folds under a head-on blow from the lamps forward.
       const f=joint===undefined?Math.min(1,Math.max(0,(q[2]-1.55)/.6)):0
       this.j.push(joint??0,joint===undefined?2:joint,0,0);this.w.push(1-f,f,0,0)
@@ -202,7 +212,7 @@ export function sedan(level:Level,rig:Chassis,paint:number,style:CarStyle,blank=
 }
 
 // The kerbside material picture has eight strips of its own.
-const kerb:Record<string,number>={paint:1,trim:0,chrome:1,rubber:3,cabin:3,reflector:1,garnet:1,rail:0,glass:4,cover:4,front:7,rear:5,amber:6}
+const kerb:Record<string,number>={paint:1,trim:0,chrome:1,rubber:3,cabin:3,haze:3,reflector:1,garnet:1,rail:0,glass:4,cover:4,front:7,rear:5,amber:6}
 /** The same car standing at the kerb: paint, fittings and glass for the shared parked batches. */
 export function parkedSedan(quality:0|1|2,style:CarStyle){
   const pieces=packOf(style)[2-quality]!,coat=new Skin(),trims=new Skin(),glass=new Skin(),fit=(p:Point)=>reshape(style,p),{front,rear}=plateMounts(style)

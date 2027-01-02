@@ -1,8 +1,8 @@
 /** What a wet, salty city does to paint and render: blotches, runs under ledges,
  * splashed dirt at the foot and dust on top. Worked out from where a surface
  * stands, so it needs no picture of its own and never repeats shop by shop. */
-import {DataTexture,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping,type MeshStandardMaterial} from 'three'
-import type {Node} from 'three/webgpu'
+import {DataTexture,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping,SRGBColorSpace,type MeshStandardMaterial,type Texture} from 'three'
+import type {Node,TextureNode} from 'three/webgpu'
 import {nodesOf} from '../roma/shop-depth.ts'
 
 const size=256
@@ -43,6 +43,11 @@ export function weatherSheet(){
   t.name='city weather';t.needsUpdate=true;return t
 }
 let sheet:DataTexture|undefined
+/** A photograph of trowelled concrete, laid over every weathered wall at its true size once it has
+ * arrived. Only its grain is used: the same picture, blurred, is divided out again. */
+let coat:TextureNode|undefined,photo:Texture|undefined
+const plain=()=>{const t=new DataTexture(new Uint8Array([128,128,128,255]),1,1);t.colorSpace=SRGBColorSpace;t.needsUpdate=true;return t}
+export function plaster(t:Texture|undefined){photo=t;if(coat&&t)coat.value=t}
 /** The sums behind a surface, one set for each kind of it. The engine knows a shader
  * again by the very nodes it was made of: a fresh set for every shop sign means a
  * fresh shader for every shop sign, built while the picture waits. Nothing in a set
@@ -63,13 +68,15 @@ export function weather<M extends MeshStandardMaterial>(m:M,amount=1,foot=1,indo
   const along=p.x.mul(n.z).sub(p.z.mul(n.x)),uv=t.mix(t.vec2(along,p.y),p.xz,flat)
   const wide=t.texture(sheet,uv.mul(1/7.3)).r,near=t.texture(sheet,uv.mul(1/1.7)),runs=t.texture(sheet,t.vec2(along.mul(1/3.1),p.y.mul(1/11))).g
   const upright=flat.oneMinus()
+  const on=t.vec2(along,p.y).mul(1/2.3),skin=coat??=t.texture(photo??plain())
+  const trowel=(skin.sample(on) as Node<'vec4'>).g.div((skin.sample(on).level(t.float(6)) as Node<'vec4'>).g.max(.02)).clamp(.55,1.5)
   const blotch=t.smoothstep(.46,.78,wide.mul(.72).add(near.r.mul(.28)))
   const run=t.smoothstep(.06,.9,runs).mul(upright)
   const splash=t.smoothstep(1.15,0,p.y.sub(near.r.mul(.7)).add(.15)).mul(upright).mul(foot)
   const open=indoors?t.smoothstep(.09,.13,t.attribute<'vec3'>('color','vec3').g):t.float(1)
   const speck=t.smoothstep(.72,.9,near.b)
   const dirt:Node<'float'>=t.min(1,blotch.mul(.34).mul(open.mul(.7).add(.3)).add(run.mul(.2).mul(open)).add(splash.mul(.55).mul(open)).add(speck.mul(.12)).add(flat.mul(.16))).mul(amount).toVar()
-  const shade=t.mix(t.vec3(1),t.vec3(.40,.36,.30),dirt).mul(t.mix(t.float(1),t.mix(t.float(.93),t.float(1.07),wide),amount))
+  const shade=t.mix(t.vec3(1),t.vec3(.40,.36,.30),dirt).mul(t.mix(t.float(1),t.mix(t.float(.93),t.float(1.07),wide),amount)).mul(t.mix(t.float(1),trowel,upright.mul(Math.min(1,amount*1.1))))
   return {colorNode:t.materialColor.mul(shade),roughnessNode:t.min(1,t.materialRoughness.add(dirt.mul(.3)))}
   })
 }

@@ -2,6 +2,7 @@
  * windows, soil pipes and condensers. Fronts keep their own finish. */
 import {inWell,window,type Painter,type Kind,type Paint,type Side,type Grid} from './facade-kinds.ts'
 import type {Batch,Detail} from './architecture.ts'
+import {billSize,billTint} from './wall-bills.ts'
 
 const frosted:[number,number,number]=[104,118,116],smoke:[number,number,number]=[52,60,64]
 const render=(p:Painter,r:()=>number,floor:number)=>{
@@ -29,7 +30,7 @@ export const servicePaints:Paint[]=[
   {paint(p,r,f){render(p,r,f);for(const x of [.24,.62]){p.glass(x,.5,x+.15,.78,frosted,r,false);for(let i=1;i<6;i++)p.rect(x,.5+i*.047,x+.15,.506+i*.047,'#8d948f',170,150);p.frame(x,.5,x+.15,.78,'#c2c4bd',.012,1);run(p,x+.075,.5,.13,.34+r()*.14)}p.weather(r,2.2)}},
   // Nothing but weather.
   {paint(p,r,f){render(p,r,f);run(p,.3+r()*.4,1,.24,.9);run(p,r(),1,.12,.6);p.weather(r,3.4,1)
-    if(f%2){let x=.2+r()*.6,lean=0;for(let i=0;i<150;i++){if(i%14===0)lean=(r()-.5)*.011;x=Math.max(.02,Math.min(.97,x+lean+(r()-.5)*.004));const y=.95-i*.005;p.shade(x,y-.005,x+.0045+.003*r(),y,'rgba(38,34,28,.42)')}}}},
+    if(f%2){let x=.25+r()*.5,y=.97,lean=(r()-.5)*.3;const line:[number,number][]=[[x,y]];while(y>.34&&line.length<40){if(r()<.3)lean=(r()-.5)*1.1;x=Math.max(.05,Math.min(.95,x+lean*.022));y-=.012+r()*.014;line.push([x,y]);if(r()<.1){let a=x,c=y;const way=r()<.5?-1:1,twig:[number,number][]=[[a,c]];for(let k=0;k<5;k++){a+=way*(.008+r()*.012);c-=.006+r()*.012;twig.push([a,c])}p.hair(twig,.8,.2)}}p.hair(line,1,.3)}}},
   // A stair or bedroom window with an old steel frame and a deep sill stain.
   {paint(p,r,f){render(p,r,f);window(p,r,[.22,.3,.78,.76],smoke,'#66716c',3,.66,'#c5c1b5');run(p,.27,.29,.08,.3);run(p,.73,.29,.08,.28);p.weather(r,2)}},
   // At street level: a roller shutter over a loading step.
@@ -98,6 +99,7 @@ export function serviceRelief(k:Kind,f:Side,{bottom,rows,columns,span,step}:Grid
   }
 }
 
+const paste=(b:Batch,u:number,y:number,out:number,tall:number,sheet:number,askew=0)=>{const [w,h]=billSize(tall);b.box(u,y,out,w,h,.002,billTint(sheet),'bill',askew)}
 /** What hangs on a bare bay at eye level: meters and their pipes, a kitchen duct,
  * letter boxes, bills pasted over bills, or the little shrine of the earth god. */
 function fixtures(b:Batch,x:number,low:number,h:number,span:number,n:number){
@@ -132,9 +134,9 @@ function fixtures(b:Batch,x:number,low:number,h:number,span:number,n:number){
     case 3:{
       // Bills, pasted over one another and torn off again.
       for(let i=0;i<7;i++){
-        const q=mixed(n+i*71),u=x+((q&63)/63-.5)*w*.72,y=low+1.05+(q>>>6&31)/31*.85,tall=.26+(q>>>11&7)*.03
-        b.box(u,y,.038+i*.003,tall*.7,tall,.004,[0xe9e3d0,0xd9604a,0xf0cf58,0xe9e3d0,0xcfd9dc,0xf2eee2,0xe59aa0][i]!)
-        if(q&4096)b.box(u,y+tall*.28,.0415+i*.003,tall*.52,tall*.12,.002,i%2?0x2e3b55:0xb02a20)
+        // Side by side in two loose rows, now and then lapping over a neighbour.
+        const q=mixed(n+i*71),u=x+((i%4+.5)/4-.5+(i>3?.11:0)+((q&63)/63-.5)*.07)*w*.82,y=low+(i>3?1.12:1.62)+((q>>>6&31)/31-.5)*.16,tall=.36+(q>>>11&7)*.022
+        paste(b,u,y,.032+i*.003,tall,(n>>>9)+i*5,((q>>>15&15)/15-.5)*.1)
       }
       break}
     default:{
@@ -163,12 +165,15 @@ export function groundRelief(f:Side,low:number,top:number,columns:number,b:Batch
       b.box(x,y(.7),.17,span*.72,.3,.28,0x767d7a,'iron')
       for(const u of [.155,.845])b.box(at(u),y(.32),.085,.09,h*.62,.11,0x6b716e,'iron')
       b.box(x,low+.05,.16,span*.74,.1,.26,trim)
+      // Nobody opens it every day: plumbers and movers have left their paper on the slats.
+      for(let i=0;i<(n>>>7)%4;i++){const q=mixed(n+i*37);paste(b,x+((i+.5)/3-.5)*span*.5+((q&31)/31-.5)*.1,low+1.15+((q>>>5&31)/31)*.42,.05+i*.002,.24+(q>>>10&3)*.05,[2,5,9,13,14,1,8][q%7]!,((q>>>13&15)/15-.5)*.12)}
     }else if(front===5){
       for(const u of [.12,.42])b.box(at(u),y(.3),.08,.07,h*.57,.1,0x55574f,'iron')
       b.box(at(.27),y(.59),.14,span*.36,.09,.24,trim)
       b.box(at(.27),low+.05,.19,span*.36,.1,.32,trim)
       b.box(at(.67),y(.22),.12,span*.14,h*.2,.17,0xb7b9b1)
       b.box(at(.67),y(.37),.08,.05,h*.1,.05,0x8c8f88,'iron')
+      if(n&2048)paste(b,at(.5),low+1.5,.034,.38,(n>>>12)%16,((n>>>16&15)/15-.5)*.05)
     }else if(front===6){
       b.box(x,y(.375),.12,span*.7,.08,.2,trim)
       b.box(x,y(.735),.13,span*.72,.07,.22,trim)

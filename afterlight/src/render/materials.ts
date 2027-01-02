@@ -3,7 +3,7 @@ import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {greyPavers} from '../roma/paving.ts'
 import {lawnTile} from '../roma/plaza-stone.ts'
 import type {Display} from './engine.ts'
-import {rolled} from './weathering.ts'
+import {plaster,rolled} from './weathering.ts'
 
 interface Finish {color:Texture;normal:Texture;arm:Texture}
 export type Surfaces={grass?:Texture;/** City pavements. */pavers?:Finish;road:Finish;slab:Finish;/** Plain concrete, only for a view without the city's own pavers. */walk?:Finish;dispose:()=>void}
@@ -46,6 +46,7 @@ export async function loadSurfaces(view:Display,signal?:AbortSignal,concrete=tru
     const grass=lawnTile()
     grass.userData.sharedSurface=true;maps.push(grass)
     const pavers=greyPavers();maps.push(pavers.color,pavers.normal,pavers.arm)
+    plaster(slab.color)
     return {road,slab,walk,grass,pavers,dispose}
   }catch(e){
     dispose()

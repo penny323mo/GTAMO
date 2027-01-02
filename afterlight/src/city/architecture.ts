@@ -1,5 +1,6 @@
 /** Original procedural facades. Parcel dimensions are design inputs, not certified survey data. */
 import {weather} from '../render/weathering.ts'
+import {billGeometry,billMaterial} from './wall-bills.ts'
 import {captureInstances} from '../render/view-batches.ts';
 import {
   BoxGeometry, Color, CylinderGeometry, StaticDrawUsage, ExtrudeGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, Path, Shape,
@@ -29,14 +30,15 @@ export interface BuildingCollider {
 export type Detail = 0 | 1 | 2;
 type Viewpoint = { x: number; y?: number; z: number };
 
-type Surface = 'masonry' | 'iron' | 'glass' | 'arch' | 'farArch' | 'fan' | 'warm' | 'cool' | 'reveal' | 'leaf' | 'drum' | 'pane';
+type Surface = 'masonry' | 'iron' | 'glass' | 'arch' | 'farArch' | 'fan' | 'warm' | 'cool' | 'reveal' | 'leaf' | 'drum' | 'pane' | 'bill';
 const finishes: Record<Surface, [roughness: number, metalness: number]> = {
-  pane: [0.06, 0.1], drum: [0.49,0.32], reveal: [0.71, 0.06], leaf: [0.9, 0.01],
+  bill: [0.93, 0], pane: [0.06, 0.1], drum: [0.49,0.32], reveal: [0.71, 0.06], leaf: [0.9, 0.01],
   warm: [0.26, 0.1], cool: [0.23, 0.13],
   masonry: [0.89, 0.025], iron: [0.41, 0.47], glass: [0.20, 0.16], arch: [0.84, 0.025], farArch: [0.84, 0.025], fan: [0.6, 0.28],
 };
 
 function partGeometry(surface: Surface) {
+  if (surface === 'bill') return billGeometry();
   if (surface === 'drum') return new CylinderGeometry(0.5,0.5,1,12);
   if (surface === 'leaf') return new OctahedronGeometry(0.5,0);
   if (surface === 'reveal') {
@@ -78,8 +80,8 @@ export interface PackedPart {
 }
 function partMesh(surface: Surface, count: number) {
   const [roughness,metalness] = finishes[surface];
-  const material = new MeshStandardMaterial({roughness,metalness});
-  if (surface !== 'pane' && surface !== 'warm' && surface !== 'cool') weather(material,.8);
+  const material = surface === 'bill' ? billMaterial() : new MeshStandardMaterial({roughness,metalness});
+  if (surface !== 'bill' && surface !== 'pane' && surface !== 'warm' && surface !== 'cool') weather(material,.8);
   if (surface === 'warm' || surface === 'cool') {
     material.emissive.setHex(surface === 'warm' ? 0xffb46b : 0x9bd6ef);
     material.emissiveIntensity = 0;

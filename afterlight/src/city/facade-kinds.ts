@@ -47,6 +47,11 @@ export class Painter{
     const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${rgb},${dark.toFixed(3)})`);g.addColorStop(.55,`rgba(${rgb},${(dark*.55).toFixed(3)})`);g.addColorStop(1,`rgba(${rgb},0)`)
     c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
   }
+  /** A crack no wider than a hair. */
+  hair(points:readonly (readonly [number,number])[],wide:number,dark:number){
+    const c=this.map;c.save();c.strokeStyle=`rgba(40,35,28,${dark})`;c.lineWidth=wide;c.lineJoin='round';c.beginPath()
+    points.forEach(([u,v],i)=>{const x=this.x+u*cell,y=this.y+(1-v)*cell;if(i)c.lineTo(x,y);else c.moveTo(x,y)});c.stroke();c.restore()
+  }
   /** Water that ran down from `top`: dark where it began, soft at the sides, gone at the end. */
   trickle(x:number,top:number,wide:number,long:number,rgb:string,dark:number){
     const c=this.map,y0=this.y+(1-top)*cell,y1=Math.min(this.y+cell,y0+long*cell)

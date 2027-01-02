@@ -27,3 +27,8 @@ test('a parked van keeps its place and opens its own door to the driver',()=>{
   const drive=parked.take(5);assert.equal(drive.seat.userData.hingedSaloon,true);assert.ok(!parked.children.some(m=>m.name.includes('van')&&m.name.includes('coat')&&m.visible));parked.dispose()
   const car=createVehicle('car',0xffffff,'mpv');const g=car.root.getObjectByName('body').geometry;assert.ok(tris(g)>3000);car.dispose()
 })
+test('road dirt lies along the sill and behind the wheels, not on the doors or the roof',async()=>{
+  const {grime}=await import('../src/actors/sedan.ts'),mean=f=>{let s=0;for(let i=0;i<200;i++)s+=f(i/200);return s/200}
+  const sill=mean(t=>grime([.85,.33,-1+1.8*t])),door=mean(t=>grime([.85,.9,-.4+1.2*t])),roof=mean(t=>grime([0,1.8,-1.5+2*t])),arch=mean(t=>grime([.85,.316+.42*Math.sin(t*Math.PI),1.35+.42*Math.cos(t*Math.PI)]))
+  assert.ok(sill>.4&&arch>.2&&door<.06&&roof===0,JSON.stringify({sill,door,roof,arch}))
+})

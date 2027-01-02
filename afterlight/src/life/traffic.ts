@@ -1108,6 +1108,8 @@ export class Resident implements Pose {
   private pace:number
   /** Metres a second right now: nobody is at full stride from one moment to the next. */
   private going=99
+  /** Metres lost over a soft start, made up within the next few steps, so that routes keep their times. */
+  private late=0
   /** The part of the pavement this person keeps to, across its width. */
   private home=0
   /** Sets how long this person lingers at the end of the way. */
@@ -1358,12 +1360,17 @@ export class Resident implements Pose {
       return true
     }
     this.noticed=0;this.hop=0;this.stepping-=dt
+    this.stepBack(dt);this.returned=true
+    return false
+  }
+  /** Ground given up to a car or at a corner is walked back, whether or not any car is about. */
+  private stepBack(dt:number){
     const far=Math.hypot(this.leapt.x,this.leapt.z)
     // Not straight back under the bumper.
     if(this.squeezed>0)this.squeezed-=dt
     else if(far){const keep=Math.max(0,1-1.1*dt/far);this.leapt.x*=keep;this.leapt.z*=keep}
-    return false
   }
+  private returned=false
   private squeezed=0
   /** A car is creeping against this person: one step clear of its side, or on
    * ahead of it where there is a wall. False with nowhere to go. */
@@ -1483,6 +1490,8 @@ export class Resident implements Pose {
     if(this.fear>0){this.fear=Math.max(0,this.fear-dt);this.pause=0}
     if(this.pause>0){this.pause-=dt;this.going=0;return}
     if(this.give)this.give-=clamp(this.give,-.7*dt,.7*dt)
+    if(!this.returned)this.stepBack(dt)
+    this.returned=false
     const pace=(this.fear>0?2.75+(this.id%7)*.13:this.pace)*this.stride
     const r=this.plan, dir=this.direction
     let aim=this.home, free=Infinity,low=r.min,high=r.max,probed=!this.open||!!r.bridge
@@ -1528,16 +1537,23 @@ export class Resident implements Pose {
     }
     if(player.driving)avoidCar(player)
     else avoid(player,.775)
+    // For the player nobody slows down early: a passer-by is met at full stride, as ever.
+    const met=free;free=Infinity
     for(const car of parked)if(!car.seated)avoidCar(car)
     for(const other of neighbours)if(other!==this && other.visible && !(other===this.friend&&(this.open||r.bridge||other.plan.bridge))){
       if(this.open)avoid(other,this.wait>.3?.36:.5,0,other.plan.kind==='walk'&&!other.perch&&!(other.pause>0)&&
         (other.plan.ux*r.ux+other.plan.uz*r.uz)*other.direction*dir<-.3)
       else avoid(other,this.onward&&this.wait>.35?.4:.72)
     }
+    const room=free;free=Math.min(free,met)
     this.drift+=clamp(aim-this.drift,-1.46*dt,1.46*dt)
     this.activity=aim!==this.home || free<.1?'avoid':'walk'
-    this.going=Math.min(pace,Math.max(.3,this.going+(this.fear>0?12:3.4)*dt),Math.sqrt(2*stroll.stop*free))
-    this.progress=clamp(this.progress+dir*Math.min(free,this.going*dt),0,r.length)
+    const soft=Math.max(.3,this.going+(this.fear>0?12:3.4)*dt),ease=Math.sqrt(2*stroll.stop*room)
+    this.going=Math.min(pace,soft,ease)
+    let hurry=0
+    if(soft<pace&&soft<=ease)this.late=Math.min(.6,this.late+(pace-this.going)*dt)
+    else if(this.late>0&&ease>pace*1.15){hurry=Math.min(this.late,pace*.15*dt);this.late-=hurry}
+    this.progress=clamp(this.progress+dir*Math.min(free,this.going*dt+hurry),0,r.length)
     this.place()
     this.wait=free<.03?this.wait+dt:0
     if(this.wait<=1.36&&this.progress===(dir>0?r.length:0)&&this.follow()){this.wait=0;return}
