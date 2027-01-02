@@ -420,6 +420,14 @@ export class Story{
     return this.lap.active?this.lap.task:this.fares.task||this.lift.task||this.delivery.task||this.robbery.task||this.bullies.task||this.theft.task||
       (!this.free?this.mission.plot.title:'')
   }
+  /** Back on the nearest lane with room to drive off, for somebody wedged between walls. */
+  rescue(motor:Motor){
+    const {life}=this.game,cars=[...life.vehicles()].filter(v=>v!==motor&&Math.hypot(v.x-motor.x,v.z-motor.z)<100)
+    const at=onward((life.traffic?.curbside(motor,70)??[]).filter(p=>p.away>1).sort((a,b)=>a.away-b.away),this.land,cars)
+    if(!at)return false
+    const {damage,limping}=motor
+    this.park(motor,at);motor.damage=damage;motor.limping=limping;return true
+  }
   private valet?:Ride
   /** A car brought round on request: at a kerb close by, where nobody sees it arrive. */
   bring():Position|undefined{

@@ -97,6 +97,7 @@ import {stations} from './world/stations.ts'
 import {along} from './world/circuit.ts'
 import {quickenGeometry} from './render/quick-geometry.ts'
 import {serviceBay} from './life/garage.ts'
+import {Wedged} from './sim/wedged.ts'
 import {KerbPool} from './life/kerb-pool.ts'
 import {phoneList,valetFee,type Entry} from './life/phone-list.ts'
 import {stopwatch} from './life/lap.ts'
@@ -742,12 +743,20 @@ class Game {
     const s=this.session
     if(!s)return
     const state=s.state(this.drive,this.curbSeed)
-    updateService(state,this.drive,this.input.yaw,!!this.zone?.roma,this.story?.pitOffer())
+    updateService(state,this.drive,this.input.yaw,!!this.zone?.roma,this.story?.pitOffer()??(this.adrift?{ready:true,price:0,tip:'架車郁唔到？',act:'返落路'}:undefined))
     this.serviceMarker?.update(state.confirming,state)
   }
+  private readonly wedged=new Wedged()
+  /** Wedged, with nobody chasing who would make it a way out. */
+  private get adrift(){return this.wedged.stuck&&!!this.drive&&!!this.story&&!this.story.police.stars}
   private requestService(v:Motor){
     const s=this.session
     if(this.story?.pitStart(v))return
+    if(this.adrift){
+      if(!this.story!.rescue(v)){notice('附近冇路放得低架車，落車行開先。');return}
+      this.wedged.reset();this.support.reset(v);this.carCamera.reset();this.lens.reset()
+      this.input.reset();this.input.yaw=v.yaw;this.input.pitch=.18;this.stream.focus(v.x,v.z);this.serviceHUD();return
+    }
     if(!s||!this.zone?.roma)return
     const result=s.press(v,this.curbSeed,(x,y,z,r,motor)=>
       !!this.zone?.roma&&this.physics.isClear(x,y,z,r)&&!!this.life?.doorFree(x,y,z,motor))
@@ -798,6 +807,8 @@ class Game {
     if(!lab)this.ashoreOrAboard()
     if(this.play){
       const prior=this.drive,service=ctrl.take('KeyR')
+      // Before the street takes the same key for hailing a car.
+      if(!lab&&prior&&!this.boarding?.locked&&ctrl.take('KeyH'))this.play.honk(prior,this.view.camera.position,ctrl.visibleYaw??ctrl.yaw)
       if(this.boarding?.locked)ctrl.take('KeyE')
       const swipe=!prior&&ctrl.pressed.has('KeyE')&&performance.now()-ctrl.lastLook<550?
         {yaw:ctrl.yaw,pitch:ctrl.pitch,dragOrigin:ctrl.dragOrigin,visibleYaw:ctrl.visibleYaw,items:this.zone!.obstacles}:undefined
@@ -862,6 +873,9 @@ class Game {
       cmd={...cmd,...this.helm.steer(d,ctrl.right,cmd.forward??0,scene.district.roads,2.7,dt,thumb,!!cmd.brake||this.pedals.steers)}
     }else this.helm.reset()
     this.braking=!!cmd.brake
+    if(!lab){
+      this.wedged.step(this.boarding?.locked?undefined:this.drive,cmd.brake?0:cmd.forward??0,dt)
+    }
     if(this.life?.traffic)this.life.traffic.nudge=this.drive&&!cmd.brake?Math.sign(cmd.forward??0):0
     if(this.roadDriver){this.roadDriver.wet=this.wet;if(!lab)this.roadDriver.touge??=new TougeDrive()}
     const flying=!lab&&!!this.drive&&this.leapStep(this.drive,dt)
@@ -1236,7 +1250,7 @@ class Game {
       this.carCamera.closes=this.carCamera.level=!lab
       this.carCamera.chased=!!this.story?.police.stars
       this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.lensBounds,elapsed,this.life?.traffic?.cars,
-        this.lens.lag?{yaw:ctrl.orbit.yaw+this.lens.lag,pitch:ctrl.orbit.pitch}:ctrl.orbit,
+        ctrl.down('KeyB')?{yaw:Math.PI,pitch:0}:this.lens.lag?{yaw:ctrl.orbit.yaw+this.lens.lag,pitch:ctrl.orbit.pitch}:ctrl.orbit,
         !!this.play&&!this.boarding?.locked&&ctrl.down('BrakeReverse')&&
         !ctrl.down('Space','Reverse','KeyW','ArrowUp','ShiftLeft','ShiftRight','KeyS','ArrowDown'))
       if(loose&&this.carCamera.safe)this.lens.apply(camera)

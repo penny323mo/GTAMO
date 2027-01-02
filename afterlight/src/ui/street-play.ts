@@ -66,8 +66,8 @@ export function streetHUD(s:ReturnType<StreetPlay['state']>,drive?:Motor){
   // With the hands up there is nothing left to press.
   play.dataset.custody=s.custody?'yes':'no'
   touch('pull').hidden=!s.canPull
-  const other=s.held?'放低':s.hail?'取消':s.canHail&&s.action!=='hail'?'截車':''
-  touch('hail').hidden=!!drive||!other
+  const other=drive?'響按':s.held?'放低':s.hail?'取消':s.canHail&&s.action!=='hail'?'截車':''
+  touch('hail').hidden=!other
   if(other)button('hail',other)
   button('use',s.prompt||(drive?'停定先':'互動'),s.prompt||drive?undefined:'action')
   const use=touch('use')

@@ -195,6 +195,15 @@ export class StreetPlay{
   }
   silence(value:boolean){this.sound?.silence(value)}
   /** The officers' radio, heard by whoever they are after. */
+  private honked=-9
+  /** The player's own horn. Held down, it sounds again and again. */
+  honk(drive:Motor,ear:{x:number;y:number;z:number},yaw:number){
+    const now=performance.now()/1000
+    if(now-this.honked<.45)return
+    this.honked=now
+    this.city?.cue('horn',.55,{ear,yaw},undefined,drive.kind==='bus'?.72:drive.kind==='bike'?1.28:1)
+    this.life.honk(drive)
+  }
   radio(word:'call'|'clear'){this.city?.radio(word)}
   private guardUp=0
   private knocked?:{x:number;z:number;left:number}

@@ -585,7 +585,29 @@ export class StreetLife {
     this.prune(this.traffic)
     this.furniture.update(this.traffic)
   }
+  private urged=new Map<number,number>()
+  /** A horn: whoever stands in front of the bonnet steps aside, and the others look round. */
+  honk(drive:Driver){
+    const s=Math.sin(drive.yaw),k=Math.cos(drive.yaw),far=7+Math.abs(drive.speed)*1.5
+    for(const n of this.traffic?.people??[]){
+      const dx=n.x-drive.x,dz=n.z-drive.z,on=dx*s+dz*k,side=Math.abs(dx*k-dz*s)
+      if(Math.abs(n.y-drive.y)>2||Math.hypot(dx,dz)>far+4||this.heldBy?.holds(n.id))continue
+      if(on>0&&on<far&&side<1.7)this.urged.set(n.id,.9)
+      else if(Math.hypot(dx,dz)<13&&n.id%3)n.watch(drive,1.6)
+    }
+  }
+  private urge(dt:number,drive?:Driver){
+    if(!this.urged.size)return
+    for(const n of this.traffic?.people??[]){
+      const left=this.urged.get(n.id)
+      if(left===undefined)continue
+      const k=drive&&Math.abs((n.x-drive.x)*Math.cos(drive.yaw)-(n.z-drive.z)*Math.sin(drive.yaw))
+      if(!drive||left<=0||k!>2||!n.makeRoom(drive,2.1*dt,this.open))this.urged.delete(n.id)
+      else this.urged.set(n.id,left-dt)
+    }
+  }
   step(dt:number,player:Walker,drive?:Driver,previous?:Position,exitArea?:ExitSpace) {
+    this.urge(dt,drive)
     const sim=this.traffic
     if(this.disposed || !sim || dt<=0 || !Number.isFinite(dt))return
     this.driving=!!drive
