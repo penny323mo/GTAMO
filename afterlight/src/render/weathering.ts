@@ -76,7 +76,7 @@ export function weather<M extends MeshStandardMaterial>(m:M,amount=1,foot=1,indo
   const open=indoors?t.smoothstep(.09,.13,t.attribute<'vec3'>('color','vec3').g):t.float(1)
   const speck=t.smoothstep(.72,.9,near.b)
   const dirt:Node<'float'>=t.min(1,blotch.mul(.34).mul(open.mul(.7).add(.3)).add(run.mul(.2).mul(open)).add(splash.mul(.55).mul(open)).add(speck.mul(.12)).add(flat.mul(.16))).mul(amount).toVar()
-  const shade=t.mix(t.vec3(1),t.vec3(.40,.36,.30),dirt).mul(t.mix(t.float(1),t.mix(t.float(.93),t.float(1.07),wide),amount)).mul(t.mix(t.float(1),trowel,upright.mul(Math.min(1,amount*1.1))))
+  const shade=t.mix(t.vec3(1),t.vec3(.40,.36,.30),dirt).mul(t.mix(t.float(1),t.mix(t.float(.93),t.float(1.07),wide),amount)).mul(t.mix(t.float(1),trowel,upright.mul(Math.min(1,amount*1.1)*.55)))
   return {colorNode:t.materialColor.mul(shade),roughnessNode:t.min(1,t.materialRoughness.add(dirt.mul(.3)))}
   })
 }

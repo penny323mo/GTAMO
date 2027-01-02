@@ -37,3 +37,10 @@ test('bends made of short lengths of wall keep their windows',()=>{
     for(const len of [2.2,3.5,5,7,8.4,20]){const f=fitted(r.front,len);assert.ok(bays(f,len)>=1,r.name+' blank at '+len);for(const q of f.storeys)if(q.open)assert.ok(q.open.w<f.pitch,r.name);short++}
     assert.equal(fitted(r.front,40),r.front)}
 })
+test('hotel walls start at different places on the window sheet and carry piers that stand out',async()=>{
+  const {Works}=await import('../src/city/resorts.ts'),box=(x,z,l,d)=>[[x,z],[x,z+d],[x+l,z+d],[x+l,z]],starts=new Set()
+  for(let k=0;k<8;k++){const w=new Works();w.walls(w.hotel,box(k*31,k*17,60,24),0,80,0xffffff);const uv=w.hotel.mesh?.({},'t',true).geometry.getAttribute('uv');for(let i=0;i<uv.count;i+=4)starts.add(uv.getX(i)%1+','+uv.getY(i)%1)}
+  assert.ok(starts.size>8,starts.size+' starts')
+  const low=new Works(),high=new Works();low.tower(box(0,0,60,24),0,30,0xffffff);high.tower(box(0,0,60,24),0,90,0xffffff)
+  assert.ok(high.solid.index.length>low.solid.index.length+200,'piers on the tall one only')
+})

@@ -87,6 +87,8 @@
 
 > 第 117 版：客貨車尾燈、門縫、門柄重做；新到途人多數向玩家行；騎樓柱有舊痕；餐牌、霓虹招牌、信箱修正。第 38 輪獨立評審（116 版）76%（71–81），未達 80%。同場輪流量 112／115／116 版，每格中位 36.4／33.9／36.9 ms（部機當時負載約 12，同版兩輪可差 6 ms），未見明顯拖慢，但量唔出細差別；真 iPhone 未量。
 
+> 第 118 版：路氹酒店大樓窗戶各異、加直柱同腰線；牆面紋理放輕。未經獨立評審。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

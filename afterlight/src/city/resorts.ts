@@ -17,12 +17,26 @@ const slab=(x:number,z:number,len:number,wide:number,d:Point=along):Point[]=>{co
 const bow=(x:number,z:number,r:number,wide:number,from:number,to:number,n=14):Point[]=>{const o:Point[]=[],i:Point[]=[];for(let k=0;k<=n;k++){const a=from+(to-from)*k/n;o.push([x+(r+wide)*Math.sin(a),z+(r+wide)*Math.cos(a)]);i.unshift([x+r*Math.sin(a),z+r*Math.cos(a)])}return outward([...o,...i])}
 const shrink=(ring:readonly Point[],m:number):Point[]=>{const n=ring.length,o=outward(ring);return o.map((p,i)=>{const a=o[(i+n-1)%n]!,b=o[(i+1)%n]!,u=Math.hypot(p[0]-a[0],p[1]-a[1])||1,v=Math.hypot(b[0]-p[0],b[1]-p[1])||1,nx=-(p[1]-a[1])/u-(b[1]-p[1])/v,nz=(p[0]-a[0])/u+(b[0]-p[0])/v,l=Math.max(.5,(nx*nx+nz*nz)/2);return [p[0]-nx*m/l,p[1]-nz*m/l]})}
 
+const sheetBays=8
+/** Where on the sheet a wall begins, so that no two walls show the same row of curtains. */
+const sheetStart=(x:number,z:number):Point=>{const n=Math.abs(Math.round(x*7)+Math.round(z*13));return [n%sheetBays/sheetBays,(n>>>3)%sheetBays/sheetBays]}
 /** What one resort is made of: plain stone, hotel walls with windows, and glass. */
 export class Works{
   readonly solid=new Stone();readonly hotel=new Stone();readonly glass=new Stone();readonly letters=new OldTown()
   frame(a:Point,b:Point){const l=Math.hypot(b[0]-a[0],b[1]-a[1]),f={x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,c:(b[0]-a[0])/l,s:-(b[1]-a[1])/l};for(const s of [this.solid,this.hotel,this.glass])s.f=f;this.letters.use(f);return l}
   walls(s:Stone,ring:readonly Point[],y0:number,y1:number,hex:number|((i:number)=>number),bay=3.6,floor=3.6){
-    ring.forEach((a,i)=>{const b=ring[(i+1)%ring.length]!;if(Math.hypot(b[0]-a[0],b[1]-a[1])<.05)return;const l=this.frame(a,b),n=Math.max(1,Math.round(l/bay))/4,m=Math.max(1,Math.round((y1-y0)/floor))/4;s.face([[-l/2,y0,0],[l/2,y0,0],[l/2,y1,0],[-l/2,y1,0]],typeof hex==='number'?hex:hex(i),[[0,0],[n,0],[n,m],[0,m]])})
+    ring.forEach((a,i)=>{const b=ring[(i+1)%ring.length]!;if(Math.hypot(b[0]-a[0],b[1]-a[1])<.05)return;const l=this.frame(a,b),n=Math.max(1,Math.round(l/bay))/sheetBays,m=Math.max(1,Math.round((y1-y0)/floor))/sheetBays,[p,q]=sheetStart(a[0],a[1]);s.face([[-l/2,y0,0],[l/2,y0,0],[l/2,y1,0],[-l/2,y1,0]],typeof hex==='number'?hex:hex(i),[[p,q],[p+n,q],[p+n,q+m],[p,q+m]])})
+  }
+  /** What a grid of windows hangs on: piers that stand out between every few bays, and a string course every so many floors. */
+  ribs(ring:readonly Point[],y0:number,y1:number,hex:number,bay:number,turn:number){
+    const every=[3,4,2][turn%3]!,out=.55,course=3.6*[8,6,10][turn%3]!
+    ring.forEach((a,i)=>{const b=ring[(i+1)%ring.length]!,l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<bay*2.5)return
+      this.frame(a,b);const n=Math.max(1,Math.round(l/bay)),w=.9
+      for(let k=every;k<n;k+=every){const u=(k/n-.5)*l
+        this.solid.face([[u-w/2,y0,out],[u+w/2,y0,out],[u+w/2,y1,out],[u-w/2,y1,out]],hex)
+        this.solid.face([[u-w/2,y0,0],[u-w/2,y0,out],[u-w/2,y1,out],[u-w/2,y1,0]],hex);this.solid.face([[u+w/2,y0,out],[u+w/2,y0,0],[u+w/2,y1,0],[u+w/2,y1,out]],hex)}
+      for(let y=y0+course;y<y1-5;y+=course){const d=out+.12
+        this.solid.face([[-l/2,y,d],[l/2,y,d],[l/2,y+.7,d],[-l/2,y+.7,d]],hex);this.solid.face([[-l/2,y,0],[l/2,y,0],[l/2,y,d],[-l/2,y,d]],hex);this.solid.face([[-l/2,y+.7,d],[l/2,y+.7,d],[l/2,y+.7,0],[-l/2,y+.7,0]],hex)}})
   }
   flat(ring:readonly Point[],y:number,hex=0x8f8b83,down=false){
     this.solid.f={x:0,z:0,c:1,s:0}
@@ -30,7 +44,7 @@ export class Works{
   }
   band(ring:readonly Point[],y:number,h:number,out:number,hex:number){const r=out?shrink(ring,-out):ring;ring.forEach((a,i)=>{const b=r[(i+1)%r.length]!,c=r[i]!;void a;const l=this.frame(c,b);this.solid.face([[-l/2,y,0],[l/2,y,0],[l/2,y+h,0],[-l/2,y+h,0]],hex)});if(out){this.flat(r,y+h,hex);this.flat(r,y,hex,true)}}
   /** A hotel tower: walls of windows between a base course and a cornice. */
-  tower(ring:readonly Point[],y0:number,y1:number,hex:number,trim=white,glass=false,bay=3.6){this.walls(glass?this.glass:this.hotel,ring,y0,y1,hex,bay);this.band(ring,y1,2.2,.9,trim);this.flat(ring,y1+.1)}
+  tower(ring:readonly Point[],y0:number,y1:number,hex:number,trim=white,glass=false,bay=3.6){this.walls(glass?this.glass:this.hotel,ring,y0,y1,hex,bay);if(!glass&&y1-y0>40)this.ribs(ring,y0,y1,shade(hex,1.07),bay,Math.round(Math.abs(ring[0]![0]+y1)));this.band(ring,y1,2.2,.9,trim);this.flat(ring,y1+.1)}
   /** Steep slates round the top of a French or English roof. */
   mansard(ring:readonly Point[],y:number,h:number,m:number,hex:number){
     const o=outward(ring),r=shrink(o,m);this.solid.f={x:0,z:0,c:1,s:0}
@@ -181,15 +195,34 @@ export const resorts:readonly Resort[]=[
 /** Outlines that nobody else should draw. */
 export const resortIds:ReadonlySet<number>=new Set(resorts.flatMap(r=>r.rings))
 
-/** Four bays by four floors: a window in a pale wall, or a skin of glass. */
+/** Eight bays by eight floors: rooms with every sort of curtain in a pale wall, or a skin of glass. */
 function sheet(glass:boolean,lit:boolean){
-  const n=256,q=n/4,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d')!;let s=5;const r=()=>{s=Math.imul(s^(s>>>15),0x2c1b3c6d);s=Math.imul(s^(s>>>12),0x297a2d39);s^=s>>>15;return (s>>>0)/4294967296}
+  const q=lit?64:96,n=sheetBays*q,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d')!;let s=5;const r=()=>{s=Math.imul(s^(s>>>15),0x2c1b3c6d);s=Math.imul(s^(s>>>12),0x297a2d39);s^=s>>>15;return (s>>>0)/4294967296}
+  const fill=(x:number,y:number,w:number,h:number,tone:string)=>{g.fillStyle=tone;g.fillRect(x*q,y*q,w*q,h*q)},grey=(v:number,a=1)=>`rgba(${Math.round(v)},${Math.round(v*1.02)},${Math.round(v*1.05)},${a})`
+  const slope=(x:number,y:number,w:number,h:number,from:string,to:string)=>{const e=g.createLinearGradient(0,y*q,0,(y+h)*q);e.addColorStop(0,from);e.addColorStop(1,to);g.fillStyle=e;g.fillRect(x*q,y*q,w*q,h*q)}
   g.fillStyle=lit?'#000':glass?'#e9eef0':'#f4f1ea';g.fillRect(0,0,n,n)
-  for(let j=0;j<4;j++)for(let i=0;i<4;i++){
-    const on=r()>.62,k=r(),x=i*q,y=j*q
-    if(lit){if(on){g.fillStyle=k>.3?'#ffc987':'#dfe6ff';g.globalAlpha=.35+.5*r();glass?g.fillRect(x+3,y+14,q-6,q-18):g.fillRect(x+15,y+14,q-30,q-24);g.globalAlpha=1}continue}
-    if(glass){const t=150+k*60;g.fillStyle=`rgb(${t},${t+6},${t+10})`;g.fillRect(x+2,y+2,q-4,q-4);g.fillStyle=`rgb(${t*.62},${t*.64},${t*.66})`;g.fillRect(x+2,y+q-16,q-4,12);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x+2,y+2,q-4,8)}
-    else{g.fillStyle='#d9d4c8';g.fillRect(x,y+q-7,q,7);g.fillStyle='#fffdf6';g.fillRect(x+10,y+9,q-20,q-16);g.fillStyle='rgb('+[44,58,68].map(v=>Math.round(v*(.8+.6*k))).join()+')';g.fillRect(x+15,y+14,q-30,q-24);g.fillStyle='#e6e1d5';g.fillRect(x+q/2-1,y+14,2,q-24);if(on){g.fillStyle='rgba(235,226,205,.5)';g.fillRect(x+15,y+14,q-30,10+k*12)}}
+  for(let j=0;j<sheetBays;j++)for(let i=0;i<sheetBays;i++){
+    const on=r()>.66,k=r(),kind=r(),drawnTo=r(),x=i,y=j
+    if(lit){if(on){g.globalAlpha=.3+.5*r();glass?fill(x+.05,y+.2,.9,.7,k>.3?'#ffc987':'#dfe6ff'):fill(x+.2,y+.2,.6,.56,k>.3?'#ffc987':'#dfe6ff');g.globalAlpha=1}continue}
+    if(glass){
+      const t=128+k*84;slope(x+.02,y+.02,.96,.96,grey(t*1.12),grey(t*.8));fill(x+.02,y+.76,.96,.2,grey(t*.58))
+      if(kind<.3)fill(x+.02,y+.02,.96,.2+drawnTo*.4,'rgba(236,232,220,.26)');else if(kind>.85)fill(x+.02,y+.22,.96,.54,'rgba(24,30,36,.34)')
+      fill(x+.02,y+.02,.96,.05,'rgba(255,255,255,.2)');fill(x+.495,y+.02,.012,.74,'rgba(20,28,34,.5)');continue
+    }
+    // Wall: a course at each floor, a sunk panel below the window, damp at its corners.
+    fill(x,y+.93,1,.07,'#cfc9bb');fill(x,y+.92,1,.012,'rgba(40,34,26,.35)')
+    fill(x+.17,y+.79,.66,.12,j%2?'#dcd5c6':'#e6dfd0');fill(x+.17,y+.79,.66,.014,'rgba(40,34,26,.3)')
+    for(const e of [.15,.83])slope(x+e,y+.78,.022,.16+.05*k,'rgba(52,44,34,.32)','rgba(52,44,34,0)')
+    // Surround, then the opening with its own shadow at head and jamb.
+    fill(x+.12,y+.12,.76,.67,'#fffdf6');fill(x+.1,y+.77,.8,.035,'#fffdf6')
+    const d=34+k*40;slope(x+.17,y+.17,.66,.6,`rgb(${Math.round(d*1.3)},${Math.round(d*1.62)},${Math.round(d*1.86)})`,`rgb(${Math.round(d*.72)},${Math.round(d*.84)},${Math.round(d*.92)})`)
+    const cloth=['#e6dcc4','#cfc0a0','#b7a68c','#efe9da'][Math.floor(r()*4)]!
+    if(kind<.24)fill(x+.17,y+.17,.66,.6,cloth)
+    else if(kind<.6){const w=.08+drawnTo*.2;fill(x+.17,y+.17,w,.6,cloth);fill(x+.83-w*(kind<.42?1:.5),y+.17,w*(kind<.42?1:.5),.6,cloth)}
+    else if(kind<.76)fill(x+.17,y+.17,.66,.1+drawnTo*.3,cloth)
+    if(kind<.6)for(let f=0;f<5;f++)fill(x+.19+f*.13,y+.17,.012,.6,'rgba(60,46,30,.16)')
+    fill(x+.17,y+.17,.66,.05,'rgba(10,12,14,.55)');fill(x+.17,y+.17,.03,.6,'rgba(10,12,14,.4)')
+    fill(x+.49,y+.17,.022,.6,'#e6e1d5');fill(x+.17,y+.34,.66,.016,'#e6e1d5')
   }
   const t=new CanvasTexture(c);t.wrapS=t.wrapT=RepeatWrapping;t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.minFilter=LinearMipmapLinearFilter;return t
 }
