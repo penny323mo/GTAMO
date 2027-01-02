@@ -26,7 +26,9 @@ import { clamp, mix, projectToSegment, type District, type Edge, type Marker, ty
 type Kind = 'car' | 'bike' | 'bus'
 export interface Pose { x:number; y:number; z:number; yaw:number; speed:number }
 export type VehicleFit={width?:number;length?:number}
-export type ParkedVehicle=Omit<Pose,'speed'> & VehicleFit & {kind:Kind;seated?:boolean}
+export type ParkedVehicle=Omit<Pose,'speed'> & VehicleFit & {kind:Kind;seated?:boolean;
+  /** Somebody on foot who will not move. Drivers creep round them. */
+  onFoot?:boolean}
 export interface RoadUser extends Pose,VehicleFit { driving:boolean; kind?:Kind; exitArea?:ExitSpace }
 const wrap = (a:number) => Math.atan2(Math.sin(a),Math.cos(a))
 const dimensions = {
@@ -266,6 +268,11 @@ function configureLane(lane:Lane,d:District,service:boolean,assigned?:TrafficSig
   lane.stops.sort((a,b)=>a.at-b.at)
 }
 
+/** Somebody in the carriageway just here, as opposed to on the pavement beside it. */
+function inWay(car:TrafficCar,p:Position){
+  const a=car.pathAnchor(),dx=p.x-a.x,dz=p.z-a.z,s=Math.sin(a.yaw),c=Math.cos(a.yaw),gap=dx*s+dz*c
+  return gap>-16&&gap<40&&Math.abs(dx*c-dz*s)<1.75
+}
 export class TrafficCar implements Pose {
   id:number
   slot:number
@@ -317,6 +324,10 @@ export class TrafficCar implements Pose {
   blocker?:TrafficCar
   private turn?:TrafficCar
   private shift=0
+  /** How far the nose points off the lane while creeping round somebody. */
+  private nose=0
+  /** Nothing is coming the other way: the far lane may be borrowed. */
+  borrow=false
   private pathYaw=0
   /** Match the unshifted tyre path when a district re-samples its route.
    * The body keeps its actual heading and clearance throughout the handoff. */
@@ -329,11 +340,13 @@ export class TrafficCar implements Pose {
    * must fit the full body. Traffic on a two-way road may not cross the median. */
   parkClearance(parked:readonly ParkedVehicle[],dt:number) {
     this.parkedGap=Infinity
-    if(!parked.length && this.shift===0)return
+    if(!parked.length && this.shift===0 && !this.nose)return
     const {edge}=this.lane.samples[this.lane.index(this.offset)]
     const width=edge.road.width, body=dimensions[this.kind]
     const normal=laneOffset(edge.road)
-    const right=(edge.road.oneway?-width/2:0)-normal+body.side+.08
+    const person=parked.find(o=>o.onFoot&&(o.x-this.x)**2+(o.z-this.z)**2<22*22)
+    const far=-width/2-normal+body.side+.08
+    const right=edge.road.oneway?far:-normal+body.side+.08-(person&&this.borrow?Math.max(0,Math.min(2.6,-normal+body.side+.08-far)):0)
     const left=width/2-normal-body.side-.08
     const ux=Math.sin(this.yaw),uz=Math.cos(this.yaw)
     let target=0, slope=0, boundLeft=left+.08, boundRight=right-.08
@@ -347,7 +360,7 @@ export class TrafficCar implements Pose {
       const along=Math.abs(gap)-body.half-other.half*cos-other.side*sin
       if(along>29 || along<0 && gap<0 && Math.abs(lateral)>width)continue
       const side=body.side+other.side*cos+other.half*sin+.115
-      if(along<1.35) {
+      if(along<1.35&&!object.onFoot) {
         if(lateral>0)boundLeft=Math.min(boundLeft,lateral-side+.115)
         else boundRight=Math.max(boundRight,lateral+side-.115)
       }
@@ -366,11 +379,20 @@ export class TrafficCar implements Pose {
         slope=need*Math.sign(gap)*6*t*(1-t)/13.5
       }
     }
-    this.shift+=clamp(target-this.shift,-1.86*dt,1.86*dt)
+    // On a bend the room needed changes from step to step. What was given stays given until the tail is past.
+    if(person&&(person.x-this.x)*ux+(person.z-this.z)*uz>-body.half-.5&&this.shift*target>=0&&Math.abs(this.shift)>Math.abs(target))target=this.shift
+    // Wheels roll forward: at a crawl a car cannot slide sideways past somebody.
+    const rate=person?Math.min(1.86,Math.max(0,this.speed)*.62):1.86,before=this.shift
+    this.shift+=clamp(target-this.shift,-rate*dt,rate*dt)
+    const heading=person?rate>.05&&dt>0?Math.atan((this.shift-before)/(Math.max(this.speed,.1)*dt)):this.nose:0
+    this.nose+=clamp(heading-this.nose,-1.5*dt,1.5*dt)
+    if(person)slope=0
+    // Beside a parked car the nose comes round no faster, only less far.
     this.pathYaw=this.yaw
     this.x+=uz*this.shift;this.z-=ux*this.shift
-    const spare=Math.max(0,Math.min(boundLeft-this.shift,this.shift-boundRight)-.072)
-    this.yaw=wrap(this.yaw+clamp(Math.atan(slope),-spare/body.half,spare/body.half))
+    const spare=Math.max(0,Math.min(boundLeft-this.shift,this.shift-boundRight)-.072)/body.half
+    if(this.nose)this.nose=clamp(this.nose,-Math.max(spare,Math.abs(this.nose)-2*dt),Math.max(spare,Math.abs(this.nose)-2*dt))
+    this.yaw=wrap(this.yaw+clamp(Math.atan(slope),-spare,spare)+(this.nose||0))
   }
   /** Whether this driver could back away just now. */
   get canBack(){const k=this.knock;return !this.free&&(!k||!k.hard&&!k.fallen&&!k.vx&&!k.vz&&!k.spin&&Math.hypot(k.x,k.z)<1.5&&Math.abs(k.yaw)<.25)&&!this.pickup&&!this.dwell&&this.kind!=='bus'&&this.speed<.1&&this.offset>dimensions[this.kind].half+7}
@@ -447,7 +469,7 @@ export class TrafficCar implements Pose {
       if(Math.hypot(q.x-x,q.z-z)<r){this.stop(gap-half-.4,'pedestrian');return}
     }
   }
-  private obstacle(p:Pose,side:number,half:number,why:Halt) {
+  private obstacle(p:Pose,side:number,half:number,why:Halt,room=.84) {
     if(Math.abs(p.y-this.y)>1.67)return
     const dx=p.x-this.x,dz=p.z-this.z
     if(dx*dx+dz*dz>1600)return
@@ -458,7 +480,7 @@ export class TrafficCar implements Pose {
     const c=Math.abs(Math.cos(turn)), s=Math.abs(Math.sin(turn))
     const width=side*c+half*s, length=half*c+side*s
     if(Math.abs(dx*uz-dz*ux)>own.side+width+.23)return
-    this.stop(forward-own.half-length-.84,why)
+    this.stop(forward-own.half-length-room,why)
   }
   // The lane graph cannot describe two approaches that converge several
   // metres before their shared end node. Check the oriented footprint along
@@ -596,7 +618,9 @@ export class TrafficCar implements Pose {
       this.stop(ahead-1.29*(body.half+dimensions[leader.kind].half)-2.15,'vehicle')
     }
     const other=vehicleFootprint(player)
-    this.obstacle(player,player.driving?other.side:.29,player.driving?other.half:.29,'player')
+    const round=!player.driving&&parked.some(o=>o.onFoot),standing=!player.driving&&!this.pickup&&!this.lane.loop&&Math.abs(player.speed)<.3
+    // Room to steer out again is left before somebody who stands in the road.
+    this.obstacle(player,player.driving?other.side:.29,player.driving?other.half:.29,'player',round?.3:standing?this.kind==='bus'?4.4:3.4:.84)
     const doorGap=player.exitArea?.approach(this)
     if(doorGap!==undefined)this.stop(doorGap,'player')
     for(const person of people){
@@ -620,7 +644,8 @@ export class TrafficCar implements Pose {
     const remaining=pickup?Math.max(0,pickup.at-this.distance):Infinity
     const open=this.clear,panic=!!pickup&&pickup.rate>6.7
     if(pickup)this.stop(remaining,'hail')
-    const target=Math.min(this.limit,Math.sqrt(6.7*open),pickup?Math.sqrt(pickup.rate*remaining):Infinity)
+    const creep=round&&(player.x-this.x)**2+(player.z-this.z)**2<13*13&&(player.x-this.x)*Math.sin(this.yaw)+(player.z-this.z)*Math.cos(this.yaw)>-3?2.6:Infinity
+    const target=Math.min(this.limit,creep,Math.sqrt(6.7*open),pickup?Math.sqrt(pickup.rate*remaining):Infinity)
     this.speed=clamp(target,this.speed-(panic?9:4.2)*dt,this.speed+2.1*dt)
     this.stoppedFor=target<this.limit?this.reason:null
     let moved=Math.min(this.speed*dt,this.clear)
@@ -2670,6 +2695,19 @@ export class Traffic {
     return true
   }
 
+  /** Whether anybody drives towards this car within the length of a pass. */
+  private oncoming(car:TrafficCar){
+    const ux=Math.sin(car.yaw),uz=Math.cos(car.yaw)
+    return this.cars.some(o=>{const dx=o.x-car.x,dz=o.z-car.z,d=dx*ux+dz*uz;return o!==car&&d>0&&d<46&&Math.abs(dx*uz-dz*ux)<9&&Math.cos(o.yaw-car.yaw)<-.5&&Math.abs(o.y-car.y)<2})
+  }
+  private readonly stand={x:Infinity,z:Infinity,since:0}
+  /** The player, once they have stood in one spot for a while, as something to drive round. */
+  private planted(player:RoadUser):ParkedVehicle|undefined{
+    const q=this.stand
+    if(player.driving||player.exitArea||Math.abs(player.speed)>.6||Math.hypot(player.x-q.x,player.z-q.z)>.6){q.x=player.x;q.z=player.z;q.since=this.time;return}
+    if(this.time-q.since<4)return
+    return {id:-1,x:player.x,y:player.y,z:player.z,yaw:player.yaw,steer:0,kind:'bike',width:1.2,onFoot:true} as ParkedVehicle
+  }
   step(dt:number,player:RoadUser) {
     if(!Number.isFinite(dt) || dt<=0)return
     if(this.later)this.settlePeople()
@@ -2714,8 +2752,10 @@ export class Traffic {
       }
       for(const car of this.cars)car.junctionGap=Infinity
       arbitrate(this.junctions)
-      const around=this.around()
+      const all=this.around(),planted=this.planted(player)
       for(const car of [...this.cars]){
+        const around=planted&&!car.lane.loop&&!car.free&&!car.pickup&&inWay(car,planted)?[...all,{...planted,yaw:car.yaw}]:all
+        if(around!==all)car.borrow=!this.oncoming(car)
         if(this.openAt&&(!car.knock||car.canBack||car.retreat>0||car.hold>0)&&this.giveWay(car,dt/n,player,around))continue
         if(car.knock&&!car.free&&this.reel(car,dt/n))continue
         car.advance(dt/n,player,this.people,this.cars,around)

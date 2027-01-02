@@ -73,6 +73,8 @@
 
 > 第 108 版：巴士按澳巴、新福利真實顏色同路線；牆身水漬、遠景棕櫚、街招、石油氣樽修正。評審 33 為 75%（第 107 版內容）。未經真人試玩。
 
+> 第 109 版：司機會慢駛繞過企喺路中間嘅主角，唔再塞死成條街。未經真人試玩。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)
