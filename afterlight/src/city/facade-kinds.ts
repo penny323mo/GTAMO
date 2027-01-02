@@ -132,6 +132,24 @@ function build(list:readonly Paint[],name:string){
 }
 const shared=new Map<string,{maps:ReturnType<typeof build>;users:number}>()
 
+/** A tower is not one sheet of windows from top to bottom. Stretches of storeys, and
+ * in the tallest an open refuge floor between them. */
+export function storeys(rows:number,seed:number):readonly (readonly [from:number,to:number,open:boolean])[]{
+  if(rows<22)return [[0,rows,false]]
+  const at=Math.round(rows*(.42+(seed>>>4)%4*.05))
+  return [[0,at,false],[at,at+1,true],[at+1,rows,false]]
+}
+/** Flats in a tower stand in stacks: a shaded well between every few of them, and on
+ * some the tiles of one stack are another colour. */
+export function bayTone(seed:number,column:number,columns:number,rows:number):readonly [number,number,number]{
+  if(rows<12||columns<5)return [1,1,1]
+  const style=(seed>>>6)%4,every=4+(seed>>>8)%3,mirrored=Math.min(column,columns-1-column),at=mirrored%every
+  if(at===every-1)return style===3?[.8,.8,.82]:[.5,.5,.53]
+  if(style===1&&at===1)return [.86,.62,.52]
+  if(style===2&&at===1)return [.66,.78,.8]
+  if(at===0)return [1.05,1.05,1.04]
+  return [1,1,1]
+}
 export class KindSheets{
   private readonly at:number[]=[]
   private readonly uv:number[]=[]
@@ -147,14 +165,18 @@ export class KindSheets{
     // Slight differences of age and paint between blocks of one kind.
     const c=this.color.setHSL((shade%7)/7*.09+.05,.12,.9+(shade>>>3)%5*.02),N=this.list.length
     if(tone!==undefined)c.multiply(new Color(tone))
+    const step=(f.top-bottom)/rows,parts=storeys(rows,f.seed)
     for(let col=0;col<columns;col++){
-      const sheet=typeof kind==='number'?kind:kind(col),first=this.at.length/3,v0=((f.seed>>>9)+col*3)%floors
-      for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]] as const){
-        const o=((col+u)/columns-.5)*f.width
-        this.at.push(f.x+f.c*o,v?f.top:bottom,f.z-f.s*o);this.tint.push(c.r,c.g,c.b)
-        this.uv.push((sheet+.004+u*.992)/N,(v0+v*rows)/floors)
+      const sheet=typeof kind==='number'?kind:kind(col),bay=bayTone(f.seed,col,columns,rows)
+      for(const [n,[from,to,open]] of parts.entries()){
+        const first=this.at.length/3,v0=((f.seed>>>9)+col*3+n)%floors,k=open?.34:1
+        for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]] as const){
+          const o=((col+u)/columns-.5)*f.width
+          this.at.push(f.x+f.c*o,v?(to===rows?f.top:bottom+to*step):bottom+from*step,f.z-f.s*o);this.tint.push(c.r*bay[0]*k,c.g*bay[1]*k,c.b*bay[2]*k)
+          this.uv.push((sheet+.004+u*.992)/N,(v0+v*(to-from))/floors)
+        }
+        this.index.push(first,first+1,first+2,first,first+2,first+3)
       }
-      this.index.push(first,first+1,first+2,first,first+2,first+3)
     }
   }
   mesh(){

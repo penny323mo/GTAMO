@@ -178,3 +178,13 @@ test('the stretches of pavement round the player fill before the far ones, also 
   assert.ok(near>=24,`${first} first: ${near} of ${d.length} within 30 m`);assert.ok(d.length<=60)
  }
 })
+test('a few metres of pavement that lead nowhere get people standing about, and nobody pacing them',()=>{
+ const stub={...district,roads:[{...roads[0],id:900,points:[[108,120],[132,120]],nodes:[901,902]}]}
+ const t=new Traffic(stub,[],new Map(),[],{x:120,z:120},{cars:0,people:56,crossing:0,standing:true}),me={x:120,y:0,z:120,yaw:0,speed:0,driving:false}
+ t.inSight=()=>true
+ for(let i=0;i<60*12;i++)t.step(1/60,me)
+ const close=t.people.filter(p=>Math.hypot(p.x-120,p.z-120)<20),from=close.map(p=>[p.x,p.z])
+ assert.ok(close.length>=3,close.length+' people')
+ for(let i=0;i<60*6;i++)t.step(1/60,me)
+ for(const [i,p] of close.entries())assert.ok(Math.hypot(p.x-from[i][0],p.z-from[i][1])<2.5,'paced')
+})

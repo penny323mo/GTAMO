@@ -59,6 +59,8 @@ export function canopies(list:readonly (Roof&{top:number;ring:readonly Point[]})
   }
   const frame=s.mesh(new MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.25}),'Canopies · frame'),sheet=glass.mesh(new MeshStandardMaterial({vertexColors:true,roughness:.22,metalness:.1,transparent:true,opacity:.74,side:DoubleSide,emissive:0x1d4a3c,emissiveIntensity:.35}),'Canopies · glass')
   for(const m of [frame,sheet]){m.castShadow=m.receiveShadow=true;if(m.geometry.index?.count)group.add(m)}
+  // The roof lies so close above the frame that its shadow on it is nothing but ragged teeth.
+  frame.receiveShadow=false
   // The block that takes the group in also releases it.
   for(const m of [frame,sheet])if(!m.parent){m.geometry.dispose();m.material.dispose()}
   return {group,solids}

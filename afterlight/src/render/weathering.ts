@@ -14,13 +14,30 @@ export function seamless(nx:number,ny:number,seed:number){
     return (at(i,j)*(1-u)+at(i+1,j)*u)*(1-w)+(at(i,j+1)*(1-u)+at(i+1,j+1)*u)*w
   }
 }
+/** Water marks: each begins sharply under a ledge or a pipe, wanders a little and
+ * thins out on its way down. Rows go up the wall. */
+function runs(){
+  const out=new Float32Array(size*size);let n=733;const r=()=>(n=n*16807%2147483647)/2147483647
+  for(let k=0;k<74;k++){
+    // They come in families below the same sill.
+    const family=k%5?undefined:r(),x0=(family??r())*size,top=Math.floor(r()*size),wide=.7+r()*r()*4.2,long=18+r()*r()*120,dark=.35+r()*.65,lean=(r()-.5)*.03
+    for(let d=-2;d<long;d++){
+      const fall=d<0?.5+d*.25:Math.pow(1-d/long,1.35),w=wide*(.75+.5*d/long),x=x0+lean*d
+      for(let i=Math.floor(x-w-1);i<=x+w+1;i++){
+        const e=Math.max(0,1-Math.abs(i-x)/(w+.6)),at=((top-d+size*4)%size)*size+((i%size)+size)%size
+        out[at]=Math.min(1,out[at]!+dark*fall*Math.min(1,e*1.6)*(d<0?.4:1))
+      }
+    }
+  }
+  return out
+}
 /** Red: soft blotches. Green: long thin runs. Blue: fine specks and scuffs. */
 export function weatherSheet(){
-  const a=[seamless(5,5,71),seamless(13,13,19),seamless(37,37,5)],b=[seamless(61,2,33),seamless(127,3,91),seamless(9,5,14)],c=[seamless(64,64,7),seamless(128,128,77)]
+  const a=[seamless(5,5,71),seamless(13,13,19),seamless(37,37,5)],b=runs(),c=[seamless(64,64,7),seamless(128,128,77)]
   const data=new Uint8Array(size*size*4)
   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
     const x=i/size,y=j/size
-    data.set([255*(a[0]!(x,y)*.5+a[1]!(x,y)*.32+a[2]!(x,y)*.18),255*Math.min(1,(b[0]!(x,y)*.6+b[1]!(x,y)*.4)*(.35+1.1*b[2]!(x,y))),255*(c[0]!(x,y)*.5+c[1]!(x,y)*.5),255],(j*size+i)*4)
+    data.set([255*(a[0]!(x,y)*.5+a[1]!(x,y)*.32+a[2]!(x,y)*.18),255*b[j*size+i]!,255*(c[0]!(x,y)*.5+c[1]!(x,y)*.5),255],(j*size+i)*4)
   }
   const t=new DataTexture(data,size,size);t.wrapS=t.wrapT=RepeatWrapping;t.magFilter=LinearFilter;t.minFilter=LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4
   t.name='city weather';t.needsUpdate=true;return t
@@ -47,7 +64,7 @@ export function weather<M extends MeshStandardMaterial>(m:M,amount=1,foot=1,indo
   const wide=t.texture(sheet,uv.mul(1/7.3)).r,near=t.texture(sheet,uv.mul(1/1.7)),runs=t.texture(sheet,t.vec2(along.mul(1/3.1),p.y.mul(1/11))).g
   const upright=flat.oneMinus()
   const blotch=t.smoothstep(.46,.78,wide.mul(.72).add(near.r.mul(.28)))
-  const run=t.smoothstep(.40,.86,runs).mul(upright)
+  const run=t.smoothstep(.06,.9,runs).mul(upright)
   const splash=t.smoothstep(1.15,0,p.y.sub(near.r.mul(.7)).add(.15)).mul(upright).mul(foot)
   const open=indoors?t.smoothstep(.09,.13,t.attribute<'vec3'>('color','vec3').g):t.float(1)
   const speck=t.smoothstep(.72,.9,near.b)

@@ -87,8 +87,10 @@ export function serviceRelief(k:Kind,f:Side,{bottom,rows,columns,span,step}:Grid
         const side=n&64?1:-1,cx=room===2?x:x+side*span*.12
         const at=y+.14*step
         condenser(b,cx,at,.07)
-        // The drain hose hangs down the wall.
-        b.box(cx+.34,at-.36*step,.05,.03,.6*step,.03,0xc9cac3,'iron')
+        // The drain hose goes to the edge of the bay and down there, clear of the window below.
+        const edge=x+side*(span/2-.14)
+        b.box((cx+edge)/2,at-.31,.05,Math.abs(edge-cx),.03,.03,0xc9cac3,'iron')
+        b.box(edge,at-.31-.3*step,.05,.03,.6*step,.03,0xc9cac3,'iron')
       }
     }
   }

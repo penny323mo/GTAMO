@@ -672,6 +672,8 @@ export type WalkPlan={
   cidade?:boolean; blockedExits?:[boolean,boolean]
   /** Beside open water. */
   shore?:boolean
+  /** Too short and cut off to walk up and down: people only stand about there. */
+  still?:boolean
   /** A few steps between two footways, with where each end of them leads. */
   bridge?:{back:Footing;on:Footing}
 }
@@ -1964,7 +1966,10 @@ export class Traffic {
       this.residents.push(walker)
       if(walker.visible)this.people.push(walker)
     }
-    if(stubs.size)this.footways=this.footways.filter(c=>!stubs.has(c))
+    if(stubs.size){
+      if(this.room.standing)for(const c of stubs){c.still=true;c.min=-.2;c.max=.2}
+      else this.footways=this.footways.filter(c=>!stubs.has(c))
+    }
     // Having just arrived, the first pavements to load were those of the last place.
     if(this.settled&&this.time-this.arrived<4)this.settled=false
     if(this.room.people>20)this.gather(previous.size===0)
@@ -2099,7 +2104,7 @@ export class Traffic {
   private onward=(r:WalkPlan,direction:number,paired:boolean,habit:number)=>{
     const at=direction>0?r.length:0,x=r.x+r.ux*at,z=r.z+r.uz*at,ways:Way[]=[]
     for(const plan of this.footways){
-      if(plan.id===r.id||paired&&(plan.min>-1||plan.max<1))continue
+      if(plan.id===r.id||plan.still||paired&&(plan.min>-1||plan.max<1))continue
       for(const way of [1,-1]){
         const q=way>0?0:plan.length,dx=plan.x+plan.ux*q-x,dz=plan.z+plan.uz*q-z,far=Math.hypot(dx,dz)
         if(far>9||(plan.ux*r.ux+plan.uz*r.uz)*way*direction<-.35||(dx*r.ux+dz*r.uz)*direction<-2.5)continue
@@ -2171,10 +2176,11 @@ export class Traffic {
       }
       if(at<0)return false
       if(!spare())return undefined
-      if(this.room.standing&&hash(id,41)%10<4&&this.assemble(plan,at,id,spare)){
+      if(this.room.standing&&(plan.still||hash(id,41)%10<4)&&this.assemble(plan,at,id,spare)){
         count.set(plan.id,(count.get(plan.id)??0)+1);left--
         return true
       }
+      if(plan.still)return false
       const walker=new Resident(plan,id,at)
       walker.onward=this.onward;walker.open=this.pavement;this.distinct(walker)
       this.residents.push(walker);this.people.push(walker)
@@ -2194,7 +2200,7 @@ export class Traffic {
     const here=(plan:WalkPlan)=>this.residents.reduce((n,p)=>n+(p.plan.id===plan.id&&far(p)<30?1:0),0)
     for(let turn=0,share=left*.6;turn<(fresh?12:2)&&close.length;turn++)for(const {plan,lined} of close){
       if(left<=(fresh?share*2/3:1))break
-      if(here(plan)<Math.min(plan.length,50)/(lined>.5?1.8:3.4)&&put(plan,8,30)===undefined)return
+      if(here(plan)<Math.min(plan.length,50)/(lined>.5?1.45:3)&&put(plan,8,30)===undefined)return
     }
     for(let turn=0;turn<(this.room.standing?21:6)&&left>0;turn++)for(const {plan,lined,late} of near){
       if(left<=0)return
