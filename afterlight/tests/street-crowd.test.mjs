@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {Resident,Traffic} from '../src/life/traffic.ts'
+import {Resident,Traffic,nooks} from '../src/life/traffic.ts'
+import {linger} from '../src/life/standing.ts'
 import {hides} from '../src/life/street-life.ts'
 
 const plan=o=>({id:9,kind:'walk',x:0,z:0,ux:0,uz:1,length:60,min:-1.2,max:1.2,score:0,...o})
@@ -187,4 +188,18 @@ test('a few metres of pavement that lead nowhere get people standing about, and 
  assert.ok(close.length>=3,close.length+' people')
  for(let i=0;i<60*6;i++)t.step(1/60,me)
  for(const [i,p] of close.entries())assert.ok(Math.hypot(p.x-from[i][0],p.z-from[i][1])<2.5,'paced')
+})
+test('a pavement broken up by planters keeps its bits of room, and one or two people stand in them',()=>{
+ // Kerb along z=0, houses to the south of it; half a metre of pavement, blocked from 6 to 9 and from 14 on.
+ const clear=(x,z)=>z>=-.9&&z<=-.4&&x>=0&&!(x>6&&x<9)&&x<14
+ const found=nooks(0,0,1,0,1,40,clear)
+ assert.deepEqual(found.map(n=>[n.x,n.length]),[[0,6],[9,4.5]])
+ const sizes=new Set
+ for(let seed=1;seed<60;seed++){
+  const who=linger(found[0],3,seed,clear);sizes.add(who.length)
+  for(const p of who)assert.ok(clear(found[0].x+p.along,found[0].z))
+  if(who.length===2)assert.ok(who[1].along-who[0].along>.8&&Math.cos(who[0].yaw-who[1].yaw)<-.99,'they face each other')
+ }
+ assert.deepEqual([...sizes].sort(),[1,2])
+ assert.equal(linger(found[0],6,3,clear).length,0)
 })

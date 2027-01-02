@@ -13,10 +13,11 @@ export function shades(o:Object3D):o is Mesh{
   const {min,max}=o.geometry.boundingBox!
   return max.y-min.y>2.5&&Math.max(max.x-min.x,max.z-min.z)>3
 }
-/** Buildings were drawn without shadows. Let them take the shade of their neighbours. */
+/** Buildings were drawn without shadows. Let them take the shade of their neighbours.
+ * A part marked `unshaded` stays out of it. */
 export function receive(root:Object3D){
   root.traverse(o=>{
-    if(o instanceof Mesh&&!(o instanceof SkinnedMesh)&&o.material instanceof MeshStandardMaterial&&!o.material.transparent)o.receiveShadow=true
+    if(o instanceof Mesh&&!(o instanceof SkinnedMesh)&&o.material instanceof MeshStandardMaterial&&!o.material.transparent&&!o.userData.unshaded)o.receiveShadow=true
   })
 }
 class Far extends Object3D{

@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {receive} from '../src/render/finish.ts'
 import {canopies,posts} from '../src/city/canopies.ts'
 import {isCanopy,postId} from '../src/world/open-roofs.ts'
 import {standingInSquares} from '../src/render/zone.ts'
@@ -22,4 +23,11 @@ test('people walk under it: nothing but posts is solid, and the roof faces up',(
   // Residents walk round the posts.
   assert.ok(block.colliders.every(c=>c.id===postId)&&standingInSquares(block.colliders).length===block.colliders.length)
   block.dispose()
+})
+
+test('the finishing pass leaves the frame under a glass roof without the ragged shadow of its own panes',()=>{
+  const b={id:957013296,kind:'roof',points:ring,height:null,base:0,levels:null},block=createFootprintBlock([b],[],undefined,undefined,true)
+  receive(block);let frames=0
+  block.traverse(m=>{if(m.name.startsWith('Canopies · frame')){frames++;assert.equal(m.receiveShadow,false)}})
+  assert.ok(frames);block.dispose()
 })

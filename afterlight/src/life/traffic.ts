@@ -1,10 +1,11 @@
 import {isCanopy} from '../world/open-roofs.ts'
 import {arcadeFloor} from '../world/arcade-floor.ts'
+import {stopKerb,waiting} from '../world/bus-stops.ts'
 import {drain} from '../world/steps.ts'
 import {unlike} from '../actors/cast.ts'
 import {separation} from '../sim/parking-impact.ts'
 import {partCompany} from './shoulders.ts'
-import {frontage,leaning,posts,queue,queueDoor,type Door,openWalks,promenades,type Post} from './standing.ts'
+import {frontage,leaning,posts,queue,queueDoor,type Door,openWalks,promenades,type Post,linger,waitForBus} from './standing.ts'
 import {displace,recoverable,rejoin,slide,type Knock} from './crash.ts'
 import type {ExitSpace} from './exit-space.ts'
 import {cidadeApproach,cidadeDriver,cidadeGap,cidadeLeg,cidadeLimits,cidadeNext,cidadeNode,cidadePickup,
@@ -674,6 +675,8 @@ export type WalkPlan={
   shore?:boolean
   /** Too short and cut off to walk up and down: people only stand about there. */
   still?:boolean
+  /** People waiting for the bus: how many, and the side of the line the pavement is on. */
+  halt?:{count:number;inward:number}
   /** A few steps between two footways, with where each end of them leads. */
   bridge?:{back:Footing;on:Footing}
 }
@@ -813,6 +816,22 @@ function slanted(x:number,z:number,ux:number,uz:number,side:number,steps:number,
     else if(k-start>line.hi-line.lo){line.lo=start;line.hi=k}
   }
   return line
+}
+/** The odd few metres of room on a pavement too narrow or too broken to walk along:
+ * by a door, between two planters. Lengths are in half metres from the start. */
+export function nooks(x:number,z:number,ux:number,uz:number,side:number,steps:number,clear:(x:number,z:number)=>boolean){
+  const nx=uz*side,nz=-ux*side
+  let found:{o:number;lo:number;hi:number}[]=[],most=0
+  for(const o of bands){
+    const runs:{o:number;lo:number;hi:number}[]=[];let start=0,sum=0
+    for(let k=0;k<=steps+1;k++){
+      if(k<=steps&&clear(x+ux*k*.5+nx*o,z+uz*k*.5+nz*o))continue
+      if(k-1-start>=6){runs.push({o,lo:start,hi:k-1});sum+=k-1-start}
+      start=k+1
+    }
+    if(sum>most){most=sum;found=runs}
+  }
+  return found.map(({o,lo,hi})=>({x:x+ux*lo*.5+nx*o,z:z+uz*lo*.5+nz*o,ux,uz,length:(hi-lo)*.5}))
 }
 /** On a pavement too deep for one line of walkers, most people keep to the shop
  * fronts. x,z is the kerb; the way runs beside the wall, the furniture between. */
@@ -980,7 +999,11 @@ function* plans(d:District,signals:TrafficSignal[],stops:ShuttleStop[],focus:Pos
           const front=frontWalk(x0-ux*1.16-uz*side*1.91,z0-uz*1.16+ux*side*1.91,ux,uz,side,span,clear,housed)
           if(front)routes.push({id:hash(id,71),kind:'walk',...front,score:mid+2+(id%89)/10})
         }
-        if(hi-lo<14)continue
+        if(hi-lo<14){
+          if(peopled&&side&&mid<100)for(const [n,nook] of nooks(x0-uz*side*1.91,z0+ux*side*1.91,ux,uz,side,steps,clear).entries())
+            routes.push({id:hash(id,113+n),kind:'walk',...nook,still:true,min:-.2,max:.2,score:mid+6+(id%163)/10})
+          continue
+        }
         const {x,z}=from,vx=from.ux,vz=from.uz
         if(lined&&!beside(x+vx*(lo+hi)*.25,z+vz*(lo+hi)*.25,uz*side,-ux*side))continue
         const safe=(bias:number)=>{
@@ -1922,6 +1945,10 @@ export class Traffic {
       const gap=Math.hypot(line.x+line.ux*line.length/2-this.focus.x,line.z+line.uz*line.length/2-this.focus.z)
       if(gap<178)choices.push({...line,kind:'walk',score:gap,id:hash(Math.round(line.x*4),Math.round(line.z*4)+1)})
     }
+    if(this.room.standing)for(const q of d.stops??[]){
+      const gap=Math.hypot(q.p[0]-this.focus.x,q.p[1]-this.focus.z),k=gap<178?stopKerb(q,d.roads):undefined
+      if(k)choices.push({kind:'walk',still:true,halt:{count:waiting(q.id),inward:Math.sign(k.nx*k.uz-k.nz*k.ux)||1},x:k.x,z:k.z,ux:k.ux,uz:k.uz,length:3,min:-.2,max:.2,score:gap,id:hash(q.id,61)})
+    }
     // Prefer an existing nearby trajectory when a camera tile is refreshed.
     for(const candidate of choices) {
       const old=previous.get(candidate.id)
@@ -1941,7 +1968,7 @@ export class Traffic {
     }
     this.footways=choices.filter(c=>c.kind==='walk')
     // Nobody is put on a few metres of pavement that lead nowhere, to pace them.
-    const stubs=new Set(this.room.people>20?this.footways.filter(c=>c.length<25&&!this.onward(c,1,false,0)&&!this.onward(c,-1,false,0)):[])
+    const stubs=new Set(this.room.people>20?this.footways.filter(c=>c.still||c.length<25&&!this.onward(c,1,false,0)&&!this.onward(c,-1,false,0)):[])
     // Companions stay where they are when the map tile around them changes.
     const byId=new Map(this.footways.map(c=>[c.id,c]))
     for(const p of previous.values())if((p.id!==p.plan.id||p.plan.bridge)&&!this.residents.includes(p)){
@@ -2133,7 +2160,7 @@ export class Traffic {
     for(const p of this.residents)count.set(p.plan.id,(count.get(p.plan.id)??0)+1)
     // Too many round the corner, where they are no company to anybody.
     const away=this.room.standing&&this.inSight?this.residents.filter(p=>far(p)>34&&!this.inSight!(p.x,p.z)):[]
-    let idle=away.length-this.room.people*.4
+    let idle=away.length-this.room.people*.25
     const spare=()=>{
       if(this.residents.length<this.room.people)return true
       while(idle>0&&away.length){
@@ -2157,7 +2184,7 @@ export class Traffic {
     // Squares and waterfronts without shops take whoever the shops have no room for.
     const quiet=this.residents.length<this.room.people*.92?4:9
     const reach=this.inSight?56:72
-    const near=this.footways.map(plan=>({plan,d:this.inSight?nearest(plan,this.focus):Math.hypot(plan.x+plan.ux*plan.length/2-this.focus.x,plan.z+plan.uz*plan.length/2-this.focus.z)}))
+    const near=this.footways.filter(p=>!p.halt).map(plan=>({plan,d:this.inSight?nearest(plan,this.focus):Math.hypot(plan.x+plan.ux*plan.length/2-this.focus.x,plan.z+plan.uz*plan.length/2-this.focus.z)}))
       .filter(n=>n.d<reach).map(n=>({...n,lined:this.lined(n.plan),late:this.unseen(n.plan)||(this.room.standing&&this.inSight&&n.d<26?-3:0)}))
       .sort((a,b)=>(count.get(a.plan.id)??0)*30+a.d-a.lined*50-(count.get(b.plan.id)??0)*30-b.d+b.lined*50)
     /** One arrival, with whoever comes along. False without a free place, undefined when nobody can be spared. */
@@ -2171,8 +2198,10 @@ export class Traffic {
         const x=plan.x+plan.ux*plan.length*t,z=plan.z+plan.uz*plan.length*t,d=far({x,z})
         const front=(x-this.focus.x)*Math.sin(ahead)+(z-this.focus.z)*Math.cos(ahead)
         const hidden=!fresh&&d>18&&d<46&&!!this.inSight&&!this.inSight(x,z)
-        if(d>=best||d<(fresh?3:front<-.35*d||hidden?18+(this.inSight?0:2):46)||this.residents.some(p=>p.id===id||Math.hypot(p.x-x,p.z-z)<1.7))continue
-        at=t;best=d
+        // On arrival most of them belong where the player is looking.
+        const off=fresh?d-.45*front:d
+        if(off>=best||fresh&&within<46&&d>=within||d<(fresh?3:front<-.35*d||hidden?18+(this.inSight?0:2):46)||this.residents.some(p=>p.id===id||Math.hypot(p.x-x,p.z-z)<1.7))continue
+        at=t;best=off
       }
       if(at<0)return false
       if(!spare())return undefined
@@ -2193,6 +2222,20 @@ export class Traffic {
         }
       }
       return true
+    }
+    // Those at the bus stops first: nobody else has to stand just there.
+    for(const plan of this.footways){
+      if(!plan.halt||far(plan)>62)continue
+      const have=this.residents.filter(p=>p.plan.id===plan.id)
+      if(have.length>=plan.halt.count)continue
+      for(const post of waitForBus(plan,plan.halt.inward,plan.halt.count,plan.id,this.passable!)){
+        const x=plan.x+plan.ux*post.along+post.side*plan.uz,z=plan.z+plan.uz*post.along-post.side*plan.ux,d=far({x,z})
+        if(d<(fresh?1.4:this.inSight&&!this.inSight(x,z)?18:46)||this.residents.some(p=>Math.hypot(p.x-x,p.z-z)<.5))continue
+        if(!spare())return
+        const who=new Resident(plan,hash(plan.id,700+ ++this.gathered),0)
+        who.onward=this.onward;who.open=this.pavement;who.settle(post);this.distinct(who)
+        this.residents.push(who);this.people.push(who);count.set(plan.id,(count.get(plan.id)??0)+1);left--
+      }
     }
     // The stretches in sight come first, nearest first and closer together:
     // the street round the player is what a stranger judges the town by.
@@ -2260,7 +2303,8 @@ export class Traffic {
     const lean=this.rails.length?leaning(plan,plan.length*at,id,this.rails,this.passable!):[]
     const door=!lean.length&&this.lined(plan)>.5&&hash(id,77)%100<24?this.doors?queueDoor(plan,plan.length*at,this.doors):plan.length*at:undefined
     const line=door===undefined?[]:queue(plan,door,id,this.passable!)
-    const group=lean.length?lean:line.length?line:posts(plan,plan.length*at,id,this.passable!)
+    let group=lean.length?lean:line.length?line:posts(plan,plan.length*at,id,this.passable!)
+    if(!group.length&&plan.still)group=linger(plan,plan.length*at,id,this.passable!)
     const spot=(p:Post)=>({x:plan.x+plan.ux*p.along+p.side*plan.uz,z:plan.z+plan.uz*p.along-p.side*plan.ux})
     if(!group.length||group.some(p=>{const q=spot(p);return Math.hypot(q.x-this.focus.x,q.z-this.focus.z)<3||this.residents.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<1.7)}))return false
     for(const [i,post] of group.entries()){

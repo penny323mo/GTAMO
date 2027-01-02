@@ -18,6 +18,9 @@ import {lawnBeds} from '../city/lawn-beds.ts'
 import {leafClumps} from '../roma/plaza-green.ts'
 import {Tufts} from './tufts.ts'
 import {RoadWear,atKerb,busBays,busStopMarks,clearOf,jointMarks,laneArrows,roadMarks,type Mark} from './road-wear.ts'
+import {arcadeFloor} from '../world/arcade-floor.ts'
+import {busStops} from '../city/bus-stops.ts'
+import {stopKerb} from '../world/bus-stops.ts'
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
 import {createFrancisco} from '../roma/francisco-viaduct.ts'
@@ -339,6 +342,11 @@ export class Avenue extends Group {
     this.add(this.dressing)
     this.lamps.push(...this.dressing.lamps)
     this.obstacles.push(...this.dressing.obstacles)
+    // The poles of the bus stops, by the kerb; under an arcade they stand between its pillars.
+    const halts=materials.pavers?d.stops.filter(q=>Math.hypot(q.p[0]-view.x,q.p[1]-view.z)<=190).map(q=>stopKerb(q,d.roads)).filter(k=>k!==undefined)
+      .filter(k=>{const x=k.x+k.nx*.4,z=k.z+k.nz*.4;return arcadeFloor(x,z,true)!==undefined||!this.housed(x,z,0)})
+      .sort((a,b)=>Math.hypot(a.x-view.x,a.z-view.z)-Math.hypot(b.x-view.x,b.z-view.z)):[]
+    if(halts.length){const made=yield* busStops(halts);this.add(made.group);this.obstacles.push(...made.solids)}
     this.sellers=this.dressing.laid.filter(t=>t.kind==='stall')
     const signs=cartSigns(this.sellers)
     if(signs)this.add(signs)
