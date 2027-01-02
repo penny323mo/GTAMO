@@ -1,6 +1,6 @@
 /** The sides and backs nobody dresses up: stained render, kitchen and bathroom
  * windows, soil pipes and condensers. Fronts keep their own finish. */
-import {window,type Painter,type Kind,type Paint,type Side,type Grid} from './facade-kinds.ts'
+import {inWell,window,type Painter,type Kind,type Paint,type Side,type Grid} from './facade-kinds.ts'
 import type {Batch,Detail} from './architecture.ts'
 
 const frosted:[number,number,number]=[104,118,116],smoke:[number,number,number]=[52,60,64]
@@ -63,6 +63,7 @@ export function serviceRelief(k:Kind,f:Side,{bottom,rows,columns,span,step}:Grid
   if(detail===2||f.top-from<2.5)return
   // A pipe stands between every two stacks; its branches reach the bathrooms.
   for(let i=1;i<columns;i++){
+    if(inWell(f,i-1,columns,rows)||inWell(f,i,columns,rows))continue
     const n=mixed(f.seed+i*13),a=stackOf(f.seed,i-1,columns),c=stackOf(f.seed,i,columns)
     if(a!==1&&c!==1&&n%3)continue
     const x=(i-columns/2)*span,color=[0x8c8f88,0x6f625a,0xa9aaa2][n%3]!
@@ -80,6 +81,7 @@ export function serviceRelief(k:Kind,f:Side,{bottom,rows,columns,span,step}:Grid
     const y=bottom+row*step
     if(y<from||y>21)continue
     for(let col=0;col<columns;col++){
+      if(inWell(f,col,columns,rows))continue
       const room=stackOf(f.seed,col,columns),n=mixed(f.seed+row*101+col*17),x=(col+.5-columns/2)*span
       if(room===0||room===3)b.box(x,y+(room?.3:.36)*step-.04,.07,span*(room?.62:.46),.07,.18,k.trim)
       // Never on the ground floor: it would stand at people's feet or in a doorway.

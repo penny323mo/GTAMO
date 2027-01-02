@@ -34,8 +34,16 @@ export function ponteHorta(){
   const s=new Stone(),group=new Group(),ink=new OldTown();group.name='Praça de Ponte e Horta'
   const frame={x:o[0],z:o[1],c:d[0],s:-d[1]};s.f=frame;ink.use(frame)
   const dark=0x4d5450,paler=0x6b716b,flag=0x9a9890
-  // Floor of square flags, in two greys.
-  for(let u=front,i=0;u<back-.1;u+=1,i++)for(let v=-half,j=0;v<half-.1;v+=1.2,j++){const e=Math.min(back,u+.985),f=Math.min(half,v+1.185);s.face([[u,top,f],[e,top,f],[e,top,v],[u,top,v]],j%7===0||i%8===0?0x777b74:[flag,0x918f87,0xa09e95,0x95938a,0x8b8a82][(i*7+j*13+i*j)%5]!)}
+  // Worn flags laid in courses with broken joints, no two quite alike, and a darker course every few metres.
+  const dice=(n:number)=>{n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=Math.imul(n^(n>>>12),0x297a2d39);return ((n^(n>>>15))>>>0)/4294967296}
+  const flags=[0x9a9890,0x8f8d85,0xa3a198,0x92908a,0x878780,0x9d998d,0x84837c]
+  for(let u=front,i=0;u<back-.1;u+=.52,i++)for(let v=-half-(i%2)*.31,j=0;v<half-.02;v+=.62,j++){
+    const n=dice(i*977+j*131+7),e=Math.min(back,u+.508),g=Math.max(-half,v),f=Math.min(half,v+.608),y=top-n*.003
+    // A narrow drain runs down either side.
+    const hex=Math.abs(Math.abs((g+f)/2)-5.1)<.16&&i%2?0x4a4d4a:i%16===0?0x6f746d:n>.965?0x6c6a63:flags[Math.floor(n*211)%7]!
+    s.face([[u,y,f],[e,y,f],[e,y,g],[u,y,g]],hex)
+  }
+  for(const q of [-1,1]){s.face([[front,top+.002,q*5.1+.11],[back,top+.002,q*5.1+.11],[back,top+.002,q*5.1-.11],[front,top+.002,q*5.1-.11]],0x5a5d59);for(let u=front+.1;u<back-.1;u+=.16)s.face([[u,top+.004,q*5.1+.08],[u+.07,top+.004,q*5.1+.08],[u+.07,top+.004,q*5.1-.08],[u,top+.004,q*5.1-.08]],0x1f2120)}
   s.face([[front,top-.006,half],[back,top-.006,half],[back,top-.006,-half],[front,top-.006,-half]],0x6a6c66)
   for(let k=0;k<steps;k++){const u=front-.42*(steps-1-k),y=arcadeLevel+rise*k,e=u+.42;s.face([[u,y,-4.5],[u,y,4.5],[u,y+rise,4.5],[u,y+rise,-4.5]],paler);if(k<steps-1)s.face([[u,y+rise,4.5],[e,y+rise,4.5],[e,y+rise,-4.5],[u,y+rise,-4.5]],0x8a8f88)}
   const wall=(w:Solid,hex:number)=>{const [dx,dz]=[w.x-o[0],w.z-o[1]],u=dx*d[0]+dz*d[1],v=-dx*d[1]+dz*d[0];s.box(u,w.base,w.width,w.height,v-w.depth/2,v+w.depth/2,hex,true)}

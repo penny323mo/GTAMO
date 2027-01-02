@@ -139,17 +139,36 @@ export function storeys(rows:number,seed:number):readonly (readonly [from:number
   const at=Math.round(rows*(.42+(seed>>>4)%4*.05))
   return [[0,at,false],[at,at+1,true],[at+1,rows,false]]
 }
+/** How far the wells between the stacks of a tower are let in. */
+export const wellDepth=1.7
+/** Flats want air on two sides, so a residential tower is cut in by a well between every few stacks. */
+export function inWell(f:Stretch,column:number,columns:number,rows:number){return toWell(f,column,columns,rows)===0}
+/** A wall, or one length of a long wall that carries on into the next. */
+export type Stretch={seed:number;joined?:boolean}
+/** Columns from here to the nearest well. Long walls come in lengths of three or four
+ * windows, so the well closes each length but the last; a wide wall of one piece has its own. */
+function toWell({seed,joined}:Stretch,column:number,columns:number,rows:number){
+  if(rows<10||columns<3)return Infinity
+  let near=joined?columns-1-column:Infinity
+  if(columns<5)return near
+  const n=Math.max(1,Math.round(columns/(5+(seed>>>8)%2)))
+  for(let i=1;i<=n;i++)near=Math.min(near,Math.abs(Math.floor(i*columns/(n+1)+(i*2>n+1?0:.01))-column))
+  return near
+}
+/** A front of nothing but glass has no flats behind it. */
+export const allGlass=(k:Kind)=>k.win[0]===0
 /** Flats in a tower stand in stacks: a shaded well between every few of them, and on
  * some the tiles of one stack are another colour. */
-export function bayTone(seed:number,column:number,columns:number,rows:number):readonly [number,number,number]{
-  if(rows<12||columns<5)return [1,1,1]
-  const style=(seed>>>6)%4,every=4+(seed>>>8)%3,mirrored=Math.min(column,columns-1-column),at=mirrored%every
-  if(at===every-1)return style===3?[.8,.8,.82]:[.5,.5,.53]
+export function bayTone(f:Stretch,column:number,columns:number,rows:number):readonly [number,number,number]{
+  if(rows<10||columns<3)return [1,1,1]
+  const style=(f.seed>>>6)%4,at=toWell(f,column,columns,rows)
+  if(at===0)return [.72,.72,.76]
   if(style===1&&at===1)return [.86,.62,.52]
   if(style===2&&at===1)return [.66,.78,.8]
-  if(at===0)return [1.05,1.05,1.04]
+  if(at===2)return [1.05,1.05,1.04]
   return [1,1,1]
 }
+const plainBay=[1,1,1] as const
 export class KindSheets{
   private readonly at:number[]=[]
   private readonly uv:number[]=[]
@@ -167,15 +186,26 @@ export class KindSheets{
     if(tone!==undefined)c.multiply(new Color(tone))
     const step=(f.top-bottom)/rows,parts=storeys(rows,f.seed)
     for(let col=0;col<columns;col++){
-      const sheet=typeof kind==='number'?kind:kind(col),bay=bayTone(f.seed,col,columns,rows)
+      const sheet=typeof kind==='number'?kind:kind(col),flats=this.list!==kinds||!allGlass(kinds[sheet]!),bay=flats?bayTone(f,col,columns,rows):plainBay,well=flats&&inWell(f,col,columns,rows),back=well?-wellDepth:0
+      const quad=(list:readonly (readonly [u:number,out:number,y:number,tu:number,tv:number])[],dim:number)=>{
+        const first=this.at.length/3
+        for(const [o,out,y,tu,tv] of list){this.at.push(f.x+f.c*o+f.s*out,y,f.z-f.s*o+f.c*out);this.tint.push(c.r*dim,c.g*dim,c.b*dim);this.uv.push((sheet+tu)/N,tv)}
+        this.index.push(first,first+1,first+2,first,first+2,first+3)
+      }
       for(const [n,[from,to,open]] of parts.entries()){
         const first=this.at.length/3,v0=((f.seed>>>9)+col*3+n)%floors,k=open?.34:1
         for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]] as const){
           const o=((col+u)/columns-.5)*f.width
-          this.at.push(f.x+f.c*o,v?(to===rows?f.top:bottom+to*step):bottom+from*step,f.z-f.s*o);this.tint.push(c.r*bay[0]*k,c.g*bay[1]*k,c.b*bay[2]*k)
+          this.at.push(f.x+f.c*o+f.s*back,v?(to===rows?f.top:bottom+to*step):bottom+from*step,f.z-f.s*o+f.c*back);this.tint.push(c.r*bay[0]*k,c.g*bay[1]*k,c.b*bay[2]*k)
           this.uv.push((sheet+.004+u*.992)/N,(v0+v*(to-from))/floors)
         }
         this.index.push(first,first+1,first+2,first,first+2,first+3)
+        if(!well)continue
+        // The flanks of the well, plain wall from the plane of the front to its back.
+        const o0=(col/columns-.5)*f.width,o1=((col+1)/columns-.5)*f.width,y0=bottom+from*step,y1=to===rows?f.top:bottom+to*step,v1=(v0+to-from)/floors
+        quad([[o0,0,y0,.006,v0/floors],[o0,back,y0,.03,v0/floors],[o0,back,y1,.03,v1],[o0,0,y1,.006,v1]],.72)
+        quad([[o1,back,y0,.03,v0/floors],[o1,0,y0,.006,v0/floors],[o1,0,y1,.006,v1],[o1,back,y1,.03,v1]],.66)
+        if(!n)quad([[o0,0,y0,.006,.01],[o1,0,y0,.03,.01],[o1,back,y0,.03,.02],[o0,back,y0,.006,.02]],.6)
       }
     }
   }
@@ -197,7 +227,7 @@ export class KindSheets{
 }
 
 export type Grid={bottom:number;rows:number;columns:number;span:number;step:number}
-export type Side={width:number;top:number;y:number;seed:number;street:boolean;x:number;z:number;yaw:number}
+export type Side={joined?:boolean;width:number;top:number;y:number;seed:number;street:boolean;x:number;z:number;yaw:number}
 type Pieces={condenser:(b:Batch,x:number,y:number,z:number)=>void;balcony:(b:Batch,x:number,y:number,z:number,span:number,p:{wall:number;trim:number;rail:number;accent:number;glass:number},d:Detail)=>void;sample:(a:number,b:number,c:number)=>number}
 /** Modelled relief that lines up with the painted openings. */
 export function kindRelief(k:Kind,f:Side,{bottom,rows,columns,span,step}:Grid,b:Batch,detail:Detail,{condenser,balcony,sample}:Pieces){
@@ -209,13 +239,16 @@ export function kindRelief(k:Kind,f:Side,{bottom,rows,columns,span,step}:Grid,b:
   const cap=(f.seed>>>5)%4*.34
   if(cap)b.box(0,f.top+.12+cap/2,-.02,w-.1,cap,.2,k.trim)
   if(detail===2)return
-  if(k.band)for(let i=0;i<rows;i++)if(detail===0||i%2===0)b.box(0,bottom+i*step+.08,k.band/2,w,.2,k.band+.1,k.trim)
+  // Stretches of wall between the wells, each with bands of its own.
+  const runs:[number,number][]=[];for(let c=0;c<columns;c++)if(allGlass(k)||!inWell(f,c,columns,rows)){const last=runs.at(-1);if(last&&last[1]===c)last[1]=c+1;else runs.push([c,c+1])}
+  if(k.band)for(let i=0;i<rows;i++)if(detail===0||i%2===0)for(const [a,z] of runs)b.box(((a+z)/2-columns/2)*span,bottom+i*step+.08,k.band/2,(z-a)*span,.2,k.band+.1,k.trim)
   if(k.rib)for(let i=0;i<=columns;i++)b.box((i-columns/2)*span,bottom+h/2,k.rib/2,k.rib>.2?.42:.12,h,k.rib+.05,k.trim)
   if(detail===1){if(f.street)b.box(0,bottom+.12,.12,w,.24,.4,k.trim);return}
   for(let row=0;row<rows;row++){
     const y=bottom+row*step
     if(y+step<f.y||y>25)continue
     for(let col=0;col<columns;col++){
+      if(!allGlass(k)&&inWell(f,col,columns,rows))continue
       const n=sample(f.seed,row,col),x=(col-columns/2+(l+r)/2)*span,wy=y+(lo+t)/2*step,wh=(t-lo)*step,pick=(s:number)=>((n>>>s)%100)/100
       if(k.sill)b.box(x,y+lo*step-.05,.12,part+.2,.09,.3,k.trim)
       if(k.hood)b.box(x,y+t*step+.09,.18,part+.26,.1,.42,k.trim)

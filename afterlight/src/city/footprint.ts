@@ -214,6 +214,8 @@ type Face = {
   y:number; top:number; seed:number; street:boolean; /** No street, but open ground before it. */ open?:boolean; shop?:BuildingPlacement;
   /** A house on pillars has one set of walls over the pavement and another behind it. */
   level?:'over'|'behind'; row?:boolean;
+  /** The same wall carries on past the right-hand end. */
+  joined?:boolean;
 };
 type Parcel = {
   /** Drawn as itself by old-landmarks.ts. */
@@ -559,7 +561,7 @@ function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, s
         Math.abs(-x*p.v+z*p.u-(level === 'over' ? p.at : p.back)) < 0.05);
       const street = isInfill(solid.id) ? c > 0.9 : row || facesStreet(x,z,c,s,roads);
       const seed = sample(solid.id, i, part);
-      const face: Face = {x,z,width,c,s,yaw,y:solid.base,top:deck,seed,street,level,row};
+      const face: Face = {x,z,width,c,s,yaw,y:solid.base,top:deck,seed,street,level,row,joined:part<pieces-1};
       faces.push(face);
       const exposed = at(face,0,0.25);
       for (const neighbor of neighbors) {
@@ -624,7 +626,7 @@ function houses(parcel: Parcel, face: Face) {
     let to = from+1;
     while (to < columns && of(to) === index) to++;
     const [x,z] = at(face,((from+to)/2-columns/2)*span,0);
-    list.push({face:{...face,x,z,width:(to-from)*span,seed:Math.abs(id*37+index*7919)},
+    list.push({face:{...face,x,z,width:(to-from)*span,seed:Math.abs(id*37+index*7919),joined:!!face.joined&&to===columns},
       kind:kindOf(id,parcel.solid.height,office,index),grid:{...grid,columns:to-from},index});
     from = to;
   }

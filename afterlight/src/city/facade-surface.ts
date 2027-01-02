@@ -115,7 +115,7 @@ function acquireMaterial() {
 }
 
 export interface Elevation {
-  x:number; z:number; c:number; s:number; width:number; top:number; seed:number;
+  x:number; z:number; c:number; s:number; width:number; top:number; seed:number; joined?:boolean;
 }
 export class FacadeSheets {
   get count(){return this.indices.length}
