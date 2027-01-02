@@ -19,10 +19,11 @@ function foldedPalm(){
    const t=i/5,w=.026+.399*Math.sin(t*Math.PI)**.66,b=k*w
    return [.105+u*d*t+b*v,6.46+h*t*1.7-fall*t*t-Math.abs(b)*.7,v*d*t-u*b]
   }
-  // Leaflets with air between them. A whole blade reads as folded paper.
-  for(let i=0;i<5;i++)for(const k of [-1,1]){
-   const a=i,b=i+.6,end=Math.min(5,a+.95)
-   f.quad(tip(a,0),tip(b,0),tip(end,k*1.12),tip(end-.16,k*1.12),[0x42592b,0x4e6932,0x5d7938,0x537332][j%4],k<0?.89:1.105)
+  // Ten narrow leaflets a side, swept towards the tip and drawn to a point. Five broad
+  // ones read as a stack of flat shards on every frond that stands upright.
+  for(let n=0;n<10;n++)for(const k of [-1,1]){
+   const i=.3+n*.47,end=Math.min(5,i+.72)
+   f.quad(tip(i,0),tip(i+.27,0),tip(end+.06,k*1.16),tip(end-.02,k*1.16),[0x42592b,0x4e6932,0x5d7938,0x537332][(j+n)%4],k<0?.89:1.105)
   }
   for(const i of [0,2.5])f.quad(tip(i,-.09),tip(i,.09),tip(i+2.5,.09),tip(i+2.5,-.09),0x66703a,1)
   // The close mesh consumes three variations for each of its 16 leaflets.

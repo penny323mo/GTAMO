@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
-import {routesOf,stopKerb,waiting} from '../src/world/bus-stops.ts'
+import {operatorOf,routesOf,stopKerb,waiting} from '../src/world/bus-stops.ts'
 import {waitForBus} from '../src/life/standing.ts'
 import {Traffic} from '../src/life/traffic.ts'
 import {busStops} from '../src/city/bus-stops.ts'
@@ -83,4 +83,20 @@ test('people at a stop who take fright run from where they stand',()=>{
  for(const p of who){const {x,z}=p;p.alarm({x:1120,z:118},6);t.step(1/60,me);assert.ok(Math.hypot(p.x-x,p.z-z)<.2,'jumped '+Math.hypot(p.x-x,p.z-z))}
  for(let i=0;i<240;i++)t.step(1/60,me)
  assert.ok(who.filter(p=>Math.hypot(p.x-1120,p.z-114)>6).length>who.length/2)
+})
+
+test('most TCM buses are the newer orange ones, whatever step the car numbers come in',async()=>{
+ const {cityBus}=await import('../src/life/street-life.ts'),{cityPaint}=await import('../src/actors/transit.ts')
+ const old=Array.from({length:400},(_,i)=>cityBus('3',2.1e10+i*4)).filter(c=>c===cityPaint.tcmOld).length
+ assert.ok(old>20&&old<140,String(old));assert.equal(cityBus('33',2.1e10),cityPaint.transmac)
+})
+test('each line goes out in the colours of the company that runs it',async()=>{
+ const {cityPaint,transit}=await import('../src/actors/transit.ts'),{chassis}=await import('../src/actors/chassis.ts'),{Surface}=await import('../src/actors/mesh.ts')
+ for(const r of ['3','11','18','2','28B'])assert.equal(operatorOf(r),'tcm',r)
+ for(const r of ['33','26A','4','16','9','5X'])assert.equal(operatorOf(r),'transmac',r)
+ const tones=paint=>{const a={body:new Surface(),windows:new Surface(),lamps:new Surface(),rig:chassis('bus'),paint};transit(a,true);const g=a.body.geometry(),c=g.getAttribute('color'),n=new Set();for(let i=0;i<c.count;i++)n.add([c.getX(i),c.getY(i),c.getZ(i)].map(v=>v.toFixed(2)).join());return n}
+ const has=(set,r)=>[...set].some(t=>{const [x,y,z]=t.split(',').map(Number);return r(x,y,z)})
+ const tcm=tones(cityPaint.tcm),yellow=tones(cityPaint.transmac)
+ assert.ok(has(tcm,(r,g,b)=>r>.5&&g<.2&&b<.1)&&has(tcm,(r,g,b)=>r>.7&&g>.7&&b>.7),'orange red and white')
+ assert.ok(has(yellow,(r,g,b)=>r>.6&&g>.3&&b<.1)&&has(yellow,(r,g,b)=>r>.7&&g>.7&&b>.7),'yellow and white')
 })

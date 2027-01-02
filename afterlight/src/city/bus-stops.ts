@@ -1,6 +1,6 @@
 import {BufferGeometry,CanvasTexture,Float32BufferAttribute,Group,LinearMipmapLinearFilter,Mesh,MeshStandardMaterial,SRGBColorSpace} from 'three'
 import type {Obstacle} from '../sim/physics.ts'
-import type {StopKerb} from '../world/bus-stops.ts'
+import {operatorOf,type StopKerb} from '../world/bus-stops.ts'
 import {Stone} from './old-landmarks.ts'
 
 const columns=4,rows=3,cell=256
@@ -18,8 +18,10 @@ function board(g:CanvasRenderingContext2D,x:number,y:number,s:StopKerb){
   const list=s.routes.slice(0,12),wide=list.length>6?3:2,w=(cell-16)/wide,h=Math.min(44,152/Math.max(1,Math.ceil(list.length/wide)))
   for(const [i,r] of list.entries()){
     const u=8+(i%wide)*w,v=98+Math.floor(i/wide)*h
-    g.fillStyle=r.startsWith('N')?'#23314d':'#e2701d';g.beginPath();g.roundRect(u+3,v+2,w-6,h-5,5);g.fill()
-    g.fillStyle='#fff';g.font=`800 ${Math.round(h*.66)}px ${font}`;g.fillText(r,u+w/2,v+h/2,w-12)
+    // Yellow for Transmac; white in a red frame for TCM.
+    const yellow=operatorOf(r)==='transmac'
+    g.fillStyle=yellow?'#f2b81c':'#fff';g.strokeStyle=yellow?'#f2b81c':'#c0272d';g.lineWidth=4;g.beginPath();g.roundRect(u+5,v+4,w-10,h-9,5);g.fill();g.stroke()
+    g.fillStyle=yellow?'#16365f':'#c0272d';g.font=`800 ${Math.round(h*.66)}px ${font}`;g.fillText(r,u+w/2,v+h/2,w-12)
   }
   if(!list.length){g.fillStyle='#10679a';g.font=`800 54px ${font}`;g.fillText('巴士站',cell/2,172)}
   g.restore()

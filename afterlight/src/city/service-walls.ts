@@ -20,7 +20,7 @@ const base=(p:Painter,r:()=>number,floor:number)=>{
 }
 /** Black mould and rust under an outlet. */
 const run=(p:Painter,x:number,top:number,wide:number,length:number,rgb='34,32,27')=>{
-  for(let i=0;i<9;i++){const k=i/9;p.shade(x-wide*(1-k*.5)/2,Math.max(0,top-length*(k+.112)),x+wide*(1-k*.5)/2,Math.max(0,top-length*k),'rgba('+rgb+','+(.3*(1-k)).toFixed(3)+')')}
+  p.trickle(x,top,wide,length,rgb,.42);p.trickle(x-wide*.27,top,wide*.3,length*.62,rgb,.2);p.trickle(x+wide*.31,top,wide*.24,length*.8,rgb,.2)
 }
 export const servicePaints:Paint[]=[
   // A kitchen: one plain window with a square fan above it.
@@ -104,8 +104,8 @@ function fixtures(b:Batch,x:number,low:number,h:number,span:number,n:number){
   const zinc=0xa4a8a6,grey=0x8c8f88,w=Math.min(span*.8,2.6),hand=n&32?1:-1
   // Cables along the wall, sagging from clip to clip, with one that drops to a junction box.
   const cable=low+h*.8,drop=x+hand*w*.42
-  for(const [o,t] of [[0,.035],[.07,.022]] as const)b.box(x,cable+o,.03,span*.98,t,.03,0x3b3c3a,'iron')
-  b.box(drop,cable-.35,.03,.025,.7,.025,0x3b3c3a,'iron');b.box(drop,cable-.78,.05,.17,.22,.09,0xc5c6bf)
+  for(const [o,t] of [[0,.035],[.07,.022]] as const)b.box(x,cable+o,.05,span*.98,t,.03,0x3b3c3a,'iron')
+  b.box(drop,cable-.35,.05,.025,.7,.025,0x3b3c3a,'iron');b.box(drop,cable-.78,.07,.17,.22,.09,0xc5c6bf)
   switch((n>>>6)%5){
     case 0:{
       // Water meters, one a flat, in rows off a rising main.
@@ -133,8 +133,8 @@ function fixtures(b:Batch,x:number,low:number,h:number,span:number,n:number){
       // Bills, pasted over one another and torn off again.
       for(let i=0;i<7;i++){
         const q=mixed(n+i*71),u=x+((q&63)/63-.5)*w*.72,y=low+1.05+(q>>>6&31)/31*.85,tall=.26+(q>>>11&7)*.03
-        b.box(u,y,.012+i*.003,tall*.7,tall,.004,[0xe9e3d0,0xd9604a,0xf0cf58,0xe9e3d0,0xcfd9dc,0xf2eee2,0xe59aa0][i]!)
-        if(q&4096)b.box(u,y+tall*.28,.015+i*.003,tall*.52,tall*.12,.004,i%2?0x2e3b55:0xb02a20)
+        b.box(u,y,.038+i*.003,tall*.7,tall,.004,[0xe9e3d0,0xd9604a,0xf0cf58,0xe9e3d0,0xcfd9dc,0xf2eee2,0xe59aa0][i]!)
+        if(q&4096)b.box(u,y+tall*.28,.0415+i*.003,tall*.52,tall*.12,.002,i%2?0x2e3b55:0xb02a20)
       }
       break}
     default:{

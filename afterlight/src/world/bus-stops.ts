@@ -41,3 +41,12 @@ export function stopKerb(marker:Marker,roads:Iterable<Street>):StopKerb|undefine
   }
   return out
 }
+
+/** Lines run by Transmac (新福利); the rest are TCM's (澳巴). OpenStreetMap route relations, January 2027. */
+const tcm=new Set('1 10 101 10B 11 12 18 18A 18B 19 2 21A 22 23 27 28A 28B 29 2A 2AS 3 30 30X 35 3A 3AX 3X 50 50B 52 55 56 59 60 6A 6B 7 701X 701XS 71 71S 73 8 8A H1 H2 MT1 MT2 MT3 MT5 N1A N1B N2 N3 N5 N6'.split(' '))
+const transmac=new Set('102 103 15 16 16S 17 17S 1A 25 25AX 25B 25BS 26 26A 28C 32 32T 33 34 37 37T 39 4 5 51 51A 51B 5X 61 65 72 9 9A AP1 H3 MT4'.split(' '))
+export function operatorOf(line:string):'tcm'|'transmac'{
+  if(transmac.has(line))return 'transmac'
+  // An express or short working belongs to whoever runs the plain number, unless the map names it.
+  const plain=line.replace(/[A-Z]+$/,'');return line!==plain&&!tcm.has(line)&&transmac.has(plain)?'transmac':'tcm'
+}

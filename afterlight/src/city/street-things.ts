@@ -101,7 +101,12 @@ export function drawThing(p:Pen,t:Thing){
       }
       break
     case 'gas':
-      for(let i=0;i<4;i++){const u=-.42+i*.28,c=[0xb9bdb8,0xa8322a,0xb9bdb8,0x8d9a9d][(n>>>i)%4]!;pole(u,g+.56,0,.125,1.04,c);pole(u,g+1.11,0,.08,.09,c);pole(u,g+1.2,0,.03,.12,0xc49a3c)}
+      for(let i=0;i<4;i++){const u=-.42+i*.28,c=[0xb9bdb8,0xa8322a,0xb9bdb8,0x8d9a9d][(n>>>i)%4]!;pole(u,g+.5,0,.128,.9,c)
+        // Shoulders drawn in by steps, the collar round the valve, and a hose to the next one.
+        for(const [y,q] of [[.965,.122],[.995,.108],[1.02,.088],[1.042,.062]] as const)pole(u,g+y,0,q,.032,c)
+        pole(u,g+.1,0,.133,.05,0x5d615e);pole(u,g+.66,0,.1295,.16,0xe9e6da)
+        pole(u,g+1.08,0,.03,.07,0xb08a3a);box(u,g+1.12,-.03,.05,.04,.09,0xb08a3a);pole(u,g+1.15,0,.042,.018,0x8f2a22)
+        if(i<3)box(u+.14,g+1.1,-.075,.28,.018,.018,0x23262a)}
       box(0,g+.72,-.16,1.14,.035,.03,0x59625f);box(0,g+.03,0,1.18,.06,.36,0x77756c)
       break
     case 'units':

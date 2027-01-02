@@ -41,8 +41,24 @@ export class Painter{
     for(let j=0;j<up;j++)this.shade(0,j*h,1,j*h+1.2/cell,joint)
   }
   /** Rain marks running down from ledges, soot under slabs. */
+  /** A stain without an edge. */
+  cloud(x:number,y:number,w:number,h:number,rgb:string,dark:number){
+    const c=this.map;c.save();c.translate(this.x+x*cell,this.y+(1-y)*cell);c.scale(w*cell,h*cell)
+    const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${rgb},${dark.toFixed(3)})`);g.addColorStop(.55,`rgba(${rgb},${(dark*.55).toFixed(3)})`);g.addColorStop(1,`rgba(${rgb},0)`)
+    c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+  }
+  /** Water that ran down from `top`: dark where it began, soft at the sides, gone at the end. */
+  trickle(x:number,top:number,wide:number,long:number,rgb:string,dark:number){
+    const c=this.map,y0=this.y+(1-top)*cell,y1=Math.min(this.y+cell,y0+long*cell)
+    for(const [k,w] of [[.3,1],[.35,.62],[.35,.3]] as const){
+      const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,`rgba(${rgb},${(dark*k).toFixed(3)})`);g.addColorStop(.3,`rgba(${rgb},${(dark*k*.6).toFixed(3)})`);g.addColorStop(1,`rgba(${rgb},0)`)
+      const a=this.x+x*cell,h=w*wide*cell/2;c.fillStyle=g;c.beginPath();c.moveTo(a-h,y0);c.lineTo(a+h,y0);c.lineTo(a+h*.35,y1);c.lineTo(a-h*.35,y1);c.fill()
+    }
+  }
   weather(r:()=>number,much:number,under=.3){
-    for(let k=0;k<26*much;k++){const x=r(),t=r()<.6?under+r()*.03:1,len=.06+r()*.3*much;this.shade(x,Math.max(0,t-len),x+.004+r()*.02,t,'rgba(38,34,28,'+(.03+r()*.09)+')')}
+    // Damp and soot lie in soft clouds; only a few thin marks run down out of them.
+    for(let k=0;k<7*much;k++)this.cloud(r(),r(),.07+r()*.2,.04+r()*.13,r()<.28?'214,206,190':'46,42,35',.035+r()*.06)
+    for(let k=0;k<5*much;k++){const t=r()<.6?under+r()*.03:1;this.trickle(r(),t,.008+r()*.018,.08+r()*.22*Math.min(2,much),'38,34,28',.06+r()*.13)}
     this.shade(0,.93,1,1,'rgba(30,26,22,.12)');this.shade(0,0,1,.035,'rgba(255,255,255,.08)')
   }
   glass(l:number,b:number,r:number,t:number,tone:[number,number,number],n:()=>number,curtains=true){
