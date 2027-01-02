@@ -64,6 +64,7 @@ export function drawThing(p:Pen,t:Thing){
       break
     case 'bin':
       box(0,g+.5,0,.6,.92,.46,[0x2f7a4b,0x47555c,0x2c6f8f][n%3]!);box(0,g+1.03,0,.66,.12,.52,0x263034);box(0,g+.84,-.235,.36,.13,.02,0x15191b)
+      box(0,g+1.1,0,.56,.04,.42,0x303b40);box(0,g+1.125,0,.2,.02,.14,0x6f787a);box(0,g+.12,0,.62,.08,.48,0x2a3033);for(const u of [-.285,.285])box(u,g+.5,-.215,.04,.86,.04,0x2a3033);box(0,g+.755,-.24,.42,.025,.03,0x8b9396)
       box(0,g+.52,-.235,.26,.26,.012,0xe7ebe4);for(const u of [-.24,.24])box(u,g+.03,0,.06,.06,.36,0x22282a)
       break
     case 'mail':
@@ -85,8 +86,16 @@ export function drawThing(p:Pen,t:Thing){
     case 'bins':
       for(const [i,u] of [-.35,.35].entries()){
         const color=[0x2d6a43,0x3e4a4f,0x2f5f86,0x6b6f45][(n>>>i*2)%4]!,lean=(r(i)-.5)*.08
-        box(u,g+.5,lean,.56,.8,.56,color);box(u,g+.13,lean,.48,.1,.48,0x1d2223);box(u,g+.95,lean,.6,.09,.62,color);box(u,g+1.02,lean+.24,.5,.05,.07,0x22292a)
-        for(const e of [-.24,.24])box(u+e,g+.09,lean+.22,.05,.18,.18,0x15181a)
+        const k=(q:number)=>((color>>16&255)*q<<16)|((color>>8&255)*q<<8)|((color&255)*q|0),deep=k(.72)
+        // A tapered tub, ribbed in front, with grime where it is kicked and dragged.
+        box(u,g+.15,lean+.01,.44,.12,.46,0x23292a);box(u,g+.34,lean,.49,.28,.5,deep);box(u,g+.6,lean,.53,.26,.54,color);box(u,g+.8,lean,.56,.16,.57,color)
+        for(const e of [-.15,0,.15])box(u+e,g+.55,lean-.272,.035,.5,.02,deep)
+        box(u,g+.885,lean,.61,.045,.63,deep)
+        // The lid slopes to the front in steps; a raised panel, a lip to lift it by, and a hinge bar.
+        box(u,g+.925,lean-.01,.6,.04,.62,color);box(u,g+.95,lean+.07,.56,.035,.44,color);box(u,g+.972,lean+.12,.47,.022,.28,k(.86));box(u,g+.975,lean+.09,.3,.02,.05,deep)
+        box(u,g+.905,lean-.335,.26,.035,.05,deep);box(u,g+.955,lean+.315,.5,.035,.035,0x22292a);for(const e of [-.22,.22])box(u+e,g+.93,lean+.3,.04,.08,.07,0x22292a)
+        box(u+.02,g+.68,lean-.285,.2,.15,.008,0xdfe3d8);box(u+.02,g+.7,lean-.29,.1,.07,.006,0x2d6a43)
+        for(const e of [-.25,.25]){box(u+e,g+.1,lean+.22,.05,.2,.13,0x15181a);box(u+e,g+.1,lean+.22,.05,.13,.2,0x15181a);box(u+e*1.11,g+.1,lean+.22,.012,.07,.07,0x8b9092)}
       }
       if(n%3===0){p.leaf(X(.35,-.02),g+1.09,Z(.35,-.02),.24,.15,.2,0x23262a,1);p.leaf(X(-.62,-.2),g+.17,Z(-.62,-.2),.2,.19,.19,0x2c2f35,2)}
       break

@@ -23,7 +23,8 @@ function foldedPalm(){
   // ones read as a stack of flat shards on every frond that stands upright.
   for(let n=0;n<10;n++)for(const k of [-1,1]){
    const i=.3+n*.47,end=Math.min(5,i+.72)
-   f.quad(tip(i,0),tip(i+.27,0),tip(end+.06,k*1.16),tip(end-.02,k*1.16),[0x42592b,0x4e6932,0x5d7938,0x537332][(j+n)%4],k<0?.89:1.105)
+   const hex=[0x42592b,0x4e6932,0x5d7938,0x537332][(j+n)%4]!,gain=k<0?.89:1.105
+   f.tri(f.vertex(tip(i,0),hex,gain),f.vertex(tip(i+.4,0),hex,gain),f.vertex(tip(end,k*1.16),hex,gain))
   }
   for(const i of [0,2.5])f.quad(tip(i,-.09),tip(i,.09),tip(i+2.5,.09),tip(i+2.5,-.09),0x66703a,1)
   // The close mesh consumes three variations for each of its 16 leaflets.
