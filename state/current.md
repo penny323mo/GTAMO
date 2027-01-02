@@ -79,6 +79,8 @@
 
 > 第 111 版：全城單程街加路邊車位同可取用嘅停泊電單車、私家車、客貨車。第 34 次街景評審（第 110 版）75%，未達 80%。
 
+> 第 112 版：中距離樓宇保留露台、冷氣機、窗籠同晾衫。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

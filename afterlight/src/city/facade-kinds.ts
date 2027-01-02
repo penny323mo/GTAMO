@@ -259,7 +259,28 @@ export function kindRelief(k:Kind,f:Side,{bottom,rows,columns,span,step}:Grid,b:
   const runs:[number,number][]=[];for(let c=0;c<columns;c++)if(allGlass(k)||!inWell(f,c,columns,rows)){const last=runs.at(-1);if(last&&last[1]===c)last[1]=c+1;else runs.push([c,c+1])}
   if(k.band)for(let i=0;i<rows;i++)if(detail===0||i%2===0)for(const [a,z] of runs)b.box(((a+z)/2-columns/2)*span,bottom+i*step+.08,k.band/2,(z-a)*span,.2,k.band+.1,k.trim)
   if(k.rib)for(let i=0;i<=columns;i++)b.box((i-columns/2)*span,bottom+h/2,k.rib/2,k.rib>.2?.42:.12,h,k.rib+.05,k.trim)
-  if(detail===1){if(f.street)b.box(0,bottom+.12,.12,w,.24,.4,k.trim);return}
+  if(detail===1){
+    if(f.street)b.box(0,bottom+.12,.12,w,.24,.4,k.trim)
+    // Across a square a block without its clutter is a clean toy box. The same boxes,
+    // cages, balconies and washing stand where they do close by, in one or two pieces each.
+    for(let row=0;row<rows;row++){
+      const y=bottom+row*step
+      if(y+step<f.y||y>25)continue
+      for(let col=0;col<columns;col++){
+        if(!allGlass(k)&&inWell(f,col,columns,rows))continue
+        const n=sample(f.seed,row,col),x=(col-columns/2+(l+r)/2)*span,wy=y+(lo+t)/2*step,wh=(t-lo)*step,pick=(s:number)=>((n>>>s)%100)/100
+        if(f.street&&pick(3)<k.deck){
+          const wide=Math.min(3.2,span*.94)
+          b.box(x,y+.13,.34,wide,.165,.92,k.trim);b.box(x,y+.66,.76,wide-.1,.78,.05,k.rail);continue
+        }
+        if(k.sill)b.box(x,y+lo*step-.05,.12,part+.2,.09,.3,k.trim)
+        if(pick(9)<k.cage&&y<18)for(const q of [0,.47,.94])b.box(x,y+lo*step+q*wh,.28,part+.08,q===.47?.03:.045,.5,k.rail)
+        if(y<19&&pick(15)<k.ac*.55)b.box(Math.max(-w/2+.5,Math.min(w/2-.5,x+(n&1?1:-1)*part*.32)),y+Math.max(.32,lo*step-.36),.29,.79,.49,.42,0xd1cfc4)
+        if(k.ac>.5&&n%11===0&&y<20)for(let i=0;i<4;i++)b.box(x-part*.32+i*part*.2,y+lo*step-.12,.62,.3,.55,.03,[0xe9e6da,0x5d7fa3,0xc2574c,0xd8b24a,0x3f4a55][(n>>>i)%5]!)
+      }
+    }
+    return
+  }
   for(let row=0;row<rows;row++){
     const y=bottom+row*step
     if(y+step<f.y||y>25)continue
