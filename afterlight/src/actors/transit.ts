@@ -1,5 +1,5 @@
 import { alloy, amber, archStations, chrome, glass, lens, rail, rubber, shell, signs, stop, trim, type Assembly } from './chassis.ts'
-import type { Point } from './mesh.ts'
+import { Surface, type Point } from './mesh.ts'
 
 const ivory = 0xf0e6cb, brass = 0xe69435
 const portals = [-4.32,-3.31,-2.24,-1.15,-.053,1.041,2.132,3.226,4.249]
@@ -161,13 +161,36 @@ export function destinationStrokes(draw: (points: Point[]) => void) {
   }
 }
 
-export function transit(a: Assembly) {
+const strokes: Record<string, [number, number][][]> = {
+  0: [[[0,.15],[0,.85],[.2,1],[.8,1],[1,.85],[1,.15],[.8,0],[.2,0],[0,.15]]], 1: [[[.2,.8],[.55,1],[.55,0]],[[.2,0],[.9,0]]],
+  2: [[[0,.8],[.2,1],[.8,1],[1,.8],[1,.63],[0,0],[1,0]]], 3: [[[0,.9],[.2,1],[.8,1],[1,.85],[1,.65],[.8,.52],[.4,.52]],[[.8,.52],[1,.38],[1,.15],[.8,0],[.2,0],[0,.1]]],
+  4: [[[.75,0],[.75,1],[0,.3],[1,.3]]], 5: [[[1,1],[0,1],[0,.55],[.75,.6],[1,.45],[1,.15],[.8,0],[.2,0],[0,.1]]],
+  6: [[[.95,.9],[.75,1],[.2,1],[0,.8],[0,.15],[.2,0],[.8,0],[1,.15],[1,.4],[.8,.55],[0,.5]]], 7: [[[0,1],[1,1],[.35,0]]],
+  8: [[[.2,.53],[0,.7],[0,.87],[.2,1],[.8,1],[1,.87],[1,.7],[.8,.53],[.2,.53],[0,.37],[0,.13],[.2,0],[.8,0],[1,.13],[1,.37],[.8,.53]]],
+  9: [[[1,.5],[.2,.45],[0,.6],[0,.85],[.2,1],[.8,1],[1,.85],[1,.2],[.8,0],[.2,0],[.05,.1]]],
+  A: [[[0,0],[0,.7],[.3,1],[.7,1],[1,.7],[1,0]],[[0,.48],[1,.48]]], X: [[[0,0],[1,1]],[[0,1],[1,0]]], N: [[[0,0],[0,1],[1,0],[1,1]]],
+  B: [[[0,0],[0,1],[.75,1],[1,.85],[1,.67],[.75,.53],[0,.53]],[[.75,.53],[1,.38],[1,.15],[.75,0],[0,0]]], H: [[[0,0],[0,1]],[[1,0],[1,1]],[[0,.5],[1,.5]]],
+  M: [[[0,0],[0,1],[.5,.45],[1,1],[1,0]]], T: [[[0,1],[1,1]],[[.5,1],[.5,0]]], P: [[[0,0],[0,1],[.8,1],[1,.85],[1,.65],[.8,.5],[0,.5]]],
+  S: [[[1,.88],[.8,1],[.2,1],[0,.85],[0,.66],[.2,.53],[.8,.5],[1,.36],[1,.14],[.8,0],[.2,0],[0,.12]]], E: [[[1,1],[0,1],[0,0],[1,0]],[[0,.52],[.8,.52]]]
+}
+/** The number of the line in lights over the windscreen, and small on the back. */
+export function lineNumber(route: string) {
+  const g = new Surface(), list = [...route].filter(c => strokes[c]).slice(0,5), pitch = .31
+  for (const [i,c] of list.entries()) for (const s of strokes[c]!) {
+    const x = (i - list.length/2)*pitch + .05
+    rail(g,0xffb942,s.map(([u,v]): Point => [x+u*.21,2.45+v*.235,4.515]),.018,5)
+  }
+  g.bind(0)
+  return g.geometry()
+}
+
+export function transit(a: Assembly, blank = false) {
   const { body:g } = a
   for (const s of signs) sidePanels(a,s)
   interior(a)
   door(a)
   ends(a)
-  destinationStrokes(points=>rail(a.lamps,0xffb942,points,.016,5))
+  if (!blank) destinationStrokes(points=>rail(a.lamps,0xffb942,points,.016,5))
   shell(g,ivory,[0,2.774,-.016],[2.375,.279,9.021],.124)
   shell(g,chrome,[0,2.971,-1.074],[1.694,.193,3.925],.088)
   for (let i=0;i<11;i++) shell(g,alloy,[0,3.07,-2.565+i*.274],[1.463,.027,.076],.01)

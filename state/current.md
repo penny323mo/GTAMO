@@ -67,6 +67,8 @@
 > 第 104 版：第三單任務「收車」；除去壓暗畫面嘅介面層；公共建築牆面變清晰。評審 29 為 74%。
 > 第 105 版：短行人路有人企；牆身水痕、高樓凹位同避火層；修正冷氣喉同棚頂影。評審 30 為 74%。
 
+> 第 106 版：新馬路兩邊四個巴士站有真站牌、真路線號碼同大批候車人群，巴士會埋站上落客；全城其他真站一樣有站牌同人，按路線數量多少。窄街同唔直嘅行人路都有人。未經真人試玩。
+
 更新於 2027-01-01。方案 B 重建進行中，分支 `claude/rebuild-core`。
 
 - 規格：[SDD](../docs/rebuild/SDD.md)、[總計劃](../docs/rebuild/MASTER_PLAN.md)、[驗收矩陣](../docs/rebuild/ACCEPTANCE.md)、[缺陷總表](../docs/rebuild/DEFECTS.md)、[技術債](../docs/rebuild/TECH_DEBT.md)、[技術決策](../docs/rebuild/DECISIONS.md)、[動作素材登記](../docs/rebuild/motion-ledger.json)

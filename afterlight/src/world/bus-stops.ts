@@ -1,9 +1,12 @@
 import {projectToSegment,type Marker,type Point,type Road} from './types.ts'
+import {arcaded} from './arcades.ts'
 import {stopRoutes} from './stop-routes.ts'
 
 /** The kerb beside a bus stop. u is the way the bus goes, n leads from the kerb
  * onto the pavement. Traffic keeps left, so the stop is on the left of it. */
-export type StopKerb={id:number;marker:Marker;routes:readonly string[];x:number;z:number;ux:number;uz:number;nx:number;nz:number}
+export type StopKerb={id:number;marker:Marker;routes:readonly string[];x:number;z:number;ux:number;uz:number;nx:number;nz:number;
+  /** The houses stand on pillars over the pavement. */
+  covered:boolean}
 const closed=new Set(['motorway','motorway_link','service','construction','proposed','steps','footway','pedestrian','path'])
 /** Streets whose stops have a crowd at any time of the day: the four along San Ma Lo. */
 const crowded=new Set([2165427716,2165427720,2165428560,3018060287])
@@ -16,7 +19,7 @@ export function waiting(id:number){
   const lines=routesOf(id).length
   return crowded.has(id)?Math.min(22,14+Math.round(lines*.7)):Math.min(11,2+Math.round(lines*.6))
 }
-type Street=Pick<Road,'points'|'width'|'kind'|'layer'|'bridge'|'tunnel'|'oneway'>
+type Street=Pick<Road,'points'|'width'|'kind'|'layer'|'bridge'|'tunnel'|'oneway'>&{zh?:string}
 export function stopKerb(marker:Marker,roads:Iterable<Street>):StopKerb|undefined{
   const [x,z]=marker.p
   if(handMade(marker.p))return
@@ -33,7 +36,7 @@ export function stopKerb(marker:Marker,roads:Iterable<Street>):StopKerb|undefine
       const left=(x-p.x)*uz-(z-p.z)*ux,hand=left<-.05?-1:1
       const nx=uz*hand,nz=-ux*hand
       if(!r.oneway&&hand<0){ux=-ux;uz=-uz}
-      best=d;out={id:marker.id,marker,routes:routesOf(marker.id),x:p.x+nx*r.width/2,z:p.z+nz*r.width/2,ux,uz,nx,nz}
+      best=d;out={id:marker.id,marker,routes:routesOf(marker.id),x:p.x+nx*r.width/2,z:p.z+nz*r.width/2,ux,uz,nx,nz,covered:arcaded.has(r.zh??'')}
     }
   }
   return out

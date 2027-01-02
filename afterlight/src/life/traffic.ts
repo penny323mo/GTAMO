@@ -1,6 +1,6 @@
 import {isCanopy} from '../world/open-roofs.ts'
 import {arcadeFloor} from '../world/arcade-floor.ts'
-import {stopKerb,waiting} from '../world/bus-stops.ts'
+import {routesOf,stopKerb,waiting,type StopKerb} from '../world/bus-stops.ts'
 import {drain} from '../world/steps.ts'
 import {unlike} from '../actors/cast.ts'
 import {separation} from '../sim/parking-impact.ts'
@@ -179,7 +179,7 @@ export interface TrafficSignal {
   x:number; y:number; z:number; yaw:number; state:'green'|'amber'|'red'; walk:boolean
 }
 export interface ShuttleStop {
-  id:number; source:'scenario'; x:number; y:number; z:number; yaw:number; at:number
+  id:number; source:'scenario'|'osm'; x:number; y:number; z:number; yaw:number; at:number
 }
 type Control={at:number; signal:TrafficSignal; margin?:number}
 const modulo=(value:number,size:number)=>((value%size)+size)%size
@@ -293,6 +293,13 @@ export class TrafficCar implements Pose {
   private past=0
   private next=0
   private dwell=0
+  private stay=4.6
+  /** The real stop just served, so as not to call there twice. */
+  private served=0
+  /** The line a town bus is on. */
+  lineNo?:string
+  /** How many have got on at this stop. */
+  riders=0
   private clear=Infinity
   private reason:Halt|null=null
   private amber=new Map<number,boolean>()
@@ -555,13 +562,13 @@ export class TrafficCar implements Pose {
     if(this.pickup&&this.stoppedFor==='hail'&&this.speed===0)return
     if(this.dwell>0) {
       this.dwell=Math.max(0,this.dwell-dt)
-      this.door=Math.min(1,this.dwell/.78,(4.6-this.dwell)/.78)
+      this.door=Math.min(1,this.dwell/.78,(this.stay-this.dwell)/.78)
       if(!this.dwell){this.stopId=null;this.stoppedFor=null}
       return
     }
     this.clear=Infinity;this.reason=null;this.blocker=undefined
     const body=dimensions[this.kind]
-    const arrival=this.kind==='bus'?this.lane.stops[this.next]:undefined
+    const arrival=this.kind!=='bus'?undefined:this.lane.loop?this.lane.stops[this.next]:this.lane.stops.find(t=>t.id!==this.served&&t.at>this.offset-.05)
     if(arrival)this.stop(this.ahead(arrival.at),'stop')
     if(this.parkedGap<Infinity)this.stop(this.parkedGap,'vehicle')
     if(this.junctionGap<Infinity)this.stop(this.junctionGap,'junction')
@@ -645,9 +652,10 @@ export class TrafficCar implements Pose {
       this.speed=0
       this.stoppedFor=this.reason
       if(this.reason==='stop' && arrival) {
-        this.dwell=4.6
-        this.stopId=arrival.id
-        this.next=(this.next+1)%this.lane.stops.length
+        this.dwell=this.stay=this.lane.loop?4.6:9.5
+        this.stopId=arrival.id;this.riders=0
+        if(this.lane.loop)this.next=(this.next+1)%this.lane.stops.length
+        else this.served=arrival.id
       }
     }
     this.offset+=moved;this.distance+=moved
@@ -676,7 +684,7 @@ export type WalkPlan={
   /** Too short and cut off to walk up and down: people only stand about there. */
   still?:boolean
   /** People waiting for the bus: how many, and the side of the line the pavement is on. */
-  halt?:{count:number;inward:number}
+  halt?:{stop:number;count:number;inward:number}
   /** A few steps between two footways, with where each end of them leads. */
   bridge?:{back:Footing;on:Footing}
 }
@@ -1083,6 +1091,8 @@ export class Resident implements Pose {
   /** Where this footway carries on. Set where the town is peopled in earnest;
    * without it everybody turns back at the end of their own stretch. */
   onward?:(plan:WalkPlan,direction:number,paired:boolean,habit:number)=>Way|undefined
+  /** The footway that runs past this person. */
+  pathHere?:(at:Position)=>WalkPlan|undefined
   /** Take the next stretch of pavement. False at a dead end. */
   private follow(){
     const r=this.plan,end=this.direction>0
@@ -1145,9 +1155,48 @@ export class Resident implements Pose {
   alarm(from:Position,seconds:number){
     if(this.plan.kind==='platform'){this.dread={x:from.x,z:from.z};this.fear=Math.max(this.fear,seconds);this.shy=18;return}
     if(this.plan.kind!=='walk')return
+    // Somebody at a bus stop leaves from where they are, not from the pole.
+    if(this.plan.halt){
+      const r=this.plan
+      const beside=this.pathHere?.(this)
+      this.plan=beside??{...r,halt:undefined,x:this.x-r.ux*4,z:this.z-r.uz*4,length:8}
+      const q=this.plan,dx=this.x-q.x,dz=this.z-q.z
+      this.progress=dx*q.ux+dz*q.uz;this.drift=dx*q.uz-dz*q.ux;this.home=clamp(this.drift,q.min,q.max);this.ride=undefined;this.visible=true
+    }
     const away=(this.x-from.x)*this.plan.ux+(this.z-from.z)*this.plan.uz
     if(Math.abs(away)>.05)this.direction=away>0?1:-1
     this.fear=Math.max(this.fear,seconds);this.perch=undefined
+  }
+  private ride?:{phase:'on'|'aboard'|'off';left:number}
+  /** From the kerb into the bus at its door. Whoever gets off next walks back to
+   * the same place, so that the crowd does not wear away. False while only waiting. */
+  private catchBus(dt:number,cars:readonly TrafficCar[],player:RoadUser,parked:readonly ParkedVehicle[]){
+    const halt=this.plan.halt
+    if(!halt||!this.perch)return false
+    const bus=cars.find(c=>c.kind==='bus'&&c.stopId===halt.stop&&c.door>.75)
+    const door=bus&&{x:bus.x+Math.sin(bus.yaw)*3.74+Math.cos(bus.yaw)*1.3,z:bus.z+Math.cos(bus.yaw)*3.74-Math.sin(bus.yaw)*1.3}
+    if(!this.ride){
+      if(!bus||!door||bus.riders>4||Math.abs(this.perch.side)>1.7||Math.hypot(door.x-this.x,door.z-this.z)>4.6)return false
+      bus.riders++;this.ride={phase:'on',left:0}
+    }
+    const r=this.ride
+    if(r.phase==='aboard'){
+      r.left-=dt
+      if(r.left>0||!door)return true
+      this.variant=(this.variant+3)%8
+      this.x=door.x;this.z=door.z;this.visible=true;r.phase='off'
+      return true
+    }
+    if(r.phase==='on'&&!door)r.phase='off'
+    const p=this.plan,to=r.phase==='on'?door!:{x:p.x+p.ux*this.perch.along+this.perch.side*p.uz,z:p.z+p.uz*this.perch.along-this.perch.side*p.ux}
+    const dx=to.x-this.x,dz=to.z-this.z,left=Math.hypot(dx,dz),step=Math.min(1,1.35*dt/Math.max(left,.001))
+    this.activity=r.phase==='on'?'board':'walk'
+    if(vehicleAcross(parked,player,this.x,this.y,this.z,dx*step,dz*step))return true
+    this.x+=dx*step;this.z+=dz*step
+    if(step<1)return true
+    if(r.phase==='on'){bus!.boardings++;this.visible=false;r.phase='aboard';r.left=1.1}
+    else this.ride=undefined
+    return true
   }
   /** What somebody at a bus stop is running from, and which way. */
   private dread?:Position
@@ -1478,6 +1527,7 @@ export class Resident implements Pose {
     if(this.plan.kind==='platform'){this.gazing-=dt;this.platform(dt,cars,player,parked)}
     else if(this.plan.kind==='cross')this.cross(dt,cars,player,time,parked)
     else if(this.gazing>0&&this.fear<=0)this.gazing-=dt
+    else if(this.catchBus(dt,cars,player,parked))this.gazing=0
     else if(this.perch){this.gazing=0;this.activity='stand';this.place()}
     else{this.gazing=0;this.walk(dt,player,neighbours,parked)}
     const dx=this.x-x,dz=this.z-z
@@ -1945,9 +1995,11 @@ export class Traffic {
       const gap=Math.hypot(line.x+line.ux*line.length/2-this.focus.x,line.z+line.uz*line.length/2-this.focus.z)
       if(gap<178)choices.push({...line,kind:'walk',score:gap,id:hash(Math.round(line.x*4),Math.round(line.z*4)+1)})
     }
+    this.halts=[]
     if(this.room.standing)for(const q of d.stops??[]){
-      const gap=Math.hypot(q.p[0]-this.focus.x,q.p[1]-this.focus.z),k=gap<178?stopKerb(q,d.roads):undefined
-      if(k)choices.push({kind:'walk',still:true,halt:{count:waiting(q.id),inward:Math.sign(k.nx*k.uz-k.nz*k.ux)||1},x:k.x,z:k.z,ux:k.ux,uz:k.uz,length:3,min:-.2,max:.2,score:gap,id:hash(q.id,61)})
+      const gap=Math.hypot(q.p[0]-this.focus.x,q.p[1]-this.focus.z),k=gap<215?stopKerb(q,d.roads):undefined
+      if(k)this.halts.push(k)
+      if(k&&gap<178)choices.push({kind:'walk',still:true,halt:{stop:q.id,count:waiting(q.id),inward:Math.sign(k.nx*k.uz-k.nz*k.ux)||1},x:k.x,z:k.z,ux:k.ux,uz:k.uz,length:3,min:-.2,max:.2,score:gap,id:hash(q.id,61)})
     }
     // Prefer an existing nearby trajectory when a camera tile is refreshed.
     for(const candidate of choices) {
@@ -2001,7 +2053,7 @@ export class Traffic {
     if(this.settled&&this.time-this.arrived<4)this.settled=false
     if(this.room.people>20)this.gather(previous.size===0)
     this.people.push(...this.actors.filter(p=>p.visible))
-    if(this.room.people>20)for(const p of this.residents){p.onward=this.onward;p.open=this.pavement}
+    if(this.room.people>20)for(const p of this.residents){p.onward=this.onward;p.pathHere=this.pathHere;p.open=this.pavement}
   }
   /** Whether a body of this shape can stand here, asked of the buildings. */
   openAt?:(x:number,y:number,z:number)=>boolean
@@ -2128,6 +2180,15 @@ export class Traffic {
   private passable?:(x:number,z:number)=>boolean
   /** The next stretch of pavement from one end of another: straight on, round
    * the corner, or nothing where the way is not clear. */
+  private pathHere=({x,z}:Position)=>{
+    let best:WalkPlan|undefined,gap=3.4
+    for(const p of this.footways){
+      if(p.still||p.length<12)continue
+      const along=(x-p.x)*p.ux+(z-p.z)*p.uz,off=Math.abs((x-p.x)*p.uz-(z-p.z)*p.ux)
+      if(along>0&&along<p.length&&off<gap){gap=off;best=p}
+    }
+    return best
+  }
   private onward=(r:WalkPlan,direction:number,paired:boolean,habit:number)=>{
     const at=direction>0?r.length:0,x=r.x+r.ux*at,z=r.z+r.uz*at,ways:Way[]=[]
     for(const plan of this.footways){
@@ -2233,7 +2294,7 @@ export class Traffic {
         if(d<(fresh?1.4:this.inSight&&!this.inSight(x,z)?18:46)||this.residents.some(p=>Math.hypot(p.x-x,p.z-z)<.5))continue
         if(!spare())return
         const who=new Resident(plan,hash(plan.id,700+ ++this.gathered),0)
-        who.onward=this.onward;who.open=this.pavement;who.settle(post);this.distinct(who)
+        who.onward=this.onward;who.pathHere=this.pathHere;who.open=this.pavement;who.settle(post);this.distinct(who)
         this.residents.push(who);this.people.push(who);count.set(plan.id,(count.get(plan.id)??0)+1);left--
       }
     }
@@ -2367,6 +2428,33 @@ export class Traffic {
     return line
   }
   /** Junction rules follow the street, so any driver on it obeys them. */
+  /** The real bus stops of this neighbourhood. */
+  private halts:StopKerb[]=[]
+  /** Where a bus on this lane pulls up, its door a step short of the pole. */
+  private calls(lane:Lane){
+    const out:ShuttleStop[]=[]
+    for(const k of this.halts){
+      let at=-1,best=Infinity
+      for(const p of lane.samples){
+        if(Math.sin(p.yaw)*k.ux+Math.cos(p.yaw)*k.uz<.9)continue
+        const dx=k.x-p.x,dz=k.z-p.z,d=Math.hypot(dx,dz)
+        // The pavement has to be on the left, where the doors are.
+        if(d<Math.min(best,p.edge.road.width/2+1)&&dx*k.nx+dz*k.nz>0&&Math.cos(p.yaw)*k.nx-Math.sin(p.yaw)*k.nz>0){best=d;at=p.s}
+      }
+      if(at>10)out.push({id:k.id,source:'osm',x:k.x,y:0,z:k.z,yaw:Math.atan2(k.ux,k.uz),at:at-5})
+    }
+    return out.sort((a,b)=>a.at-b.at)
+  }
+  /** Buses run where people are waiting for them: a driver whose way passes a stop is at the wheel of one. */
+  private enlist(car:TrafficCar){
+    const most=Math.min(3,this.halts.length)
+    if(!this.room.standing||car.lane.box||car.lane.cidade||this.cars.filter(c=>c.kind==='bus'&&!c.lane.loop).length>=most)return
+    const stops=this.calls(car.lane),first=stops.find(s=>s.at>car.offset+14)
+    if(!first||car.lane.samples.some(p=>p.s>car.offset-8&&p.s<first.at+30&&(p.edge.road.width<5.5||p.edge.road.kind==='service')))return
+    const all=routesOf(first.id).filter(r=>!r.startsWith('N')),fresh=all.filter(r=>!this.cars.some(c=>c.lineNo===r)),lines=fresh.length?fresh:all
+    car.lineNo=lines[car.id%Math.max(1,lines.length)]??'3'
+    car.kind='bus';car.lane.stops.push(...stops)
+  }
   private prepare(lane:Lane){
     configureLane(lane,this.district!,false,this.sun&&this.sunLight)
     lane.box=undefined
@@ -2387,6 +2475,7 @@ export class Traffic {
     this.prepare(path)
     // The nearest segment may straddle the node where the street changes.
     if(!path.adopt(car,true))return false
+    if(car.kind==='bus')path.stops.push(...this.calls(path))
     if(!lane.journey)car.slot=20_000_000_000+hash(car.id,++this.arrivals)
     return true
   }
@@ -2397,7 +2486,7 @@ export class Traffic {
     for(const car of [...this.cars]){
       if(car.free)continue
       if(!car.lane.loop&&car.lane.metres-car.offset<routeAhead*.4)changed=this.extend(car)||changed
-      if(car.kind==='bus'||car.lane.loop||car.pickup||Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<(this.crowded&&this.inSight?86:leaving))continue
+      if(car.kind==='bus'&&(!car.lane.journey||car.door)||car.lane.loop||car.pickup||Math.hypot(car.x-this.focus.x,car.z-this.focus.z)<(this.crowded&&this.inSight?86:leaving))continue
       const stuck=car.speed<.1&&car.stoppedFor==='end'
       const away=(car.x-this.focus.x)*Math.sin(car.yaw)+(car.z-this.focus.z)*Math.cos(car.yaw)>0
       // Past the next corner and driving off, it is of no more use to a busy street.
@@ -2440,6 +2529,7 @@ export class Traffic {
       const car=new TrafficCar(id,c.road.width<4.5||id%4===0?'bike':'car',lane,s)
       lane.journey=true;this.prepare(lane);this.extend(car,true)
       if(!car.canContinue)continue
+      this.enlist(car)
       this.cars.push(car);count++
     }
   }
@@ -2501,6 +2591,7 @@ export class Traffic {
       if(best<(this.crowded?16:50))break
     }
     if(!spare)return false
+    this.enlist(spare)
     spare.speed=spare.limit*.8
     this.cars.push(spare)
     return true

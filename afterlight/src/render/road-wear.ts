@@ -175,7 +175,17 @@ function paint(){
   const speckle=(w:number,h:number,n:number)=>{for(let i=0;i<n;i++){const v=r()<.5?20:150;c.fillStyle=`rgba(${v},${v},${v},${.1+r()*.2})`;c.fillRect(6+r()*(w-12),6+r()*(h-12),1.5,1.5)}}
   for(const [name,fill] of [['patch0','rgba(44,44,46,.34)'],['patch1','rgba(60,59,58,.38)'],['patch2','rgba(146,142,134,.42)']] as const)area(name,(w,h)=>{
     c.fillStyle=fill;c.beginPath();c.moveTo(7,8);for(let y=8;y<h-8;y+=16)c.lineTo(7+r()*1.6,y);c.lineTo(8,h-7);for(let x=8;x<w-8;x+=16)c.lineTo(x,h-8+r()*1.6);c.lineTo(w-7,h-8);for(let y=h-8;y>8;y-=16)c.lineTo(w-8+r()*1.6,y);c.closePath();c.fill()
-    c.strokeStyle='rgba(12,12,12,.7)';c.lineWidth=3;c.stroke();speckle(w,h,500)
+    // The saw cut round it: sealed in places, worn away in others, never one even line.
+    for(const [x0,y0,x1,y1] of [[8,8,8,h-8],[w-8,8,w-8,h-8],[8,8,w-8,8],[8,h-8,w-8,h-8]] as const){
+      const n=Math.round(Math.hypot(x1-x0,y1-y0)/13)
+      for(let i=0;i<n;i++){
+        const a=i/n,b=(i+1.15)/n,q=r();if(q<.16)continue
+        c.strokeStyle=`rgba(20,19,18,${(.1+q*.34).toFixed(2)})`;c.lineWidth=1.2+r()*2;c.beginPath()
+        c.moveTo(x0+(x1-x0)*a,y0+(y1-y0)*a);c.lineTo(x0+(x1-x0)*Math.min(1,b),y0+(y1-y0)*Math.min(1,b));c.stroke()
+      }
+    }
+    for(let i=0;i<9;i++)blot(w*(.25+r()*.5),h*(.2+r()*.6),14+r()*26,i%2?'26,25,24':'150,146,138',.05+r()*.07)
+    speckle(w,h,500)
   })
   for(const name of ['crack0','crack1'] as const)area(name,(w,h)=>{
     const run=(x:number,y:number,dx:number,n:number,width:number)=>{

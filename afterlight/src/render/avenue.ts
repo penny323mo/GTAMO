@@ -18,9 +18,8 @@ import {lawnBeds} from '../city/lawn-beds.ts'
 import {leafClumps} from '../roma/plaza-green.ts'
 import {Tufts} from './tufts.ts'
 import {RoadWear,atKerb,busBays,busStopMarks,clearOf,jointMarks,laneArrows,roadMarks,type Mark} from './road-wear.ts'
-import {arcadeFloor} from '../world/arcade-floor.ts'
 import {busStops} from '../city/bus-stops.ts'
-import {stopKerb} from '../world/bus-stops.ts'
+import {stopKerb,type StopKerb} from '../world/bus-stops.ts'
 import {createCidadeRefuge} from '../roma/cidade-refuge.ts'
 import {scienceSquare} from '../roma/science-square.ts'
 import {createFrancisco} from '../roma/francisco-viaduct.ts'
@@ -343,8 +342,14 @@ export class Avenue extends Group {
     this.lamps.push(...this.dressing.lamps)
     this.obstacles.push(...this.dressing.obstacles)
     // The poles of the bus stops, by the kerb; under an arcade they stand between its pillars.
-    const halts=materials.pavers?d.stops.filter(q=>Math.hypot(q.p[0]-view.x,q.p[1]-view.z)<=190).map(q=>stopKerb(q,d.roads)).filter(k=>k!==undefined)
-      .filter(k=>{const x=k.x+k.nx*.4,z=k.z+k.nz*.4;return arcadeFloor(x,z,true)!==undefined||!this.housed(x,z,0)})
+    const halts=materials.pavers?this.halts.flatMap(k=>{
+        // A step along where a pillar or the corner of a house is in the way.
+        for(const [s,t] of [0,-1,1,-2,2,-3,3,-4,4].flatMap(s=>[[s,0],[s,.5],[s,1]] as const)){
+          const q={...k,x:k.x+k.ux*s+k.nx*t,z:k.z+k.uz*s+k.nz*t},x=q.x+k.nx*.4,z=q.z+k.nz*.4
+          if((k.covered||!this.housed(x,z,0))&&!this.obstacles.some(o=>Math.abs((x-o.x)*Math.cos(o.yaw??0)-(z-o.z)*Math.sin(o.yaw??0))<o.width/2+.2&&Math.abs((x-o.x)*Math.sin(o.yaw??0)+(z-o.z)*Math.cos(o.yaw??0))<o.depth/2+.2))return [q]
+        }
+        return []
+      })
       .sort((a,b)=>Math.hypot(a.x-view.x,a.z-view.z)-Math.hypot(b.x-view.x,b.z-view.z)):[]
     if(halts.length){const made=yield* busStops(halts);this.add(made.group);this.obstacles.push(...made.solids)}
     this.sellers=this.dressing.laid.filter(t=>t.kind==='stall')
@@ -364,6 +369,15 @@ export class Avenue extends Group {
   private blades?:Tufts
   private houses?:{x0:number;x1:number;z0:number;z1:number;points:readonly Point[]}[]
   /** Whether a point lies in a house or within so many metres of its walls. */
+  private stopKerbs?:StopKerb[]
+  private get halts(){
+    const {district:d,x,z}=this.view
+    return this.stopKerbs??=(d.stops??[]).filter(q=>Math.hypot(q.p[0]-x,q.p[1]-z)<=190).map(q=>stopKerb(q,d.roads)).filter(k=>k!==undefined)
+  }
+  /** The kerb a bus pulls up to is kept free of railings, bins and the like. */
+  private boarding(x:number,z:number){
+    return this.halts.some(k=>{const dx=x-k.x,dz=z-k.z,s=dx*k.ux+dz*k.uz;return s>-9.5&&s<2.2&&Math.abs(dx*k.nx+dz*k.nz-.5)<1.2})
+  }
   private housed(x:number,z:number,room:number){
     this.houses??=this.view.district.buildings.filter(b=>(b.base??0)<3).map(({points})=>{const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);return {x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs),points}})
     return this.houses.some(h=>{
@@ -546,7 +560,7 @@ export class Avenue extends Group {
       if(this.dressed && !r.bridge && !r.tunnel && !carvalhoArm(r) && !['service','footway','motorway','motorway_link','trunk_link'].includes(r.kind)){
         for(const side of [-1,1])kerbPattern(start+1.5,end-1.5,r.id+i*17+side,[start>0,end<len],(along,setback,kind,seed)=>{
           const [x,z]=at(along,side*(edge+setback))
-          if(range(x,z)<40&&clearMedian(x,z)&&!this.housed(x,z,.3))this.dressing.thing({kind,x,z,yaw:side>0?yaw:yaw+Math.PI,seed})
+          if(range(x,z)<40&&clearMedian(x,z)&&!this.housed(x,z,.3)&&!this.boarding(x,z))this.dressing.thing({kind,x,z,yaw:side>0?yaw:yaw+Math.PI,seed})
         })
       }
       travelled+=len

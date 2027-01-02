@@ -34,7 +34,8 @@ import type {VehicleSupport} from '../sim/vehicle-support.ts'
 import type { Physics,Obstacle } from '../sim/physics.ts'
 import {separation} from '../sim/parking-impact.ts'
 import { Wayfinding } from './wayfinding.ts'
-import { Frustum, Group, Matrix4, Sphere, type Camera, type Material, type Object3D } from 'three'
+import { lineNumber } from '../actors/transit.ts'
+import { Frustum, Group, Matrix4, Mesh, MeshBasicMaterial, Sphere, type BufferGeometry, type Camera, type Material, type Object3D } from 'three'
 import { createPerson,createVehicle } from '../actors/index.ts'
 import {keepIdleVehicles} from '../actors/vehicle.ts'
 import type { District,Edge,Position } from '../world/types.ts'
@@ -56,6 +57,10 @@ const paint={
   bike:[0xf3ca72,0x245c7f,0xbe493b,0x95b3a4],
   bus:[0x287e78]
 }
+/** The two companies of the town: one in blue, one in green. */
+const cityBuses=[0x2266a8,0x3f8f3a]
+/** Lit numbers by line, shared by all buses and kept: there are only so many lines. */
+const lines=new Map<string,BufferGeometry>(),lit=new MeshBasicMaterial({vertexColors:true,toneMapped:false})
 const shortHair=[4,2]
 /** Which of the cast is at the wheel. A bun or long hair would come through a helmet. */
 export const driverLook=(c:{id:number;kind:string})=>c.kind==='bike'?shortHair[Math.abs(c.id)%3%2]!:(c.id%8+3)%8
@@ -545,7 +550,13 @@ export class StreetLife {
       return model
     }
     const palette=paint[c.kind],[colour,style]=c.kind==='car'&&this.localCars?localCars[c.id%localCars.length]:[palette[c.id%palette.length],'saloon' as const]
-    const model=createVehicle(c.kind,colour,style)
+    const line=c.kind==='bus'?c.lineNo:undefined
+    const model=createVehicle(c.kind,line?cityBuses[c.id%cityBuses.length]:colour,style,!!line)
+    if(line){
+      let shape=lines.get(line)
+      if(!shape)lines.set(line,shape=lineNumber(line))
+      const number=new Mesh(shape,lit);number.name='Line number';model.root.add(number)
+    }
     Object.assign(model.root.userData,{role:'traffic-vehicle',id:c.id})
     return model
   }

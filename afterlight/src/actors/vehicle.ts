@@ -33,7 +33,7 @@ function buildVehicle(kind: VehicleKind, rig: Chassis, paint: number, style: Car
   wheelGeometry(parts)
   if (kind === 'car') saloon(parts)
   if (kind === 'bike') motorcycle(parts)
-  if (kind === 'bus') transit(parts)
+  if (kind === 'bus') transit(parts, blank)
   const body = parts.body.geometry()
   const windows = parts.windows.geometry()
   const lamps = parts.lamps.geometry()
