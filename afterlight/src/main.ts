@@ -97,6 +97,7 @@ import {stations} from './world/stations.ts'
 import {along} from './world/circuit.ts'
 import {quickenGeometry} from './render/quick-geometry.ts'
 import {serviceBay} from './life/garage.ts'
+import {KerbPool} from './life/kerb-pool.ts'
 import {Stream,type MapData,type View} from './world/stream.ts'
 import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
 import {type Point} from './world/types.ts'
@@ -376,6 +377,11 @@ class Game {
         }
         this.play.fleet=new StreetFleet(this.physics,this.player,hero.root,view.scene,this.cars,this.waterfront.roma.parked,refresh)
         this.play.fleet.animateBays=true
+        this.kerbs=new KerbPool(this.waterfront.roma.parked)
+        this.kerbs.onReturn=seed=>this.life!.parkCurb(seed)
+        this.kerbs.clear=b=>this.life!.bayFree(b)
+        const standing=this.waterfront.roma.parked.colliders
+        this.life.besideParked=(x,z)=>standing.some(c=>c.height!==0&&Math.abs(c.x-x)<9&&Math.abs(c.z-z)<9)
         this.play.fleet.narrowDoor=.4
         this.play.fleet.depot=new DepotFleet(this.waterfront.yards.buses,this.physics,refresh,this.support)
         this.play.fleet.onParking=(seed,motor)=>this.life!.parkCurb(seed,motor)
@@ -614,10 +620,21 @@ class Game {
     this.paused=true
     this.stream.focus(...stop.point,true)
   }
+  private kerbs?:KerbPool
+  private readonly kerbAt={x:Infinity,z:Infinity}
+  /** Where the player was last set down, until the streets there are built. */
+  private readonly landed={x:Infinity,z:Infinity}
   enterDistrict(v:View,prepared?:Zone){
     if(this.zone?.retain(v))this.physics.unready()
     else{
       const next=prepared??new Zone(v,this.kernel,this.materials,!lab,this.data.resident,this.waterfront)
+      // Parked vehicles take their places before the walls of the district are set.
+      if(this.kerbs){
+        const at=this.pendingWalk?{x:this.pendingWalk.point[0],z:this.pendingWalk.point[1]}:this.drive??this.player
+        this.kerbs.district(next.street.bays,next.obstacles)
+        this.kerbs.update(at,!!this.pendingWalk||this.firstFrame||Math.hypot(at.x-this.landed.x,at.z-this.landed.z)<60)
+        this.landed.x=Infinity
+      }
       this.physics.replace(next.obstacles,this.parking)
       this.zone?.dispose()
       if(!lab)this.trees.attach(next)
@@ -896,6 +913,12 @@ class Game {
     if(!lab&&!this.marina.helm)this.marina.step(dt,a.x,a.z)
     const pace=this.drive?.speed??this.marina.helm?.boat.u??0,ahead=lab?0:Math.sign(pace)*Math.min(125,Math.abs(pace)*Math.max(2.6,this.stream.lag)),dx=Math.sin(a.yaw),dz=Math.cos(a.yaw)
     this.stream.focus(a.x+dx*ahead,a.z+dz*ahead)
+    if(this.kerbs){
+      const jump=Math.hypot(a.x-this.kerbAt.x,a.z-this.kerbAt.z)>40
+      if(jump){this.landed.x=a.x;this.landed.z=a.z}
+      this.kerbAt.x=a.x;this.kerbAt.z=a.z
+      if(this.kerbs.update(a,jump)&&this.zone){this.zone.obstacles=this.zone.obstacles.slice();this.physics.refreshParking()}
+    }
     this.waterfront?.town?.update(a.x,a.z,dx*pace,dz*pace)
     this.age+=dt;this.hour=(this.hour+dt/110)%24
   }

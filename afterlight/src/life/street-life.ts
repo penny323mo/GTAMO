@@ -152,6 +152,13 @@ export class StreetLife {
       this.parked.push(pose)
     }
   }
+  /** Whether a parked vehicle stands beside a spot. */
+  besideParked?:(x:number,z:number)=>boolean
+  /** Nobody and nothing stands or drives where a vehicle is to be parked. */
+  bayFree(b:{x:number;z:number}){
+    const off=(p:{x:number;z:number},r:number)=>Math.hypot(p.x-b.x,p.z-b.z)>r
+    return this.parked.every(c=>off(c,5))&&(!this.traffic||this.traffic.cars.every(c=>off(c,5.5))&&this.traffic.people.every(p=>off(p,2)))
+  }
   // One proxy keeps AI and door queries current. Physics already casts
   // this exact vehicle. A second SAT response would erase the impulse.
   shiftCurb(seed:number,box:Obstacle){
@@ -570,6 +577,7 @@ export class StreetLife {
     if(!this.traffic){
       this.traffic=new Traffic(v.district,this.circuit,v.altitude,obstacles,v,this.crowd)
       this.traffic.spread=typeof document!=='undefined'
+      this.traffic.besideParked=(x,z)=>!!this.besideParked?.(x,z)
       if(this.bodies){this.traffic.openAt=this.open;this.traffic.inSight=this.inSight}
       this.traffic.encounters=this.heldBy
       this.traffic.setParked(this.parked)

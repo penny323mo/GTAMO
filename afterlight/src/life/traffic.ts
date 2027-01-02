@@ -17,6 +17,7 @@ import { mappedWest,westEdge } from '../roma/roma-west-profile.ts'
 import { furnishingPlan } from '../roma/furnish-layout.ts'
 import { cuts,facadeZ,groundHeight,roadEdge } from '../roma/road-profile.ts'
 import { contains } from '../world/index.ts'
+import {bayRoom} from '../world/street-bays.ts'
 import {laneOffset} from '../world/lane-position.ts'
 import { drivable, leftLane, StreetNetwork } from '../world/network.ts'
 import { continueRoute, routeAhead, throughRoad } from './traffic-route.ts'
@@ -328,6 +329,8 @@ export class TrafficCar implements Pose {
   private nose=0
   /** Nothing is coming the other way: the far lane may be borrowed. */
   borrow=false
+  /** Vehicles stand along the right kerb where this car wants to pass. */
+  tight=false
   private pathYaw=0
   /** Match the unshifted tyre path when a district re-samples its route.
    * The body keeps its actual heading and clearance throughout the handoff. */
@@ -346,7 +349,7 @@ export class TrafficCar implements Pose {
     const normal=laneOffset(edge.road)
     const person=parked.find(o=>o.onFoot&&(o.x-this.x)**2+(o.z-this.z)**2<22*22)
     const far=-width/2-normal+body.side+.08
-    const right=edge.road.oneway?far:-normal+body.side+.08-(person&&this.borrow?Math.max(0,Math.min(2.6,-normal+body.side+.08-far)):0)
+    const right=edge.road.oneway?Math.min(0,far+(this.tight?bayRoom(edge.road):0)):-normal+body.side+.08-(person&&this.borrow?Math.max(0,Math.min(2.6,-normal+body.side+.08-far)):0)
     const left=width/2-normal-body.side-.08
     const ux=Math.sin(this.yaw),uz=Math.cos(this.yaw)
     let target=0, slope=0, boundLeft=left+.08, boundRight=right-.08
@@ -2700,6 +2703,8 @@ export class Traffic {
     const ux=Math.sin(car.yaw),uz=Math.cos(car.yaw)
     return this.cars.some(o=>{const dx=o.x-car.x,dz=o.z-car.z,d=dx*ux+dz*uz;return o!==car&&d>0&&d<46&&Math.abs(dx*uz-dz*ux)<9&&Math.cos(o.yaw-car.yaw)<-.5&&Math.abs(o.y-car.y)<2})
   }
+  /** Whether anything is parked beside a spot. */
+  besideParked?:(x:number,z:number)=>boolean
   private readonly stand={x:Infinity,z:Infinity,since:0}
   /** The player, once they have stood in one spot for a while, as something to drive round. */
   private planted(player:RoadUser):ParkedVehicle|undefined{
@@ -2755,7 +2760,7 @@ export class Traffic {
       const all=this.around(),planted=this.planted(player)
       for(const car of [...this.cars]){
         const around=planted&&!car.lane.loop&&!car.free&&!car.pickup&&inWay(car,planted)?[...all,{...planted,yaw:car.yaw}]:all
-        if(around!==all)car.borrow=!this.oncoming(car)
+        if(around!==all){car.borrow=!this.oncoming(car);car.tight=!!this.besideParked?.(player.x,player.z)}
         if(this.openAt&&(!car.knock||car.canBack||car.retreat>0||car.hold>0)&&this.giveWay(car,dt/n,player,around))continue
         if(car.knock&&!car.free&&this.reel(car,dt/n))continue
         car.advance(dt/n,player,this.people,this.cars,around)

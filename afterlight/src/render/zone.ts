@@ -12,6 +12,7 @@ import {Group, type Vector3} from 'three'
 import type {Surfaces} from './materials.ts'
 import {createRomaSection,romaWay} from '../roma/section.ts'
 import {kerbParking,paintKerbBays} from '../roma/kerbside.ts'
+import {spareParking} from '../life/kerb-pool.ts'
 import {coversView,type Scenery} from '../world/district.ts'
 import {createBank} from './south-bank.ts'
 import {createPromenadeDistrict,promenadeIds} from '../roma/promenade-district.ts'
@@ -154,7 +155,7 @@ export class Waterfront extends Group{
     this.gates=createReclaimedGates(data)
     this.lakeYards=createLakeYards(data,materials)
     const rooms=typeof document==='undefined'?undefined:new Rooms()
-    this.roma=createRomaSection(data.buildings,materials,true,claimedProps,[...this.yards.curb,...this.lakeYards.curb,...kerbParking()],rooms)
+    this.roma=createRomaSection(data.buildings,materials,true,claimedProps,[...this.yards.curb,...this.lakeYards.curb,...kerbParking(),...spareParking()],rooms)
     const bays=new Props();this.bays.name='kerbside bays';paintKerbBays((x,z,w,d,yaw)=>bays.stripe(x,.0035,z,w,d,0xe4e3da,yaw));bays.emit(this.bays);this.add(this.bays)
     this.east=createEastDistrict(data.buildings)
     this.west=createWestDistrict(data.buildings,rooms)

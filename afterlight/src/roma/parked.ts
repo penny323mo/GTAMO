@@ -30,6 +30,8 @@ export type Parked=Group & {
  driveSample(door?:boolean):Group|undefined
  take(seed:number):CurbDrive|undefined
  park(pose:CurbPose,support?:ParkSupport):boolean
+ /** Stand one of the vehicles somewhere else, or, without a place, put it away. Not the one being driven. */
+ rehome(seed:number,to?:{x:number;z:number;y?:number;yaw:number}):boolean
  readonly active?:CurbDrive
  update(camera:Vector3,night:number,wet:number,nearCars?:boolean):void
  dispose():void
@@ -79,6 +81,8 @@ function plateRows(kind:VehicleKind,seed:number,matrix:Matrix4,style:number){
  return rows
 }
 
+/** Where a vehicle is kept that stands in no street now. */
+const away=-400
 const lift=new Matrix4().makeTranslation(0,.011,0)
 function synchronized(p:CurbPose,d:Vec3,yaw:number){
  return Math.hypot(p.x-d.x,p.z-d.z)<.025&&Math.abs(p.y-d.y)<.72&&Math.cos(p.yaw-yaw)>.9998
@@ -276,6 +280,23 @@ export function createParked(placements:readonly ParkedPlacement[]):Parked{
    r.bars=plateRows(p.kind,p.seed,r.matrix,variant(p))
    active.dispose();active=undefined;selected=undefined;last=undefined
    root.update(cameraAt,sky,rain)
+   return true
+ }
+ root.rehome=(seed,to)=>{
+   const r=rides.find(item=>item.vehicle.seed===seed)
+   if(disposed||!r||r===selected)return false
+   const p=r.vehicle,{width,depth,height}=sizeOf(p),y=to?.y??0
+   // Put away: out of sight, without a body, and out of anybody's reach.
+   Object.assign(p,to?{x:to.x,y,z:to.z,yaw:to.yaw}:{y:away})
+   Object.assign(r.solid,{x:p.x,z:p.z,base:to?y:away,yaw:p.yaw,height:to?height:0})
+   r.support=undefined;r.damage=0
+   r.matrix.makeRotationY(heading(p)).setPosition(p.x,p.y!,p.z)
+   r.contact.copy(r.matrix).multiply(lift).scale(new Vector3(width*1.47,1,depth*1.18))
+   r.bars=plateRows(p.kind,p.seed,r.matrix,variant(p))
+   if(last?.seed===seed)last=undefined
+   const shown=r.tier>=0,inked=r.ink>0
+   r.tier=-1;r.ink=0
+   if(shown)refresh();if(inked)refreshInk(true)
    return true
  }
  let priming=false

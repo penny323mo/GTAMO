@@ -5,6 +5,7 @@ import {fronting} from '../world/fronting.ts'
 import {inSenado} from '../city/old-landmarks.ts'
 import type {Light} from '../city/street-placement.ts'
 import {kerbWays} from '../roma/kerbside.ts'
+import {paintBays,streetBays,type Bay} from '../world/street-bays.ts'
 import {createWestRefuge,inWestMedian} from '../roma/roma-west-refuge.ts'
 import {alamedaWay,alamedaMin,alamedaMax} from '../roma/alameda-profile.ts'
 import {mappedWest,westEnd,eastEnd} from '../roma/roma-west-profile.ts'
@@ -112,6 +113,9 @@ export class Avenue extends Group {
   private tunnels?:ReturnType<typeof createTunnels>
   private hasWestRefuge=false
   private reserved?:number
+  /** Places to park along the one-way streets, and the streets that have them. */
+  bays:readonly Bay[]=[]
+  private bayed:ReadonlySet<number>=new Set()
   private fullStreet!:boolean
   private dressed!:boolean
   constructor(view:View,kernel:RoadKernel,materials:Surfaces,replacedWay?:number,fullStreet=false,islets:Feature[]=[],romaWest=false,laid?:(x:number,z:number)=>boolean,staged=false){
@@ -257,6 +261,10 @@ export class Avenue extends Group {
       this.add(square.root);this.obstacles.push(...square.obstacles)
       this.squareLights=square.weather;this.lamps.push(...square.lamps)
     }
+    // Streets with a row of bays along the right kerb: white lines there, not yellow.
+    if(materials.pavers){this.bays=streetBays(d,alt);this.bayed=new Set(this.bays.map(b=>b.road))}
+    paintBays(this.bays,(x,z,w,l,yaw)=>this.props.stripe(x,.0035,z,w,l,0xe4e3da,yaw))
+    yield
     for(const r of d.roads){
       if((romaWest&&mappedWest(r))||r.id===replacedWay||square?.owns(r)||isGardenPath(r.id)||isMarineRoad(r)||(junction&&sunCrossLink(r.id)))continue
       if(this.francisco?.owns(r))continue
@@ -466,7 +474,7 @@ export class Avenue extends Group {
             }
             const span=to-from,centre=(from+to)/2
             if(span<=(whole?.12:.4))continue
-            const yellow=s<0||this.reserved===undefined||!kerbWays.has(r.id),side=s*(edge+kerb.half)
+            const yellow=s<0||!this.bayed.has(r.id)&&(this.reserved===undefined||!kerbWays.has(r.id)),side=s*(edge+kerb.half)
             const upstand=(centre:number,span:number)=>{
               if(r.bridge&&this.decks&&!ownDeck.has(r.id))return
               if(yellow)place(centre,s*(edge-.15),span,.016,.091,0xf7c555,.008)
