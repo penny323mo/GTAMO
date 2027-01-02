@@ -385,9 +385,10 @@ export class Story{
     else if(police.busted)this.caught()
     this.fell=false
     const idle=this.free&&!police.stars&&!this.lap.active&&this.fares.phase==='idle'&&this.delivery.phase==='idle'&&this.lift.phase==='idle'
-    this.robbery.step(dt,game.life.traffic,me,idle&&!this.bullies.active&&!this.theft.active)
-    this.bullies.step(dt,game.life.traffic,me,idle&&!this.robbery.active&&!this.theft.active)
-    this.theft.step(dt,game.life.traffic,me,idle&&!this.robbery.active&&!this.bullies.active)
+    this.calm=Math.max(0,this.calm-dt);const open=idle&&!this.calm
+    this.robbery.step(dt,game.life.traffic,me,open&&!this.bullies.active&&!this.theft.active)
+    this.bullies.step(dt,game.life.traffic,me,open&&!this.robbery.active&&!this.theft.active)
+    this.theft.step(dt,game.life.traffic,me,open&&!this.robbery.active&&!this.bullies.active)
     if(this.bullies.phase==='fight')this.pressOn(this.bullies.men)
     this.lap.step(dt,game.drive,police.busted)
     const cab=game.drive&&!this.lap.active&&!this.robbery.active&&!this.bullies.active&&!this.theft.active&&this.free&&game.life.taxis.has(game.drive)?game.drive:undefined
@@ -402,6 +403,35 @@ export class Story{
     this.beckon()
     this.snacks.step(dt,game.life.traffic,game.carts,me)
     this.tidy(me)
+  }
+  /** Seconds without robberies and the like, for somebody on the way to the work they picked. */
+  private calm=0
+  /** What the player has picked on the telephone. */
+  ask(what:'story'|'food'|'taxi'){this.calm=150;if(what==='story')this.ring=0;else if(what==='food')this.delivery.soon();else this.fares.soon()}
+  /** The job of the story that comes next, or the one under way. */
+  get cash(){return this.game.cash}
+  pay(amount:number){this.game.earn(-amount)}
+  get chapter(){
+    if(!this.rest&&this.mission.status!=='passed')return {title:this.mission.plot.title,open:true,...(this.chart?{to:{x:this.chart[0],z:this.chart[1]}}:{})}
+    const next=plots[this.behind];return next&&{title:next.title,open:false}
+  }
+  /** What the player is busy with besides the story. */
+  get busy(){
+    return this.lap.active?this.lap.task:this.fares.task||this.lift.task||this.delivery.task||this.robbery.task||this.bullies.task||this.theft.task||
+      (!this.free?this.mission.plot.title:'')
+  }
+  private valet?:Ride
+  /** A car brought round on request: at a kerb close by, where nobody sees it arrive. */
+  bring():Position|undefined{
+    const {life,physics,play}=this.game,me=this.me,sim=life.traffic
+    if(!sim||me.driving||this.valet?.motor.seated)return
+    const cars=[...life.vehicles()].filter(v=>v!==this.valet?.motor&&Math.hypot(v.x-me.x,v.z-me.z)<100)
+    const list=sim.curbside(me,90).filter(p=>p.away>9).sort((a,b)=>a.away+(sim.inSight?.(a.x,a.z)?45:0)-b.away-(sim.inSight?.(b.x,b.z)?45:0))
+    const at=onward(list,this.land,cars)
+    if(!at)return
+    if(!this.valet){this.valet=life.provide('car',at,physics);play.fleet?.parkTransferred(this.valet)}
+    this.park(this.valet.motor,at);this.valet.motor.damage=0
+    return at
   }
   /** The next job. It waits until the street is quiet, and for as long as the player likes. */
   private phone(dt:number,quiet:boolean){

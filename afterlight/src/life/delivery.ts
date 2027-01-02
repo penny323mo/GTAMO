@@ -32,6 +32,8 @@ export class Delivery{
   private moan=0
   private serial=0
   constructor(curb:Curb,random=Math.random){this.curb=curb;this.random=random}
+  /** The player has asked for work: the next order comes at once. */
+  soon(){this.rest=0}
   get target():Position|undefined{return this.phase==='idle'?undefined:this.who??this.order?.to}
   get task(){const o=this.order;return !o?'':this.phase==='fetch'?'有外賣單，埋去攞'+o.dish:'送'+o.dish+'去'+o.to.zh+(o.left?'':'（凍咗）')}
   get carried(){return this.phase==='carry'?this.order:undefined}

@@ -59,6 +59,8 @@ export class Fares{
   protected moan=0
   protected serial=0
   constructor(curb:Curb,random=Math.random){this.curb=curb;this.random=random}
+  /** The player has asked for work: the next passenger is there at once. */
+  soon(){this.rest=0}
   /** Where the cab has to go now. */
   get target():Position|undefined{return this.phase==='riding'?this.job?.to:this.phase==='idle'?undefined:this.caller}
   get task(){

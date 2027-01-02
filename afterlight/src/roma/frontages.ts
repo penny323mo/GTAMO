@@ -202,6 +202,28 @@ export function dusty(c:Uint8Array){
   return out
 }
 export type Reach={fine:number;far:number}
+/** Narrow slabs overhead: the beam of a shop sign between two pillars, a canopy
+ * over a door. Nobody can walk into them, so they have no solid of their own,
+ * but a lens that stops inside one shows nothing except its paint. */
+export function overhead(pack:FrontagePack|undefined){
+  const out:{x:number;z:number;width:number;depth:number;yaw:number;base:number;height:number}[]=[]
+  for(const q of pack?.parts??[]){
+    const {data,at}=pack!,p=new Int16Array(data,at+q.p,q.n*4),index=q.w===4?new Uint32Array(data,at+q.i,q.t*3):new Uint16Array(data,at+q.i,q.t*3)
+    for(let i=0;i<index.length;i+=3){
+      const [a,b,c]=[index[i]!*4,index[i+1]!*4,index[i+2]!*4],low=Math.min(p[a+1]!,p[b+1]!,p[c+1]!),top=Math.max(p[a+1]!,p[b+1]!,p[c+1]!),y=q.o[1]!+top*.01
+      if(top-low>5||y<2.6||y>6.5)continue
+      const area=Math.abs((p[b]!-p[a]!)*(p[c+2]!-p[a+2]!)-(p[b+2]!-p[a+2]!)*(p[c]!-p[a]!))*.00005
+      if(area<.8)continue
+      const x0=Math.min(p[a]!,p[b]!,p[c]!)*.01,x1=Math.max(p[a]!,p[b]!,p[c]!)*.01,z0=Math.min(p[a+2]!,p[b+2]!,p[c+2]!)*.01,z1=Math.max(p[a+2]!,p[b+2]!,p[c+2]!)*.01
+      // Half of an upright rectangle, no wider than a canopy. A floor or a roof is the building's own affair.
+      const width=x1-x0,depth=z1-z0,short=Math.min(width,depth)
+      if(short<.5||short>2.8||area<width*depth*.44)continue
+      const x=q.o[0]!+(x0+x1)/2,z=q.o[2]!+(z0+z1)/2,same=out.find(s=>Math.abs(s.x-x)<.12&&Math.abs(s.z-z)<.12&&Math.abs(s.width-width)<.3&&Math.abs(s.depth-depth)<.3&&y>s.base-.7&&y<s.height+.7)
+      if(same){same.base=Math.min(same.base,y-.06);same.height=Math.max(same.height,y)}else out.push({x,z,width,depth,yaw:0,base:y-.06,height:y})
+    }
+  }
+  return out
+}
 export const phoneReach:Reach={fine:62,far:420},deskReach:Reach={fine:125,far:900}
 
 export class Frontages extends Group{

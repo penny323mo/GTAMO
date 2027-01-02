@@ -25,7 +25,7 @@ import {createWestDistrict,westIds,westCanopyIds} from '../roma/west-district.ts
 import {createSeaview} from '../roma/seaview.ts'
 import {createLakeYards} from '../roma/lake-yards.ts'
 import {createLusophone} from '../roma/lusophone.ts'
-import {Frontages,deskReach,phoneReach,type FrontagePack} from '../roma/frontages.ts'
+import {Frontages,overhead,deskReach,phoneReach,type FrontagePack} from '../roma/frontages.ts'
 import {touchDisplay} from './frame-budget.ts'
 import {createPresidentHotel} from '../roma/president-hotel.ts'
 import {createAmizadeFuel} from '../roma/amizade-fuel.ts'
@@ -182,6 +182,7 @@ export class Waterfront extends Group{
     this.president=createPresidentHotel(data.buildings)
     this.fronts=new Frontages(data.buildings,frontages,typeof matchMedia==='function'&&touchDisplay()?phoneReach:deskReach,rooms)
     if(rooms)this.fronts.dress()
+    this.roma.cameraBounds.push(...overhead(frontages))
     this.amizadeFuel=createAmizadeFuel(data,kernel)
     this.lakeview=createLakeView(data.buildings)
     this.ep6=createEp6(data.buildings)

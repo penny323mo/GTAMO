@@ -98,6 +98,10 @@ import {along} from './world/circuit.ts'
 import {quickenGeometry} from './render/quick-geometry.ts'
 import {serviceBay} from './life/garage.ts'
 import {KerbPool} from './life/kerb-pool.ts'
+import {phoneList,valetFee,type Entry} from './life/phone-list.ts'
+import {stopwatch} from './life/lap.ts'
+import {gates} from './world/circuit.ts'
+import {makePhone} from './ui/phone.ts'
 import {Stream,type MapData,type View} from './world/stream.ts'
 import {makeKernel,roadAt,surface,type RoadKernel} from './world/street.ts'
 import {type Point} from './world/types.ts'
@@ -438,6 +442,8 @@ class Game {
         guide:()=>this.openGuide(),
         close:()=>{this.input.active=true;this.pause(!el('pause').hidden||document.hidden)}
       })
+      this.phone=makePhone(e=>this.dial(e),()=>{this.input.active=true;this.pause(!el('pause').hidden||document.hidden)})
+      el('openPhone').onclick=()=>this.openPhone()
       this.errandBar=makeErrandBar(()=>this.endErrand('停咗，標記仲喺地圖度。'),()=>{if(this.errand)this.errand.hurry=!this.errand.hurry})
       map.setAttribute('aria-haspopup','dialog');map.setAttribute('aria-controls','townMap')
       pin.onclick=atlas.onclick=()=>this.openGuide();map.onclick=()=>this.openTown()
@@ -533,6 +539,37 @@ class Game {
   /** The hero on their own way to the marker. */
   private errand?:{to:Point;drive:boolean;route:Point[];pilot?:WalkPilot|DrivePilot;hurry:boolean;age:number;again:number;waiting:boolean}
   private auto?:Exclude<Step|Wheel,string>
+  /** Awnings and sign beams that only the lens has to keep out of. They stand on more streets than Rua de Roma. */
+  private get lensBounds(){return (this.waterfront?.roma??this.zone!.roma)?.cameraBounds}
+  private phone?:ReturnType<typeof makePhone>
+  /** Jobs, rides and shops at hand, in one place. The street waits meanwhile. */
+  openPhone(){
+    const {story}=this
+    if(this.paused||this.inspection||this.pendingWalk||!this.phone||this.phone.active||!story||story.view.deciding||this.boarding||this.exiting||!this.waterfront)return
+    this.play?.cancelActions();this.framing.reset();this.session?.cancel()
+    this.input.reset();this.input.active=false
+    this.paused=true;this.accumulator=0
+    const at=this.current,bikes=this.waterfront.roma.parked.colliders.filter(c=>c.width<1&&c.height!==0&&(c.base??0)>-9),chapter=story.chapter
+    const best=story.lap.best,drive=this.drive
+    this.phone.open({clock:el('clock').textContent??'',cash:story.cash,task:story.busy,list:phoneList({
+      me:{x:at.x,z:at.z},...(drive?{driving:this.life?.taxis.has(drive)?'taxi' as const:drive.kind==='bike'?'bike' as const:'car' as const}:{}),
+      stars:story.police.stars,cash:story.cash,task:chapter?.open&&story.busy===chapter.title?'':story.busy,...(chapter?{story:chapter}:{}),
+      bikes,race:{x:gates.at(-1)!.x,z:gates.at(-1)!.z},...(best?{best:stopwatch(best.time)}:{}),
+      food:this.zone?.street.carts??[],clothes:this.clothes,spray:stations})})
+  }
+  private dial(e:Entry){
+    const {story}=this
+    if(!story)return
+    if(e.id==='map'){this.openTown();return}
+    if(e.id==='car'){
+      const at=story.bring()
+      if(!at){notice('附近冇位停車，行開少少再叫。');return}
+      story.pay(valetFee);this.marker=[at.x,at.z];this.way.route=this.route=[]
+      notice('架車泊咗喺 '+Math.round(Math.hypot(at.x-this.player.x,at.z-this.player.z))+' 米外，地圖有標記。');return
+    }
+    if(e.id==='food'||e.id==='taxi'||e.id==='story'&&!e.to)story.ask(e.id)
+    if(e.to)this.sendTo([e.to.x,e.to.z])
+  }
   openTown(){
     if(this.paused&&el('pause').hidden||this.inspection||this.pendingWalk||!this.town||this.town.active||this.guide?.active)return
     this.play?.cancelActions();this.framing.reset();this.session?.cancel()
@@ -686,7 +723,7 @@ class Game {
     else this.view.backdrop.invalidate()
   }
   pause(value:boolean){
-    if(this.inspection||this.pendingWalk||this.guide?.active||this.town?.active||this.story?.view.deciding)return
+    if(this.inspection||this.pendingWalk||this.guide?.active||this.town?.active||this.phone?.active||this.story?.view.deciding)return
     if(value)this.view.backdrop.invalidate()
     if(value&&!this.paused){
       this.play?.cancelActions();this.framing.reset();this.session?.cancel()
@@ -1198,12 +1235,12 @@ class Game {
       this.chase.reset();this.framing.reset()
       this.carCamera.closes=this.carCamera.level=!lab
       this.carCamera.chased=!!this.story?.police.stars
-      this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.zone!.roma?.cameraBounds,elapsed,this.life?.traffic?.cars,
+      this.carCamera.follow(camera,this.focus,driving,this.zone!.obstacles,this.lensBounds,elapsed,this.life?.traffic?.cars,
         this.lens.lag?{yaw:ctrl.orbit.yaw+this.lens.lag,pitch:ctrl.orbit.pitch}:ctrl.orbit,
         !!this.play&&!this.boarding?.locked&&ctrl.down('BrakeReverse')&&
         !ctrl.down('Space','Reverse','KeyW','ArrowUp','ShiftLeft','ShiftRight','KeyS','ArrowDown'))
       if(loose&&this.carCamera.safe)this.lens.apply(camera)
-      if(this.carCamera.safe)this.boarding?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
+      if(this.carCamera.safe)this.boarding?.camera(camera,this.focus,this.zone!.obstacles,this.lensBounds)
     }else if(!this.chase.safe){
       this.handover.before(camera)
       this.chase.update(camera,this.focus,p,ctrl,root.scale.y,this.zone!.obstacles,0)
@@ -1221,7 +1258,7 @@ class Game {
       camera.updateMatrixWorld()
       this.play!.jolt=jolt*Math.exp(-Math.min(.1,elapsed)*7)
     }
-    if(this.chase.safe)this.exiting?.camera(camera,this.focus,this.zone!.obstacles,this.zone!.roma?.cameraBounds)
+    if(this.chase.safe)this.exiting?.camera(camera,this.focus,this.zone!.obstacles,this.lensBounds)
     if(!driving)this.handover.after(camera,elapsed)
     this.converse(camera,elapsed)
     this.pools.own=lab?undefined:this.drive;this.pools.begin(night,this.wet)
@@ -1370,6 +1407,7 @@ class Game {
   loop=(now:number)=>{
     const elapsed=this.frames?Math.min(.15,Math.max(0,(now-this.last)/1000)):0
     this.last=now
+    if(this.input.take('KeyT'))this.openPhone()
     if(this.input.take('KeyM'))if(this.town)this.openTown();else this.openGuide()
     if(this.input.take('Escape') || this.paused && this.input.take('Enter'))this.pause(!this.paused)
     if(!this.paused){

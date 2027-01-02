@@ -1,0 +1,34 @@
+/* A telephone held up at the right of the picture. On a small screen it is two columns wide, so that nothing needs scrolling. */
+#phone{position:fixed;inset:0;z-index:7;display:grid;justify-items:end;align-items:center;padding:calc(var(--t) + 4px) var(--r) calc(var(--b) + 4px) var(--l);background:#060c1680;touch-action:manipulation}
+#phone[hidden]{display:none}
+#phone>div{width:min(350px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:#101d2d;border:3px solid #2c3c4e;border-radius:26px;padding:14px 14px 16px;color:#fff;animation:phone .18s ease-out}
+@keyframes phone{from{transform:translateY(24px);opacity:0}}
+#phone header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+#phone header b{font-size:22px;font-weight:650}
+#phone header span{color:var(--gold);font-weight:650;font-size:14px;margin-right:auto}
+#phone .shut{min-height:44px;padding:0 14px;border-radius:10px;background:#25364a;color:#fff;font-size:14px;font-weight:650}
+#phone p{order:1;flex:1 0 100%;margin:0;padding:8px 11px;border-radius:9px;background:#1b2c3f;font-size:14px;line-height:1.4}
+#phone h2{margin:12px 2px 5px;font-size:13px;font-weight:650;color:#a9bccd}
+#phone .part button{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;padding:6px 10px;border-radius:11px;background:none;color:#fff;text-align:left}
+#phone .part button:not(:disabled):active,#phone .part button:focus-visible{background:#22364a}
+#phone .part button:disabled{opacity:.62}
+#phone svg{flex:none;width:36px;height:36px;padding:8px;border-radius:10px;background:#24516a;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#phone [data-app=story] svg{background:#8a4a1f}#phone [data-app=food] svg,#phone [data-app=eat] svg{background:#a03a31}#phone [data-app=taxi] svg{background:#1d1f24}
+#phone [data-app=race] svg{background:#2e6f4c}#phone [data-app=coat] svg{background:#6a3f74}#phone [data-app=spray] svg{background:#2c5d8f}
+#phone .part span{display:grid;gap:1px;flex:1;min-width:0}
+#phone strong{font-size:15.5px;font-weight:650}
+#phone small{font-size:12.5px;color:#b6c6d4}
+#phone em{flex:none;font-style:normal;font-size:13.5px;font-weight:700;color:var(--mint)}
+@media(hover:hover){#phone .part button:not(:disabled):hover{background:#1c2e41}}
+@media(max-height:520px) and (orientation:landscape){
+  #phone>div{width:min(620px,100%);display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:8px 14px 10px}
+  #phone header{grid-column:1/-1;flex-wrap:nowrap}
+  #phone header p{order:0;flex:1 1 0;padding:6px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #phone h2{margin:6px 2px 2px}
+  #phone .part button{min-height:46px;padding:4px 8px}
+  #phone svg{width:32px;height:32px;padding:7px}
+}
+@media(prefers-reduced-motion:reduce){#phone>div{animation:none}}
+#openPhone{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #f5f2e85c;background:#101b228f;color:#fff}
+#openPhone svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media(hover:hover){#openPhone:hover{background:#3c5053}}
