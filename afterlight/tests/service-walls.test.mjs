@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {groundOf,groundRelief,groundTone,serviceRelief,servicePaints,serviceTone,stackOf} from '../src/city/service-walls.ts'
-import {KindSheets,inWell,kindRelief,kinds,wellDepth} from '../src/city/facade-kinds.ts'
+import {KindSheets,bayDepth,inWell,kindRelief,kinds,wellDepth} from '../src/city/facade-kinds.ts'
 test('every room and ground-floor bay has a painting, and stacks do not change by floor',()=>{
  const seen=new Set();for(let s=1;s<60;s++)for(let c=0;c<6;c++){for(const n of [stackOf(s,c,6),groundOf(s,c)]){assert.ok(servicePaints[n]);seen.add(n)}assert.equal(stackOf(s,c,6),stackOf(s,c,6))}
  assert.equal(seen.size,servicePaints.length)
@@ -34,10 +34,10 @@ test('bare bays at eye level carry real things, and not all the same',()=>{
 test('a residential tower is cut in by real wells, closed at the sides, and nothing hangs in them',()=>{
  const f={x:0,z:0,c:1,s:0,width:33.6,top:99,y:0,seed:1027,street:true,yaw:0},s=new KindSheets();s.panel(f,4,10,30,2,5)
  const {position,index}=s.arrays,wells=[...Array(10).keys()].filter(c=>inWell(f,c,10,30));assert.ok(wells.length>=1)
- const z=[...Array(position.length/3).keys()].map(i=>position[i*3+2]);assert.ok(z.some(v=>v===-wellDepth)&&z.every(v=>v===0||v===-wellDepth))
+ const z=[...Array(position.length/3).keys()].map(i=>position[i*3+2]);assert.ok(z.some(v=>v===-wellDepth)&&z.every(v=>v===0||v===-wellDepth||v===bayDepth))
  // Every flank faces into its well.
  let left=0,right=0
- for(let i=0;i<index.length;i+=3){const [a,b,c]=[0,1,2].map(k=>position.slice(index[i+k]*3,index[i+k]*3+3)),u=b.map((v,k)=>v-a[k]),v=c.map((w,k)=>w-a[k]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
+ for(let i=0;i<index.length;i+=3){const [a,b,c]=[0,1,2].map(k=>position.slice(index[i+k]*3,index[i+k]*3+3));if([a,b,c].some(v=>v[2]===bayDepth))continue;const u=b.map((v,k)=>v-a[k]),v=c.map((w,k)=>w-a[k]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
   if(Math.abs(n[0])<1e-6){assert.ok(n[2]>0||n[1]>0);continue}
   const col=(a[0]/33.6+.5)*10;if(n[0]>0){left++;assert.ok(wells.some(w=>Math.abs(w-col)<1e-6))}else{right++;assert.ok(wells.some(w=>Math.abs(w+1-col)<1e-6))}}
  assert.ok(left===right&&left>=2*wells.length)

@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import zlib from 'node:zlib'
-import {roofscape} from '../src/city/roofscape.ts'
+import {Box3} from 'three'
+import {raiseHead,towerHead,roofscape} from '../src/city/roofscape.ts'
 import {CityIndex} from '../src/world/index.ts'
 import {farTile} from '../src/world/far-tile.ts'
 
@@ -20,4 +21,15 @@ test('nothing hangs over the street, and nothing stands where a tower does',()=>
 test('a far square of the old town stays within its share of triangles',()=>{
   const city=JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL('../public/macao.json.gz',import.meta.url)))),index=new CityIndex(city)
   for(const [i,j] of [[-3,-5],[-4,-4],[1,-7]]){const t=farTile(index,new Map(),i,j,new Set()),n=t.meshes.reduce((s,m)=>s+m.index.length/3,0);assert.ok(n<56000,i+','+j+' '+n);}
+})
+test('a tower wears its lift machines and tank, wholly on the roof',()=>{
+ const roof=[[0,0],[0,18],[40,18],[40,0]],kinds=new Set()
+ for(let id=1;id<30;id++){const h=towerHead(roof,id),caps=[];assert.deepEqual(h,towerHead(roof,id));raiseHead({wall(){},cap:(r,y)=>caps.push([r,y]),slope(){}},h,90,0xaaaaaa);kinds.add(caps.length)
+  assert.ok(Math.abs(Math.max(...caps.map(c=>c[1]))-90-h.total)<1e-9&&h.total>3.3&&h.total<8.1);for(const [r] of caps)for(const [x,z] of r)assert.ok(x>0&&x<40&&z>0&&z<18)}
+ assert.equal(kinds.size,2);assert.equal(towerHead([[0,0],[0,4],[4,4],[4,0]],5),undefined)
+})
+test('a tower of surveyed height does not grow by it',async()=>{
+ const {createFootprintBlock}=await import('../src/city/footprint.ts')
+ const b=createFootprintBlock([{id:77,zh:'',pt:'',points:[[0,0],[40,0],[40,18],[0,18]],height:90,levels:28,base:0,kind:'residential'}],[],{x:20,z:9,y:300}),box=new Box3().setFromObject(b)
+ assert.ok(Math.abs(box.max.y-90)<.2,String(box.max.y));b.dispose()
 })

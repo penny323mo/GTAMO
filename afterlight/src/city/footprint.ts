@@ -4,7 +4,7 @@
  */
 import {isStation} from '../world/stations.ts'
 import {fuelStations,stationBoards} from './fuel-stations.ts'
-import {farPlant,roofPaint,roofscape} from './roofscape.ts';
+import {farPlant,roofPaint,roofscape,raiseHead,towerHead} from './roofscape.ts';
 import {weather} from '../render/weathering.ts'
 import {isInfill} from '../world/infill.ts';
 import {
@@ -226,7 +226,7 @@ type Parcel = {
   shops: BuildingPlacement[]; civic:boolean; color:number;
   /** A higher part of the same block standing on this roof. */
   over:(x:number,z:number)=>boolean;
-  deck:number; support:ReturnType<typeof roofSupport>;
+  deck:number; support:ReturnType<typeof roofSupport>; head?:ReturnType<typeof towerHead>;
   /** The street level is built apart from the floors above it. */
   lower:boolean; arcade?:SetBack;
 };
@@ -488,6 +488,7 @@ function crown(p: Parcel, out: Envelope, far: boolean) {
   out.cap(p.roof, p.deck, true, p.support ? 0x72777b : roofPaint(id));
   if (p.support) { if (far) farPlant(out,p.roof,p.deck,p.solid.height,id,p.support); }
   else roofscape(out,p.roof,p.deck,id,p.deck-p.solid.base,!p.civic,p.color,p.over,far);
+  if (p.head) raiseHead(out,p.head,p.deck,p.color);
 }
 
 /** Drawn by resorts.ts and venues.ts; here only their walls stand in the way. */
@@ -526,9 +527,10 @@ function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, s
   const all = around.round(solid,5), roads = beside(solid,streets);
   const roof = solid.points;
   let wide: MappedCollider[] | undefined;
-  const support=roofSupport(roof,solid);
   const own=varied?landmarks.get(solid.id):undefined;
-  const deck=own?.eave??solid.height-(support?1.92:0);
+  const head=!own&&solid.height-solid.base>60?towerHead(roof,solid.id):undefined;
+  const support=head?undefined:roofSupport(roof,solid);
+  const deck=own?.eave??solid.height-(head?head.total:support?1.92:0);
   const ring: Point[] = [], faces:Face[] = [], shops:BuildingPlacement[] = [], cuts:Notch[] = [];
   const {civic,color} = facadeStyle(source,solid);
   const allow = trade && !civic && solid.base === 0 && solid.height >= 8.2;
@@ -599,7 +601,7 @@ function layout(source: MappedBuilding, solid: MappedCollider, around: Nearby, s
   const kind = own?.kind ?? (varied && civic && !own && solid.height > 5 ? publicKind(solid.id) : varied && !civic && solid.height > 7 ? arcade && solid.height < 31 && !(worn(solid) && Math.abs(solid.id)%5 > 0) ? oldKind(solid.id) :
     arcade && worn(solid) ? [2,10,1,14,0][Math.abs(solid.id>>2)%5]! : kindOf(solid.id,solid.height,source.kind==='office') : undefined);
   const higher=neighbors.filter(o=>o.height>deck+.6&&o.base<deck+3);
-  return {over:(x,z)=>higher.some(o=>insideOrNear([x,z],o.points,1.5)),own:own && own.kind===undefined,source,solid,roof,faces,shops,civic,color,deck,support,kind,lower:shops.length>0||!!arcade,arcade};
+  return {over:(x,z)=>higher.some(o=>insideOrNear([x,z],o.points,1.5)),own:own && own.kind===undefined,source,solid,roof,faces,shops,civic,color,deck,support,...(head?{head}:{}),kind,lower:shops.length>0||!!arcade,arcade};
 }
 
 function floorGrid(parcel: Parcel, face: Face) {

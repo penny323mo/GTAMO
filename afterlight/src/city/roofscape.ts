@@ -41,6 +41,28 @@ export function roofscape(out:RoofPaint,roof:Point[],y:number,id:number,tall:num
   const t=size>60?1+Math.floor(r()*2.4):1
   for(let i=0;i<t;i++){const at=place(1.5,1.5);if(!at)continue;const h=y+1.9,q=block(at[1],at[2],1.35,1.35,yaw+.4*r()),c=tubs[Math.floor(r()*tubs.length)]!;sides(out,q,y+.3,[h,h,h,h],c);out.cap(q,h,true,0xc4c7c4)}
 }
+export type Head={core:Point[];tank?:Point[];/** Metres from the roof to the top of the core, and of everything. */tall:number;total:number;plain:boolean}
+/** Lift machines and the big water tank over the core of a tower: the step in the skyline that a
+ * plain box lacks. One or two blocks in the middle of the roof, where the plan has room for them.
+ * The surveyed height of a tower is that of its highest point, so the roof itself lies lower. */
+export function towerHead(roof:Point[],id:number):Head|undefined{
+  const r=luck(id^0x5bd1);let yaw=0,longest=0,x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity
+  roof.forEach((a,i)=>{const b=roof[(i+1)%roof.length]!,l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>longest){longest=l;yaw=Math.atan2(a[1]-b[1],b[0]-a[0])}x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);z0=Math.min(z0,a[1]);z1=Math.max(z1,a[1])})
+  const x=(x0+x1)/2,z=(z0+z1)/2,c=Math.cos(yaw),s=Math.sin(yaw),us=roof.map(p=>(p[0]-x)*c-(p[1]-z)*s),vs=roof.map(p=>(p[0]-x)*s+(p[1]-z)*c)
+  const wide=Math.max(...us)-Math.min(...us),deep=Math.max(...vs)-Math.min(...vs),share=.4+.2*r(),tall=3.4+1.8*r()
+  for(const k of [1,.8,.62,.46,.32]){
+    const w=Math.min(26,wide*share*k),d=Math.min(14,deep*.62*k)
+    if(w<3||d<3)return
+    if(!fits(block(x,z,w+1,d+1,yaw),roof))continue
+    const side=(r()<.5?-1:1)*w*.2,more=1.6+1.2*r(),two=r()<.75,plain=r()<.5
+    return {core:block(x,z,w,d,yaw),tall,total:two?tall+more:tall,plain,...(two?{tank:block(x+side*c,z-side*s,w*.42,d*.6,yaw)}:{})}
+  }
+}
+export function raiseHead(out:RoofPaint,h:Head,deck:number,wall:number){
+  const mid=deck+h.tall,top=deck+h.total
+  sides(out,h.core,deck,[mid,mid,mid,mid],wall);out.cap(h.core,mid,true,0xa09b91)
+  if(h.tank){sides(out,h.tank,mid,[top,top,top,top],h.plain?0xb9b4a8:wall);out.cap(h.tank,top,true,0xa09b91)}
+}
 /** The plant of a high block seen from afar: the same places as the full one. */
 export function farPlant(out:RoofPaint,roof:Point[],deck:number,top:number,id:number,p:RoofPlace){
   rim(out,roof,deck,.74,0xb0ac9f,true)

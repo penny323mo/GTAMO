@@ -184,6 +184,15 @@ export function bayTone(f:Stretch,column:number,columns:number,rows:number):read
   if(at===2)return [1.05,1.05,1.04]
   return [1,1,1]
 }
+/** How far a stack of bay windows stands out, and the height it begins at: above the balconies,
+ * cages and condensers that are modelled one by one against the flat of the wall. */
+export const bayDepth=.62,bayFoot=25.5
+/** Flats sell by their bay windows: on a tower whole stacks of rooms stand out from the
+ * front, beside the wells, every other window or every third. From a square away that is what gives a tower its ribs. */
+export function inBay(f:Stretch,column:number,columns:number,rows:number){
+  const style=(f.seed>>>11)%3,at=toWell(f,column,columns,rows)
+  return rows>=14&&columns>=3&&at>0&&(style===1?at===1:style===2?(at===Infinity?column:at)%2===1:column%3===1)
+}
 const plainBay=[1,1,1] as const
 export class KindSheets{
   private readonly at:number[]=[]
@@ -222,6 +231,20 @@ export class KindSheets{
         quad([[o0,0,y0,.006,v0/floors],[o0,back,y0,.03,v0/floors],[o0,back,y1,.03,v1],[o0,0,y1,.006,v1]],.72)
         quad([[o1,back,y0,.03,v0/floors],[o1,0,y0,.006,v0/floors],[o1,0,y1,.006,v1],[o1,back,y1,.03,v1]],.66)
         if(!n)quad([[o0,0,y0,.006,.01],[o1,0,y0,.03,.01],[o1,back,y0,.03,.02],[o0,back,y0,.006,.02]],.6)
+      }
+      if(!flats||!inBay(f,col,columns,rows))continue
+      const foot=Math.max(0,Math.ceil((bayFoot-bottom)/step))
+      for(const [n,[low,to,open]] of parts.entries()){
+        const from=Math.max(low,foot)
+        if(open||to-from<3)continue
+        const end=to===rows?to-1:to,o0=((col+.04)/columns-.5)*f.width,o1=((col+.96)/columns-.5)*f.width,y0=bottom+from*step,y1=bottom+end*step
+        const v0=(((f.seed>>>9)+col*3+n)%floors+from-low)/floors,v1=v0+(end-from)/floors,d=bayDepth
+        quad([[o0,d,y0,.04,v0],[o1,d,y0,.96,v0],[o1,d,y1,.96,v1],[o0,d,y1,.04,v1]],1.03)
+        quad([[o0,0,y0,.006,v0],[o0,d,y0,.03,v0],[o0,d,y1,.03,v1],[o0,0,y1,.006,v1]],.86)
+        quad([[o1,d,y0,.03,v0],[o1,0,y0,.006,v0],[o1,0,y1,.006,v1],[o1,d,y1,.03,v1]],.8)
+        // Underside, and the slab that closes it on top.
+        quad([[o0,0,y0,.006,.01],[o1,0,y0,.03,.01],[o1,d,y0,.03,.02],[o0,d,y0,.006,.02]],.5)
+        quad([[o0,d,y1,.006,.01],[o1,d,y1,.03,.01],[o1,0,y1,.03,.02],[o0,0,y1,.006,.02]],1)
       }
     }
   }

@@ -87,6 +87,8 @@ export class Sky {
     for(let i=used;i<this.lamps.children.length;i++)this.lamps.children[i].visible=false
     this.center.set(Infinity,Infinity,Infinity)
   }
+  /** Points at the sun. */
+  get sun(){return this.light.direction}
   update(camera:Vector3,focus:Vector3,hour:number,rain:number,dt:number){
     const night=nightFactor(hour),light=this.light
     light.paint(hour,night,rain)

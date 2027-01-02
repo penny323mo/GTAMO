@@ -54,6 +54,7 @@ import {display,type Display} from './render/engine.ts'
 import {prepareArrivalView} from './render/arrival-view.ts'
 import {loadSurfaces,type Surfaces} from './render/materials.ts'
 import {Sky,nightFactor} from './render/sky.ts'
+import {Iris} from './render/iris.ts'
 import {makeGuide} from './ui/guide.ts'
 import {placeAt} from './roma/south-layout.ts'
 import {entryPoint,findWalk,walkAt,walks,walkFloor as streetGround,type Walk} from './world/walks.ts'
@@ -1199,6 +1200,9 @@ class Game {
       door:!before||before===door||drive?.kind==='bike'?undefined:
         door==='open'||door==='leave'?'open':door==='in'&&before!=='open'||door==='out'&&before==='leave'?'shut':undefined})
   }
+  private readonly iris=new Iris()
+  private readonly irisAt=new Vector3()
+  private readonly irisLook=new Vector3()
   draw(){
     // The street is still being compiled. Leave the whole frame to that.
     if(this.warming==='busy')return
@@ -1303,6 +1307,12 @@ class Game {
       if(this.swim.wet&&camera.position.y<this.swim.level+.45){camera.position.y=this.swim.level+.45;camera.lookAt(this.focus.x,Math.max(this.focus.y,this.swim.level+.25),this.focus.z);camera.updateMatrixWorld()}
     }
     this.sky.update(camera.position,this.focus,this.hour,this.wet,dt)
+    if(!lab&&this.view.finish?.post&&params.get('iris')!=='0'){
+      const c=camera.position
+      if(Math.hypot(c.x-this.irisAt.x,c.z-this.irisAt.z)>25)this.iris.reset()
+      this.irisAt.copy(c);camera.getWorldDirection(this.irisLook)
+      this.view.renderer.toneMappingExposure=1.08*this.iris.step(Math.min(.1,elapsed),c,Math.atan2(this.irisLook.x,this.irisLook.z),(a,b)=>this.physics.sight(a,b),this.sky.sun,night,this.wet)
+    }
     if(!lab&&this.view.ranges)this.view.ranges.solids=this.zone!.obstacles
     const finish=this.view.finish
     if(!this.prepared&&!lab&&finish&&this.warming!=='done'){
