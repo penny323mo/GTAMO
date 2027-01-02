@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
-import {Resorts,resorts} from '../src/city/resorts.ts'
+import {Resorts,fitted,resorts} from '../src/city/resorts.ts'
 import {freestanding,resortGround,resortLots,tower} from '../src/world/resort-lots.ts'
 
 const city=JSON.parse(gunzipSync(readFileSync(new URL('../public/macao.json.gz',import.meta.url))))
@@ -29,4 +29,11 @@ test('one walks under the tower of the Parisian but not through the towers befor
   for(const x of b)if(x.id!==tower)assert.equal(x.height,resortLots.get(x.id))
   assert.equal(freestanding.length,6)
   for(const [x,z,r] of freestanding.slice(2)){const p=b.find(q=>q.id===tower).points;assert.ok(p.some(q=>Math.hypot(q[0]-x,q[1]-z)<r+9),'no foot at '+x+','+z)}
+})
+
+test('bends made of short lengths of wall keep their windows',()=>{
+  const bays=(f,len)=>Math.floor((len-2*(f.end??.55))/f.pitch+.25)
+  for(const r of resorts){let short=0
+    for(const len of [2.2,3.5,5,7,8.4,20]){const f=fitted(r.front,len);assert.ok(bays(f,len)>=1,r.name+' blank at '+len);for(const q of f.storeys)if(q.open)assert.ok(q.open.w<f.pitch,r.name);short++}
+    assert.equal(fitted(r.front,40),r.front)}
 })

@@ -25,6 +25,13 @@ function ground(x:number,z:number,size:number,step:number,lift:number){
   const w=n+1;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*w+i;if(Math.max(at[a*3+1]!,at[a*3+4]!,at[(a+w)*3+1]!,at[(a+w)*3+4]!)<=0)continue;index.push(a,a+w,a+1,a+1,a+w,a+w+1)}
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(at,3));g.setAttribute('color',new Float32BufferAttribute(tint,3));g.setIndex(index);g.computeVertexNormals();g.computeBoundingSphere();return g
 }
+type Range={mesh:Mesh;wanted:boolean}
+function joined(list:readonly BufferGeometry[]){
+  const g=new BufferGeometry(),index:number[]=[];let n=0
+  for(const p of list){for(const i of p.index!.array)index.push(i+n);n+=p.getAttribute('position').count}
+  for(const name of ['position','normal','color']){const all=new Float32Array(n*3);let o=0;for(const p of list){const a=p.getAttribute(name).array as Float32Array;all.set(a,o);o+=a.length}g.setAttribute(name,new Float32BufferAttribute(all,3))}
+  g.setIndex(index);g.computeBoundingSphere();return g
+}
 const send=(list:InstancedMesh[])=>{for(const i of list){i.visible=i.count>0;i.instanceMatrix.clearUpdateRanges();i.instanceMatrix.addUpdateRange(0,i.count*16);i.instanceMatrix.needsUpdate=true;if(i.instanceColor){i.instanceColor.clearUpdateRanges();i.instanceColor.addUpdateRange(0,i.count*3);i.instanceColor.needsUpdate=true}}}
 /** The hills of Macau: ground to walk on, trees around whoever is there, and the
  * green ridge that shows over the roofs from everywhere else. */
@@ -34,18 +41,19 @@ export class Hills extends Group{
   private readonly path=new MeshStandardMaterial({vertexColors:true,roughness:.95,side:DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})
   private readonly grass=new Tufts((x,z)=>hillHeight(x,z)>.05&&!trodden(x,z),hillHeight)
   private walk?:Mesh;private readonly bush:InstancedMesh;private readonly clump:InstancedMesh;private readonly rock:InstancedMesh
-  private readonly blocks=new Map<string,{x:number;z:number;far:Mesh;near?:Mesh|null}>()
+  private readonly blocks=new Map<string,{x:number;z:number;far:Range;near?:Mesh|null}>()
+  private readonly ranges:Range[]=[]
   private readonly wood:InstancedMesh;private readonly leaf:InstancedMesh;private readonly crown:InstancedMesh
   private x=Infinity;private z=Infinity
   private sx=Infinity;private sz=Infinity
   static readonly size=256
   constructor(){
     super();this.name='Hills'
+    const pieces=new Map<string,{key:string;x:number;z:number;g:BufferGeometry}[]>()
     const size=Hills.size,seen=new Set<string>(),lay=(a:number,b:number)=>{
       const k=a+','+b;if(seen.has(k))return;seen.add(k)
       const g=ground(a*size,b*size,size,size/24,canopy);if(!g)return
-      const far=new Mesh(g,this.earth);far.name='Hill · far';far.receiveShadow=true;far.matrixAutoUpdate=false
-      this.blocks.set(k,{x:a*size,z:b*size,far});this.add(far)
+      const at=Math.floor(a/4)+','+Math.floor(b/4),list=pieces.get(at);if(list)list.push({key:k,x:a*size,z:b*size,g});else pieces.set(at,[{key:k,x:a*size,z:b*size,g}])
     }
     for(const k of woodPieces(size)){const [a,b]=k.split(',').map(Number);lay(a!,b!)}
     for(const p of hillPieces()){
@@ -53,6 +61,13 @@ export class Hills extends Group{
       for(const [a,b] of [[i,j],[i+1,j],[i,j+1],[i+1,j+1]] as const){
         lay(a,b)
       }
+    }
+    // A kilometre of hills goes to the screen in one piece. In squares of 256 m they took
+    // a third of all drawing orders of a street in town, for a green line over the roofs.
+    for(const list of pieces.values()){
+      const g=joined(list.map(p=>p.g)),far=new Mesh(g,this.earth);far.name='Hill · far';far.receiveShadow=true;far.matrixAutoUpdate=false
+      const range:Range={mesh:far,wanted:true};this.ranges.push(range);this.add(far)
+      for(const p of list){this.blocks.set(p.key,{x:p.x,z:p.z,far:range});p.g.dispose()}
     }
     const drawn=typeof document!=='undefined',boughs:Bough[]=[],tree=streetTree(false,0,boughs)
     if(drawn){tree.leaves.dispose();tree.leaves=sprays(boughs,false,7219)}
@@ -82,6 +97,7 @@ export class Hills extends Group{
     this.grass.look(x,z)
     ;(this.leaf.material as MeshStandardMaterial).emissiveIntensity=.3*(1-night)+.04*night
     let laid=false
+    for(const f of this.ranges)f.wanted=false
     for(const b of this.blocks.values()){
       const s=Hills.size,d=Math.hypot(Math.max(0,b.x-x,x-b.x-s),Math.max(0,b.z-z,z-b.z-s)),close=d<hillReach.crown
       if(close&&b.near===undefined&&!laid){const g=ground(b.x,b.z,s,8,0);laid=true;if(g){const m=b.near=new Mesh(g,this.floor);m.name='Hill · ground';m.receiveShadow=true;m.matrixAutoUpdate=false;this.add(m)}else b.near=null}
@@ -89,8 +105,9 @@ export class Hills extends Group{
       const fine=close&&b.near!==undefined
       if(b.near)b.near.visible=fine
       // The coat over the tree tops goes down by itself where trees stand; no need to send it there.
-      b.far.visible=!fine||Math.max(...[[0,0],[s,0],[0,s],[s,s]].map(([u,v])=>Math.hypot(b.x+u!-x,b.z+v!-z)))>hillReach.crown-40
+      b.far.wanted||=!fine||Math.max(...[[0,0],[s,0],[0,s],[s,s]].map(([u,v])=>Math.hypot(b.x+u!-x,b.z+v!-z)))>hillReach.crown-40
     }
+    for(const f of this.ranges)f.mesh.visible=f.wanted
     if(Math.hypot(x-this.sx,z-this.sz)>1.2)this.scrub(x,z)
     if(Math.hypot(x-this.x,z-this.z)<7)return
     this.x=x;this.z=z
@@ -158,7 +175,8 @@ export class Hills extends Group{
   dispose(){
     this.walk?.geometry.dispose();this.path.dispose();this.floor.dispose();this.grass.geometry.dispose();this.grass.material.dispose();this.grass.dispose()
     this.bush.geometry.dispose();this.bush.dispose();this.rock.geometry.dispose();(this.rock.material as MeshStandardMaterial).dispose();this.rock.dispose()
-    for(const b of this.blocks.values()){b.far.geometry.dispose();b.near?.geometry.dispose()}
+    for(const f of this.ranges)f.mesh.geometry.dispose()
+    for(const b of this.blocks.values())b.near?.geometry.dispose()
     for(const m of [this.wood,this.leaf,this.crown]){m.geometry.dispose();(m.material as MeshStandardMaterial).dispose();m.dispose()}
     this.earth.dispose();this.removeFromParent()
   }

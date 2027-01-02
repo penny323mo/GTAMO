@@ -206,7 +206,7 @@ export const landmarks:ReadonlyMap<number,Landmark>=new Map<number,Landmark>([
 ])
 
 type Frame={x:number;z:number;c:number;s:number}
-const shade=(hex:number,k:number)=>{const f=(n:number)=>Math.max(0,Math.min(255,Math.round((hex>>n&255)*k)));return f(16)<<16|f(8)<<8|f(0)}
+export const shade=(hex:number,k:number)=>{const f=(n:number)=>Math.max(0,Math.min(255,Math.round((hex>>n&255)*k)));return f(16)<<16|f(8)<<8|f(0)}
 const linear=new Float32Array(256).map((_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4})
 /** Triangles in the frame of one wall: u along it, y up, v out into the street. */
 export class Stone{

@@ -1,7 +1,7 @@
 /** The resorts of Cotai, after open photographs and the mapped outlines. Towers that the
  * map does not outline stand where the photographs show them; their sizes are estimates. */
 import {CanvasTexture,Group,LinearMipmapLinearFilter,Mesh,MeshStandardMaterial,RepeatWrapping,SRGBColorSpace,ShapeUtils,Vector2} from 'three'
-import {OldTown,Stone,type Front,type Landmark} from './old-landmarks.ts'
+import {OldTown,Stone,type Front,type Landmark,shade} from './old-landmarks.ts'
 
 import {approachPalms} from '../roma/amaral-approach-palms.ts'
 import {freestanding} from '../world/resort-lots.ts'
@@ -193,6 +193,33 @@ function sheet(glass:boolean,lit:boolean){
   }
   const t=new CanvasTexture(c);t.wrapS=t.wrapT=RepeatWrapping;t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.minFilter=LinearMipmapLinearFilter;return t
 }
+/** A curved wall is many short lengths. Where one is too short for the usual bay it gets a narrower one:
+ * left as they were, whole bends stood there without a single window. */
+export function fitted(f:Front,len:number):Front{
+  const end=f.end??.55
+  if(Math.floor((len-2*end)/f.pitch+.25)>=1||len<1.9)return f
+  const pitch=len-.5,w=pitch-.55
+  return {...f,end:.25,pitch,storeys:f.storeys.map(q=>q.open?{...q,open:{...q.open,w:Math.min(q.open.w,w),...(q.open.shape==='arch'?{h:Math.max(q.open.h,w)}:{})}}:q)}
+}
+/** A way in from the street: a canopy with lamps under it, glass doors with brass pulls, mats,
+ * and framed show bills on both sides. The frame of the wall must be set. */
+function entrance(t:OldTown,trim:number,turn:number){
+  const s=t.stone,brass=0xc79a45,dark=0x1f2a2e,bills=[[0x8c1f3d,0xf0c65a,0xf6ead0],[0x16335f,0x58b6d6,0xf2e4c4],[0x3a1b52,0xe06aa0,0xffe39a]] as const
+  s.box(0,0,13.6,5.3,.1,.3,shade(trim,.92));s.box(0,.02,11.4,4.5,.28,.36,dark)
+  for(let i=0;i<8;i++){const u=-4.9+i*1.4;s.box(u,.08,1.26,3.1,.36,.4,0x4f6a72);s.box(u,3.28,1.26,1.1,.36,.4,0x6d8790);s.box(u+(i%2?-.5:.5),.95,.05,1.1,.4,.52,brass)}
+  for(let i=0;i<=8;i++)s.box(-5.6+i*1.4,.02,.1,4.4,.36,.46,brass);s.box(0,3.16,11.3,.12,.36,.46,brass)
+  s.box(0,5.3,15,.5,.1,4.2,shade(trim,1.02),true);s.box(0,5.42,15.1,.14,4.18,4.28,brass,true)
+  for(let i=0;i<6;i++)for(const v of [1.2,2.9])s.box(-6.2+i*2.48,5.24,.5,.06,v-.25,v+.25,0xfff0c8,true)
+  for(const u of [-3.4,3.4])s.box(u,.012,4.6,.02,.5,2.7,0x6a1d22,true)
+  for(const k of [-1,1])for(const j of [0,1]){
+    const u=k*(9.3+j*3.5),[back,light,pale]=bills[(turn+j+(k>0?1:0))%3]!
+    s.box(u,1,2.7,4,.1,.24,brass);s.box(u,1.12,2.46,3.76,.24,.27,back)
+    // A lit disc, a figure and lines of type, as such bills have.
+    s.face(Array.from({length:18},(_,i)=>[u+.85*Math.cos(i*Math.PI/9),3.45+.85*Math.sin(i*Math.PI/9),.285] as const),light)
+    s.face([[u-.55,1.95,.3],[u+.55,1.95,.3],[u+.2,3.3,.3],[u-.2,3.3,.3]],pale);s.box(u,3.3,.34,.4,.28,.31,pale)
+    for(let i=0;i<3;i++)s.box(u,1.3+i*.17,1.9-i*.35,.08,.27,.285,pale)
+  }
+}
 type Site={plan:Resort;rings:Map<number,readonly Point[]>;mass?:Group;skirt?:Mesh;near?:{group:Group;night?:(k:number)=>void};work?:Generator<void,void>}
 /** Whatever can be seen of Cotai from where the picture is taken. */
 export class Resorts extends Group{
@@ -222,7 +249,10 @@ export class Resorts extends Group{
   /** The carved fronts of the lower floors, for whoever walks along them. */
   private *carve(s:Site):Generator<void,void>{
     const t=new OldTown(),p=s.plan,spec:Landmark={name:p.name,wall:p.wall,trim:p.trim,front:p.front};t.plainer=true
-    for(const [id,r] of s.rings){if(id===442462677)continue;for(let i=0;i<r.length;i++){const a=r[i]!,b=r[(i+1)%r.length]!;t.wall([a[0],a[1]],[b[0],b[1]],spec,p.front,i*7);if(i%3===2||Math.hypot(b[0]-a[0],b[1]-a[1])>40)yield}}
+    for(const [id,r] of s.rings){if(id===442462677)continue;for(let i=0;i<r.length;i++){const a=r[i]!,b=r[(i+1)%r.length]!;const len=Math.hypot(b[0]-a[0],b[1]-a[1]);t.wall([a[0],a[1]],[b[0],b[1]],spec,fitted(p.front,len),i*7)
+      // Long fronts have ways in, one about every eighty metres.
+      if(len>44){const n=Math.max(1,Math.round(len/80)),c=(b[0]-a[0])/len,q=-(b[1]-a[1])/len;for(let k=0;k<n;k++){const u=(k+.5)/n;t.use({x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,c,s:q});entrance(t,p.trim,i+k)}}
+      if(i%3===2||len>40)yield}}
     const q=t.group();yield;q.group.name=p.name+' · fronts';this.add(q.group);s.near=q
   }
   /** Once a picture: at most one small step of building. */

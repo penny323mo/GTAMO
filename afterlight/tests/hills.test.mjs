@@ -50,3 +50,11 @@ test('trees are always the same and leave the footpaths open',()=>{
   const a=hillTrees(-272,3880,120);assert.ok(a.length>200);assert.deepEqual(a.slice(0,5),hillTrees(-272,3880,120).slice(0,5))
   assert.ok(a.every(t=>!trodden(t.x,t.z)))
 })
+
+test('the far hills go to the screen in few pieces, and every one of them is there',()=>{
+  const h=new Hills(),far=h.children.filter(o=>o.name==='Hill · far'),box={a:Infinity,b:-Infinity};let tris=0
+  for(const m of far){tris+=m.geometry.index.count/3;m.geometry.computeBoundingBox();box.a=Math.min(box.a,m.geometry.boundingBox.min.x);box.b=Math.max(box.b,m.geometry.boundingBox.max.x)
+    const top=m.geometry.getAttribute('position').count;for(const i of m.geometry.index.array)assert.ok(i<top)}
+  assert.ok(far.length<60,far.length+' pieces');assert.ok(tris>60000,'hills missing: '+tris);assert.ok(box.b-box.a>4000)
+  h.update(-1046,-900);assert.ok(far.filter(m=>m.visible).length>far.length*.8);h.dispose()
+})
