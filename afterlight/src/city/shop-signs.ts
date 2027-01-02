@@ -78,7 +78,7 @@ function paintBoard(ctx: CanvasRenderingContext2D, shop: ShopName, index: number
   ctx.scale(tileW / wide, tileH / 200);
   ctx.fillStyle = b.band; ctx.fillRect(0, 74, wide, 26);
   if (b.glow) { ctx.shadowColor = b.face; ctx.shadowBlur = 9; }
-  if (b.edge) { ctx.strokeStyle = b.edge; ctx.lineWidth = 2.4; ctx.strokeRect(5, 5, wide - 10, 90); if (b.glow) { ctx.strokeStyle = b.pt; ctx.strokeRect(10, 10, wide - 20, 80); } }
+  if (b.edge) { ctx.strokeStyle = b.edge; ctx.lineWidth = 2.4; ctx.strokeRect(5, 5, wide - 10, 90); if (b.glow) { ctx.strokeStyle = b.pt; ctx.strokeRect(10, 10, wide - 20, 62); } }
   // A roundel with the first character, then the name, then the Portuguese line.
   const px = glyphs.length > 5 ? 46 : 56, gap = px * 1.08, span = gap * glyphs.length, badge = wide > span + 170;
   const cx = wide / 2 + (badge ? 34 : 0);
@@ -90,8 +90,9 @@ function paintBoard(ctx: CanvasRenderingContext2D, shop: ShopName, index: number
   glyphs.forEach((g, i) => put(g, cx + gap * (i + 0.5 - glyphs.length / 2), 40, px, b.face, gap));
   const words = shop.services ?? [], tel = shop.tel ?? '';
   const roomy = wide > 520;
-  put(shop.pt, roomy ? wide * 0.27 : wide / 2, 87, 16, b.small, wide * (roomy ? 0.44 : 0.92), 'Arial, sans-serif');
-  if (roomy) put(words.join(' · ') + '   ' + tel, wide * 0.74, 87, 17, b.small, wide * 0.46);
+  const line = b.glow ? 83 : 87;
+  put(shop.pt, roomy ? wide * 0.27 : wide / 2, line, 16, b.small, wide * (roomy ? 0.44 : 0.92), 'Arial, sans-serif');
+  if (roomy) put(words.join(' · ') + '   ' + tel, wide * 0.74, line, 17, b.small, wide * 0.46);
   ctx.restore();
   // Blade sign, read downwards.
   ctx.translate(0, tileH); ctx.rotate(-Math.PI / 2);

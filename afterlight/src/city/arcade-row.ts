@@ -3,6 +3,7 @@
 import {CanvasTexture,BufferGeometry,DoubleSide,Float32BufferAttribute,LinearMipmapLinearFilter,Mesh,MeshStandardMaterial,RepeatWrapping,SRGBColorSpace} from 'three'
 import type {Batch,BuildingCollider,Detail} from './architecture.ts'
 import {arcadeLevel} from '../world/arcade-floor.ts'
+import {billSize,billTint} from './wall-bills.ts'
 
 type Point=[number,number]
 /** From the face of the pillars to the shops. */
@@ -36,6 +37,26 @@ export function setBack(ring:Point[],fronts:readonly number[]):SetBack|undefined
 }
 type Front={x:number;z:number;yaw:number;width:number;seed:number;top:number}
 const rail=0x2c5a48
+const mixed=(n:number)=>{n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=Math.imul(n^(n>>>12),0x297a2d39);return (n^(n>>>15))>>>0}
+/** What years of shoulders, trolleys and paste leave on a pillar: knocked edges showing the render,
+ * bills on the two sides walkers see, a house number and a conduit up the back. Frame: the front. */
+function worn(f:Front,b:Batch,x:number,pw:number,i:number){
+  const n=mixed(f.seed+i*97),render=0xa79f90
+  for(let k=0;k<5;k++){
+    const q=mixed(n+k*31),side=q&1?1:-1,y=1.12+(q>>>3&63)/63*(k<3?.5:1.7),tall=.018+(q>>>9&15)/15*.05,wide=.009+(q>>>13&7)*.002
+    b.box(x+side*(pw/2-wide/2+.002),y,-.01-wide/2+.003,wide,tall,wide,render);b.box(x+side*(pw/2-wide*.3+.0025),y+tall*.42,-.01-wide*.3+.0035,wide*.6,tall*.5,wide*.6,render)
+  }
+  b.box(x-pw*.3,2.05,-.565,.028,2.1,.03,0x8c8f88,'drum')
+  if(n%3===0){b.box(x,2.5,-.004,.19,.13,.012,0x1f4a86);b.box(x,2.5,.0025,.165,.105,.002,0xe9e6da)}
+  // Seen on the way along the pavement: the flanks, each from its own side.
+  for(const side of [-1,1]){
+    const q=mixed(n+side*53+7),m=q%4
+    if(!m)continue
+    b.place({...b.point(x+side*pw/2,-.28),yaw:f.yaw+side*Math.PI/2})
+    for(let k=0;k<m;k++){const z=mixed(q+k*17),[w,h]=billSize(.3+(z&3)*.025);b.box(((z>>>4&15)/15-.5)*.16,1.3+k*.37+(z>>>8&7)*.012,.005+k*.002,w,h,.002,billTint(z>>>11),'bill',((z>>>16&15)/15-.5)*.08)}
+    b.place(f)
+  }
+}
 /** Pillars, the beam over them, green railings and the lamps behind. */
 export function emitArcadeRow(f:Front,b:Batch,detail:Detail,wall:number,trim:number,colliders?:BuildingCollider[]){
   b.place(f)
@@ -48,6 +69,7 @@ export function emitArcadeRow(f:Front,b:Batch,detail:Detail,wall:number,trim:num
     if(detail===2)continue
     b.box(x,.5,-.28,pw+.08,1,.62,base);b.box(x,1.03,-.28,pw+.12,.07,.66,trim)
     b.box(x,3.5,-.28,pw+.1,.09,.64,trim);b.box(x,3.72,-.28,pw+.18,.14,.72,trim)
+    if(!detail)worn(f,b,x,pw,i)
   }
   b.box(0,4.02,-.27,w,.5,.46,wall)
   b.box(0,beam+.02,.06,w+.01,.16,.3,trim)

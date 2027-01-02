@@ -67,9 +67,11 @@ function shelves(c:C,r:R,x:number,y:number,w:number,h:number,rows:number,size:nu
 const text=(c:C,s:string,x:number,y:number,px:number,fill:string,font='bold ',max?:number)=>{c.font=font+px+'px '+cjk;c.fillStyle=fill;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y,max)}
 function board(c:C,r:R,x:number,y:number,w:number,h:number,ground:string,ink:string,rows=6){
   box(c,x,y,w,h,ground,.1)
-  const dishes=['雲吞麵','牛腩麵','乾炒牛河','叉燒飯','凍奶茶','西多士','豬扒包','魚蛋河','例湯','沙嗲牛肉','公司三文治','檸檬茶']
-  for(let i=0;i<rows;i++)for(let j=0;j<2;j++){const yy=y+(i+.6)*h/rows
-    text(c,pick(r,dishes),x+w*(j*.5+.18),yy,h/rows*.62,ink,'bold ',w*.28);text(c,String(18+Math.floor(r()*40)),x+w*(j*.5+.42),yy,h/rows*.62,/^#[a-c][0-9a-f][23]/.test(ground)?'#ffe45c':'#d3271f')}
+  const dishes=['雲吞麵','牛腩麵','乾炒牛河','叉燒飯','凍奶茶','西多士','豬扒包','魚蛋河','例湯','沙嗲牛肉','公司三文治','檸檬茶','通心粉','淨牛腩','菠蘿油','咖喱雞飯','白粥','腸粉']
+  // Each dish once, as on any real board, and dearer where there is meat on rice.
+  for(let i=dishes.length-1;i>0;i--){const k=Math.floor(r()*(i+1)),d=dishes[i]!;dishes[i]=dishes[k]!;dishes[k]=d}
+  for(let i=0;i<rows;i++)for(let j=0;j<2;j++){const yy=y+(i+.6)*h/rows,dish=dishes[(i*2+j)%dishes.length]!
+    text(c,dish,x+w*(j*.5+.18),yy,h/rows*.62,ink,'bold ',w*.28);text(c,String((/飯|腩|河|肉/.test(dish)?38:14)+Math.floor(r()*12)),x+w*(j*.5+.42),yy,h/rows*.62,/^#[a-c][0-9a-f][23]/.test(ground)?'#ffe45c':'#d3271f')}
 }
 const table:Draw=(c,_r,x,y,w,h)=>{box(c,x,y,w,h*.16,'#e9e0cd');c.fillStyle='#5b5a56';c.fillRect(x+w*.45,y+h*.16,w*.1,h*.84)
   for(const s of [-.1,.86]){box(c,x+w*s,y+h*.02,w*.24,h*.5,'#a83a2c');c.fillStyle='#444';c.fillRect(x+w*(s+.1),y+h*.5,w*.05,h*.5)}}

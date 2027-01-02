@@ -203,3 +203,14 @@ test('a pavement broken up by planters keeps its bits of room, and one or two pe
  assert.deepEqual([...sizes].sort(),[1,2])
  assert.equal(linger(found[0],6,3,clear).length,0)
 })
+test('somebody told where the player is sets out that way, and stays put when level with them',()=>{
+ for(const id of [1001,2002,3003,4004])for(const z of [-40,200]){
+  const p=new Resident(plan(),id,.5);p.headFor({x:0,z})
+  const from=p.z;for(let i=0;i<60*6;i++)p.advance(1/60,i/60,away,[],[p],[])
+  assert.ok((p.z-from)*Math.sign(z-from)>2,'walked '+(p.z-from))
+ }
+})
+test('a menu names each dish once',async()=>{
+ const text=(await import('node:fs')).readFileSync(new URL('../src/city/shop-stock.ts',import.meta.url),'utf8'),list=text.match(/const dishes=\[([^\]]+)\]/)[1].split(',')
+ assert.equal(new Set(list).size,list.length);assert.ok(list.length>=14,'enough for seven rows of two')
+})

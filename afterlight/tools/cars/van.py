@@ -143,7 +143,7 @@ for lod in(0,1,2):
         flat=(0,0,end);last=ring[-1];h=len(last)//2
         if end<0 and BOW(0,lod):
             # The tailgate swells a little towards the middle, so light runs across it.
-            m=[14,5 if HATCH else 3][lod]
+            m=[14 if HATCH else 12,5 if HATCH else 3][lod]
             def b(i,t):
                 p,q=last[i][0],last[-1-i][0];x=p[0]+(q[0]-p[0])*t;return ((x,p[1],p[2]-BOW(x,lod)),bowed(x,lod))
             for i in range(h):
@@ -219,8 +219,15 @@ for lod in(0,1,2):
             else:
                 patch('body:trim',-1.324,-1.316,.86,1.72,.0012,face,1);patch('body:trim',-2.12,-1.32,.955,.972,.002,face,0,1)
                 patch('body:trim',-1.32,-.38,1.722,1.73,.0012,face,0,1)
-            grip=.90 if HATCH else .965;box(side+':trim',face*(point(-.26,.97)[0]+.012),grip,-.27,.028,.03,.15,.012)
-            box('body:trim',face*(point(-.46,.97)[0]+.012),grip,-.49,.028,.03,.13,.012)
+            grip=.90 if HATCH else .965
+            if not HATCH:
+                # Each grip bridges a dark hollow, painted like the door.
+                for key,z in((side,-.27),('body',-.49)):
+                    patch(key+':trim',z-.085,z+.085,grip-.035,grip+.03,.0028,face,cut=.03);X=point(z,grip)[0]
+                    box(key+':paint',face*(X+.0135),grip+.004,z,.011,.026,.165,.006)
+                    for e in(-.07,.07) if lod==0 else():box(key+':paint',face*(X+.006),grip+.004,z+e,.014,.024,.022,.005)
+            else:box(side+':trim',face*(point(-.26,.97)[0]+.012),grip,-.27,.028,.03,.15,.012)
+            if HATCH:box('body:trim',face*(point(-.46,.97)[0]+.012),grip,-.49,.028,.03,.13,.012)
         if HATCH:patch('body:trim',-.90,.93,.28,.43,.008,face,0,1);patch(side+':chrome',-.36,.84,.985,1.0,.006,face,0,1);patch('body:chrome',-1.72,-.38,.985,1.0,.006,face,0,1)
         else:
             patch('body:trim',-1.90+.0,-1.69,.52,.60,.012,face,0,1);patch('body:trim',-.93,-.38,.52,.60,.012,face,0,1)
@@ -229,7 +236,7 @@ for lod in(0,1,2):
         # Mirrors on short arms.
         MY=1.08 if HATCH else 1.17;box(side+':trim',face*.93,MY-.05,.76,.12,.035,.05,.012);
         # A rounded shell, its open end to the rear with the glass just inside.
-        m,k=[(20,5),(12,3),(6,1)][lod];hx,hy,deep=.076,.104,.105
+        m,k=[(20,5) if HATCH else (16,4),(12,3),(6,1)][lod];hx,hy,deep=.076,.104,.105
         def shell(i,j):
             a=2*math.pi*i/m;t=j/k;f=(1-t**2.2)**.5 if t<1 else 0;e=2/3.4
             c,s=math.cos(a),math.sin(a);X=math.copysign(abs(c)**e,c);Y=math.copysign(abs(s)**e,s)
@@ -244,7 +251,7 @@ for lod in(0,1,2):
         # Arch lips and wells.
         LIP=.07 if HATCH else .042
         for cz in(1.35,-1.304):
-            m=[20,6,5][lod];arc=[]
+            m=[20 if HATCH else 18,6,5][lod];arc=[]
             for i in range(m+1):
                 t=math.pi*(.0+i/m);r=.375;y=.316+r*math.sin(t);z=cz+r*math.cos(t);y=max(y,.29)
                 arc.append((z,y,t))
@@ -272,7 +279,32 @@ for lod in(0,1,2):
             corner('body:trim',.80,1.0,.004);corner('body:garnet',.865,.99,.009);corner('body:amber',.815,.855,.009)
             patch('body:rear',REAR,REAR+.22,.962,.980,.013,face,0,1);corner('body:rear',.962,.980,.013)
         else:
-            patch('body:trim',REAR+.0,REAR+.10,.84,1.34,.004,face,1);patch('body:garnet',REAR,REAR+.085,1.0,1.32,.009,face,1);patch('body:amber',REAR,REAR+.085,.86,.985,.009,face,1)
+            # One tall housing wraps the corner of the body: a rubber bed, three lenses that stand proud of it
+            # with their own edges, and lit bars deep in the red one.
+            SIDE,IN=.10,.612
+            def path(sz,xi,a):
+                """Skin points from the flank round the corner to the tailgate at height a."""
+                o=[(point(REAR+sz,a,0,face),normal(REAR+sz,a,face))];m=[4,2,1][lod]
+                for k in range(m+1):
+                    w=math.pi/2*k/m;q=point(REAR,a,.13*(1-math.cos(w)),face);n=normal(REAR,a,face)
+                    n=(n[0]*math.cos(w),n[1]*math.cos(w),-math.sin(w));l=math.sqrt(sum(v*v for v in n));o.append(((q[0],q[1],REAR-.13*.6*math.sin(w)),tuple(v/l for v in n)))
+                y=o[0][0][1];o.append(((face*xi,y,back-BOW(xi,lod)),bowed(face*xi,lod)));return o
+            def lens(key,a0,a1,off,base,sz,xi):
+                h=3 if lod==0 and a1-a0>.1 else 1;rows=[a0+(a1-a0)*i/h for i in range(h+1)];P=[path(sz,xi,a) for a in rows]
+                up=lambda q,o:(tuple(q[0][i]+q[1][i]*o for i in range(3)),q[1])
+                for A,B in zip(P,P[1:]):
+                    for k in range(len(A)-1):quad(key,up(A[k],off),up(A[k+1],off),up(B[k+1],off),up(B[k],off))
+                if lod==0 and off-base>.006:
+                    # The edges that give it thickness.
+                    for row,ny in((P[0],-1),(P[-1],1)):
+                        f=(0,ny,0)
+                        for k in range(len(row)-1):quad(key,(up(row[k],base)[0],f),(up(row[k+1],base)[0],f),(up(row[k+1],off)[0],f),(up(row[k],off)[0],f))
+                    for end,f in((0,(0,0,1)),(-1,(-face,0,0))):
+                        for A,B in zip(P,P[1:]):quad(key,(up(A[end],base)[0],f),(up(B[end],base)[0],f),(up(B[end],off)[0],f),(up(A[end],off)[0],f))
+            lens('body:trim',.83,1.345,.005,0,SIDE+.012,IN-.012)
+            lens('body:garnet',1.01,1.33,.020,.005,SIDE,IN);lens('body:reflector',.935,1.0,.018,.005,SIDE*.8,IN);lens('body:amber',.845,.925,.019,.005,SIDE,IN)
+            if lod==0:
+                for y in(1.05,1.17,1.29):lens('body:rear',y,y+.014,.0215,.0195,.02,IN+.018)
         def nose(key,x0,x1,y0,y1,z,lift=0):
             f=(0,0,1);quad(key,((face*x0,y0,z),f),((face*x1,y0+lift,z),f),((face*x1,y1+lift,z),f),((face*x0,y1,z),f))
         patch('body:trim',NOSE-.25,NOSE,.665,.86,.003,face);patch('body:cover',NOSE-.23,NOSE,.68,.845,.0075,face)
@@ -301,11 +333,7 @@ for lod in(0,1,2):
             # Reflector low in the bumper.
             strip('body:trim',.50,.70,.445,.50,.004);strip('body:garnet',.515,.685,.455,.49,.009)
         else:
-            for key,y0,y1,e in(('body:trim',.84,1.34,.003),('body:garnet',1.0,1.32,.008),('body:amber',.86,.915,.008),('body:reflector',.922,.985,.008)):
-                quad(key,*[((face*x,y,back-e-BOW(x,lod)),f) for x,y in((.60,y0),(.725,y0),(.72 if y1<1.2 else .69,y1),(.60,y1))])
-            # A lit outline inside the dark red shell.
-            for x0,x1,X0,X1,y0,y1 in((.612,.628,.612,.628,1.02,1.30),(.697,.713,.668,.684,1.02,1.30),(.612,.713,.612,.713,1.01,1.026)):
-                quad('body:rear',*[((face*x,y,back-.011-BOW(x,lod)),f) for x,y in((x0,y0),(x1,y0),(X1,y1),(X0,y1))])
+            pass
     def plane(key,end,x0,x1,y0,y1,off,X=None):
         if HATCH and end<0 and y0<1.0<y1:
             # The tail bends at the waist, so a strip across it is two strips.
@@ -319,7 +347,7 @@ for lod in(0,1,2):
         z=front+off if end>0 else back-off;quad(key,*[((x,y,z),(0,0,end)) for x,y in((x0,y0),(x1,y0),(X[1],y1),(X[0],y1))])
     def bumper(end,y0,y1,out,reach):
         """One moulding round the whole end of the car, from wheel arch to wheel arch."""
-        a=(y0+y1)/2;tip=NOSE if end>0 else REAR;squash=.55 if end>0 else .6;m=[5,2,1][lod];g=[3,2,1][lod];half=[]
+        a=(y0+y1)/2;tip=NOSE if end>0 else REAR;squash=.55 if end>0 else .6;m=[5 if HATCH else 4,2,1][lod];g=[3,2,1][lod];half=[]
         for k in range(g):
             z=tip-end*reach*(1-k/g);half.append((point(z,a)[0],z,1,0))
         for k in range(m+1):
@@ -360,12 +388,14 @@ for lod in(0,1,2):
         if lod<2:
             for y in(.70,.738):box('body:chrome',0,y,front+.008,.62,.008,.012,.003)
             for x in(-.012,):box('body:chrome',0,.72,front+.014,.085,.05,.014,.012)
-            plane('body:trim',-1,-.62,.62,.70,.708,.002);plane('body:trim',-1,-.628,-.62,.70,1.66,.002);plane('body:trim',-1,.62,.628,.70,1.66,.002)
+            # The shut line of the tailgate, just inside the lamps.
+            plane('body:trim',-1,-.592,.592,.70,.708,.0026)
+            for q in(-1,1):plane('body:trim',-1,*sorted((q*.592,q*.584)),.70,1.70,.0026,sorted((q*.574,q*.566)))
             B=lambda x:back-BOW(x,lod)
             box('body:trim',0,.80,B(.2)-.012,.5,.035,.03,.01);box('body:chrome',0,.905,B(0)-.01,.10,.045,.014,.012)
             # Wiper on its hub, a third stop lamp under the roof, the name of the model in small raised marks.
             box('body:trim',0,1.135,B(0)-.02,.05,.05,.03,.012)
-            for k in range(4) if lod==0 else ():box('body:trim',-.05-.1*k,1.15+.004*k,B(.05+.1*k)-.024,.108,.014,.012,.004)
+            for k in range(3) if lod==0 else ():box('body:trim',-.06-.13*k,1.15+.005*k,B(.06+.13*k)-.024,.138,.014,.012,.004)
             box('body:trim',0,1.712,B(0)-.006,.36,.03,.02,.006);box('body:rear',0,1.712,B(0)-.015,.32,.014,.012,.003)
             for k,w in enumerate((.03,.018,.03,.03)) if lod==0 else ():box('body:chrome',.40+.037*k,.90,B(.45)-.004,w,.026,.006,.002)
             for face in(1,-1):

@@ -1163,6 +1163,12 @@ export class Resident implements Pose {
     if(this.plan.bridge)this.plan.bridge.on.plan=plan
     else this.plan=plan
   }
+  /** Set out towards a place, as far as this stretch leads there. */
+  headFor(at:Position){
+    const along=(at.x-this.x)*this.plan.ux+(at.z-this.z)*this.plan.uz
+    if(Math.abs(along)<1)return
+    this.direction=along>0?1:-1;this.yaw=Math.atan2(this.plan.ux*this.direction,this.plan.uz*this.direction)
+  }
   /** Walk abreast of a friend. False where the pavement is too narrow. */
   join(friend:Resident){
     const r=this.plan,gap=.95,at=friend.home+gap<=r.max?friend.home+gap:friend.home-gap
@@ -2320,6 +2326,8 @@ export class Traffic {
       }
       if(plan.still)return false
       const walker=new Resident(plan,id,at)
+      // Three in four come towards the player: they pass close by, where a face can be seen.
+      if(this.room.standing&&hash(id,29)%4)walker.headFor(this.focus)
       walker.onward=this.onward;walker.open=this.pavement;this.distinct(walker)
       this.residents.push(walker);this.people.push(walker)
       count.set(plan.id,(count.get(plan.id)??0)+1);left--

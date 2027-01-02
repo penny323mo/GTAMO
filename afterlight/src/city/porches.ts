@@ -52,12 +52,12 @@ export function porches(f:Wall,columns:number,b:Batch,detail:Detail){
     // House number, bells, and the letter boxes.
     b.box(x+.82,2.35,.175,.24,.17,.03,0x2c5a8c)
     b.box(x-.83,1.45,.18,.17,.34,.04,0xb9bcb8,'iron')
-    const side=n&16?1:-1,at=x+side*1.72
-    if(Math.abs(at)+.6<w/2){
-      b.box(at,1.45,.2,.92,.62,.16,0x7e8a86,'iron')
-      for(let k=1;k<4;k++)b.box(at-.46+k*.23,1.45,.283,.014,.6,.012,0x4e5754,'iron')
-      b.box(at,1.45,.283,.92,.014,.012,0x4e5754,'iron')
-    }
+    // The boxes hang on the door post: a wider bank would reach across the next window.
+    const side=n&16?1:-1,at=x+.83
+    b.box(at,1.42,.22,.34,.92,.13,0x7e8a86,'iron')
+    b.box(at,1.42,.288,.012,.9,.012,0x4e5754,'iron')
+    for(let k=1;k<4;k++)b.box(at,.96+k*.23,.288,.34,.012,.012,0x4e5754,'iron')
+    for(let k=0;k<8;k++)b.box(at+(k%2?.085:-.085),1.13+(k>>1)*.23,.287,.1,.018,.008,0x2f3634,'iron')
     // Pot plants on the other side, as people keep them.
     if(n%3)for(let k=0;k<2+n%2;k++){
       const px=x-side*(1.35+k*.44)
