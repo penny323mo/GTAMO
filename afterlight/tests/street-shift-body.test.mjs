@@ -6,7 +6,7 @@ import {unpack} from '../src/actors/figure-pack.ts'
 import {buildFigure,writeGait} from '../src/actors/figures.ts'
 import {FigureGait,readMotions} from '../src/actors/figure-gait.ts'
 import {FigureShift} from '../src/actors/figure-shift.ts'
-import {StrideShift} from '../src/sim/stride-shift.ts'
+import {StrideShift,StrollWatch,stroll} from '../src/sim/stride-shift.ts'
 import {paceStep,paces} from '../src/sim/stride-pace.ts'
 const asset=n=>{const b=readFileSync('public/assets/'+n);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
 const {meta}=unpack(asset('person-male-10.bin')),shape=new BufferGeometry();shape.boundingSphere=new Sphere()
@@ -86,4 +86,24 @@ test('the throw of a turn is over within the first step out, not carried into th
  const go=n=>{for(let i=0;i<n;i++){time+=1/60;gait.update({time,speed:3,yaw:0});show.apply(gait,s,0,3,1/60);most=Math.max(most,show.dig)}}
  for(let i=0;i<24;i++){s.left=1.3*(1-i/24)**2;go(1)}s.left=0;go(4);assert.ok(most>.5)
  for(let i=0;i<20;i++){s.gone=.6*i/20;go(1)}assert.ok(show.dig<.25,'still thrown '+show.dig.toFixed(2))
+})
+test('a walker sets off and comes to rest over planted shoes, and no joint jumps',()=>{
+  const plans={off:[[20,0,0],[90,0,paces.walk]],halt:[[80,0,paces.walk],[70,0,0]],quick:[[10,0,0],[14,0,paces.walk],[30,0,0],[50,1.5,paces.walk],[50,0,paces.jog],[60,0,0]]}
+  for(const [name,from,to] of [['off',22,70],['halt',82,125]]){
+    const a=slid(run(plans[name]),from,to),b=slid(run(plans[name],true),from,to)
+    assert.ok(a<b*.6,`${name} slid ${a.toFixed(2)} m, before ${b.toFixed(2)} m`)
+  }
+  for(const [name,plan] of Object.entries(plans)){
+    const r=run(plan);assert.equal(r.at(-1).shown,0)
+    for(let i=2;i<r.length;i++)for(let j=1;j<walk.body;j++)assert.ok(r[i].turns[j].angleTo(r[i-1].turns[j])<.6,`${name} ${i}: ${walk.bones[j]}`)
+  }
+  assert.ok(run(plans.off).some(r=>r.kind==='walkoff')&&run(plans.halt).some(r=>r.kind==='walkstop'))
+})
+test('a passer-by is seen taking the first step and easing to a halt, and nothing else',()=>{
+  const w=new StrollWatch(),seen=[];let v=0
+  const go=(n,f)=>{for(let i=0;i<n;i++){v=f(v);const k=w.step(v,0,dt)?.kind;if(k!==seen.at(-1))seen.push(k)}}
+  go(30,()=>0);go(120,v=>Math.min(1.3,v+3.4*dt));go(90,v=>Math.max(0,v-stroll.stop*dt));go(60,()=>0)
+  assert.deepEqual(seen,['walkoff',undefined,'walkstop',undefined])
+  // Stopped dead by a door or a car: no glide that never happened.
+  go(40,()=>1.3);seen.length=0;go(30,()=>0);assert.ok(!seen.includes('walkstop'))
 })

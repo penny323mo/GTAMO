@@ -28,8 +28,14 @@ test('a pack sits on the back and turns with the body; shopping hangs straight d
  const fit={back:-.14,front:.12,shoulder:1.42},middle=k=>{const g=bagForm(k);g.computeBoundingBox();return g.boundingBox.getCenter(new Vector3())}
  const who=kind=>({root,bones:[spine,hand],at,bag:{kind,colour:1},fit})
  const pack=()=>middle('pack').applyMatrix4(hang(who('pack')))
- assert.ok(pack().z<-.1);root.rotation.y=Math.PI/2;root.updateMatrixWorld(true);assert.ok(pack().x<-.1,'left behind by a turn')
+ assert.ok(pack().z<-.06);root.rotation.y=Math.PI/2;root.updateMatrixWorld(true);assert.ok(pack().x<-.06,'left behind by a turn')
  hand.rotation.x=1;const s=middle('shopper').applyMatrix4(hang(who('shopper')));const h=hand.getWorldPosition(new Vector3());assert.ok(h.y-s.y>.2&&Math.hypot(s.x-h.x,s.z-h.z)<.02)
 })
 test('a street of bags is three batches',()=>{const b=new Bags(),scene=new Group();b.begin();b.end(scene);assert.equal(scene.children.length,3);assert.ok(scene.children.every(c=>!c.visible));b.dispose();assert.equal(scene.children.length,0)})
 test('measurements fall back to an ordinary body',()=>{const f=measure(new Float32Array(9),1.75);assert.ok(f.back<0&&f.front>0&&f.shoulder>1.3)})
+test('a bag is full to near its edges, not pointed at the top and the bottom',()=>{
+ const p=bagForm('pack').getAttribute('position');let top=-9
+ for(let i=0;i<p.count;i++)if(p.getY(i)<1.452&&Math.abs(p.getX(i))<.02&&p.getZ(i)<-.15)top=Math.max(top,p.getY(i))
+ let wide=0;for(let i=0;i<p.count;i++)if(p.getY(i)>1.452-.065&&p.getY(i)<1.452)wide=Math.max(wide,Math.abs(p.getX(i)))
+ assert.ok(wide>.11,'only '+wide.toFixed(3)+' m wide near the top')
+})

@@ -38,11 +38,13 @@ class Cut{
   }
   /** A soft box: a squared-off outline swelling and closing from bottom to top. */
   pouch(x:number,y:number,z:number,w:number,h:number,d:number,shade=1,taper=.9,square=3.4){
-    const rows:number[][][]=[],m=18,k=7
+    const rows:number[][][]=[],m=20,k=9,edge=Math.min(.5,Math.min(w,d)*.34/h)
     for(let j=0;j<=k;j++){
-      const t=j/k,f=(1-Math.abs(2*t-1)**6)**.5*(1+(taper-1)*t),row:number[][]=[]
+      // Rows lie close together over the rounded edges and far apart down the side: full at once, not pointed.
+      const low=j<=k/2,a0=Math.min(1,(low?j:k-j)/3.5)*Math.PI/2,on=edge*(1-Math.cos(a0)),t=low?on:1-on
+      const inset=Math.min(w,d)*.3*(1-Math.sin(a0)),lid=j===0||j===k?0:1,f=1+(taper-1)*t,W=lid*Math.max(0,w*f-2*inset),D=lid*Math.max(0,d*f-2*inset),row:number[][]=[]
       for(let i=0;i<=m;i++){const a=-i/m*Math.PI*2,c=Math.cos(a),s=Math.sin(a),e=2/square
-        row.push([x+Math.sign(c)*Math.abs(c)**e*w/2*f,y+h*t,z+Math.sign(s)*Math.abs(s)**e*d/2*f])}
+        row.push([x+Math.sign(c)*Math.abs(c)**e*W/2,y+h*t,z+Math.sign(s)*Math.abs(s)**e*D/2])}
       rows.push(row)
     }
     this.grid(rows,shade)
@@ -59,9 +61,13 @@ class Cut{
 export function bagForm(kind:Bag){
   const f=new Cut()
   if(kind==='pack'){
-    f.pouch(0,1.0,-.205,.29,.44,.17,1,.86);f.pouch(0,1.03,-.30,.22,.2,.055,.8,.95);f.pouch(0,1.27,-.288,.2,.02,.02,.45,1)
+    f.pouch(0,1.0,-.186,.29,.45,.165,1,.88);f.pouch(0,1.025,-.272,.225,.2,.06,.82,.94)
+    // The flap over the zip, the zip of the pocket, and a bottle pocket at each side.
+    f.pouch(0,1.265,-.266,.235,.05,.03,.72,1);f.pouch(0,1.175,-.301,.17,.008,.006,.3,1)
+    for(const s of [-1,1])f.pouch(s*.15,1.02,-.19,.045,.15,.11,.74,1.05)
+    f.pouch(.152,1.13,-.19,.052,.13,.056,.5,.8,2)
     for(const s of [-1,1]){const x=s*.105
-      f.strap([[x,1.41,-.15],[x,1.462,-.10],[x,1.478,-.03],[x,1.462,.05],[x,1.39,.112],[x*1.05,1.28,.137],[x*1.25,1.17,.125],[x*1.62,1.08,.05],[x*1.6,1.05,-.08],[x*1.2,1.05,-.15]],.052,[1,0,0],.72)}
+      f.strap([[x,1.41,-.155],[x,1.472,-.112],[x,1.494,-.03],[x,1.478,.06],[x,1.4,.128],[x*1.05,1.28,.15],[x*1.3,1.17,.138],[x*1.72,1.08,.06],[x*1.7,1.05,-.08],[x*1.2,1.05,-.15]],.052,[1,0,0],.72)}
     f.strap([[-.03,1.43,-.19],[-.025,1.475,-.19],[.025,1.475,-.19],[.03,1.43,-.19]],.016,[0,0,1],.6)
   }else if(kind==='sling'){
     f.pouch(.205,.86,.03,.09,.19,.25,1,.94);f.pouch(.245,.93,.03,.03,.115,.235,.82,1)

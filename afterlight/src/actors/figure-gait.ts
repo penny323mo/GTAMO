@@ -148,9 +148,9 @@ export class FigureGait{
       this.hips.applyQuaternion(lean)
     }
   }
-  /** How far the legs of the run at a phase are from others, for taking over from another recording. */
+  /** How far the legs of the stride at a phase are from others, for taking over from another recording. */
   unlike(phase:number,legs:readonly number[],other:(joint:number)=>Quaternion){
-    const c=this.clips[this.weight[3]>.5?3:2]!;let n=0
+    const c=this.clips[this.weight[3]!>.5?3:this.weight[1]!>this.weight[2]!?1:2]!;let n=0
     for(const j of legs){const o=other(j);n+=1-Math.abs(this.joint(this.set,c,phase*(c.frames-1),j,lean).dot(o))}
     return n
   }

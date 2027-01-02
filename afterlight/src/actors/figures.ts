@@ -10,6 +10,7 @@ import {FigureAction,type ActionInput} from './figure-action.ts'
 import {FootGround,type Ground} from './foot-ground.ts'
 import {FootPlant} from './foot-plant.ts'
 import {FigureShift} from './figure-shift.ts'
+import {StrollWatch} from '../sim/stride-shift.ts'
 import type {Shift} from '../sim/stride-shift.ts'
 import {FigureGait,PoseFade,levelHeads,mannerOf,readMotions,type MotionSet} from './figure-gait.ts'
 
@@ -255,6 +256,7 @@ export class ResidentFigure{
   private readonly joints:Joints
   private action?:FigureAction
   private shift?:FigureShift
+  private readonly stroll=new StrollWatch()
   private phone?:Mesh
   /** Walk in a way of their own. */
   walkLike(seed:number){const m=mannerOf(seed);this.gait.manner=m;this.gait.phase=m.phase;return !!m.phone}
@@ -350,9 +352,12 @@ export class ResidentFigure{
     if(walking||fighting){
       if(fighting&&pose)speed=0
       this.gait.update({time,speed,yaw})
+      // Nearby the first and the last step of a walk are recorded ones.
+      if(fighting||cut||level>0)this.stroll.reset()
+      else shift??=this.stroll.step(speed,yaw,dt)
       if(actions&&(shift||this.shift))(this.shift??=new FigureShift(actions,f.hip)).apply(this.gait,fighting?undefined:shift,yaw,speed,cut?0:dt)
       writeGait(f,this.gait);this.shift?.settle(f.bones)
-    }else{this.gait.reset();this.shift?.reset();this.follow()}
+    }else{this.gait.reset();this.shift?.reset();this.stroll.reset();this.follow()}
     this.fade.apply(walking||fighting?'gait':'act',cut?0:dt,cut)
     if(fighting)(this.action??=new FigureAction(actions,f)).apply(cut?0:dt,fight??{})
     else{this.action?.reset();if(walking&&this.gait.stance&&Math.abs(speed)<.08)settleStance(f)}

@@ -1,7 +1,7 @@
 import {Quaternion,Vector3,type Bone} from 'three'
 import {buckle} from './foot-ground.ts'
 import type {Clip,FigureGait,MotionSet} from './figure-gait.ts'
-import type {Shift} from '../sim/stride-shift.ts'
+import {stops,type Shift} from '../sim/stride-shift.ts'
 
 const clamp=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v))
 const smooth=(t:number)=>t*t*(3-2*t)
@@ -67,7 +67,7 @@ export class FigureShift{
       const size=3+this.set.body*4,k=this.hip/10000,z=Array.from({length:clip.frames},(_,i)=>this.set.data[clip.at+i*size+2]!*k)
       let still=0
       if(id.startsWith('turnback'))for(let i=1;i<z.length;i++){if(z[i]!>z[still]!)still=i}
-      else if(id.startsWith('pullup')){while(still<z.length-1&&z[still]!<z.at(-1)!-.03)still++}
+      else if(id.startsWith('pullup')||id.startsWith('walkstop')){while(still<z.length-1&&z[still]!<z.at(-1)!-.03)still++}
       else while(still<z.length-1&&z[still+1]!<z[0]!+.05)still++
       // Sway of a few millimetres must not run the picture backwards.
       const way=z.map(v=>v-z[still]!),sign=id.startsWith('turnback')?-1:1
@@ -92,8 +92,8 @@ export class FigureShift{
   /** How unlike the legs on screen those of a frame are. */
   private unlike(t:Take,at:number,gait:FigureGait){let n=0;for(const j of this.legs)n+=1-Math.abs(this.bone(t.clip,at,j,q).dot(gait.rotation[j]!));return n}
   private place(t:Take,s:Shift){
-    if(s.kind==='setoff')return this.find(t,s.gone)
-    if(s.kind==='pullup')return s.rest>0?undefined:this.find(t,-s.left)
+    if(s.kind==='setoff'||s.kind==='walkoff')return this.find(t,s.gone)
+    if(stops(s.kind))return s.rest>0?undefined:this.find(t,-s.left)
     return s.left>0?this.find(t,-s.left):s.rest>0&&s.gone===0?t.still:this.find(t,s.gone)
   }
   apply(gait:FigureGait,s:Shift|undefined,yaw:number,speed:number,dt:number){
@@ -125,15 +125,15 @@ export class FigureShift{
       }
       this.from=s.from;this.extra=wrap(s.to-s.from-Math.PI)
     }else this.at=Math.min(t.clip.frames-1,this.at+this.rate*dt)
-    const ends=!s||s.kind==='pullup'&&this.at>=t.clip.frames-1.5
-    if(ends&&!this.handed){this.handed=true;if(s?.kind!=='pullup')this.join(gait,t)}
+    const ends=!s||stops(s.kind)&&this.at>=t.clip.frames-1.5
+    if(ends&&!this.handed){this.handed=true;if(!s||!stops(s.kind))this.join(gait,t)}
     this.weight=clamp(this.weight+(ends?-dt/(s?.3:.18):dt/.09))
     if(ends&&!this.weight){this.take=undefined;this.cut=0;return}
     const w=this.shown,size=3+this.set.body*4,c=t.clip,a=Math.floor(this.at),b=Math.min(c.frames-1,a+1)
     const y=(this.set.data[c.at+a*size+1]!*(1-this.at+a)+this.set.data[c.at+b*size+1]!*(this.at-a))/10000*gait.stature/.9
     // What the performer swayed beyond the ground that the body covers here belongs to the hips.
     const on=(l:number[])=>l[a]!+(l[b]!-l[a]!)*(this.at-a)-l[t.still]!
-    if(s)this.past=s.kind==='setoff'?s.gone:s.left>0?-s.left:this.turning?-s.gone:0
+    if(s)this.past=s.kind==='setoff'||s.kind==='walkoff'?s.gone:s.left>0?-s.left:this.turning?-s.gone:0
     else this.past+=(this.turning?-1:1)*speed*dt
     sway.set(clamp(on(t.x)-this.aside,-.15,.15),0,clamp(on(t.z)-this.past,-.12,.12)).multiplyScalar(gait.stature/this.hip)
     if(this.turning)sway.applyQuaternion(spin.setFromAxisAngle(up,this.from-yaw))

@@ -1,4 +1,5 @@
 import {isCanopy} from '../world/open-roofs.ts'
+import {stroll} from '../sim/stride-shift.ts'
 import {arcadeFloor} from '../world/arcade-floor.ts'
 import {routesOf,stopKerb,waiting,type StopKerb} from '../world/bus-stops.ts'
 import {drain} from '../world/steps.ts'
@@ -1105,6 +1106,8 @@ export class Resident implements Pose {
   private drift=0
   private pause=0
   private pace:number
+  /** Metres a second right now: nobody is at full stride from one moment to the next. */
+  private going=99
   /** The part of the pavement this person keeps to, across its width. */
   private home=0
   /** Sets how long this person lingers at the end of the way. */
@@ -1478,7 +1481,7 @@ export class Resident implements Pose {
   }
   private walk(dt:number,player:RoadUser,neighbours:Resident[],parked:readonly ParkedVehicle[]) {
     if(this.fear>0){this.fear=Math.max(0,this.fear-dt);this.pause=0}
-    if(this.pause>0){this.pause-=dt;return}
+    if(this.pause>0){this.pause-=dt;this.going=0;return}
     if(this.give)this.give-=clamp(this.give,-.7*dt,.7*dt)
     const pace=(this.fear>0?2.75+(this.id%7)*.13:this.pace)*this.stride
     const r=this.plan, dir=this.direction
@@ -1533,7 +1536,8 @@ export class Resident implements Pose {
     }
     this.drift+=clamp(aim-this.drift,-1.46*dt,1.46*dt)
     this.activity=aim!==this.home || free<.1?'avoid':'walk'
-    this.progress=clamp(this.progress+dir*Math.min(free,pace*dt),0,r.length)
+    this.going=Math.min(pace,Math.max(.3,this.going+(this.fear>0?12:3.4)*dt),Math.sqrt(2*stroll.stop*free))
+    this.progress=clamp(this.progress+dir*Math.min(free,this.going*dt),0,r.length)
     this.place()
     this.wait=free<.03?this.wait+dt:0
     if(this.wait<=1.36&&this.progress===(dir>0?r.length:0)&&this.follow()){this.wait=0;return}
@@ -1554,9 +1558,9 @@ export class Resident implements Pose {
     const x=this.x,z=this.z,wasVisible=this.visible
     if(this.plan.kind==='platform'){this.gazing-=dt;this.platform(dt,cars,player,parked)}
     else if(this.plan.kind==='cross')this.cross(dt,cars,player,time,parked)
-    else if(this.gazing>0&&this.fear<=0)this.gazing-=dt
+    else if(this.gazing>0&&this.fear<=0){this.gazing-=dt;this.going=0}
     else if(this.catchBus(dt,cars,player,parked))this.gazing=0
-    else if(this.perch){this.gazing=0;this.activity='stand';this.place()}
+    else if(this.perch){this.gazing=this.going=0;this.activity='stand';this.place()}
     else{this.gazing=0;this.walk(dt,player,neighbours,parked)}
     const dx=this.x-x,dz=this.z-z
     this.speed=wasVisible?Math.hypot(dx,dz)/dt:0

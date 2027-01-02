@@ -344,6 +344,56 @@
    "mirror": true
   },
   {
+   "use": "From a stand into a walk",
+   "licence": "CC-BY-3.0",
+   "id": "walkoff",
+   "flat": true,
+   "file": "accad/all/Male2_B1_StandToWalk.bvh",
+   "cut": [
+    100,
+    275
+   ],
+   "aim": 0.7
+  },
+  {
+   "use": "From a stand into a walk",
+   "licence": "CC-BY-3.0",
+   "id": "walkoff_m",
+   "flat": true,
+   "file": "accad/all/Male2_B1_StandToWalk.bvh",
+   "cut": [
+    100,
+    275
+   ],
+   "aim": 0.7,
+   "mirror": true
+  },
+  {
+   "use": "From a walk to a stand",
+   "licence": "CC-BY-3.0",
+   "id": "walkstop",
+   "flat": true,
+   "file": "accad/all/Male2_B2_WalkToStand.bvh",
+   "cut": [
+    262,
+    405
+   ],
+   "aim": 1.4
+  },
+  {
+   "use": "From a walk to a stand",
+   "licence": "CC-BY-3.0",
+   "id": "walkstop_m",
+   "flat": true,
+   "file": "accad/all/Male2_B2_WalkToStand.bvh",
+   "cut": [
+    262,
+    405
+   ],
+   "aim": 1.4,
+   "mirror": true
+  },
+  {
    "id": "crawl",
    "use": "自由泳",
    "file": "cmu/126_10.bvh",
